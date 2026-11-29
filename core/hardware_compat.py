@@ -29,7 +29,7 @@ from typing import Optional
 
 from core.hardware_compat_db import (
     DB_VERSION, SOCKETS, CHIPSETS, CPUS, GPUS,
-    cpu_record, gpu_record, db_counts,
+    cpu_record, gpu_record, db_counts, board_record, decode_ram_part,
 )
 
 # ── Free-text identification ─────────────────────────────────────────────────
@@ -51,6 +51,8 @@ _RX_RYZEN = re.compile(r"\bryzen\s?([3579])\s?(\d{4})([a-z0-9]{0,3})\b")
 _RX_FX    = re.compile(r"\bfx\s?(\d{4})\b")
 _RX_PENT  = re.compile(r"\bpentium\s?(?:gold\s?)?g(\d{4})\b")
 _RX_XEON  = re.compile(r"\bxeon\s?e3\s?(\d{4})\s?(v\d)\b")
+_RX_CELER = re.compile(r"\bceleron\s?g(\d{4})\b")
+_RX_ATHL  = re.compile(r"\bathlon\s?(?:silver\s?|gold\s?)?(\d{3,4})([a-z]{0,2})\b")
 
 
 def identify_cpu(text: str) -> Optional[dict]:
@@ -81,33 +83,62 @@ def identify_cpu(text: str) -> Optional[dict]:
     m = _RX_XEON.search(s)
     if m:
         return cpu_record(f"xeon e3-{m.group(1)} {m.group(2)}")
+    m = _RX_CELER.search(s)
+    if m:
+        return cpu_record(f"celeron g{m.group(1)}")
+    m = _RX_ATHL.search(s)
+    if m:
+        return cpu_record(f"athlon {m.group(1)}{m.group(2)}")
     return None
 
 
-_RX_NV  = re.compile(r"\b(rtx|gtx)\s?(\d{3,4})\s?(ti\s?super|ti|super)?\b")
-_RX_RX  = re.compile(r"\brx\s?(\d{3,4})\s?(xtx|xt|gre)?\b")
-_RX_ARC = re.compile(r"\barc\s?([ab])\s?(\d{3})\b")
+_RX_NV  = re.compile(r"\b(rtx|gtx|gt|mx)\s?(\d{3,4})\s?(ti\s?super|ti|super)?\b")
+_RX_RX  = re.compile(r"\brx\s?(\d{3,4})\s?(m\s?xt|m|s|xtx|xt|gre)?\b")
+_RX_ARC = re.compile(r"\barc\s?([ab])\s?(\d{3})(m)?\b")
+_RX_VEGA = re.compile(r"\b(?:rx\s?)?vega\s?(56|64)\b")
+# "Laptop GPU", "Max-Q", "Mobile": the laptop chip, not the desktop card with
+# the same number (2026-11-28)
+_RX_LAPTOP = re.compile(r"\b(laptop|max\s?q|mobile|notebook)\b")
 
 
 def identify_gpu(text: str) -> Optional[dict]:
     """Match any spelling of a GPU name to its library record."""
-    s = re.sub(r"\s+", " ", (text or "").lower().replace("-", " ")).strip()
+    # "(R)" / "(TM)" go first: "Intel(R) Arc(TM) A770 Graphics", the name
+    # Windows gives, never matched any Arc card (found 2026-11-28)
+    s = re.sub(r"\((?:r|tm)\)", " ", (text or "").lower())
+    s = re.sub(r"\s+", " ", s.replace("-", " ")).strip()
     if not s:
         return None
+    if "radeon vii" in s:
+        return gpu_record("radeon vii")
+    m = _RX_VEGA.search(s)
+    if m:
+        return gpu_record(f"rx vega {m.group(1)}")
+    laptop = bool(_RX_LAPTOP.search(s))
     m = _RX_NV.search(s)
     if m:
         suffix = re.sub(r"\s+", " ", m.group(3) or "").strip()
         if suffix == "tisuper":
             suffix = "ti super"
         key = f"{m.group(1)} {m.group(2)}" + (f" {suffix}" if suffix else "")
+        if m.group(1) == "mx":
+            laptop = True                       # MX chips exist only in laptops
+        if laptop and gpu_record(key + " laptop"):
+            return gpu_record(key + " laptop")
         return gpu_record(key)
     m = _RX_RX.search(s)
     if m:
-        key = f"rx {m.group(1)}" + (f" {m.group(2)}" if m.group(2) else "")
+        suf = (m.group(2) or "").replace(" ", "")
+        if suf == "mxt":
+            key = f"rx {m.group(1)}m xt"
+        elif suf in ("m", "s"):
+            key = f"rx {m.group(1)}{suf}"
+        else:
+            key = f"rx {m.group(1)}" + (f" {suf}" if suf else "")
         return gpu_record(key)
     m = _RX_ARC.search(s)
     if m:
-        return gpu_record(f"arc {m.group(1)}{m.group(2)}")
+        return gpu_record(f"arc {m.group(1)}{m.group(2)}{m.group(3) or ''}")
     return None
 
 
@@ -169,25 +200,43 @@ def _detector_data() -> dict:
         return {}
 
 
+def ram_sticks(modules) -> list:
+    """The installed sticks with what their part number says (2026-11-28):
+    [{"gb", "running", "part", "rated": decode_ram_part() or None}]."""
+    out = []
+    for mod in modules or []:
+        part = str(mod.get("part_number") or "").strip()
+        out.append({"gb": mod.get("capacity_gb", 0),
+                    "running": int(mod.get("configured_mhz") or mod.get("speed_mhz") or 0),
+                    "part": part, "rated": decode_ram_part(part) if part else None})
+    return out
+
+
 def make_platform(cpu: str = "", board: str = "", gpu: str = "",
-                  ram_speed: int = 0) -> dict:
+                  ram_speed: int = 0, modules=None) -> dict:
     """Build a synthetic platform (tests / what-if mode)."""
     cpu_rec = identify_cpu(cpu) if cpu else None
+    board_rec = board_record(board) if board else None
     chipset = chipset_from_board(board) if board else None
+    if board_rec and not chipset:
+        chipset = board_rec["chipset"]
     socket = cpu_rec["socket"] if cpu_rec else (
         CHIPSETS[chipset]["socket"] if chipset else None)
-    # Dual-gen sockets (LGA1700 takes DDR4 OR DDR5, board decides): resolve
-    # which one is actually installed from the module speed when we can.
+    # Dual-gen sockets (LGA1700 takes DDR4 OR DDR5, board decides): the
+    # board's own record knows; else the module speed.
     ram_actual = None
     if socket:
         gens = SOCKETS[socket]["ram"]
         if len(gens) == 1:
             ram_actual = gens[0]
+        elif board_rec and board_rec["ddr"] in gens:
+            ram_actual = board_rec["ddr"]
         elif ram_speed:
             ram_actual = "DDR5" if ram_speed >= 4400 else "DDR4"
     return {"cpu_name": cpu, "cpu": cpu_rec, "socket": socket,
             "chipset": chipset, "gpu_name": gpu,
             "gpu": identify_gpu(gpu) if gpu else None,
+            "board_rec": board_rec, "sticks": ram_sticks(modules),
             "ram_speed": ram_speed, "ram_actual": ram_actual,
             "ram_type": "/".join(SOCKETS[socket]["ram"]) if socket else None}
 
@@ -205,7 +254,8 @@ def current_platform(force: bool = False) -> dict:
                                    str(mb.get("version", "") or "")]))
     ram = d.get("ram") or {}
     plat = make_platform(cpu=cpu_name, board=board, gpu=gpu_name,
-                         ram_speed=int(ram.get("speed_mhz") or 0))
+                         ram_speed=int(ram.get("speed_mhz") or 0),
+                         modules=ram.get("modules") or [])
     plat["cpu_name"] = cpu_name          # keep raw names even when unmatched
     plat["gpu_name"] = gpu_name
     plat["board"] = board
@@ -216,8 +266,10 @@ def current_platform(force: bool = False) -> dict:
 def platform_label(plat: Optional[dict] = None) -> str:
     """'LGA1200 - B560 - DDR4' style one-liner for the UI header."""
     p = plat or current_platform()
-    bits = [b for b in [p.get("socket"), p.get("chipset"), p.get("ram_type")]
-            if b]
+    # the board's own DDR when known: "LGA1700 - B760 - DDR4", not "DDR4/DDR5"
+    # (2026-11-28, Upgrade Readiness on a PRO B760M-E DDR4)
+    bits = [b for b in [p.get("socket"), p.get("chipset"),
+                        p.get("ram_actual") or p.get("ram_type")] if b]
     return " - ".join(bits) if bits else "platform not identified"
 
 
@@ -405,6 +457,26 @@ def check_gpu_upgrade(target: str, platform: Optional[dict] = None) -> dict:
             f"RX 500 through RX 9000, Arc - {db_counts()['gpus']} models).")
         return out
 
+    # laptops (2026-11-28): the library names laptop chips as laptop chips,
+    # so the advice can say what a PCIe slot answer cannot
+    if tgt.get("laptop"):
+        out["verdict"] = "incompatible"
+        out["headline"] = "A laptop chip, not a card"
+        out["reasons"].append(
+            f"{tgt['label']} is soldered onto laptop boards; it is not sold as a "
+            "desktop card. The desktop card of the same name is a different, faster part.")
+        return out
+    cur_gpu = plat.get("gpu")
+    if cur_gpu and cur_gpu.get("laptop"):
+        out["verdict"] = "incompatible"
+        out["headline"] = "The GPU in a laptop cannot be swapped"
+        out["reasons"].append(
+            f"Your {cur_gpu['label']} is soldered to the laptop's board. The way to "
+            f"use a {tgt['label']} with it is an external GPU enclosure, which needs "
+            "Thunderbolt / USB4 and loses part of the card's speed.")
+        out["rec_psu"] = tgt["rec_psu"]
+        return out
+
     out["ok"] = True
     out["verdict"] = "compatible"
     out["headline"] = "Fits any PCIe x16 slot"
@@ -468,6 +540,43 @@ def check_gpu_upgrade(target: str, platform: Optional[dict] = None) -> dict:
 
 
 # ── RAM upgrade check ────────────────────────────────────────────────────────
+def ram_facts(plat: dict) -> dict:
+    """What the board and the sticks say, for the notes and hck_GPT:
+    {"slots", "used", "free", "max_gb", "dual", "xmp_off", "rated", "running", "kit"}."""
+    br = plat.get("board_rec") or {}
+    sticks = plat.get("sticks") or []
+    used = len(sticks)
+    rated = max((s["rated"]["speed"] for s in sticks if s.get("rated")), default=0)
+    running = max((s.get("running") or 0 for s in sticks), default=0)
+    kit = next((s["rated"] for s in sticks if s.get("rated")), None)
+    return {"slots": br.get("slots"), "used": used,
+            "free": (br["slots"] - used) if br.get("slots") else None,
+            "max_gb": br.get("max_gb"), "dual": used >= 2,
+            # running clearly below what the sticks were built for: XMP/EXPO off
+            "xmp_off": bool(rated and running and running < rated - 100),
+            "rated": rated, "running": running, "kit": kit}
+
+
+def ram_slot_notes(plat: dict) -> list:
+    """Plain sentences from ram_facts() (2026-11-28): a single stick on a
+    two-slot board, a kit running below its rating, the board's limit."""
+    f = ram_facts(plat)
+    notes = []
+    if f["xmp_off"]:
+        k = f["kit"] or {}
+        what = " ".join(x for x in (k.get("brand"), k.get("series")) if x)
+        notes.append(f"Your RAM ({what}, {k.get('ddr')}-{f['rated']}"
+                     + (f" CL{k['cl']}" if k.get("cl") else "") + f") runs at {f['running']} MT/s: "
+                     "XMP/EXPO is off. Turning it on in the BIOS gives the speed you paid for.")
+    if f["used"] == 1:
+        notes.append("Only one RAM stick: the memory runs single channel. A second, identical "
+                     "stick doubles the memory bandwidth and the capacity.")
+    if f["slots"]:
+        notes.append(f"Your board has {f['slots']} RAM slots ({f['used']} in use), "
+                     f"up to about {f['max_gb']} GB.")
+    return notes
+
+
 def check_ram_upgrade(target: str = "", platform: Optional[dict] = None) -> dict:
     """Verdict for a RAM purchase: DDR generation vs the platform, plus
     speed guidance (official max vs XMP/EXPO sweet spots)."""
@@ -492,10 +601,22 @@ def check_ram_upgrade(target: str = "", platform: Optional[dict] = None) -> dict
     if not want["ddr"]:
         out["ok"] = True
         out["verdict"] = "info"
-        out["headline"] = f"Your platform takes {'/'.join(supported)}"
+        # a board that takes only one of the two (LGA1700 DDR4 boards) says so
+        out["headline"] = (f"Your board takes {plat['ram_actual']}" if plat.get("board_rec")
+                           and plat.get("ram_actual") else
+                           f"Your platform takes {'/'.join(supported)}")
         out["reasons"].append(
             f"{sock} boards use {'/'.join(supported)} "
             f"(official max {', '.join(f'{k}-{v}' for k, v in ram_max.items())}).")
+    elif (plat.get("board_rec") and plat.get("ram_actual")
+          and want["ddr"] in supported and want["ddr"] != plat["ram_actual"]):
+        # LGA1700 takes DDR4 OR DDR5, but each board only one of them
+        out["verdict"] = "incompatible"
+        out["headline"] = "Wrong memory generation for this board"
+        out["reasons"].append(
+            f"{sock} exists with both, but your board ({plat['board_rec']['key'].upper()}) "
+            f"is the {plat['ram_actual']} version: {want['ddr']} will not fit its slots.")
+        return out
     elif want["ddr"] in supported:
         out["ok"] = True
         out["verdict"] = "compatible"
@@ -526,6 +647,7 @@ def check_ram_upgrade(target: str = "", platform: Optional[dict] = None) -> dict
                 out["notes"].append(
                     f"Caveat: {plat['chipset']} locks memory to official "
                     "speeds - the kit will downclock to spec.")
+    out["notes"] += ram_slot_notes(plat)
     if sock == "AM4":
         out["notes"].append("Sweet spot on AM4: DDR4-3600 CL16.")
     elif sock == "AM5":

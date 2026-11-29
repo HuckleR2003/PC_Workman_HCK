@@ -99,6 +99,19 @@ def _state_update(**changes) -> None:
         pass
 
 
+# What the power plan becomes while TURBO is on (2026-11-28, Marcin's list):
+# "max" is the Turbo PC plan PC Workman creates; "default" and "eco" are the
+# two plans every Windows has. Switched back to the user's plan when TURBO
+# goes off, like the Turbo PC plan always was.
+PLAN_MODES = ("max", "default", "eco")
+BALANCED_GUID = "381b4222-f694-41f0-9685-ff5bb260df2e"
+POWER_SAVER_GUID = "a1841308-3541-4fab-bc81-f71556f20b4a"
+
+# RAM Flush while TURBO is on: besides "when the RAM stays high", every N
+# minutes (2026-11-28). 0 = only when high.
+RAM_TURBO_EVERY = (0, 5, 15, 30, 60)
+
+
 def pick_original_plan(active_guid, turbo_guid, saved_guid) -> str:
     """Which plan to go back to when Turbo PC is switched off.
 
@@ -292,6 +305,8 @@ class AutoOptimizer:
         self._tpp_active        = False     # Turbo PC plan currently set
         self._tpp_original_guid = None
         self._tpp_turbo_guid    = None
+        self._tpp_mode          = "max"     # max / default / eco (PLAN_MODES)
+        self._ram_turbo_every   = 0         # minutes; 0 = only when RAM is high
         if _HAS_REGISTRY:
             try:
                 register_component("core.auto_optimizer", self, STATUS_STARTING)
@@ -332,6 +347,13 @@ class AutoOptimizer:
             self._exclude      = {str(n).lower() for n in o.get("ram_flush_exclude", [])}
             self._tpp_auto     = bool(o.get("tpp_auto", False))
             self._tpp_on_turbo = bool(o.get("tpp_on_turbo", False))
+            mode = o.get("tpp_turbo_mode", "max")
+            self._tpp_mode = mode if mode in PLAN_MODES else "max"
+            try:
+                every = int(o.get("ram_turbo_every_min", 0) or 0)
+            except Exception:
+                every = 0
+            self._ram_turbo_every = every if every in RAM_TURBO_EVERY else 0
 
     # ── live setters (called by the Optimization page; keep UI and daemon in sync)
     def set_ram_auto(self, on: bool) -> None:
@@ -362,6 +384,35 @@ class AutoOptimizer:
         with self._lock:
             self._ram_on_turbo = bool(on)
 
+    def set_ram_turbo_every(self, minutes: int) -> None:
+        """RAM Flush every N minutes while TURBO is on (0 = only when high)."""
+        with self._lock:
+            self._ram_turbo_every = minutes if minutes in RAM_TURBO_EVERY else 0
+
+    def set_tpp_mode(self, mode: str) -> None:
+        """Which plan TURBO switches to: max (Turbo PC) / default / eco."""
+        with self._lock:
+            self._tpp_mode = mode if mode in PLAN_MODES else "max"
+
+    def tpp_plan_exists(self) -> bool:
+        """Is the Turbo PC plan already created? (powercfg, ~0.1 s)"""
+        return _TURBO_PC_NAME in _pp_list()
+
+    def _tpp_target_guid(self) -> str | None:
+        """The plan TURBO switches to in the current mode (creates Turbo PC
+        on first use in "max")."""
+        if self._tpp_mode == "default":
+            return BALANCED_GUID
+        if self._tpp_mode == "eco":
+            return POWER_SAVER_GUID
+        if not self._tpp_turbo_guid:
+            plans = _pp_list()
+            if _TURBO_PC_NAME in plans:
+                self._tpp_turbo_guid = plans[_TURBO_PC_NAME]
+            else:
+                self._tpp_turbo_guid = _pp_create_turbo()
+        return self._tpp_turbo_guid
+
     def _ram_watch_active(self) -> bool:
         return self._ram_auto or (self._ram_on_turbo and self._turbo_on)
 
@@ -381,20 +432,14 @@ class AutoOptimizer:
         """Activate the Turbo PC plan (creates it on first use). (ok, msg)."""
         if not _is_admin():
             return False, "Needs admin - restart as Administrator"
-        if not self._tpp_turbo_guid:
-            plans = _pp_list()
-            if _TURBO_PC_NAME in plans:
-                self._tpp_turbo_guid = plans[_TURBO_PC_NAME]
-            else:
-                guid = _pp_create_turbo()
-                if not guid:
-                    return False, "Plan creation failed"
-                self._tpp_turbo_guid = guid
+        target = self._tpp_target_guid()
+        if not target:
+            return False, "Plan creation failed"
         if not self._tpp_original_guid:
             self._tpp_original_guid = pick_original_plan(
-                _pp_active_guid(), self._tpp_turbo_guid,
+                _pp_active_guid(), target,
                 _state_read().get("tpp_original"))
-        if _pp_set(self._tpp_turbo_guid):
+        if _pp_set(target):
             self._tpp_active = True
             # On disk until restored: a crash or a kill must not leave the
             # machine on Turbo PC with nobody remembering what was there.
@@ -406,14 +451,17 @@ class AutoOptimizer:
                     hibm.apply_turbo_behaviors()
             except Exception:
                 pass
-            msg = "Turbo PC  active ✓"
+            msg = {"max": "Turbo PC  active ✓", "default": "Balanced plan active ✓",
+                   "eco": "Power saver plan active ✓"}.get(self._tpp_mode, "Turbo PC  active ✓")
             self._emit(msg, kind="tpp")
             return True, msg
         return False, "Activation failed"
 
     def tpp_restore(self) -> tuple:
         """Restore the original power plan. (ok, msg)."""
-        guid = pick_original_plan(self._tpp_original_guid, self._tpp_turbo_guid,
+        target = (self._tpp_turbo_guid if self._tpp_mode == "max" else
+                  {"default": BALANCED_GUID, "eco": POWER_SAVER_GUID}.get(self._tpp_mode))
+        guid = pick_original_plan(self._tpp_original_guid, target,
                                   _state_read().get("tpp_original"))
         if _pp_set(guid):
             self._tpp_active = False
@@ -440,7 +488,9 @@ class AutoOptimizer:
         if not saved:
             return
         plans = _pp_list()
-        turbo = plans.get(_TURBO_PC_NAME)
+        # the plan TURBO switched to in the chosen mode (2026-11-28)
+        turbo = (plans.get(_TURBO_PC_NAME) if self._tpp_mode == "max" else
+                 {"default": BALANCED_GUID, "eco": POWER_SAVER_GUID}.get(self._tpp_mode))
         active = _pp_active_guid()
         on_turbo_plan = bool(turbo and active
                              and active.lower() == turbo.lower())
@@ -510,6 +560,17 @@ class AutoOptimizer:
         return res
 
     # ── main loop ─────────────────────────────────────────────────────────────
+    def _ram_turbo_tick(self) -> None:
+        """RAM Flush every N minutes while TURBO is on (when chosen)."""
+        with self._lock:
+            every, on = self._ram_turbo_every, (self._turbo_on and self._ram_on_turbo)
+        if not (on and every):
+            return
+        if time.time() - self._last_flush_ts >= every * 60:
+            self.flush_now()
+            self._last_flush_ts = time.time()
+            self._flush_judged = True
+
     def _loop(self) -> None:
         import psutil
         while not self._stop.is_set():
@@ -560,6 +621,10 @@ class AutoOptimizer:
                             self._emit("")
                 else:
                     self._high_secs = 0
+            except Exception:
+                pass
+            try:
+                self._ram_turbo_tick()
             except Exception:
                 pass
             try:

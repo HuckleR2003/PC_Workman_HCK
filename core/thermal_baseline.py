@@ -24,6 +24,7 @@ Workload buckets (classified per snapshot):
     medium   40 ≤ cpu_load < 70%         "Dev / compilation / streaming"
     heavy    cpu_load ≥ 70%               "Rendering / encoding / stress"
     gaming   gpu_load ≥ 60%               "GPU-dominated workload"
+             or a detected game was running that minute (2026-11-28)
     (gaming takes priority over cpu classification)
 
 Data source:
@@ -100,7 +101,7 @@ _P_Z          = 1.645
 
 # Valid temperature range (rejects sensor errors / cold-boot noise)
 TEMP_MIN      = 10.0
-TEMP_MAX      = 110.0
+TEMP_MAX      = 109.9   # 110 °C and up is a false sensor (core/sensor_sanity.py), never learned
 
 # ── Learned metrics ───────────────────────────────────────────────────────────
 # v3: learn EVERY real signal per workload bucket, not just CPU temperature.
@@ -119,6 +120,30 @@ _METRICS = {
                  "en": "CPU load",  "pl": "obc. CPU"},
 }
 _METRIC_PRIORITY = ("cpu_temp", "gpu_temp", "cpu_load")
+
+# The training level in words for the chat. The raw keys ("no_data",
+# "initializing") used to be printed as they are (2026-11-28).
+_LEVEL_WORDS = {
+    "no_data":      ("brak próbek", "no samples yet"),
+    "initializing": ("pierwsze próbki", "first samples"),
+    "learning":     ("uczę się", "learning"),
+    "basic":        ("podstawowa norma", "basic normal"),
+    "trained":      ("prawie gotowe", "nearly there"),
+    "calibrated":   ("skalibrowane", "calibrated"),
+}
+
+
+def _in_spans(ts: float, spans) -> bool:
+    """Was a detected game running at ts? An open span runs until now."""
+    for start, end in spans:
+        if ts >= start and (end is None or ts <= end):
+            return True
+    return False
+
+
+def level_label(level: str, lang: str = "en") -> str:
+    pl, en = _LEVEL_WORDS.get(level, (level, level))
+    return pl if lang == "pl" else en
 
 # v3: per-bucket, PER-METRIC Welford accumulators {n, mean, M2} + last_ts.
 # A version bump discards the old single-metric JSON; rebuild() re-folds the
@@ -398,38 +423,50 @@ class ThermalBaseline:
                       "heavy": "intensywny", "gaming": "gaming"}
         bn = _bucket_pl.get(bucket, bucket) if _PL else bucket
 
-        # pick the reported metric: a real current reading, priority CPU->GPU
+        # pick the reported metric: a real current reading, priority CPU->GPU.
+        # A CPU temperature with no learned history at all is the live
+        # ESTIMATE (machines without LibreHardwareMonitor): estimates never
+        # enter the history, so that baseline stays at 0 forever. On Marcin's
+        # PC the chat answered "still learning your normal (no_data: 0/600)"
+        # after 55 h, with 2,137 calibrated GPU samples sitting next to it
+        # (2026-11-28). Callers should pass only sensor readings; this guard
+        # holds even when one forgets.
         reading = None
         for m, v in (("cpu_temp", cpu_temp), ("gpu_temp", gpu_temp)):
-            if v is not None and v > 0:
-                reading = (m, float(v))
-                break
+            if v is None or v <= 0:
+                continue
+            if m == "cpu_temp" and self._metric_total("cpu_temp") == 0:
+                continue
+            reading = (m, float(v))
+            break
 
         if reading is None:
             # No live temperature at all - report progress on the primary metric
             pm = self.primary_metric()
             br = self.get_range(bucket, pm)
             lbl = self.metric_label(pm, lang)
+            lvl = level_label(br.training_level, lang)
             if _PL:
                 return (f"🌡 Uczę się Twojego systemu przez {lbl} "
-                        f"({br.training_level}: {br.n}/{T_CALIBRATED} próbek, tryb: {bn}).\n"
+                        f"({lvl}: {br.n}/{T_CALIBRATED} próbek, tryb: {bn}).\n"
                         "  Brak żywego odczytu temperatury (uruchom LibreHardwareMonitor, "
                         "by odblokować temperaturę CPU).")
             return (f"🌡 Learning your system via {lbl} "
-                    f"({br.training_level}: {br.n}/{T_CALIBRATED} samples, workload: {bn}).\n"
+                    f"({lvl}: {br.n}/{T_CALIBRATED} samples, workload: {bn}).\n"
                     "  No live temperature reading (run LibreHardwareMonitor to unlock CPU temp).")
 
         metric, value = reading
         br   = self.get_range(bucket, metric)
         unit = self.metric_unit(metric)
         head = self.metric_label(metric, lang).upper()
+        lvl  = level_label(br.training_level, lang)
 
         if not br.is_usable:
             if _PL:
                 return (f"🌡 {value:.0f}{unit} ({head}, tryb: {bn}) - jeszcze się uczę "
-                        f"Twojej normy ({br.training_level}: {br.n}/{T_CALIBRATED} próbek).")
+                        f"Twojej normy dla tego trybu ({lvl}: {br.n}/{T_CALIBRATED} próbek).")
             return (f"🌡 {value:.0f}{unit} ({head}, workload: {bn}) - still learning "
-                    f"your normal ({br.training_level}: {br.n}/{T_CALIBRATED} samples).")
+                    f"your normal for this workload ({lvl}: {br.n}/{T_CALIBRATED} samples).")
 
         classification = br.classify_temp(value)
         _icons = {"normal": "✓", "elevated": "⚠", "high": "🔴", "critical": "🔴"}
@@ -442,7 +479,7 @@ class ThermalBaseline:
                      f"  Zakres normalny: {br.p5:.0f}–{br.p95:.0f}{unit} (σ={br.sigma:.1f}{unit})"]
             if context:
                 lines.append(f"  {context}")
-            lines.append(f"\n  Kalibracja: {br.training_level} "
+            lines.append(f"\n  Kalibracja: {lvl} "
                          f"({br.n}/{T_CALIBRATED} próbek, nauczone z Twoich danych)")
         else:
             lines = [f"🌡 {head}  (workload: {bn})",
@@ -450,7 +487,7 @@ class ThermalBaseline:
                      f"  Normal range: {br.p5:.0f}–{br.p95:.0f}{unit} (σ={br.sigma:.1f}{unit})"]
             if context:
                 lines.append(f"  {context}")
-            lines.append(f"\n  Calibration: {br.training_level} "
+            lines.append(f"\n  Calibration: {lvl} "
                          f"({br.n}/{T_CALIBRATED} samples, learned from your own data)")
         return "\n".join(lines)
 
@@ -549,6 +586,7 @@ class ThermalBaseline:
                     }
 
             rows, interval = self._query_db_since(last_ts)
+            spans = self.game_spans()
             if not rows:
                 self._last_rebuild = time.time()
                 return 0
@@ -564,7 +602,8 @@ class ThermalBaseline:
                     min_ts = ts
                 cpu_l  = float(row.get("cpu_load", -1.0) or -1.0)
                 gpu_l  = float(row.get("gpu_load", -1.0) or -1.0)
-                bucket = self.classify(max(cpu_l, 0.0), max(gpu_l, 0.0))
+                bucket = ("gaming" if _in_spans(ts, spans)
+                          else self.classify(max(cpu_l, 0.0), max(gpu_l, 0.0)))
                 folded = False
                 for m, cfg in _METRICS.items():
                     v = float(row.get(m, -1.0) or -1.0)
@@ -589,6 +628,9 @@ class ThermalBaseline:
                                              + processed * interval)
                 self._raw["buckets"]     = buckets
                 self._raw["last_ts"]     = max_ts
+                # finished games already learned are not needed any more
+                self._raw["game_spans"] = [s for s in self._raw.get("game_spans", [])
+                                           if s[1] is None or s[1] > max_ts]
                 self._raw["last_update"] = time.time()
                 self._raw["version"]     = VERSION
                 # when did we first start observing this machine? (earliest
@@ -627,6 +669,37 @@ class ThermalBaseline:
                 self._raw["last_ts"] = 0.0
                 self._raw["observed_min"] = 0.0
             self._raw.pop("refold_pending", None)
+
+    # ── Detected games (2026-11-28) ───────────────────────────────────────────
+    # "gaming" was GPU >= 60 % only, so games held back by RAM or CPU were
+    # learned as light/medium (the learning check: 14 game sessions, 190
+    # "gaming" minutes). A minute recorded while a detected game ran is
+    # gaming. Learning only folds new minutes, so what was learned before
+    # stays as it was: no refold, nothing to migrate.
+
+    MAX_SPANS = 200
+
+    def note_game(self, event: str, now: float = None) -> None:
+        """Start or end of a detected game (from proactive_monitor)."""
+        now = time.time() if now is None else float(now)
+        with self._lock:
+            spans = [list(s) for s in self._raw.get("game_spans", [])]
+            open_ = [s for s in spans if s[1] is None]
+            if event == "start":
+                if not open_:
+                    spans.append([now, None])
+            elif event == "end":
+                for s in open_:
+                    s[1] = now
+            else:
+                return
+            self._raw["game_spans"] = spans[-self.MAX_SPANS:]
+        self._save_json()
+
+    def game_spans(self) -> list:
+        """[(start, end or None)] of detected games not yet learned."""
+        with self._lock:
+            return [tuple(s) for s in self._raw.get("game_spans", [])]
 
     def maybe_rebuild(self, min_interval_s: float = 300.0) -> None:
         """Trigger an async incremental fold only if older than min_interval_s."""
@@ -697,6 +770,11 @@ class ThermalBaseline:
             with open(_PREFS_PATH, encoding="utf-8") as f:
                 raw = json.load(f)
             if raw.get("version") == VERSION:
+                # a game still "running" from before this start was cut off
+                # (closed app, crash): its end is unknown, so it is dropped
+                # rather than turning every later minute into gaming
+                raw["game_spans"] = [s for s in raw.get("game_spans", [])
+                                     if isinstance(s, list) and len(s) == 2 and s[1] is not None]
                 self._raw = raw
                 return
             if raw.get("version") == 3:

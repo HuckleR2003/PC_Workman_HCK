@@ -37,6 +37,13 @@ _GPU_SMI: dict = {}
 _GPU_SMI_TS: float = 0.0
 
 
+def _smi_num(x: str) -> float:
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return -1.0
+
+
 def fetch_gpu_smi() -> dict:
     """GPU stats via nvidia-smi, cached 1.5 s. {} / ok=False when unavailable."""
     global _GPU_SMI, _GPU_SMI_TS
@@ -48,7 +55,7 @@ def fetch_gpu_smi() -> dict:
         r = _sp.run(
             ["nvidia-smi",
              "--query-gpu=temperature.gpu,power.draw,clocks.gr,clocks.mem,"
-             "utilization.gpu,memory.used,memory.total,name",
+             "utilization.gpu,memory.used,memory.total,fan.speed,name",
              "--format=csv,noheader,nounits"],
             capture_output=True, text=True, errors="replace", timeout=3,
             creationflags=getattr(_sp, "CREATE_NO_WINDOW", 0),
@@ -63,7 +70,10 @@ def fetch_gpu_smi() -> dict:
                 "usage":     float(p[4]),
                 "mem_used":  int(p[5]),
                 "mem_total": int(p[6]),
-                "name":      p[7] if len(p) > 7 else "NVIDIA GPU",
+                # fan.speed is "[N/A]" on cards without a readable fan
+                # (laptops); -1 then (2026-11-21, DeepMonitor's GPU fan row)
+                "fan_pct":   _smi_num(p[7]) if len(p) > 8 else -1.0,
+                "name":      (p[8] if len(p) > 8 else p[7] if len(p) > 7 else "NVIDIA GPU"),
                 "ok":        True,
             }
     except Exception:
@@ -154,6 +164,15 @@ def _walk_sensor_tree(node: dict, acc: dict) -> None:
             acc["volt_33v"] = num
         elif not is_temp:
             pass
+        elif sid.startswith("/lpc/"):
+            # every temperature of the board's sensor chip, named as LHM
+            # names them, for DeepMonitor's Motherboard rows and the false
+            # sensor check (2026-11-21); System/VRM picks stay below
+            acc.setdefault("mb_temps", []).append({"name": text.strip() or "Temperature", "c": num})
+            if "vrm" in tl and "temp" not in tl:
+                acc["temp_vrm"] = num
+            elif ("motherboard" in tl or tl == "system" or "systin" in tl or "temp1" in tl):
+                acc["temp_sys"] = num
         elif "vrm" in tl and "temp" not in tl:
             acc["temp_vrm"] = num
         elif ("motherboard" in tl or tl == "system" or "systin" in tl
@@ -269,6 +288,36 @@ class LiveCollector:
                 pass
             self._stop.wait(TICK_S)
 
+    @staticmethod
+    def _sanity(patch: dict, mb: dict) -> None:
+        """False sensors out (core/sensor_sanity.py): a flagged reading is
+        written as -1 so alerts, the history database and the learned normal
+        skip it; DeepMonitor shows the raw value marked, from `sensor_flags`
+        and `mb_raw` (2026-11-21)."""
+        try:
+            from core.sensor_sanity import sanity
+        except Exception:
+            return
+        sanity.note_load(patch.get("cpu_load"))
+        raw = {}
+        if patch.get("cpu_temp_src") == "sensor":
+            raw["cpu_temp"] = patch.get("cpu_temp", -1.0)
+            if sanity.check("cpu_temp", raw["cpu_temp"], "temp"):
+                patch["cpu_temp"] = -1.0
+                patch["cpu_temp_src"] = "flagged"
+        for key, kind in (("mb_temp_sys", "temp"), ("mb_temp_vrm", "temp"),
+                          ("mb_volt_12v", "volt"), ("mb_volt_5v", "volt"),
+                          ("mb_volt_33v", "volt"), ("mb_volt_vcore", "volt"),
+                          ("mb_volt_gpu", "volt")):
+            v = patch.get(key, -1.0)
+            raw[key] = v
+            if v is not None and v >= 0 and sanity.check(key, v, kind):
+                patch[key] = -1.0
+        for t in patch.get("mb_temps", []):
+            t["flag"] = sanity.check("mbt:" + t["name"], t["c"], "temp")
+        patch["mb_raw"] = raw
+        patch["sensor_flags"] = sanity.flags()
+
     def _collect_once(self) -> None:
         from hck_gpt.data import live_sensors as ls
         self._tick += 1
@@ -277,7 +326,8 @@ class LiveCollector:
         # CPU basics (psutil)
         try:
             import psutil
-            patch["cpu_load"] = float(psutil.cpu_percent(interval=None))
+            from utils.cpu_sampler import percent as _cpu_pct
+            patch["cpu_load"] = float(_cpu_pct("live_collector"))
             # The real clock (2026-11-20). psutil reports the BASE clock on
             # Windows ("2500 MHz" on an i5-12400F running at 4400), and every
             # screen that read cpu_mhz showed it: My PC's "Current", the
@@ -327,6 +377,7 @@ class LiveCollector:
             patch["gpu_vram_pct"] = smi.get("mem_used", 0) / total * 100.0
             if smi.get("name"):
                 patch["gpu_name"] = smi["name"]
+            patch["gpu_fan_pct"] = float(smi.get("fan_pct", -1.0))
 
         # Motherboard volts/temps (OHM/LHM web, self-cached)
         mb = fetch_mb_sensors()
@@ -338,6 +389,8 @@ class LiveCollector:
         patch["mb_temp_sys"] = mb.get("temp_sys", -1.0)
         patch["mb_temp_vrm"] = mb.get("temp_vrm", -1.0)
         patch["mb_source"]   = mb.get("source", "")
+        patch["mb_temps"]    = [dict(t) for t in mb.get("mb_temps", [])]
+        self._sanity(patch, mb)
         # Fan RPM: measured values only, [] when no sensor daemon answers.
         # core.fan_sensors is the one place the UI reads them from.
         try:

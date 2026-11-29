@@ -18,6 +18,7 @@ Design constraints (why this is safe):
     that triggered it
 """
 
+from utils.cpu_sampler import percent as _cpu_pct  # own CPU window (utils/cpu_sampler.py)
 import json
 import os
 import threading
@@ -64,7 +65,7 @@ def _metrics() -> dict:
         import psutil
         out["ram_pct"] = float(psutil.virtual_memory().percent)
         if out["cpu_load"] < 0:
-            out["cpu_load"] = float(psutil.cpu_percent(interval=None))
+            out["cpu_load"] = float(_cpu_pct("opt_receipts"))
     except Exception:
         pass
     return out

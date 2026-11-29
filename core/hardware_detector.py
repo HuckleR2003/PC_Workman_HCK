@@ -125,6 +125,49 @@ def parse_cim_date(raw):
     return None
 
 
+_NOT_A_GPU = ("basic display", "basic render", "remote display", "virtual", "parsec",
+              "idd", "displaylink", "citrix", "vmware", "hyper-v")
+_INTEGRATED = ("uhd graphics", "hd graphics", "iris", "radeon(tm) graphics",
+               "radeon graphics", "vega 8", "vega 7", "vega 6", "vega 3",
+               "intel(r) graphics", "arc(tm) graphics", "780m", "760m", "680m", "660m", "890m", "880m")
+
+
+def pick_gpu_row(rows: list, name: str = "") -> dict:
+    """The Win32_VideoController row of the card that matters (2026-11-28).
+
+    rows[0] was taken. On a laptop with Intel UHD + RTX, or a desktop with
+    a Radeon card next to the CPU's graphics, the first row is often the
+    integrated one: the name read "Intel(R) UHD Graphics" with an RX 6600
+    in the PC, and the driver age (part of the health score) was the
+    Intel driver's. The row named like the NVIDIA card nvidia-smi found
+    wins; else a dedicated card; else the integrated one; virtual and
+    remote-desktop adapters last."""
+    rows = [r for r in rows if isinstance(r, dict)]
+    if not rows:
+        return {}
+    want = (name or "").strip().lower()
+    if want and want != "not detected":
+        for r in rows:
+            n = (r.get("name") or "").strip().lower()
+            if n and (n == want or want in n or n in want):
+                return r
+
+    def rank(r):
+        n = (r.get("name") or "").lower()
+        if not n or any(w in n for w in _NOT_A_GPU):
+            kind = 0
+        elif any(w in n for w in _INTEGRATED):
+            kind = 1
+        else:
+            kind = 2
+        try:
+            ram = int(r.get("adapterram", 0) or 0)
+        except (TypeError, ValueError):
+            ram = 0
+        return (kind, ram)
+    return max(rows, key=rank)
+
+
 def _fmt_driver_date(raw: str) -> str:
     dt = parse_cim_date(raw)
     if dt is not None:
@@ -247,7 +290,7 @@ class HardwareDetector:
         rows = _wmic("path Win32_VideoController",
                      ["name", "adapterram", "driverversion", "driverdate"])
         if rows:
-            r = rows[0]
+            r = pick_gpu_row(rows, info["name"])
             if info["name"] == "Not detected":
                 info["name"] = r.get("name", "Unknown GPU") or "Unknown GPU"
             ram_b = int(r.get("adapterram", 0) or 0)
@@ -278,7 +321,10 @@ class HardwareDetector:
             except Exception:
                 pass
 
-        rows = _wmic("memorychip", ["capacity", "speed", "formfactor", "manufacturer"])
+        # partnumber + configuredclockspeed (2026-11-28): what the stick was
+        # built for and what it runs at, so "XMP is off" is a fact
+        rows = _wmic("memorychip", ["capacity", "speed", "formfactor", "manufacturer",
+                                    "partnumber", "configuredclockspeed"])
         info["slots_used"] = len(rows)
         _ff_map = {8: "DIMM", 12: "SO-DIMM", 13: "SO-DIMM"}
         for r in rows:
@@ -294,6 +340,8 @@ class HardwareDetector:
                 "speed_mhz": speed,
                 "form_factor": ff,
                 "manufacturer": r.get("manufacturer", "").strip(),
+                "part_number": str(r.get("partnumber", "") or "").strip(),
+                "configured_mhz": int(r.get("configuredclockspeed", 0) or 0),
             })
         return info
 

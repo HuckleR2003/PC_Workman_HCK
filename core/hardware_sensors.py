@@ -168,7 +168,8 @@ class HardwareSensors:
                 }
 
             # CPU Usage
-            cpu_percent = psutil.cpu_percent(interval=None)
+            from utils.cpu_sampler import percent as _cpu_pct
+            cpu_percent = _cpu_pct("hardware_sensors")
             sensors['sensors']['Total Usage'] = {
                 'value': f"{int(cpu_percent)}%",
                 'raw': cpu_percent,
@@ -177,7 +178,7 @@ class HardwareSensors:
             }
 
             # Per-core usage
-            per_core = psutil.cpu_percent(interval=None, percpu=True)
+            per_core = _cpu_pct("hardware_sensors", percpu=True)
             for i, usage in enumerate(per_core):
                 sensors['sensors'][f'Core #{i} Usage'] = {
                     'value': f"{int(usage)}%",

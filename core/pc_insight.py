@@ -243,62 +243,85 @@ _ERR_QUERY = ("*[System[(Level=1 or Level=2 or Level=3) and "
               "EventID=41 or EventID=1001 or EventID=6008)]]")
 
 
+_EV_RE = None
+
+
+def parse_event_xml(xml: str) -> list:
+    """[(local datetime, event id, provider in lower case)] from `wevtutil qe
+    /f:xml`. The XML's SystemTime is real UTC. The text format (/f:text) is not:
+    it prints LOCAL time with a "Z", and reading that Z as UTC put every event
+    an hour late in Poland (the chat said 14:31 for a restart at 13:31,
+    found 2026-11-29 against Event Viewer)."""
+    import re
+    global _EV_RE
+    if _EV_RE is None:
+        _EV_RE = (re.compile(r"<Event[ >].*?</Event>", re.S),
+                  re.compile(r"<Provider Name=['\"]([^'\"]+)"),
+                  re.compile(r"<EventID[^>]*>(\d+)</EventID>"),
+                  re.compile(r"SystemTime=['\"](\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)"))
+    ev_re, prov_re, id_re, time_re = _EV_RE
+    out = []
+    for block in ev_re.findall(xml or ""):
+        p, i, t = prov_re.search(block), id_re.search(block), time_re.search(block)
+        if not (i and t):
+            continue
+        try:
+            utc = _dt.datetime.strptime(t.group(1), "%Y-%m-%dT%H:%M:%S")
+        except ValueError:
+            continue
+        local = utc.replace(tzinfo=_dt.timezone.utc).astimezone().replace(tzinfo=None)
+        out.append((local, int(i.group(1)), (p.group(1) if p else "").lower()))
+    return out
+
+
+def system_events(query: str, count: int = 200, timeout: float = 8) -> list:
+    """Newest first, from the Windows System log: [(local datetime, id, provider)].
+    None when the log could not be read."""
+    import subprocess
+    try:
+        raw = subprocess.run(
+            ["wevtutil", "qe", "System", f"/q:{query}", f"/c:{count}", "/rd:true", "/f:xml"],
+            capture_output=True, timeout=timeout,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
+    except Exception:
+        return None
+    return parse_event_xml(raw.decode("utf-8", errors="replace"))
+
+
 def hardware_errors(days: int = 30) -> dict:
     """{"whea": n, "disk": n, "ntfs": n, "restart": n, "bsod": n, "last": dt}
     over `days`, cached 10 minutes."""
     def _read():
-        import subprocess
         out = {"whea": 0, "disk": 0, "ntfs": 0, "restart": 0, "bsod": 0,
                "unexpected": 0, "last": None, "ok": False}
-        try:
-            raw = subprocess.run(
-                ["wevtutil", "qe", "System", f"/q:{_ERR_QUERY}", "/c:200", "/rd:true", "/f:text"],
-                capture_output=True, timeout=8,
-                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
-            text = raw.decode("utf-8", errors="replace")
-        except Exception:
+        events = system_events(_ERR_QUERY, 200, 8)
+        if events is None:
             return out
         out["ok"] = True
         since = _dt.datetime.now() - _dt.timedelta(days=days)
-        src, date = "", None
-        for line in text.splitlines():
-            line = line.strip()
-            if line.startswith("Source:"):
-                src = line.split(":", 1)[1].strip().lower()
-            elif line.startswith("Date:"):
-                try:
-                    utc = _dt.datetime.strptime(line.split(":", 1)[1].strip()[:19],
-                                                "%Y-%m-%dT%H:%M:%S")
-                    date = utc.replace(tzinfo=_dt.timezone.utc).astimezone().replace(tzinfo=None)
-                except Exception:
-                    date = None
-            elif line.startswith("Event ID:") and date is not None:
-                if date < since:
+        for date, eid, src in events:
+            if date < since:
+                continue
+            if "whea" in src:
+                out["whea"] += 1
+            elif src in ("disk", "stornvme", "storahci"):
+                out["disk"] += 1
+            elif src == "ntfs":
+                # file-system damage only; 137 (transaction log after an
+                # unclean shutdown) and friends are not a failing drive
+                if eid not in (55, 98, 130, 140):
                     continue
-                try:
-                    eid = int(line.split(":", 1)[1].strip())
-                except ValueError:
-                    continue
-                if "whea" in src:
-                    out["whea"] += 1
-                elif src in ("disk", "stornvme", "storahci"):
-                    out["disk"] += 1
-                elif src == "ntfs":
-                    # file-system damage only; 137 (transaction log after an
-                    # unclean shutdown) and friends are not a failing drive
-                    if eid not in (55, 98, 130, 140):
-                        continue
-                    out["ntfs"] += 1
-                elif eid == 41:
-                    out["restart"] += 1
-                elif eid == 1001:
-                    out["bsod"] += 1
-                elif eid == 6008:
-                    out["unexpected"] += 1
-                else:
-                    continue
-                if out["last"] is None or date > out["last"]:
-                    out["last"] = date
+                out["ntfs"] += 1
+            elif eid == 41:
+                out["restart"] += 1
+            elif eid == 1001:
+                out["bsod"] += 1
+            elif eid == 6008:
+                out["unexpected"] += 1
+            else:
+                continue
+            if out["last"] is None or date > out["last"]:
+                out["last"] = date
         return out
     return _cached(f"hwerr{days}", 600, _read)
 
@@ -503,8 +526,20 @@ def findings(deep: bool = True) -> list:
             out.append({"sev": 0, "code": "ram_ok", "data": {"gb": ram_gb, "avg": ram["avg"]}})
     try:
         spd = int(_hw().get("ram_speed_mhz") or 0)
-        if spd in (2133, 2400, 4800):
-            out.append({"sev": 1, "code": "xmp_off", "data": {"mhz": spd}})
+        # 2026-11-28: the sticks' part numbers say what they were built for;
+        # a kit rated 3200 running at 2133 is XMP off for certain. The typical
+        # JEDEC speeds stay as the guess when the part number is unknown.
+        rated = 0
+        try:
+            from core.hardware_compat import current_platform, ram_facts
+            f = ram_facts(current_platform())
+            if f["xmp_off"]:
+                rated = f["rated"]
+                spd = f["running"] or spd
+        except Exception:
+            pass
+        if rated or spd in (2133, 2400, 4800):
+            out.append({"sev": 1, "code": "xmp_off", "data": {"mhz": spd, "rated": rated}})
     except Exception:
         pass
     try:

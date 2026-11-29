@@ -327,6 +327,83 @@ CPUS = {
     "i9-12900": ("LGA1700", 12, 16, 24, 65, True),
     "i9-13900": ("LGA1700", 13, 24, 32, 65, True),
     "i9-14900": ("LGA1700", 14, 24, 32, 65, True),
+    # ── Additions (2026-11-28): +68, every socket, older and budget parts ──
+    # LGA1150
+    "i3-4150": ("LGA1150", 4, 2, 4, 54, True),
+    "i3-4170": ("LGA1150", 4, 2, 4, 54, True),
+    "i5-4440": ("LGA1150", 4, 4, 4, 84, True),
+    "i5-4670k": ("LGA1150", 4, 4, 4, 84, True),
+    "i5-4690": ("LGA1150", 4, 4, 4, 84, True),
+    "pentium g3258": ("LGA1150", 4, 2, 2, 53, True),
+    "pentium g3220": ("LGA1150", 4, 2, 2, 54, True),
+    "xeon e3-1230 v3": ("LGA1150", 4, 4, 8, 80, False),
+    "xeon e3-1241 v3": ("LGA1150", 4, 4, 8, 80, False),
+    # LGA1151
+    "i3-6300": ("LGA1151", 6, 2, 4, 51, True),
+    "i3-7350k": ("LGA1151", 7, 2, 4, 60, True),
+    "i5-6600": ("LGA1151", 6, 4, 4, 65, True),
+    "i5-7600": ("LGA1151", 7, 4, 4, 65, True),
+    "pentium g4400": ("LGA1151", 6, 2, 2, 54, True),
+    "pentium g4600": ("LGA1151", 7, 2, 4, 51, True),
+    # LGA1151-2
+    "i3-8300": ("LGA1151-2", 8, 4, 4, 62, True),
+    "i3-9100": ("LGA1151-2", 9, 4, 4, 65, True),
+    "i5-8600": ("LGA1151-2", 8, 6, 6, 65, True),
+    "i5-9500": ("LGA1151-2", 9, 6, 6, 65, True),
+    "i5-9600kf": ("LGA1151-2", 9, 6, 6, 95, False),
+    "i7-9700kf": ("LGA1151-2", 9, 8, 8, 95, False),
+    "i9-9900": ("LGA1151-2", 9, 8, 16, 65, True),
+    "i9-9900ks": ("LGA1151-2", 9, 8, 16, 127, True),
+    "pentium g5600": ("LGA1151-2", 8, 2, 4, 54, True),
+    "pentium g5420": ("LGA1151-2", 9, 2, 4, 54, True),
+    # LGA1200
+    "i3-10300": ("LGA1200", 10, 4, 8, 62, True),
+    "i3-10320": ("LGA1200", 10, 4, 8, 65, True),
+    "i5-10600": ("LGA1200", 10, 6, 12, 65, True),
+    "i9-10900": ("LGA1200", 10, 10, 20, 65, True),
+    "i9-10900f": ("LGA1200", 10, 10, 20, 65, False),
+    "i9-11900": ("LGA1200", 11, 8, 16, 65, True),
+    "i9-11900f": ("LGA1200", 11, 8, 16, 65, False),
+    "pentium g6405": ("LGA1200", 10, 2, 4, 58, True),
+    "celeron g5905": ("LGA1200", 10, 2, 2, 58, True),
+    # LGA1700
+    "i3-12300": ("LGA1700", 12, 4, 8, 60, True),
+    "i5-12490f": ("LGA1700", 12, 6, 12, 65, False),
+    "i5-13600": ("LGA1700", 13, 14, 20, 65, True),
+    "i5-14600": ("LGA1700", 14, 14, 20, 65, True),
+    "i9-12900f": ("LGA1700", 12, 16, 24, 65, False),
+    "i9-13900f": ("LGA1700", 13, 24, 32, 65, False),
+    "i9-14900f": ("LGA1700", 14, 24, 32, 65, False),
+    "pentium g7400": ("LGA1700", 12, 2, 4, 46, True),
+    "celeron g6900": ("LGA1700", 12, 2, 2, 46, True),
+    # AM4
+    "ryzen 3 1300x": ("AM4", 1, 4, 4, 65, False),
+    "ryzen 5 1500x": ("AM4", 1, 4, 8, 65, False),
+    "athlon 200ge": ("AM4", 1, 2, 4, 35, True),
+    "athlon 3000g": ("AM4", 2, 2, 4, 35, True),
+    "ryzen 5 3500": ("AM4", 3, 6, 6, 65, False),
+    "ryzen 5 3500x": ("AM4", 3, 6, 6, 65, False),
+    "ryzen 5 3600xt": ("AM4", 3, 6, 12, 95, False),
+    "ryzen 7 3800xt": ("AM4", 3, 8, 16, 105, False),
+    "ryzen 9 3900": ("AM4", 3, 12, 24, 65, False),
+    "ryzen 9 3900xt": ("AM4", 3, 12, 24, 105, False),
+    "ryzen 3 5300g": ("AM4", 5, 4, 8, 65, True),
+    "ryzen 5 5600t": ("AM4", 5, 6, 12, 65, False),
+    "ryzen 5 5600x3d": ("AM4", 5, 6, 12, 105, False),
+    "ryzen 7 5700": ("AM4", 5, 8, 16, 65, False),
+    "ryzen 7 5800": ("AM4", 5, 8, 16, 65, False),
+    "ryzen 9 5900": ("AM4", 5, 12, 24, 65, False),
+    # AM5
+    "ryzen 3 8300g": ("AM5", 8, 4, 8, 65, True),
+    "ryzen 5 7400f": ("AM5", 7, 6, 12, 65, False),
+    "ryzen 5 7600x3d": ("AM5", 7, 6, 12, 65, True),
+    "ryzen 7 8700f": ("AM5", 8, 8, 16, 65, False),
+    # AM3+
+    "fx-4300": ("AM3+", 0, 4, 4, 95, False),
+    "fx-6350": ("AM3+", 0, 6, 6, 125, False),
+    "fx-8300": ("AM3+", 0, 8, 8, 95, False),
+    "fx-8370": ("AM3+", 0, 8, 8, 125, False),
+    "fx-9590": ("AM3+", 0, 8, 8, 220, False),
 }
 
 # ── GPUs: key -> (vram_gb, tdp_w, recommended_psu_w, perf_index, year) ───────
@@ -423,6 +500,74 @@ GPUS = {
     "gtx 1630": (4, 75, 300, 4, 2022),
     "rx 6400": (4, 53, 400, 8, 2022),
     "rx 9060": (8, 150, 500, 30, 2025),
+    # ── Additions (2026-11-28): +63 ──
+    # older desktop cards (still in many PCs)
+    "gt 710": (2, 19, 300, 1, 2014),
+    "gt 730": (2, 38, 300, 1, 2014),
+    "gt 1030": (2, 30, 300, 1, 2017),
+    "gtx 650": (1, 64, 400, 1, 2012),
+    "gtx 660": (2, 140, 450, 2, 2012),
+    "gtx 660 ti": (2, 150, 450, 3, 2012),
+    "gtx 670": (2, 170, 500, 3, 2012),
+    "gtx 680": (2, 195, 550, 4, 2012),
+    "gtx 760": (2, 170, 500, 3, 2013),
+    "gtx 770": (2, 230, 600, 4, 2013),
+    "gtx 780": (3, 250, 600, 5, 2013),
+    "gtx 780 ti": (3, 250, 600, 6, 2013),
+    "gtx 950": (2, 90, 350, 3, 2015),
+    "rx 460": (4, 75, 350, 2, 2016),
+    "rx 470": (4, 120, 450, 5, 2016),
+    "rx 480": (8, 150, 500, 6, 2016),
+    "rx 550": (2, 50, 300, 1, 2017),
+    "rx 560": (4, 75, 350, 3, 2017),
+    "rx vega 56": (8, 210, 650, 11, 2017),
+    "rx vega 64": (8, 295, 750, 13, 2017),
+    "radeon vii": (16, 300, 750, 17, 2019),
+    "rtx 5050": (8, 130, 550, 21, 2025),
+    "arc a310": (4, 75, 300, 4, 2022),
+    # laptop GPUs: a laptop's card cannot be swapped, but it must be named
+    # right ("RTX 4060 Laptop GPU" was read as the desktop RTX 4060). Power
+    # (TGP) varies by laptop: tdp is the usual top; psu 0 = not applicable.
+    "mx 450 laptop": (2, 25, 0, 2, 2020),
+    "mx 550 laptop": (2, 25, 0, 2, 2022),
+    "gtx 1650 laptop": (4, 50, 0, 5, 2019),
+    "gtx 1650 ti laptop": (4, 50, 0, 6, 2020),
+    "gtx 1660 ti laptop": (6, 80, 0, 9, 2019),
+    "rtx 2050 laptop": (4, 45, 0, 5, 2021),
+    "rtx 2060 laptop": (6, 90, 0, 13, 2019),
+    "rtx 2070 laptop": (8, 115, 0, 15, 2019),
+    "rtx 2080 laptop": (8, 150, 0, 18, 2019),
+    "rtx 3050 laptop": (4, 80, 0, 9, 2021),
+    "rtx 3050 ti laptop": (4, 80, 0, 10, 2021),
+    "rtx 3060 laptop": (6, 115, 0, 17, 2021),
+    "rtx 3070 laptop": (8, 125, 0, 22, 2021),
+    "rtx 3070 ti laptop": (8, 125, 0, 24, 2022),
+    "rtx 3080 laptop": (8, 150, 0, 26, 2021),
+    "rtx 3080 ti laptop": (16, 150, 0, 31, 2022),
+    "rtx 4050 laptop": (6, 115, 0, 16, 2023),
+    "rtx 4060 laptop": (8, 115, 0, 20, 2023),
+    "rtx 4070 laptop": (8, 115, 0, 23, 2023),
+    "rtx 4080 laptop": (12, 150, 0, 40, 2023),
+    "rtx 4090 laptop": (16, 150, 0, 48, 2023),
+    "rtx 5060 laptop": (8, 115, 0, 22, 2025),
+    "rtx 5070 laptop": (8, 115, 0, 25, 2025),
+    "rtx 5070 ti laptop": (12, 140, 0, 32, 2025),
+    "rtx 5080 laptop": (16, 175, 0, 45, 2025),
+    "rtx 5090 laptop": (24, 175, 0, 55, 2025),
+    "rx 6500m": (4, 50, 0, 7, 2022),
+    "rx 6600m": (8, 100, 0, 17, 2021),
+    "rx 6650m": (8, 120, 0, 18, 2022),
+    "rx 6700m": (10, 135, 0, 21, 2021),
+    "rx 6800m": (12, 145, 0, 25, 2021),
+    "rx 6850m xt": (12, 165, 0, 27, 2022),
+    "rx 7600s": (8, 75, 0, 16, 2023),
+    "rx 7600m": (8, 90, 0, 18, 2023),
+    "rx 7600m xt": (8, 120, 0, 20, 2023),
+    "rx 7700s": (8, 100, 0, 20, 2023),
+    "arc a370m": (4, 50, 0, 6, 2022),
+    "arc a550m": (8, 80, 0, 9, 2022),
+    "arc a730m": (12, 120, 0, 13, 2022),
+    "arc a770m": (16, 150, 0, 17, 2022),
 }
 
 GPU_NOTES = {
@@ -440,7 +585,7 @@ GPU_NOTES = {
 def _fmt_model(token: str) -> str:
     """'i5-11400f' -> 'i5-11400F', 'ryzen 7 5800x3d' -> 'Ryzen 7 5800X3D',
     'rx 7900 xtx' -> 'RX 7900 XTX', 'gtx 1660 super' -> 'GTX 1660 SUPER'."""
-    up_words = {"rx", "gtx", "rtx", "xt", "xtx", "gre", "super"}
+    up_words = {"rx", "gtx", "rtx", "xt", "xtx", "gre", "super", "gt", "mx"}
     out = []
     for w in token.split():
         if w in up_words:
@@ -490,18 +635,332 @@ def gpu_record(key: str):
     if not row:
         return None
     vram, tdp, psu, perf, year = row
-    if key.startswith("rx"):
-        label = "AMD Radeon " + _fmt_model(key)
-    elif key.startswith("arc"):
-        label = "Intel " + _fmt_model(key)
+    laptop = key.endswith(" laptop") or (key.startswith(("rx ", "arc ")) and key.split()[1][-1:] in ("m", "s")) \
+        or key.endswith(" m xt") or key.endswith("m xt")
+    base = key[:-len(" laptop")] if key.endswith(" laptop") else key
+    if key == "radeon vii":
+        label = "AMD Radeon VII"
+    elif base.startswith("rx"):
+        label = "AMD Radeon " + _fmt_model(base).replace("Vega", "Vega")
+    elif base.startswith("arc"):
+        label = "Intel " + _fmt_model(base)
+    elif base.startswith("mx"):
+        label = "NVIDIA GeForce " + base.upper()
     else:
-        label = "NVIDIA GeForce " + _fmt_model(key)
+        label = "NVIDIA GeForce " + _fmt_model(base)
+    if key.endswith(" laptop"):
+        label += " Laptop GPU"
+    note = GPU_NOTES.get(key, "")
+    if laptop and not note:
+        note = ("A laptop graphics chip: it cannot be swapped, and its speed depends on the "
+                "power limit the laptop maker set (TGP).")
     return {"key": key, "kind": "gpu", "vram_gb": vram, "tdp": tdp,
-            "rec_psu": psu, "perf": perf, "year": year,
-            "note": GPU_NOTES.get(key, ""), "label": label}
+            "rec_psu": psu, "perf": perf, "year": year, "laptop": bool(laptop),
+            "note": note, "label": label}
+
+
+# ── Motherboards (2026-11-28) ────────────────────────────────────────────────
+# Popular boards as Windows names them (Win32_BaseBoard Product, folded:
+# lowercase, punctuation as spaces). The chipset is what the engine already
+# reasons with; slots says how many RAM sticks fit, the thing a board's NAME
+# does not tell and RAM advice needs ("2 slots, 1 used: add the same stick").
+# key -> (chipset, form factor, ram slots, ddr)
+BOARDS = {
+    # MSI
+    "pro b760m e ddr4": ("B760", "mATX", 2, "DDR4"),
+    "pro b760m a wifi ddr4": ("B760", "mATX", 4, "DDR4"),
+    "mag b760 tomahawk wifi ddr4": ("B760", "ATX", 4, "DDR4"),
+    "mag b760m mortar wifi": ("B760", "mATX", 4, "DDR5"),
+    "pro z790 p wifi": ("Z790", "ATX", 4, "DDR5"),
+    "mag z790 tomahawk wifi": ("Z790", "ATX", 4, "DDR5"),
+    "mag b660m mortar ddr4": ("B660", "mATX", 4, "DDR4"),
+    "pro b660m a ddr4": ("B660", "mATX", 4, "DDR4"),
+    "pro h610m e ddr4": ("H610", "mATX", 2, "DDR4"),
+    "pro h610m g ddr4": ("H610", "mATX", 2, "DDR4"),
+    "pro b650 p wifi": ("B650", "ATX", 4, "DDR5"),
+    "mag b650 tomahawk wifi": ("B650", "ATX", 4, "DDR5"),
+    "pro b650m a wifi": ("B650", "mATX", 4, "DDR5"),
+    "pro x870 p wifi": ("X870", "ATX", 4, "DDR5"),
+    "mag b850 tomahawk max wifi": ("B850", "ATX", 4, "DDR5"),
+    "mag b550 tomahawk": ("B550", "ATX", 4, "DDR4"),
+    "mag b550m mortar": ("B550", "mATX", 4, "DDR4"),
+    "mag b550m bazooka": ("B550", "mATX", 4, "DDR4"),
+    "b550 a pro": ("B550", "ATX", 4, "DDR4"),
+    "mag x570 tomahawk wifi": ("X570", "ATX", 4, "DDR4"),
+    "mpg x570 gaming plus": ("X570", "ATX", 4, "DDR4"),
+    "b450 tomahawk max": ("B450", "ATX", 4, "DDR4"),
+    "b450m pro vdh max": ("B450", "mATX", 4, "DDR4"),
+    "b450m a pro max": ("B450", "mATX", 2, "DDR4"),
+    "a520m a pro": ("A520", "mATX", 2, "DDR4"),
+    "b460m a pro": ("B460", "mATX", 2, "DDR4"),
+    "z390 a pro": ("Z390", "ATX", 4, "DDR4"),
+    "b360m pro vdh": ("B360", "mATX", 4, "DDR4"),
+    "h310m pro vdh": ("H310", "mATX", 2, "DDR4"),
+    # ASUS
+    "prime b450m a": ("B450", "mATX", 4, "DDR4"),
+    "prime b450m k": ("B450", "mATX", 2, "DDR4"),
+    "rog strix b450 f gaming": ("B450", "ATX", 4, "DDR4"),
+    "tuf b450m plus gaming": ("B450", "mATX", 4, "DDR4"),
+    "prime b550m a": ("B550", "mATX", 4, "DDR4"),
+    "tuf gaming b550 plus": ("B550", "ATX", 4, "DDR4"),
+    "rog strix b550 f gaming": ("B550", "ATX", 4, "DDR4"),
+    "prime a520m k": ("A520", "mATX", 2, "DDR4"),
+    "tuf gaming x570 plus": ("X570", "ATX", 4, "DDR4"),
+    "prime b660m a d4": ("B660", "mATX", 4, "DDR4"),
+    "prime h610m e d4": ("H610", "mATX", 2, "DDR4"),
+    "tuf gaming b760 plus wifi": ("B760", "ATX", 4, "DDR5"),
+    "prime b760m a": ("B760", "mATX", 4, "DDR5"),
+    "prime z790 p": ("Z790", "ATX", 4, "DDR5"),
+    "rog strix z790 e gaming wifi": ("Z790", "ATX", 4, "DDR5"),
+    "rog strix z690 a gaming wifi d4": ("Z690", "ATX", 4, "DDR4"),
+    "tuf gaming b650 plus wifi": ("B650", "ATX", 4, "DDR5"),
+    "prime b650m a": ("B650", "mATX", 4, "DDR5"),
+    "rog strix b650e f gaming wifi": ("B650E", "ATX", 4, "DDR5"),
+    "prime b360m a": ("B360", "mATX", 4, "DDR4"),
+    "prime h310m e": ("H310", "mATX", 2, "DDR4"),
+    # Gigabyte
+    "b450 aorus elite": ("B450", "ATX", 4, "DDR4"),
+    "b450m ds3h": ("B450", "mATX", 4, "DDR4"),
+    "b450m s2h": ("B450", "mATX", 2, "DDR4"),
+    "b550 aorus elite": ("B550", "ATX", 4, "DDR4"),
+    "b550 gaming x": ("B550", "ATX", 4, "DDR4"),
+    "b550m ds3h": ("B550", "mATX", 4, "DDR4"),
+    "a520m s2h": ("A520", "mATX", 2, "DDR4"),
+    "x570 aorus elite": ("X570", "ATX", 4, "DDR4"),
+    "b660m ds3h ddr4": ("B660", "mATX", 4, "DDR4"),
+    "b760m ds3h ddr4": ("B760", "mATX", 4, "DDR4"),
+    "b760 gaming x ddr4": ("B760", "ATX", 4, "DDR4"),
+    "h610m s2h ddr4": ("H610", "mATX", 2, "DDR4"),
+    "z790 aorus elite ax": ("Z790", "ATX", 4, "DDR5"),
+    "b650 aorus elite ax": ("B650", "ATX", 4, "DDR5"),
+    "b650m ds3h": ("B650", "mATX", 4, "DDR5"),
+    "b365m ds3h": ("B365", "mATX", 4, "DDR4"),
+    "h310m s2": ("H310", "mATX", 2, "DDR4"),
+    # ASRock
+    "b450m hdv": ("B450", "mATX", 2, "DDR4"),
+    "b450m pro4": ("B450", "mATX", 4, "DDR4"),
+    "b550m pro4": ("B550", "mATX", 4, "DDR4"),
+    "b550 phantom gaming 4": ("B550", "ATX", 4, "DDR4"),
+    "a520m hdv": ("A520", "mATX", 2, "DDR4"),
+    "x570 phantom gaming 4": ("X570", "ATX", 4, "DDR4"),
+    "b660m pro rs": ("B660", "mATX", 4, "DDR4"),
+    "b760m pro rs": ("B760", "mATX", 4, "DDR5"),
+    "h610m hdv": ("H610", "mATX", 2, "DDR4"),
+    "b650m pro rs": ("B650", "mATX", 4, "DDR5"),
+    "b650 pro rs": ("B650", "ATX", 4, "DDR5"),
+}
+
+# the largest single stick a consumer board takes per generation (for the
+# "up to N GB" line; boards may list less, BIOS updates may add more)
+MAX_STICK_GB = {"DDR3": 8, "DDR4": 32, "DDR5": 48}
+
+
+def fold_board(text: str) -> str:
+    import re as _re
+    s = _re.sub(r"\([^)]*\)", " ", (text or "").lower())     # "(MS-7D48)"
+    s = _re.sub(r"[^a-z0-9]+", " ", s)
+    return " " + _re.sub(r"\s+", " ", s).strip() + " "
+
+
+def board_record(text: str):
+    """The library's board inside a Windows board name, longest match first:
+    'PRO B760M-E DDR4 (MS-7D48)' -> pro b760m e ddr4. None when unknown."""
+    hay = fold_board(text)
+    best = None
+    for key in BOARDS:
+        if f" {key} " in hay and (best is None or len(key) > len(best)):
+            best = key
+    if best is None:
+        return None
+    chipset, ff, slots, ddr = BOARDS[best]
+    return {"key": best, "kind": "board", "chipset": chipset, "form": ff, "slots": slots,
+            "ddr": ddr, "max_gb": slots * MAX_STICK_GB.get(ddr, 32)}
+
+
+# ── RAM part numbers (2026-11-28) ────────────────────────────────────────────
+# Windows reports each stick's part number (Win32_PhysicalMemory.PartNumber)
+# and the speed it runs at (ConfiguredClockSpeed). The part number says what
+# the kit was BUILT for: "F4-3200C16-8GTZRX" is G.Skill Trident Z RGB,
+# DDR4-3200 CL16, 8 GB. Running at 2133 means XMP is off, a fact, not a guess
+# from typical numbers. decode_ram_part() reads the public naming schemes of
+# the big brands; RAM_KITS lists known kits (and checks the decoder).
+_GSKILL_SERIES = {"gtzr": "Trident Z RGB", "gtzrx": "Trident Z RGB", "gtz": "Trident Z",
+                  "gtzn": "Trident Z Neo", "gtzc": "Trident Z", "gvk": "Ripjaws V",
+                  "gvkb": "Ripjaws V", "gvr": "Ripjaws V", "gvs": "Ripjaws V",
+                  "gis": "Aegis", "gnt": "Value", "grs": "Ripjaws S", "gtrs": "Trident Z Royal",
+                  "tz5rk": "Trident Z5 RGB", "tz5rs": "Trident Z5 RGB", "tz5k": "Trident Z5",
+                  "tz5nr": "Trident Z5 Neo RGB", "fx5": "Flare X5", "rs5k": "Ripjaws S5",
+                  "rs5w": "Ripjaws S5"}
+_CORSAIR_SERIES = {"k": "Vengeance LPX", "w": "Vengeance RGB Pro", "h": "Vengeance RGB",
+                   "t": "Dominator Platinum RGB", "d": "Dominator Platinum",
+                   "u": "Vengeance RGB Pro SL", "r": "Vengeance RGB RS"}
+_KINGSTON_SERIES = {"bb": "FURY Beast", "bba": "FURY Beast RGB", "bbe": "FURY Beast",
+                    "bbea": "FURY Beast RGB", "r": "FURY Renegade", "ra": "FURY Renegade RGB",
+                    "rs": "FURY Renegade", "rsa": "FURY Renegade RGB"}
+# JEDEC speed codes of OEM sticks (Samsung, SK hynix, Micron)
+_SAMSUNG_SPEED = {"cpb": 2133, "crc": 2400, "ctd": 2666, "cvf": 2933, "cwe": 3200,
+                  "cqk": 4800, "cwm": 5600}
+_HYNIX_SPEED = {"th": 2133, "tf": 2133, "ue": 2400, "vk": 2666, "wm": 2933, "xn": 3200,
+                "eb": 4800, "fb": 5600}
+_MICRON_SPEED = {"2g1": 2133, "2g3": 2400, "2g6": 2666, "2g9": 2933, "3g2": 3200,
+                 "4g8": 4800, "5g6": 5600}
+
+
+def decode_ram_part(part: str):
+    """{"brand", "series", "ddr", "speed", "cl", "gb", "sticks"} from a
+    module or kit part number, or None. gb = one stick; sticks = kit size."""
+    import re as _re
+    pn = (part or "").strip().upper()
+    if not pn:
+        return None
+    # G.Skill DDR4/DDR3: F4-3200C16D-16GVKB (kit total), F4-3200C16-8GTZRX (one stick)
+    m = _re.match(r"^F([34])-(\d{4})C(\d{2})([SDQO])?-(\d+)G([A-Z0-9]+)$", pn)
+    if m:
+        sticks = {"S": 1, "D": 2, "Q": 4, "O": 8}.get(m.group(4) or "S", 1)
+        total = int(m.group(5))
+        # the "G" of "8GTZRX" is the size's; the series code starts with it
+        return {"brand": "G.Skill", "series": _GSKILL_SERIES.get("g" + m.group(6).lower(), ""),
+                "ddr": f"DDR{m.group(1)}", "speed": int(m.group(2)), "cl": int(m.group(3)),
+                "gb": total // sticks if m.group(4) else total, "sticks": sticks}
+    # G.Skill DDR5: F5-6000J3038F16GX2-TZ5RK
+    m = _re.match(r"^F5-(\d{4})[A-Z](\d{2})\d{2}[A-Z](\d+)GX(\d)-([A-Z0-9]+)$", pn)
+    if m:
+        return {"brand": "G.Skill", "series": _GSKILL_SERIES.get(m.group(5).lower(), ""),
+                "ddr": "DDR5", "speed": int(m.group(1)), "cl": int(m.group(2)),
+                "gb": int(m.group(3)), "sticks": int(m.group(4))}
+    # Corsair: CMK16GX4M2B3200C16, CMK32GX5M2B6000C36 (total GB, sticks after M)
+    m = _re.match(r"^CM([A-Z])(\d+)GX([345])M(\d)[A-Z](\d{4})C(\d{2})", pn)
+    if m:
+        sticks = int(m.group(4))
+        return {"brand": "Corsair", "series": _CORSAIR_SERIES.get(m.group(1).lower(), ""),
+                "ddr": f"DDR{m.group(3)}", "speed": int(m.group(5)), "cl": int(m.group(6)),
+                "gb": int(m.group(2)) // sticks, "sticks": sticks}
+    # Kingston FURY: KF432C16BBK2/16, KF560C36BBEK2-32 (speed/100, kit total)
+    m = _re.match(r"^KF([45])(\d{2})C(\d{2})([A-Z]+?)(?:K(\d))?[/-](\d+)$", pn)
+    if m:
+        sticks = int(m.group(5) or 1)
+        return {"brand": "Kingston", "series": _KINGSTON_SERIES.get(m.group(4).lower(), "FURY"),
+                "ddr": f"DDR{m.group(1)}", "speed": int(m.group(2)) * 100, "cl": int(m.group(3)),
+                "gb": int(m.group(6)) // sticks, "sticks": sticks}
+    # Kingston HyperX (older): HX432C16FB3K2/16
+    m = _re.match(r"^HX([34])(\d{2})C(\d{2})([A-Z0-9]+?)(?:K(\d))?/(\d+)$", pn)
+    if m:
+        sticks = int(m.group(5) or 1)
+        return {"brand": "Kingston", "series": "HyperX FURY", "ddr": f"DDR{m.group(1)}",
+                "speed": int(m.group(2)) * 100, "cl": int(m.group(3)),
+                "gb": int(m.group(6)) // sticks, "sticks": sticks}
+    # Crucial Ballistix: BL2K8G32C16U4B (sticks K, GB each, speed/100, CL)
+    m = _re.match(r"^BL(?:(\d)K)?(\d+)G(\d{2})C(\d{2})U4", pn)
+    if m:
+        return {"brand": "Crucial", "series": "Ballistix", "ddr": "DDR4",
+                "speed": int(m.group(3)) * 100, "cl": int(m.group(4)),
+                "gb": int(m.group(2)), "sticks": int(m.group(1) or 1)}
+    # Crucial DDR5: CT16G48C40U5, CT2K16G56C46U5
+    m = _re.match(r"^CT(?:(\d)K)?(\d+)G(\d{2})C(\d{2})U5", pn)
+    if m:
+        return {"brand": "Crucial", "series": "", "ddr": "DDR5", "speed": int(m.group(3)) * 100,
+                "cl": int(m.group(4)), "gb": int(m.group(2)), "sticks": int(m.group(1) or 1)}
+    # Crucial DDR4 JEDEC: CT8G4DFS832A (8 GB, DDR4, 3200), CT16G4DFRA32A
+    m = _re.match(r"^CT(\d+)G4D\w*?(32|29|26|24|21)\w?$", pn)
+    if m:
+        return {"brand": "Crucial", "series": "", "ddr": "DDR4",
+                "speed": {"32": 3200, "29": 2933, "26": 2666, "24": 2400, "21": 2133}[m.group(2)],
+                "cl": 0, "gb": int(m.group(1)), "sticks": 1}
+    # ADATA XPG DDR4: AX4U320038G16A-SB10 (speed, one digit, GB, CL)
+    m = _re.match(r"^AX4U(\d{4})\d(\d{1,2})G(\d{2})", pn)
+    if m:
+        return {"brand": "ADATA", "series": "XPG", "ddr": "DDR4", "speed": int(m.group(1)),
+                "cl": int(m.group(3)), "gb": int(m.group(2)), "sticks": 1}
+    # Samsung OEM: M378 desktop / M471 laptop (A = DDR4), M323 / M425 (R = DDR5)
+    m = _re.match(r"^M(?:378|471|323|425)([AR])(\w+)-(\w{3})$", pn)
+    if m and m.group(3).lower() in _SAMSUNG_SPEED:
+        gb = {"5244": 4, "1K43": 8, "1G43": 8, "2K43": 16, "2G43": 16, "4G43": 32}.get(m.group(2)[:4], 0)
+        return {"brand": "Samsung", "series": "", "ddr": "DDR4" if m.group(1) == "A" else "DDR5",
+                "speed": _SAMSUNG_SPEED[m.group(3).lower()], "cl": 0, "gb": gb, "sticks": 1}
+    # SK hynix OEM: HMA81GU6CJR8N-VK, HMCG78AGBUA081N-EB
+    m = _re.match(r"^HM[AC]\w+-(\w{2})$", pn)
+    if m and m.group(1).lower() in _HYNIX_SPEED:
+        return {"brand": "SK hynix", "series": "", "ddr": "DDR4" if pn.startswith("HMA") else "DDR5",
+                "speed": _HYNIX_SPEED[m.group(1).lower()], "cl": 0, "gb": 0, "sticks": 1}
+    # Micron OEM: MTA8ATF1G64AZ-2G6, MTC8C1084S1UC48BA1 (DDR5 left out)
+    m = _re.match(r"^MTA\w+-(\dG\d)\w*$", pn)
+    if m and m.group(1).lower() in _MICRON_SPEED:
+        return {"brand": "Micron", "series": "", "ddr": "DDR4",
+                "speed": _MICRON_SPEED[m.group(1).lower()], "cl": 0, "gb": 0, "sticks": 1}
+    return None
+
+
+# Known kits: part number -> (brand, ddr, speed, cl, gb per stick, sticks).
+# Kept as data the decoder must agree with (tests/test_hardware_library.py).
+RAM_KITS = {
+    "F4-3200C16-8GTZRX": ("G.Skill", "DDR4", 3200, 16, 8, 1),
+    "F4-3200C16D-16GTZR": ("G.Skill", "DDR4", 3200, 16, 8, 2),
+    "F4-3200C16D-16GVKB": ("G.Skill", "DDR4", 3200, 16, 8, 2),
+    "F4-3200C16D-32GVK": ("G.Skill", "DDR4", 3200, 16, 16, 2),
+    "F4-3600C16D-16GTZNC": ("G.Skill", "DDR4", 3600, 16, 8, 2),
+    "F4-3600C16D-32GTZN": ("G.Skill", "DDR4", 3600, 16, 16, 2),
+    "F4-3600C18D-16GVK": ("G.Skill", "DDR4", 3600, 18, 8, 2),
+    "F4-3000C16D-16GISB": ("G.Skill", "DDR4", 3000, 16, 8, 2),
+    "F4-2400C15D-8GNT": ("G.Skill", "DDR4", 2400, 15, 4, 2),
+    "F4-3200C16-16GVK": ("G.Skill", "DDR4", 3200, 16, 16, 1),
+    "F4-4000C18D-32GTZR": ("G.Skill", "DDR4", 4000, 18, 16, 2),
+    "F4-3600C14D-16GTZNA": ("G.Skill", "DDR4", 3600, 14, 8, 2),
+    "F5-6000J3038F16GX2-TZ5RK": ("G.Skill", "DDR5", 6000, 30, 16, 2),
+    "F5-6000J3040G32GX2-TZ5RK": ("G.Skill", "DDR5", 6000, 30, 32, 2),
+    "F5-6000J3636F16GX2-FX5": ("G.Skill", "DDR5", 6000, 36, 16, 2),
+    "F5-5600J3636C16GX2-RS5K": ("G.Skill", "DDR5", 5600, 36, 16, 2),
+    "F5-6400J3239G16GX2-TZ5RK": ("G.Skill", "DDR5", 6400, 32, 16, 2),
+    "CMK16GX4M2B3200C16": ("Corsair", "DDR4", 3200, 16, 8, 2),
+    "CMK32GX4M2E3200C16": ("Corsair", "DDR4", 3200, 16, 16, 2),
+    "CMK16GX4M2D3600C18": ("Corsair", "DDR4", 3600, 18, 8, 2),
+    "CMK32GX4M2D3600C18": ("Corsair", "DDR4", 3600, 18, 16, 2),
+    "CMK8GX4M1E3200C16": ("Corsair", "DDR4", 3200, 16, 8, 1),
+    "CMW16GX4M2C3200C16": ("Corsair", "DDR4", 3200, 16, 8, 2),
+    "CMW32GX4M2E3200C16": ("Corsair", "DDR4", 3200, 16, 16, 2),
+    "CMW16GX4M2D3600C18": ("Corsair", "DDR4", 3600, 18, 8, 2),
+    "CMT32GX4M2E3200C16": ("Corsair", "DDR4", 3200, 16, 16, 2),
+    "CMK32GX5M2B5600C36": ("Corsair", "DDR5", 5600, 36, 16, 2),
+    "CMK32GX5M2B6000C36": ("Corsair", "DDR5", 6000, 36, 16, 2),
+    "CMK32GX5M2B6000C30": ("Corsair", "DDR5", 6000, 30, 16, 2),
+    "CMH32GX5M2B6000C30": ("Corsair", "DDR5", 6000, 30, 16, 2),
+    "CMK64GX5M2B5600C40": ("Corsair", "DDR5", 5600, 40, 32, 2),
+    "CMT32GX5M2B6000C30": ("Corsair", "DDR5", 6000, 30, 16, 2),
+    "KF432C16BBK2/16": ("Kingston", "DDR4", 3200, 16, 8, 2),
+    "KF432C16BB/8": ("Kingston", "DDR4", 3200, 16, 8, 1),
+    "KF432C16BBK2/32": ("Kingston", "DDR4", 3200, 16, 16, 2),
+    "KF436C17BBK2/16": ("Kingston", "DDR4", 3600, 17, 8, 2),
+    "KF436C18BBAK2/32": ("Kingston", "DDR4", 3600, 18, 16, 2),
+    "KF426C16BBK2/16": ("Kingston", "DDR4", 2600, 16, 8, 2),
+    "KF432C16RBK2/16": ("Kingston", "DDR4", 3200, 16, 8, 2),
+    "KF552C40BBK2-32": ("Kingston", "DDR5", 5200, 40, 16, 2),
+    "KF556C40BBK2-32": ("Kingston", "DDR5", 5600, 40, 16, 2),
+    "KF560C36BBEK2-32": ("Kingston", "DDR5", 6000, 36, 16, 2),
+    "KF560C30BBEK2-32": ("Kingston", "DDR5", 6000, 30, 16, 2),
+    "KF560C36BBEAK2-32": ("Kingston", "DDR5", 6000, 36, 16, 2),
+    "HX432C16FB3K2/16": ("Kingston", "DDR4", 3200, 16, 8, 2),
+    "HX426C16FB3/8": ("Kingston", "DDR4", 2600, 16, 8, 1),
+    "HX318C10FBK2/16": ("Kingston", "DDR3", 1800, 10, 8, 2),
+    "BL2K8G32C16U4B": ("Crucial", "DDR4", 3200, 16, 8, 2),
+    "BL2K16G32C16U4B": ("Crucial", "DDR4", 3200, 16, 16, 2),
+    "BL2K8G36C16U4B": ("Crucial", "DDR4", 3600, 16, 8, 2),
+    "BL8G32C16U4B": ("Crucial", "DDR4", 3200, 16, 8, 1),
+    "CT16G48C40U5": ("Crucial", "DDR5", 4800, 40, 16, 1),
+    "CT2K16G48C40U5": ("Crucial", "DDR5", 4800, 40, 16, 2),
+    "CT2K16G56C46U5": ("Crucial", "DDR5", 5600, 46, 16, 2),
+    "CT8G4DFS832A": ("Crucial", "DDR4", 3200, 0, 8, 1),
+    "CT16G4DFRA32A": ("Crucial", "DDR4", 3200, 0, 16, 1),
+    "CT8G4DFS8266": ("Crucial", "DDR4", 2666, 0, 8, 1),
+    "AX4U320038G16A-SB10": ("ADATA", "DDR4", 3200, 16, 8, 1),
+    "AX4U3200316G16A-ST50": ("ADATA", "DDR4", 3200, 16, 16, 1),
+    "M378A1K43CB2-CTD": ("Samsung", "DDR4", 2666, 0, 8, 1),
+    "M378A2K43CB1-CTD": ("Samsung", "DDR4", 2666, 0, 16, 1),
+    "M378A1K43DB2-CWE": ("Samsung", "DDR4", 3200, 0, 8, 1),
+    "M471A1K43DB1-CWE": ("Samsung", "DDR4", 3200, 0, 8, 1),
+}
 
 
 def db_counts():
     return {"cpus": len(CPUS), "gpus": len(GPUS), "chipsets": len(CHIPSETS),
-            "sockets": len(SOCKETS),
-            "total": len(CPUS) + len(GPUS) + len(CHIPSETS) + len(SOCKETS)}
+            "sockets": len(SOCKETS), "boards": len(BOARDS), "ram_kits": len(RAM_KITS),
+            "total": len(CPUS) + len(GPUS) + len(CHIPSETS) + len(SOCKETS)
+            + len(BOARDS) + len(RAM_KITS)}

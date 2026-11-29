@@ -42,14 +42,24 @@ class Monitor:
             time.sleep(self._bg_interval)
 
     def _get_gpu_percent(self):
-        if not _GPUS_AVAILABLE:
-            return 0.0
+        # NVIDIA first (nvidia-smi through GPUtil). Without it (AMD, Intel,
+        # no driver tools) Windows' own "GPU Engine" counters, the ones Task
+        # Manager shows (2026-11-28: AMD and Intel read 0 % here, always).
+        if _GPUS_AVAILABLE and getattr(self, "_nv_misses", 0) < 3:
+            try:
+                gpus = GPUtil.getGPUs()
+                if gpus:
+                    self._nv_misses = 0
+                    vals = [g.load * 100.0 for g in gpus]
+                    return round(sum(vals) / len(vals), 2)
+            except Exception:
+                pass
+            # three misses in a row: no NVIDIA here, stop starting nvidia-smi
+            self._nv_misses = getattr(self, "_nv_misses", 0) + 1
         try:
-            gpus = GPUtil.getGPUs()
-            if not gpus:
-                return 0.0
-            vals = [g.load * 100.0 for g in gpus]
-            return round(sum(vals) / len(vals), 2)
+            from core.gpu_engine_load import gpu_engine_load
+            v = gpu_engine_load.read()
+            return float(v) if v is not None else 0.0
         except Exception:
             return 0.0
 

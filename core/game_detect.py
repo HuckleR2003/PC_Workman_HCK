@@ -151,7 +151,7 @@ def is_game(name: str, pid: int | None = None, exe_path: str | None = None) -> b
     global _KNOWN, _LIBRARY
     if _KNOWN is None:
         _KNOWN = _known_names()
-    result = n in _KNOWN
+    result = n in _KNOWN or n.replace(" ", "") in _KNOWN
     # an Unreal Engine release build: "<Game>-Win64-Shipping.exe" is a game
     # wherever it is installed (2026-11-17: AutomationGame-Win64-Shipping
     # was reported as "jumped onto the top list, not normally here")

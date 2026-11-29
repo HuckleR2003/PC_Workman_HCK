@@ -560,9 +560,40 @@ def get_process_definition(process_name):
     Returns:
         dict: Process definition
     """
-    process_name = process_name.lower()
+    process_name = (process_name or "").lower()
 
     if process_name in PROCESS_DEFINITIONS:
         return PROCESS_DEFINITIONS[process_name]
-    else:
-        return PROCESS_DEFINITIONS['_default']
+    # 2026-11-28: the tooltip and the All Stats panel knew 58 processes while
+    # the process library (data/process_library.json) knows 648. Anything
+    # not written here is read from the library, the one source.
+    lib = _from_library(process_name)
+    return lib if lib is not None else PROCESS_DEFINITIONS['_default']
+
+
+_SAFETY_WARNING = {
+    "caution": "Check where it runs from and whether you installed it.",
+    "suspicious": "Often abused by malware. Check its file location and signature.",
+}
+
+
+def _from_library(process_name):
+    try:
+        from hck_gpt.process_library import process_library
+        info = process_library.get_process_info(process_name)
+    except Exception:
+        return None
+    if not info:
+        return None
+    cpu, ram = info.get("typical_cpu"), info.get("typical_ram")
+    behavior = ", ".join(x for x in (f"CPU {cpu}" if cpu else "", f"RAM {ram}" if ram else "") if x)
+    category = str(info.get("category") or "other").replace("_", " ")
+    return {
+        'full_name': info.get("name") or process_name,
+        'category': category[:1].upper() + category[1:],
+        'description': info.get("description") or "",
+        'purpose': f"Power use: {info['power_usage']}" if info.get("power_usage") else "",
+        'normal_behavior': behavior or "Variable",
+        'warning': _SAFETY_WARNING.get(info.get("safety"), ""),
+        'developer': info.get("vendor") or "Unknown",
+    }

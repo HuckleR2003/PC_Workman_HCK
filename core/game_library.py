@@ -75,6 +75,9 @@ def load(path: Optional[str] = None) -> Dict:
         for g in db.get("games", []):
             for e in g.get("exe", []):
                 _BY_EXE[e.lower()] = g
+                # "Stardew Valley.exe" on disk, "stardewvalley.exe" in the
+                # library (2026-11-21): match without spaces too
+                _BY_EXE.setdefault(squash(e), g)
                 _BY_FAMILY.setdefault(_family(e), g)
             if g.get("appid"):
                 _BY_APPID[int(g["appid"])] = g
@@ -93,10 +96,16 @@ def known_exes(strict: bool = True) -> set:
     return set(_BY_EXE) - generic
 
 
+def squash(exe: str) -> str:
+    """Lower case without spaces: the key that survives "Stardew Valley.exe"
+    against "stardewvalley.exe"."""
+    return (exe or "").lower().strip().replace(" ", "")
+
+
 def by_exe(exe: str) -> Optional[Dict]:
     load()
     n = (exe or "").lower().strip()
-    return _BY_EXE.get(n) or _BY_FAMILY.get(_family(n))
+    return _BY_EXE.get(n) or _BY_EXE.get(squash(n)) or _BY_FAMILY.get(_family(n))
 
 
 def steam_manifest(exe_path: str) -> Optional[Tuple[int, str]]:
