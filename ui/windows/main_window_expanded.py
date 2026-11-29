@@ -5,6 +5,7 @@ PC Workman - EXPANDED MODE (Main Window) v1.7.1
 Full-featured interface with modern dark theme
 """
 
+from utils.cpu_sampler import percent as _cpu_pct  # own CPU window (utils/cpu_sampler.py)
 from utils.fonts import UI as _FONT_UI, HDR as _FONT_HDR, HEAVY as _FONT_HEAVY, LIGHT as _FONT_LIGHT  # noqa: F401
 from utils.fonts import SYMBOL as _FONT_SYMBOL
 import tkinter as tk
@@ -163,7 +164,7 @@ class ExpandedMainWindow:
     _CHAT_PAGES = {"services_manager", "startup_manager", "optimization",
                    "monitoring_alerts", "first_setup", "upgrade_readiness",
                    "overclock", "fans_hw_usage", "process_center", "cleanup",
-                   "health_report", "profile"}
+                   "health_report", "profile", "turbo_boost"}
 
     def _page_has_chat(self, page_id) -> bool:
         return bool(page_id) and (page_id in self._GPT_BANNER_PAGES
@@ -375,6 +376,10 @@ class ExpandedMainWindow:
             # Esc (2026-11-20): closes the hck_GPT panel when it is open,
             # otherwise goes home to the Dashboard
             self.root.bind("<Escape>", self._on_escape)
+            # Up / Down and W / S step through the sidebar pages (2026-11-28)
+            for _key, _dir in (("<Up>", -1), ("<Down>", 1), ("<KeyPress-w>", -1),
+                               ("<KeyPress-s>", 1), ("<KeyPress-W>", -1), ("<KeyPress-S>", 1)):
+                self.root.bind(_key, lambda e=None, d=_dir: self._on_page_key(e, d), add="+")
         except Exception:
             pass
 
@@ -440,7 +445,7 @@ class ExpandedMainWindow:
         "dashboard", "fans_hw_usage", "fans_hardware", "fans_usage_stats",
         "fan_control", "overclock", "monitoring_alerts", "first_setup",
         "optimization", "startup_manager", "services_manager", "upgrade_readiness",
-        "process_center", "cleanup", "health_report", "profile",
+        "process_center", "cleanup", "health_report", "profile", "turbo_boost",
     })
 
     # ── Navigation history (2026-11-20) ───────────────────────────────────
@@ -482,6 +487,34 @@ class ExpandedMainWindow:
             lang = "pl"
         word = {"pl": "Wróć: ", "en": "Back: "}["en" if lang == "en" else "pl"]
         sb.set_back(word + label(prev, lang), self.go_back)
+
+    # widgets where the arrows and letters belong to the user's typing or to
+    # the widget itself (the hck_GPT chat box above all)
+    _KEYS_OWNED_BY = ("Entry", "TEntry", "Text", "Spinbox", "TSpinbox", "Listbox",
+                      "TCombobox", "Scale", "TScale")
+
+    @classmethod
+    def keys_belong_to_widget(cls, widget) -> bool:
+        try:
+            return widget is not None and widget.winfo_class() in cls._KEYS_OWNED_BY
+        except Exception:
+            return False
+
+    def _on_page_key(self, e=None, direction: int = 1):
+        """Up / Down and W / S: the previous or next sidebar page, as in
+        Scaling Laws (Marcin, 2026-11-28). Never while typing."""
+        if self.keys_belong_to_widget(getattr(e, "widget", None)):
+            return None
+        try:
+            if (e.state & 0x4) or (e.state & 0x20000):   # Ctrl / Alt held
+                return None
+        except Exception:
+            pass
+        try:
+            self.sidebar.step(direction)
+        except Exception:
+            pass
+        return "break"
 
     def _on_escape(self, e=None):
         """Esc: one step towards the Dashboard. First the open hck_GPT panel
@@ -577,6 +610,11 @@ class ExpandedMainWindow:
         """Open a page named from outside (a pcworkman:// link): the alias,
         a fresh build, and the sidebar marked on it."""
         pid = self._PAGE_ALIASES.get(page_id, page_id)
+        if pid == "live_graphs":
+            # DeepMonitor is an overlay, opened the way the chat link opens it
+            if self.active_overlay != "live_graphs":
+                self._show_overlay("live_graphs")
+            return
         if pid == "your_pc":
             self._yourpc_initial_tab = "central"
         self.current_view = None
@@ -690,7 +728,8 @@ class ExpandedMainWindow:
             self._build_activity_memory_view(page_id.split("_", 1)[1])
         elif page_id == "process_center":
             self._build_process_center_view()
-        elif page_id == "cleanup" or page_id == "health_report" or page_id == "profile":
+        elif (page_id == "cleanup" or page_id == "health_report" or page_id == "profile"
+              or page_id == "turbo_boost"):
             self._build_mypc_extra_view(page_id)
         if page_id in self._DIRECT_PAGES or page_id.startswith("activity_"):
             self._nav_arrived("page", page_id)
@@ -987,8 +1026,8 @@ class ExpandedMainWindow:
             traceback.print_exc()
 
     def open_process_center(self, process_name=None):
-        """Open the Process Center, optionally on one process (a double click
-        on any process in the program lands here, 2026-11-20)."""
+        """Open the Process Center, optionally on one process (a click on any
+        process in the program lands here; one click since 2026-11-28)."""
         self._process_center_focus = process_name
         self.current_view = None            # force rebuild
         self._switch_to_page("process_center")
@@ -1005,6 +1044,8 @@ class ExpandedMainWindow:
                 from ui.pages.cleanup_page import build_cleanup_page as build
             elif page_id == "health_report":
                 from ui.pages.health_report import build_health_report as build
+            elif page_id == "turbo_boost":
+                from ui.pages.turbo_boost import build_turbo_boost_page as build
             else:
                 from ui.pages.profile_page import build_profile_page as build
             self._extra_page = build(self, self.content_area)
@@ -1099,6 +1140,7 @@ class ExpandedMainWindow:
                 "cleanup": "cleanup",
                 "health_report": "health_report",
                 "profile": "profile",
+                "turbo_boost": "turbo_boost",
             }
 
             # Build lookup key
@@ -1316,8 +1358,26 @@ class ExpandedMainWindow:
                     "Process Center", lambda: self.open_process_center())
                 self.gpt_panel.register_nav_callback(
                     "Cleanup", lambda: self._open_page_fresh("cleanup"))
+                # "[-> Guide]": the program guide with the LIVE tour (2026-11-22)
+                self.gpt_panel.register_nav_callback(
+                    "Guide", lambda: self._open_page_fresh("guide"))
+                # "[-> Changes]": hck_GPT's decisions with UNDO, every disabled startup entry
+                self.gpt_panel.register_nav_callback(
+                    "Changes", lambda: self.gpt_panel.open_changes("gpt"))
+                self.gpt_panel.register_nav_callback(
+                    "Disabled at startup", lambda: self.gpt_panel.open_changes("startup"))
+
+                def _viewer(section="chat"):
+                    try:
+                        from ui.components.data_viewer import open_viewer
+                        open_viewer(self.root, section)
+                    except Exception as exc:
+                        print(f"[hck_GPT] viewer: {exc}")
+                self.gpt_panel.register_nav_callback("Data viewer", _viewer)
                 self.gpt_panel.register_nav_callback(
                     "Health Report", lambda: self._open_page_fresh("health_report"))
+                self.gpt_panel.register_nav_callback(
+                    "Turbo Boost", lambda: self._open_page_fresh("turbo_boost"))
                 self.gpt_panel.register_nav_callback(
                     "Your Profile", lambda: self._open_page_fresh("profile"))
                 # feature answers (2026-11-17): "czym jest DeepMonitor"
@@ -2234,7 +2294,13 @@ class ExpandedMainWindow:
         corner - same principle in compact and maximized, so the name never
         collides with the layout (the chart owns the whole card width)."""
         card = tk.Frame(parent, bg=THEME["bg_panel"], relief="flat", bd=0)
-        card.pack(side="left", fill="both", expand=True, padx=2)
+        # three equal columns (2026-11-22): packed side by side, each card was
+        # as wide as its live status text ("Standard" / "Brak aktywności"),
+        # so the row shifted a few pixels whenever a status changed
+        col = len(parent.grid_slaves(row=0))
+        parent.columnconfigure(col, weight=1, uniform="hw_cards")
+        parent.rowconfigure(0, weight=1)
+        card.grid(row=0, column=col, sticky="nsew", padx=2)
 
         inner = tk.Frame(card, bg=THEME["bg_panel"])
         inner.pack(fill="both", expand=True, padx=4, pady=4)
@@ -2598,7 +2664,8 @@ class ExpandedMainWindow:
         _cfg = tk.Label(turbo_actions, text="Configure", font=(_BODY, 7, "bold"),
                         bg="#374151", fg="#9ca3af", padx=8, pady=3, cursor="hand2")
         _cfg.pack(side="left")
-        _cfg.bind("<Button-1>", lambda e=None: self._switch_to_page("optimization"))
+        # its own page since 2026-11-28 (it led to the whole Optimization Center)
+        _cfg.bind("<Button-1>", lambda e=None: self._open_page_fresh("turbo_boost"))
         _cfg.bind("<Enter>", lambda e=None: _cfg.config(fg="#cbd5e1"))
         _cfg.bind("<Leave>", lambda e=None: _cfg.config(fg="#9ca3af"))
 
@@ -2609,7 +2676,7 @@ class ExpandedMainWindow:
         def _toggle_turbo(e=None):
             if _opt_mod is None:
                 return
-            res = _opt_mod.set_turbo_active(not self.turbo_active)
+            res = _opt_mod.launch_turbo(not self.turbo_active)   # with a receipt (2026-11-28)
             self.turbo_active = res["on"]
             n = sum(1 for _, ok in res["applied"] if ok)
             base = "ON" if self.turbo_active else "OFF"
@@ -2911,7 +2978,7 @@ class ExpandedMainWindow:
                 if _wh:
                     self._bind_wheel_recursive(row, _wh)
 
-                # one process card for the whole program; a double click
+                # one process card for the whole program; a click
                 # opens the Process Center on it (2026-11-20)
                 try:
                     from ui.components import process_ref as _pref
@@ -3298,7 +3365,7 @@ class ExpandedMainWindow:
             try:
                 return {
                     "timestamp": time.time(),
-                    "cpu_percent": psutil.cpu_percent(interval=None),
+                    "cpu_percent": _cpu_pct("main_window_expanded"),
                     "ram_percent": psutil.virtual_memory().percent,
                     "gpu_percent": 0.0
                 }
@@ -4321,10 +4388,27 @@ class ExpandedMainWindow:
             _cv.create_rectangle(0, 0, 3, H, fill=_a, outline="")
             _cv.create_text(18, 19, text=_tl, anchor="w",
                             font=(_HDR, 12), fill="#c4cfdf")
-            if _sb:
+            # a page may put a coloured status line here instead of the
+            # subtitle (Monitoring & Learning, 2026-11-28)
+            segs = (getattr(self, "_ov_status_by", None) or {}).get(page_id)
+            if segs:
+                x = 18
+                for i, (txt, col) in enumerate(segs):
+                    if i:
+                        _cv.create_text(x + 6, 44, text="·", anchor="w", font=(_BODY, 9), fill="#4b5563")
+                        x += 18
+                    item = _cv.create_text(x, 44, text=txt, anchor="w",
+                                           font=(_BODY, 9, "bold") if i == 0 else (_BODY, 9), fill=col)
+                    bb = _cv.bbox(item)
+                    x = (bb[2] if bb else x + 7 * len(txt)) + 2
+            elif _sb:
                 _cv.create_text(18, 44, text=_sb, anchor="w",
                                 font=(_BODY, 8), fill="#7d8aa0")
 
+        if not hasattr(self, "_ov_status_by"):
+            self._ov_status_by, self._ov_hdr_redraws = {}, {}
+        self._ov_status_by.pop(page_id, None)
+        self._ov_hdr_redraws[page_id] = _draw_hdr
         hdr_cv.bind("<Configure>", _draw_hdr)
 
         # ── Close + Maximize buttons (overlaid, top-right of header) ──────────
@@ -4403,7 +4487,7 @@ class ExpandedMainWindow:
         """MONITORING - Centrum: loads Monitoring & Alerts page"""
         try:
             from ui.pages.monitoring_alerts import build_monitoring_alerts_page
-            build_monitoring_alerts_page(self, parent)
+            build_monitoring_alerts_page(self, parent, in_overlay=True)
         except Exception as e:
             import traceback
             tk.Label(parent, text=f"Monitoring page error:\n{e}",
@@ -4721,7 +4805,7 @@ class ExpandedMainWindow:
             ("Version", f"PC_Workman HCK {_APP_V}"),
             ("Engine", "Stats Engine v2 - SQLite WAL"),
             ("Runtime", "Python 3.9+ / tkinter"),
-            ("License", "MIT - HCK_Labs"),
+            ("License", "GPL-3.0 - HCK_Labs"),
         ]
         for label, val in pairs:
             r = tk.Frame(footer, bg=CARD)
@@ -4928,16 +5012,20 @@ class ExpandedMainWindow:
         news_inner = tk.Frame(news_strip, bg="#0a0e1a")
         news_inner.pack(fill="x", padx=36, pady=10)
 
-        tk.Label(news_inner, text=f"What's new in v{_APP_V}",
+        try:
+            from utils.app_version import RELEASE_NAME as _REL_NAME
+        except Exception:
+            _REL_NAME = ""
+        tk.Label(news_inner, text=f"What's new in v{_APP_V}" + (f" · {_REL_NAME}" if _REL_NAME else ""),
                  font=(_BODY, 9, "bold"), bg="#0a0e1a", fg=EMERALD).pack(side="left")
 
         # Keep in step with CHANGELOG.md for the current version. (This strip
         # still listed items from 1.7.x until 2026-11-16.)
         changes = [
-            ("No console window", VIOLET),
-            ("Safe Process Guard & RAM Flush", BLUE),
-            ("Settings survive a crash", EMERALD),
-            ("Measured fan data only", AMBER),
+            ("Cleanup 2.0 & Duplicates", EMERALD),
+            ("Real Stability Tests", BLUE),
+            ("False sensors marked", AMBER),
+            ("1% lows & game profiles", VIOLET),
         ]
         for txt, col in changes:
             tk.Label(news_inner, text=f"  ·  {txt}",
