@@ -89,36 +89,41 @@ _STEPS = [
     {
         "step":       1,
         "accent":     "#be123c",
-        "title":      "Real-Time Chart",
-        "body":       "CPU · GPU · RAM live. Range: LIVE · 1H · 4H · 1D.",
+        "title":      {"en": "Real-Time Chart", "pl": "Wykres na żywo"},
+        "body":       {"en": "CPU · GPU · RAM live. Range: LIVE · 1H · 4H · 1D.",
+                       "pl": "CPU · GPU · RAM na żywo. Zakres: LIVE · 1H · 4H · 1D."},
         "target_key": "chart",
     },
     {
         "step":       2,
         "accent":     "#be123c",
-        "title":      "Navigation - Two Panels",
-        "body":       "Left: system sections.  Right: advanced tools.",
+        "title":      {"en": "Navigation - Two Panels", "pl": "Nawigacja - dwa panele"},
+        "body":       {"en": "Left: system sections.  Right: advanced tools.",
+                       "pl": "Po lewej: sekcje systemu.  Po prawej: narzędzia zaawansowane."},
         "target_key": "nav",
     },
     {
         "step":       3,
         "accent":     "#be123c",
-        "title":      "Live PC Status",
-        "body":       "CPU / RAM / GPU with temperature and status. Session averages below.",
+        "title":      {"en": "Live PC Status", "pl": "Stan komputera na żywo"},
+        "body":       {"en": "CPU / RAM / GPU with temperature and status. Session averages below.",
+                       "pl": "CPU / RAM / GPU z temperaturą i stanem. Poniżej średnie z sesji."},
         "target_key": "hw",
     },
     {
         "step":       4,
         "accent":     "#8b5cf6",          # violet - hck_GPT identity colour
-        "title":      "hck_GPT - AI Assistant",
-        "body":       "Ask about PC status, processes or optimization. Always at hand.",
+        "title":      {"en": "hck_GPT - AI Assistant", "pl": "hck_GPT - asystent"},
+        "body":       {"en": "Ask about PC status, processes or optimization. It can also propose a change and do it after your yes, always with UNDO.",
+                       "pl": "Pytaj o stan komputera, procesy albo optymalizację. Potrafi też zaproponować zmianę i zrobić ją po Twoim tak, zawsze z UNDO."},
         "target_key": "hckgpt",
     },
     {
         "step":       5,
         "accent":     "#be123c",
-        "title":      "Sidebar - Navigation",
-        "body":       "Sections, settings and modes. Click ⚙ Settings to personalize.",
+        "title":      {"en": "Sidebar - Navigation", "pl": "Pasek boczny"},
+        "body":       {"en": "Sections, settings and modes. Click ⚙ Settings to personalize.",
+                       "pl": "Sekcje, ustawienia i tryby. Kliknij ⚙ Ustawienia, żeby dopasować program."},
         "target_key": "sidebar",
     },
     {
@@ -127,16 +132,35 @@ _STEPS = [
         # returns None for "mypc", so the card centres on the dimmed screen.
         "step":       6,
         "accent":     "#3b82f6",
-        "title":      "My PC - and everything else",
-        "body":       ("My PC holds your machine: Central (the overview), "
-                       "Components (real hardware detail) and Sensors (live "
-                       "temperatures & voltages).\n\n"
-                       "From the sidebar you also get Monitoring & Learning "
-                       "(where PC Workman learns YOUR normal), Optimization "
-                       "(Center · Startup · Services) and Fans. Every section "
-                       "is one click away - and hck_GPT can take you straight "
-                       "there if you just ask."),
+        "title":      {"en": "My PC - and everything else", "pl": "Mój PC i cała reszta"},
+        "body":       {"en": ("My PC holds your machine: Central (the overview), "
+                              "Components (real hardware detail) and Sensors (live "
+                              "temperatures & voltages).\n\n"
+                              "From the sidebar you also get Monitoring & Learning "
+                              "(where PC Workman learns YOUR normal), Optimization "
+                              "(Center · Startup · Services) and Fans. Every section "
+                              "is one click away - and hck_GPT can take you straight "
+                              "there if you just ask."),
+                       "pl": ("Mój PC to Twój komputer: Centrum (przegląd), Komponenty "
+                              "(dokładny sprzęt) i Czujniki (temperatury i napięcia na żywo).\n\n"
+                              "Z paska bocznego masz też Monitoring i naukę (tu PC Workman uczy "
+                              "się TWOJEJ normy), Optymalizację (Centrum · Autostart · Usługi) i "
+                              "Wentylatory. Każda sekcja jest jedno kliknięcie dalej, a hck_GPT "
+                              "zaprowadzi Cię tam, jeśli po prostu zapytasz.")},
         "target_key": "mypc",
+    },
+    {
+        # 2026-11-22: the general tour ends on the Optimization Center and
+        # lights its "Feature guide" button, which tours every feature
+        "step":       7,
+        "accent":     "#8b5cf6",
+        "title":      {"pl": "Przewodnik funkcji", "en": "Feature guide"},
+        "body":       {"pl": "To Centrum optymalizacji. Kliknij podświetlony „Przewodnik funkcji”, a po kolei "
+                             "pokażę każdą funkcję i powiem, co robi. Opis każdej znajdziesz też po rozwinięciu kafelka.",
+                       "en": "This is the Optimization Center. Click the lit \"Feature guide\" and I will show every "
+                             "feature in turn and say what it does. Each tile also expands to its description."},
+        "target_key": "opt_tour_btn",
+        "prepare":    "optimization",
     },
 ]
 
@@ -176,6 +200,7 @@ class LiveGuide:
         self._running = False
         self._finale  = False
 
+        self._steps = list(_STEPS)                    # a subclass sets its own
         self._overlay:  Optional[tk.Toplevel] = None
         self._canvas:   Optional[tk.Canvas]   = None
         self._card:     Optional[tk.Toplevel]  = None   # separate Toplevel -> solid bg
@@ -276,11 +301,18 @@ class LiveGuide:
     def _render_step(self) -> None:
         if not self._running:
             return
-        if self._step >= len(_STEPS):
+        if self._step >= len(self._steps):
             self._start_finale()
             return
 
-        sd = _STEPS[self._step]
+        sd = self._resolve(self._steps[self._step])
+        # a step may need a page first (2026-11-22): open it, then come back
+        prep = sd.get("prepare")
+        if prep and not sd.get("_prepared"):
+            self._steps[self._step] = dict(self._steps[self._step], _prepared=True)
+            self._prepare(prep)
+            self._root.after(700, self._render_step)
+            return
 
         # Step 5 (sidebar): extend overlay to full root window
         use_root = sd["target_key"] == "sidebar"
@@ -406,7 +438,7 @@ class LiveGuide:
             bg=_CARD_BG, fg=accent,
         ).pack(anchor="e")
         tk.Label(
-            ctr, text=f"/ {len(_STEPS):02d}",
+            ctr, text=f"/ {len(self._steps):02d}",
             font=(_MONO, 8),
             bg=_CARD_BG, fg=_MUTED,
         ).pack(anchor="e")
@@ -429,7 +461,7 @@ class LiveGuide:
 
         dots = tk.Frame(footer, bg=_CARD_BG)
         dots.pack(side="left")
-        for i in range(len(_STEPS)):
+        for i in range(len(self._steps)):
             col = accent if i == self._step else "#1e293b"
             tk.Label(dots, text="●", font=(_BODY, 7),
                      bg=_CARD_BG, fg=col).pack(side="left", padx=2)
@@ -441,8 +473,9 @@ class LiveGuide:
         x_btn.bind("<Enter>",    lambda _e: x_btn.config(fg="#ef4444"))
         x_btn.bind("<Leave>",    lambda _e: x_btn.config(fg=_MUTED))
 
-        is_last  = self._step == len(_STEPS) - 1
-        btn_text = "✓  Done"   if is_last else "Next  ->"
+        is_last  = self._step == len(self._steps) - 1
+        _en = self._lang() == "en"
+        btn_text = ("✓  Done" if _en else "✓  Koniec") if is_last else ("Next  ->" if _en else "Dalej  ->")
         btn_bg   = "#10b981"   if is_last else accent
         hover_bg = "#059669"   if is_last else _HOVER.get(accent, "#6d28d9")
 
@@ -573,6 +606,32 @@ class LiveGuide:
     def _on_bg_click(self, _event) -> None:
         self.close()
 
+    # ── language, step text, page preparation (2026-11-22) ────────────────────
+    @staticmethod
+    def _lang() -> str:
+        try:
+            from utils.i18n import get_lang
+            return "en" if get_lang() == "en" else "pl"
+        except Exception:
+            return "pl"
+
+    def _resolve(self, sd: dict) -> dict:
+        """Title/body may be {"pl", "en"}; pick the interface language."""
+        lang = self._lang()
+        out = dict(sd)
+        for k in ("title", "body"):
+            v = out.get(k)
+            if isinstance(v, dict):
+                out[k] = v.get(lang) or v.get("en") or ""
+        return out
+
+    def _prepare(self, page: str) -> None:
+        try:
+            self._app.current_view = None
+            self._app._switch_to_page(page)
+        except Exception:
+            pass
+
     # ── spotlight bounds ──────────────────────────────────────────────────────
 
     def _get_spotlight(
@@ -635,6 +694,20 @@ class LiveGuide:
                         y2 = frame.winfo_rooty() + collapsed_h - oy + P
                         if x2 > x1 + 20 and y2 > y1 + 4 and y1 < self._oh:
                             return _cl(x1, y1, x2, y2)
+                return None
+
+            elif key == "opt_tour_btn":
+                try:
+                    from ui.pages.optimization_services import TOUR
+                    b = TOUR.get("button")
+                except Exception:
+                    b = None
+                if b is not None and b.winfo_exists():
+                    x1 = b.winfo_rootx() - ox - P
+                    y1 = b.winfo_rooty() - oy - P
+                    x2 = b.winfo_rootx() + b.winfo_width() - ox + P
+                    y2 = b.winfo_rooty() + b.winfo_height() - oy + P
+                    return _cl(x1, y1, x2, y2)
                 return None
 
             elif key == "sidebar":
