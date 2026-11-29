@@ -3,7 +3,7 @@
 > **Your PC finally has someone who speaks its language.**
 
 [![Get it from the Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-Available-0067b8?style=flat-square&logo=microsoft&logoColor=white)](https://apps.microsoft.com/detail/9PGW6WS2N50V)
-![Version](https://img.shields.io/badge/Version-1.9.3-7c3aed?style=flat-square)
+![Version](https://img.shields.io/badge/Version-1.9.8-7c3aed?style=flat-square)
 ![Status](https://img.shields.io/badge/Status-Active%20Development-10b981?style=flat-square)
 ![Python](https://img.shields.io/badge/Python-3.9+-3b82f6?style=flat-square)
 ![License](https://img.shields.io/badge/License-GPL--3.0-64748b?style=flat-square)
@@ -25,7 +25,7 @@ Ask *"why is my PC slow right now?"*, and get a real explanation, not just a per
 Ask *"is cs2.exe a virus?"*, get an instant process identity check.  
 Ask *"which game pushes my hardware the hardest?"*, get a thermal signature breakdown.
 
-**220 answer types, 119 trained intents. The assistant runs 100% on your machine, no API key, no cloud LLM. Just your PC talking to you.**
+**245 answer types, 119 trained intents. The assistant runs 100% on your machine, no API key, no cloud LLM. Just your PC talking to you.**
 
 It learns *your* machine: 82°C is normal while you game but critical at idle, judged against your own history, not a generic 85°C line. Drop an in-game overlay that shows only what you choose, hit ⤢ for a full-screen control center, and watch the Learning Center fill up as it gets to know your hardware. Built by one person, in public, on real hardware.
 
@@ -48,7 +48,7 @@ It learns *your* machine: 82°C is normal while you game but critical at idle, j
 
 ### Windows Users (Easiest)
 ```
-1. Download PC_Workman_HCK_1.9.3.zip from Releases
+1. Download PC_Workman_HCK_1.9.8.zip from Releases
 2. Extract the folder anywhere
 3. Run "PC Workman HCK.exe" and you are done.
    (keep the _internal folder next to it - that's the runtime)
@@ -98,7 +98,7 @@ Full setup guide: **[GETTING_STARTED.md](./GETTING_STARTED.md)**
 - hck_GPT [AI] button on the chart: a temperature health check from your learned history, then the learned "hck_GPT - AI" profile chat can apply for you
 
 ### Intelligence (hck_GPT)
-- **220 answer types** across hardware, diagnostics, performance, history, optimization, security, gaming, battery, upgrades, privacy and small talk; in 1.9.0 the 63-question library (193 phrasings) and 73 questions from a real session are answered
+- **245 answer types** across hardware, diagnostics, performance, history, optimization, security, gaming, battery, upgrades, privacy and small talk; in 1.9.0 the 63-question library (193 phrasings) and 73 questions from a real session are answered
 - **Optimization guide**: 6 steps with before/after measurements, a CPU/GPU/RAM check and a driver-age check at the end; one click from the chat
 - **Reads the recorded history**: busiest moments, sleep, games played, today vs yesterday, restarts and blue screens from the Windows event log
 - **Hybrid Engine**: rule-based responses for known intents, an optional local Ollama model for open-ended questions, no API key needed (anonymous app telemetry is described in Settings and can be turned off)
@@ -111,6 +111,17 @@ Full setup guide: **[GETTING_STARTED.md](./GETTING_STARTED.md)**
 - Background hardware scanner (psutil + WMI, CPU model, GPU, VRAM, mobo, RAM speed, disk model)
 - Chat panel nav links: clickable `[→ Page]` tokens route directly to app pages
 - `_followup()` pool system: 8 keys, every response ends with a contextual next-question hint
+
+### Monitoring & Learning *(rebuilt in 1.9.8)*
+- **What PC Workman has learned, in one panel with views**: Learning centre, Your day, Games, Stability, Programs, Everything. Nothing is a wall of cards; you switch what you look at
+- **Learning centre**: for each workload (idle, light, medium, heavy, gaming) a bar that fills as it is learned, with the range that is normal on this PC in its middle (for example 36-50 °C), the time observed and the usual CPU · RAM · GPU; tiles for how much is learned, games seen and sudden shutdowns; three small 24-hour charts that open the full history
+- **Your games**: sessions, total time, RAM / GPU / CPU and GPU temperature during each game, what holds it back (memory, graphics card, processor or nothing), and a "Most played" ranking
+- **Your day, Stability, Programs**: when the PC is on and asleep, sudden shutdowns with dates from the Windows log, driver and Windows updates, programs that run every day and what each one takes
+- **Everything**: every learned and stored figure, for checking that the learning is right
+- One status line in the top bar: active · data points · health · load spikes (never red: a spike is not a fault)
+
+### Minimal mode *(redesigned in 1.9.8)*
+- One small screen in the corner: CPU, RAM and GPU cards with the last minute, the measured temperature or "--" (never one made up from the load), what takes the most (programs / system), and shortcuts that open the full window on the right page
 
 ### Monitoring & Alerts *(significantly extended in 1.7.8)*
 
@@ -226,9 +237,25 @@ PC_Workman/
 - Educational value (demonstrates Python best practices)
 -
 
-## What's New [1.9.3] - `2026-11-22` · PC Cleanup Overhaul - CURRENT
+## What's New [1.9.8] - `2026-11-29` · What It Learned - CURRENT
 
-The first GitHub release since 1.9.0, so it carries 1.9.2 too. Full list in [CHANGELOG.md](CHANGELOG.md).
+1.9.8 carries 1.9.7 "Know Your PC" too. Full list in [CHANGELOG.md](CHANGELOG.md).
+
+### 1.9.8
+- **Monitoring & Learning, rebuilt**: everything PC Workman learned about this PC in one panel with views (Learning centre, Your day, Games, Stability, Programs, Everything), the normal range of each workload in the middle of its learning bar, three 24-hour charts, a "Most played" games ranking, and a calm status line in the top bar.
+- **Minimal mode, redesigned**: one screen in the look of the full window. The old one had a page with temperatures made up from the load and buttons that did nothing; they are gone.
+- **hck_GPT reads what PC Workman learned**: "what GPU temperature is normal for me" (the learned ranges), "what holds back my games" (each game and its limit), "more RAM or a new graphics card?" (decided by the games, not by one 100% peak), "did my PC shut down" (the Windows log, to the minute), and "why?" after any of them. English now matches Polish for startup decisions and program names. [Fourteen real answers](https://pcworkman.dev/features/hck-gpt/).
+
+### 1.9.7 · Know Your PC
+- **One health score** behind the Health report, hck_GPT and Monitoring, with snapshots to compare and "Ask hck_GPT" on every point.
+- **Turbo Boost** has its own page: what it will do before you launch it, options per feature, on by itself when a game starts.
+- **Your board and RAM read from the parts**: 78 motherboards with slots and DDR type, RAM part numbers from eight makers, XMP off said plainly; 264 CPUs and 147 graphics cards in the upgrade advisor; GPU load on AMD and Intel cards.
+- **History says when the PC was off**: long gaps become banners (off, asleep, sudden shutdown, not recorded) read from the Windows System log.
+- **hck_GPT understands more**: 542 everyday questions as tests, 22 new subjects (electricity use, power supply size, Fast Startup, Game Mode, SSD or HDD, a monitor with no signal...).
+
+## What's New [1.9.3] - `2026-11-22` · PC Cleanup Overhaul *(previous)*
+
+The first GitHub release since 1.9.0, so it carries 1.9.2 too.
 
 ### 1.9.3
 - **Cleanup 2.0**: 28 places, disk analysis, free space history with a forecast, Duplicates by content. Low space is said once, nothing is deleted without a look.

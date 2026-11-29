@@ -17,7 +17,12 @@ with open(os.path.join(project_root, 'utils', 'app_version.py'),
 # ── Data files bundled into the exe package ───────────────────────────────────
 datas = [
     (os.path.join(project_root, 'data', 'icons'),            os.path.join('data', 'icons')),
-    (os.path.join(project_root, 'data', 'process_info'),     os.path.join('data', 'process_info')),
+    # only the three empty pattern files (2026-11-28): the whole folder also
+    # shipped process_statistics.json, the developer's own process stats from
+    # August. The app keeps its statistics in the user's folder (APP_DIR).
+    (os.path.join(project_root, 'data', 'process_info', 'process_patterns.json'), os.path.join('data', 'process_info')),
+    (os.path.join(project_root, 'data', 'process_info', 'processes_today.json'), os.path.join('data', 'process_info')),
+    (os.path.join(project_root, 'data', 'process_info', 'suspicious_flags.json'), os.path.join('data', 'process_info')),
     (os.path.join(project_root, 'data', 'services_config.json'), 'data'),
     (os.path.join(project_root, 'data', 'process_library.json'), 'data'),
     (os.path.join(project_root, 'data', 'games.json'), 'data'),
@@ -50,6 +55,10 @@ hiddenimports = [
     'PIL.Image', 'PIL.ImageTk', 'PIL.ImageDraw', 'PIL.ImageFont',
     # pystray
     'pystray._win32',
+    # Windows "GPU Engine" counters: GPU load on AMD / Intel (core/gpu_engine_load.py)
+    'win32pdh',
+    # Windows System log: off / sleep / sudden shutdown in the history (core/power_timeline.py)
+    'win32evtlog',
     # matplotlib
     'matplotlib.backends.backend_tkagg',
     'matplotlib.backends.backend_agg',
@@ -126,7 +135,6 @@ hiddenimports = [
     # ── UI — windows ──────────────────────────────────────────────────────────
     'ui',
     'ui.theme',
-    'ui.dialogs',
     'ui.splash_screen',
     'ui.startup_error',
     'ui.diag_window',
@@ -139,7 +147,6 @@ hiddenimports = [
     'ui.components',
     'ui.components.led_bars',
     'ui.components.empty_state',
-    'ui.components.charts',
     'ui.components.process_tooltip',
     'ui.components.fan_curve_editor',
     'ui.components.fan_dashboard',
@@ -152,8 +159,6 @@ hiddenimports = [
     'ui.components.ingame_overlay',
     # ── UI — pages ────────────────────────────────────────────────────────────
     'ui.pages',
-    'ui.pages.page_all_stats',
-    'ui.pages.page_day_stats',
     'ui.pages.optimization_services',
     'ui.pages.monitoring_alerts',
     'ui.pages.stability_tests',

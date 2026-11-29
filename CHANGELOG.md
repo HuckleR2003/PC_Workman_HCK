@@ -1,6 +1,161 @@
 # HCK_Labs - PC_Workman_HCK - Changelog
 _All notable changes are documented here._
 
+## [1.9.8] - 2026-11-29 - What It Learned
+
+### Monitoring & Learning, redesigned: one knowledge panel with views
+**`core/learned_profile.py` (new), `ui/pages/monitoring_learn.py` (new), `ui/pages/monitoring_known.py` (new), `ui/pages/monitoring_alerts.py`, `ui/windows/main_window_expanded.py`, `ui/components/page_titles.py`, locales, `tests/test_learned_profile.py` (new)**
+- **Title and status in the top bar.** Opened from the Dashboard's MONITORING tile, the header next to full screen and ✕ now reads **MONITORING & LEARNING** with one coloured status line: ● active · data points · health · load spikes. The page's own big header (title, ACTIVE, "Time-Travel Statistics Center", a description, HEALTH and ANOMALIES boxes, a score ring) is gone. Opened from the sidebar, the same title and status are one slim bar.
+- **"What PC Workman has learned" is one panel with views to switch**, so the page never becomes a wall of cards: **Learning centre** (default), **Your day**, **Games**, **Stability**, **Programs**, **Everything**. The chosen view stays while the program runs.
+- **Learning centre:** each workload with a small bar that fills as it is learned and shows, in its middle, the range that is normal here (for example 36-50 °C), the time observed, the usual CPU · RAM · GPU and the learning level; beside it small tiles: knows your normal (%), learning for, still learning, rare on this PC, games seen, sudden shutdowns. Under it, **three small charts of the last 24 hours (CPU, RAM, GPU)** side by side, with the average and the latest value; they light up under the mouse like the Dashboard's cards and a click opens that component's full history.
+- **Everything:** every learned and stored figure in tiles that open on a click, for checking that the learning is right and current: learned norms per workload and signal (samples, mean, deviation, 5-95% range, level), observation, voltages, stored data, events by kind, the Windows log of the last 30 days, and how many minutes were recorded each of the last 7 days.
+- **"Rebuild"** recomputes the norms and the panel together; "rebuilt … ago" follows the interface language.
+- The five answers below come from what is already recorded on this PC; each says over how many days:
+  - **Your typical day:** a map of hours and weekdays when the PC is on, hours a day, the busiest and quietest hours, and when it usually goes to sleep and wakes (median of nights in the Windows log).
+  - **Normal for each workload:** time spent idle, light, medium, heavy and gaming, with the average CPU, RAM and GPU load and the GPU temperature (average / highest); workloads not seen yet are named.
+  - **Your games:** sessions, total time, RAM (average and peak), GPU and CPU load and GPU temperature during each game, and what holds it back: the memory, the graphics card, the processor, or nothing. Installers recorded as game sessions are left out.
+  - **Always running:** programs seen on most days and what each process usually takes (Windows itself, games, updaters and installers left out), and what started running this week.
+  - **Stability and changes:** sleeps and hours asleep, normal shutdowns, sudden shutdowns with their dates (with a pointer to the power supply and temperatures when there are several), Windows and graphics driver updates.
+- **Games view: a "Most played" ranking beside the list**, the game played longest in total first, with its time, its share of all game time and a bar; the first three in gold, silver and bronze.
+- **"Anomalies 11" in red became "Load spikes: 11"**, grey below 10 and amber from 10, never red: they are CPU minutes above the day's own average, ordinary for a PC in use, not faults.
+- **"Health" reaches the top bar within seconds:** the score is read on a thread and was looked for once, after 4 s; when the first read took longer, the header waited 30 s. Now it is asked for every 1.5 s until it is there.
+- **Recent events name sleeps:** "PC asleep · 42 min" instead of "INFO 42 min"; weekdays follow the interface language.
+- **The anomaly calendar can be clicked:** a day shows its average CPU, how many readings went above that day's own normal, the highest reading and when, and the games, high-load periods and sleeps of that day. The cells are now calendar days from midnight; before, each held the 24 hours ending at the current time of day.
+- **The page speaks Polish on a Polish interface:** section headers, the statistics beside the charts, the voltage notes, the legend, the workload name above the temperature chart (Idle, Gaming, Work, Mixed) and the temperature verdicts (Normal, Slightly elevated for..., High for...); "Learning for 6 days" no longer reads "6 days" in Polish.
+
+### Minimal mode, redesigned: one screen in the look of the full window
+**`ui/windows/main_window.py` (rewritten), `ui/windows/minimal_dashboard.py` (new), `startup.py`, locales, `tests/test_minimal_mode.py` (new)**
+- **Three cards, CPU, RAM and GPU**, each with its load, the last minute as a line, and underneath the measured temperature ("~" for the CPU estimate, "--" when nothing measures it) or, for RAM, how many GB of how many are used. They light up under the mouse like the Dashboard's cards; a click opens that component's history in the full window.
+- **"Taking the most"** with **Programs** and **System** tabs, 8 rows: CPU with a bar and RAM in MB. Copies of one program are one row ("svchost.exe ×12") and "System Idle Process" is left out (its "100%" is idle time).
+- **"Open in the full window"**: Optimization, My PC, History, Monitoring & Learning; ⚙ opens Settings and "Full window" switches back. Every link lands on its page (checked on the real window).
+- **Polish on a Polish interface.**
+- **Removed, because it was wrong or did nothing:** a "Your PC" page whose CPU, GPU and even RAM temperatures were made up from the load (35 °C + load x 0.5); an Optimization page whose two buttons only wrote to the log; About with "v1.0.7" and an AI page saying hck_GPT is "coming in next releases"; Day Stats and All Stats, filled only while the Minimal window was open; SESSION / 1H / 4H buttons that all showed the last 30 seconds; a footer cut to 5 pixels with a position lock nobody could click.
+- **Files removed** (nothing else used them): `ui/components/charts.py`, `ui/dialogs.py`, `ui/pages/page_day_stats.py`, `ui/pages/page_all_stats.py`.
+- **One tray icon:** opening Minimal used to add a second icon next to the full window's.
+- **Lighter:** no matplotlib chart, nothing read while the window is hidden, processes every 3 seconds instead of every second, and no `sc query` of all services on the UI thread at start.
+
+### Fixed before release: found by checking everything on the real window
+**`hck_gpt/responses/r_thermal.py`, `hck_gpt/responses/r_everyday2.py`, `hck_gpt/responses/r_everyday3.py`, `hck_gpt/responses/builder.py`, `hck_gpt/intents/everyday4_rules.py`, `core/pc_insight.py`, `core/learned_profile.py`, `tests/test_review_2026_11_29.py` (new)**
+Found by walking all 29 pages and asking the real chat about what the program learned, on a copy of the author's data.
+- **"What GPU temperature is normal for me?"** answered "no temperature data yet" on a PC without a CPU sensor, while the ranges were learned. It now lists the normal range for each workload, learned on this PC (for example idle 36-50 °C, gaming 57-65 °C).
+- **"What do I play most?"** named an installer, `dotnetfx40_full_x86`, as a game not played for a while. Only games from the library are named now, and "I recognise N games" counts the library (it said 228; there are 313).
+- **"Did my PC shut down?"** and similar ("czy komputer się nagle wyłączył", "did my pc crash", "nagłe wyłączenia") got a greeting. They now reach the answer from the Windows log: sudden restarts and blue screens in 30 days, with dates and what usually causes them.
+- The greeting no longer bets on an updater as your favourite program ("opera_gx_..._patch_x64.exe").
+- **Restart and crash times were an hour late** in the chat ("26.11 14:31" for a restart Event Viewer shows at 13:31), and the Health score's hardware-error count used the same reading. `wevtutil`'s text format prints local time followed by "Z", which was read as UTC. Both now read the XML, whose time is real UTC, through one reader (`core/pc_insight.system_events`); checked against Event Viewer to the minute.
+- **"Recording, last 7 days"** in the Everything view showed today's minutes only ("0 min" on a morning with 73 h recorded). It now shows the 7 days in hours, with each day underneath as before.
+
+### hck_GPT: answers that connect what PC Workman learned
+**`hck_gpt/intents/semantic_rules.py`, `hck_gpt/responses/r_everyday3.py`, `hck_gpt/responses/r_everyday4.py`, `hck_gpt/responses/r_hardware.py`, `hck_gpt/responses/r_conversation.py`, `hck_gpt/responses/builder.py`, `hck_gpt/memory/session_memory.py`, `core/learned_profile.py`, `tests/test_review_2026_11_29.py`**
+Found while taking the screenshots for pcworkman.dev: fifteen questions in Polish and English, asked in the real window about the author's own PC.
+- **New answer: "What holds back my games?" / "Co ogranicza moje gry?"** Each game with RAM, GPU and CPU while playing and what holds it back, from the Games view's learning. It used to get "I am adding that detail to the same diagnosis".
+- **"Should I buy more RAM or a new graphics card?"** showed the card's specs. It now reaches the upgrade advice, which reads the games first: "In your games, memory holds back most of the time: 7 Days to Die, 88% on average, 100% at peak. RAM first."
+- **The upgrade advice no longer calls one 100% peak a bottleneck.** A CPU averaging 17% was "the bottleneck" because it touched 100% once in 14 days. A part is loaded on average, or on peaks with a real average.
+- **A bare "why?" / "dlaczego?"** after an answer says where its facts came from (the learned ranges, the Windows log, the minutes recorded during games...). It used to get "I did not catch that".
+- **A new question is not glued to an old one.** "My PC lags when I play" / "laguje kiedy gram" after a question about temperatures was taken as a detail of that diagnosis. A short answer like "in a game" still is.
+- **English caught up with Polish:** "turn off Teams in startup" opens the decision card like "wyłącz Teams z autostartu"; "what is Teams" names the program (any of the 648 in the library; "what is XMP" keeps its own answer); "my PC lags when I play" is understood.
+- **The startup answer picks the entry you named.** "Turn off Opera GX Browser Assistant" took "Opera GX Stable", the first entry with any word of the question in it. Polish endings ("wyłącz operę") match too.
+- **"Czy mój komputer jest sprawny?"** gets the health score; it was not understood.
+- A precise answer is no longer swapped for a broader one by its words ("co ogranicza moje gry" became the general "weakest part" answer).
+- **48 questions asked for pcworkman.dev's question page** (each a fresh conversation, with live sensors, in both languages) fixed the rest:
+  - **A GPU temperature is judged against this PC's normal**: "✓ GPU now 46 °C: inside your normal for idle (36-50 °C)". A question about the GPU starts with it, not with the CPU estimate.
+  - **A question outside the PC** ("what is the weather today", "jaka będzie jutro pogoda") gets "that is outside what I know; I answer about this PC". The English one got the Today report from the word "today".
+  - **"Can I close Opera"** with Opera closed asked for the ".exe" name; a program from the library that is not running gets "it is not running right now" and whether it is safe to close. The largest process is shown as a share of the whole CPU ("132% CPU" was the share of one core).
+  - Understood now in the other language or in a common wording: "what did you learn about my computer", "what do i play most", "is my game running on integrated graphics", "why does my pc restart while gaming" / "czemu komputer restartuje się w grach" (it got the gaming status and a greeting), "z czego korzystam najwięcej", "does hck_gpt need the internet" / "czy hck_gpt potrzebuje internetu", "is svchost a virus" (now the check of every running svchost.exe, as in Polish).
+  - The greeting's guess at your favourite program skips splash screens and launchers too.
+
+## [1.9.7] - 2026-11-28 - Know Your PC
+
+### hck_GPT: 542 everyday questions, 22 new answers
+**`hck_gpt/intents/everyday4_rules.py` (new), `hck_gpt/intents/semantic_rules.py`, `hck_gpt/intents/parser.py`, `hck_gpt/responses/r_everyday4.py` (new), `hck_gpt/responses/builder.py`, `tests/hck_gpt_everyday_sweep_bank.py` (new), `tests/test_everyday_sweep_2026_11_28.py` (new)**
+- **Three sets of questions people really ask** (colloquial Polish, without Polish letters, typos, English), each written before it was measured. Before: 198 of 320, 65 of 138, and 27 of 84 on a third set written after the rules. Now 320, 135 and 83; the few left go to a neighbouring answer about the same thing (for example "dysk prawie pełny" to the disk answer that shows free space).
+- **22 subjects that had no answer at all**, most of them reading this PC first:
+  - **How much electricity the PC uses**: an estimate from the CPU and GPU power and the load PC Workman recorded in the last 7 days, in kWh and złoty a month, said to be an estimate.
+  - **Which power supply**: from this PC's card and processor, or the card named in the question ("ile watów do RTX 4070").
+  - **Fast Startup, Game Mode, hardware-accelerated GPU scheduling**: what they do and whether they are on here (read from Windows' settings).
+  - **Cores and threads, SSD or HDD** (the drives in this PC, "every drive is an SSD" when that is so), defragmenting.
+  - **Sleep or shut down**, leaving the PC on overnight, a laptop that does not charge or stays on the charger.
+  - **Symptoms:** monitor without a signal, a lagging mouse, DPC latency, screen tearing (V-Sync / G-Sync / FreeSync), shader stutter, a browser using a lot of RAM (with this PC's browsers now), CPU at 100% doing nothing (with what takes it now), disk at 100%, a game running on integrated graphics.
+  - **BIOS updates, Resizable BAR, cable or Wi-Fi for games.**
+- "ile watów do RTX 4070" (watts without the word "zasilacz") reaches the power supply answer, and the "you were just asking about" hint names the new subjects in words ("zasilacz", not "psu size"). Both found in the real chat window.
+- Fixes found by the sweep: "czy Ryzen 7 5800X3D pójdzie na mojej płycie" was answered with the CPU's specs (now the fit check; "czy pójdzie mi Cyberpunk na RTX 3060" stays a game question), "laptop gra na intelu zamiast na nvidii" was rejected as not about a PC ("nvidii" is also a stock-market word), "podkręcić wydajność Windowsa" went to overclocking.
+
+### History: long gaps become banners
+**`core/power_timeline.py` (new), `ui/pages/activity_memory.py`, locales, `PCWorkman.spec`, `tests/test_history_gap_banners.py` (new)**
+- **On a PC used now and then, the hours it was off took most of the chart.** A gap of 30 minutes or more is now squeezed into a banner of fixed width that says what it was and for how long: **wide and light blue: off**, **medium: asleep**, **red: sudden shutdown** (Windows started without having shut down: power loss, a freeze, a reset), **narrow grey: the PC was on but PC Workman was closed**. Shorter gaps keep their real width and get the same colour, fainter. Hovering a banner shows from when to when.
+- A gap is named after a sleep or shutdown only when that covers at least 60% of it, so the day before a fresh install's first record reads "not recorded", not "asleep, 24 h" (found in the built .exe).
+- What the gap was comes from **Windows' own System log** (sleep and wake, shutdown and start), so it is known also for the hours PC Workman was not running. Reading the log changes nothing.
+- The recorded hours get the room: on the author's 7 days, the 2.3 days recorded were a third of the chart's width; the 50-hour gap before the first record is now one narrow banner. CPU, RAM and GPU in the Hardware view keep one shared time axis; dragging and the mouse wheel work as before.
+
+### Package
+- The ZIP carries `LICENSE` (GPL-3.0) and `TRADEMARKS.md` next to the program.
+- It no longer carries `process_statistics.json`, the developer's own process statistics from August 2026: the program keeps its statistics in the user's folder and never read the packaged copy.
+
+### Hardware library, games, GPU load on AMD and Intel
+**`core/hardware_compat_db.py`, `core/hardware_compat.py`, `core/hardware_detector.py`, `core/pc_insight.py`, `hck_gpt/responses/r_everyday2.py`, `data/games.json`, `core/process_definitions.py`, `core/thermal_baseline.py`, `hck_gpt/memory/proactive_monitor.py`, `core/gpu_engine_load.py` (new), `core/monitor.py`, `PCWorkman.spec`, tests: `test_hardware_library.py`, `test_games_library_grown.py`, `test_learning_game_minutes.py`, `test_gpu_engine_load.py` (new)**
+- **The upgrade advisor knows more parts:** 264 CPUs (+68: Celeron, Pentium Gold, Athlon, older and newest Core and Ryzen), 147 GPUs (+63: older desktop cards, RTX 5050, Arc A310, and laptop chips named as laptop chips, so a "RTX 4060 Laptop GPU" is not advised a desktop PSU), and **78 motherboards** with their chipset, size, RAM slots and DDR type.
+- **RAM is read by its part number.** Windows gives each stick's part number and the speed it runs at; a decoder reads G.Skill, Corsair, Kingston FURY / HyperX, Crucial, ADATA, Samsung, SK hynix and Micron numbers (checked against 63 known kits). On the author's PC: "one G.Skill Trident Z RGB DDR4-3200 CL16 8 GB running at 2133: XMP/EXPO is off, single channel, 2 RAM slots (1 in use)". hck_GPT's XMP answer says the same from the real numbers.
+- **Intel Arc was never recognised** ("Intel(R) Arc(TM) A770 Graphics": the (R)/(TM) marks were in the way). Fixed for every Arc card.
+- A board that takes only DDR4 now says so when asked about DDR5, and the other way round.
+- **Upgrade Readiness names the board and the RAM it really has**: "PRO B760M-E DDR4 · mATX, 2 RAM slots" and "DDR4 2133 MHz (rated 3200)" instead of "B760 / LGA1700" and "DDR4/DDR5 2133 MHz"; the platform line reads "LGA1700 - B760 - DDR4". The footer counts boards and RAM kits too.
+- **Two graphics in one PC** (a laptop with Intel UHD and an RTX, a desktop with a Radeon next to the CPU's graphics): the first adapter Windows listed was taken, often the integrated one, so the name was wrong and the driver age in the health score was the integrated driver's. Now the card nvidia-smi names, else the dedicated card, wins; virtual and remote-desktop adapters come last.
+- **Laptops:** asking about a new GPU on a laptop says the chip is soldered (an external enclosure is the way), and a laptop chip asked about on a desktop is not offered as a card.
+- **Games:** 313 games are greeted (+85): HITMAN, Horizon Forbidden West, Battlefield 1 / V, Alan Wake 2, StarCraft II, Warcraft III, Diablo II / III, Tekken 8, Street Fighter 6, Far Cry 5 / 6, Assassin's Creed Origins / Odyssey / Mirage, Half-Life: Alyx, Black Mesa, Elite Dangerous, Star Citizen, EVE Online, Dyson Sphere Program, Timberborn, Noita, Brotato and more, each with its own greeting. Second file names of games already known (Baldur's Gate 3 DX11, Apex DX12, Valorant's shipping exe, Cities: Skylines II, GTA V Enhanced) reach the same game. Every game in the process library is now a game the detector knows; launchers and overlays stay out.
+- **Process details for 648 processes, not 58:** the tooltip and All Stats' "About" read the process library for anything without a hand-written entry (name, maker, usual CPU and RAM, a warning for the ones to check).
+- **Learning: the minutes of a detected game are "gaming"**, whatever the GPU load. Before, only GPU above 60% counted, so games limited by RAM or CPU were learned as light or medium work (a check found 14 game sessions and 190 "gaming" minutes). What was learned before stays as it was.
+- **GPU load on AMD and Intel graphics.** It came only from nvidia-smi and read 0% on every other GPU. Without NVIDIA, PC Workman reads Windows' own "GPU Engine" counters, the figure Task Manager shows. NVIDIA still goes first; after three misses nvidia-smi is not started every second any more.
+
+### Phase 5: load your data, a loading square, page keys
+**`core/data_import.py` (new), `startup.py`, `ui/pages/profile_page.py`, `core/cleanup.py`, `ui/components/fill_square.py` (new), `ui/pages/cleanup_page.py`, `ui/components/sidebar_nav.py`, `ui/windows/main_window_expanded.py`, `tests/test_phase5_import_keys.py` (new)**
+- **Your profile › Load data from PC Workman**, next to Export: picks a ZIP made by Export, checks it is PC Workman's own (README, only known files, no paths leaving the folder, valid JSON and SQLite, a sane size), asks, and loads it at the next start, before any database opens. The current data is copied to `data/backup_before_import_<date>` first; a file in use rolls the whole import back. A restart is offered (it waits for this copy to close).
+- **Cleanup:** while the folders are scanned, a square fills from the centre with the real progress ("11 of 29 places") instead of a still "Scanning…".
+- **Up / Down and W / S** step through the sidebar pages, never while typing (the hck_GPT chat box, any text field).
+
+### Phase 4: what PC Workman knows about processes
+**`data/process_library.json`, `hck_gpt/process_library.py`, `hck_gpt/responses/r_system.py`, `ui/components/yourpc_page.py`, locales, `local_notes/generatory/process_library_additions_2026-11-28.json` (new), `tests/test_process_knowledge.py` (new)**
+- **124 more processes in the library (523 → 648 entries, with a second spelling of PC Workman's own file name).** 84 are processes that really ran on a test PC and were unknown (Windows 11 widgets and cross-device services, Defender components, Office and OneDrive updaters, NVIDIA helpers, Steam overlay, Xbox Game Bar parts, Vulkan driver queries, the Unity crash handler, developer tools and others); 40 are games: GTA V Enhanced, Baldur's Gate 3 (DX11), Apex (DX12), PUBG, Skyrim SE, Fallout 4, Euro Truck Simulator 2, BeamNG.drive, Arma 3, Warframe, Diablo IV, Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Forza Horizon 5, No Man's Sky, Civilization VI, StarCraft II, Balatro, Hades II, Project Zomboid, 7 Days to Die, RimWorld, Stardew Valley and more. Each entry says what the process is, its usual CPU and RAM, and whether it can be turned off. Names that were not certain were left out.
+- **A process is found by the names the program shows**, not only by its exact file name: "PC Workman HCK", "chrome", "Google Chrome" or a full path find the entry too. Every card, tooltip and answer that reads the library benefits at once.
+- **hck_GPT knows PC Workman.** "What is PC Workman HCK.exe" was read as "hck.exe" (the name stopped at the space) and came out unknown; names with spaces are now read whole, and PC Workman's own entry names its maker and what it does.
+- **My PC has a Process Center tile** (it was reachable only from the sidebar and by clicking a process) and a Turbo Boost tile next to it.
+
+### Phase 3: the Turbo Boost page
+**`ui/pages/turbo_boost.py` (new), `core/turbo_auto.py` (new), `core/auto_optimizer.py`, `ui/pages/optimization_services.py`, `hck_gpt/memory/proactive_monitor.py`, `ui/windows/main_window_expanded.py`, `ui/components/nav_history.py`, `hck_gpt/responses/r_features.py`, `tests/test_turbo_boost_page.py` (new)**
+- **A page of its own.** The Dashboard's "Configure" led to the whole Optimization Center. The Turbo Boost page says what Turbo is ("set it up once, speed up with one button; a second click puts the PC back"), has **Launch Turbo** / **Turn Turbo off**, the state and how many features are armed.
+- **What Turbo will do on Launch**, before it is clicked, feature by feature, with the reason one would not work (no administrator rights for the power plan or the services).
+- **One row per feature** (power plan, RAM Flush, app hibernation, service stop): a click unfolds its options, which stay grey until **Active in Turbo mode** is ticked.
+  - **RAM Flush:** when the RAM stays high (as before) or **every 5 / 15 / 30 min / 1 h** while Turbo is on.
+  - **Power plan:** says whether the "Turbo PC" plan already exists or will be created on the first Launch, and what Turbo switches to: **MAX** (Turbo PC), **default** (Balanced) or **eco** (Power saver). Turning Turbo off, quitting and the start after a crash all go back to the user's own plan in every mode.
+  - App hibernation and service stop show what they would touch; **Configure ›** opens the same settings in the Optimization Center. Every option is the same setting the Center's cards use.
+- **Turn on by itself when a game starts**, and off when it ends, only when the game turned it on: a Turbo started by hand stays on.
+- **A receipt for every Launch**: RAM and CPU before and 30 s after, on the page. The Dashboard button keeps one too.
+- hck_GPT's answer about Turbo describes the page and links to it.
+
+### Phase 2: "Ask hck_GPT" where people do not know
+**`ui/components/ask_gpt.py` (new), `hck_gpt/responses/r_health_fix.py` (new), `hck_gpt/responses/builder.py`, `hck_gpt/intents/semantic_rules.py`, `ui/pages/health_report.py`, `ui/pages/startup_manager.py`, locales, `tests/test_ask_gpt_everywhere.py` (new)**
+- **Health report:** every line of "What to do first" ends with **Ask hck_GPT ›**. The chat walks through that part step by step with this PC's numbers: memory says how long the RAM was above 75%, names the three programs taking the most right now (never Windows itself, the antivirus, an anti-cheat or PC Workman), then startup, XMP or virtual memory when they are the problem, and an upgrade last; each step links to the page where it is done. Startup, software, stability, drives, temperatures and the graphics driver have their own steps. Every answer ends with "keep a snapshot afterwards to see what it did".
+- **Startup Manager:** a click on an entry opens a small menu at the mouse, **Turn off** (the old action) and **Ask hck_GPT**. The chat says what the program is and who made it, its effect on the start, the seconds it cost at boot measured on this PC, the suggestion, and offers the decision card one click away (it never opens it by itself). An entry already on the list leaves it with a plain click, as before. Without the chat the click queues as it always did.
+- One helper for asking the chat from a page, in the interface language, used by both.
+- Two old misroutes: "can I turn Discord off at startup" went to closing the process (now the startup answer), and "what to turn off so games run better" was not understood (now: what to close in the background).
+
+### Phase 1: one health score, snapshots and the Health report
+**`core/health_score.py`, `core/health_snapshots.py` (new), `hck_stats_engine/history.py`, `core/system_changes.py`, `startup.py`, `ui/pages/health_report.py`, `ui/components/health_center.py`, `hck_gpt/responses/r_insights.py`, `hck_gpt/responses/r_features.py`, `ui/pages/monitoring_alerts.py`, `tests/test_health_one_score.py` (new)**
+- **One health score.** There were three: the Health report and Health centre's, hck_GPT's "system health" (a formula on the load of that one second: it answered "EXCELLENT 100/100" on a PC whose RAM reached 99.9% every day) and Monitoring & Alerts' "Thermal / Memory / Load" (computed from the chart, starting at an invented 90 / 70 / 55). All of them now show `core/health_score`. hck_GPT names the weakest parts and lists what is happening right now separately; Monitoring shows the total and the three weakest parts, "--" until the score is known.
+- **Memory is judged by how long the RAM was under pressure**, from the last 7 days of minutes, not only by its average. On an 8 GB PC at 75% on average, 43% of the time was above 75%: memory scores 67 instead of looking fine. Memory also weighs more in the total: 20 instead of 15, as much as the drives and the temperatures.
+- **Every part lists its factors** (time above 75% and 90%, RAM size, XMP, virtual memory, driver age, free room on C:, programs slowing the boot, leftovers, the age of Windows...). The Health centre shows the ones that cost points under each part.
+- **Health report:**
+  - **Save in PC Workman** keeps a snapshot inside the program; **Export HTML** is the second button. The comparison used to work only by saving an HTML file to the Desktop.
+  - **Automatic snapshots**: off, every 1 / 2 / 3 / 5 / 7 / 14 / 30 days, on the first start of a month, or every N days typed in. Checked an hour at a time in the background.
+  - **A snapshot after every Windows or graphics driver update**, by itself, so the report shows what the update did to the score.
+  - "Since the last snapshot" is half as wide and names the snapshot it compares with (automatic, after an update, by hand); a 30-day trend appears with three snapshots. The free room shows **what moves the score** as bars, worst first.
+
+### Phase 0: quick fixes from Marcin's own week with 1.9.3
+**`core/thermal_baseline.py`, `hck_gpt/responses/builder.py`, `hck_gpt/responses/r_insights.py`, `hck_gpt/responses/r_thermal.py`, `ui/components/process_ref.py`, `ui/pages/activity_memory.py`, `ui/pages/optimization_services.py`, `hck_gpt/intents/semantic_rules.py`, `hck_gpt/responses/r_meta.py`, `hck_gpt/responses/r_features.py`, `tests/test_marcin_questions_2026_11_28.py` (new), tests**
+- **"Still learning your normal (0/600)" forever.** Asked "is this normal?", hck_GPT compared the live CPU temperature with the learned normal. Without LibreHardwareMonitor that temperature is an estimate, and estimates never enter the history, so the answer stayed at 0 of 600 samples after 55 hours, with 2,137 calibrated GPU samples next to it. The comparison, the fan consult and the temperature prediction now use the CPU temperature only when a sensor measured it, and fall back to the GPU normal; the estimate is shown with "~". The training level reads in words ("no samples yet", "basic normal") instead of `no_data`.
+- **One click on a process opens the Process Center**, everywhere in the program (the Dashboard's top 5 included). It took two clicks within 2 seconds and a note saying so. The card on hover is unchanged.
+- **History pages:** a range button (1H, 24H, ...) shows the latest period, like "Now ->". After scrolling back, 1H kept the old end and often showed an empty hour, and the button that was already lit did nothing. The mouse wheel and the double click still zoom where the cursor is.
+- **The strip under the chart drags smoothly.** Every mouse move used to reload the history (one database query per pixel), so the frame lagged behind the hand. The frame now follows the cursor, the chart catches up every 0.2 s and loads the final place on release. Grabbing inside the frame keeps the grab point under the cursor.
+- **Turbo Boost's "N fired" counts RAM Flush.** The Dashboard button kept its own list of features without it, so with only RAM Flush armed it answered "configure". It now uses the same list as the Quick Actions counter.
+- **hck_GPT understands 19 more everyday questions** from the real chat log, which all got "I did not recognise the question": what to turn off (startup, or apps in the background), "do you know my PC yet", reporting a bug or feedback (a new answer with the GitHub issues link and what to include), "network" and "my internet stutters", load tests (the Stability Tests feature), "what are you" / "who am I talking to", "where are the changes".
+
 ## [1.9.3] - 2026-11-22 · PC Cleanup Overhaul
 
 Cleanup rebuilt from the ground up (28 places, disk analysis, free space history, duplicates), Stability Tests that really test, DeepMonitor that recognises false sensors, and everything the new pcworkman.dev feature pages promised. hck_GPT can now propose a change and make it after your yes, with UNDO for every decision.

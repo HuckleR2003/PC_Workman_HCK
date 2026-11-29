@@ -112,4 +112,4 @@ If this policy changes, the updated version will be published here with a new "L
 
 ---
 
-*PC Workman is open source (MIT). You don't have to take my word for any of this - the code that builds and sends the snapshot lives in `core/telemetry.py` and `core/network.py`, and you can read exactly what it does.*
+*PC Workman is open source (GPL-3.0 from 1.9.3). You don't have to take my word for any of this - the code that builds and sends the snapshot lives in `core/telemetry.py` and `core/network.py`, and you can read exactly what it does.*

@@ -280,6 +280,19 @@ def run_demo():
     except Exception as e:
         log(f"Splash screen skipped: {e}", "WARN")
 
+    # --- Step 0b: an import of exported data waiting from the last session ---
+    # (Your profile > Load data, 2026-11-28). Before any database is opened.
+    try:
+        from core.data_import import apply_pending
+        _imp = apply_pending()
+        if _imp.get("applied"):
+            log(f"Imported data applied: {_imp['applied']} files "
+                f"(previous data kept in {_imp.get('backup')})", "OK")
+        elif _imp.get("error"):
+            log(f"Data import not applied: {_imp['error']}", "WARN")
+    except Exception as e:
+        log(f"Data import check skipped: {e}", "WARN")
+
     # --- Step 1: Load core imports ---
     log("Loading import_core...", "LOAD")
     try:
@@ -399,6 +412,19 @@ def run_demo():
 
             _warm_thr.Thread(target=_warm_all, daemon=True,
                              name="splash-warmup").start()
+            # Windows build / graphics driver changed since last time? ->
+            # an event in Activity Memory with before/after (2026-11-21)
+            try:
+                from core.system_changes import start_background as _sys_chg
+                _sys_chg()
+                # what each startup program costs, Windows start time (admin)
+                from core.boot_cost import start_background as _boot_cost
+                _boot_cost()
+                # scheduled health snapshots (Health report, 2026-11-28)
+                from core.health_snapshots import start_background as _health_snaps
+                _health_snaps()
+            except Exception:
+                pass
             log("Splash warm-up started (hardware + service/startup metrics)", "OK")
         except Exception:
             pass
@@ -483,6 +509,7 @@ def run_demo():
                     self.minimal_window = main_window_module.MainWindow(
                         switch_to_expanded_callback=self.switch_to_expanded,
                         master=(self.expanded_window.root if self.expanded_window else None),
+                        expanded_app=self.expanded_window,
                     )
                 else:
                     try:
@@ -581,6 +608,14 @@ def run_demo():
                 from utils.i18n import get_lang as _gl
                 gaming_watcher.register_game_observer(
                     game_session_recorder.on_game_event)
+            except Exception:
+                pass
+            try:
+                # per-game profiles: overlay layout + TURBO (2026-11-21)
+                from ui.components.gaming_toast import gaming_watcher
+                from core.game_profiles import runner as _gp_runner
+                _gp_runner._root_getter = lambda: mode_mgr.expanded_window.root
+                gaming_watcher.register_game_observer(_gp_runner.on_game_event)
             except Exception:
                 pass
             try:
@@ -723,6 +758,15 @@ if __name__ == "__main__":
     if _mutex is None:
         print("[!] PC Workman is already running - bringing existing window to front.")
         sys.exit(0)
+    # "Delete my data" asked on the profile page: done now, with the lock
+    # held and before anything opens the database (core/data_wipe.py)
+    try:
+        from core.data_wipe import run_if_requested as _wipe
+        _w = _wipe()
+        if _w:
+            print(f"[+] Your data was deleted: {_w['removed']} files ({_w['failed']} could not be)")
+    except Exception:
+        pass
     try:
         run_demo()
     except Exception as _e:
