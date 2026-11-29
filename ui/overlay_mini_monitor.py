@@ -6,6 +6,7 @@ Overlay Mini-Monitor  - always-on-top desktop panel
 • Draggable, borderless, semi-transparent
 """
 from __future__ import annotations
+from utils.cpu_sampler import percent as _cpu_pct  # own CPU window (utils/cpu_sampler.py)
 
 from utils.fonts import UI as _FONT_UI, HDR as _FONT_HDR, HEAVY as _FONT_HEAVY, LIGHT as _FONT_LIGHT  # noqa: F401
 import tkinter as tk
@@ -492,7 +493,7 @@ class OverlayMiniMonitor:
             try:
                 return {
                     "timestamp":   time.time(),
-                    "cpu_percent": psutil.cpu_percent(interval=None),
+                    "cpu_percent": _cpu_pct("mini_monitor"),
                     "ram_percent": psutil.virtual_memory().percent,
                     "gpu_percent": 0.0,
                 }
