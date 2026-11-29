@@ -1,0 +1,223 @@
+<!doctype html>
+<!-- HCK_Labs -> PC_Workman · Blog (PL) · PC Workman 1.9.8 "What It Learned" -->
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC Workman 1.9.8: czego nauczył się o moim PC w 6 dni</title>
+<meta name="description" content="PC Workman 1.9.8 uczy się, co jest normalne na Twoim komputerze: temperatura GPU dla każdego obciążenia, co ogranicza grę, nagłe wyłączenia. I 5 błędów.">
+<meta name="keywords" content="PC Workman 1.9.8, normalna temperatura GPU, gra ograniczona przez RAM, nagłe wyłączenie komputera, Kernel-Power 41, wevtutil strefa czasowa, darmowy monitor komputera">
+<meta name="author" content="Marcin Firmuga">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="theme-color" content="#0a0b0e">
+<link rel="canonical" href="https://pcworkman.dev/blog/pc-workman-1-9-8-what-it-learned/index_pl">
+<link rel="alternate" hreflang="pl" href="https://pcworkman.dev/blog/pc-workman-1-9-8-what-it-learned/index_pl">
+<link rel="alternate" hreflang="en" href="https://pcworkman.dev/blog/pc-workman-1-9-8-what-it-learned/">
+<link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/blog/pc-workman-1-9-8-what-it-learned/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="PC Workman">
+<meta property="og:title" content="Czego mój monitor komputera nauczył się o moim PC w sześć dni, i pięć rzeczy, w których się mylił">
+<meta property="og:description" content="PC Workman 1.9.8 uczy się, co jest normalne na Twoim komputerze: norma GPU dla każdego obciążenia, co ogranicza każdą grę, nagłe wyłączenia z datami. Potem sprawdziłem każdą odpowiedź i pięć było błędnych.">
+<meta property="og:url" content="https://pcworkman.dev/blog/pc-workman-1-9-8-what-it-learned/index_pl">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:image" content="https://pcworkman.dev/assets/images/blog/1-9-8/learn-centre-pl-1100.webp">
+<meta property="og:image:alt" content="Centrum nauki PC Workman: normalny zakres temperatury GPU nauczony dla każdego obciążenia na prawdziwym komputerze">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@hck_lab">
+<meta name="twitter:image" content="https://pcworkman.dev/assets/images/blog/1-9-8/learn-centre-pl-1100.webp">
+<meta property="article:published_time" content="2026-11-29T18:00:00+01:00">
+<meta property="article:modified_time" content="2026-11-29T18:00:00+01:00">
+<link rel="stylesheet" href="../series.css">
+<link rel="stylesheet" href="/assets/css/topnav.css">
+<style>
+    .figure { margin:30px 0; }
+    .figure img { width:100%; height:auto; border-radius:8px; border:1px solid #23262e; display:block; }
+    .figure figcaption { font-size:13px; color:#7b828f; margin-top:8px; font-style:italic; }
+    .figure.narrow img { max-width:750px; }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "Czego mój monitor komputera nauczył się o moim PC w sześć dni, i pięć rzeczy, w których się mylił",
+      "description": "PC Workman 1.9.8 uczy się, co jest normalne na Twoim komputerze: zakres temperatury GPU dla każdego obciążenia, co ogranicza każdą grę, kiedy komputer śpi i kiedy wyłączył się bez zamknięcia. Jak się uczy i pięć błędnych odpowiedzi znalezionych w dniu wydania, w tym godziny awarii przesunięte o godzinę przez format tekstowy wevtutil.",
+      "url": "https://pcworkman.dev/blog/pc-workman-1-9-8-what-it-learned/index_pl",
+      "mainEntityOfPage": { "@type": "WebPage", "@id": "https://pcworkman.dev/blog/pc-workman-1-9-8-what-it-learned/index_pl" },
+      "datePublished": "2026-11-29T18:00:00+01:00",
+      "dateModified": "2026-11-29T18:00:00+01:00",
+      "inLanguage": "pl",
+      "isAccessibleForFree": true,
+      "articleSection": "Build in public",
+      "keywords": "PC Workman 1.9.8, normalna temperatura GPU, gra ograniczona przez RAM, nagłe wyłączenie, Kernel-Power 41, wevtutil",
+      "image": "https://pcworkman.dev/assets/images/blog/1-9-8/learn-centre-pl-1100.webp",
+      "author": {
+        "@type": "Person",
+        "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+        "name": "Marcin Firmuga",
+        "url": "https://pcworkman.dev/hck-labs/",
+        "sameAs": ["https://github.com/HuckleR2003","https://x.com/hck_lab","https://linkedin.com/in/marcinfirmuga"]
+      },
+      "publisher": { "@type": "Organization", "name": "HCK Labs", "url": "https://pcworkman.dev/" },
+      "isPartOf": { "@type": "Blog", "name": "PC Workman / Build in public", "url": "https://pcworkman.dev/blog/" },
+      "about": [
+        { "@type": "SoftwareApplication", "@id": "https://pcworkman.dev/#software", "name": "PC Workman", "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "UtilitiesApplication", "softwareVersion": "1.9.8", "license": "https://www.gnu.org/licenses/gpl-3.0.html", "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }, "url": "https://pcworkman.dev/" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Skąd PC Workman wie, co jest normalne dla mojego komputera?", "acceptedAnswer": { "@type": "Answer", "text": "Zapisuje komputer minuta po minucie, każdej minucie przypisuje obciążenie (spoczynek, lekkie, średnie, ciężkie albo granie) i dla każdego obciążenia prowadzi bieżącą średnią i odchylenie. Zwykły zakres to średnia plus minus 1,645 odchylenia standardowego, czyli mniej więcej od 5. do 95. percentyla. Obciążenie jest podstawowe po 60 minutach, wytrenowane po 180, skalibrowane po 600. Wszystko zostaje na komputerze." } },
+        { "@type": "Question", "name": "Dlaczego godziny zdarzeń Windows były przesunięte o godzinę?", "acceptedAnswer": { "@type": "Answer", "text": "wevtutil qe z /f:text podaje czas zdarzenia w czasie lokalnym, ale kończy go literą Z, czyli oznaczeniem UTC. Kod, który przelicza ten czas z UTC, dodaje przesunięcie strefy drugi raz. Format XML (/f:xml) podaje SystemTime w prawdziwym UTC. PC Workman 1.9.8 czyta XML." } },
+        { "@type": "Question", "name": "Jak zaktualizować PC Workman do 1.9.8?", "acceptedAnswer": { "@type": "Answer", "text": "Pobierz ZIP 1.9.8 z GitHub Releases i rozpakuj go na stary folder. Twoje dane zostają: są w folderze użytkownika, nie w folderze programu. Aktualizacja w Microsoft Store przyjdzie później." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body class="page-friday">
+
+    <nav class="global-topnav" id="globalTopnav" aria-label="Główna nawigacja">
+        <a class="gt-brand" href="/">PC<span>_</span>Workman <span>/ blog</span></a>
+        <a class="gt-link gt-blog" href="/blog/index_pl.html">Blog</a>
+        <a class="gt-link gt-white" href="/SECURITY_report_pl.html">Bezpieczeństwo</a>
+        <a class="gt-link gt-white" href="/download/index_pl.html">Pobierz</a>
+        <a class="gt-link" href="/features/index_pl.html">Funkcje</a>
+        <a class="gt-link gt-central" href="/central/index_pl.html">Central</a>
+        <a class="gt-link" href="/guides/index_pl.html">Poradniki</a>
+        <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
+        <span class="gt-sep"></span>
+        <span class="gt-spacer"></span>
+        <span class="gt-lang">
+            <a href="/blog/pc-workman-1-9-8-what-it-learned/index_pl.html" class="active" data-lang="pl" lang="pl" aria-current="page">PL</a>
+            <span class="gt-slash">/</span>
+            <a href="/blog/pc-workman-1-9-8-what-it-learned/" data-lang="en" lang="en">EN</a>
+        </span>
+    </nav>
+
+    <main class="article">
+        <div class="meta">
+            <span>Marcin Firmuga</span><span>&middot;</span><span>2026-11-29</span><span>&middot;</span><span>~9 min czytania</span>
+        </div>
+
+        <h1>Czego mój monitor komputera nauczył się o moim PC w sześć dni, i pięć rzeczy, w których się mylił</h1>
+
+        <p class="lead">26 listopada o 13:31 mój komputer zrestartował się bez zamknięcia. Podgląd zdarzeń mówi 13:31. Mój własny program mówił 14:31. To jest PC Workman 1.9.8: czego nauczył się o moim komputerze, jak się uczy i pięć błędnych odpowiedzi, które znalazłem w dniu wydania, sprawdzając każdą z prawdą.</p>
+
+        <div class="toc">
+            <b>Na tej stronie</b>
+            <ol>
+                <li><a href="#question">Pytanie, na które monitor powinien odpowiadać</a></li>
+                <li><a href="#learned">Czego nauczył się w sześć dni</a></li>
+                <li><a href="#how">Jak się uczy</a></li>
+                <li><a href="#check">Sprawdzanie, czy to prawda</a></li>
+                <li><a href="#minimal">Małe okno, które zmyślało</a></li>
+                <li><a href="#since">Wszystko inne od 1.9.3</a></li>
+                <li><a href="#not">Czego jeszcze nie robi</a></li>
+                <li><a href="#faq">FAQ</a></li>
+            </ol>
+        </div>
+
+        <p>Mylił się o godzinę przy każdej awarii, o której mówił, i nic nigdy nie wyglądało źle. Zła godzina niczego nie wysypuje. Nikt nie kładzie odpowiedzi czatu obok Podglądu zdarzeń i nie porównuje minut. Ja to zrobiłem, w dniu, w którym miałem wydać tę wersję, bo miałem już wtedy zasadę: przed wydaniem przejść każdą stronę prawdziwego okna, zapytać asystenta o własny komputer tak, jak zapytałby zwykły człowiek, i sprawdzić każdą odpowiedź, którą da się sprawdzić.</p>
+        <p>To sprawdzenie znalazło pięć rzeczy, które nie były prawdą. Najpierw jednak to, czego program się nauczył, bo przez to miało to znaczenie.</p>
+
+        <h2 id="question">Pytanie, na które monitor powinien odpowiadać</h2>
+        <p>Pięć dni temu pisałem o <a href="/blog/the-question-none-of-them-answers/index_pl.html">pytaniu, na które nie odpowiada żadne z dużych narzędzi</a>. HWiNFO, MSI Afterburner, CCleaner i reszta pokazują setki liczb i zostawiają Ci jedno pytanie: <b>czy mój komputer jest w porządku?</b></p>
+        <p>Z samej liczby nie da się na to odpowiedzieć. 71&nbsp;&deg;C na karcie graficznej to nic w grze i coś dziwnego w spoczynku. 88% RAM-u to nic przy przeglądarce z czterdziestoma kartami i problem, jeśli to gra, w którą grasz. Liczba znaczy coś dopiero obok tego, <b>co jest normalne na tym komputerze przy tym, co on teraz robi</b>. Żaden czujnik tego nie podaje. Tego trzeba się nauczyć. 1.9.8 to wersja, w której PC Workman pokazuje wszystko, czego się nauczył, w jednym miejscu, i w której sprawdziłem, że to, co pokazuje, jest prawdą.</p>
+
+        <h2 id="learned">Czego nauczył się w sześć dni</h2>
+        <figure class="figure">
+            <img src="/assets/images/blog/1-9-8/learn-centre-pl-1100.webp" srcset="/assets/images/blog/1-9-8/learn-centre-pl-600.webp 600w, /assets/images/blog/1-9-8/learn-centre-pl-1100.webp 1100w" sizes="(max-width: 760px) 100vw, 760px" width="1100" height="455" alt="Centrum nauki: pięć obciążeń, każde z paskiem nauki i zakresem normalnym na tym komputerze w środku; kafelki po prawej; trzy wykresy 24 h pod spodem">
+            <figcaption>Centrum nauki na moim komputerze po sześciu dniach. Prawdziwe dane, nie demo.</figcaption>
+        </figure>
+        <p><b>Norma mojej karty graficznej dla każdego obciążenia.</b> Spoczynek: 36-50&nbsp;&deg;C. Lekka praca: 36-55&nbsp;&deg;C. Granie: 57-65&nbsp;&deg;C. Każdy zakres pochodzi z odczytów mojego GPU, minuta po minucie: 72,8 godziny. 62&nbsp;&deg;C w grze mieści się w mojej normie. Te same 62&nbsp;&deg;C w spoczynku byłyby 12 stopni ponad nią, i wtedy alert powinien się odezwać, a nie na sztywnej granicy 85&nbsp;&deg;C, do której cichy komputer nie dochodzi, dopóki coś już nie jest zepsute.</p>
+        <p><b>Na które gry mój komputer jest za mały, i dlaczego.</b></p>
+        <figure class="figure">
+            <img src="/assets/images/blog/1-9-8/learn-games-pl-1100.webp" srcset="/assets/images/blog/1-9-8/learn-games-pl-600.webp 600w, /assets/images/blog/1-9-8/learn-games-pl-1100.webp 1100w" sizes="(max-width: 760px) 100vw, 760px" width="1100" height="402" alt="Widok Gry: każda gra z sesjami, czasem, RAM, GPU, CPU i temperaturą GPU w czasie gry oraz tym, co ją ogranicza; obok ranking Najczęściej grane" loading="lazy">
+            <figcaption>7 Days to Die: średnio 88% RAM-u, w szczycie 100%, a karta graficzna na 56%. Ogranicza ją pamięć.</figcaption>
+        </figure>
+        <p>Ten widok nauczył mnie czegoś o własnym komputerze. Mam 8 GB RAM-u i RTX 3050 i zakładałem, że kiedy gra chodzi ciężko, ogranicza ją karta graficzna. W 7 Days to Die RAM stoi średnio na 88% i dotyka 100%, a GPU pracuje na 56%. Supermarket Together: ten sam obraz. Stardew Valley i Democracy 4: zapas. Czytnik czujników pokaże Ci 88%. Ten widok mówi, co te 88% znaczy dla tej gry: <b>najpierw RAM, dopiero potem karta graficzna</b>.</p>
+        <p><b>Kiedy mój komputer jest włączony, a kiedy nie.</b> Mapa tygodnia godzina po godzinie, około 9 godzin dziennie, zasypia około 02:16 i budzi się około 11:35 (mediana nocy z dziennika Windows).</p>
+        <p><b>Że w 14 dni pięć razy wyłączył się bez zamknięcia.</b> Z datami i wskazówką, gdzie patrzeć najpierw: zasilacz i temperatury.</p>
+        <figure class="figure">
+            <img src="/assets/images/blog/1-9-8/learn-stability-pl-1100.webp" srcset="/assets/images/blog/1-9-8/learn-stability-pl-600.webp 600w, /assets/images/blog/1-9-8/learn-stability-pl-1100.webp 1100w" sizes="(max-width: 760px) 100vw, 760px" width="1100" height="231" alt="Widok Stabilność: uśpienia, normalne zamknięcia, pięć nagłych wyłączeń z datami i aktualizacje sterowników" loading="lazy">
+            <figcaption>Pięć nagłych wyłączeń w dwa tygodnie, odczytanych z dziennika systemowego Windows.</figcaption>
+        </figure>
+        <p>Żadna z tych rzeczy nie jest odczytem czujnika. Wszystkie są wnioskami z odczytów. O to w tym programie chodzi. <a href="/features/learning/index_pl.html">Monitoring i nauka &rarr;</a></p>
+
+        <h2 id="how">Jak się uczy</h2>
+        <p>Wszystko zostaje na komputerze: baza SQLite w folderze użytkownika, bez chmury, bez konta.</p>
+        <ul>
+            <li><b>Jeden zapis na minutę</b>: średnie i szczytowe CPU, RAM i GPU oraz temperatury, które coś naprawdę mierzy. Jedyny szacunek, jaki ma (temperatura CPU z obciążenia, na komputerze bez czujnika CPU), jest oznaczony &bdquo;~&rdquo; i nigdy nie służy do alertów ani nauki. U mnie, bez czujnika CPU, uczy się na karcie graficznej.</li>
+            <li><b>Każda minuta dostaje obciążenie</b>: granie, gdy działa znana gra albo GPU jest powyżej 60%, w przeciwnym razie spoczynek poniżej 15% CPU, lekkie poniżej 40%, średnie poniżej 70%, ciężkie powyżej.</li>
+            <li><b>Bieżąca średnia i odchylenie dla każdego obciążenia</b> (algorytm Welforda), więc nauka sumuje się przez całe życie instalacji i przeżywa usuwanie starych minut. Zwykły zakres to średnia &plusmn; 1,645&sigma;, czyli 90% odczytów: od 5. do 95. percentyla rozkładu normalnego.</li>
+            <li><b>Poziomy nauki według zobaczonych minut</b>: podstawowy po 60, wytrenowany po 180, skalibrowany po 600. Obciążenie widziane przez 5 minut mówi &bdquo;podstawowy&rdquo;, a nie pewny zakres.</li>
+            <li><b>Co ogranicza grę</b> to prosta, czytelna reguła na średnich samej gry: RAM 85% lub więcej, potem GPU 90%, potem CPU 85%. Żadnej czarnej skrzynki: jeśli reguła myli się przy Twojej grze, widzisz, dlaczego powiedziała to, co powiedziała.</li>
+            <li><b>Uśpienia, zamknięcia i awarie pochodzą z dziennika systemowego Windows</b> (Kernel-Power 41, EventLog 6008, BugCheck 1001, uśpienie i wybudzenie), więc są znane także dla godzin, w których PC Workman nie działał.</li>
+        </ul>
+        <p>Panel ma widok <b>Wszystko</b>, który pokazuje każdą nauczoną liczbę (próbki, średnia, odchylenie, zakres, poziom dla każdego obciążenia i sygnału) właśnie po to, żebyś mógł naukę sprawdzić, a nie jej wierzyć.</p>
+
+        <h2 id="check">Sprawdzanie, czy to prawda</h2>
+        <p>W dniu wydania przeszedłem wszystkie 29 stron i nakładek prawdziwego okna na kopii moich danych i pytałem asystenta, hck_GPT, o własny komputer zwykłym polskim i angielskim. Strony były w porządku. Zero błędów. Odpowiedzi nie.</p>
+        <p><b>1. Godziny awarii były spóźnione o godzinę.</b> hck_GPT mówił, że komputer zrestartował się 26.11 o 14:31. Panel nauki mówił 13:31. Podgląd zdarzeń mówił 13:31. Panel czyta dziennik przez Windows API. Czat czytał go przez <code>wevtutil</code> w formacie tekstowym, który wypisuje to:</p>
+        <pre><code>Date: 2026-11-26T13:31:15.4150000Z</code></pre>
+        <p>To &bdquo;Z&rdquo; oznacza UTC. Tyle że czas przed nim jest lokalny. Format XML tego samego zdarzenia mówi, ile naprawdę wynosi UTC:</p>
+        <pre><code>&lt;TimeCreated SystemTime='2026-11-26T12:31:15.4151217Z'/&gt;</code></pre>
+        <p>Kod uwierzył w &bdquo;Z&rdquo;, przeliczył &bdquo;UTC&rdquo; na czas polski i dodał godzinę do każdego zdarzenia. Ocena zdrowia brała stabilność z tej samej funkcji; liczby się zgadzały, ale każda godzina za nimi była przesunięta. Teraz oba miejsca czytają XML przez jedną funkcję, sprawdzoną z Podglądem zdarzeń co do minuty. Jeśli gdzieś parsujesz <code>wevtutil qe /f:text</code>, sprawdź swoje godziny.</p>
+        <p><b>2. &bdquo;Jaka temperatura GPU jest u mnie normalna?&rdquo;</b> dostawało &bdquo;brak danych o temperaturach&rdquo;, a panel pokazywał zakresy powyżej. Na komputerze bez czujnika CPU odpowiedź pomijała nauczony blok w całości. Teraz odpowiada zakresami.</p>
+        <p><b>3. &bdquo;W co gram najwięcej?&rdquo;</b> mówiło, że od pięciu dni nie grałem w <code>dotnetfx40_full_x86</code>. To instalator .NET Framework. Panel odsiewał instalatory, czat nie. Teraz żaden nie nazywa niczego, czego nie ma w bibliotece 313 gier.</p>
+        <p><b>4. &bdquo;Czy mój komputer się wyłączał?&rdquo;</b> dostawało wesołe powitanie i zakład, że dziś odpalę <code>opera_gx_stable_..._patch_x64.exe</code>, czyli aktualizator. Teraz pytanie trafia do odpowiedzi z dziennika Windows, z datami i tym, co zwykle powoduje restart bez niebieskiego ekranu.</p>
+        <p><b>5. &bdquo;Nagrywanie, ostatnie 7 dni: 0 min&rdquo;</b>, na kopii moich danych z 73 godzinami zapisu. Kafelek pokazywał minuty z dzisiaj pod etykietą siedmiu dni.</p>
+        <p>Żadna z pięciu niczego nie wysypała. Wszystkie pięć przechodziło testy, bo testy sprawdzały to, o czym pomyślałem. Stąd ta zasada: program, który mówi Ci o Twoim komputerze, trzeba sprawdzać na Twoim komputerze.</p>
+
+        <h2 id="minimal">Małe okno, które zmyślało</h2>
+        <p>PC Workman ma też tryb minimalistyczny, małe okno do rogu ekranu. Wyglądało staro, więc je przerysowałem, a zanim przerysowałem, przeczytałem jego kod.</p>
+        <p>Jego strona &bdquo;Your PC&rdquo; pokazywała temperatury CPU, GPU i RAM-u. Żadna nie była z niczego odczytana. Były liczone z obciążenia: <b>35&nbsp;&deg;C plus połowa procentu CPU</b>, i coś podobnego dla GPU i RAM-u. Większość kości DDR4, jak moje, w ogóle nie ma czujnika temperatury, a strona i tak pokazywała temperaturę RAM-u. Jego strona optymalizacji miała dwa przyciski, które wpisywały jedną linijkę do logu i nic więcej. Strona &bdquo;O programie&rdquo; mówiła v1.0.7. Pięć dni wcześniej pisałem, że monitor nie powinien pokazywać liczb, za którymi nie umie stanąć. Mój własny program robił to w oknie, na które przestałem patrzeć.</p>
+        <figure class="figure narrow">
+            <img src="/assets/images/blog/1-9-8/minimal-pl-750.webp" width="750" height="500" alt="Nowy tryb mini: karty CPU, RAM i GPU z ostatnią minutą, co najwięcej zużywa i skróty do pełnego okna" loading="lazy">
+            <figcaption>Nowy tryb mini: zmierzone albo &bdquo;--&rdquo;, nic pomiędzy.</figcaption>
+        </figure>
+        <p>Nowy to jeden ekran: CPU, RAM i GPU z ostatnią minutą, temperatura, gdy coś ją mierzy, i &bdquo;--&rdquo;, gdy nic nie mierzy, co najwięcej zużywa (kopie jednego programu liczone jako jeden wiersz: &bdquo;Opera &times;16&rdquo;) i skróty, które otwierają pełne okno na właściwej stronie. Przestał też dokładać drugą ikonę w zasobniku obok ikony głównego okna.</p>
+
+        <h2 id="since">Wszystko inne od 1.9.3</h2>
+        <p>1.9.8 to pierwsze wydanie na GitHubie od 1.9.3, więc niesie też <a href="/blog/pc-workman-1-9-7-know-your-pc/index_pl.html">1.9.7 &bdquo;Know Your PC&rdquo;</a>:</p>
+        <ul>
+            <li><b>Jedna ocena zdrowia</b> za raportem zdrowia, asystentem i Monitoringiem. Pamięć jest oceniana po tym, jak długo była pod presją przez 7 dni, a nie po jednej sekundzie.</li>
+            <li><b>Płyta główna i RAM odczytane z części.</b> Numery części RAM od ośmiu producentów, 78 płyt głównych ze slotami i typem DDR. U mnie zamieniło się to w jedno zdanie, które przegapiałem miesiącami: jedna kość DDR4-3200 pracuje na 2133 MHz, XMP wyłączone, jeden kanał.</li>
+            <li><b>264 procesory i 147 kart graficznych</b> w doradcy ulepszeń oraz obciążenie GPU zapisywane na kartach AMD i Intel.</li>
+            <li><b>Historia, która mówi, kiedy komputer był wyłączony</b>: długie przerwy stają się banerami (wyłączony, uśpiony, nagłe wyłączenie, bez zapisu).</li>
+            <li><b>Turbo Boost</b> z własną stroną, która mówi, co zrobi, zanim go włączysz.</li>
+            <li><b>Asystent rozumie więcej</b>: 542 codzienne pytania są teraz testami automatycznymi, a 22 tematy dostały pierwszą odpowiedź.</li>
+        </ul>
+        <p>Ponad tysiąc testów automatycznych, wszystkie zielone. Nie złapały pięciu rzeczy powyżej. Złapało je sprawdzenie.</p>
+
+        <h2 id="not">Czego jeszcze nie robi</h2>
+        <ul>
+            <li>Temperatura GPU na kartach AMD i Intel (obciążenie działa).</li>
+            <li>Krzywe wentylatorów to plan; PC Workman nie steruje wentylatorami.</li>
+            <li>Uczy się na jednym komputerze, nie na wielu naraz. Wersja dla sal i małych flot, <a href="/central/index_pl.html">PC Workman Central</a>, jest w przygotowaniu.</li>
+        </ul>
+
+        <h2 id="faq">FAQ</h2>
+        <h3>Skąd PC Workman wie, co jest normalne dla mojego komputera?</h3>
+        <p>Zapisuje komputer minuta po minucie, każdej minucie przypisuje obciążenie (spoczynek, lekkie, średnie, ciężkie albo granie) i dla każdego obciążenia prowadzi bieżącą średnią i odchylenie. Zwykły zakres to średnia &plusmn; 1,645 odchylenia standardowego, mniej więcej od 5. do 95. percentyla. Obciążenie jest podstawowe po 60 minutach, wytrenowane po 180, skalibrowane po 600. Wszystko zostaje na komputerze.</p>
+        <h3>Dlaczego godziny zdarzeń Windows były przesunięte o godzinę?</h3>
+        <p><code>wevtutil qe</code> z <code>/f:text</code> podaje czas zdarzenia w czasie lokalnym, ale kończy go literą &bdquo;Z&rdquo;, czyli oznaczeniem UTC. Kod, który przelicza ten czas z UTC, dodaje przesunięcie strefy drugi raz. Format XML (<code>/f:xml</code>) podaje <code>SystemTime</code> w prawdziwym UTC. PC Workman 1.9.8 czyta XML.</p>
+        <h3>Jak zaktualizować PC Workman do 1.9.8?</h3>
+        <p>Pobierz ZIP 1.9.8 z <a href="https://github.com/HuckleR2003/PC_Workman_HCK/releases">GitHub Releases</a> i rozpakuj go na stary folder. Twoje dane zostają: są w folderze użytkownika, nie w folderze programu. Aktualizacja w Microsoft Store przyjdzie później.</p>
+
+        <div class="guide-cta">
+            <b>Sprawdź na swoim komputerze.</b> <a href="/download/index_pl.html">Pobierz PC Workman 1.9.8</a>, jeden ZIP, bez konta. Daj mu kilka dni: Centrum nauki wypełni się samo i wtedy powie Ci, co jest normalne na Twoim komputerze, a nie na komputerze z wątku na forum. Jeśli powie coś, co nie jest prawdą, <a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues">chcę o tym wiedzieć</a>. Pełna lista zmian jest w <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/CHANGELOG.md">changelogu</a>.
+        </div>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="../index_pl.html">Blog</a> &middot; <a href="/features/index_pl.html">Funkcje</a> &middot; <a href="/alternatives/index_pl.html">Alternatywy</a> &middot; <a href="../feed_pl.xml">RSS</a></p>
+    </footer>
+
+    <script src="/assets/js/topnav.js"></script>
+</body>
+</html>

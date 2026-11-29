@@ -1,0 +1,223 @@
+<!doctype html>
+<!-- HCK_Labs -> PC_Workman · Blog (EN) · PC Workman 1.9.8 "What It Learned" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC Workman 1.9.8: What It Learned About My PC in 6 Days</title>
+<meta name="description" content="PC Workman 1.9.8 learns what is normal on your PC: GPU temperature per workload, what holds each game back, sudden shutdowns. Plus 5 things it got wrong.">
+<meta name="keywords" content="PC Workman 1.9.8, what is normal for my PC, normal GPU temperature, game held back by RAM, sudden shutdown Windows, Kernel-Power 41, wevtutil time zone, free PC monitor">
+<meta name="author" content="Marcin Firmuga">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="theme-color" content="#0a0b0e">
+<link rel="canonical" href="https://pcworkman.dev/blog/pc-workman-1-9-8-what-it-learned/">
+<link rel="alternate" hreflang="pl" href="https://pcworkman.dev/blog/pc-workman-1-9-8-what-it-learned/index_pl">
+<link rel="alternate" hreflang="en" href="https://pcworkman.dev/blog/pc-workman-1-9-8-what-it-learned/">
+<link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/blog/pc-workman-1-9-8-what-it-learned/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="PC Workman">
+<meta property="og:title" content="What my PC monitor learned about my PC in six days, and five things it got wrong">
+<meta property="og:description" content="PC Workman 1.9.8 learns what is normal on your PC: the GPU's normal per workload, what holds each game back, sudden shutdowns with dates. Then I checked every answer, and five were wrong.">
+<meta property="og:url" content="https://pcworkman.dev/blog/pc-workman-1-9-8-what-it-learned/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image" content="https://pcworkman.dev/assets/images/blog/1-9-8/learn-centre-1100.webp">
+<meta property="og:image:alt" content="PC Workman Learning centre: the normal GPU temperature range learned for each workload on a real PC">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@hck_lab">
+<meta name="twitter:image" content="https://pcworkman.dev/assets/images/blog/1-9-8/learn-centre-1100.webp">
+<meta property="article:published_time" content="2026-11-29T18:00:00+01:00">
+<meta property="article:modified_time" content="2026-11-29T18:00:00+01:00">
+<link rel="stylesheet" href="../series.css">
+<link rel="stylesheet" href="/assets/css/topnav.css">
+<style>
+    .figure { margin:30px 0; }
+    .figure img { width:100%; height:auto; border-radius:8px; border:1px solid #23262e; display:block; }
+    .figure figcaption { font-size:13px; color:#7b828f; margin-top:8px; font-style:italic; }
+    .figure.narrow img { max-width:750px; }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "What my PC monitor learned about my PC in six days, and five things it got wrong",
+      "description": "PC Workman 1.9.8 learns what is normal on your PC: the GPU temperature range per workload, what holds each game back, when the PC sleeps and when it went off without shutting down. How it learns, and the five wrong answers a release-day check found, including crash times an hour late because of wevtutil's text format.",
+      "url": "https://pcworkman.dev/blog/pc-workman-1-9-8-what-it-learned/",
+      "mainEntityOfPage": { "@type": "WebPage", "@id": "https://pcworkman.dev/blog/pc-workman-1-9-8-what-it-learned/" },
+      "datePublished": "2026-11-29T18:00:00+01:00",
+      "dateModified": "2026-11-29T18:00:00+01:00",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "articleSection": "Build in public",
+      "keywords": "PC Workman 1.9.8, normal GPU temperature, game held back by RAM, sudden shutdown, Kernel-Power 41, wevtutil",
+      "image": "https://pcworkman.dev/assets/images/blog/1-9-8/learn-centre-1100.webp",
+      "author": {
+        "@type": "Person",
+        "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+        "name": "Marcin Firmuga",
+        "url": "https://pcworkman.dev/hck-labs/",
+        "sameAs": ["https://github.com/HuckleR2003","https://x.com/hck_lab","https://linkedin.com/in/marcinfirmuga"]
+      },
+      "publisher": { "@type": "Organization", "name": "HCK Labs", "url": "https://pcworkman.dev/" },
+      "isPartOf": { "@type": "Blog", "name": "PC Workman / Build in public", "url": "https://pcworkman.dev/blog/" },
+      "about": [
+        { "@type": "SoftwareApplication", "@id": "https://pcworkman.dev/#software", "name": "PC Workman", "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "UtilitiesApplication", "softwareVersion": "1.9.8", "license": "https://www.gnu.org/licenses/gpl-3.0.html", "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }, "url": "https://pcworkman.dev/" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "How does PC Workman know what is normal for my PC?", "acceptedAnswer": { "@type": "Answer", "text": "It records one minute at a time, gives every minute a workload (idle, light, medium, heavy or gaming) and keeps a running mean and deviation per workload. The usual range is the mean plus or minus 1.645 standard deviations, about the 5th to the 95th percentile. A workload is basic after 60 minutes, trained after 180 and calibrated after 600. Everything stays on the PC." } },
+        { "@type": "Question", "name": "Why were Windows event times an hour off?", "acceptedAnswer": { "@type": "Answer", "text": "wevtutil qe with /f:text prints the event time in local time but ends it with a Z, the mark of UTC. Code that converts that time from UTC adds the time zone offset a second time. The XML format (/f:xml) gives SystemTime in real UTC. PC Workman 1.9.8 reads the XML." } },
+        { "@type": "Question", "name": "How do I update to PC Workman 1.9.8?", "acceptedAnswer": { "@type": "Answer", "text": "Download the 1.9.8 ZIP from GitHub Releases and unpack it over the old folder. Your data stays: it lives in your user folder, not in the program folder. The Microsoft Store update follows." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body class="page-friday">
+
+    <nav class="global-topnav" id="globalTopnav" aria-label="Main navigation">
+        <a class="gt-brand" href="/index_en.html">PC<span>_</span>Workman <span>/ blog</span></a>
+        <a class="gt-link gt-blog" href="/blog/">Blog</a>
+        <a class="gt-link gt-white" href="/SECURITY_report.html">Security</a>
+        <a class="gt-link gt-white" href="/download/">Download</a>
+        <a class="gt-link" href="/features/">Features</a>
+        <a class="gt-link gt-central" href="/central/">Central</a>
+        <a class="gt-link" href="/guides/">Guides</a>
+        <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
+        <span class="gt-sep"></span>
+        <span class="gt-spacer"></span>
+        <span class="gt-lang">
+            <a href="/blog/pc-workman-1-9-8-what-it-learned/" class="active" data-lang="en" aria-current="page">EN</a>
+            <span class="gt-slash">/</span>
+            <a href="/blog/pc-workman-1-9-8-what-it-learned/index_pl.html" data-lang="pl" lang="pl">PL</a>
+        </span>
+    </nav>
+
+    <main class="article">
+        <div class="meta">
+            <span>Marcin Firmuga</span><span>&middot;</span><span>2026-11-29</span><span>&middot;</span><span>~9 min read</span>
+        </div>
+
+        <h1>What my PC monitor learned about my PC in six days, and five things it got wrong</h1>
+
+        <p class="lead">My PC restarted without shutting down on 26 November at 13:31. Event Viewer says 13:31. My own program said 14:31. This is PC Workman 1.9.8: what it learned about my PC, how it learns, and the five wrong answers I found by checking every answer against the truth on release day.</p>
+
+        <div class="toc">
+            <b>On this page</b>
+            <ol>
+                <li><a href="#question">The question a monitor should answer</a></li>
+                <li><a href="#learned">What it learned in six days</a></li>
+                <li><a href="#how">How it learns</a></li>
+                <li><a href="#check">Checking that it was true</a></li>
+                <li><a href="#minimal">The small window that made things up</a></li>
+                <li><a href="#since">Everything else since 1.9.3</a></li>
+                <li><a href="#not">What it does not do yet</a></li>
+                <li><a href="#faq">FAQ</a></li>
+            </ol>
+        </div>
+
+        <p>It was an hour late about every crash it reported, and nothing ever looked wrong. A wrong time does not crash anything. Nobody puts a chat answer next to Event Viewer and compares the minutes. I did, on the day I was going to release this version, because by then I had a rule: before a release, walk every page of the real window, ask the assistant about my own PC the way a normal person would, and check every answer that can be checked.</p>
+        <p>That check found five things that were not true. First, what the program had learned, because that is why it mattered.</p>
+
+        <h2 id="question">The question a monitor should answer</h2>
+        <p>Five days ago I wrote about <a href="/blog/the-question-none-of-them-answers/">the question none of the big tools answer</a>. HWiNFO, MSI Afterburner, CCleaner and the rest show you hundreds of numbers and leave you one question: <b>is my PC all right?</b></p>
+        <p>You cannot answer that from a number alone. 71&nbsp;&deg;C on a graphics card is fine in a game and strange at idle. 88% RAM is fine for a browser with forty tabs and a problem if it is the game you are playing. The number only means something next to <b>what is normal on this PC, for what it is doing right now</b>. No sensor reports that. It has to be learned. 1.9.8 is the version where PC Workman shows everything it learned, in one place, and where I checked that what it shows is true.</p>
+
+        <h2 id="learned">What it learned in six days</h2>
+        <figure class="figure">
+            <img src="/assets/images/blog/1-9-8/learn-centre-1100.webp" srcset="/assets/images/blog/1-9-8/learn-centre-600.webp 600w, /assets/images/blog/1-9-8/learn-centre-1100.webp 1100w" sizes="(max-width: 760px) 100vw, 760px" width="1100" height="455" alt="The Learning centre: five workloads, each with a learning bar and the range that is normal on this PC in its middle; tiles on the right; three 24-hour charts underneath">
+            <figcaption>The Learning centre on my PC after six days. Real data, not a demo.</figcaption>
+        </figure>
+        <p><b>My graphics card's normal, per workload.</b> Idle: 36-50&nbsp;&deg;C. Light work: 36-55&nbsp;&deg;C. Gaming: 57-65&nbsp;&deg;C. Each comes from my GPU's own readings, minute by minute: 72.8 hours of them. 62&nbsp;&deg;C in a game is inside my normal. The same 62&nbsp;&deg;C at idle would be 12 degrees above it, and that is when an alert should speak, not at a fixed 85&nbsp;&deg;C line that a quiet PC never reaches until something is already wrong.</p>
+        <p><b>Which games my PC is too small for, and why.</b></p>
+        <figure class="figure">
+            <img src="/assets/images/blog/1-9-8/learn-games-1100.webp" srcset="/assets/images/blog/1-9-8/learn-games-600.webp 600w, /assets/images/blog/1-9-8/learn-games-1100.webp 1100w" sizes="(max-width: 760px) 100vw, 760px" width="1100" height="402" alt="Games view: each game with sessions, time, RAM, GPU, CPU and GPU temperature during it, and what holds it back; a Most played ranking beside it" loading="lazy">
+            <figcaption>7 Days to Die: 88% RAM on average, 100% at its peak, with the graphics card at 56%. Held back by memory.</figcaption>
+        </figure>
+        <p>This is the view that taught me something about my own PC. I have 8 GB of RAM and an RTX 3050, and I had assumed that when a game felt heavy, the graphics card was the limit. In 7 Days to Die the RAM sits at 88% on average and touches 100%, while the GPU works at 56%. Supermarket Together: the same picture. Stardew Valley and Democracy 4: room to spare. A sensor reader shows you 88%. This says what the 88% means for that game: <b>buy RAM before a graphics card</b>.</p>
+        <p><b>When my PC is on, and when it is not.</b> A map of the week by hour, about 9 hours a day, asleep around 02:16 and awake around 11:35 (the median of the nights in the Windows log).</p>
+        <p><b>That it went off without shutting down five times in 14 days.</b> With the dates, and a pointer to where to look first: the power supply and temperatures.</p>
+        <figure class="figure">
+            <img src="/assets/images/blog/1-9-8/learn-stability-1100.webp" srcset="/assets/images/blog/1-9-8/learn-stability-600.webp 600w, /assets/images/blog/1-9-8/learn-stability-1100.webp 1100w" sizes="(max-width: 760px) 100vw, 760px" width="1100" height="231" alt="Stability view: sleeps, normal shutdowns, five sudden shutdowns with dates, and driver updates" loading="lazy">
+            <figcaption>Five sudden shutdowns in two weeks, read from the Windows System log.</figcaption>
+        </figure>
+        <p>None of these is a sensor reading. All of them are conclusions from readings. That is the whole point of the program. <a href="/features/learning/">Monitoring &amp; Learning &rarr;</a></p>
+
+        <h2 id="how">How it learns</h2>
+        <p>Everything stays on the PC: an SQLite database in the user folder, no cloud, no account.</p>
+        <ul>
+            <li><b>One record a minute</b>: average and peak CPU, RAM and GPU, and the temperatures something actually measures. The one estimate it has (a CPU temperature from the load, on a PC with no CPU sensor) is marked with &ldquo;~&rdquo; and never used for alerts or learning. Here, with no CPU sensor, it learns on the graphics card.</li>
+            <li><b>Every minute gets a workload</b>: gaming when a known game runs or the GPU is above 60%, otherwise idle below 15% CPU, light below 40%, medium below 70%, heavy above that.</li>
+            <li><b>A running mean and deviation per workload</b> (Welford's online algorithm), so the learning adds up over the whole life of the install and survives the pruning of old minutes. The usual range is the mean &plusmn; 1.645&sigma;, which covers 90% of the readings: the 5th to the 95th percentile of a normal distribution.</li>
+            <li><b>Learning levels by minutes seen</b>: basic after 60, trained after 180, calibrated after 600. A workload it has seen for 5 minutes says &ldquo;basic&rdquo;, not a confident range.</li>
+            <li><b>What holds a game back</b> is a simple, readable rule on the game's own averages: RAM at 85% or more, then GPU at 90%, then CPU at 85%. No black box: if the rule is wrong for your game, you can see why it said what it said.</li>
+            <li><b>Sleep, shutdowns and crashes come from the Windows System log</b> (Kernel-Power 41, EventLog 6008, BugCheck 1001, sleep and wake), so they are known even for the hours PC Workman was not running.</li>
+        </ul>
+        <p>The panel has an <b>Everything</b> view that shows every learned figure (samples, mean, deviation, range, level per workload and signal) precisely so that you can check the learning instead of trusting it.</p>
+
+        <h2 id="check">Checking that it was true</h2>
+        <p>On release day I walked all 29 pages and overlays of the real window on a copy of my data, and asked the assistant, hck_GPT, about my own PC in plain Polish and English. The pages were fine. Zero errors. The answers were not.</p>
+        <p><b>1. The crash times were an hour late.</b> hck_GPT said my PC had restarted on 26.11 at 14:31. The Learning panel said 13:31. Event Viewer said 13:31. The panel reads the event log through the Windows API. The chat read it through <code>wevtutil</code> in text format, which prints this:</p>
+        <pre><code>Date: 2026-11-26T13:31:15.4150000Z</code></pre>
+        <p>That &ldquo;Z&rdquo; means UTC. Except that the time in front of it is local. The XML format of the same event says what UTC really is:</p>
+        <pre><code>&lt;TimeCreated SystemTime='2026-11-26T12:31:15.4151217Z'/&gt;</code></pre>
+        <p>The code trusted the &ldquo;Z&rdquo;, converted &ldquo;UTC&rdquo; to Polish time and added an hour to every event. The health score read its stability from the same function; its counts were right, but every time behind them was an hour off. Both now read the XML, through one function, checked against Event Viewer to the minute. If you parse <code>wevtutil qe /f:text</code> anywhere, check your times.</p>
+        <p><b>2. &ldquo;What GPU temperature is normal for me?&rdquo;</b> got &ldquo;no temperature data yet&rdquo;, while the panel showed the ranges above. On a PC without a CPU sensor the answer skipped the learned block entirely. It now answers with the ranges.</p>
+        <p><b>3. &ldquo;What do I play most?&rdquo;</b> said I had not played <code>dotnetfx40_full_x86</code> for five days. That is the .NET Framework installer. The panel filtered installers out and the chat did not. Now neither names anything that is not in the library of 313 games.</p>
+        <p><b>4. &ldquo;Did my PC shut down?&rdquo;</b> got a cheerful greeting and a bet that I would open <code>opera_gx_stable_..._patch_x64.exe</code> today, an updater. The question now reaches the answer from the Windows log, with dates and what usually causes a restart without a blue screen.</p>
+        <p><b>5. &ldquo;Recording, last 7 days: 0 min&rdquo;</b>, on a copy of my data with 73 hours recorded. The tile showed today's minutes under a seven-day label.</p>
+        <p>None of the five crashed anything. All five passed the tests, because the tests checked what I had thought of. That is the reason for the rule: a program that tells you about your PC has to be checked against your PC.</p>
+
+        <h2 id="minimal">The small window that made things up</h2>
+        <p>PC Workman also has a minimal mode, a small window for the corner of the screen. It looked old, so I redrew it, and before redrawing it I read its code.</p>
+        <p>Its &ldquo;Your PC&rdquo; page showed CPU, GPU and RAM temperatures. None of them were read from anything. They were calculated from the load: <b>35&nbsp;&deg;C plus half the CPU percentage</b>, and something similar for the GPU and the RAM. Most DDR4 sticks, like mine, have no temperature sensor at all, and the page showed a RAM temperature anyway. Its Optimization page had two buttons that wrote one line to a log file and did nothing else. Its About page said v1.0.7. Five days earlier I had written that a monitor should not show you numbers it cannot stand behind. My own program had been doing it in a window I had stopped looking at.</p>
+        <figure class="figure narrow">
+            <img src="/assets/images/blog/1-9-8/minimal-750.webp" width="750" height="500" alt="The new minimal mode: CPU, RAM and GPU cards with the last minute, what takes the most, and shortcuts to the full window" loading="lazy">
+            <figcaption>The new minimal mode: measured or &ldquo;--&rdquo;, nothing in between.</figcaption>
+        </figure>
+        <p>The new one is one screen: CPU, RAM and GPU with the last minute, the temperature when something measures it and &ldquo;--&rdquo; when nothing does, what takes the most (copies of one program counted as one row: &ldquo;Opera &times;16&rdquo;), and shortcuts that open the full window on the right page. It also stopped adding a second tray icon next to the main window's.</p>
+
+        <h2 id="since">Everything else since 1.9.3</h2>
+        <p>1.9.8 is the first release on GitHub since 1.9.3, so it carries <a href="/blog/pc-workman-1-9-7-know-your-pc/">1.9.7 &ldquo;Know Your PC&rdquo;</a> too:</p>
+        <ul>
+            <li><b>One health score</b> behind the Health report, the assistant and Monitoring. Memory is judged by how long it was under pressure over 7 days, not by one second.</li>
+            <li><b>Your motherboard and RAM, read from the parts.</b> RAM part numbers from eight makers, 78 motherboards with their slots and DDR type. On my PC that became one sentence I had missed for months: one DDR4-3200 stick running at 2133 MHz, XMP off, single channel.</li>
+            <li><b>264 CPUs and 147 graphics cards</b> in the upgrade advisor, and GPU load recorded on AMD and Intel cards.</li>
+            <li><b>History that says when the PC was off</b>: long gaps become banners (off, asleep, sudden shutdown, not recorded).</li>
+            <li><b>Turbo Boost</b> with its own page that says what it will do before you press it.</li>
+            <li><b>The assistant understands more</b>: 542 everyday questions are automated tests now, and 22 subjects got their first answer.</li>
+        </ul>
+        <p>Over a thousand automated tests, all green. They did not catch the five things above. The check did.</p>
+
+        <h2 id="not">What it does not do yet</h2>
+        <ul>
+            <li>GPU temperature on AMD and Intel cards (load works).</li>
+            <li>The fan curves are a plan; PC Workman does not drive the fans.</li>
+            <li>It learns per PC, not across PCs. A version for classrooms and small fleets, <a href="/central/">PC Workman Central</a>, is in preparation.</li>
+        </ul>
+
+        <h2 id="faq">FAQ</h2>
+        <h3>How does PC Workman know what is normal for my PC?</h3>
+        <p>It records one minute at a time, gives every minute a workload (idle, light, medium, heavy or gaming) and keeps a running mean and deviation per workload. The usual range is the mean &plusmn; 1.645 standard deviations, about the 5th to the 95th percentile. A workload is basic after 60 minutes, trained after 180 and calibrated after 600. Everything stays on the PC.</p>
+        <h3>Why were Windows event times an hour off?</h3>
+        <p><code>wevtutil qe</code> with <code>/f:text</code> prints the event time in local time but ends it with a &ldquo;Z&rdquo;, the mark of UTC. Code that converts that time from UTC adds the time zone offset a second time. The XML format (<code>/f:xml</code>) gives <code>SystemTime</code> in real UTC. PC Workman 1.9.8 reads the XML.</p>
+        <h3>How do I update to PC Workman 1.9.8?</h3>
+        <p>Download the 1.9.8 ZIP from <a href="https://github.com/HuckleR2003/PC_Workman_HCK/releases">GitHub Releases</a> and unpack it over the old folder. Your data stays: it lives in your user folder, not in the program folder. The Microsoft Store update follows.</p>
+
+        <div class="guide-cta">
+            <b>Try it on your own PC.</b> <a href="/download/">Download PC Workman 1.9.8</a>, one ZIP, no account. Give it a few days: the Learning centre fills itself, and then it can tell you what is normal on your PC, not on a PC from a forum thread. If it tells you something that is not true, <a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues">I want to know</a>. The full list of changes is in the <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/CHANGELOG.md">changelog</a>.
+        </div>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="../">Blog</a> &middot; <a href="/features/">Features</a> &middot; <a href="/alternatives/">Alternatives</a> &middot; <a href="../feed.xml">RSS</a></p>
+    </footer>
+
+    <script src="/assets/js/topnav.js"></script>
+</body>
+</html>
