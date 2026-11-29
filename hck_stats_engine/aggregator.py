@@ -274,6 +274,14 @@ class StatsAggregator:
                 except Exception as e:
                     print(f"[StatsAggregator] Process hourly flush error: {e}")
 
+            # free space of every drive, one point a day (core.disk_history):
+            # the Cleanup page and hck_GPT read the trend from it
+            try:
+                from core import disk_history
+                disk_history.record()
+            except Exception as e:
+                print(f"[StatsAggregator] Disk history error: {e}")
+
             print(f"[StatsAggregator] Hourly aggregation done for {datetime.fromtimestamp(hour_ts).strftime('%Y-%m-%d %H:00')}")
 
         except Exception as e:

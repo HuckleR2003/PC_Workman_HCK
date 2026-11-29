@@ -193,6 +193,37 @@ def stats(comp: str, start: float, end: float) -> dict:
     }
 
 
+def share_above(comp: str, start: float, end: float,
+                thresholds=(75.0, 90.0)) -> dict:
+    """How much of the recorded time a component spent at or above each
+    threshold, from the minute table (kept 7 days).
+
+        {"minutes": 4120, "share": {75.0: 0.58, 90.0: 0.17}}
+
+    An average hides a PC that sits at 95% for hours and then idles all
+    night (Marcin's 8 GB PC: 75% on average, 99.9% every day); the health
+    score asks how long it was under pressure (2026-11-28)."""
+    assert comp in COMPONENTS
+    conn = _conn()
+    if conn is None:
+        return {"minutes": 0, "share": {}}
+    try:
+        cols = ", ".join(f"SUM(CASE WHEN {comp}_avg >= {float(t)} THEN 1 ELSE 0 END)"
+                         for t in thresholds)
+        row = conn.execute(
+            f"SELECT COUNT(*), {cols} FROM minute_stats "
+            f"WHERE timestamp >= ? AND timestamp < ? AND {comp}_avg IS NOT NULL",
+            (start, end)).fetchone()
+    except Exception:
+        return {"minutes": 0, "share": {}}
+    n = int(row[0] or 0)
+    if not n:
+        return {"minutes": 0, "share": {}}
+    return {"minutes": n,
+            "share": {float(t): round(int(row[i + 1] or 0) / n, 3)
+                      for i, t in enumerate(thresholds)}}
+
+
 def compare_previous(comp: str, start: float, end: float) -> dict:
     """This period against the one just before it, same length."""
     cur = stats(comp, start, end)
@@ -283,9 +314,11 @@ def events(comp: str, start: float, end: float, limit: int = 8) -> list:
         return []
     try:
         rows = conn.execute("""
-            SELECT timestamp, event_type, severity, value, baseline, description
+            SELECT timestamp, event_type, severity, value, baseline, description,
+                   process_name
             FROM events
-            WHERE metric = ? AND timestamp >= ? AND timestamp < ?
+            WHERE (metric = ? OR event_type = 'system_change')
+              AND timestamp >= ? AND timestamp < ?
               AND event_type != 'load_period'
             ORDER BY timestamp DESC LIMIT ?
         """, (comp, start, end, limit)).fetchall()
