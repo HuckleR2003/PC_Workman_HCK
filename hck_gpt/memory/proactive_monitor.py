@@ -23,6 +23,7 @@ Silent notifications (banner):
   status text updates in the hck_GPT banner.
 """
 from __future__ import annotations
+from utils.cpu_sampler import percent as _cpu_pct  # own CPU window (utils/cpu_sampler.py)
 
 import json
 import os
@@ -793,25 +794,18 @@ class ProactiveMonitor:
             if cpu >= 70 and ratio < THROTTLE_RATIO:
                 self._alert("throttle", f"{ratio*100:.0f}")
 
-        # Disk - Windows-safe: try system drive first, fallback to partitions
+        # Low space: said once per drive and episode, nothing deleted
+        # (core/space_reminder.py, 2026-11-21). Replaces two alerts that
+        # repeated every 5 minutes under 4 GB.
         try:
-            import os
-            system_drive = os.environ.get("SystemDrive", "C:") + "\\"
-            disk = psutil.disk_usage(system_drive)
-            free_gb = disk.free / 1_073_741_824
-            if free_gb < DISK_LOW_GB:
-                self._alert("disk_low", f"{free_gb:.1f}")
+            if time.time() - getattr(self, "_space_ts", 0) < 300:
+                raise StopIteration
+            self._space_ts = time.time()
+            from core.space_reminder import check as _space_check
+            _space_check(self._lang, say=lambda m: self._dispatch_candidate(
+                "disk_low", m, {"source": "space_reminder"}))
         except Exception:
-            try:
-                # Generic fallback
-                parts = psutil.disk_partitions()
-                if parts:
-                    disk = psutil.disk_usage(parts[0].mountpoint)
-                    free_gb = disk.free / 1_073_741_824
-                    if free_gb < DISK_LOW_GB:
-                        self._alert("disk_low", f"{free_gb:.1f}")
-            except Exception:
-                pass
+            pass
 
         # RAM critical -> HOT strip only (never to chat)
         if ram >= RAM_CRIT_PCT:
@@ -1215,7 +1209,7 @@ class ProactiveMonitor:
         """Push a helpful tip when system is calm."""
         try:
             import psutil
-            cpu = psutil.cpu_percent(interval=None)
+            cpu = _cpu_pct("proactive")
             ram = psutil.virtual_memory().percent
             if cpu > 60 or ram > 80:
                 return  # not idle enough
@@ -1429,7 +1423,7 @@ class ProactiveMonitor:
         # Only when system is calm (not already alerting about issues)
         try:
             import psutil
-            if psutil.cpu_percent(interval=None) > 70:
+            if _cpu_pct("proactive") > 70:
                 return
         except Exception:
             pass
@@ -1455,7 +1449,7 @@ class ProactiveMonitor:
         try:
             import psutil as _ps
             from core.thermal_baseline import thermal_baseline
-            cpu_load = _ps.cpu_percent(interval=None)
+            cpu_load = _cpu_pct("proactive")
             gpu_load = 0.0
             try:
                 from hck_gpt.data.live_sensors import snapshot as _ls
@@ -1570,38 +1564,20 @@ class ProactiveMonitor:
             freq = _ps.cpu_freq()
             if freq and freq.max and freq.current:
                 ratio = freq.current / freq.max
-                if (_ps.cpu_percent(interval=None) >= 70
+                if (_cpu_pct("proactive") >= 70
                         and ratio < DM_CPU_FREQ_DROP):
                     self._alert("cpu_freq_severe", f"{ratio*100:.0f}")
         except Exception:
             pass
 
-        # ── Multi-drive disk space check ──────────────────────────────────
-        try:
-            import psutil as _ps
-            for part in _ps.disk_partitions(all=False):
-                if not part.mountpoint:
-                    continue
-                # Skip virtual drives (cd-rom, network)
-                if part.fstype in ("cdfs", "udf", "") or "cdrom" in part.opts:
-                    continue
-                try:
-                    usage = _ps.disk_usage(part.mountpoint)
-                    free_gb = usage.free / 1_073_741_824
-                    if free_gb < DM_MULTI_DISK_LOW:
-                        drive_label = part.mountpoint.rstrip("\\").rstrip("/") or part.device
-                        self._alert("multi_disk_low", drive_label)
-                except Exception:
-                    continue
-        except Exception:
-            pass
+        # every drive's low space: core/space_reminder.py, from _check_system
 
         # ── Sensor health insight (positive feedback when all is well) ────
         # Send a brief positive status at most once per session, only after
         # a previous issue was resolved and the system has been calm.
         try:
             import psutil as _ps
-            cpu_pct = _ps.cpu_percent(interval=None)
+            cpu_pct = _cpu_pct("proactive")
             ram_pct = _ps.virtual_memory().percent
             temps_ok = (
                 (cpu_temp is None or cpu_temp < DM_CPU_TEMP_WARN) and
@@ -1760,13 +1736,49 @@ class ProactiveMonitor:
                 self._game_sessions.start(
                     exe, label or exe, self._game_metrics(),
                 )
+                # frame times for 1% / 0.1% low (core/frame_stats.py)
+                try:
+                    from core.frame_stats import frame_sampler
+                    frame_sampler.start()
+                except Exception:
+                    pass
                 try:
                     from hck_gpt.memory.session_memory import session_memory
                     session_memory.record_event("game_start", exe)
                 except Exception:
                     pass
+                # learning: minutes of a detected game are "gaming" (2026-11-28)
+                try:
+                    from core.thermal_baseline import thermal_baseline
+                    thermal_baseline.note_game("start")
+                except Exception:
+                    pass
+                # Turbo Boost by itself, when the user chose so (2026-11-28)
+                try:
+                    from core.turbo_auto import on_game
+                    on_game("start", exe)
+                except Exception:
+                    pass
                 return
             summary = self._game_sessions.end(exe)
+            try:
+                from core.turbo_auto import on_game
+                on_game("end", exe)
+            except Exception:
+                pass
+            try:
+                if not self._game_sessions.active_executables():
+                    from core.thermal_baseline import thermal_baseline
+                    thermal_baseline.note_game("end")
+            except Exception:
+                pass
+            try:
+                from core.frame_stats import frame_sampler
+                _lows = frame_sampler.stop()
+                if summary is not None and _lows.get("low1"):
+                    summary["frame_lows"] = _lows
+            except Exception:
+                pass
         if summary:
             self._maybe_game_recap(summary)
 
@@ -1841,6 +1853,15 @@ class ProactiveMonitor:
             pass
         if summary.get("fps_available") and summary.get("fps_source") == "rtss":
             bits.append(f"RTSS {avg['fps']:.0f} FPS")
+        fl = summary.get("frame_lows") or {}
+        if fl.get("low1"):
+            dec = (lambda v: f"{v:.0f}")
+            low = f"1% low {dec(fl['low1'])}"
+            if fl.get("low01"):
+                low += (" · 0,1% low " if self._lang == "pl" else " · 0.1% low ") + dec(fl["low01"])
+            low += (f" FPS ({fl['frames']} klatek)" if self._lang == "pl"
+                    else f" FPS ({fl['frames']} frames)")
+            bits.append(low)
         facts = " · ".join(bits) or (
             "brak wspólnych próbek" if self._lang == "pl" else "no shared samples"
         )

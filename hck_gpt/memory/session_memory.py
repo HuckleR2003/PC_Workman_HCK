@@ -1164,6 +1164,17 @@ class SessionMemory:
             intent = "desktop_recurrence"
         elif (frame and frame.goal in ("diagnose", "game", "cool", "inspect")
               and details and len(words) <= 24
+              # A whole new sentence joins only a diagnosis of slowness; after a
+              # question about temperatures "my pc lags when i play" got "I am
+              # adding that detail to the same diagnosis" (2026-11-29). Short
+              # detail answers ("in a game") still join any open diagnosis.
+              # a short answer joins only when it is not a full question of its
+              # own ("laguje kiedy gram" is why_slow, "w grze" is not anything)
+              and ((compact_detail_answer
+                    and current_intent in ("unknown", "small_talk", "continue_diagnosis")
+                    and not re.search(r"\b(pc|komputer\w*|kompa?|laptop\w*|computer|my|moj\w*)\b", folded))
+                   or frame.source_intent in ("why_slow", "fps_degradation", "symptom_freeze",
+                                              "performance", "continue_diagnosis", "slowdown_cause"))
               # A full question with its own clear meaning is not a detail
               # for the open diagnosis (2026-11-16): "Laguje mi CS2, co moge
               # wylaczyc w tle?" and "czy pojda mi gry na tym kompie?" got
