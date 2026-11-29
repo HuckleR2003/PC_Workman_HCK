@@ -248,6 +248,7 @@ class EverydayResponses:
                     f"  • Pobrane: co najmniej {gb:.1f} GB - instalatory zwykle można usunąć.",
                     f"  • Downloads: at least {gb:.1f} GB - installers can usually go."))
         out.extend(self._last_cleanup_scan(lang))
+        out.extend(self._disk_story(lang))
         out.append(_t(lang,
             "  • Oczyszczanie w PC Workman pokaże, ile zajmuje każda kategoria, i usunie to, co zaznaczysz: [-> Cleanup]",
             "  • Cleanup in PC Workman shows what each category holds and removes what you choose: [-> Cleanup]"))
@@ -268,7 +269,43 @@ class EverydayResponses:
         "big_downloads": ("duże pliki w Pobranych", "big files in Downloads"),
         "recycle_bin": ("Kosz", "Recycle Bin"),
         "br_operagx": ("Opera GX", "Opera GX"),
+        "steam_shaders": ("shadery gier Steam", "Steam game shaders"),
+        "driver_installers": ("instalatory sterowników", "driver installers"),
+        "dev_npm": ("pamięć npm", "npm cache"),
+        "dev_pip": ("pamięć pip", "pip cache"),
+        "dev_gradle": ("pamięć Gradle", "Gradle cache"),
     }
+
+    def _disk_story(self, lang: str = "pl") -> List[str]:
+        """The trend of the system drive (core.disk_history) and the biggest
+        top-level folders from the last disk analysis (core.disk_usage)."""
+        out = []
+        try:
+            from core import disk_history, disk_usage
+            from core.cleanup import fmt_size
+            drv = (os.environ.get("SystemDrive") or "C:").upper()
+            t = disk_history.trend(drv)
+            v = disk_history.verdict(t)
+            if v == "shrinks":
+                s = fmt_size(-t["per_day"], lang)
+                out.append(_t(lang,
+                    f"  • Na {drv} ubywa średnio {s} dziennie od {t['days']} dni; w tym tempie dysk zapełni się za około {t['full_in']} dni.",
+                    f"  • {drv} loses about {s} a day for {t['days']} days; at this pace it is full in about {t['full_in']} days."))
+            elif v == "steady":
+                out.append(_t(lang,
+                    f"  • Wolne miejsce na {drv} stoi w miejscu od {t['days']} dni, więc nic nie zapycha dysku na bieżąco.",
+                    f"  • Free space on {drv} has held steady for {t['days']} days, so nothing is filling it right now."))
+            r = disk_usage.last()
+            if r:
+                top = disk_usage.top_summary(r, 3)
+                if top:
+                    parts = ", ".join(f"{n} {fmt_size(sz, lang)}" for n, sz, _k in top)
+                    out.append(_t(lang,
+                        f"  • Najwięcej na {drv} zajmuje (ostatnia analiza): {parts}. Co to jest i co wolno ruszyć, pokaże Oczyszczanie.",
+                        f"  • The most on {drv} (last analysis): {parts}. Cleanup says what each is and what may go."))
+        except Exception:
+            pass
+        return out
 
     def _last_cleanup_scan(self, lang: str = "pl", max_age_s: float = 7 * 86400) -> List[str]:
         """The Cleanup page's last scan (data/cache/cleanup_scan.json), when

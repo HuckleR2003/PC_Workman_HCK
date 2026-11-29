@@ -8,6 +8,7 @@ they reuse existing engines (auto_optimizer, startup entries, live psutil)
 and never duplicate handler logic.
 """
 from __future__ import annotations
+from utils.cpu_sampler import percent as _cpu_pct  # own CPU window (utils/cpu_sampler.py)
 
 from hck_gpt.engine.flow_engine import Flow, FlowStep, flow_engine
 from hck_gpt.responses.common import _t
@@ -19,7 +20,7 @@ def _measure() -> dict:
     m = {"ram_pct": -1.0, "cpu_pct": -1.0, "procs": -1}
     try:
         m["ram_pct"] = float(psutil.virtual_memory().percent)
-        m["cpu_pct"] = float(psutil.cpu_percent(interval=None))
+        m["cpu_pct"] = float(_cpu_pct("flows"))
         m["procs"]   = len(psutil.pids())
     except Exception:
         pass
@@ -160,10 +161,17 @@ def _s1_startup(rb, state, lang):
             + (f" i {more} więcej" if more > 0 else "") + ".",
             f"{len(flagged)} of {total} entries slow the boot: {names}"
             + (f" and {more} more" if more > 0 else "") + "."))
+        # the same interactive list as in the chat (2026-11-22): a click opens
+        # hck_GPT's decision card, every decision lands on the list with UNDO
+        for i, e in enumerate(flagged[:5], 1):
+            label = (e.get("name") or "?")[:40].replace("|", "/").replace("}", ")")
+            out.append(f"  {i}. " + ("{{act:startup|" + e["id"] + "|" + label + "}}" if e.get("id") else label))
         out.append(_t(lang,
-            "Wyłączenie ich z autostartu ich nie odinstalowuje: uruchomisz je, kiedy chcesz.",
-            "Taking them out of startup does not uninstall them: you start them when you want."))
-        out.append("[-> Startup Manager]")
+            "Kliknij nazwę: opis, propozycja i decyzja jednym kliknięciem, z UNDO. "
+            "Wyłączenie z autostartu niczego nie odinstalowuje: uruchomisz program, kiedy chcesz.",
+            "Click a name: what it is, the suggestion and a one-click decision, with UNDO. "
+            "Taking it out of startup uninstalls nothing: you start the program when you want."))
+        out.append("[-> Startup Manager]  [-> Changes]")
     else:
         out.append(_ok(lang, f"{total} wpisów i nic, co warto wyłączyć.",
                              f"{total} entries and nothing worth disabling."))
@@ -399,7 +407,7 @@ def _thermal_measure() -> dict:
         import psutil
         out["ram_pct"] = float(psutil.virtual_memory().percent)
         if out["cpu_load"] < 0:
-            out["cpu_load"] = float(psutil.cpu_percent(interval=None))
+            out["cpu_load"] = float(_cpu_pct("flows"))
         candidates = []
         for proc in psutil.process_iter(
                 ["name", "cpu_percent", "memory_info"]):

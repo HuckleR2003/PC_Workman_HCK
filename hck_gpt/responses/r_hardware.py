@@ -1,5 +1,6 @@
 """hck_gpt.responses.r_hardware - HardwareResponses mixin (25 intent handlers).
 Split out of the builder.py monolith; composed into ResponseBuilder via MRO."""
+from utils.cpu_sampler import percent as _cpu_pct  # own CPU window (utils/cpu_sampler.py)
 from hck_gpt.responses.common import (  # shared helpers/data
     List,
     ParseResult,
@@ -376,11 +377,26 @@ class HardwareResponses:
                 label = _t(lang, "Aktywny plan zasilania", "Active power plan")
                 out = [f"{self.PREFIX} {label}:  {name}"]
                 # how to change it, not only what it is (2026-11-17)
-                out.append(_t(lang,
-                    "  Zmiana: Panel sterowania → Opcje zasilania (albo Win+R → powercfg.cpl) "
-                    "i wybierz Wysoka wydajność.",
-                    "  To change it: Control Panel → Power Options (or Win+R → powercfg.cpl) "
-                    "and pick High performance."))
+                # other plans, each opening hck_GPT's card with UNDO (2026-11-22)
+                try:
+                    from core.gpt_actions import _backend as _ga_backend
+                    seen, links = set(), []
+                    for guid, pname, active in _ga_backend.power_plans():
+                        if active or pname.lower() in seen:
+                            continue
+                        seen.add(pname.lower())
+                        links.append("{{act:power|" + guid + "|" + pname.replace("|", "/").replace("}", ")") + "}}")
+                except Exception:
+                    links = []
+                if links:
+                    out.append(_t(lang, "  Przełącz jednym kliknięciem (z UNDO): ", "  Switch with one click (with UNDO): ")
+                               + "  ·  ".join(links[:5]))
+                else:
+                    out.append(_t(lang,
+                        "  Zmiana: Panel sterowania → Opcje zasilania (albo Win+R → powercfg.cpl) "
+                        "i wybierz Wysoka wydajność.",
+                        "  To change it: Control Panel → Power Options (or Win+R → powercfg.cpl) "
+                        "and pick High performance."))
                 out.append(_t(lang,
                     "  Na czas grania przełączy go TURBO i przywróci po wszystkim.  [-> Optimization]",
                     "  TURBO switches it for gaming and restores it afterwards.  [-> Optimization]"))
@@ -439,13 +455,18 @@ class HardwareResponses:
         gpu_model = hw.get("gpu_model") or "GPU"
         ram_gb    = hw.get("ram_total_gb")
 
-        cpu_loaded   = cpu_avg >= 70 or cpu_max >= 99
+        # A single 100% peak in 14 days happens on every PC; it made "your CPU
+        # is the bottleneck" the answer at an average of 17% (2026-11-29).
+        # Loaded means loaded on average, or peaks AND a real average.
+        cpu_loaded   = cpu_avg >= 60 or (cpu_max >= 99 and cpu_avg >= 40)
         cpu_heavy    = cpu_avg >= 80
         cpu_headroom = cpu_avg < 50
-        gpu_loaded   = has_gpu and (gpu_avg >= 70 or gpu_max >= 99)
+        gpu_loaded   = has_gpu and (gpu_avg >= 60 or (gpu_max >= 99 and gpu_avg >= 40))
         gpu_headroom = has_gpu and gpu_avg < 55
-        ram_pressure = ram_avg >= 80 or ram_max >= 97
+        ram_pressure = ram_avg >= 80 or (ram_max >= 97 and ram_avg >= 65)
         cpu_hot      = bool((ct_avg and ct_avg > 75) or (ct_max and ct_max > 92) or throttled)
+
+        game_lines = self._game_limit_lines(lang, ram_gb)   # r_everyday4: what holds the games back
 
         d_lbl = (_t(lang, "dzień", "day") if days == 1 else
                  _t(lang, "dni", "days"))
@@ -462,7 +483,9 @@ class HardwareResponses:
         lines.append(ev)
         lines.append("")
 
-        if cpu_loaded and gpu_headroom:
+        if game_lines:
+            lines.extend(game_lines)
+        elif cpu_loaded and gpu_headroom:
             lines.append(_t(lang,
                 f"  ▸ Procesor jest wąskim gardłem. {cpu_model} często pracuje na maksa,",
                 f"  ▸ Your CPU is the bottleneck. {cpu_model} runs near its limit,"))
@@ -559,8 +582,8 @@ class HardwareResponses:
             ) // 1_048_576
             if temp_mb > 100:
                 lines.append(_t(lang,
-                    f"  🗑 Folder TEMP: {temp_mb} MB  ->  wyczyść w zakładce Optimization",
-                    f"  🗑 TEMP folder: {temp_mb} MB  ->  clear in Optimization tab"))
+                    f"  🗑 Folder TEMP: {temp_mb} MB, wyczyścisz go w Oczyszczaniu: [-> Cleanup]",
+                    f"  🗑 TEMP folder: {temp_mb} MB, clear it in Cleanup: [-> Cleanup]"))
         except Exception:
             pass
 
@@ -581,8 +604,8 @@ class HardwareResponses:
             pass
 
         lines.append(_t(lang,
-            "  💡 Wskazówka: Optymalizacja -> Wyczyść TEMP -> Uruchom TURBO BOOST",
-            "  💡 Tip: Optimization -> Clear TEMP -> Run TURBO BOOST"))
+            "  💡 Miejsce zwolnisz w Oczyszczaniu: pokaże, ile zajmuje każda kategoria, zanim cokolwiek usunie: [-> Cleanup]",
+            "  💡 Cleanup frees the space and shows what each category holds before it removes anything: [-> Cleanup]"))
         return lines
 
     def _resp_disk_health(self, r: ParseResult, lang: str = "pl") -> List[str]:
@@ -754,7 +777,7 @@ class HardwareResponses:
             transfer_info.sort(key=lambda x: -(x[1] + x[2]))
 
             # CPU during transfer window
-            cpu_load = psutil.cpu_percent(interval=None)
+            cpu_load = _cpu_pct("gpt_hardware")
 
         except Exception:
             transfer_info = []
@@ -841,7 +864,7 @@ class HardwareResponses:
         # Current CPU load as proxy for power draw
         try:
             import psutil
-            cpu = psutil.cpu_percent(interval=None)
+            cpu = _cpu_pct("gpt_hardware")
             ram = psutil.virtual_memory().percent
             lines.append("")
             lines.append(_t(lang,

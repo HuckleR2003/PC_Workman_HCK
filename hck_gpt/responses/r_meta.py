@@ -171,6 +171,23 @@ class MetaResponses:
         return [_t(lang, f"{self.PREFIX} Jestem, słucham." + tail + " Pytaj o cokolwiek dotyczącego komputera.",
                    f"{self.PREFIX} I am here, listening." + tail + " Ask anything about the PC.")]
 
+    def _resp_report_bug(self, r: ParseResult, lang: str = "pl") -> List[str]:
+        """'chciałbym zgłosić błąd', 'feedback' (2026-11-28: four ways of
+        asking this in Marcin's log, all unrecognised)."""
+        try:
+            from utils.app_version import APP_VERSION
+        except Exception:
+            APP_VERSION = "?"
+        return [
+            _t(lang, f"{self.PREFIX} Chętnie! Błąd albo pomysł najlepiej zgłosić na GitHubie, tam autor czyta każde zgłoszenie:",
+               f"{self.PREFIX} Gladly! A bug or an idea is best reported on GitHub, where the author reads every report:"),
+            "  github.com/HuckleR2003/PC_Workman_HCK/issues",
+            _t(lang, f"  Dopisz: wersję ({APP_VERSION}), co robiłeś tuż przed błędem i co się stało. Zrzut ekranu bardzo pomaga.",
+               f"  Add: the version ({APP_VERSION}), what you did right before and what happened. A screenshot helps a lot."),
+            _t(lang, "  Możesz też napisać przez stronę: [-> pcworkman.dev]",
+               "  You can also write through the website: [-> pcworkman.dev]"),
+        ]
+
     def _resp_meta_feedback(self, r: ParseResult, lang: str = "pl") -> List[str]:
         return [
             _t(lang, f"{self.PREFIX} Przepraszam, nie każde pytanie jeszcze rozpoznaję. Uczę się z prawdziwych rozmów, więc każde nietrafione pytanie trafia na listę poprawek.",

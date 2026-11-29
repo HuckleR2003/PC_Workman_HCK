@@ -604,61 +604,58 @@ class InsightsResponses:
         cpu  = float(snap.get("cpu_pct",  0) or 0)
         ram  = float(snap.get("ram_pct",  0) or 0)
         cpu_t = snap.get("cpu_temp")
+        if snap.get("cpu_temp_src") not in (None, "", "sensor"):
+            cpu_t = None                 # an estimate is not a reading
         gpu_t = snap.get("gpu_temp")
         disk_free = snap.get("disk_free_gb", 0) or 0
         throttled = snap.get("cpu_throttled", False)
 
-        # Score-based health verdict
-        score = 100
-        issues: List[str] = []
+        # The score is core.health_score, the one the Health report, the
+        # Health centre and Monitoring show (2026-11-28). This answer had a
+        # formula of its own on the load of this one second and said
+        # "EXCELLENT 100/100" on a PC whose RAM reached 99.9% every day.
+        # What is happening right now is listed below it, as "now".
+        try:
+            from core.health_score import cached_score, verdict as _vd
+            scored = cached_score()
+        except Exception:
+            scored, _vd = {"total": None, "parts": []}, (lambda t: "unknown")
+        score = scored.get("total")
+        _words = {"excellent": (("DOSKONAŁY", "EXCELLENT"), "✓"), "good": (("DOBRY", "GOOD"), "✓"),
+                  "fair": (("PRZECIĘTNY", "FAIR"), "!"), "poor": (("SŁABY", "POOR"), "⚠"),
+                  "unknown": (("ZA MAŁO DANYCH", "NOT ENOUGH DATA"), "·")}
+        (w_pl, w_en), verdict_sym = _words[_vd(score)]
+        verdict = _t(lang, w_pl, w_en)
+        shown = "--" if score is None else score
 
+        issues: List[str] = []           # what is happening NOW (not scored)
         if cpu > 90:
-            score -= 25; issues.append(_t(lang, "CPU krytycznie wysoki", "CPU critically high"))
-        elif cpu > 75:
-            score -= 12; issues.append(_t(lang, "CPU podwyższony", "CPU elevated"))
-
+            issues.append(_t(lang, "CPU teraz bardzo wysoko", "CPU very high right now"))
         if ram > 90:
-            score -= 25; issues.append(_t(lang, "RAM krytycznie zajęty", "RAM critically full"))
-        elif ram > 80:
-            score -= 12; issues.append(_t(lang, "RAM wysoki", "RAM high"))
-
+            issues.append(_t(lang, "RAM teraz prawie pełny", "RAM almost full right now"))
         if cpu_t and cpu_t > 88:
-            score -= 20; issues.append(_t(lang, f"CPU przegrzany ({cpu_t:.0f}°C)", f"CPU overheating ({cpu_t:.0f}°C)"))
-        elif cpu_t and cpu_t > 78:
-            score -= 8;  issues.append(_t(lang, f"CPU ciepły ({cpu_t:.0f}°C)", f"CPU warm ({cpu_t:.0f}°C)"))
-
-        if gpu_t and gpu_t > 90:
-            score -= 15; issues.append(_t(lang, f"GPU przegrzany ({gpu_t:.0f}°C)", f"GPU overheating ({gpu_t:.0f}°C)"))
-        elif gpu_t and gpu_t > 80:
-            score -= 8;  issues.append(_t(lang, f"GPU ciepły ({gpu_t:.0f}°C)", f"GPU warm ({gpu_t:.0f}°C)"))
-
+            issues.append(_t(lang, f"CPU gorący ({cpu_t:.0f}°C)", f"CPU hot ({cpu_t:.0f}°C)"))
+        if gpu_t and gpu_t > 88:
+            issues.append(_t(lang, f"GPU gorący ({gpu_t:.0f}°C)", f"GPU hot ({gpu_t:.0f}°C)"))
         if throttled:
-            score -= 15; issues.append(_t(lang, "CPU throttluje", "CPU throttling"))
-
-        if disk_free < 5:
-            score -= 20; issues.append(_t(lang, f"Dysk prawie pełny ({disk_free:.0f} GB wolne)", f"Disk nearly full ({disk_free:.0f} GB free)"))
-        elif disk_free < 15:
-            score -= 8;  issues.append(_t(lang, f"Mało miejsca na dysku ({disk_free:.0f} GB)", f"Low disk space ({disk_free:.0f} GB free)"))
-
-        score = max(0, score)
-
-        # Verdict
-        if score >= 90:
-            verdict = _t(lang, "DOSKONAŁY", "EXCELLENT")
-            verdict_sym = "✓"
-        elif score >= 75:
-            verdict = _t(lang, "DOBRY", "GOOD")
-            verdict_sym = "✓"
-        elif score >= 55:
-            verdict = _t(lang, "PRZECIĘTNY", "FAIR")
-            verdict_sym = "!"
-        else:
-            verdict = _t(lang, "KRYTYCZNY", "CRITICAL")
-            verdict_sym = "⚠"
+            issues.append(_t(lang, "CPU throttluje", "CPU throttling"))
+        if disk_free and disk_free < 5:
+            issues.append(_t(lang, f"Dysk prawie pełny ({disk_free:.0f} GB wolne)",
+                             f"Disk nearly full ({disk_free:.0f} GB free)"))
 
         lines = [_t(lang,
-            f"{self.PREFIX} Stan zdrowia systemu  [{verdict_sym} {verdict}  {score}/100]",
-            f"{self.PREFIX} System health  [{verdict_sym} {verdict}  {score}/100]")]
+            f"{self.PREFIX} Stan zdrowia komputera  [{verdict_sym} {verdict}  {shown}/100]",
+            f"{self.PREFIX} PC health  [{verdict_sym} {verdict}  {shown}/100]")]
+        try:
+            from ui.components.health_center import part_text
+            for p in sorted(scored.get("parts") or [], key=lambda x: x["score"])[:4]:
+                name, why = part_text(p, lang)
+                mark = "✓" if p["score"] >= 80 else "!" if p["score"] >= 55 else "⚠"
+                lines.append(f"  {mark} {name} {p['score']}: {why}")
+        except Exception:
+            pass
+        lines.append(_t(lang, "  Pełny obraz z czynnikami: [-> Health Report]",
+                        "  The full picture with its factors: [-> Health Report]"))
         lines.append("")
 
         # Live metrics row
@@ -667,7 +664,7 @@ class InsightsResponses:
             temp_str += f"  {cpu_t:.0f}°C CPU"
         if gpu_t:
             temp_str += f"  {gpu_t:.0f}°C GPU"
-        lines.append(f"  CPU {cpu:.0f}%   RAM {ram:.0f}%{temp_str}")
+        lines.append(_t(lang, "  Teraz:", "  Now:") + f"  CPU {cpu:.0f}%   RAM {ram:.0f}%{temp_str}")
         if snap.get("cpu_mhz") and snap.get("cpu_max_mhz"):
             ratio = snap["cpu_mhz"] / snap["cpu_max_mhz"] * 100
             if ratio < 75:
@@ -677,8 +674,7 @@ class InsightsResponses:
 
         # Issues
         if issues:
-            lines.append("")
-            lines.append(_t(lang, "  Znalezione problemy:", "  Issues detected:"))
+            lines.append(_t(lang, "  W tej chwili:", "  At this moment:"))
             for iss in issues:
                 lines.append(f"  • {iss}")
 
@@ -693,7 +689,7 @@ class InsightsResponses:
 
         # Tips
         lines.append("")
-        if score < 75:
+        if score is not None and score < 75:
             lines.append(_t(lang,
                 "  💬 Rekomendowane: 'optymalizacja' · 'top procesy' · 'temperatura'",
                 "  💬 Recommended: 'optimization' · 'top processes' · 'temperature'"))
@@ -802,7 +798,7 @@ class InsightsResponses:
             from core.thermal_baseline import thermal_baseline
             thermal_baseline.maybe_rebuild()
             block = thermal_baseline.format_for_chat(
-                ls.get("cpu_temp", -1), ls.get("cpu_load", -1),
+                self._real_cpu_temp(ls), ls.get("cpu_load", -1),
                 ls.get("gpu_load", -1), lang,
                 gpu_temp=ls.get("gpu_temp", -1)).split("\n")
         except Exception:

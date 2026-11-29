@@ -585,8 +585,21 @@ class SystemResponses:
 
         # Extract .exe name from query
         import re as _re
-        match = _re.search(r'[\w\-]+\.exe', raw)
-        proc_name = match.group(0) if match else None
+        proc_name = None
+        # Names with spaces first ("pc workman hck.exe", "stardew valley.exe"):
+        # the pattern below stops at a space, so "czym jest PC Workman
+        # HCK.exe" was read as "hck.exe" and PC Workman came out unknown
+        # (2026-11-28). The longest library name found in the text wins.
+        try:
+            from hck_gpt.process_library import process_library as _pl
+            spaced = [k for k in _pl.processes if " " in k and k in raw]
+            if spaced:
+                proc_name = max(spaced, key=len)
+        except Exception:
+            pass
+        if not proc_name:
+            match = _re.search(r'[\w\-]+\.exe', raw)
+            proc_name = match.group(0) if match else None
 
         # Also try without .exe if user typed e.g. "co to conhost"
         if not proc_name:
@@ -967,6 +980,28 @@ class SystemResponses:
                     return n
         return ""
 
+    @staticmethod
+    def _known_not_running(raw: str):
+        """(exe, library info) for a program the message names (Polish endings
+        allowed) that the process library knows, or None."""
+        import re
+        try:
+            from hck_gpt.process_library import process_library
+            procs = process_library.processes
+        except Exception:
+            return None
+        skip = {"zamknac", "zamknąć", "wylaczyc", "wyłączyć", "moge", "mogę", "close", "program", "proces",
+                "aplikacje", "aplikację", "teraz", "kill", "stop"}
+        for w in re.findall(r"[a-ząćęłńóśźż0-9]+", raw or ""):
+            if len(w) < 4 or w in skip:
+                continue
+            stem = w[:-1] if len(w) > 4 else w
+            for exe in sorted(procs):
+                base = exe.rsplit(".exe", 1)[0]
+                if base == w or base == stem or (len(base) >= 4 and base.startswith(stem) and len(base) - len(stem) <= 1):
+                    return exe, procs[exe]
+        return None
+
     def _resp_process_kill(self, r: ParseResult, lang: str = "pl") -> List[str]:
         # Safety by design: chat never kills anything. It can still identify the
         # named target and give a concrete, protected-process-aware verdict.
@@ -1072,6 +1107,22 @@ class SystemResponses:
                 f"{self.PREFIX} {proc_name} to składnik Windows (System32): lepiej go nie zamykać, Windows i tak go uruchomi ponownie.",
                 f"{self.PREFIX} {proc_name} is part of Windows (System32): better not to close it, Windows would restart it anyway.")]
         else:
+            # a known program that is not running now (2026-11-29: "can i close
+            # opera" with Opera closed asked for the ".exe" name)
+            known = self._known_not_running(raw)
+            if known:
+                name, info = known
+                safe = str(info.get("safety", "")).lower() in ("safe", "bezpieczny")
+                return [_t(lang,
+                    f"{self.PREFIX} {info.get('name') or name} ({name}) teraz nie działa, więc nie ma czego zamykać.",
+                    f"{self.PREFIX} {info.get('name') or name} ({name}) is not running right now, so there is nothing to close."),
+                        _t(lang,
+                    "  To zwykły program, nie część Windows: gdy działa, możesz go zamknąć; tracisz tylko niezapisaną pracę."
+                    if safe else "  Gdy działa, sprawdzę go dokładnie: napisz to pytanie jeszcze raz przy uruchomionym programie.",
+                    "  It is an ordinary program, not part of Windows: when it runs you can close it; you only lose unsaved work."
+                    if safe else "  When it runs, I will check it properly: ask again while the program is open."),
+                        _t(lang, "  · 'top procesy' pokaże, co teraz naprawdę zjada zasoby",
+                           "  · 'top processes' shows what actually eats resources right now")]
             lines = [_t(lang,
                 f"{self.PREFIX} Sprawdzam, ale nie zabijam procesów z czatu.",
                 f"{self.PREFIX} I can check it, but I do not kill processes from chat.")]
@@ -1112,11 +1163,12 @@ class SystemResponses:
                        if (p.info.get("name") or "").lower() not in _IDLE_PROC_NAMES),
                       key=lambda p: p.info.get("cpu_percent") or 0, default=None)
             if top is not None and not proc_name:
+                # psutil gives % of one core; the rest of PC Workman shows % of the
+                # whole CPU ("RimWorld.exe (132% CPU)", 2026-11-29)
+                pct = (top.info.get("cpu_percent") or 0) / (psutil.cpu_count() or 1)
                 lines.append(_t(lang,
-                    f"  Największy teraz: {top.info.get('name')} "
-                    f"({top.info.get('cpu_percent') or 0:.0f}% CPU)",
-                    f"  Biggest right now: {top.info.get('name')} "
-                    f"({top.info.get('cpu_percent') or 0:.0f}% CPU)"))
+                    f"  Największy teraz: {top.info.get('name')} ({pct:.0f}% CPU)",
+                    f"  Biggest right now: {top.info.get('name')} ({pct:.0f}% CPU)"))
         except Exception:
             pass
         return lines

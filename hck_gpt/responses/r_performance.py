@@ -199,8 +199,8 @@ class PerformanceResponses:
             ) // 1_048_576
             if temp_mb > 150:
                 recs.append(_t(lang,
-                    f"  · Folder TEMP: {temp_mb} MB  ->  [-> Optimization] -> Clear TEMP",
-                    f"  · TEMP folder: {temp_mb} MB  ->  [-> Optimization] -> Clear TEMP"))
+                    f"  · Folder TEMP: {temp_mb} MB, wyczyścisz go w Oczyszczaniu: [-> Cleanup]",
+                    f"  · TEMP folder: {temp_mb} MB, clear it in Cleanup: [-> Cleanup]"))
         except Exception:
             pass
 

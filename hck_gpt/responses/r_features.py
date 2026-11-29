@@ -46,9 +46,9 @@ FEATURES = [
     {"id": "process_center", "rx": r"centrum (informacji o )?proces\w*|process (information )?cent(er|re)|tabel\w* procesow",
      "name": ("Centrum informacji o procesach", "Process Information Center"),
      "what": ("Wszystkie procesy w jednej tabeli: ile biorą teraz i średnio przez 7 dni, czy działają codziennie, czy są zaufane i co z nimi zrobić. "
-              "Do tego wykres liczby procesów w czasie. Dwuklik na procesie w dowolnym miejscu programu otwiera tu jego kartę.",
+              "Do tego wykres liczby procesów w czasie. Jedno kliknięcie procesu w dowolnym miejscu programu otwiera tu jego kartę.",
               "Every process in one table: what it takes now and on average over 7 days, whether it runs every day, whether it is trusted and what to do with it. "
-              "Plus a chart of the number of processes over time. A double click on a process anywhere in the program opens its card here."),
+              "Plus a chart of the number of processes over time. One click on a process anywhere in the program opens its card here."),
      "where": ("Menu po lewej → Centrum procesów.", "Left menu → Process Center."),
      "nav": "Process Center"},
     {"id": "cleanup", "rx": r"oczyszczani\w*|cleanup|sprzatani\w*",
@@ -65,8 +65,8 @@ FEATURES = [
      "nav": "Cleanup"},
     {"id": "health_report", "rx": r"raport\w* zdrowia|health report",
      "name": ("Raport zdrowia", "Health report"),
-     "what": ("Wynik zdrowia komputera z częściami, co się zmieniło od ostatniego raportu i trzy rzeczy do zrobienia najpierw. Zapiszesz go jako plik HTML.",
-              "The PC's health score with its parts, what changed since the last report and three things to do first. Saved as an HTML file."),
+     "what": ("Wynik zdrowia komputera z częściami i czynnikami, które na nie wpływają, co się zmieniło od ostatniej migawki i trzy rzeczy do zrobienia najpierw. Migawkę zapiszesz w PC Workmanie (ręcznie, według harmonogramu albo sama po aktualizacji Windows lub sterownika) albo wyeksportujesz jako HTML.",
+              "The PC's health score with its parts and the factors behind them, what changed since the last snapshot and three things to do first. Keep a snapshot in PC Workman (by hand, on a schedule, and by itself after a Windows or driver update) or export it as HTML."),
      "where": ("My PC → Raport zdrowia.", "My PC → Health report."),
      "nav": "Health Report"},
     {"id": "profile", "rx": r"twoj\w* profil|profil\w* (uzytkownika|pc workman)|your profile",
@@ -104,13 +104,13 @@ FEATURES = [
      "where": ("Dashboard → wykres → Activity Memory.", "Dashboard → the chart → Activity Memory."),
      "nav": "Activity Memory"},
     {"id": "turbo", "rx": r"\bturbo\b|silnik turbo",
-     "name": ("Silnik TURBO", "TURBO engine"),
-     "what": ("Zestaw przełączników na czas grania lub ciężkiej pracy: własny plan zasilania 'Turbo PC', zatrzymanie zbędnych usług, automatyczne czyszczenie RAM. "
-              "Po zamknięciu PC Workman wszystko wraca do stanu sprzed włączenia.",
-              "A set of switches for gaming or heavy work: a 'Turbo PC' power plan, stopping unneeded services, automatic RAM flush. "
-              "When PC Workman closes, everything returns to how it was."),
-     "where": ("Optymalizacja → TURBO.", "Optimization → TURBO."),
-     "nav": "Optimization"},
+     "name": ("Turbo Boost", "Turbo Boost"),
+     "what": ("Ustawiasz raz, a jeden przycisk włącza naraz: plan zasilania (MAX, domyślny albo eco), czyszczenie RAM (gdy wysoki albo co 5-60 min), usypianie wybranych aplikacji i zatrzymanie usług z profilu. "
+              "Przed włączeniem widać, co dokładnie zrobi, a po włączeniu paragon RAM i procesora przed i po. Może włączać się sam przy starcie gry. Wyłączenie przywraca wszystko.",
+              "Set it up once and one button turns on together: the power plan (MAX, default or eco), the RAM flush (when high or every 5-60 min), sleeping chosen apps and stopping the profile's services. "
+              "Before a Launch you see exactly what it will do, after it a receipt of RAM and CPU before and after. It can turn on by itself when a game starts. Turning it off puts everything back."),
+     "where": ("Dashboard → Turbo Boost → Configure, albo strona Turbo Boost.", "Dashboard → Turbo Boost → Configure, or the Turbo Boost page."),
+     "nav": "Turbo Boost"},
     {"id": "process_guard", "rx": r"process ?guard|responsiveness ?guard|throttle ?guard",
      "name": ("Process Guard", "Process Guard"),
      "what": ("Przy prawdziwej presji na CPU obniża na chwilę priorytet procesów w tle. Nie rusza systemu, anti-cheatów ani aplikacji, której używasz; każda decyzja trafia do logu.",
@@ -145,7 +145,8 @@ FEATURES = [
               "a click on the CPU, GPU or RAM opens its history."),
      "where": ("Mój PC → MAPA.", "My PC → MAP."),
      "nav": "My PC"},
-    {"id": "stability", "rx": r"test\w* stabilnosc\w*|stability test\w*|stres ?test\w*|stress ?test\w*",
+    {"id": "stability", "rx": r"test\w* stabilnosc\w*|stability test\w*|stres ?test\w*|stress ?test\w*|"
+                              r"test\w* obciazen\w*|obciazeniow\w* test\w*",
      "name": ("Testy stabilności", "Stability Tests"),
      "what": ("Krótkie testy obciążenia CPU, RAM i dysku, z pomiarem temperatur i zegarów w trakcie.",
               "Short CPU, RAM and drive load tests, with temperatures and clocks measured during the run."),

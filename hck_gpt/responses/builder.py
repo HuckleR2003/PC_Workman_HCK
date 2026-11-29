@@ -6,6 +6,7 @@ r_insights, r_conversation, r_assistant); shared helpers/data live in common.py.
 Dispatch is unchanged:
 getattr(self, f"_resp_{intent}") resolves through the MRO.
 """
+from utils.cpu_sampler import percent as _cpu_pct  # own CPU window (utils/cpu_sampler.py)
 from hck_gpt.responses.common import (  # shared helpers/data
     List,
     Optional,
@@ -29,9 +30,13 @@ from hck_gpt.responses.r_meta import MetaResponses
 from hck_gpt.responses.r_features import FeatureResponses
 from hck_gpt.responses.r_everyday import EverydayResponses
 from hck_gpt.responses.r_network import NetworkResponses
+from hck_gpt.responses.r_sensors import SensorResponses
+from hck_gpt.responses.r_everyday3 import MoreEverydayResponses3
+from hck_gpt.responses.r_health_fix import HealthFixResponses
+from hck_gpt.responses.r_everyday4 import MoreEverydayResponses4
 
 
-class ResponseBuilder(NetworkResponses, HardwareResponses, UpgradeResponses, ThermalResponses, GamingResponses, SystemResponses, PerformanceResponses, InsightsResponses, ConversationResponses, AssistantResponses, EverydayResponses, MoreEverydayResponses, InsightResponses, FollowupResponses, MetaResponses, FeatureResponses):
+class ResponseBuilder(HealthFixResponses, MoreEverydayResponses4,NetworkResponses, SensorResponses, MoreEverydayResponses3, HardwareResponses, UpgradeResponses, ThermalResponses, GamingResponses, SystemResponses, PerformanceResponses, InsightsResponses, ConversationResponses, AssistantResponses, EverydayResponses, MoreEverydayResponses, InsightResponses, FollowupResponses, MetaResponses, FeatureResponses):
     """Builds bilingual responses for every parsed intent (109 handlers)."""
 
     """
@@ -127,6 +132,10 @@ class ResponseBuilder(NetworkResponses, HardwareResponses, UpgradeResponses, The
         "upgrade_budget", "upgrade_workload", "desktop_recurrence",
         "optimize_guide", "tuneup_guide", "how_to", "will_it_help",
         "observe_start", "observe_stop", "data_export_run",
+        # routed on purpose by a precise rule (2026-11-29): "co ogranicza moje
+        # gry" was turned into "bottleneck" here by the words "co ogranicza"
+        "games_held_back", "startup_disable_ask", "startup_entry_ask", "process_identity",
+        "restart_check", "health_check", "why_slow",
     })
 
     @classmethod
@@ -162,7 +171,8 @@ class ResponseBuilder(NetworkResponses, HardwareResponses, UpgradeResponses, The
         "observe_stop", "learning_eta", "lhm_help", "project_status",
         "presence", "meta_feedback", "compliment", "error_help", "data_export",
         "data_export_run", "data_reset", "feature_info", "app_capabilities",
-        "network_slow", "gpu_overclock", "joke", "recent_events",
+        "network_slow", "gpu_overclock", "joke", "recent_events", "report_bug",
+        "health_fix", "startup_entry_ask",
     })
 
     @staticmethod
@@ -318,6 +328,9 @@ class ResponseBuilder(NetworkResponses, HardwareResponses, UpgradeResponses, The
         for p in procs:
             name = (p.get("process_name") or "").strip().lower()
             if not name or name in self._FAV_SKIP:
+                continue
+            # an updater is nobody's favourite ("opera_gx_..._patch_x64.exe", 2026-11-29)
+            if any(w in name for w in ("update", "installer", "setup", "_patch", "uninst", "crash", "splash", "launcher")):
                 continue
             if (p.get("days_active") or 0) < 1:
                 continue
@@ -537,7 +550,7 @@ class ResponseBuilder(NetworkResponses, HardwareResponses, UpgradeResponses, The
                 try:
                     import psutil
                     if metric == "cpu_load":
-                        current = psutil.cpu_percent(interval=None)
+                        current = _cpu_pct("gpt_builder")
                     elif metric == "ram_pct":
                         current = psutil.virtual_memory().percent
                 except Exception:
@@ -699,6 +712,20 @@ class ResponseBuilder(NetworkResponses, HardwareResponses, UpgradeResponses, The
             return live_sensors.snapshot()
         except Exception:
             return {}
+
+    @staticmethod
+    def _real_cpu_temp(ls: dict) -> float:
+        """The live CPU temperature only when a sensor measured it, else -1.
+        Without LibreHardwareMonitor the snapshot carries an ESTIMATE
+        (cpu_temp_src "est"); answers that compare with the learned normal
+        or print "CPU 38°C" must not treat it as a reading (2026-11-28)."""
+        try:
+            if (ls or {}).get("cpu_temp_src") == "sensor":
+                v = float(ls.get("cpu_temp", -1) or -1)
+                return v if v > 0 else -1.0
+        except Exception:
+            pass
+        return -1.0
 
     @staticmethod
     def _dm_val(v, suffix="", nd=0):

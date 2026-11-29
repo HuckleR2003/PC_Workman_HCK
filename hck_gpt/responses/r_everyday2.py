@@ -319,10 +319,18 @@ class MoreEverydayResponses:
             running = None
         lines = [_t(lang, f"{self.PREFIX} Usługi Windows:", f"{self.PREFIX} Windows services:")]
         if running:
+            # each name opens hck_GPT's card: set to manual with UNDO (2026-11-22)
+            try:
+                from hck_gpt.responses.flows import _UNNEEDED_SVC
+                rev = {v: k for k, v in _UNNEEDED_SVC.items()}
+                shown = ["{{act:service|" + rev[n] + "|" + n + "}}" if n in rev else n for n in running]
+            except Exception:
+                shown = list(running)
             lines.append(_t(lang,
                 f"  Działa {len(running)} usług, których większość komputerów nie potrzebuje: "
-                f"{', '.join(running)}.",
-                f"  {len(running)} services run that most PCs do not need: {', '.join(running)}."))
+                f"{', '.join(shown)}. Kliknij nazwę, żeby ustawić ją na ręczny start (z UNDO).",
+                f"  {len(running)} services run that most PCs do not need: {', '.join(shown)}. "
+                f"Click a name to set it to manual start (with UNDO)."))
         elif running is not None:
             lines.append(_t(lang, "  ✓ Żadna z typowo zbędnych usług nie działa.",
                             "  ✓ None of the usually unneeded services is running."))
@@ -517,6 +525,35 @@ class MoreEverydayResponses:
             hw = {}
         spd = int(hw.get("ram_speed_mhz") or 0)
         rtype = str(hw.get("ram_type") or "").upper()
+        # The sticks' part numbers (2026-11-28): what they were built for,
+        # so the answer is a fact instead of "most likely".
+        try:
+            from core.hardware_compat import current_platform, ram_facts
+            f = ram_facts(current_platform())
+        except Exception:
+            f = {}
+        if f.get("rated") and f.get("running"):
+            k = f.get("kit") or {}
+            name = " ".join(x for x in (k.get("brand"), k.get("series")) if x)
+            cl = f" CL{k['cl']}" if k.get("cl") else ""
+            lines = [_t(lang,
+                f"{self.PREFIX} Twój RAM ({name}) jest zrobiony na {k.get('ddr')}-{f['rated']}{cl}, a pracuje na {f['running']} MHz.",
+                f"{self.PREFIX} Your RAM ({name}) is built for {k.get('ddr')}-{f['rated']}{cl} and runs at {f['running']} MHz.")]
+            if f["xmp_off"]:
+                lines.append(_t(lang,
+                    "  XMP / EXPO jest wyłączony. Włącz w BIOS-ie profil XMP 1 (MSI: A-XMP / XMP, ASUS: D.O.C.P., Gigabyte: XMP), potem sprawdź stabilność.",
+                    "  XMP / EXPO is off. Turn on XMP profile 1 in the BIOS (MSI: A-XMP / XMP, ASUS: D.O.C.P., Gigabyte: XMP), then check stability."))
+            else:
+                lines.append(_t(lang, "  XMP / EXPO jest włączony.", "  XMP / EXPO is on."))
+            if f.get("used") == 1:
+                lines.append(_t(lang,
+                    "  Masz jedną kość, więc pamięć pracuje w jednym kanale. Druga, taka sama kość podwaja przepustowość i pojemność.",
+                    "  You have one stick, so the memory runs single channel. A second, identical stick doubles the bandwidth and the capacity."))
+            if f.get("slots"):
+                lines.append(_t(lang, f"  Płyta ma {f['slots']} sloty RAM, zajęte: {f['used']}.",
+                                f"  The board has {f['slots']} RAM slots, {f['used']} in use."))
+            lines.append("  [-> Upgrade Readiness]")
+            return lines
         if not spd:
             return [_t(lang, f"{self.PREFIX} Nie znam jeszcze prędkości RAM; zapytaj za chwilę.",
                        f"{self.PREFIX} I do not know the RAM speed yet; ask again shortly.")]
@@ -613,35 +650,15 @@ class MoreEverydayResponses:
     def _crash_events(limit: int = 12) -> list:
         """[(datetime, id)] of Kernel-Power 41 (restart without a clean
         shutdown), 6008 (unexpected shutdown) and 1001 (BugCheck = blue
-        screen), newest first. wevtutil answers in well under a second."""
-        import subprocess
+        screen), newest first. wevtutil answers in well under a second.
+        Read as XML: the text format's times are local with a "Z" and came out
+        an hour late (core/pc_insight.parse_event_xml, 2026-11-29)."""
         try:
-            out = subprocess.run(
-                ["wevtutil", "qe", "System",
-                 "/q:*[System[(EventID=41 or EventID=1001 or EventID=6008)]]",
-                 f"/c:{limit}", "/rd:true", "/f:text"],
-                capture_output=True, timeout=6,
-                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
-            text = out.decode("utf-8", errors="replace")
+            from core.pc_insight import system_events
+            ev = system_events("*[System[(EventID=41 or EventID=1001 or EventID=6008)]]", limit, 6)
         except Exception:
             return []
-        events, date = [], None
-        for line in text.splitlines():
-            line = line.strip()
-            if line.startswith("Date:"):
-                try:
-                    raw = line.split(":", 1)[1].strip()[:19]
-                    utc = _dt.datetime.strptime(raw, "%Y-%m-%dT%H:%M:%S")
-                    date = utc.replace(tzinfo=_dt.timezone.utc).astimezone().replace(tzinfo=None)
-                except Exception:
-                    date = None
-            elif line.startswith("Event ID:") and date is not None:
-                try:
-                    events.append((date, int(line.split(":", 1)[1].strip())))
-                except ValueError:
-                    pass
-                date = None
-        return events
+        return [(d, i) for d, i, _p in (ev or [])]
 
     def _resp_restart_check(self, r: ParseResult, lang: str = "pl") -> List[str]:
         ev = self._crash_events()

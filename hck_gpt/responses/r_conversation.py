@@ -12,6 +12,30 @@ import unicodedata
 
 from hck_gpt.responses.common import List, ParseResult, _t
 
+# Where each kind of answer gets its facts, for a bare "why" after it (2026-11-29).
+_ANSWER_SOURCES = {
+    "why_slow": ("Z odczytów na żywo (CPU, RAM, procesy) porównanych z Twoją średnią z 7 dni i z tego, ile pamięci ma ten komputer.",
+                 "From live readings (CPU, RAM, processes) compared with your own 7-day average and the memory this PC has."),
+    "performance": ("Z odczytów na żywo i z historii tego komputera: RAM, procesy, ustawienia pamięci (XMP).",
+                    "From live readings and this PC's history: RAM, processes, memory settings (XMP)."),
+    "temperature": ("Z zakresów, których nauczyłem się na tym komputerze dla każdego obciążenia: 5-95% jego własnych odczytów.",
+                    "From the ranges I learned on this PC for each workload: 5-95% of its own readings."),
+    "games_held_back": ("Ze średnich zapisanych minuta po minucie w czasie każdej gry, z prostą regułą: RAM od 85%, potem GPU od 90%, potem CPU od 85%.",
+                        "From averages recorded minute by minute during each game, with a simple rule: RAM at 85%, then GPU at 90%, then CPU at 85%."),
+    "upgrade_advice": ("Z 14 dni Twojego użytkowania i z tego, co ogranicza Twoje gry, ważone czasem grania.",
+                       "From 14 days of your use and from what holds back your games, weighted by the time played."),
+    "restart_check": ("Z dziennika systemowego Windows: Kernel-Power 41 (restart bez zamknięcia) i BugCheck 1001 (niebieski ekran).",
+                      "From the Windows System log: Kernel-Power 41 (restart without shutdown) and BugCheck 1001 (blue screen)."),
+    "health_check": ("Z jednej oceny zdrowia: stabilność z dziennika Windows, pamięć z 7 dni, dyski, temperatury w grach.",
+               "From one health score: stability from the Windows log, memory over 7 days, drives, temperatures in games."),
+    "process_identity": ("Z biblioteki 648 opisanych procesów i, gdy proces działa, z jego podpisu i lokalizacji.",
+                         "From the library of 648 described processes and, when it runs, its signature and location."),
+    "xmp_check": ("Z numeru części Twoich kości RAM i prędkości, z jaką Windows je widzi.",
+                  "From your RAM sticks' part number and the speed Windows reports them at."),
+    "power_cost": ("To model z mocy Twoich części i obciążenia z 7 dni, nie pomiar. Dokładnie zmierzy to tylko watomierz w gniazdku.",
+                   "A model from your parts' power and 7 days of load, not a measurement. Only a plug-in meter measures it exactly."),
+}
+
 
 def _fold(text: str) -> str:
     value = "".join(
@@ -202,7 +226,20 @@ class ConversationResponses:
                                       lang: str = "pl") -> List[str]:
         from hck_gpt.memory.session_memory import session_memory
         frame = session_memory.frame_snapshot()
-        if not frame or not frame.get("advice"):
+        prev = [t for t in session_memory.topic_history() if t not in
+                ("explain_previous_advice", "unknown", "small_talk")]
+        src = _ANSWER_SOURCES.get(prev[-1]) if prev else None
+        # The last answer's own sources first; the frame's stored advice was the
+        # whole answer glued with " | " (2026-11-29, "why" after upgrade advice)
+        if src or not frame or not frame.get("advice"):
+            # No advice in the frame: say where the last answer came from
+            # (2026-11-29: a bare "why" after an answer got "I do not have an
+            # active piece of advice", while the answer had its reasons).
+            if src:
+                return [self.PREFIX + _t(lang, " Skąd ta odpowiedź:", " Where that answer came from:"),
+                        "  " + _t(lang, src[0], src[1]),
+                        _t(lang, "  Nic tu nie jest zgadywane ani pobierane z internetu: to odczyty tego komputera.",
+                           "  Nothing here is guessed or fetched from the internet: these are this PC's own readings.")]
             return [self.PREFIX + _t(
                 lang,
                 " Nie mam w tej sesji aktywnej porady do wyjaśnienia. Najpierw opisz problem albo wskaż wcześniejszy krok.",

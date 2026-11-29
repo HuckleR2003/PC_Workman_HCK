@@ -8,6 +8,56 @@ from hck_gpt.responses.common import (  # shared helpers/data
     _t,
 )
 
+_BUCKET_PL = {"idle": "bezczynność", "light": "lekkie", "medium": "średnie", "heavy": "ciężkie",
+              "gaming": "granie"}
+
+
+def _learned_ranges(lang: str) -> List[str]:
+    """The normal range PC Workman learned on this PC for each workload
+    (5-95% of its readings), for the metric it learns on (GPU temperature
+    when there is no CPU sensor). Empty when nothing is learned yet."""
+    try:
+        from core.thermal_baseline import thermal_baseline as tb, T_BASIC
+        pm = tb.primary_metric()
+        status = tb.training_status(pm)
+        unit = tb.metric_unit(pm)
+    except Exception:
+        return []
+    rows = [(b, status[b]) for b in ("idle", "light", "medium", "heavy", "gaming")
+            if status.get(b, {}).get("n", 0) >= T_BASIC]
+    if not rows:
+        return []
+    out = [_t(lang, f"  Twoja norma ({tb.metric_label(pm, lang)}), nauczona na tym komputerze:",
+              f"  Your normal ({tb.metric_label(pm, lang)}), learned on this PC:")]
+    for b, info in rows:
+        name = _BUCKET_PL.get(b, b) if lang == "pl" else b
+        out.append(f"    {name:<12} {info['p5']:.0f}–{info['p95']:.0f}{unit}")
+    out.append(_t(lang, "  Odczyt w tym zakresie jest dla tego obciążenia normalny. [-> Learning Center]",
+                  "  A reading inside the range is normal for that workload. [-> Learning Center]"))
+    return out
+
+
+def _gpu_verdict(gpu_temp: float, cpu_load: float, gpu_load: float, lang: str) -> Optional[str]:
+    """"✓ GPU now 48 °C: inside your idle normal (36-50 °C)", or None when the
+    normal for the current workload is not learned yet."""
+    try:
+        from core.thermal_baseline import thermal_baseline as tb, T_BASIC
+        bucket = tb.classify(cpu_load, gpu_load)
+        info = tb.training_status("gpu_temp").get(bucket) or {}
+        if info.get("n", 0) < T_BASIC:
+            return None
+        lo, hi = float(info["p5"]), float(info["p95"])
+    except Exception:
+        return None
+    name = _BUCKET_PL.get(bucket, bucket) if lang == "pl" else bucket
+    if gpu_temp > hi:
+        return _t(lang,
+                  f"⚠ GPU teraz {gpu_temp:.0f}°C: o {gpu_temp - hi:.0f}°C ponad Twoją normę dla obciążenia „{name}” ({lo:.0f}–{hi:.0f}°C).",
+                  f"⚠ GPU now {gpu_temp:.0f}°C: {gpu_temp - hi:.0f}°C above your normal for {name} ({lo:.0f}–{hi:.0f}°C).")
+    return _t(lang,
+              f"✓ GPU teraz {gpu_temp:.0f}°C: w Twojej normie dla obciążenia „{name}” ({lo:.0f}–{hi:.0f}°C).",
+              f"✓ GPU now {gpu_temp:.0f}°C: inside your normal for {name} ({lo:.0f}–{hi:.0f}°C).")
+
 
 class ThermalResponses:
 
@@ -21,7 +71,7 @@ class ThermalResponses:
         try:
             from hck_gpt.data.live_sensors import snapshot as _ls
             s = _ls()
-            v = s.get("cpu_temp"); cpu_t = float(v) if v and v > 0 else None
+            v = self._real_cpu_temp(s); cpu_t = v if v > 0 else None
             v = s.get("gpu_temp"); gpu_t = float(v) if v and v > 0 else None
         except Exception:
             pass
@@ -149,21 +199,37 @@ class ThermalResponses:
                 lines.extend(block)
             except Exception:
                 pass
-        elif cpu_temp > 0:
+        # The GPU reading judged against this PC's learned normal for the load
+        # it is under now. Without it the answer listed "GPU now: 48 °C" and the
+        # ranges side by side and left the verdict to the reader; a GPU question
+        # also began with the CPU estimate (2026-11-29, question catalogue).
+        gpu_line = _gpu_verdict(gpu_temp, cpu_load, gpu_load, lang) if gpu_temp > 0 else None
+        if gpu_temp > 0 and not gpu_line:
+            g_state = "✓" if gpu_temp <= 83 else "⚠"
+            gpu_line = _t(lang, f"{g_state} GPU teraz: {gpu_temp:.0f}°C", f"{g_state} GPU now: {gpu_temp:.0f}°C")
+        raw_q = (getattr(r, "raw_text", "") or "").lower()
+        gpu_first = bool(gpu_line) and not lines and any(
+            w in raw_q for w in ("gpu", "graphics", "grafik", "karta", "karty", "karcie", "card"))
+        if gpu_first:
+            lines.append(f"{self.PREFIX} {gpu_line}")
+        if cpu_temp > 0 and cpu_src != "sensor":
             lines.extend([
                 _t(lang,
-                   f"{self.PREFIX} Szacowana temperatura CPU: około {cpu_temp:.0f}°C.",
-                   f"{self.PREFIX} Estimated CPU temperature: about {cpu_temp:.0f}°C."),
+                   f"{'  ' if lines else self.PREFIX + ' '}Szacowana temperatura CPU: około {cpu_temp:.0f}°C.",
+                   f"{'  ' if lines else self.PREFIX + ' '}Estimated CPU temperature: about {cpu_temp:.0f}°C."),
                 _t(lang,
                    "  To wyliczenie z obciążenia, nie odczyt czujnika. Nie używam go do alarmów ani oceny przegrzewania.",
                    "  This is calculated from load, not read from a sensor. I do not use it for alerts or overheating verdicts."),
             ])
+        if gpu_line and not gpu_first:
+            lines.append(("  " if lines else self.PREFIX + " ") + gpu_line)
 
-        if gpu_temp > 0:
-            g_state = "✓" if gpu_temp <= 83 else "⚠"
-            lines.append(_t(lang,
-                f"  {g_state} GPU teraz: {gpu_temp:.0f}°C",
-                f"  {g_state} GPU now: {gpu_temp:.0f}°C"))
+        # What is normal HERE, learned per workload. Without a CPU sensor the
+        # verdict block above is skipped, and "what GPU temperature is normal
+        # for me" got "no temperature data" while the ranges were learned
+        # (found asking the real chat, 2026-11-29).
+        if not (cpu_temp > 0 and cpu_src == "sensor"):
+            lines.extend(_learned_ranges(lang))
 
         try:
             from hck_stats_engine.query_api import query_api
@@ -427,7 +493,7 @@ class ThermalResponses:
             from core.thermal_baseline import thermal_baseline
             ls = self._dm_live()
             verdict = thermal_baseline.format_for_chat(
-                ls.get("cpu_temp", -1), ls.get("cpu_load", -1),
+                self._real_cpu_temp(ls), ls.get("cpu_load", -1),
                 ls.get("gpu_load", -1), lang,
                 gpu_temp=ls.get("gpu_temp", -1)).split("\n")[0]
             lines += ["", verdict]
@@ -445,6 +511,8 @@ class ThermalResponses:
         except Exception:
             bucket, rng = None, None
         cur = self._dm_val(ls.get("cpu_temp"), "°C")
+        if cur != "-" and ls.get("cpu_temp_src") != "sensor":
+            cur = "~" + cur          # an estimate, not a reading
         if not bucket:
             return [_t(lang,
                 f"{self.PREFIX} Jeszcze uczę się Twoich temperatur - wróć po kilku "
@@ -461,7 +529,7 @@ class ThermalResponses:
         else:
             try:
                 from core.thermal_baseline import thermal_baseline as _tb
-                lines += _tb.format_for_chat(ls.get("cpu_temp", -1),
+                lines += _tb.format_for_chat(self._real_cpu_temp(ls),
                                              ls.get("cpu_load", -1),
                                              ls.get("gpu_load", -1), lang,
                                              gpu_temp=ls.get("gpu_temp", -1)).split("\n")
