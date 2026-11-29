@@ -862,7 +862,14 @@ class ChatHandler:
                 pass
 
         # ── 8. Legacy keyword routes (habits/insights/teaser) ─────────────────
-        for keywords, handler in _ROUTES:
+        # not for a question outside the PC: "what is the weather today" got
+        # the Today report from the word "today" (2026-11-29)
+        try:
+            from hck_gpt.intents.semantic_rules import is_explicit_out_of_domain as _ood
+            _off = _ood(msg)
+        except Exception:
+            _off = False
+        for keywords, handler in ([] if _off else _ROUTES):
             if any(kw in lower for kw in keywords):
                 return getattr(self, handler)()
 
@@ -1233,6 +1240,25 @@ class ChatHandler:
         except Exception:
             pass
 
+        # A question outside the PC (the weather, football, a recipe) gets an
+        # honest "not my subject", not "I did not understand" or a health
+        # report (2026-11-29: "what is the weather today" got the Today report)
+        try:
+            from hck_gpt.intents.semantic_rules import is_explicit_out_of_domain
+            off_topic = is_explicit_out_of_domain(msg)
+        except Exception:
+            off_topic = False
+        if off_topic:
+            if lang == "en":
+                return ["hck_GPT: That is outside what I know. I answer about this PC, from what it measured: "
+                        "temperatures, games, slowdowns, crashes, programs, upgrades.",
+                        "  For the rest, a search engine or a general assistant will do better than me.",
+                        "  Try: 'is my pc ok' · 'what holds back my games' · 'what can you do'"]
+            return ["hck_GPT: To poza tym, na czym się znam. Odpowiadam o tym komputerze, z tego, co zmierzył: "
+                    "temperatury, gry, spowolnienia, awarie, programy, ulepszenia.",
+                    "  W reszcie lepiej sprawdzi się wyszukiwarka albo ogólny asystent.",
+                    "  Spróbuj: 'czy mój komputer jest sprawny' · 'co ogranicza moje gry' · 'co potrafisz'"]
+
         import random as _rnd
         if lang == "en":
             _fallbacks_en = [
@@ -1243,7 +1269,8 @@ class ChatHandler:
             ]
             lines.append(_rnd.choice(_fallbacks_en))
             if last_topic and last_topic not in ("unknown", "small_talk"):
-                lines.append(f"  (You were just asking about: {last_topic.replace('_', ' ')})")
+                from hck_gpt.responses.r_everyday4 import topic_label
+                lines.append(f"  (You were just asking about: {topic_label(last_topic, 'en') or last_topic.replace('_', ' ')})")
             lines.append("  Try: 'specs' · 'health' · 'temps' · 'top' · 'help'")
         else:
             _fallbacks_pl = [
@@ -1254,7 +1281,8 @@ class ChatHandler:
             ]
             lines.append(_rnd.choice(_fallbacks_pl))
             if last_topic and last_topic not in ("unknown", "small_talk"):
-                topic_clean = last_topic.replace("_", " ").replace("hw ", "")
+                from hck_gpt.responses.r_everyday4 import topic_label
+                topic_clean = topic_label(last_topic, "pl") or last_topic.replace("_", " ").replace("hw ", "")
                 lines.append(f"  (Ostatnio pytałeś o: {topic_clean})")
             lines.append("  Spróbuj: 'specs' · 'zdrowie' · 'temp' · 'top' · 'help'")
         return lines

@@ -1157,6 +1157,77 @@ class HCKGPTPanel:
         except Exception:
             pass
 
+    # ── hck_GPT decision cards (2026-11-22) ─────────────────────────────────
+    def _apply_action_links(self, start_pos: str) -> None:
+        """{{act:startup|<target>|<label>}} in an answer becomes the label,
+        clickable: it opens hck_GPT's decision card for that program.
+        Unverified ones are drawn in amber."""
+        end_pos = self.log.index("end")
+        idx = start_pos
+        while True:
+            pos = self.log.search("{{act:", idx, stopindex=end_pos)
+            if not pos:
+                break
+            line_text = self.log.get(pos, f"{pos} lineend")
+            m = re.match(r"\{\{act:([a-z]+)\|([^|}]+)\|([^}]+)\}\}", line_text)
+            if not m:
+                idx = f"{pos}+6c"
+                continue
+            kind, target, label = m.group(1), m.group(2), m.group(3)
+            unverified = label.startswith("?")
+            label = label.lstrip("?")
+            self.log.delete(pos, f"{pos}+{len(m.group(0))}c")
+            tag = f"_act_{self._nav_link_count}"
+            self._nav_link_count += 1
+            self.log.insert(pos, label, (tag,))
+            self.log.tag_configure(tag, foreground="#fbbf24" if unverified else "#5eead4",
+                                   underline=True, font=(_MONOF, 10, "bold"))
+            self.log.tag_bind(tag, "<Button-1>", lambda e=None, k=kind, t=target: self.open_action_card(k, t))
+            self.log.tag_bind(tag, "<Enter>", lambda e=None: self.log.config(cursor="hand2"))
+            self.log.tag_bind(tag, "<Leave>", lambda e=None: self.log.config(cursor=""))
+            idx = f"{pos}+{len(label)}c"
+            end_pos = self.log.index("end")
+
+    def open_action_card(self, kind: str, target: str) -> None:
+        try:
+            from ui.components.action_card import open_card
+            open_card(self.log.winfo_toplevel(), kind, target,
+                      on_done=self._action_done, on_more=self._action_more,
+                      on_history=self.open_changes)
+        except Exception as e:
+            print(f"[hck_GPT] action card: {e}")
+
+    def open_changes(self, tab: str = "gpt") -> None:
+        try:
+            from ui.components.changes_window import open_changes
+            open_changes(self.log.winfo_toplevel(), tab)
+        except Exception as e:
+            print(f"[hck_GPT] changes: {e}")
+
+    def _action_done(self, rec) -> None:
+        try:
+            from utils.i18n import get_lang
+            en = get_lang() == "en"
+        except Exception:
+            en = False
+        if rec.get("status") == "applied":
+            txt = (f"hck_GPT: ✓ Done: {rec.get('label')}. It is on the list of changes with UNDO. [-> Changes]" if en else
+                   f"hck_GPT: ✓ Zrobione: {rec.get('label')}. Jest na liście zmian, z przyciskiem UNDO. [-> Changes]")
+        else:
+            txt = ("hck_GPT: Windows did not allow that change; nothing was changed." if en else
+                   "hck_GPT: Windows nie pozwolił na tę zmianę; nic nie zostało zmienione.")
+        self.add_message(txt)
+
+    def _action_more(self, proposal) -> None:
+        exe = (proposal.get("exe") or proposal.get("target") or "").strip()
+        if exe:
+            try:
+                from utils.i18n import get_lang
+                en = get_lang() == "en"
+            except Exception:
+                en = False
+            self.ask(("what is " if en else "czym jest ") + exe)
+
     def _apply_nav_links(self, start_pos: str) -> None:
         """
         Scan the text just inserted at start_pos for [-> Name] patterns.
@@ -1220,7 +1291,8 @@ class HCKGPTPanel:
             if cb:
                 # links that open a Windows window or the browser keep the
                 # chat open: the follow-up message lands there (2026-11-17)
-                _stay = link_name in ("Virtual Memory", "pcworkman.dev", "LibreHardwareMonitor")
+                _stay = link_name in ("Virtual Memory", "pcworkman.dev", "LibreHardwareMonitor",
+                                      "Changes", "Disabled at startup", "Data viewer")
                 self.log.tag_bind(tag, "<Button-1>",
                                   (lambda e=None, c=cb: c()) if _stay else
                                   (lambda e=None, c=cb: self._nav_and_fold(c)))
@@ -1357,6 +1429,15 @@ class HCKGPTPanel:
                 return
         except Exception:
             return
+        # "§CARD startup|<target>": hck_GPT opens its decision card by itself
+        # (2026-11-22); the line is an instruction, not text for the chat
+        if isinstance(msg, str) and msg.startswith("§CARD "):
+            try:
+                kind, target = msg[len("§CARD "):].split("|", 1)
+                self.log.after(250, lambda k=kind.strip(), t=target.strip(): self.open_action_card(k, t))
+            except ValueError:
+                pass
+            return
         self.log.config(state="normal")
         if msg.startswith("hck_GPT:"):
             if self._brand_badge_once:
@@ -1392,6 +1473,7 @@ class HCKGPTPanel:
             self.log.tag_add(_card_tag, start_pos, end_pos)
             # above the turn background, which is configured later
             self.log.tag_raise(_card_tag)
+        self._apply_action_links(start_pos)
         self._apply_inline_colors(start_pos)
         self._apply_component_colors(start_pos)
         self._apply_nav_links(start_pos)

@@ -47,9 +47,28 @@ class ProcessLibrary:
             dict or None: Process info if found
         """
         # Normalize name
-        process_name = process_name.lower().strip()
-        
-        return self.processes.get(process_name)
+        # Exact file name first, then the forms the program shows elsewhere
+        # (2026-11-28): "PC Workman HCK.exe" was found, "PC Workman HCK" (the
+        # Dashboard's program name) and "chrome" were not, so hck_GPT called
+        # PC Workman unknown. Then the folder-less name, the name with ".exe",
+        # and last the library's own display name ("Google Chrome").
+        key = (process_name or "").lower().strip().strip('"')
+        if not key:
+            return None
+        hit = self.processes.get(key)
+        if hit is not None:
+            return hit
+        base = key.replace("/", "\\").rsplit("\\", 1)[-1]
+        for cand in (base, base + ".exe" if not base.endswith(".exe") else None):
+            if cand and cand in self.processes:
+                return self.processes[cand]
+        if not hasattr(self, "_by_name"):
+            self._by_name = {}
+            for k, v in self.processes.items():
+                nm = str(v.get("name", "")).lower().strip()
+                if nm and nm not in self._by_name:
+                    self._by_name[nm] = v
+        return self._by_name.get(base[:-4] if base.endswith(".exe") else base)
     
     def format_tooltip_text(self, process_name):
         """
