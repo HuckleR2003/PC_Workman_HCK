@@ -16,7 +16,7 @@
     <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/features/hck-gpt/index_pl">
     <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/features/hck-gpt/">
     <meta property="og:title" content="hck_GPT: an offline assistant that answers from your own PC&#x27;s data">
-    <meta property="og:description" content="Polish and English, about 200 kinds of answers, five guided fixes, no cloud. Free and open source.">
+    <meta property="og:description" content="Offline, in Polish and English: 244 intents, each with its own answer read from your PC. Proposes changes on a card with UNDO. Free and open source.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://pcworkman.dev/features/hck-gpt/">
     <meta property="og:locale" content="en_US">
@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/features/hck-gpt/hck-gpt-en-1095.webp">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-11-21T00:00:00+01:00">
-    <meta property="article:modified_time" content="2026-11-28T00:00:00+01:00">
+    <meta property="article:modified_time" content="2026-11-29T00:00:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -46,7 +46,7 @@
   "description": "How hck_GPT understands questions offline, where its answers come from, which guided fixes it runs, and how it differs from cloud assistants such as Copilot and ChatGPT.",
   "url": "https://pcworkman.dev/features/hck-gpt/",
   "datePublished": "2026-11-21T00:00:00+01:00",
-  "dateModified": "2026-11-28T00:00:00+01:00",
+  "dateModified": "2026-11-29T00:00:00+01:00",
   "inLanguage": "en",
   "isAccessibleForFree": true,
   "image": "https://pcworkman.dev/assets/images/features/hck-gpt/hck-gpt-en-1095.webp",
@@ -60,20 +60,14 @@
     "name": "PC Workman",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Windows 10, Windows 11",
-    "softwareVersion": "1.9.7",
+    "softwareVersion": "1.9.8",
     "offers": {
       "@type": "Offer",
       "price": "0",
       "priceCurrency": "USD"
     },
     "downloadUrl": "https://pcworkman.dev/download/",
-    "featureList": [
-      "Offline assistant, Polish and English",
-      "Answers from the PC's own temperatures, history, processes and startup",
-      "Links to the tab that fixes the problem",
-      "Five guided fixes: optimization, cooling, desktop recovery, upgrade plan, network test",
-      "Nothing sent to a cloud"
-    ]
+    "featureList": ["Offline assistant, Polish and English, 244 intents", "Answers read from the PC: sensors, minute history, learned norms, the Windows event log, 648 processes", "Decision cards for startup entries, services and power plans, each change with UNDO", "Five guided fixes: optimization, cooling, desktop recovery, upgrade plan, network test", "Nothing sent to a cloud"]
   },
   "author": {
     "@type": "Person",
@@ -133,20 +127,53 @@
       "name": "Is hck_GPT a ChatGPT model?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. It is PC Workman's own offline assistant: a small local classifier and rules, built for questions about this PC."
+        "text": "No. It is PC Workman's own offline assistant: a trained classifier and rules understand the question, and a dedicated answer reads this PC's data. It does not generate numbers; every figure is read from the PC."
       }
     },
     {
       "@type": "Question",
-      "name": "What can I ask?",
+      "name": "Can hck_GPT change my PC without asking?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Why the PC is slow, whether a temperature is normal, what a process is, what to remove from startup, what takes the disk space, what to upgrade, why the internet is slow. Polish or English."
+        "text": "No. It can propose turning off a startup entry, setting a service to manual or switching the power plan, always on a card with what the program is and who signed it. Nothing changes until you click I agree, and every change has UNDO."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does it know what is normal for my PC?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "PC Workman records the PC minute by minute, gives every minute a workload and keeps a running mean and deviation for each. The normal range is about the 5th to the 95th percentile of this PC's own readings."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How many questions does it understand?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "244 intents, each with its own answer, reached through about 380 rules and a classifier trained on 4,010 phrasings in Polish and English. The goal is 1,400, each tested on real questions."
       }
     }
   ]
 }
     </script>
+    <style>
+        .gpt-ans img { width: auto; max-width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid #2a1c22; background: #160f12; }
+        .gpt-ans figcaption b { color: #e2e8f0; }
+        .ft-shot.narrow.gpt-ans img { max-width: min(340px, 100%); }
+        .gpt-pipe { counter-reset: s; list-style: none; padding: 0 !important; margin: 1.2rem 0 !important; }
+        .gpt-pipe li { position: relative; padding: .7rem .9rem .7rem 3rem !important; margin: 0 0 .5rem !important;
+            background: rgba(255,255,255,.025); border: 1px solid rgba(255,255,255,.07); border-radius: 10px; }
+        .gpt-pipe li::before { counter-increment: s; content: counter(s); position: absolute; left: .9rem; top: .7rem;
+            width: 1.4rem; height: 1.4rem; border-radius: 50%; background: #7c3aed; color: #fff; font-size: .75rem;
+            font-weight: 700; display: flex; align-items: center; justify-content: center; }
+        .gpt-pipe li b { color: #e2e8f0; }
+        .gpt-grow { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .7rem; margin: 1.2rem 0; }
+        .gpt-grow div { padding: .9rem 1rem; border-radius: 10px; border: 1px solid rgba(124,58,237,.35);
+            background: rgba(124,58,237,.07); }
+        .gpt-grow b { display: block; font-size: 1.5rem; color: #c4b5fd; }
+        .gpt-grow span { font-size: .8rem; color: #9aa6b8; }
+    </style>
 </head>
 <body class="page-feature">
     <nav class="global-topnav" id="globalTopnav" aria-label="Primary navigation">
@@ -181,84 +208,156 @@
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Updated 2026-11-28</span><span>&middot;</span><span>PC Workman 1.9.7</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Updated 2026-11-29</span><span>&middot;</span><span>PC Workman 1.9.8</span>
         </div>
 
         <div class="ft-facts">
-            <div class="ft-fact"><b>~200</b><span>kinds of answers</span></div>
-            <div class="ft-fact"><b>5</b><span>guided fixes</span></div>
-            <div class="ft-fact"><b>2</b><span>languages: Polish, English</span></div>
+            <div class="ft-fact"><b>244</b><span>intents, each with its own answer</span></div>
+            <div class="ft-fact"><b>4,010</b><span>phrasings the classifier learned</span></div>
+            <div class="ft-fact"><b>~380</b><span>routing rules for real questions</span></div>
+            <div class="ft-fact"><b>3</b><span>kinds of changes, each with UNDO</span></div>
             <div class="ft-fact"><b>0</b><span>bytes sent to a cloud</span></div>
         </div>
 
-        <figure class="ft-shot wide">
-            <picture>
-                <source type="image/webp" srcset="/assets/images/features/hck-gpt/hck-gpt-en-600.webp 600w, /assets/images/features/hck-gpt/hck-gpt-en-1095.webp 1095w" sizes="(min-width: 1000px) 1000px, 100vw">
-                <img src="/assets/images/features/hck-gpt/hck-gpt-en-1095.webp" width="1095" height="280" alt="hck_GPT answering which CPU temperature is the real one: Intel reports CPU Package and Core Max, AMD Tctl/Tdie; now 71 °C from the CPU sensor; why a board shows 110 to 127 °C; Temperature #6 at 127 marked as a false sensor; a link to DeepMonitor." fetchpriority="high">
-            </picture>
-            <figcaption>An answer from the PC's own sensors, with a false board sensor named (demo sensor values).</figcaption>
+        <figure class="ft-shot wide gpt-ans">
+            <img src="/assets/images/features/hck-gpt/ans/en-demo.webp" width="920" height="393" alt="hck_GPT answering what GPU temperature is normal on this PC: the learned range for idle, light, medium and gaming" fetchpriority="high">
+            <figcaption>Typed in the real window, answered from what PC Workman learned on this PC. No cloud, under a millisecond to understand.</figcaption>
         </figure>
 
         <div class="toc">
             <b>On this page</b>
             <ol>
-                <li><a href="#how">How it understands you</a></li>
-                <li><a href="#data">Answers from your data</a></li>
-                <li><a href="#flows">Five guided fixes</a></li>
+                <li><a href="#what">What hck_GPT is, honestly</a></li>
+                <li><a href="#how">How a question becomes an answer</a></li>
+                <li><a href="#answers">Fourteen real answers</a></li>
+                <li><a href="#decide">It proposes, you decide</a></li>
+                <li><a href="#measured">Measured, not claimed</a></li>
                 <li><a href="#compare">hck_GPT and cloud assistants</a></li>
+                <li><a href="#next">Where it is going: 1,400 intents and Central</a></li>
                 <li><a href="#faq">Questions</a></li>
                 <li><a href="#open">How to open it</a></li>
             </ol>
         </div>
 
-        <h2 id="how">How it understands you</h2>
-        <p>
-            hck_GPT is not a cloud language model. A small classifier trained on thousands of Polish and English
-            phrases (Naive Bayes on words and word pairs, under a millisecond per question) works together with
-            rules for the questions people actually ask: "laguje kiedy gram", "my fans are loud", "co mogę usunąć".
-            It runs on your PC and nothing is sent anywhere.
-        </p>
+        <h2 id="what">What hck_GPT is, honestly</h2>
+        <p>hck_GPT is not a large language model, and it does not pretend to be one. It is an assistant built for one job: to answer questions about <b>this</b> PC from what this PC measured. It understands the question offline (a trained classifier and rules for the way people really type, in Polish and English), and then a dedicated answer for that question reads the data: live sensors, the minute-by-minute history, the Windows event log, the norms PC Workman learned for each workload, the library of 648 processes.</p>
+        <p>That choice has a price and a payoff. The price: it stays on PC topics, and a question it has no answer for gets &ldquo;I do not know that yet&rdquo;, not a fluent guess. The payoff: <b>it cannot invent a number</b>. Every temperature, every percentage and every date in an answer was read from your PC, and the same question asked twice gets the same answer. For a tool that tells you whether to buy RAM or a graphics card, that is the property that matters.</p>
+        <p>For open questions outside its answers, hck_GPT can hand over to a local model through Ollama, if you install one. Still on your PC, still no cloud.</p>
 
-        <h2 id="data">Answers from your data</h2>
+        <h2 id="how">How a question becomes an answer</h2>
+        <ol class="gpt-pipe">
+            <li><b>Read the way people type.</b> Polish letters folded, typos and slang tolerated: &ldquo;laguje kiedy gram&rdquo;, &ldquo;czy moj komp sie wylaczal&rdquo;, &ldquo;my pc lags when i play&rdquo;.</li>
+            <li><b>Is it about a PC at all?</b> Questions about the weather or football are recognised as out of scope instead of being forced into the nearest answer.</li>
+            <li><b>Fourteen routers by domain</b> (thermal, hardware, diagnosis, history, upgrades, processes, conversation...) with about 380 rules catch the precise questions first: &ldquo;what holds back my games&rdquo; must not land in &ldquo;is my PC slow&rdquo;.</li>
+            <li><b>A trained classifier</b> (Naive Bayes on words and word pairs, 119 intents, 4,010 phrasings) takes what the rules leave, in under a millisecond.</li>
+            <li><b>The conversation is kept.</b> A short diagnostic thread remembers the subject, the symptom, the evidence, the advice and whether you tried it, so &ldquo;in a game&rdquo;, &ldquo;why?&rdquo; or &ldquo;done, did it help?&rdquo; mean something. It expires, so an old topic cannot hijack a new question.</li>
+            <li><b>A dedicated answer reads this PC</b> and ends with a link to the page where the fix is done, and, for the big subjects, to a full guide on pcworkman.dev.</li>
+        </ol>
+
+        <h2 id="answers">Fourteen real answers</h2>
+        <p>All of them from the real window, on a copy of my own PC's data (i5-12400F, RTX 3050, 8 GB of RAM), one question each. Nothing staged, nothing edited.</p>
+        <p><b>More:</b> <a href="/features/hck-gpt/questions/">48 questions and their real answers, as text &rarr;</a></p>
+
+        <h3>What it learned about this PC</h3>
+        <figure class="ft-shot gpt-ans">
+            <a href="/assets/images/features/hck-gpt/ans/en-temp-why.webp" target="_blank" rel="noopener"><img src="/assets/images/features/hck-gpt/ans/en-temp-why.webp" width="1006" height="279" alt="hck_GPT lists the GPU temperature range learned for idle, light, medium and gaming, then explains on 'why' that the ranges are 5-95% of this PC's own readings" loading="lazy"></a>
+            <figcaption><b>&ldquo;What GPU temperature is normal for me?&rdquo;</b> then <b>&ldquo;why?&rdquo;</b>: the ranges it learned, and where they come from.</figcaption>
+        </figure>
+        <figure class="ft-shot gpt-ans">
+            <a href="/assets/images/features/hck-gpt/ans/en-games.webp" target="_blank" rel="noopener"><img src="/assets/images/features/hck-gpt/ans/en-games.webp" width="956" height="154" alt="hck_GPT lists each game with RAM, GPU and CPU while playing and what holds it back: 7 Days to Die by memory at 88% RAM" loading="lazy"></a>
+            <figcaption><b>&ldquo;What holds back my games?&rdquo;</b> Averages recorded during each game, and one readable rule.</figcaption>
+        </figure>
+        <figure class="ft-shot gpt-ans">
+            <a href="/assets/images/features/hck-gpt/ans/en-ram-or-gpu.webp" target="_blank" rel="noopener"><img src="/assets/images/features/hck-gpt/ans/en-ram-or-gpu.webp" width="996" height="279" alt="hck_GPT answers RAM first because memory holds back the games most of the time, then explains its sources on 'why'" loading="lazy"></a>
+            <figcaption><b>&ldquo;Should I buy more RAM or a new graphics card?&rdquo;</b> The games decide: RAM first, and why.</figcaption>
+        </figure>
+        <figure class="ft-shot gpt-ans">
+            <a href="/assets/images/features/hck-gpt/ans/en-lag.webp" target="_blank" rel="noopener"><img src="/assets/images/features/hck-gpt/ans/en-lag.webp" width="1062" height="196" alt="hck_GPT checks live RAM and processes for a lag in games and points out XMP is off" loading="lazy"></a>
+            <figcaption><b>&ldquo;My PC lags when I play.&rdquo;</b> A live check against this PC's norm, with what it found.</figcaption>
+        </figure>
+        <h3>What happened while you were not looking</h3>
+        <figure class="ft-shot gpt-ans">
+            <a href="/assets/images/features/hck-gpt/ans/en-crash.webp" target="_blank" rel="noopener"><img src="/assets/images/features/hck-gpt/ans/en-crash.webp" width="980" height="154" alt="hck_GPT reads the Windows log: 5 restarts without a clean shutdown in 30 days, with dates" loading="lazy"></a>
+            <figcaption><b>&ldquo;Did my PC crash?&rdquo;</b> From the Windows System log, to the minute.</figcaption>
+        </figure>
+        <figure class="ft-shot gpt-ans">
+            <a href="/assets/images/features/hck-gpt/ans/en-health.webp" target="_blank" rel="noopener"><img src="/assets/images/features/hck-gpt/ans/en-health.webp" width="498" height="244" alt="hck_GPT health score 77 out of 100 with stability, memory, drives and temperatures in games" loading="lazy"></a>
+            <figcaption><b>&ldquo;Is my PC OK?&rdquo;</b> One health score with its parts.</figcaption>
+        </figure>
+        <h3>What is this, and can it go</h3>
+        <figure class="ft-shot gpt-ans">
+            <a href="/assets/images/features/hck-gpt/ans/en-teams.webp" target="_blank" rel="noopener"><img src="/assets/images/features/hck-gpt/ans/en-teams.webp" width="676" height="118" alt="hck_GPT explains Microsoft Teams: who makes it, what it does, whether it is safe" loading="lazy"></a>
+            <figcaption><b>&ldquo;What is Teams?&rdquo;</b> From the library of 648 described processes.</figcaption>
+        </figure>
+        <figure class="ft-shot gpt-ans">
+            <a href="/assets/images/features/hck-gpt/ans/en-startup.webp" target="_blank" rel="noopener"><img src="/assets/images/features/hck-gpt/ans/en-startup.webp" width="708" height="118" alt="hck_GPT finds Opera GX Browser Assistant in startup and opens a decision card" loading="lazy"></a>
+            <figcaption><b>&ldquo;Turn off Opera GX Browser Assistant in startup.&rdquo;</b> The right entry, its impact, and a card.</figcaption>
+        </figure>
+        <h3>Before you buy, before you play</h3>
+        <figure class="ft-shot gpt-ans">
+            <a href="/assets/images/features/hck-gpt/ans/en-cyberpunk.webp" target="_blank" rel="noopener"><img src="/assets/images/features/hck-gpt/ans/en-cyberpunk.webp" width="1062" height="242" alt="hck_GPT compares Cyberpunk 2077 requirements with this PC: RAM below the minimum, graphics card and disk fine" loading="lazy"></a>
+            <figcaption><b>&ldquo;Can I run Cyberpunk 2077?&rdquo;</b> Your parts against the requirements, line by line.</figcaption>
+        </figure>
+        <figure class="ft-shot gpt-ans">
+            <a href="/assets/images/features/hck-gpt/ans/en-psu.webp" target="_blank" rel="noopener"><img src="/assets/images/features/hck-gpt/ans/en-psu.webp" width="1062" height="99" alt="hck_GPT recommends a 550 W power supply from the RTX 3050 and i5-12400F power" loading="lazy"></a>
+            <figcaption><b>&ldquo;Which power supply do I need?&rdquo;</b> From this PC's card and processor.</figcaption>
+        </figure>
+        <figure class="ft-shot gpt-ans">
+            <a href="/assets/images/features/hck-gpt/ans/en-power.webp" target="_blank" rel="noopener"><img src="/assets/images/features/hck-gpt/ans/en-power.webp" width="1062" height="135" alt="hck_GPT estimates about 96 W at the wall and 22.5 kWh a month from 7 days of recorded use" loading="lazy"></a>
+            <figcaption><b>&ldquo;How much electricity does my PC use?&rdquo;</b> An estimate, said to be an estimate.</figcaption>
+        </figure>
+        <figure class="ft-shot gpt-ans">
+            <a href="/assets/images/features/hck-gpt/ans/en-xmp.webp" target="_blank" rel="noopener"><img src="/assets/images/features/hck-gpt/ans/en-xmp.webp" width="1028" height="118" alt="hck_GPT reads the RAM part number: DDR4-3200 running at 2133 MHz, XMP off, single channel" loading="lazy"></a>
+            <figcaption><b>&ldquo;Is XMP on?&rdquo;</b> Read from the RAM stick's part number and the speed Windows reports.</figcaption>
+        </figure>
+        <figure class="ft-shot gpt-ans">
+            <a href="/assets/images/features/hck-gpt/ans/en-help.webp" target="_blank" rel="noopener"><img src="/assets/images/features/hck-gpt/ans/en-help.webp" width="559" height="298" alt="hck_GPT lists what it can help with: hardware, diagnostics and health, performance and stats" loading="lazy"></a>
+            <figcaption><b>&ldquo;What can you do?&rdquo;</b> The start of the list.</figcaption>
+        </figure>
+
+        <h2 id="decide">It proposes, you decide</h2>
+        <p>hck_GPT can change three things on your PC: a startup entry, a Windows service and the power plan. It never does it from a sentence. It opens a card that says what the program is, <b>who signed it</b> (checked, not assumed), what the change does and when it takes effect. Nothing happens until you click &ldquo;I agree&rdquo;, and you can always do the same yourself in the Startup Manager, the Services Manager or the power settings instead.</p>
+        <figure class="ft-shot narrow gpt-ans">
+            <img src="/assets/images/features/hck-gpt/ans/en-card.webp" width="470" height="367" alt="Decision card: Opera GX Browser Assistant, verified Opera Norway AS signature, safe to take out of startup, buttons I agree, Not now, Tell me more" loading="lazy">
+            <figcaption>The card for a startup entry. &ldquo;I agree&rdquo;, &ldquo;Not now&rdquo; or &ldquo;Tell me more&rdquo;.</figcaption>
+        </figure>
+        <p>Every decision goes to a list of changes with an <b>UNDO</b> button that puts the state before back: the entry on again, the service with its old start type, the previous power plan. A second list shows every startup entry that is off, however it was switched off.</p>
+
+        <h2 id="measured">Measured, not claimed</h2>
         <ul>
-            <li><b>Temperatures</b> against the norm PC Workman learned for this PC and this load.</li>
-            <li><b>History:</b> what was heavy yesterday at 21:00, the trend of your free disk space.</li>
-            <li><b>Processes:</b> what a process is and whether it can go, from the library of 522.</li>
-            <li><b>Startup and services:</b> what to keep, delay or turn off, and why.</li>
+            <li><b>542 everyday questions</b> are automated tests: colloquial Polish, without Polish letters, with typos, and English. Each set was written <b>before</b> it was measured. The last set, written after all the rules existed, reached its answer 56 times out of 84 on its first measurement; after fixing what it found, 83.</li>
+            <li><b>517 test functions</b> cover hck_GPT, in a suite of over a thousand that runs before every release.</li>
+            <li><b>The real window is checked too.</b> On the day 1.9.8 was released, asking it about my own PC found answers that passed every test and were still wrong: crash times an hour late, an installer called a game, a single 100% CPU peak called a bottleneck. <a href="/blog/pc-workman-1-9-8-what-it-learned/">What that check found &rarr;</a></li>
         </ul>
-        <p>Every answer that points to a fix carries a link straight to the tab: Cleanup, Startup, Services, Upgrade Readiness.</p>
-
-        <h2 id="flows">Five guided fixes</h2>
-        <div class="ft-groups">
-            <div class="ft-group"><h3>Optimization</h3><p class="note">6 steps with a baseline and a result.</p></div>
-            <div class="ft-group"><h3>Cooling</h3><p class="note">4 steps: real heat or a false reading, then what to clean.</p></div>
-            <div class="ft-group"><h3>Desktop recovery</h3><p class="note">4 safe steps when the PC misbehaves.</p></div>
-            <div class="ft-group"><h3>Upgrade plan</h3><p class="note">4 steps: evidence first, shopping second.</p></div>
-            <div class="ft-group"><h3>Network test</h3><p class="note">Router, DNS, ping and loss, then a verdict.</p></div>
-        </div>
 
         <h2 id="compare">hck_GPT and cloud assistants</h2>
         <div class="ft-table-wrap">
             <table>
                 <thead><tr><th></th><th>hck_GPT</th><th>Copilot / ChatGPT</th></tr></thead>
                 <tbody>
-                    <tr><td>Knows your PC's own data</td><td class="y">Yes, history and norms</td><td class="n">Only what you paste</td></tr>
-                    <tr><td>Works offline</td><td class="y">Yes</td><td class="n">No</td></tr>
-                    <tr><td>Data leaves the PC</td><td class="y">Never</td><td class="n">Yes</td></tr>
-                    <tr><td>Links to the fix</td><td class="y">Yes, the tab</td><td class="n">Instructions</td></tr>
+                    <tr><td>Knows your PC's own data</td><td class="y">Yes: sensors, history, learned norms, the Windows log</td><td class="n">Only what you paste</td></tr>
+                    <tr><td>Numbers in the answer</td><td class="y">Read from your PC</td><td class="n">Can be generated</td></tr>
+                    <tr><td>Same question, same answer</td><td class="y">Yes</td><td class="n">Not always</td></tr>
+                    <tr><td>Changes settings</td><td class="y">Asks first, with UNDO</td><td class="n">Gives instructions</td></tr>
+                    <tr><td>Works offline, data stays home</td><td class="y">Yes</td><td class="n">No</td></tr>
                     <tr><td>General knowledge and long conversation</td><td class="n">PC topics only</td><td class="y">Yes</td></tr>
                 </tbody>
             </table>
         </div>
-        <p><b>Where the others are better.</b> A cloud model can talk about anything and explain at length. hck_GPT stays on PC topics, and in exchange it knows this PC and keeps its data at home.</p>
+        <p><b>Where the others are better.</b> A cloud model can talk about anything and explain at length. hck_GPT stays on PC topics, and in exchange it knows this PC, does not make numbers up and keeps its data at home.</p>
 
-        <h2 id="new-197">Understands more, knows more (1.9.7)</h2>
+        <h2 id="next">Where it is going: 1,400 intents and Central</h2>
+        <div class="gpt-grow">
+            <div><b>119</b><span>intents in the trained classifier, July 2026</span></div>
+            <div><b>244</b><span>intents with their own answer, November 2026</span></div>
+            <div><b>1,400</b><span>the goal, each one tested on real questions</span></div>
+        </div>
+        <p>More intents only help if they do not step on each other. That is why every new subject gets its own answer and its own tests, why the routers are split by domain so &ldquo;what holds back my games&rdquo; cannot fall into &ldquo;is my PC slow&rdquo;, and why every question set is written before it is measured. Growing sixfold is a test of that discipline, not of the word count.</p>
         <ul>
-                <li><b>542 everyday questions in tests</b>, in colloquial Polish, without Polish letters, with typos and in English, written before they were measured.</li>
-                <li><b>22 new subjects</b>, most read from this PC: how much electricity it uses (an estimate from its parts and the last 7 days), which power supply, Fast Startup, Game Mode and GPU scheduling (whether they are on here), cores, SSD or HDD, defragmenting.</li>
-                <li>And symptoms: no signal, a lagging mouse, DPC latency, tearing, shader stutter, a browser using a lot of RAM, CPU or disk at 100%, a game on integrated graphics, BIOS updates, Resizable BAR, cable or Wi-Fi.</li>
-                <li><b>&ldquo;Ask hck_GPT&rdquo; buttons</b> on the Health report and in the Startup Manager send a ready question about that exact point.</li>
+            <li><b>Next in PC Workman:</b> a fan curve proposed from your own thermals, the conversation thread kept across restarts, deeper libraries for power supply headroom and moving to a new drive, and German after Polish and English.</li>
+            <li><b><a href="/central/">PC Workman Central</a>, in preparation:</b> PC Workman as an agent on every computer of a classroom or a small office, and one screen for the admin. hck_GPT works on each machine and speaks to the admin in plain language: &ldquo;PC-14: drive C has 4% free, Windows updates will not fit&rdquo;, &ldquo;PC-07: CPU 15 &deg;C above its own norm at the same load, check the dust&rdquo;, &ldquo;PC-22: three restarts without a shutdown this week&rdquo;. Local network only, no cloud.</li>
         </ul>
+        <p>The full plan, with what is done and what is not: <a href="/roadmap/">roadmap</a>.</p>
 
         <h2 id="faq">Questions</h2>
         <div class="ft-faq">
@@ -268,11 +367,19 @@
             </details>
             <details>
                 <summary>Is hck_GPT a ChatGPT model?</summary>
-                <p>No. It is PC Workman's own offline assistant: a small local classifier and rules, built for questions about this PC.</p>
+                <p>No. It is PC Workman's own offline assistant: a trained classifier and rules understand the question, and a dedicated answer reads this PC's data. It does not generate numbers; every figure is read from the PC.</p>
             </details>
             <details>
-                <summary>What can I ask?</summary>
-                <p>Why the PC is slow, whether a temperature is normal, what a process is, what to remove from startup, what takes the disk space, what to upgrade, why the internet is slow. Polish or English.</p>
+                <summary>Can hck_GPT change my PC without asking?</summary>
+                <p>No. It can propose turning off a startup entry, setting a service to manual or switching the power plan, always on a card with what the program is and who signed it. Nothing changes until you click I agree, and every change has UNDO.</p>
+            </details>
+            <details>
+                <summary>How does it know what is normal for my PC?</summary>
+                <p>PC Workman records the PC minute by minute, gives every minute a workload and keeps a running mean and deviation for each. The normal range is about the 5th to the 95th percentile of this PC's own readings.</p>
+            </details>
+            <details>
+                <summary>How many questions does it understand?</summary>
+                <p>244 intents, each with its own answer, reached through about 380 rules and a classifier trained on 4,010 phrasings in Polish and English. The goal is 1,400, each tested on real questions.</p>
             </details>
         </div>
 
@@ -285,6 +392,7 @@
         <nav class="guide-related" aria-label="Keep reading">
             <h2>Related</h2>
             <ul>
+                <li><a href="/features/hck-gpt/questions/">48 questions hck_GPT answers</a></li>
                 <li><a href="/features/network-test/">Network test</a></li>
                 <li><a href="/features/optimization-guide/">Optimization Guide</a></li>
                 <li><a href="/features/">All PC Workman features</a></li>

@@ -16,7 +16,7 @@
     <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/features/hck-gpt/index_pl">
     <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/features/hck-gpt/">
     <meta property="og:title" content="hck_GPT: asystent offline, który odpowiada z danych Twojego komputera">
-    <meta property="og:description" content="Polski i angielski, około 200 rodzajów odpowiedzi, pięć prowadzonych napraw, bez chmury. Za darmo, otwarty kod.">
+    <meta property="og:description" content="Offline, po polsku i angielsku: 244 intencje, każda z własną odpowiedzią czytaną z Twojego komputera. Proponuje zmiany na karcie z UNDO. Darmowy i otwarty.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://pcworkman.dev/features/hck-gpt/index_pl">
     <meta property="og:locale" content="pl_PL">
@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/features/hck-gpt/hck-gpt-pl-1095.webp">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-11-21T00:00:00+01:00">
-    <meta property="article:modified_time" content="2026-11-28T00:00:00+01:00">
+    <meta property="article:modified_time" content="2026-11-29T00:00:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -46,7 +46,7 @@
   "description": "Jak hck_GPT rozumie pytania offline, skąd biorą się jego odpowiedzi, jakie naprawy prowadzi i czym różni się od asystentów w chmurze, takich jak Copilot i ChatGPT.",
   "url": "https://pcworkman.dev/features/hck-gpt/index_pl",
   "datePublished": "2026-11-21T00:00:00+01:00",
-  "dateModified": "2026-11-28T00:00:00+01:00",
+  "dateModified": "2026-11-29T00:00:00+01:00",
   "inLanguage": "pl",
   "isAccessibleForFree": true,
   "image": "https://pcworkman.dev/assets/images/features/hck-gpt/hck-gpt-pl-1095.webp",
@@ -60,20 +60,14 @@
     "name": "PC Workman",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Windows 10, Windows 11",
-    "softwareVersion": "1.9.7",
+    "softwareVersion": "1.9.8",
     "offers": {
       "@type": "Offer",
       "price": "0",
       "priceCurrency": "PLN"
     },
     "downloadUrl": "https://pcworkman.dev/download/",
-    "featureList": [
-      "Asystent offline, polski i angielski",
-      "Odpowiedzi z temperatur, historii, procesów i autostartu tego komputera",
-      "Linki do zakładki, która rozwiązuje problem",
-      "Pięć prowadzonych napraw: optymalizacja, chłodzenie, ratowanie komputera, plan modernizacji, test internetu",
-      "Nic nie jest wysyłane do chmury"
-    ]
+    "featureList": ["Asystent offline, polski i angielski, 244 intencje", "Odpowiedzi z danych komputera: czujniki, historia minutowa, nauczone normy, dziennik Windows, 648 procesów", "Karty decyzji dla autostartu, usług i planów zasilania, każda zmiana z UNDO", "Pięć prowadzonych napraw: optymalizacja, chłodzenie, naprawa pulpitu, plan ulepszeń, test sieci", "Nic nie trafia do chmury"]
   },
   "author": {
     "@type": "Person",
@@ -125,7 +119,7 @@
       "name": "Czy hck_GPT potrzebuje internetu?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Nie. Działa na Twoim komputerze. Jedyne opcjonalne użycie sieci w jego odpowiedziach to test prędkości w przewodniku sieci, i pyta, zanim go uruchomi."
+        "text": "Nie. Działa na Twoim komputerze. Jedyne opcjonalne użycie sieci w jego odpowiedziach to test prędkości w przewodniku sieci, i pyta przed jego uruchomieniem."
       }
     },
     {
@@ -133,20 +127,53 @@
       "name": "Czy hck_GPT to model ChatGPT?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Nie. To własny asystent offline PC Workman: mały lokalny klasyfikator i reguły, zbudowany do pytań o ten komputer."
+        "text": "Nie. To własny asystent PC Workmana działający offline: wytrenowany klasyfikator i reguły rozumieją pytanie, a osobna odpowiedź czyta dane tego komputera. Nie generuje liczb; każda liczba jest odczytana z komputera."
       }
     },
     {
       "@type": "Question",
-      "name": "O co mogę zapytać?",
+      "name": "Czy hck_GPT może zmienić coś bez pytania?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Czemu komputer zwalnia, czy temperatura jest w normie, co to za proces, co wyrzucić z autostartu, co zajmuje miejsce na dysku, co wymienić, czemu internet jest wolny. Po polsku albo po angielsku."
+        "text": "Nie. Może zaproponować wyłączenie wpisu autostartu, ustawienie usługi na ręczną albo zmianę planu zasilania, zawsze na karcie z opisem programu i tym, kto go podpisał. Nic się nie zmienia, dopóki nie klikniesz Zgadzam się, a każda zmiana ma UNDO."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Skąd wie, co jest normalne dla mojego komputera?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "PC Workman zapisuje komputer minuta po minucie, każdej minucie przypisuje obciążenie i dla każdego prowadzi bieżącą średnią i odchylenie. Normalny zakres to mniej więcej od 5. do 95. percentyla własnych odczytów tego komputera."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Ile pytań rozumie?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "244 intencje, każda z własną odpowiedzią, przez około 380 reguł i klasyfikator wytrenowany na 4010 sformułowaniach po polsku i angielsku. Cel to 1400, każda sprawdzona na prawdziwych pytaniach."
       }
     }
   ]
 }
     </script>
+    <style>
+        .gpt-ans img { width: auto; max-width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid #2a1c22; background: #160f12; }
+        .gpt-ans figcaption b { color: #e2e8f0; }
+        .ft-shot.narrow.gpt-ans img { max-width: min(340px, 100%); }
+        .gpt-pipe { counter-reset: s; list-style: none; padding: 0 !important; margin: 1.2rem 0 !important; }
+        .gpt-pipe li { position: relative; padding: .7rem .9rem .7rem 3rem !important; margin: 0 0 .5rem !important;
+            background: rgba(255,255,255,.025); border: 1px solid rgba(255,255,255,.07); border-radius: 10px; }
+        .gpt-pipe li::before { counter-increment: s; content: counter(s); position: absolute; left: .9rem; top: .7rem;
+            width: 1.4rem; height: 1.4rem; border-radius: 50%; background: #7c3aed; color: #fff; font-size: .75rem;
+            font-weight: 700; display: flex; align-items: center; justify-content: center; }
+        .gpt-pipe li b { color: #e2e8f0; }
+        .gpt-grow { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .7rem; margin: 1.2rem 0; }
+        .gpt-grow div { padding: .9rem 1rem; border-radius: 10px; border: 1px solid rgba(124,58,237,.35);
+            background: rgba(124,58,237,.07); }
+        .gpt-grow b { display: block; font-size: 1.5rem; color: #c4b5fd; }
+        .gpt-grow span { font-size: .8rem; color: #9aa6b8; }
+    </style>
 </head>
 <body class="page-feature">
     <nav class="global-topnav" id="globalTopnav" aria-label="Główna nawigacja">
@@ -181,98 +208,178 @@
 
     <main class="article">
         <div class="meta">
-            <span>Marcin Firmuga</span><span>&middot;</span><span>Aktualizacja 2026-11-28</span><span>&middot;</span><span>PC Workman 1.9.7</span>
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Aktualizacja 2026-11-28</span><span>&middot;</span><span>PC Workman 1.9.8</span>
         </div>
 
         <div class="ft-facts">
-            <div class="ft-fact"><b>~200</b><span>rodzajów odpowiedzi</span></div>
-            <div class="ft-fact"><b>5</b><span>prowadzonych napraw</span></div>
-            <div class="ft-fact"><b>2</b><span>języki: polski, angielski</span></div>
+            <div class="ft-fact"><b>244</b><span>intencje, każda z własną odpowiedzią</span></div>
+            <div class="ft-fact"><b>4010</b><span>sformułowań, z których uczył się klasyfikator</span></div>
+            <div class="ft-fact"><b>~380</b><span>reguł dla prawdziwych pytań</span></div>
+            <div class="ft-fact"><b>3</b><span>rodzaje zmian, każda z UNDO</span></div>
             <div class="ft-fact"><b>0</b><span>bajtów wysłanych do chmury</span></div>
         </div>
 
-        <figure class="ft-shot wide">
-            <picture>
-                <source type="image/webp" srcset="/assets/images/features/hck-gpt/hck-gpt-pl-600.webp 600w, /assets/images/features/hck-gpt/hck-gpt-pl-1095.webp 1095w" sizes="(min-width: 1000px) 1000px, 100vw">
-                <img src="/assets/images/features/hck-gpt/hck-gpt-pl-1095.webp" width="1095" height="280" alt="hck_GPT odpowiada, która temperatura procesora jest prawdziwa: Intel podaje CPU Package i Core Max, AMD Tctl/Tdie; teraz 71 °C z czujnika procesora; dlaczego płyta pokazuje 110 do 127 °C; Temperature #6 ze 127 oznaczony jako fałszywy czujnik; link do DeepMonitora." fetchpriority="high">
-            </picture>
-            <figcaption>Odpowiedź z czujników tego komputera, z nazwanym fałszywym czujnikiem płyty (wartości pokazowe).</figcaption>
+        <figure class="ft-shot wide gpt-ans">
+            <img src="/assets/images/features/hck-gpt/ans/pl-demo.webp" width="920" height="393" alt="hck_GPT odpowiada, jaka temperatura GPU jest normalna na tym komputerze: zakres nauczony dla spoczynku, lekkiej pracy, średniego obciążenia i grania" fetchpriority="high">
+            <figcaption>Wpisane w prawdziwym oknie, odpowiedź z tego, czego PC Workman nauczył się na tym komputerze. Bez chmury, zrozumienie pytania w niecałą milisekundę.</figcaption>
         </figure>
 
         <div class="toc">
             <b>Na tej stronie</b>
             <ol>
-                <li><a href="#how">Jak Cię rozumie</a></li>
-                <li><a href="#data">Odpowiedzi z Twoich danych</a></li>
-                <li><a href="#flows">Pięć prowadzonych napraw</a></li>
-                <li><a href="#compare">hck_GPT i asystenci w chmurze</a></li>
+                <li><a href="#what">Czym jest hck_GPT, uczciwie</a></li>
+                <li><a href="#how">Jak pytanie zamienia się w odpowiedź</a></li>
+                <li><a href="#answers">Czternaście prawdziwych odpowiedzi</a></li>
+                <li><a href="#decide">Proponuje, Ty decydujesz</a></li>
+                <li><a href="#measured">Zmierzone, nie zadeklarowane</a></li>
+                <li><a href="#compare">hck_GPT a asystenci w chmurze</a></li>
+                <li><a href="#next">Dokąd zmierza: 1400 intencji i Central</a></li>
                 <li><a href="#faq">Pytania</a></li>
-                <li><a href="#open">Jak otworzyć</a></li>
+                <li><a href="#open">Jak go otworzyć</a></li>
             </ol>
         </div>
 
-        <h2 id="how">Jak Cię rozumie</h2>
-        <p>
-            hck_GPT nie jest modelem językowym w chmurze. Mały klasyfikator wytrenowany na tysiącach polskich i angielskich
-            zwrotów (Naive Bayes na słowach i parach słów, poniżej milisekundy na pytanie) działa razem z regułami dla
-            pytań, które ludzie naprawdę zadają: „laguje kiedy gram”, „wentylatory są głośne”, „co mogę usunąć”. Działa na
-            Twoim komputerze i nic nie jest nigdzie wysyłane.
-        </p>
+        <h2 id="what">Czym jest hck_GPT, uczciwie</h2>
+        <p>hck_GPT nie jest dużym modelem językowym i nie udaje, że nim jest. To asystent zbudowany do jednej pracy: odpowiadać na pytania o <b>ten</b> komputer z tego, co ten komputer zmierzył. Rozumie pytanie offline (wytrenowany klasyfikator i reguły dla tego, jak ludzie naprawdę piszą, po polsku i angielsku), a potem osobna odpowiedź na to pytanie czyta dane: czujniki na żywo, historię minuta po minucie, dziennik Windows, normy, których PC Workman nauczył się dla każdego obciążenia, bibliotekę 648 procesów.</p>
+        <p>Ten wybór ma cenę i zysk. Cena: zostaje przy tematach komputera, a na pytanie, na które nie ma odpowiedzi, mówi &bdquo;jeszcze tego nie wiem&rdquo;, a nie płynnie zgaduje. Zysk: <b>nie potrafi zmyślić liczby</b>. Każda temperatura, każdy procent i każda data w odpowiedzi są odczytane z Twojego komputera, a to samo pytanie zadane dwa razy dostaje tę samą odpowiedź. W narzędziu, które mówi, czy kupić RAM czy kartę graficzną, to jest właściwość, która ma znaczenie.</p>
+        <p>Pytania otwarte, spoza jego odpowiedzi, hck_GPT może przekazać lokalnemu modelowi przez Ollamę, jeśli go zainstalujesz. Nadal na Twoim komputerze, nadal bez chmury.</p>
 
-        <h2 id="data">Odpowiedzi z Twoich danych</h2>
+        <h2 id="how">Jak pytanie zamienia się w odpowiedź</h2>
+        <ol class="gpt-pipe">
+            <li><b>Czyta tak, jak ludzie piszą.</b> Bez polskich znaków, z literówkami i potocznie: &bdquo;laguje kiedy gram&rdquo;, &bdquo;czy moj komp sie wylaczal&rdquo;, &bdquo;my pc lags when i play&rdquo;.</li>
+            <li><b>Czy to w ogóle o komputerze?</b> Pytania o pogodę czy piłkę są rozpoznawane jako spoza zakresu, zamiast wciskać je w najbliższą odpowiedź.</li>
+            <li><b>Czternaście routerów według dziedzin</b> (temperatury, sprzęt, diagnoza, historia, ulepszenia, procesy, rozmowa...) z około 380 regułami łapie najpierw pytania precyzyjne: &bdquo;co ogranicza moje gry&rdquo; nie może trafić w &bdquo;czy komputer jest wolny&rdquo;.</li>
+            <li><b>Wytrenowany klasyfikator</b> (naiwny Bayes na słowach i parach słów, 119 intencji, 4010 sformułowań) bierze to, co zostawią reguły, w niecałą milisekundę.</li>
+            <li><b>Rozmowa jest pamiętana.</b> Krótki wątek diagnozy pamięta temat, objaw, dowody, poradę i to, czy ją wypróbowałeś, więc &bdquo;w grze&rdquo;, &bdquo;dlaczego?&rdquo; albo &bdquo;zrobiłem, pomogło?&rdquo; coś znaczą. Wygasa, więc stary temat nie przejmie nowego pytania.</li>
+            <li><b>Osobna odpowiedź czyta ten komputer</b> i kończy się linkiem do strony, na której robi się naprawę, a przy dużych tematach także do pełnego poradnika na pcworkman.dev.</li>
+        </ol>
+
+        <h2 id="answers">Czternaście prawdziwych odpowiedzi</h2>
+        <p>Wszystkie z prawdziwego okna, na kopii danych mojego komputera (i5-12400F, RTX 3050, 8 GB RAM-u), po jednym pytaniu. Nic nie jest ustawione ani poprawiane.</p>
+        <p><b>Więcej:</b> <a href="/features/hck-gpt/questions/index_pl.html">48 pytań i ich prawdziwe odpowiedzi, jako tekst &rarr;</a></p>
+
+        <h3>Czego nauczył się o tym komputerze</h3>
+        <figure class="ft-shot gpt-ans">
+            <a href="/assets/images/features/hck-gpt/ans/pl-temp-why.webp" target="_blank" rel="noopener"><img src="/assets/images/features/hck-gpt/ans/pl-temp-why.webp" width="990" height="279" alt="hck_GPT podaje zakres temperatury GPU nauczony dla spoczynku, lekkiej pracy, średniego obciążenia i grania, a na 'dlaczego' wyjaśnia, że to 5-95% własnych odczytów komputera" loading="lazy"></a>
+            <figcaption><b>&bdquo;Jaka temperatura GPU jest u mnie normalna?&rdquo;</b>, potem <b>&bdquo;dlaczego?&rdquo;</b>: nauczone zakresy i skąd się wzięły.</figcaption>
+        </figure>
+        <figure class="ft-shot gpt-ans">
+            <a href="/assets/images/features/hck-gpt/ans/pl-games.webp" target="_blank" rel="noopener"><img src="/assets/images/features/hck-gpt/ans/pl-games.webp" width="972" height="154" alt="hck_GPT wymienia każdą grę z RAM, GPU i CPU w czasie gry i tym, co ją ogranicza: 7 Days to Die przez pamięć przy 88% RAM" loading="lazy"></a>
+            <figcaption><b>&bdquo;Co ogranicza moje gry?&rdquo;</b> Średnie zapisane w czasie każdej gry i jedna czytelna reguła.</figcaption>
+        </figure>
+        <figure class="ft-shot gpt-ans">
+            <a href="/assets/images/features/hck-gpt/ans/pl-ram-or-gpu.webp" target="_blank" rel="noopener"><img src="/assets/images/features/hck-gpt/ans/pl-ram-or-gpu.webp" width="844" height="279" alt="hck_GPT odpowiada: najpierw RAM, bo pamięć najczęściej ogranicza gry, a na 'dlaczego' podaje źródła" loading="lazy"></a>
+            <figcaption><b>&bdquo;Lepiej kupić RAM czy nową kartę graficzną?&rdquo;</b> Decydują gry: najpierw RAM, i dlaczego.</figcaption>
+        </figure>
+        <figure class="ft-shot gpt-ans">
+            <a href="/assets/images/features/hck-gpt/ans/pl-lag.webp" target="_blank" rel="noopener"><img src="/assets/images/features/hck-gpt/ans/pl-lag.webp" width="1062" height="196" alt="hck_GPT sprawdza na żywo RAM i procesy przy lagach w grach i zauważa wyłączone XMP" loading="lazy"></a>
+            <figcaption><b>&bdquo;Laguje kiedy gram.&rdquo;</b> Sprawdzenie na żywo wobec normy tego komputera, z tym, co znalazł.</figcaption>
+        </figure>
+        <h3>Co się działo, gdy nikt nie patrzył</h3>
+        <figure class="ft-shot gpt-ans">
+            <a href="/assets/images/features/hck-gpt/ans/pl-crash.webp" target="_blank" rel="noopener"><img src="/assets/images/features/hck-gpt/ans/pl-crash.webp" width="1012" height="154" alt="hck_GPT czyta dziennik Windows: 5 restartów bez czystego zamknięcia w 30 dni, z datami" loading="lazy"></a>
+            <figcaption><b>&bdquo;Czy mój komputer się wyłączał?&rdquo;</b> Z dziennika systemowego Windows, co do minuty.</figcaption>
+        </figure>
+        <figure class="ft-shot gpt-ans">
+            <a href="/assets/images/features/hck-gpt/ans/pl-health.webp" target="_blank" rel="noopener"><img src="/assets/images/features/hck-gpt/ans/pl-health.webp" width="1062" height="298" alt="hck_GPT ocena zdrowia 77 na 100 ze stabilnością, pamięcią, dyskami i temperaturami w grach" loading="lazy"></a>
+            <figcaption><b>&bdquo;Czy mój komputer jest sprawny?&rdquo;</b> Jedna ocena zdrowia z częściami.</figcaption>
+        </figure>
+        <h3>Co to jest i czy może zniknąć</h3>
+        <figure class="ft-shot gpt-ans">
+            <a href="/assets/images/features/hck-gpt/ans/pl-teams.webp" target="_blank" rel="noopener"><img src="/assets/images/features/hck-gpt/ans/pl-teams.webp" width="692" height="118" alt="hck_GPT wyjaśnia Microsoft Teams: kto go robi, co robi, czy jest bezpieczny" loading="lazy"></a>
+            <figcaption><b>&bdquo;Co to jest Teams?&rdquo;</b> Z biblioteki 648 opisanych procesów.</figcaption>
+        </figure>
+        <figure class="ft-shot gpt-ans">
+            <a href="/assets/images/features/hck-gpt/ans/pl-startup.webp" target="_blank" rel="noopener"><img src="/assets/images/features/hck-gpt/ans/pl-startup.webp" width="724" height="118" alt="hck_GPT znajduje Opera GX Browser Assistant w autostarcie i otwiera kartę decyzji" loading="lazy"></a>
+            <figcaption><b>&bdquo;Wyłącz Opera GX Browser Assistant z autostartu.&rdquo;</b> Właściwy wpis, jego wpływ i karta.</figcaption>
+        </figure>
+        <h3>Zanim kupisz, zanim zagrasz</h3>
+        <figure class="ft-shot gpt-ans">
+            <a href="/assets/images/features/hck-gpt/ans/pl-cyberpunk.webp" target="_blank" rel="noopener"><img src="/assets/images/features/hck-gpt/ans/pl-cyberpunk.webp" width="1062" height="242" alt="hck_GPT porównuje wymagania Cyberpunk 2077 z tym komputerem: RAM poniżej minimum, karta i dysk w porządku" loading="lazy"></a>
+            <figcaption><b>&bdquo;Czy pójdzie mi Cyberpunk 2077?&rdquo;</b> Twoje części wobec wymagań, linijka po linijce.</figcaption>
+        </figure>
+        <figure class="ft-shot gpt-ans">
+            <a href="/assets/images/features/hck-gpt/ans/pl-psu.webp" target="_blank" rel="noopener"><img src="/assets/images/features/hck-gpt/ans/pl-psu.webp" width="1022" height="99" alt="hck_GPT poleca zasilacz 550 W na podstawie mocy RTX 3050 i i5-12400F" loading="lazy"></a>
+            <figcaption><b>&bdquo;Jaki zasilacz potrzebuję?&rdquo;</b> Z karty i procesora tego komputera.</figcaption>
+        </figure>
+        <figure class="ft-shot gpt-ans">
+            <a href="/assets/images/features/hck-gpt/ans/pl-power.webp" target="_blank" rel="noopener"><img src="/assets/images/features/hck-gpt/ans/pl-power.webp" width="1038" height="135" alt="hck_GPT szacuje około 96 W z gniazdka i 22,5 kWh miesięcznie z 7 dni zapisanego użycia" loading="lazy"></a>
+            <figcaption><b>&bdquo;Ile prądu zużywa mój komputer?&rdquo;</b> Szacunek, nazwany szacunkiem.</figcaption>
+        </figure>
+        <figure class="ft-shot gpt-ans">
+            <a href="/assets/images/features/hck-gpt/ans/pl-xmp.webp" target="_blank" rel="noopener"><img src="/assets/images/features/hck-gpt/ans/pl-xmp.webp" width="1062" height="118" alt="hck_GPT czyta numer części RAM: DDR4-3200 pracuje na 2133 MHz, XMP wyłączone, jeden kanał" loading="lazy"></a>
+            <figcaption><b>&bdquo;Czy mam włączone XMP?&rdquo;</b> Z numeru części kości RAM i prędkości, którą podaje Windows.</figcaption>
+        </figure>
+        <figure class="ft-shot gpt-ans">
+            <a href="/assets/images/features/hck-gpt/ans/pl-help.webp" target="_blank" rel="noopener"><img src="/assets/images/features/hck-gpt/ans/pl-help.webp" width="588" height="297" alt="hck_GPT wymienia, w czym pomaga: sprzęt, diagnostyka i zdrowie, wydajność i statystyki" loading="lazy"></a>
+            <figcaption><b>&bdquo;Co potrafisz?&rdquo;</b> Początek listy.</figcaption>
+        </figure>
+
+        <h2 id="decide">Proponuje, Ty decydujesz</h2>
+        <p>hck_GPT może zmienić na Twoim komputerze trzy rzeczy: wpis autostartu, usługę Windows i plan zasilania. Nigdy nie robi tego od zdania. Otwiera kartę, która mówi, czym jest program, <b>kto go podpisał</b> (sprawdzone, nie założone), co zmiana zrobi i kiedy zadziała. Nic się nie dzieje, dopóki nie klikniesz &bdquo;Zgadzam się&rdquo;, i zawsze możesz zrobić to samo sam w Menedżerze autostartu, Menedżerze usług albo w ustawieniach zasilania.</p>
+        <figure class="ft-shot narrow gpt-ans">
+            <img src="/assets/images/features/hck-gpt/ans/pl-card.webp" width="465" height="383" alt="Karta decyzji: Opera GX Browser Assistant, zweryfikowany podpis Opera Norway AS, można bezpiecznie wyjąć z autostartu, przyciski Zgadzam się, Nie teraz, Powiedz więcej" loading="lazy">
+            <figcaption>Karta dla wpisu autostartu. &bdquo;Zgadzam się&rdquo;, &bdquo;Nie teraz&rdquo; albo &bdquo;Powiedz więcej&rdquo;.</figcaption>
+        </figure>
+        <p>Każda decyzja trafia na listę zmian z przyciskiem <b>UNDO</b>, który przywraca stan sprzed: wpis znów włączony, usługa ze starym typem uruchamiania, poprzedni plan zasilania. Druga lista pokazuje każdy wyłączony wpis autostartu, niezależnie od tego, jak został wyłączony.</p>
+
+        <h2 id="measured">Zmierzone, nie zadeklarowane</h2>
         <ul>
-            <li><b>Temperatury</b> względem normy, której PC Workman nauczył się dla tego komputera i tego obciążenia.</li>
-            <li><b>Historia:</b> co było ciężkie wczoraj o 21:00, trend wolnego miejsca na dysku.</li>
-            <li><b>Procesy:</b> czym jest proces i czy może zniknąć, z biblioteki 522.</li>
-            <li><b>Autostart i usługi:</b> co zostawić, opóźnić albo wyłączyć i dlaczego.</li>
+            <li><b>542 codzienne pytania</b> są testami automatycznymi: potoczny polski, bez polskich znaków, z literówkami i po angielsku. Każdy zestaw powstał <b>przed</b> pomiarem. Ostatni, napisany, gdy wszystkie reguły już istniały, trafił w odpowiedź 56 razy na 84 przy pierwszym pomiarze; po poprawieniu tego, co znalazł, 83.</li>
+            <li><b>517 funkcji testowych</b> obejmuje hck_GPT, w zestawie ponad tysiąca, który przechodzi przed każdym wydaniem.</li>
+            <li><b>Sprawdzane jest też prawdziwe okno.</b> W dniu wydania 1.9.8 pytania o mój własny komputer znalazły odpowiedzi, które przechodziły każdy test i nadal były błędne: godziny awarii spóźnione o godzinę, instalator nazwany grą, jeden szczyt CPU 100% nazwany wąskim gardłem. <a href="/blog/pc-workman-1-9-8-what-it-learned/index_pl.html">Co znalazło to sprawdzenie &rarr;</a></li>
         </ul>
-        <p>Każda odpowiedź wskazująca naprawę ma link prosto do zakładki: Oczyszczanie, Autostart, Usługi, Upgrade Readiness.</p>
 
-        <h2 id="flows">Pięć prowadzonych napraw</h2>
-        <div class="ft-groups">
-            <div class="ft-group"><h3>Optymalizacja</h3><p class="note">6 kroków z pomiarem i wynikiem.</p></div>
-            <div class="ft-group"><h3>Chłodzenie</h3><p class="note">4 kroki: prawdziwe ciepło czy fałszywy odczyt, potem co wyczyścić.</p></div>
-            <div class="ft-group"><h3>Ratowanie komputera</h3><p class="note">4 bezpieczne kroki, gdy komputer wariuje.</p></div>
-            <div class="ft-group"><h3>Plan modernizacji</h3><p class="note">4 kroki: najpierw dowody, potem zakupy.</p></div>
-            <div class="ft-group"><h3>Test internetu</h3><p class="note">Router, DNS, ping i straty, potem werdykt.</p></div>
-        </div>
-
-        <h2 id="compare">hck_GPT i asystenci w chmurze</h2>
+        <h2 id="compare">hck_GPT a asystenci w chmurze</h2>
         <div class="ft-table-wrap">
             <table>
                 <thead><tr><th></th><th>hck_GPT</th><th>Copilot / ChatGPT</th></tr></thead>
                 <tbody>
-                    <tr><td>Zna dane Twojego komputera</td><td class="y">Tak, historię i normy</td><td class="n">Tylko to, co wkleisz</td></tr>
-                    <tr><td>Działa offline</td><td class="y">Tak</td><td class="n">Nie</td></tr>
-                    <tr><td>Dane wychodzą z komputera</td><td class="y">Nigdy</td><td class="n">Tak</td></tr>
-                    <tr><td>Linki do naprawy</td><td class="y">Tak, do zakładki</td><td class="n">Instrukcje</td></tr>
+                    <tr><td>Zna dane Twojego komputera</td><td class="y">Tak: czujniki, historia, nauczone normy, dziennik Windows</td><td class="n">Tylko to, co wkleisz</td></tr>
+                    <tr><td>Liczby w odpowiedzi</td><td class="y">Odczytane z komputera</td><td class="n">Mogą być wygenerowane</td></tr>
+                    <tr><td>To samo pytanie, ta sama odpowiedź</td><td class="y">Tak</td><td class="n">Nie zawsze</td></tr>
+                    <tr><td>Zmienia ustawienia</td><td class="y">Najpierw pyta, z UNDO</td><td class="n">Daje instrukcje</td></tr>
+                    <tr><td>Działa offline, dane zostają w domu</td><td class="y">Tak</td><td class="n">Nie</td></tr>
                     <tr><td>Wiedza ogólna i długa rozmowa</td><td class="n">Tylko tematy komputera</td><td class="y">Tak</td></tr>
                 </tbody>
             </table>
         </div>
-        <p><b>W czym inni są lepsi.</b> Model w chmurze porozmawia o wszystkim i wytłumaczy obszernie. hck_GPT trzyma się komputera, a w zamian zna ten komputer i trzyma jego dane w domu.</p>
+        <p><b>W czym inni są lepsi.</b> Model w chmurze porozmawia o wszystkim i wyjaśni obszernie. hck_GPT zostaje przy komputerze, a w zamian zna ten komputer, nie zmyśla liczb i trzyma dane w domu.</p>
 
-        <h2 id="new-197">Rozumie więcej, wie więcej (1.9.7)</h2>
+        <h2 id="next">Dokąd zmierza: 1400 intencji i Central</h2>
+        <div class="gpt-grow">
+            <div><b>119</b><span>intencji w wytrenowanym klasyfikatorze, lipiec 2026</span></div>
+            <div><b>244</b><span>intencje z własną odpowiedzią, listopad 2026</span></div>
+            <div><b>1400</b><span>cel, każda sprawdzona na prawdziwych pytaniach</span></div>
+        </div>
+        <p>Więcej intencji pomaga tylko wtedy, gdy nie wchodzą sobie w drogę. Dlatego każdy nowy temat dostaje własną odpowiedź i własne testy, routery są podzielone na dziedziny, żeby &bdquo;co ogranicza moje gry&rdquo; nie wpadło w &bdquo;czy komputer jest wolny&rdquo;, a każdy zestaw pytań powstaje przed pomiarem. Wzrost sześciokrotny to sprawdzian tej dyscypliny, a nie liczby słów.</p>
         <ul>
-                <li><b>542 codzienne pytania w testach</b>: potocznie, bez polskich znaków, z literówkami i po angielsku, napisane przed pomiarem.</li>
-                <li><b>22 nowe tematy</b>, większość odczytana z tego komputera: ile prądu zużywa (szacunek z podzespołów i ostatnich 7 dni), jaki zasilacz, szybkie uruchamianie, tryb gry i sprzętowe planowanie GPU (czy są tu włączone), rdzenie, SSD czy HDD, defragmentacja.</li>
-                <li>Oraz objawy: brak sygnału, opóźniona mysz, DPC latency, rwanie obrazu, przycięcia od shaderów, przeglądarka zjadająca RAM, procesor albo dysk na 100%, gra na zintegrowanej grafice, aktualizacja BIOS-u, Resizable BAR, kabel czy Wi-Fi.</li>
-                <li><b>Przyciski &bdquo;Zapytaj hck_GPT&rdquo;</b> w Raporcie zdrowia i Menedżerze autostartu wysyłają gotowe pytanie o dokładnie ten punkt.</li>
+            <li><b>Następne w PC Workmanie:</b> krzywa wentylatora zaproponowana z Twoich własnych temperatur, wątek rozmowy zachowany między uruchomieniami, głębsze biblioteki zapasu zasilacza i przenosin na nowy dysk, oraz niemiecki po polskim i angielskim.</li>
+            <li><b><a href="/central/index_pl.html">PC Workman Central</a>, w przygotowaniu:</b> PC Workman jako agent na każdym komputerze pracowni albo małego biura i jeden ekran dla administratora. hck_GPT działa na każdej maszynie i mówi do administratora zwykłym językiem: &bdquo;PC-14: dysk C ma 4% wolnego, aktualizacje Windows się nie zmieszczą&rdquo;, &bdquo;PC-07: CPU o 15 &deg;C wyżej niż jego norma przy tym samym obciążeniu, sprawdź kurz&rdquo;, &bdquo;PC-22: trzy restarty bez zamknięcia w tym tygodniu&rdquo;. Tylko sieć lokalna, bez chmury.</li>
         </ul>
+        <p>Pełny plan, z tym, co zrobione i co nie: <a href="/roadmap/index_pl.html">roadmapa</a>.</p>
 
         <h2 id="faq">Pytania</h2>
         <div class="ft-faq">
             <details open>
                 <summary>Czy hck_GPT potrzebuje internetu?</summary>
-                <p>Nie. Działa na Twoim komputerze. Jedyne opcjonalne użycie sieci w jego odpowiedziach to test prędkości w przewodniku sieci, i pyta, zanim go uruchomi.</p>
+                <p>Nie. Działa na Twoim komputerze. Jedyne opcjonalne użycie sieci w jego odpowiedziach to test prędkości w przewodniku sieci, i pyta przed jego uruchomieniem.</p>
             </details>
             <details>
                 <summary>Czy hck_GPT to model ChatGPT?</summary>
-                <p>Nie. To własny asystent offline PC Workman: mały lokalny klasyfikator i reguły, zbudowany do pytań o ten komputer.</p>
+                <p>Nie. To własny asystent PC Workmana działający offline: wytrenowany klasyfikator i reguły rozumieją pytanie, a osobna odpowiedź czyta dane tego komputera. Nie generuje liczb; każda liczba jest odczytana z komputera.</p>
             </details>
             <details>
-                <summary>O co mogę zapytać?</summary>
-                <p>Czemu komputer zwalnia, czy temperatura jest w normie, co to za proces, co wyrzucić z autostartu, co zajmuje miejsce na dysku, co wymienić, czemu internet jest wolny. Po polsku albo po angielsku.</p>
+                <summary>Czy hck_GPT może zmienić coś bez pytania?</summary>
+                <p>Nie. Może zaproponować wyłączenie wpisu autostartu, ustawienie usługi na ręczną albo zmianę planu zasilania, zawsze na karcie z opisem programu i tym, kto go podpisał. Nic się nie zmienia, dopóki nie klikniesz Zgadzam się, a każda zmiana ma UNDO.</p>
+            </details>
+            <details>
+                <summary>Skąd wie, co jest normalne dla mojego komputera?</summary>
+                <p>PC Workman zapisuje komputer minuta po minucie, każdej minucie przypisuje obciążenie i dla każdego prowadzi bieżącą średnią i odchylenie. Normalny zakres to mniej więcej od 5. do 95. percentyla własnych odczytów tego komputera.</p>
+            </details>
+            <details>
+                <summary>Ile pytań rozumie?</summary>
+                <p>244 intencje, każda z własną odpowiedzią, przez około 380 reguł i klasyfikator wytrenowany na 4010 sformułowaniach po polsku i angielsku. Cel to 1400, każda sprawdzona na prawdziwych pytaniach.</p>
             </details>
         </div>
 
@@ -285,6 +392,7 @@
         <nav class="guide-related" aria-label="Czytaj dalej">
             <h2>Powiązane</h2>
             <ul>
+                <li><a href="/features/hck-gpt/questions/index_pl.html">48 pytań, na które odpowiada hck_GPT</a></li>
                 <li><a href="/features/network-test/index_pl.html">Test internetu</a></li>
                 <li><a href="/features/optimization-guide/index_pl.html">Przewodnik optymalizacji</a></li>
                 <li><a href="/features/index_pl.html">Wszystkie funkcje PC Workman</a></li>

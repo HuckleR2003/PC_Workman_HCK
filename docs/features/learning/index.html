@@ -61,7 +61,7 @@
     "name": "PC Workman",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Windows 10, Windows 11",
-    "softwareVersion": "1.9.7",
+    "softwareVersion": "1.9.8",
     "offers": {
       "@type": "Offer",
       "price": "0",
@@ -190,7 +190,7 @@
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Updated 2026-11-28</span><span>&middot;</span><span>PC Workman 1.9.7</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Updated 2026-11-28</span><span>&middot;</span><span>PC Workman 1.9.8</span>
         </div>
 
         <div class="ft-facts">
@@ -259,6 +259,24 @@
                 <li><b>A minute recorded while a detected game runs counts as &ldquo;gaming&rdquo;</b>, whatever the GPU load. Before, only GPU above 60% counted, so games held back by RAM or CPU were learned as light work.</li>
                 <li>What was learned before stays as it was; only new minutes follow the new rule.</li>
         </ul>
+
+        <h2 id="new-198">One panel with views: everything it learned (1.9.8)</h2>
+        <figure class="ft-shot wide">
+            <picture>
+                <source type="image/webp" srcset="/assets/images/blog/1-9-8/learn-centre-600.webp 600w, /assets/images/blog/1-9-8/learn-centre-1100.webp 1100w" sizes="(min-width: 1000px) 1000px, 100vw">
+                <img src="/assets/images/blog/1-9-8/learn-centre-1100.webp" width="1100" height="455" alt="Learning centre in 1.9.8: idle 36 to 50 °C calibrated, light 36 to 55 °C calibrated, medium 46 to 65 °C basic, heavy no data yet, gaming 57 to 65 °C trained; knows your normal 100%, learning for 6 days, 4 games seen, 5 sudden shutdowns in 14 days; three 24-hour charts of CPU, RAM and GPU" loading="lazy">
+            </picture>
+            <figcaption>The Learning centre in 1.9.8, on my PC after six days.</figcaption>
+        </figure>
+        <ul>
+                <li><b>Views instead of a wall of cards</b>: Learning centre, Your day, Games, Stability, Programs, Everything.</li>
+                <li><b>The normal range sits in the middle of each workload's learning bar</b>, with the time observed, the usual CPU, RAM and GPU, and the level.</li>
+                <li><b>Games</b>: RAM, GPU, CPU and GPU temperature during each game and what holds it back (memory, graphics card, processor or nothing), with a most-played ranking.</li>
+                <li><b>Your day</b> and <b>Stability</b> from the Windows log: when the PC is on and asleep, sudden shutdowns with dates, driver updates.</li>
+                <li><b>Everything</b>: every learned figure, for checking the learning instead of trusting it.</li>
+                <li>The status in the top bar says &ldquo;load spikes&rdquo;, never in red: a spike above the day's own average is not a fault.</li>
+        </ul>
+        <p><a href="/blog/pc-workman-1-9-8-what-it-learned/">What it learned on my PC in six days, and five things it got wrong &rarr;</a></p>
 
         <h2 id="faq">Questions</h2>
         <div class="ft-faq">
