@@ -14,6 +14,7 @@ Provides:
   build_llm_context()   -> rich multi-section string for Ollama system prompt
 """
 from __future__ import annotations
+from utils.cpu_sampler import percent as _cpu_pct  # own CPU window (utils/cpu_sampler.py)
 
 import time
 from typing import Any, Dict, List, Tuple
@@ -62,7 +63,7 @@ class SystemContext:
         # ── Live psutil ────────────────────────────────────────────────────────
         try:
             import psutil
-            ctx["cpu_pct"]             = psutil.cpu_percent(interval=None)
+            ctx["cpu_pct"]             = _cpu_pct("gpt_context")
             vm                         = psutil.virtual_memory()
             ctx["ram_pct"]             = vm.percent
             ctx["ram_total_gb"]        = round(vm.total   / 1_073_741_824, 1)
