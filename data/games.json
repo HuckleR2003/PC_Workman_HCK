@@ -368,7 +368,8 @@
   },
   {
    "exe": [
-    "valorant.exe"
+    "valorant.exe",
+    "valorant-win64-shipping.exe"
    ],
    "name": "Valorant",
    "genre": "fps",
@@ -398,7 +399,8 @@
   },
   {
    "exe": [
-    "r5apex.exe"
+    "r5apex.exe",
+    "r5apex_dx12.exe"
    ],
    "name": "Apex Legends",
    "genre": "fps",
@@ -472,7 +474,8 @@
   },
   {
    "exe": [
-    "fortniteclient-win64-shipping.exe"
+    "fortniteclient-win64-shipping.exe",
+    "fortnite.exe"
    ],
    "name": "Fortnite",
    "genre": "fps",
@@ -494,7 +497,8 @@
   },
   {
    "exe": [
-    "tslgame.exe"
+    "tslgame.exe",
+    "pubg.exe"
    ],
    "name": "PUBG",
    "genre": "fps",
@@ -583,7 +587,8 @@
   },
   {
    "exe": [
-    "stardewvalley.exe"
+    "stardewvalley.exe",
+    "stardew valley.exe"
    ],
    "name": "Stardew Valley",
    "genre": "cozy",
@@ -637,7 +642,8 @@
   {
    "exe": [
     "cities skylines 2.exe",
-    "citiesskylines2.exe"
+    "citiesskylines2.exe",
+    "cities2.exe"
    ],
    "name": "Cities: Skylines II",
    "genre": "sim",
@@ -711,7 +717,8 @@
   },
   {
    "exe": [
-    "factorygame.exe"
+    "factorygame.exe",
+    "factorygame-win64-shipping.exe"
    ],
    "name": "Satisfactory",
    "genre": "sim",
@@ -821,7 +828,9 @@
   },
   {
    "exe": [
-    "baldursgate3.exe"
+    "baldursgate3.exe",
+    "bg3.exe",
+    "bg3_dx11.exe"
    ],
    "name": "Baldur's Gate 3",
    "genre": "rpg",
@@ -931,7 +940,8 @@
   },
   {
    "exe": [
-    "gta5.exe"
+    "gta5.exe",
+    "gta5_enhanced.exe"
    ],
    "name": "GTA V",
    "genre": "action",
@@ -975,7 +985,8 @@
   },
   {
    "exe": [
-    "rust.exe"
+    "rust.exe",
+    "rustclient.exe"
    ],
    "name": "Rust",
    "genre": "survival",
@@ -1052,7 +1063,8 @@
   },
   {
    "exe": [
-    "palworld.exe"
+    "palworld.exe",
+    "palworld-win64-shipping.exe"
    ],
    "name": "Palworld",
    "genre": "survival",
@@ -1097,7 +1109,8 @@
   },
   {
    "exe": [
-    "nms.exe"
+    "nms.exe",
+    "nomanssky.exe"
    ],
    "name": "No Man's Sky",
    "genre": "survival",
@@ -1122,7 +1135,8 @@
   },
   {
    "exe": [
-    "forza_horizon5.exe"
+    "forza_horizon5.exe",
+    "forzahorizon5.exe"
    ],
    "name": "Forza Horizon 5",
    "genre": "racing",
@@ -1276,7 +1290,8 @@
   },
   {
    "exe": [
-    "deadbydaylight.exe"
+    "deadbydaylight.exe",
+    "deadbydaylight-win64-shipping.exe"
    ],
    "name": "Dead by Daylight",
    "genre": "horror",
@@ -1626,7 +1641,9 @@
   },
   {
    "exe": [
-    "cod.exe"
+    "cod.exe",
+    "modernwarfare3.exe",
+    "warzone.exe"
    ],
    "name": "Call of Duty",
    "genre": "fps",
@@ -1786,7 +1803,8 @@
   },
   {
    "exe": [
-    "huntgame.exe"
+    "huntgame.exe",
+    "hunt.exe"
    ],
    "name": "Hunt: Showdown",
    "genre": "fps",
@@ -2094,7 +2112,8 @@
   },
   {
    "exe": [
-    "doometernalx64vk.exe"
+    "doometernalx64vk.exe",
+    "doometernal.exe"
    ],
    "name": "DOOM Eternal",
    "genre": "fps",
@@ -2207,7 +2226,8 @@
   },
   {
    "exe": [
-    "warframe.x64.exe"
+    "warframe.x64.exe",
+    "warframe.exe"
    ],
    "name": "Warframe",
    "genre": "action",
@@ -2297,7 +2317,8 @@
   },
   {
    "exe": [
-    "diablo iv.exe"
+    "diablo iv.exe",
+    "diablo4.exe"
    ],
    "name": "Diablo IV",
    "genre": "rpg",
@@ -3209,7 +3230,8 @@
   },
   {
    "exe": [
-    "dyinglightgame_x64_rwdi.exe"
+    "dyinglightgame_x64_rwdi.exe",
+    "dyinglight2.exe"
    ],
    "name": "Dying Light 2",
    "genre": "action",
@@ -4613,7 +4635,8 @@
   },
   {
    "exe": [
-    "rimworldwin64.exe"
+    "rimworldwin64.exe",
+    "rimworld.exe"
    ],
    "name": "RimWorld",
    "genre": "strategy",
@@ -5457,6 +5480,2563 @@
    "generic": [
     "peak.exe"
    ]
+  },
+  {
+   "exe": [
+    "hitman.exe",
+    "hitman2.exe",
+    "hitman3.exe"
+   ],
+   "name": "HITMAN",
+   "genre": "action",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Cel na liście. Cicho i czysto?",
+      "HITMAN"
+     ],
+     [
+      "Jakie przebranie dziś?",
+      "HITMAN"
+     ]
+    ],
+    "en": [
+     [
+      "Target listed. Silent assassin?",
+      "HITMAN"
+     ],
+     [
+      "Which disguise today?",
+      "HITMAN"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "horizonforbiddenwest.exe"
+   ],
+   "name": "Horizon Forbidden West",
+   "genre": "action",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Łuk naciągnięty, maszyny czekają",
+      "Horizon Forbidden West"
+     ],
+     [
+      "Na Zakazany Zachód!",
+      "Horizon Forbidden West"
+     ]
+    ],
+    "en": [
+     [
+      "Bow ready, machines ahead",
+      "Horizon Forbidden West"
+     ],
+     [
+      "Off to the Forbidden West!",
+      "Horizon Forbidden West"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "bf5.exe"
+   ],
+   "name": "Battlefield V",
+   "genre": "fps",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Do oddziału, żołnierzu!",
+      "Battlefield V"
+     ],
+     [
+      "Budujemy osłony?",
+      "Battlefield V"
+     ]
+    ],
+    "en": [
+     [
+      "Join your squad, soldier!",
+      "Battlefield V"
+     ],
+     [
+      "Building cover today?",
+      "Battlefield V"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "bf1.exe"
+   ],
+   "name": "Battlefield 1",
+   "genre": "fps",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Okopy czekają",
+      "Battlefield 1"
+     ],
+     [
+      "Konnica czy czołg?",
+      "Battlefield 1"
+     ]
+    ],
+    "en": [
+     [
+      "The trenches are waiting",
+      "Battlefield 1"
+     ],
+     [
+      "Cavalry or tank?",
+      "Battlefield 1"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "monsterhunterrise.exe"
+   ],
+   "name": "Monster Hunter Rise",
+   "genre": "action",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Na łowy, łowco!",
+      "Monster Hunter Rise"
+     ],
+     [
+      "Który potwór dziś?",
+      "Monster Hunter Rise"
+     ]
+    ],
+    "en": [
+     [
+      "Off to the hunt!",
+      "Monster Hunter Rise"
+     ],
+     [
+      "Which monster today?",
+      "Monster Hunter Rise"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "vrchat.exe"
+   ],
+   "name": "VRChat",
+   "genre": "party",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Gogle założone? Miłego spotkania",
+      "VRChat"
+     ],
+     [
+      "Który świat dziś?",
+      "VRChat"
+     ]
+    ],
+    "en": [
+     [
+      "Headset on? Have a good meetup",
+      "VRChat"
+     ],
+     [
+      "Which world today?",
+      "VRChat"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "alanwake2.exe"
+   ],
+   "name": "Alan Wake 2",
+   "genre": "horror",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Latarka naładowana?",
+      "Alan Wake 2"
+     ],
+     [
+      "Światło trzymaj blisko",
+      "Alan Wake 2"
+     ]
+    ],
+    "en": [
+     [
+      "Flashlight charged?",
+      "Alan Wake 2"
+     ],
+     [
+      "Keep the light close",
+      "Alan Wake 2"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "fivem.exe"
+   ],
+   "name": "FiveM",
+   "genre": "action",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Na który serwer dziś?",
+      "FiveM"
+     ],
+     [
+      "Miłej gry w mieście",
+      "FiveM"
+     ]
+    ],
+    "en": [
+     [
+      "Which server today?",
+      "FiveM"
+     ],
+     [
+      "Have fun in the city",
+      "FiveM"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "sc2_x64.exe"
+   ],
+   "name": "StarCraft II",
+   "genre": "strategy",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Pierwsze jednostki w produkcji?",
+      "StarCraft II"
+     ],
+     [
+      "GL HF w drabince",
+      "StarCraft II"
+     ]
+    ],
+    "en": [
+     [
+      "First units queued?",
+      "StarCraft II"
+     ],
+     [
+      "GL HF on the ladder",
+      "StarCraft II"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "osu!.exe"
+   ],
+   "name": "osu!",
+   "genre": "party",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Rozgrzane nadgarstki?",
+      "osu!"
+     ],
+     [
+      "Pełne combo dziś?",
+      "osu!"
+     ]
+    ],
+    "en": [
+     [
+      "Wrists warmed up?",
+      "osu!"
+     ],
+     [
+      "Full combo today?",
+      "osu!"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "geometrydash.exe"
+   ],
+   "name": "Geometry Dash",
+   "genre": "action",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Którą próbę dziś bijemy?",
+      "Geometry Dash"
+     ],
+     [
+      "Rytm w uszach, skok w palcach",
+      "Geometry Dash"
+     ]
+    ],
+    "en": [
+     [
+      "Which attempt number today?",
+      "Geometry Dash"
+     ],
+     [
+      "Rhythm on, jump ready",
+      "Geometry Dash"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "cities.exe"
+   ],
+   "name": "Cities: Skylines",
+   "genre": "sim",
+   "appid": 255710,
+   "msg": {
+    "pl": [
+     [
+      "Korki same się nie rozładują",
+      "Cities: Skylines"
+     ],
+     [
+      "Burmistrz wraca do pracy",
+      "Cities: Skylines"
+     ]
+    ],
+    "en": [
+     [
+      "The traffic won't fix itself",
+      "Cities: Skylines"
+     ],
+     [
+      "The mayor is back at work",
+      "Cities: Skylines"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "ds.exe",
+    "deathstranding.exe"
+   ],
+   "name": "Death Stranding",
+   "genre": "action",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Paczka zapięta? Ruszamy",
+      "Death Stranding"
+     ],
+     [
+      "Dobrej drogi, kurierze",
+      "Death Stranding"
+     ]
+    ],
+    "en": [
+     [
+      "Cargo strapped? Let's go",
+      "Death Stranding"
+     ],
+     [
+      "Safe travels, porter",
+      "Death Stranding"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "devilmaycry5.exe",
+    "dmc5.exe"
+   ],
+   "name": "Devil May Cry 5",
+   "genre": "action",
+   "appid": 601150,
+   "msg": {
+    "pl": [
+     [
+      "Celujemy w ocenę SSS?",
+      "Devil May Cry 5"
+     ],
+     [
+      "Pora na stylowe combo",
+      "Devil May Cry 5"
+     ]
+    ],
+    "en": [
+     [
+      "Going for an SSS rank?",
+      "Devil May Cry 5"
+     ],
+     [
+      "Time for some stylish combos",
+      "Devil May Cry 5"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "lop-win64-shipping.exe",
+    "lies-p.exe"
+   ],
+   "name": "Lies of P",
+   "genre": "action",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Kłamać czy mówić prawdę?",
+      "Lies of P"
+     ],
+     [
+      "Ostrze naostrzone?",
+      "Lies of P"
+     ]
+    ],
+    "en": [
+     [
+      "To lie or not to lie?",
+      "Lies of P"
+     ],
+     [
+      "Blade sharpened?",
+      "Lies of P"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "remnant2-win64-shipping.exe",
+    "remnant2.exe"
+   ],
+   "name": "Remnant II",
+   "genre": "action",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Który świat dziś losujemy?",
+      "Remnant II"
+     ],
+     [
+      "Broń przeładowana?",
+      "Remnant II"
+     ]
+    ],
+    "en": [
+     [
+      "Which world do we roll today?",
+      "Remnant II"
+     ],
+     [
+      "Weapon reloaded?",
+      "Remnant II"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "gtaiv.exe"
+   ],
+   "name": "Grand Theft Auto IV",
+   "genre": "action",
+   "appid": 12210,
+   "msg": {
+    "pl": [
+     [
+      "Liberty City czeka",
+      "Grand Theft Auto IV"
+     ],
+     [
+      "Kuzyn dzwoni na kręgle?",
+      "Grand Theft Auto IV"
+     ]
+    ],
+    "en": [
+     [
+      "Liberty City is waiting",
+      "Grand Theft Auto IV"
+     ],
+     [
+      "Cousin calling for bowling?",
+      "Grand Theft Auto IV"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "nightreign.exe"
+   ],
+   "name": "Elden Ring Nightreign",
+   "genre": "rpg",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Trzy noce, jedna drużyna",
+      "Elden Ring Nightreign"
+     ],
+     [
+      "Krąg się zacieśnia",
+      "Elden Ring Nightreign"
+     ]
+    ],
+    "en": [
+     [
+      "Three nights, one team",
+      "Elden Ring Nightreign"
+     ],
+     [
+      "The circle is closing in",
+      "Elden Ring Nightreign"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "darksoulsremastered.exe"
+   ],
+   "name": "Dark Souls Remastered",
+   "genre": "rpg",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Ognisko zapalone?",
+      "Dark Souls Remastered"
+     ],
+     [
+      "Chwała słońcu!",
+      "Dark Souls Remastered"
+     ]
+    ],
+    "en": [
+     [
+      "Bonfire lit?",
+      "Dark Souls Remastered"
+     ],
+     [
+      "Praise the sun!",
+      "Dark Souls Remastered"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "darksoulsii.exe"
+   ],
+   "name": "Dark Souls II",
+   "genre": "rpg",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Ognisko zapalone?",
+      "Dark Souls II"
+     ],
+     [
+      "Drangleic czeka",
+      "Dark Souls II"
+     ]
+    ],
+    "en": [
+     [
+      "Bonfire lit?",
+      "Dark Souls II"
+     ],
+     [
+      "Drangleic awaits",
+      "Dark Souls II"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "armoredcore6.exe"
+   ],
+   "name": "Armored Core VI",
+   "genre": "action",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Mech złożony, misja czeka",
+      "Armored Core VI"
+     ],
+     [
+      "Ostatni test podzespołów?",
+      "Armored Core VI"
+     ]
+    ],
+    "en": [
+     [
+      "Mech assembled, mission ready",
+      "Armored Core VI"
+     ],
+     [
+      "One more parts test?",
+      "Armored Core VI"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "re7.exe"
+   ],
+   "name": "Resident Evil 7",
+   "genre": "horror",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Witaj w rodzinie",
+      "Resident Evil 7"
+     ],
+     [
+      "Zapasowe naboje zebrane?",
+      "Resident Evil 7"
+     ]
+    ],
+    "en": [
+     [
+      "Welcome to the family",
+      "Resident Evil 7"
+     ],
+     [
+      "Spare ammo collected?",
+      "Resident Evil 7"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "re3.exe"
+   ],
+   "name": "Resident Evil 3",
+   "genre": "horror",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Raccoon City płonie",
+      "Resident Evil 3"
+     ],
+     [
+      "Uwaga na Nemesisa",
+      "Resident Evil 3"
+     ]
+    ],
+    "en": [
+     [
+      "Raccoon City is burning",
+      "Resident Evil 3"
+     ],
+     [
+      "Watch out for Nemesis",
+      "Resident Evil 3"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "streetfighter6.exe"
+   ],
+   "name": "Street Fighter 6",
+   "genre": "sports",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Ready? Fight!",
+      "Street Fighter 6"
+     ],
+     [
+      "Combo przećwiczone?",
+      "Street Fighter 6"
+     ]
+    ],
+    "en": [
+     [
+      "Ready? Fight!",
+      "Street Fighter 6"
+     ],
+     [
+      "Combo practiced?",
+      "Street Fighter 6"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "polaris-win64-shipping.exe"
+   ],
+   "name": "Tekken 8",
+   "genre": "sports",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Wejście do turnieju",
+      "Tekken 8"
+     ],
+     [
+      "Którą postacią dziś?",
+      "Tekken 8"
+     ]
+    ],
+    "en": [
+     [
+      "Entering the tournament",
+      "Tekken 8"
+     ],
+     [
+      "Which fighter today?",
+      "Tekken 8"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "mk12.exe"
+   ],
+   "name": "Mortal Kombat 1",
+   "genre": "sports",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Wybierz wojownika",
+      "Mortal Kombat 1"
+     ],
+     [
+      "Fatality przećwiczone?",
+      "Mortal Kombat 1"
+     ]
+    ],
+    "en": [
+     [
+      "Choose your fighter",
+      "Mortal Kombat 1"
+     ],
+     [
+      "Fatality practiced?",
+      "Mortal Kombat 1"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "narakabladepoint.exe"
+   ],
+   "name": "Naraka: Bladepoint",
+   "genre": "action",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Hak gotowy, skaczemy",
+      "Naraka: Bladepoint"
+     ],
+     [
+      "Ostatni na placu boju?",
+      "Naraka: Bladepoint"
+     ]
+    ],
+    "en": [
+     [
+      "Grappling hook ready",
+      "Naraka: Bladepoint"
+     ],
+     [
+      "Last one standing today?",
+      "Naraka: Bladepoint"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "snowrunner.exe"
+   ],
+   "name": "SnowRunner",
+   "genre": "sim",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Błoto czeka, wyciągarka też",
+      "SnowRunner"
+     ],
+     [
+      "Ładunek dowieziony dziś?",
+      "SnowRunner"
+     ]
+    ],
+    "en": [
+     [
+      "Mud ahead, winch ready",
+      "SnowRunner"
+     ],
+     [
+      "Delivering the cargo today?",
+      "SnowRunner"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "needforspeedunbound.exe"
+   ],
+   "name": "Need for Speed Unbound",
+   "genre": "racing",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Policja już patroluje",
+      "Need for Speed Unbound"
+     ],
+     [
+      "Wyścig uliczny czeka",
+      "Need for Speed Unbound"
+     ]
+    ],
+    "en": [
+     [
+      "The police are patrolling",
+      "Need for Speed Unbound"
+     ],
+     [
+      "A street race is waiting",
+      "Need for Speed Unbound"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "f1_25.exe"
+   ],
+   "name": "F1 25",
+   "genre": "racing",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Opony rozgrzane?",
+      "F1 25"
+     ],
+     [
+      "Na pole startowe",
+      "F1 25"
+     ]
+    ],
+    "en": [
+     [
+      "Tyres warmed up?",
+      "F1 25"
+     ],
+     [
+      "Onto the grid",
+      "F1 25"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "fc26.exe"
+   ],
+   "name": "EA SPORTS FC 26",
+   "genre": "sports",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Skład ustawiony?",
+      "EA SPORTS FC 26"
+     ],
+     [
+      "Gwizdek za chwilę",
+      "EA SPORTS FC 26"
+     ]
+    ],
+    "en": [
+     [
+      "Line-up set?",
+      "EA SPORTS FC 26"
+     ],
+     [
+      "Kick-off in a moment",
+      "EA SPORTS FC 26"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "last epoch.exe"
+   ],
+   "name": "Last Epoch",
+   "genre": "rpg",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Nowy build do testu?",
+      "Last Epoch"
+     ],
+     [
+      "Która epoka dziś?",
+      "Last Epoch"
+     ]
+    ],
+    "en": [
+     [
+      "New build to try?",
+      "Last Epoch"
+     ],
+     [
+      "Which era today?",
+      "Last Epoch"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "grim dawn.exe"
+   ],
+   "name": "Grim Dawn",
+   "genre": "rpg",
+   "appid": 219990,
+   "msg": {
+    "pl": [
+     [
+      "Łupy czekają",
+      "Grim Dawn"
+     ],
+     [
+      "Nowa klasa czy stara?",
+      "Grim Dawn"
+     ]
+    ],
+    "en": [
+     [
+      "Loot is waiting",
+      "Grim Dawn"
+     ],
+     [
+      "New class or old?",
+      "Grim Dawn"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "d2r.exe"
+   ],
+   "name": "Diablo II: Resurrected",
+   "genre": "rpg",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Stay a while and listen",
+      "Diablo II: Resurrected"
+     ],
+     [
+      "Kolejny bieg po łupy?",
+      "Diablo II: Resurrected"
+     ]
+    ],
+    "en": [
+     [
+      "Stay a while and listen",
+      "Diablo II: Resurrected"
+     ],
+     [
+      "Another loot run?",
+      "Diablo II: Resurrected"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "diablo iii64.exe"
+   ],
+   "name": "Diablo III",
+   "genre": "rpg",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Nowy sezon?",
+      "Diablo III"
+     ],
+     [
+      "Bieg po Rifty?",
+      "Diablo III"
+     ]
+    ],
+    "en": [
+     [
+      "New season?",
+      "Diablo III"
+     ],
+     [
+      "Rift run?",
+      "Diablo III"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "heroesofthestorm_x64.exe"
+   ],
+   "name": "Heroes of the Storm",
+   "genre": "moba",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Nexus wzywa",
+      "Heroes of the Storm"
+     ],
+     [
+      "Którym bohaterem dziś?",
+      "Heroes of the Storm"
+     ]
+    ],
+    "en": [
+     [
+      "The Nexus calls",
+      "Heroes of the Storm"
+     ],
+     [
+      "Which hero today?",
+      "Heroes of the Storm"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "warcraft iii.exe"
+   ],
+   "name": "Warcraft III",
+   "genre": "strategy",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Peony do kopalni!",
+      "Warcraft III"
+     ],
+     [
+      "Pierwszy bohater w karczmie?",
+      "Warcraft III"
+     ]
+    ],
+    "en": [
+     [
+      "Peons to the mine!",
+      "Warcraft III"
+     ],
+     [
+      "First hero from the tavern?",
+      "Warcraft III"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "limbo.exe"
+   ],
+   "name": "Limbo",
+   "genre": "puzzle",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Cicho, pająk blisko",
+      "Limbo"
+     ],
+     [
+      "Krok po kroku w ciemność",
+      "Limbo"
+     ]
+    ],
+    "en": [
+     [
+      "Quiet, the spider is near",
+      "Limbo"
+     ],
+     [
+      "Step by step into the dark",
+      "Limbo"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "inside.exe"
+   ],
+   "name": "Inside",
+   "genre": "puzzle",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Uciekamy dalej",
+      "Inside"
+     ],
+     [
+      "Nie daj się zauważyć",
+      "Inside"
+     ]
+    ],
+    "en": [
+     [
+      "Keep running",
+      "Inside"
+     ],
+     [
+      "Don't get spotted",
+      "Inside"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "olgame.exe"
+   ],
+   "name": "Outlast",
+   "genre": "horror",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Bateria w kamerze pełna?",
+      "Outlast"
+     ],
+     [
+      "Trzymaj się cienia",
+      "Outlast"
+     ]
+    ],
+    "en": [
+     [
+      "Camera battery full?",
+      "Outlast"
+     ],
+     [
+      "Stay in the shadows",
+      "Outlast"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "witcher2.exe"
+   ],
+   "name": "Wiedźmin 2",
+   "genre": "rpg",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Miecze naostrzone?",
+      "Wiedźmin 2"
+     ],
+     [
+      "Kolejna przygoda Geralta",
+      "Wiedźmin 2"
+     ]
+    ],
+    "en": [
+     [
+      "Swords sharpened?",
+      "Wiedźmin 2"
+     ],
+     [
+      "Another job for Geralt",
+      "Wiedźmin 2"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "hkship.exe"
+   ],
+   "name": "Sleeping Dogs",
+   "genre": "action",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Hongkong czeka",
+      "Sleeping Dogs"
+     ],
+     [
+      "Pora na karaoke?",
+      "Sleeping Dogs"
+     ]
+    ],
+    "en": [
+     [
+      "Hong Kong is waiting",
+      "Sleeping Dogs"
+     ],
+     [
+      "Karaoke time?",
+      "Sleeping Dogs"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "watchdogs2.exe"
+   ],
+   "name": "Watch Dogs 2",
+   "genre": "action",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Telefon gotowy do włamania?",
+      "Watch Dogs 2"
+     ],
+     [
+      "San Francisco czeka",
+      "Watch Dogs 2"
+     ]
+    ],
+    "en": [
+     [
+      "Phone ready to hack?",
+      "Watch Dogs 2"
+     ],
+     [
+      "San Francisco is waiting",
+      "Watch Dogs 2"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "farcry5.exe"
+   ],
+   "name": "Far Cry 5",
+   "genre": "fps",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Hrabstwo Hope czeka",
+      "Far Cry 5"
+     ],
+     [
+      "Kolejny posterunek?",
+      "Far Cry 5"
+     ]
+    ],
+    "en": [
+     [
+      "Hope County is waiting",
+      "Far Cry 5"
+     ],
+     [
+      "Another outpost?",
+      "Far Cry 5"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "farcry6.exe"
+   ],
+   "name": "Far Cry 6",
+   "genre": "fps",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Yara czeka",
+      "Far Cry 6"
+     ],
+     [
+      "Kolejny posterunek?",
+      "Far Cry 6"
+     ]
+    ],
+    "en": [
+     [
+      "Yara is waiting",
+      "Far Cry 6"
+     ],
+     [
+      "Another outpost?",
+      "Far Cry 6"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "acodyssey.exe"
+   ],
+   "name": "Assassin's Creed Odyssey",
+   "genre": "action",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Kalimera, najemniku",
+      "Assassin's Creed Odyssey"
+     ],
+     [
+      "Wyspa na dziś?",
+      "Assassin's Creed Odyssey"
+     ]
+    ],
+    "en": [
+     [
+      "Kalimera, misthios",
+      "Assassin's Creed Odyssey"
+     ],
+     [
+      "Which island today?",
+      "Assassin's Creed Odyssey"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "acorigins.exe"
+   ],
+   "name": "Assassin's Creed Origins",
+   "genre": "action",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Egipt czeka",
+      "Assassin's Creed Origins"
+     ],
+     [
+      "Orzeł w powietrzu?",
+      "Assassin's Creed Origins"
+     ]
+    ],
+    "en": [
+     [
+      "Egypt is waiting",
+      "Assassin's Creed Origins"
+     ],
+     [
+      "Eagle in the air?",
+      "Assassin's Creed Origins"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "acmirage.exe"
+   ],
+   "name": "Assassin's Creed Mirage",
+   "genre": "action",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Bagdad czeka",
+      "Assassin's Creed Mirage"
+     ],
+     [
+      "Skok wiary?",
+      "Assassin's Creed Mirage"
+     ]
+    ],
+    "en": [
+     [
+      "Baghdad is waiting",
+      "Assassin's Creed Mirage"
+     ],
+     [
+      "Leap of faith?",
+      "Assassin's Creed Mirage"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "thedivision2.exe"
+   ],
+   "name": "The Division 2",
+   "genre": "fps",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Agent gotowy?",
+      "The Division 2"
+     ],
+     [
+      "Waszyngton czeka",
+      "The Division 2"
+     ]
+    ],
+    "en": [
+     [
+      "Agent ready?",
+      "The Division 2"
+     ],
+     [
+      "Washington is waiting",
+      "The Division 2"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "grw.exe"
+   ],
+   "name": "Ghost Recon Wildlands",
+   "genre": "fps",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Oddział gotowy?",
+      "Ghost Recon Wildlands"
+     ],
+     [
+      "Dron w powietrzu?",
+      "Ghost Recon Wildlands"
+     ]
+    ],
+    "en": [
+     [
+      "Squad ready?",
+      "Ghost Recon Wildlands"
+     ],
+     [
+      "Drone up?",
+      "Ghost Recon Wildlands"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "borderlands2.exe"
+   ],
+   "name": "Borderlands 2",
+   "genre": "fps",
+   "appid": 49520,
+   "msg": {
+    "pl": [
+     [
+      "Łupy czekają, łowco",
+      "Borderlands 2"
+     ],
+     [
+      "Pandora wzywa",
+      "Borderlands 2"
+     ]
+    ],
+    "en": [
+     [
+      "Loot awaits, Vault Hunter",
+      "Borderlands 2"
+     ],
+     [
+      "Pandora is calling",
+      "Borderlands 2"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "wonderlands.exe"
+   ],
+   "name": "Tiny Tina's Wonderlands",
+   "genre": "fps",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Rzut kośćmi?",
+      "Tiny Tina's Wonderlands"
+     ],
+     [
+      "Smoczy Pan czeka",
+      "Tiny Tina's Wonderlands"
+     ]
+    ],
+    "en": [
+     [
+      "Roll the dice?",
+      "Tiny Tina's Wonderlands"
+     ],
+     [
+      "The Dragon Lord awaits",
+      "Tiny Tina's Wonderlands"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "dishonored2.exe"
+   ],
+   "name": "Dishonored 2",
+   "genre": "action",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Po cichu czy głośno?",
+      "Dishonored 2"
+     ],
+     [
+      "Karnaca czeka",
+      "Dishonored 2"
+     ]
+    ],
+    "en": [
+     [
+      "Stealth or chaos?",
+      "Dishonored 2"
+     ],
+     [
+      "Karnaca is waiting",
+      "Dishonored 2"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "prey.exe"
+   ],
+   "name": "Prey",
+   "genre": "action",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Talos I czeka",
+      "Prey"
+     ],
+     [
+      "Uważaj na kubki",
+      "Prey"
+     ]
+    ],
+    "en": [
+     [
+      "Talos I is waiting",
+      "Prey"
+     ],
+     [
+      "Watch out for the mugs",
+      "Prey"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "newcolossus_x64vk.exe"
+   ],
+   "name": "Wolfenstein II",
+   "genre": "fps",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "BJ wraca do akcji",
+      "Wolfenstein II"
+     ],
+     [
+      "Magazynek pełny?",
+      "Wolfenstein II"
+     ]
+    ],
+    "en": [
+     [
+      "BJ is back in action",
+      "Wolfenstein II"
+     ],
+     [
+      "Magazine full?",
+      "Wolfenstein II"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "doomx64vk.exe",
+    "doomx64.exe"
+   ],
+   "name": "DOOM (2016)",
+   "genre": "fps",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Rip and tear!",
+      "DOOM (2016)"
+     ],
+     [
+      "Mars czeka",
+      "DOOM (2016)"
+     ]
+    ],
+    "en": [
+     [
+      "Rip and tear!",
+      "DOOM (2016)"
+     ],
+     [
+      "Mars is waiting",
+      "DOOM (2016)"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "hlvr.exe"
+   ],
+   "name": "Half-Life: Alyx",
+   "genre": "fps",
+   "appid": 546560,
+   "msg": {
+    "pl": [
+     [
+      "Gogle założone?",
+      "Half-Life: Alyx"
+     ],
+     [
+      "Rękawice grawitacyjne gotowe",
+      "Half-Life: Alyx"
+     ]
+    ],
+    "en": [
+     [
+      "Headset on?",
+      "Half-Life: Alyx"
+     ],
+     [
+      "Gravity gloves ready",
+      "Half-Life: Alyx"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "bms.exe"
+   ],
+   "name": "Black Mesa",
+   "genre": "fps",
+   "appid": 362890,
+   "msg": {
+    "pl": [
+     [
+      "Łom w dłoni?",
+      "Black Mesa"
+     ],
+     [
+      "Spóźniony do pracy, Gordon?",
+      "Black Mesa"
+     ]
+    ],
+    "en": [
+     [
+      "Crowbar in hand?",
+      "Black Mesa"
+     ],
+     [
+      "Late for work, Gordon?",
+      "Black Mesa"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "dspgame.exe"
+   ],
+   "name": "Dyson Sphere Program",
+   "genre": "sandbox",
+   "appid": 1366540,
+   "msg": {
+    "pl": [
+     [
+      "Linie produkcyjne czekają",
+      "Dyson Sphere Program"
+     ],
+     [
+      "Nowa planeta do zabudowy?",
+      "Dyson Sphere Program"
+     ]
+    ],
+    "en": [
+     [
+      "Production lines waiting",
+      "Dyson Sphere Program"
+     ],
+     [
+      "New planet to build on?",
+      "Dyson Sphere Program"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "timberborn.exe"
+   ],
+   "name": "Timberborn",
+   "genre": "strategy",
+   "appid": 1062090,
+   "msg": {
+    "pl": [
+     [
+      "Bobry gotowe do pracy",
+      "Timberborn"
+     ],
+     [
+      "Tama przed suszą?",
+      "Timberborn"
+     ]
+    ],
+    "en": [
+     [
+      "Beavers ready to work",
+      "Timberborn"
+     ],
+     [
+      "Dam before the drought?",
+      "Timberborn"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "three_kingdoms.exe"
+   ],
+   "name": "Total War: Three Kingdoms",
+   "genre": "strategy",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Kto zjednoczy Chiny?",
+      "Total War: Three Kingdoms"
+     ],
+     [
+      "Armia gotowa?",
+      "Total War: Three Kingdoms"
+     ]
+    ],
+    "en": [
+     [
+      "Who will unite China?",
+      "Total War: Three Kingdoms"
+     ],
+     [
+      "Army ready?",
+      "Total War: Three Kingdoms"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "rome2.exe"
+   ],
+   "name": "Total War: Rome II",
+   "genre": "strategy",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Rzym czeka na rozkazy",
+      "Total War: Rome II"
+     ],
+     [
+      "Legiony gotowe?",
+      "Total War: Rome II"
+     ]
+    ],
+    "en": [
+     [
+      "Rome awaits your orders",
+      "Total War: Rome II"
+     ],
+     [
+      "Legions ready?",
+      "Total War: Rome II"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "reliccoh3.exe"
+   ],
+   "name": "Company of Heroes 3",
+   "genre": "strategy",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Oddziały na pozycjach?",
+      "Company of Heroes 3"
+     ],
+     [
+      "Punkt strategiczny czeka",
+      "Company of Heroes 3"
+     ]
+    ],
+    "en": [
+     [
+      "Units in position?",
+      "Company of Heroes 3"
+     ],
+     [
+      "A victory point is waiting",
+      "Company of Heroes 3"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "reliccoh2.exe"
+   ],
+   "name": "Company of Heroes 2",
+   "genre": "strategy",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Oddziały na pozycjach?",
+      "Company of Heroes 2"
+     ],
+     [
+      "Zima nadchodzi",
+      "Company of Heroes 2"
+     ]
+    ],
+    "en": [
+     [
+      "Units in position?",
+      "Company of Heroes 2"
+     ],
+     [
+      "Winter is coming",
+      "Company of Heroes 2"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "northgard.exe"
+   ],
+   "name": "Northgard",
+   "genre": "strategy",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Klan gotowy na zimę?",
+      "Northgard"
+     ],
+     [
+      "Nowe ziemie do zajęcia",
+      "Northgard"
+     ]
+    ],
+    "en": [
+     [
+      "Clan ready for winter?",
+      "Northgard"
+     ],
+     [
+      "New land to claim",
+      "Northgard"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "transportfever2.exe"
+   ],
+   "name": "Transport Fever 2",
+   "genre": "sim",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Nowa linia kolejowa?",
+      "Transport Fever 2"
+     ],
+     [
+      "Rozkład jazdy czeka",
+      "Transport Fever 2"
+     ]
+    ],
+    "en": [
+     [
+      "New railway line?",
+      "Transport Fever 2"
+     ],
+     [
+      "The timetable is waiting",
+      "Transport Fever 2"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "jwe2.exe"
+   ],
+   "name": "Jurassic World Evolution 2",
+   "genre": "sim",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Ogrodzenia sprawdzone?",
+      "Jurassic World Evolution 2"
+     ],
+     [
+      "Nowy dinozaur w inkubatorze",
+      "Jurassic World Evolution 2"
+     ]
+    ],
+    "en": [
+     [
+      "Fences checked?",
+      "Jurassic World Evolution 2"
+     ],
+     [
+      "New dinosaur incubating",
+      "Jurassic World Evolution 2"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "sporeapp.exe"
+   ],
+   "name": "Spore",
+   "genre": "sandbox",
+   "appid": 17390,
+   "msg": {
+    "pl": [
+     [
+      "Od komórki do galaktyki",
+      "Spore"
+     ],
+     [
+      "Nowe stworzenie?",
+      "Spore"
+     ]
+    ],
+    "en": [
+     [
+      "From cell to galaxy",
+      "Spore"
+     ],
+     [
+      "A new creature?",
+      "Spore"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "slimerancher.exe"
+   ],
+   "name": "Slime Rancher",
+   "genre": "cozy",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Szlamy czekają na marchewki",
+      "Slime Rancher"
+     ],
+     [
+      "Ranczo wzywa",
+      "Slime Rancher"
+     ]
+    ],
+    "en": [
+     [
+      "Slimes want carrots",
+      "Slime Rancher"
+     ],
+     [
+      "The ranch is calling",
+      "Slime Rancher"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "slimerancher2.exe"
+   ],
+   "name": "Slime Rancher 2",
+   "genre": "cozy",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Szlamy czekają na marchewki",
+      "Slime Rancher 2"
+     ],
+     [
+      "Rainbow Island wzywa",
+      "Slime Rancher 2"
+     ]
+    ],
+    "en": [
+     [
+      "Slimes want carrots",
+      "Slime Rancher 2"
+     ],
+     [
+      "Rainbow Island is calling",
+      "Slime Rancher 2"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "mysummercar.exe"
+   ],
+   "name": "My Summer Car",
+   "genre": "sim",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Śrubki dokręcone?",
+      "My Summer Car"
+     ],
+     [
+      "Satsuma tym razem odpali?",
+      "My Summer Car"
+     ]
+    ],
+    "en": [
+     [
+      "All bolts tightened?",
+      "My Summer Car"
+     ],
+     [
+      "Will the Satsuma start today?",
+      "My Summer Car"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "brotato.exe"
+   ],
+   "name": "Brotato",
+   "genre": "action",
+   "appid": 1942280,
+   "msg": {
+    "pl": [
+     [
+      "Ziemniak gotowy do walki",
+      "Brotato"
+     ],
+     [
+      "Ile fal dziś?",
+      "Brotato"
+     ]
+    ],
+    "en": [
+     [
+      "Potato ready to fight",
+      "Brotato"
+     ],
+     [
+      "How many waves today?",
+      "Brotato"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "noita.exe"
+   ],
+   "name": "Noita",
+   "genre": "action",
+   "appid": 881100,
+   "msg": {
+    "pl": [
+     [
+      "Każdy piksel się pali",
+      "Noita"
+     ],
+     [
+      "Nowa różdżka?",
+      "Noita"
+     ]
+    ],
+    "en": [
+     [
+      "Every pixel burns",
+      "Noita"
+     ],
+     [
+      "New wand?",
+      "Noita"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "spel2.exe"
+   ],
+   "name": "Spelunky 2",
+   "genre": "action",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Księżycowe jaskinie czekają",
+      "Spelunky 2"
+     ],
+     [
+      "Ile żyć tym razem?",
+      "Spelunky 2"
+     ]
+    ],
+    "en": [
+     [
+      "The moon caves await",
+      "Spelunky 2"
+     ],
+     [
+      "How many lives this time?",
+      "Spelunky 2"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "kfgame.exe"
+   ],
+   "name": "Killing Floor 2",
+   "genre": "fps",
+   "appid": 232090,
+   "msg": {
+    "pl": [
+     [
+      "Fala za chwilę",
+      "Killing Floor 2"
+     ],
+     [
+      "Handlarz otwarty",
+      "Killing Floor 2"
+     ]
+    ],
+    "en": [
+     [
+      "Wave incoming",
+      "Killing Floor 2"
+     ],
+     [
+      "The trader is open",
+      "Killing Floor 2"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "chivalry2-win64-shipping.exe"
+   ],
+   "name": "Chivalry 2",
+   "genre": "action",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Za Agathę! Za Masonów!",
+      "Chivalry 2"
+     ],
+     [
+      "Miecz gotowy?",
+      "Chivalry 2"
+     ]
+    ],
+    "en": [
+     [
+      "For Agatha! For Mason!",
+      "Chivalry 2"
+     ],
+     [
+      "Sword ready?",
+      "Chivalry 2"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "forhonor.exe"
+   ],
+   "name": "For Honor",
+   "genre": "action",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Garda w górę",
+      "For Honor"
+     ],
+     [
+      "Wojna frakcji trwa",
+      "For Honor"
+     ]
+    ],
+    "en": [
+     [
+      "Guard up",
+      "For Honor"
+     ],
+     [
+      "The faction war goes on",
+      "For Honor"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "elitedangerous64.exe"
+   ],
+   "name": "Elite Dangerous",
+   "genre": "sim",
+   "appid": 359320,
+   "msg": {
+    "pl": [
+     [
+      "o7, komandorze",
+      "Elite Dangerous"
+     ],
+     [
+      "Paliwo zatankowane?",
+      "Elite Dangerous"
+     ]
+    ],
+    "en": [
+     [
+      "o7, Commander",
+      "Elite Dangerous"
+     ],
+     [
+      "Fuel tanks full?",
+      "Elite Dangerous"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "starcitizen.exe"
+   ],
+   "name": "Star Citizen",
+   "genre": "sim",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Statek gotowy do lotu?",
+      "Star Citizen"
+     ],
+     [
+      "Hangar otwarty",
+      "Star Citizen"
+     ]
+    ],
+    "en": [
+     [
+      "Ship ready to launch?",
+      "Star Citizen"
+     ],
+     [
+      "The hangar is open",
+      "Star Citizen"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "exefile.exe"
+   ],
+   "name": "EVE Online",
+   "genre": "strategy",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Fly safe, kapsuleerze",
+      "EVE Online"
+     ],
+     [
+      "Rynek czy PvP?",
+      "EVE Online"
+     ]
+    ],
+    "en": [
+     [
+      "Fly safe, capsuleer",
+      "EVE Online"
+     ],
+     [
+      "Market or PvP?",
+      "EVE Online"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "blackdesert64.exe"
+   ],
+   "name": "Black Desert",
+   "genre": "rpg",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Grind czy spokojne życie?",
+      "Black Desert"
+     ],
+     [
+      "Koń osiodłany?",
+      "Black Desert"
+     ]
+    ],
+    "en": [
+     [
+      "Grind or life skills?",
+      "Black Desert"
+     ],
+     [
+      "Horse saddled?",
+      "Black Desert"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "newworld.exe"
+   ],
+   "name": "New World",
+   "genre": "rpg",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Aeternum czeka",
+      "New World"
+     ],
+     [
+      "Wyprawa czy zbieranie?",
+      "New World"
+     ]
+    ],
+    "en": [
+     [
+      "Aeternum awaits",
+      "New World"
+     ],
+     [
+      "Expedition or gathering?",
+      "New World"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "baba is you.exe"
+   ],
+   "name": "Baba Is You",
+   "genre": "puzzle",
+   "appid": 736260,
+   "msg": {
+    "pl": [
+     [
+      "Reguły do złamania",
+      "Baba Is You"
+     ],
+     [
+      "Baba is ready",
+      "Baba Is You"
+     ]
+    ],
+    "en": [
+     [
+      "Rules to break",
+      "Baba Is You"
+     ],
+     [
+      "Baba is ready",
+      "Baba Is You"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "deltarune.exe"
+   ],
+   "name": "Deltarune",
+   "genre": "rpg",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Nowy rozdział?",
+      "Deltarune"
+     ],
+     [
+      "Determinacja na miejscu",
+      "Deltarune"
+     ]
+    ],
+    "en": [
+     [
+      "A new chapter?",
+      "Deltarune"
+     ],
+     [
+      "Still determined",
+      "Deltarune"
+     ]
+    ]
+   }
+  },
+  {
+   "exe": [
+    "ghostrunner-win64-shipping.exe"
+   ],
+   "name": "Ghostrunner",
+   "genre": "action",
+   "appid": null,
+   "msg": {
+    "pl": [
+     [
+      "Jedno trafienie, jedna szansa",
+      "Ghostrunner"
+     ],
+     [
+      "Ostrze gotowe?",
+      "Ghostrunner"
+     ]
+    ],
+    "en": [
+     [
+      "One hit, one chance",
+      "Ghostrunner"
+     ],
+     [
+      "Blade ready?",
+      "Ghostrunner"
+     ]
+    ]
+   }
   }
  ]
 }

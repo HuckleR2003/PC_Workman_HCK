@@ -5221,9 +5221,1259 @@
   },
   "pc workman hck.exe": {
     "name": "PC Workman HCK",
-    "vendor": "",
+    "vendor": "HCK_Labs (Marcin Firmuga)",
     "category": "utility",
-    "description": "PC Workman itself (HCK_Labs): system monitor with an offline assistant. Records CPU, RAM and GPU history and learns what is normal for this PC.",
+    "description": "PC Workman itself (HCK_Labs): Windows system monitor with the offline assistant hck_GPT. Records CPU, RAM and GPU history, learns what is normal for this PC, and changes nothing without your yes.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "1-4%",
+    "typical_ram": "150-300MB"
+  },
+  "crossdeviceresume.exe": {
+    "name": "Cross Device Resume",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Windows 11 'continue on this PC' for apps from your phone. Safe to leave; turning off Phone Link and cross-device features in Settings stops it.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "20-40MB"
+  },
+  "crossdeviceservice.exe": {
+    "name": "Cross Device Service",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Windows 11 connection between this PC and your phone (Phone Link, shared clipboard, resume). Idle most of the time.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "25-60MB"
+  },
+  "microsoftstartfeedprovider.exe": {
+    "name": "Microsoft Start Feed Provider",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Fills the news and weather feed of the Windows Widgets board. Turning Widgets off in the taskbar settings removes it.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "20-40MB"
+  },
+  "officeclicktorun.exe": {
+    "name": "Microsoft Office Click-to-Run",
+    "vendor": "Microsoft Corporation",
+    "category": "productivity",
+    "description": "Keeps Microsoft Office installed and updated. Runs as a service; uses CPU and disk only while Office updates.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "0-2%",
+    "typical_ram": "15-40MB"
+  },
+  "officec2rclient.exe": {
+    "name": "Office Click-to-Run Client",
+    "vendor": "Microsoft Corporation",
+    "category": "productivity",
+    "description": "Downloads and applies Microsoft Office updates. Short bursts of CPU and disk, then it closes.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "0-10%",
+    "typical_ram": "20-60MB"
+  },
+  "shellhost.exe": {
+    "name": "Shell Host",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Part of the Windows 11 shell (taskbar flyouts, quick settings). A system process: leave it running.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "20-50MB"
+  },
+  "widgetboard.exe": {
+    "name": "Windows Widgets Board",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "The Widgets panel of Windows 11. Turning Widgets off in the taskbar settings stops it and the feed behind it.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "15-40MB"
+  },
+  "sppsvc.exe": {
+    "name": "Software Protection Platform Service",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Windows and Office licence activation checks. Starts and stops by itself; do not disable it.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-3%",
+    "typical_ram": "10-30MB"
+  },
+  "sppextcomobj.exe": {
+    "name": "KMS Connection Broker",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Helper of the Windows licence service (sppsvc). Runs for a moment during activation checks.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "5-20MB"
+  },
+  "slui.exe": {
+    "name": "Windows Activation Client",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Windows activation window and checks. Opens briefly; a normal part of Windows.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "5-20MB"
+  },
+  "appactions.exe": {
+    "name": "App Actions",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Windows 11 AI actions on files and text (Click to Do, actions in the context menu). Idle unless used.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "15-40MB"
+  },
+  "actionsserver.exe": {
+    "name": "Windows Actions Server",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Back end of the Windows 11 AI actions (App Actions). Short CPU use when an action runs.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "0-3%",
+    "typical_ram": "20-50MB"
+  },
+  "nvidia-smi.exe": {
+    "name": "NVIDIA System Management Interface",
+    "vendor": "NVIDIA Corporation",
+    "category": "utility",
+    "description": "Reads the NVIDIA card's temperature, load and memory. PC Workman calls it to record the GPU history, so seeing it every few seconds is expected.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-2%",
+    "typical_ram": "10-25MB"
+  },
+  "defendersessionhelper.exe": {
+    "name": "Microsoft Defender Session Helper",
+    "vendor": "Microsoft Corporation",
+    "category": "security",
+    "description": "Part of Microsoft Defender in the user session. Leave it running.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "2-10MB"
+  },
+  "defenderaiplatformhost.exe": {
+    "name": "Microsoft Defender AI Platform Host",
+    "vendor": "Microsoft Corporation",
+    "category": "security",
+    "description": "Newer Microsoft Defender component. Small and idle most of the time; leave it running.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "2-10MB"
+  },
+  "mpsigstub.exe": {
+    "name": "Defender Signature Update Stub",
+    "vendor": "Microsoft Corporation",
+    "category": "security",
+    "description": "Installs Microsoft Defender's virus definition updates, then closes. Short CPU bursts are normal.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "0-15%",
+    "typical_ram": "5-20MB"
+  },
+  "securityhealthhost.exe": {
+    "name": "Windows Security Health Host",
+    "vendor": "Microsoft Corporation",
+    "category": "security",
+    "description": "Part of the Windows Security app. Leave it running.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "5-20MB"
+  },
+  "softlandingtask.exe": {
+    "name": "Windows Soft Landing Task",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Shows Windows tips and 'get started' suggestions. Harmless; turning off tips in Settings > Notifications reduces it.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "15-35MB"
+  },
+  "xboxservice.exe": {
+    "name": "Xbox Accessory/Live Service",
+    "vendor": "Microsoft Corporation",
+    "category": "gaming",
+    "description": "Xbox services for Game Pass and Xbox accessories. Tiny; needed for Xbox app games.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "3-10MB"
+  },
+  "gamebarpresencewriter.exe": {
+    "name": "Game Bar Presence Writer",
+    "vendor": "Microsoft Corporation",
+    "category": "gaming",
+    "description": "Tells Xbox Game Bar which game is running. Turning Game Bar off in Settings > Gaming stops it.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "10-20MB"
+  },
+  "xboxgamebarwidgets.exe": {
+    "name": "Xbox Game Bar Widgets",
+    "vendor": "Microsoft Corporation",
+    "category": "gaming",
+    "description": "The widgets of Xbox Game Bar (Win+G). Closes when Game Bar is not used; can be turned off in Settings > Gaming.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "0-2%",
+    "typical_ram": "40-100MB"
+  },
+  "gameinputrawinputproxy.exe": {
+    "name": "GameInput Raw Input Proxy",
+    "vendor": "Microsoft Corporation",
+    "category": "gaming",
+    "description": "Part of Microsoft GameInput, the input layer for controllers in newer games. Tiny; leave it.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "3-10MB"
+  },
+  "gameoverlayui64.exe": {
+    "name": "Steam Overlay (64-bit)",
+    "vendor": "Valve Corporation",
+    "category": "gaming",
+    "description": "Steam's in-game overlay (Shift+Tab). Turning the overlay off in Steam settings saves a little RAM in games.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "0-2%",
+    "typical_ram": "15-40MB"
+  },
+  "steamsysinfo.exe": {
+    "name": "Steam System Information",
+    "vendor": "Valve Corporation",
+    "category": "gaming",
+    "description": "Collects hardware details for the Steam hardware survey or support. Runs for a moment.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-5%",
+    "typical_ram": "10-25MB"
+  },
+  "steamcmd.exe": {
+    "name": "SteamCMD",
+    "vendor": "Valve Corporation",
+    "category": "gaming",
+    "description": "Command-line Steam client, used by game servers and developers to download or upload builds.",
+    "power_usage": "medium",
+    "safety": "safe",
+    "typical_cpu": "0-20%",
+    "typical_ram": "50-300MB"
+  },
+  "unitycrashhandler64.exe": {
+    "name": "Unity Crash Handler",
+    "vendor": "Unity Technologies",
+    "category": "gaming",
+    "description": "Starts with every Unity game and waits; it only acts when the game crashes. Normal next to a running Unity game.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0%",
+    "typical_ram": "5-20MB"
+  },
+  "ms-teamsupdate.exe": {
+    "name": "Microsoft Teams Updater",
+    "vendor": "Microsoft Corporation",
+    "category": "communication",
+    "description": "Updates Microsoft Teams. If you do not use Teams, uninstalling Teams removes it.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "0-3%",
+    "typical_ram": "30-70MB"
+  },
+  "opera_autoupdate.exe": {
+    "name": "Opera Auto Update",
+    "vendor": "Opera Norway AS",
+    "category": "browser",
+    "description": "Checks for and installs Opera updates. Can be taken out of startup; Opera still updates when it is open.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "0-2%",
+    "typical_ram": "10-30MB"
+  },
+  "browser_assistant.exe": {
+    "name": "Opera Browser Assistant",
+    "vendor": "Opera Norway AS",
+    "category": "browser",
+    "description": "Opera's background helper that runs with Windows. Safe to take out of startup; Opera works without it.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "10-25MB"
+  },
+  "opera_gx_splash.exe": {
+    "name": "Opera GX Splash",
+    "vendor": "Opera Norway AS",
+    "category": "browser",
+    "description": "The Opera GX start screen and installer helper. Runs for a moment.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-5%",
+    "typical_ram": "10-40MB"
+  },
+  "microsoftedgeupdate.exe": {
+    "name": "Microsoft Edge Update",
+    "vendor": "Microsoft Corporation",
+    "category": "browser",
+    "description": "Keeps Edge and WebView2 updated. Runs briefly from scheduled tasks; leave it, many apps need WebView2.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-2%",
+    "typical_ram": "5-20MB"
+  },
+  "identity_helper.exe": {
+    "name": "Microsoft Edge Identity Helper",
+    "vendor": "Microsoft Corporation",
+    "category": "browser",
+    "description": "Handles sign-in for Microsoft Edge and apps built on it. Closes with Edge.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "20-50MB"
+  },
+  "monotificationux.exe": {
+    "name": "Windows Update Notification",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Shows Windows Update messages (restart required, update ready). Part of Windows.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "10-20MB"
+  },
+  "usoclient.exe": {
+    "name": "Update Session Orchestrator Client",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Starts Windows Update scans and installs from scheduled tasks. Runs for a moment.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-2%",
+    "typical_ram": "5-15MB"
+  },
+  "wuaucltcore.exe": {
+    "name": "Windows Update Core Client",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Part of Windows Update. Short runs while updates are checked or installed.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "0-5%",
+    "typical_ram": "10-25MB"
+  },
+  "backgrounddownload.exe": {
+    "name": "Background Download (Office/Windows)",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Downloads Microsoft updates and app content in the background. Uses CPU, RAM and network for a while, then stops.",
+    "power_usage": "medium",
+    "safety": "safe",
+    "typical_cpu": "0-10%",
+    "typical_ram": "50-200MB"
+  },
+  "backgroundtransferhost.exe": {
+    "name": "Background Transfer Host",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Downloads and uploads for Microsoft Store apps in the background. Short-lived.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "0-3%",
+    "typical_ram": "10-30MB"
+  },
+  "windowspackagemanagerserver.exe": {
+    "name": "Windows Package Manager Server",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "The winget / App Installer service that installs and updates apps. Runs while apps are installed.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "0-5%",
+    "typical_ram": "20-60MB"
+  },
+  "wudfhost.exe": {
+    "name": "Windows Driver Foundation User-mode Host",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Hosts user-mode drivers (sensors, fingerprint readers, phones, USB devices). Several copies are normal; do not end it.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "3-15MB"
+  },
+  "unsecapp.exe": {
+    "name": "WMI Sink for Asynchronous Calls",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Lets programs receive answers from WMI (system information queries). Genuine only in C:\\Windows\\System32\\wbem.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "5-15MB"
+  },
+  "dataexchangehost.exe": {
+    "name": "Data Exchange Host",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Handles drag and drop and the clipboard between apps. Part of Windows.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "5-20MB"
+  },
+  "filecoauth.exe": {
+    "name": "Microsoft Office File Co-authoring",
+    "vendor": "Microsoft Corporation",
+    "category": "productivity",
+    "description": "Syncs Office files open from OneDrive or SharePoint for co-authoring. Closes some time after Office.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "0-2%",
+    "typical_ram": "20-60MB"
+  },
+  "onedrive.sync.service.exe": {
+    "name": "OneDrive Sync Service",
+    "vendor": "Microsoft Corporation",
+    "category": "cloud",
+    "description": "OneDrive's sync service. Stops with OneDrive; if you do not use OneDrive, unlink or uninstall it.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "0-2%",
+    "typical_ram": "5-20MB"
+  },
+  "onedrivelauncher.exe": {
+    "name": "OneDrive Launcher",
+    "vendor": "Microsoft Corporation",
+    "category": "cloud",
+    "description": "Starts OneDrive. Taking OneDrive out of startup stops it.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "15-40MB"
+  },
+  "onedrivestandaloneupdater.exe": {
+    "name": "OneDrive Standalone Updater",
+    "vendor": "Microsoft Corporation",
+    "category": "cloud",
+    "description": "Updates OneDrive from a scheduled task. Runs briefly.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-2%",
+    "typical_ram": "15-40MB"
+  },
+  "onedrivesetup.exe": {
+    "name": "OneDrive Setup",
+    "vendor": "Microsoft Corporation",
+    "category": "cloud",
+    "description": "OneDrive installer or updater. Runs for a moment.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "0-10%",
+    "typical_ram": "20-60MB"
+  },
+  "filesyncconfig.exe": {
+    "name": "OneDrive File Sync Config",
+    "vendor": "Microsoft Corporation",
+    "category": "cloud",
+    "description": "Sets up OneDrive's file sync after an install or update. Runs briefly.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-2%",
+    "typical_ram": "10-30MB"
+  },
+  "snippingtool.exe": {
+    "name": "Snipping Tool",
+    "vendor": "Microsoft Corporation",
+    "category": "utility",
+    "description": "Windows screenshot and screen recording tool (Win+Shift+S).",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "0-5%",
+    "typical_ram": "40-120MB"
+  },
+  "photos.exe": {
+    "name": "Microsoft Photos",
+    "vendor": "Microsoft Corporation",
+    "category": "media",
+    "description": "The Windows photo viewer and editor.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "0-10%",
+    "typical_ram": "80-300MB"
+  },
+  "mspaint.exe": {
+    "name": "Paint",
+    "vendor": "Microsoft Corporation",
+    "category": "media",
+    "description": "Windows Paint.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "0-5%",
+    "typical_ram": "40-150MB"
+  },
+  "calculatorapp.exe": {
+    "name": "Windows Calculator",
+    "vendor": "Microsoft Corporation",
+    "category": "utility",
+    "description": "The Windows Calculator app.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "20-50MB"
+  },
+  "openwith.exe": {
+    "name": "Open With",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "The 'Open with' window that asks which app opens a file. Closes after the choice.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-5%",
+    "typical_ram": "20-100MB"
+  },
+  "systemsettingsbroker.exe": {
+    "name": "System Settings Broker",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Works with the Settings app. Part of Windows.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "10-30MB"
+  },
+  "consent.exe": {
+    "name": "User Account Control",
+    "vendor": "Microsoft Corporation",
+    "category": "security",
+    "description": "The UAC window asking for administrator permission. Genuine only in C:\\Windows\\System32.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-2%",
+    "typical_ram": "10-30MB"
+  },
+  "logonui.exe": {
+    "name": "Windows Logon User Interface",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "The sign-in and lock screen. A system process: do not end it.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "0-3%",
+    "typical_ram": "30-100MB"
+  },
+  "userinit.exe": {
+    "name": "Userinit Logon Application",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Starts your desktop after sign-in, then closes. Genuine only in C:\\Windows\\System32; a copy elsewhere is a warning sign.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "3-10MB"
+  },
+  "vssvc.exe": {
+    "name": "Volume Shadow Copy Service",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Makes snapshots for restore points and backups. Runs while a restore point or backup is made.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "0-5%",
+    "typical_ram": "5-20MB"
+  },
+  "srtasks.exe": {
+    "name": "System Restore Tasks",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Creates System Restore points. Can use CPU and disk for a short while.",
+    "power_usage": "medium",
+    "safety": "safe",
+    "typical_cpu": "0-20%",
+    "typical_ram": "30-100MB"
+  },
+  "defrag.exe": {
+    "name": "Disk Defragmenter / Optimizer",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Windows drive optimization: TRIM on SSDs, defragmentation on hard disks. Scheduled weekly by Windows.",
+    "power_usage": "medium",
+    "safety": "safe",
+    "typical_cpu": "0-10%",
+    "typical_ram": "5-20MB"
+  },
+  "dismhost.exe": {
+    "name": "DISM Host Servicing Process",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Windows component servicing (updates, features, repair). Runs from a temporary folder by design.",
+    "power_usage": "medium",
+    "safety": "safe",
+    "typical_cpu": "0-15%",
+    "typical_ram": "10-50MB"
+  },
+  "devicecensus.exe": {
+    "name": "Device Census",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Windows telemetry task that reports device and driver details to Microsoft. Short runs.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "0-5%",
+    "typical_ram": "15-40MB"
+  },
+  "ngentask.exe": {
+    "name": ".NET Native Image Generator Task",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Precompiles .NET apps in the background, often after an update. Uses CPU for a while, then stops.",
+    "power_usage": "medium",
+    "safety": "safe",
+    "typical_cpu": "0-25%",
+    "typical_ram": "15-50MB"
+  },
+  "pnputil.exe": {
+    "name": "Plug and Play Utility",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Windows tool that adds and removes driver packages. Runs when drivers are installed.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-5%",
+    "typical_ram": "5-15MB"
+  },
+  "wevtutil.exe": {
+    "name": "Windows Event Log Utility",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Reads and exports the Windows event logs. PC Workman's health checks use the event log too.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-5%",
+    "typical_ram": "5-15MB"
+  },
+  "sdiagnhost.exe": {
+    "name": "Scripted Diagnostics Native Host",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Runs the Windows troubleshooters. Active only while a troubleshooter runs.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "0-10%",
+    "typical_ram": "20-60MB"
+  },
+  "wmiadap.exe": {
+    "name": "WMI Reverse Performance Adapter",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "Refreshes performance counter information for WMI. Short runs.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-5%",
+    "typical_ram": "5-15MB"
+  },
+  "openconsole.exe": {
+    "name": "Windows Terminal Console Host",
+    "vendor": "Microsoft Corporation",
+    "category": "system",
+    "description": "The console host behind Windows Terminal tabs. One per open terminal tab is normal.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "5-20MB"
+  },
+  "vulkandriverquery64.exe": {
+    "name": "Vulkan Driver Query",
+    "vendor": "Graphics driver / game launcher",
+    "category": "gaming",
+    "description": "Checks which Vulkan drivers the graphics card has, usually started by Steam or a game. Runs for a moment.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-5%",
+    "typical_ram": "5-30MB"
+  },
+  "vulkandriverquery.exe": {
+    "name": "Vulkan Driver Query (32-bit)",
+    "vendor": "Graphics driver / game launcher",
+    "category": "gaming",
+    "description": "32-bit check of the Vulkan drivers, usually started by Steam. Runs for a moment.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-5%",
+    "typical_ram": "5-30MB"
+  },
+  "gldriverquery64.exe": {
+    "name": "OpenGL Driver Query",
+    "vendor": "Graphics driver / game launcher",
+    "category": "gaming",
+    "description": "Checks the OpenGL driver, usually started by Steam. Runs for a moment.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-5%",
+    "typical_ram": "5-30MB"
+  },
+  "nvidia share.exe": {
+    "name": "NVIDIA Share (overlay)",
+    "vendor": "NVIDIA Corporation",
+    "category": "gaming",
+    "description": "The NVIDIA in-game overlay (Alt+Z): recording, screenshots, performance overlay. Turning the overlay off in the NVIDIA App removes it.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "0-3%",
+    "typical_ram": "50-150MB"
+  },
+  "nvidia web helper.exe": {
+    "name": "NVIDIA Web Helper",
+    "vendor": "NVIDIA Corporation",
+    "category": "gaming",
+    "description": "Network helper of NVIDIA GeForce Experience / NVIDIA App (sign-in, driver downloads).",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "10-40MB"
+  },
+  "nvprofileupdater64.exe": {
+    "name": "NVIDIA Profile Updater",
+    "vendor": "NVIDIA Corporation",
+    "category": "gaming",
+    "description": "Updates the NVIDIA driver's game profiles. Runs briefly from a scheduled task.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-2%",
+    "typical_ram": "5-20MB"
+  },
+  "nvtmrep.exe": {
+    "name": "NVIDIA Crash Report",
+    "vendor": "NVIDIA Corporation",
+    "category": "gaming",
+    "description": "NVIDIA telemetry and crash reporting helper. Runs briefly.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-2%",
+    "typical_ram": "5-20MB"
+  },
+  "mtkbtsvc.exe": {
+    "name": "MediaTek Bluetooth Service",
+    "vendor": "MediaTek Inc.",
+    "category": "system",
+    "description": "Bluetooth service for MediaTek wireless cards. Needed for Bluetooth on this PC.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "3-10MB"
+  },
+  "makeappx.exe": {
+    "name": "MakeAppx (Windows SDK)",
+    "vendor": "Microsoft Corporation",
+    "category": "development",
+    "description": "Windows SDK tool that packs and unpacks MSIX packages.",
+    "power_usage": "medium",
+    "safety": "safe",
+    "typical_cpu": "0-30%",
+    "typical_ram": "20-200MB"
+  },
+  "msixhero.exe": {
+    "name": "MSIX Hero",
+    "vendor": "Marcin Otorowski",
+    "category": "development",
+    "description": "Tool for creating, signing and inspecting MSIX packages.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "0-10%",
+    "typical_ram": "100-300MB"
+  },
+  "git-remote-https.exe": {
+    "name": "Git HTTPS Transport",
+    "vendor": "Git for Windows",
+    "category": "development",
+    "description": "Started by Git for fetch and push over HTTPS. Short-lived.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "0-5%",
+    "typical_ram": "5-20MB"
+  },
+  "py.exe": {
+    "name": "Python Launcher",
+    "vendor": "Python Software Foundation",
+    "category": "development",
+    "description": "The 'py' launcher that starts the right installed Python. A Python program runs under it.",
+    "power_usage": "varies",
+    "safety": "safe",
+    "typical_cpu": "0-1%",
+    "typical_ram": "5-15MB"
+  },
+  "ffmpeg.exe": {
+    "name": "FFmpeg",
+    "vendor": "FFmpeg project",
+    "category": "media",
+    "description": "Video and audio converter used by many apps. High CPU while it converts is normal.",
+    "power_usage": "high",
+    "safety": "safe",
+    "typical_cpu": "10-100%",
+    "typical_ram": "50-500MB"
+  },
+  "curl.exe": {
+    "name": "curl",
+    "vendor": "curl project (built into Windows)",
+    "category": "network",
+    "description": "Command-line download tool built into Windows. Short-lived.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "0-2%",
+    "typical_ram": "5-15MB"
+  },
+  "soffice.exe": {
+    "name": "LibreOffice",
+    "vendor": "The Document Foundation",
+    "category": "productivity",
+    "description": "LibreOffice launcher; soffice.bin does the work.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "0-5%",
+    "typical_ram": "5-20MB"
+  },
+  "swriter.exe": {
+    "name": "LibreOffice Writer",
+    "vendor": "The Document Foundation",
+    "category": "productivity",
+    "description": "LibreOffice word processor launcher.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "0-5%",
+    "typical_ram": "5-20MB"
+  },
+  "inno_updater.exe": {
+    "name": "VS Code Updater",
+    "vendor": "Microsoft Corporation",
+    "category": "development",
+    "description": "Applies Visual Studio Code updates. Runs briefly.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "0-10%",
+    "typical_ram": "5-30MB"
+  },
+  "7daystodie.exe": {
+    "name": "7 Days to Die",
+    "vendor": "The Fun Pimps",
+    "category": "gaming",
+    "description": "Voxel survival game (Unity). Heavy on RAM and CPU: on an 8 GB PC it fills most of the memory.",
+    "power_usage": "very_high",
+    "safety": "safe",
+    "typical_cpu": "15-50%",
+    "typical_ram": "1500-6000MB"
+  },
+  "rimworld.exe": {
+    "name": "RimWorld",
+    "vendor": "Ludeon Studios",
+    "category": "gaming",
+    "description": "Colony simulation (Unity). Light on the GPU; CPU and RAM grow with colony size and mods.",
+    "power_usage": "medium",
+    "safety": "safe",
+    "typical_cpu": "3-25%",
+    "typical_ram": "800-3000MB"
+  },
+  "rimworldwin64.exe": {
+    "name": "RimWorld (64-bit)",
+    "vendor": "Ludeon Studios",
+    "category": "gaming",
+    "description": "Colony simulation (Unity). Light on the GPU; CPU and RAM grow with colony size and mods.",
+    "power_usage": "medium",
+    "safety": "safe",
+    "typical_cpu": "3-25%",
+    "typical_ram": "800-3000MB"
+  },
+  "stardew valley.exe": {
+    "name": "Stardew Valley",
+    "vendor": "ConcernedApe",
+    "category": "gaming",
+    "description": "Farming game. Light on every part of the PC.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "2-10%",
+    "typical_ram": "300-800MB"
+  },
+  "supermarket together.exe": {
+    "name": "Supermarket Together",
+    "vendor": "DeadDevsTellNoLies",
+    "category": "gaming",
+    "description": "Co-op supermarket simulator (Unity).",
+    "power_usage": "high",
+    "safety": "safe",
+    "typical_cpu": "10-35%",
+    "typical_ram": "1000-3000MB"
+  },
+  "democracy4.exe": {
+    "name": "Democracy 4",
+    "vendor": "Positech Games",
+    "category": "gaming",
+    "description": "Political strategy game. Light on the GPU.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "2-10%",
+    "typical_ram": "300-1000MB"
+  },
+  "gta5_enhanced.exe": {
+    "name": "Grand Theft Auto V Enhanced",
+    "vendor": "Rockstar Games",
+    "category": "gaming",
+    "description": "The 2025 PC edition of GTA V with ray tracing. Heavy on GPU, VRAM and RAM.",
+    "power_usage": "very_high",
+    "safety": "safe",
+    "typical_cpu": "20-60%",
+    "typical_ram": "4000-10000MB"
+  },
+  "bg3_dx11.exe": {
+    "name": "Baldur's Gate 3 (DirectX 11)",
+    "vendor": "Larian Studios",
+    "category": "gaming",
+    "description": "RPG; the DirectX 11 executable. CPU-heavy in the city act.",
+    "power_usage": "very_high",
+    "safety": "safe",
+    "typical_cpu": "20-60%",
+    "typical_ram": "6000-12000MB"
+  },
+  "r5apex_dx12.exe": {
+    "name": "Apex Legends (DirectX 12)",
+    "vendor": "Respawn Entertainment / EA",
+    "category": "gaming",
+    "description": "Battle royale shooter, DirectX 12 build. Uses Easy Anti-Cheat.",
+    "power_usage": "very_high",
+    "safety": "safe",
+    "typical_cpu": "20-50%",
+    "typical_ram": "4000-8000MB"
+  },
+  "tslgame.exe": {
+    "name": "PUBG: Battlegrounds",
+    "vendor": "KRAFTON",
+    "category": "gaming",
+    "description": "Battle royale shooter (Unreal Engine). Heavy on CPU, GPU and RAM.",
+    "power_usage": "very_high",
+    "safety": "safe",
+    "typical_cpu": "25-60%",
+    "typical_ram": "4000-10000MB"
+  },
+  "skyrimse.exe": {
+    "name": "The Elder Scrolls V: Skyrim Special Edition",
+    "vendor": "Bethesda Softworks",
+    "category": "gaming",
+    "description": "Open-world RPG. RAM and VRAM grow fast with mods.",
+    "power_usage": "high",
+    "safety": "safe",
+    "typical_cpu": "15-40%",
+    "typical_ram": "2000-8000MB"
+  },
+  "fallout4.exe": {
+    "name": "Fallout 4",
+    "vendor": "Bethesda Softworks",
+    "category": "gaming",
+    "description": "Open-world RPG. CPU-bound in dense city areas.",
+    "power_usage": "high",
+    "safety": "safe",
+    "typical_cpu": "20-50%",
+    "typical_ram": "3000-8000MB"
+  },
+  "eurotrucks2.exe": {
+    "name": "Euro Truck Simulator 2",
+    "vendor": "SCS Software",
+    "category": "gaming",
+    "description": "Truck driving simulator. Moderate GPU use; CPU-bound with heavy traffic mods.",
+    "power_usage": "high",
+    "safety": "safe",
+    "typical_cpu": "15-40%",
+    "typical_ram": "2000-6000MB"
+  },
+  "beamng.drive.exe": {
+    "name": "BeamNG.drive",
+    "vendor": "BeamNG GmbH",
+    "category": "gaming",
+    "description": "Soft-body vehicle physics simulator. Very CPU-heavy: each vehicle adds physics load.",
+    "power_usage": "very_high",
+    "safety": "safe",
+    "typical_cpu": "25-80%",
+    "typical_ram": "3000-10000MB"
+  },
+  "arma3_x64.exe": {
+    "name": "Arma 3",
+    "vendor": "Bohemia Interactive",
+    "category": "gaming",
+    "description": "Military simulator. Strongly CPU-bound on a single thread.",
+    "power_usage": "very_high",
+    "safety": "safe",
+    "typical_cpu": "20-50%",
+    "typical_ram": "4000-10000MB"
+  },
+  "warframe.x64.exe": {
+    "name": "Warframe",
+    "vendor": "Digital Extremes",
+    "category": "gaming",
+    "description": "Free-to-play action shooter. Runs well on modest hardware.",
+    "power_usage": "high",
+    "safety": "safe",
+    "typical_cpu": "15-40%",
+    "typical_ram": "2000-5000MB"
+  },
+  "diablo iv.exe": {
+    "name": "Diablo IV",
+    "vendor": "Blizzard Entertainment",
+    "category": "gaming",
+    "description": "Action RPG. Large VRAM and RAM use at high texture settings.",
+    "power_usage": "very_high",
+    "safety": "safe",
+    "typical_cpu": "20-50%",
+    "typical_ram": "5000-12000MB"
+  },
+  "hearthstone.exe": {
+    "name": "Hearthstone",
+    "vendor": "Blizzard Entertainment",
+    "category": "gaming",
+    "description": "Card game (Unity). Light, but keeps rendering in the background.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "3-15%",
+    "typical_ram": "500-1500MB"
+  },
+  "lostark.exe": {
+    "name": "Lost Ark",
+    "vendor": "Smilegate / Amazon Games",
+    "category": "gaming",
+    "description": "Online action RPG. Uses an anti-cheat; CPU-heavy in crowded towns.",
+    "power_usage": "high",
+    "safety": "safe",
+    "typical_cpu": "15-45%",
+    "typical_ram": "3000-8000MB"
+  },
+  "genshinimpact.exe": {
+    "name": "Genshin Impact",
+    "vendor": "HoYoverse",
+    "category": "gaming",
+    "description": "Open-world action RPG. Its anti-cheat driver (mhyprot) loads with the game.",
+    "power_usage": "high",
+    "safety": "safe",
+    "typical_cpu": "15-40%",
+    "typical_ram": "3000-6000MB"
+  },
+  "zenlesszonezero.exe": {
+    "name": "Zenless Zone Zero",
+    "vendor": "HoYoverse",
+    "category": "gaming",
+    "description": "Action game from HoYoverse with its own anti-cheat.",
+    "power_usage": "high",
+    "safety": "safe",
+    "typical_cpu": "15-40%",
+    "typical_ram": "3000-6000MB"
+  },
+  "starrail.exe": {
+    "name": "Honkai: Star Rail",
+    "vendor": "HoYoverse",
+    "category": "gaming",
+    "description": "Turn-based RPG from HoYoverse with its own anti-cheat.",
+    "power_usage": "medium",
+    "safety": "safe",
+    "typical_cpu": "10-30%",
+    "typical_ram": "2000-5000MB"
+  },
+  "lethal company.exe": {
+    "name": "Lethal Company",
+    "vendor": "Zeekerss",
+    "category": "gaming",
+    "description": "Co-op horror game (Unity). Light to moderate.",
+    "power_usage": "medium",
+    "safety": "safe",
+    "typical_cpu": "10-30%",
+    "typical_ram": "1000-3000MB"
+  },
+  "among us.exe": {
+    "name": "Among Us",
+    "vendor": "Innersloth",
+    "category": "gaming",
+    "description": "Social deduction game (Unity). Very light.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "2-10%",
+    "typical_ram": "200-600MB"
+  },
+  "fc25.exe": {
+    "name": "EA SPORTS FC 25",
+    "vendor": "Electronic Arts",
+    "category": "gaming",
+    "description": "Football game. Uses EA anti-cheat; heavy on GPU.",
+    "power_usage": "very_high",
+    "safety": "safe",
+    "typical_cpu": "20-50%",
+    "typical_ram": "4000-9000MB"
+  },
+  "forzahorizon5.exe": {
+    "name": "Forza Horizon 5",
+    "vendor": "Playground Games / Xbox",
+    "category": "gaming",
+    "description": "Open-world racing game. Heavy on GPU and VRAM.",
+    "power_usage": "very_high",
+    "safety": "safe",
+    "typical_cpu": "20-50%",
+    "typical_ram": "5000-10000MB"
+  },
+  "nms.exe": {
+    "name": "No Man's Sky",
+    "vendor": "Hello Games",
+    "category": "gaming",
+    "description": "Space exploration game. CPU spikes when planets generate.",
+    "power_usage": "very_high",
+    "safety": "safe",
+    "typical_cpu": "20-60%",
+    "typical_ram": "4000-10000MB"
+  },
+  "civilizationvi.exe": {
+    "name": "Sid Meier's Civilization VI",
+    "vendor": "Firaxis Games / 2K",
+    "category": "gaming",
+    "description": "Turn-based strategy. CPU use peaks between turns late in a game.",
+    "power_usage": "high",
+    "safety": "safe",
+    "typical_cpu": "10-40%",
+    "typical_ram": "2000-6000MB"
+  },
+  "sc2_x64.exe": {
+    "name": "StarCraft II",
+    "vendor": "Blizzard Entertainment",
+    "category": "gaming",
+    "description": "Real-time strategy. CPU-bound in large battles.",
+    "power_usage": "high",
+    "safety": "safe",
+    "typical_cpu": "15-40%",
+    "typical_ram": "1500-4000MB"
+  },
+  "osu!.exe": {
+    "name": "osu!",
+    "vendor": "ppy Pty Ltd",
+    "category": "gaming",
+    "description": "Rhythm game. Light, but runs at very high frame rates (coil whine is common).",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "5-20%",
+    "typical_ram": "200-800MB"
+  },
+  "geometrydash.exe": {
+    "name": "Geometry Dash",
+    "vendor": "RobTop Games",
+    "category": "gaming",
+    "description": "Rhythm platformer. Very light.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "2-10%",
+    "typical_ram": "100-400MB"
+  },
+  "hollow_knight.exe": {
+    "name": "Hollow Knight",
+    "vendor": "Team Cherry",
+    "category": "gaming",
+    "description": "2D action adventure (Unity). Light.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "3-15%",
+    "typical_ram": "500-1500MB"
+  },
+  "cuphead.exe": {
+    "name": "Cuphead",
+    "vendor": "Studio MDHR",
+    "category": "gaming",
+    "description": "2D run-and-gun (Unity). Light.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "3-15%",
+    "typical_ram": "500-1500MB"
+  },
+  "balatro.exe": {
+    "name": "Balatro",
+    "vendor": "LocalThunk / Playstack",
+    "category": "gaming",
+    "description": "Poker roguelike (LÖVE engine). Very light.",
+    "power_usage": "very_low",
+    "safety": "safe",
+    "typical_cpu": "1-8%",
+    "typical_ram": "100-400MB"
+  },
+  "vampiresurvivors.exe": {
+    "name": "Vampire Survivors",
+    "vendor": "poncle",
+    "category": "gaming",
+    "description": "Bullet-heaven roguelite. Light, but CPU climbs with thousands of enemies late in a run.",
+    "power_usage": "medium",
+    "safety": "safe",
+    "typical_cpu": "5-30%",
+    "typical_ram": "300-1500MB"
+  },
+  "hades.exe": {
+    "name": "Hades",
+    "vendor": "Supergiant Games",
+    "category": "gaming",
+    "description": "Action roguelike. Light.",
+    "power_usage": "low",
+    "safety": "safe",
+    "typical_cpu": "3-15%",
+    "typical_ram": "800-2000MB"
+  },
+  "hades2.exe": {
+    "name": "Hades II",
+    "vendor": "Supergiant Games",
+    "category": "gaming",
+    "description": "Action roguelike. Light to moderate.",
+    "power_usage": "medium",
+    "safety": "safe",
+    "typical_cpu": "5-20%",
+    "typical_ram": "1000-3000MB"
+  },
+  "risk of rain 2.exe": {
+    "name": "Risk of Rain 2",
+    "vendor": "Hopoo Games / Gearbox",
+    "category": "gaming",
+    "description": "3D roguelike (Unity). CPU load grows with item stacks and enemies late in a run.",
+    "power_usage": "high",
+    "safety": "safe",
+    "typical_cpu": "10-40%",
+    "typical_ram": "2000-5000MB"
+  },
+  "raft.exe": {
+    "name": "Raft",
+    "vendor": "Redbeet Interactive",
+    "category": "gaming",
+    "description": "Ocean survival game (Unity). Moderate.",
+    "power_usage": "medium",
+    "safety": "safe",
+    "typical_cpu": "10-30%",
+    "typical_ram": "2000-4000MB"
+  },
+  "projectzomboid64.exe": {
+    "name": "Project Zomboid",
+    "vendor": "The Indie Stone",
+    "category": "gaming",
+    "description": "Zombie survival (Java). RAM-hungry with many zombies or mods; its memory limit is set in the launcher.",
+    "power_usage": "high",
+    "safety": "safe",
+    "typical_cpu": "10-35%",
+    "typical_ram": "2000-8000MB"
+  },
+  "pc_workman_hck.exe": {
+    "name": "PC Workman HCK",
+    "vendor": "HCK_Labs (Marcin Firmuga)",
+    "category": "utility",
+    "description": "PC Workman itself (HCK_Labs): Windows system monitor with the offline assistant hck_GPT. Records CPU, RAM and GPU history, learns what is normal for this PC, and changes nothing without your yes.",
     "power_usage": "low",
     "safety": "safe",
     "typical_cpu": "1-4%",
