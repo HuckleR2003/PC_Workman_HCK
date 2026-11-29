@@ -107,7 +107,9 @@ class TestOptimizationCenter(_WindowCase):
             self.assertNotIn("ACTIVATE", texts)
             self.assertFalse(any("active" == t.split()[-1] for t in texts if t.strip()),
                              "the typed-in '2 / 16 active' counter is gone")
-            self.assertIn("Przewodnik krok po kroku", texts)
+            # 2026-11-22: three tight buttons (Marcin's request)
+            for b in ("Zoptymalizujmy w przewodniku", "Sprawdź połączenie", "Przewodnik funkcji"):
+                self.assertIn(b, texts)
         finally:
             i18n.set_lang(old)
 

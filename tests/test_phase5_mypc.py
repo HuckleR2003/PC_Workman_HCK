@@ -32,7 +32,7 @@ class TestHealthScore(unittest.TestCase):
         self.assertEqual(by["drivers"]["score"], 100)
         self.assertEqual(by["drives"]["score"], 100)
         self.assertEqual(by["startup"]["score"], 100)
-        self.assertEqual(r["total"], 85)
+        self.assertEqual(r["total"], 83)        # memory weighs 20 since 2026-11-28
         for p in r["parts"]:
             self.assertTrue(p["go"])
 

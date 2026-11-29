@@ -275,7 +275,8 @@ FIFTH_TEST = {
     "kto ty jesteś": "about_assistant",
     "czy dobrze dzialasz?": "presence",
     "opowiedz zart": "joke",
-    "wyłącz teams": "startup_check",
+    # 2026-11-22: the entry itself (status, impact) with the link, not the whole list
+    "wyłącz teams": "startup_disable_ask",
     # must keep their answers
     "co to teams": "process_identity",
     "czym jest unity": "process_identity",

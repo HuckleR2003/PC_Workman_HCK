@@ -76,6 +76,13 @@ class DeepLinkParsing(unittest.TestCase):
     def test_scheme_name(self):
         self.assertEqual(SCHEME, "pcworkman")
 
+    def test_deepmonitor_alias(self):
+        # pcworkman.dev/features/deepmonitor/ links here (2026-11-21)
+        self.assertEqual(parse("pcworkman://open/deepmonitor"),
+                         {"action": "open", "page": "live_graphs"})
+        self.assertEqual(parse("pcworkman://open/DeepMonitor"),
+                         {"action": "open", "page": "live_graphs"})
+
 
 if __name__ == "__main__":
     unittest.main()

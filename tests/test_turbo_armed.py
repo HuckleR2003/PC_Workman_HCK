@@ -39,6 +39,26 @@ class TestTurboArmed(unittest.TestCase):
         flag_src = inspect.getsource(osvc._set_turbo_flag)
         self.assertIn("set_turbo", flag_src)
 
+    def test_fired_list_comes_from_the_summary(self):
+        """2026-11-28: with only RAM Flush armed the Dashboard answered
+        "configure", because set_turbo_active kept its own list without it."""
+        from unittest import mock
+        from ui.pages import optimization_services as osvc
+        armed = [("Turbo Power Plan", False), ("RAM Flush", True),
+                 ("Service Stop", False), ("App Hibernation", False)]
+
+        class _NoThread:                      # nothing may really run here
+            def __init__(self, *a, **k):
+                pass
+
+            def start(self):
+                pass
+        with mock.patch.object(osvc, "turbo_armed_summary", return_value=armed), \
+                mock.patch.object(osvc.threading, "Thread", _NoThread), \
+                mock.patch.object(osvc, "_set_turbo_flag", lambda on: None):
+            res = osvc.set_turbo_active(True)
+        self.assertEqual(res["applied"], [("RAM Flush", True)])
+
     def test_daemon_has_ram_on_turbo_setter(self):
         from core.auto_optimizer import auto_optimizer
         self.assertTrue(hasattr(auto_optimizer, "set_ram_on_turbo"))

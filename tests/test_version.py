@@ -39,7 +39,7 @@ class TestVersionSource(unittest.TestCase):
 
     def test_current_version_is_1_8_8(self):
         """Explicit pin for THIS release - bump consciously, with the file."""
-        self.assertEqual(APP_VERSION, "1.9.2")
+        self.assertEqual(APP_VERSION, "1.9.8")
 
     def test_source_module_imports_nothing(self):
         """utils/app_version.py must stay dependency-free: it is imported at

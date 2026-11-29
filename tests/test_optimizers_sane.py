@@ -159,7 +159,10 @@ class TestMasterSwitchIsHonest(unittest.TestCase):
         from ui.pages import optimization_services as osvc
         src = inspect.getsource(osvc.set_turbo_active)
         self.assertNotIn('("App Hibernation + Services", True)', src)
-        self.assertIn('("Service Stop", admin)', src)
+        # service stops need admin: the honest "ok" comes from _needs_admin
+        # (one list since 2026-11-28, see test_turbo_armed)
+        self.assertIn('_needs_admin = {"Turbo Power Plan", "Service Stop"}', src)
+        self.assertIn("admin if _name in _needs_admin", src)
 
     def test_power_plan_is_not_switched_on_the_ui_thread(self):
         from ui.pages import optimization_services as osvc

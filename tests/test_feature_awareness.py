@@ -144,7 +144,9 @@ class TestOptimizationTilesResearchPass(unittest.TestCase):
         self.src = _read("ui", "pages", "optimization_services.py")
 
     def test_new_tiles_present(self):
-        for title in ("Thermal Throttle Investigator", "Safe Storage Advisor",
+        # "Safe Storage Advisor" became "Old Installers Finder" (2026-11-22):
+        # large files and duplicates moved to Cleanup
+        for title in ("Thermal Throttle Investigator", "Old Installers Finder",
                       "Responsiveness Guard", "App Leftover Scanner",
                       "What Changed?", "Optimization Receipts"):
             self.assertIn(title, self.src, f"missing tile: {title}")

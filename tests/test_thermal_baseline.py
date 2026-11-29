@@ -97,6 +97,29 @@ class TestNoLHMMachineStillLearns(unittest.TestCase):
         self.assertIn("GPU TEMP", msg)
         self.assertIn("71", msg)
 
+    def test_estimated_cpu_temp_never_stalls_the_answer_at_zero(self):
+        """2026-11-28, Marcin's PC after 55 h: the chat answered
+        "38°C (CPU TEMP) - still learning your normal (no_data: 0/600)"
+        because it was given the live ESTIMATE, which never enters the
+        history. The calibrated GPU normal must answer instead."""
+        msg = self.tb.format_for_chat(cpu_temp=38, cpu_load=85, gpu_load=90,
+                                      lang="en", gpu_temp=71)
+        self.assertIn("GPU TEMP", msg)
+        self.assertNotIn("CPU TEMP", msg)
+        self.assertNotIn(" 0/600", msg)
+        self.assertNotIn("no_data", msg)
+
+    def test_real_cpu_temp_helper_drops_estimates(self):
+        from hck_gpt.responses.builder import ResponseBuilder
+        f = ResponseBuilder._real_cpu_temp
+        self.assertEqual(f({"cpu_temp": 38, "cpu_temp_src": "est"}), -1.0)
+        self.assertEqual(f({"cpu_temp": 61, "cpu_temp_src": "sensor"}), 61.0)
+        self.assertEqual(f({}), -1.0)
+
+    def test_level_words_are_human(self):
+        self.assertEqual(tbm.level_label("no_data", "pl"), "brak próbek")
+        self.assertEqual(tbm.level_label("calibrated", "en"), "calibrated")
+
     def test_backward_compatible_cpu_temp_call_is_safe(self):
         # old callers that don't pass a metric still work (just empty here)
         self.assertEqual(self.tb.get_range("gaming").n, 0)

@@ -42,12 +42,18 @@ class TestLibraryIntegrity(unittest.TestCase):
                 self.assertFalse(igpu, f"{key} is an F part but igpu=True")
 
     def test_gpu_rows_sane(self):
+        # 2026-11-28: the library grew down to GT 710 class cards (1-2 GB,
+        # 19 W, 2014) and laptop chips, which have no PSU recommendation (0)
         for key, (vram, tdp, psu, perf, year) in GPUS.items():
-            self.assertTrue(2 <= vram <= 32, key)
-            self.assertTrue(50 <= tdp <= 600, key)
-            self.assertGreater(psu, tdp, f"{key}: PSU rec below card TDP")
+            self.assertTrue(1 <= vram <= 32, key)
+            self.assertTrue(15 <= tdp <= 600, key)
+            if psu:
+                self.assertGreater(psu, tdp, f"{key}: PSU rec below card TDP")
+            else:
+                from core.hardware_compat_db import gpu_record
+                self.assertTrue(gpu_record(key)["laptop"], f"{key}: PSU 0 is for laptop chips only")
             self.assertTrue(1 <= perf <= 100, key)
-            self.assertTrue(2013 <= year <= 2026, key)
+            self.assertTrue(2010 <= year <= 2026, key)
 
     def test_perf_ordering_within_families(self):
         """A Ti/Super/XT must never rank below its base card."""

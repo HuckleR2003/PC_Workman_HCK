@@ -319,3 +319,58 @@ class TestPageBuilds(_HistoryCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestRangeChipsAndStripDrag(unittest.TestCase):
+    """2026-11-28 (Marcin): "1H" after scrolling back showed an empty hour,
+    and dragging the strip under the chart felt broken."""
+
+    def _page(self):
+        from ui.pages.activity_memory import ActivityMemoryPage
+        p = ActivityMemoryPage.__new__(ActivityMemoryPage)
+        p.app = type("A", (), {"_app_settings_file": staticmethod(
+            lambda: os.path.join(os.environ.get("PCW_APP_DIR", "."), "settings", "x.json"))})()
+        p.span_label, p.end = "1H", NOW - 5 * DAY
+        p.ends = []
+        p._paint_chips = lambda: None
+        p._set_end = lambda end: p.ends.append(end)
+        p._span_s = lambda: 3600
+        return p
+
+    def test_the_lit_chip_returns_to_now(self):
+        p = self._page()
+        p._set_span("1H")
+        self.assertIsNone(p.end)
+        self.assertEqual(p.ends, [None])
+
+    def test_another_chip_returns_to_now(self):
+        p = self._page()
+        p._set_span("24H")
+        self.assertEqual(p.ends, [None])
+
+    def test_wheel_zoom_keeps_its_centre(self):
+        p = self._page()
+        p._set_span("3H", center=NOW - DAY)
+        self.assertEqual(p.ends, [NOW - DAY + 1800])
+
+    def test_strip_drag_loads_once_on_release_not_per_pixel(self):
+        import tkinter as tk
+        from ui.pages.activity_memory import OverviewStrip
+        root = tk.Tk()
+        try:
+            root.geometry("600x60")
+            jumps = []
+            s = OverviewStrip(root, "#a3e635", jumps.append)
+            now = time.time()
+            s.set_data([], now - 30 * DAY, (now - 2 * DAY, now - DAY))
+            root.update()
+            E = type("E", (), {})
+            for x in range(100, 400, 5):      # 60 motion events
+                e = E(); e.x = x
+                (s._press if x == 100 else s._motion)(e)
+            e = E(); e.x = 400
+            s._release(e)
+            self.assertEqual(len(jumps), 1, "the release loads once")
+            self.assertGreater(jumps[0], now - 30 * DAY)
+        finally:
+            root.destroy()

@@ -205,10 +205,11 @@ class TestHeroBanner(unittest.TestCase):
             cv = hero_banner(root, "Gaming", "subtitle",
                              buttons=[("Start", lambda: clicked.append(1), True),
                                       ("Mini", lambda: None, False),
-                                      ("third is dropped", lambda: None, False)])
+                                      ("third, tight (2026-11-22)", lambda: None, False),
+                                      ("fourth is dropped", lambda: None, False)])
             root.update()
             holder = [w for w in cv.winfo_children()][0]
-            self.assertEqual(len(holder.winfo_children()), 2)
+            self.assertEqual(len(holder.winfo_children()), 3)
         finally:
             root.destroy()
 
