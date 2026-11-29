@@ -789,6 +789,29 @@ class SidebarNav:
         """Grid sidebar widget."""
         self.frame.grid(**kwargs)
 
+    def step_order(self) -> list:
+        """The top-level pages in sidebar order, for the keyboard."""
+        return [it["id"] for it in self._nav_structure()]
+
+    @staticmethod
+    def next_page(order: list, current, direction: int):
+        """The page `direction` steps from `current` (wrapping). A subpage
+        ("my_pc.sensors") counts as its section."""
+        if not order:
+            return None
+        cur = (current or "").split(".", 1)[0]
+        if cur not in order:
+            return order[0] if direction > 0 else order[-1]
+        return order[(order.index(cur) + direction) % len(order)]
+
+    def step(self, direction: int):
+        """Up / Down / W / S in the main window (2026-11-28, Marcin's list,
+        as in Scaling Laws): open the previous or next sidebar page."""
+        target = self.next_page(self.step_order(), getattr(self, "active_item", None), direction)
+        if target:
+            self._handle_item_click(target)
+        return target
+
     def set_active_page(self, page_id, subpage_id=None):
         """Set active page programmatically."""
         if subpage_id:

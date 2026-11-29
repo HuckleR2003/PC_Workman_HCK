@@ -13,6 +13,7 @@ and numbers of the part the mouse points at.
   * the worker thread only touches a plain object (_Shared), never Tk.
 """
 from __future__ import annotations
+from utils.cpu_sampler import percent as _cpu_pct  # own CPU window (utils/cpu_sampler.py)
 
 import threading
 import time
@@ -149,7 +150,7 @@ def gather_live() -> Dict:
          "battery": None, "plugged": None}
     try:
         import psutil
-        d["cpu_pct"] = psutil.cpu_percent(interval=None)
+        d["cpu_pct"] = _cpu_pct("pc_map")
         vm = psutil.virtual_memory()
         d["ram_pct"], d["ram_used"], d["ram_total"] = vm.percent, vm.used, vm.total
         du = psutil.disk_usage("C:\\")

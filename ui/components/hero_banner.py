@@ -52,11 +52,11 @@ def paint_gradient(cv, width: int, height: int, stops, bg: str = BG,
     cv.create_line(0, height - 1, width, height - 1, fill=BORDER)
 
 
-def _button(parent, text, cmd, primary):
+def _button(parent, text, cmd, primary, tight=False):
     bg, fg, hov = (("#f8fafc", "#0b1020", "#e2e8f0") if primary
                    else ("#111827", TEXT, "#1f2937"))
     b = tk.Label(parent, text=text, font=(_HDR, 9, "bold"), bg=bg, fg=fg,
-                 padx=16, pady=7, cursor="hand2", width=22)
+                 padx=16, pady=3 if tight else 7, cursor="hand2", width=24 if tight else 22)
     b.bind("<Button-1>", lambda e=None: cmd())
     b.bind("<Enter>", lambda e=None: b.config(bg=hov))
     b.bind("<Leave>", lambda e=None: b.config(bg=bg))
@@ -114,13 +114,17 @@ def hero_banner(parent, title: str, subtitle: str = "", stops=None,
     cv = tk.Canvas(parent, height=height, bg=bg, highlightthickness=0)
     cv.pack(fill="x")
     holder = tk.Frame(cv, bg=bg)
-    made = [_button(holder, txt, cmd, prim) for txt, cmd, prim in list(buttons)[:2]]
+    # up to three; three are drawn tight (Optimization Center, 2026-11-22)
+    btns = list(buttons)[:3]
+    tight = len(btns) >= 3
+    made = [_button(holder, txt, cmd, prim, tight) for txt, cmd, prim in btns]
     for i, b in enumerate(made):
-        b.pack(fill="x", pady=(0 if i == 0 else 6, 0))
+        b.pack(fill="x", pady=(0 if i == 0 else (3 if tight else 6), 0))
     # measured once, here: an update_idletasks() inside _draw ran a nested
     # <Configure> redraw, and the outer one then drew its narrow layout on
     # top (buttons over the title on the Process Center, 2026-11-20)
     holder.update_idletasks()
+    cv.hero_buttons = made          # the Live Guide lights one of them (2026-11-22)
     bw = holder.winfo_reqwidth() if made else 0
     busy = {"on": False}
 

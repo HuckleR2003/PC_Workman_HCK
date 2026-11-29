@@ -12,6 +12,7 @@ Afterburner / RivaTuner is running, otherwise "--". Per-pixel alpha (transparent
 translucency, the same approach the mini-overlay and chart tooltip use.
 """
 from __future__ import annotations
+from utils.cpu_sampler import percent as _cpu_pct  # own CPU window (utils/cpu_sampler.py)
 
 from utils.fonts import UI as _FONT_UI, HDR as _FONT_HDR, HEAVY as _FONT_HEAVY, LIGHT as _FONT_LIGHT  # noqa: F401
 import sys
@@ -96,7 +97,7 @@ def _fmt_value(mid: str, snap: dict) -> str:
         x = num("cpu_load")
         if x is None and psutil:
             try:
-                x = psutil.cpu_percent(interval=None)
+                x = _cpu_pct("ingame_overlay")
             except Exception:
                 x = None
         return f"{int(x)}%" if x is not None else "--"
@@ -193,6 +194,11 @@ class InGameOverlay:
                             bg=self._panel, fg=self._value)
             fval.pack(expand=True)
             self._cells.append(("fps", fval))
+            # 1% / 0.1% low of the last minute (core/frame_stats.py), shown
+            # only once there are enough frames
+            self._lows = tk.Label(fb, text="", font=(_MONOF, max(7, self._fs_l - 1)),
+                                  bg=self._panel, fg=_FPS_COLOR)
+            self._lows.pack()
 
     def _noactivate(self):
         if not sys.platform.startswith("win"):
@@ -241,17 +247,47 @@ class InGameOverlay:
                 lbl.config(text=_fmt_value(mid, snap))
             except Exception:
                 pass
+        lw = getattr(self, "_lows", None)
+        if lw is not None:
+            try:
+                from core.frame_stats import frame_sampler
+                lo = frame_sampler.live()
+                txt = ""
+                if lo.get("low1"):
+                    txt = f"1% {lo['low1']:.0f}"
+                    if lo.get("low01"):
+                        txt += f" · .1% {lo['low01']:.0f}"
+                lw.config(text=txt)
+            except Exception:
+                pass
         if self.running:
             self.root.after(1000, self._update)
 
     def start(self):
         self.running = True
+        self._sampler_on()
         self.root.after(150, self._update)
         if self._owns:
             self.root.mainloop()
 
+    def _sampler_on(self):
+        if "fps" in self.metrics:
+            try:
+                from core.frame_stats import frame_sampler
+                if not frame_sampler.running():
+                    frame_sampler.start()
+                    self._own_sampler = True
+            except Exception:
+                pass
+
     def stop(self):
         self.running = False
+        if getattr(self, "_own_sampler", False):
+            try:
+                from core.frame_stats import frame_sampler
+                frame_sampler.stop()
+            except Exception:
+                pass
         try:
             self.root.destroy()
         except Exception:
@@ -273,6 +309,7 @@ def launch_ingame_overlay(main_root: tk.Misc, metrics, style=None) -> InGameOver
     top = tk.Toplevel(main_root)
     ov  = InGameOverlay(metrics, style=style, root=top)
     ov.running = True
+    ov._sampler_on()
     ov.root.after(150, ov._update)
     _instance = ov
     return ov

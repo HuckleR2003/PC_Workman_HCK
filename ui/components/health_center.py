@@ -40,6 +40,7 @@ _TX = {
         "memory": {"pl": "Pamięć", "en": "Memory"},
         "drivers": {"pl": "Sterownik grafiki", "en": "Graphics driver"},
         "startup": {"pl": "Autostart", "en": "Startup"},
+        "software": {"pl": "Oprogramowanie", "en": "Software"},
     },
     "why": {
         "hw_errors": {"pl": "błędy sprzętu albo niebieskie ekrany w 30 dni", "en": "hardware errors or blue screens in 30 days"},
@@ -58,8 +59,53 @@ _TX = {
         "gpu_driver": {"pl": "ma {v} mies.", "en": "{v} months old"},
         "startup_heavy": {"pl": "{v} programów spowalnia start", "en": "{v} programs slow the boot"},
         "startup_ok": {"pl": "start bez zbędnych programów", "en": "no needless programs at boot"},
+        "software_heavy": {"pl": "dużo programów albo ok. {v} pozostałości w AppData", "en": "many programs or about {v} leftovers in AppData"},
+        "software_ok": {"pl": "programy w porządku, ok. {v} pozostałości w AppData", "en": "programs in order, about {v} leftovers in AppData"},
+        "ram_pressure": {"pl": "RAM powyżej 75% przez {v}% czasu (7 dni)", "en": "RAM above 75% for {v}% of the time (7 days)"},
+    },
+    # what moved a part's score (core.health_score factors, 2026-11-28)
+    "factors": {
+        "hw_errors": {"pl": "Błędy sprzętu i niebieskie ekrany", "en": "Hardware errors and blue screens", "v": "{v}"},
+        "disk_errors": {"pl": "Błędy dysku w dzienniku", "en": "Disk errors in the log", "v": "{v}"},
+        "restarts": {"pl": "Restarty bez zamknięcia", "en": "Restarts without shutdown", "v": "{v}"},
+        "disk_health": {"pl": "Stan dysków (SMART)", "en": "Drive health (SMART)", "v": "bool"},
+        "c_free": {"pl": "Wolne miejsce na C:", "en": "Free room on C:", "v": "gb"},
+        "system_ssd": {"pl": "Windows na SSD", "en": "Windows on an SSD", "v": "bool"},
+        "gpu_game_max": {"pl": "Maks. temperatura GPU w grach", "en": "Max GPU temperature in games", "v": "{v:.0f}°C"},
+        "ram_75": {"pl": "Czas z RAM powyżej 75%", "en": "Time with RAM above 75%", "v": "pct"},
+        "ram_90": {"pl": "Czas z RAM powyżej 90%", "en": "Time with RAM above 90%", "v": "pct"},
+        "ram_size": {"pl": "Ilość RAM", "en": "Amount of RAM", "v": "{v} GB"},
+        "xmp": {"pl": "RAM z XMP/EXPO", "en": "RAM with XMP/EXPO", "v": "bool"},
+        "pagefile": {"pl": "Pamięć wirtualna", "en": "Virtual memory", "v": "bool"},
+        "driver_age": {"pl": "Wiek sterownika grafiki", "en": "Graphics driver age", "v": "months"},
+        "startup_n": {"pl": "Programy spowalniające start", "en": "Programs slowing the boot", "v": "{v}"},
+        "programs": {"pl": "Zainstalowane programy", "en": "Installed programs", "v": "{v}"},
+        "leftovers": {"pl": "Pozostałości w AppData", "en": "Leftovers in AppData", "v": "{v}"},
+        "win_age": {"pl": "Wiek instalacji Windows", "en": "Age of the Windows install", "v": "years"},
     },
 }
+
+
+def factor_text(fc, lang):
+    """(label, value) of one health_score factor, ready to draw."""
+    d = _TX["factors"].get(fc["key"], {"pl": fc["key"], "en": fc["key"], "v": "{v}"})
+    v, fmt = fc.get("value"), d.get("v", "{v}")
+    try:
+        if fmt == "bool":
+            val = ("tak" if v else "nie") if lang == "pl" else ("yes" if v else "no")
+        elif fmt == "pct":
+            val = f"{round(float(v) * 100)}%"
+        elif fmt == "gb":
+            val = "--" if v is None else f"{float(v):.0f} GB"
+        elif fmt == "months":
+            val = f"{v} mies." if lang == "pl" else f"{v} mo."
+        elif fmt == "years":
+            val = f"{v} l." if lang == "pl" else f"{v} y"
+        else:
+            val = fmt.format(v=v)
+    except Exception:
+        val = str(v)
+    return d[lang], val
 
 
 def _lang():
@@ -180,6 +226,13 @@ def _bars(frame, parts, lang, win):
         track.pack(fill="x", pady=(2, 0))
         tk.Frame(track, bg=_col(p["score"]), height=6).place(relwidth=max(0.02, p["score"] / 100), relheight=1)
         widgets = [row, top, a, b, c]
+        # the factors that cost this part points, one quiet line (2026-11-28)
+        weak = [fc for fc in p.get("factors") or [] if fc.get("state") != "ok"]
+        if weak:
+            txt = "   ·   ".join("{}: {}".format(*factor_text(fc, lang)) for fc in weak)
+            fl = tk.Label(row, text=txt, font=(_BODY, 7), bg=PANEL, fg=MUTED, anchor="w")
+            fl.pack(fill="x", pady=(1, 0))
+            widgets.append(fl)
 
         def _hover(on, ws=widgets):
             for w in ws:

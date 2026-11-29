@@ -10,15 +10,16 @@ none. Every list of processes now uses this:
                 pause, a card shows what the process is (process library)
                 and how it lives here (recorded history: every day for N
                 days, N of the last 7)
-  click         when the window has a Process Center: a note in the top
-                right, "Click twice to open the Process Center", for 2 s
-  second click  within 2 s: opens the Process Center on that process
+  click         opens the Process Center on that process (one click since
+                2026-11-28; it used to take two within 2 s, with a note
+                "Click twice to open the Process Center", and Marcin found
+                the second click a needless step: the hover card already
+                says what the process is)
 
 Without a Process Center (until phase 2) a click does nothing extra.
 """
 from __future__ import annotations
 
-import time
 import tkinter as tk
 
 from utils.fonts import UI as _BODY, MONO as _MONO
@@ -32,11 +33,8 @@ MUTED = "#8d97a8"
 HINT_ACCENT = "#a3e635"
 
 SHOW_DELAY_MS = 350
-DOUBLE_WINDOW_S = 2.0
 
 _TXT = {
-    "hint_pre": {"pl": "Kliknij dwa razy, by przejść do ", "en": "Click twice to open the "},
-    "hint_name": {"pl": "Centrum informacji o procesach", "en": "Process Center"},
     "unknown": {"pl": "Nie ma go jeszcze w bazie procesów.", "en": "Not in the process library yet."},
     "here": {"pl": "Na tym komputerze: ", "en": "On this PC: "},
 }
@@ -139,53 +137,6 @@ class _Card:
             cls.win = None
 
 
-class _Hint:
-    """'Click twice to open the Process Center' in the window's top right."""
-
-    win = None
-    after = None
-
-    @classmethod
-    def show(cls, root):
-        cls.hide()
-        top = tk.Toplevel(root)
-        top.wm_overrideredirect(True)
-        try:
-            top.wm_attributes("-topmost", True)
-        except Exception:
-            pass
-        f = tk.Frame(top, bg="#11151d", highlightthickness=1,
-                     highlightbackground=ACCENT_TO, padx=10, pady=6)
-        f.pack()
-        tk.Label(f, text=_tx("hint_pre"), font=(_BODY, 8), bg="#11151d",
-                 fg=TEXT).pack(side="left")
-        tk.Label(f, text=_tx("hint_name"), font=(_BODY, 8, "bold"), bg="#11151d",
-                 fg=HINT_ACCENT).pack(side="left")
-        top.update_idletasks()
-        try:
-            rx = root.winfo_rootx() + root.winfo_width() - top.winfo_reqwidth() - 16
-            ry = root.winfo_rooty() + 12
-        except Exception:
-            rx, ry = 40, 40
-        top.wm_geometry(f"+{rx}+{ry}")
-        cls.win = top
-        cls.after = root.after(int(DOUBLE_WINDOW_S * 1000), cls.hide)
-
-    @classmethod
-    def hide(cls):
-        if cls.win is not None:
-            try:
-                if cls.after:
-                    cls.win.after_cancel(cls.after)
-            except Exception:
-                pass
-            try:
-                cls.win.destroy()
-            except Exception:
-                pass
-        cls.win, cls.after = None, None
-
-
 def _center(win):
     fn = getattr(win, "open_process_center", None)
     return fn if callable(fn) else None
@@ -201,7 +152,7 @@ def bind(widgets, process_name, win=None) -> None:
     name_of = process_name if callable(process_name) else (lambda: process_name)
     widgets = [w for w in widgets if w is not None]
     row = widgets[0]
-    state = {"bg": {}, "after": None, "last_click": 0.0}
+    state = {"bg": {}, "after": None}
 
     def _paint(on):
         for w in widgets:
@@ -249,18 +200,8 @@ def bind(widgets, process_name, win=None) -> None:
         name = name_of()
         if open_fn is None or not name:
             return
-        now = time.time()
-        if now - state["last_click"] <= DOUBLE_WINDOW_S:
-            state["last_click"] = 0.0
-            _Hint.hide()
-            _Card.hide()
-            open_fn(name)
-            return
-        state["last_click"] = now
-        try:
-            _Hint.show(row.winfo_toplevel())
-        except Exception:
-            pass
+        _Card.hide()
+        open_fn(name)
 
     for w in widgets:
         try:

@@ -84,6 +84,8 @@ def _f_pct(v):   return f"{v:.1f} %"
 def _f_mhz(v):   return f"{v/1000:.3f} GHz" if v >= 1000 else f"{v:.0f} MHz"
 def _f_gb(v):    return f"{v:.2f} GB"
 def _f_mb(v):    return f"{v:.0f} MB"
+def _f_volt(v):  return f"{v:.3f} V"
+def _f_rpm(v):   return f"{v:.0f} RPM"
 
 # Tag functions (return tag name for that severity)
 def _t_temp(v):  return "t_ok"   if v < 70 else ("t_warm" if v < 83 else "t_hot")
@@ -98,6 +100,8 @@ _FMTS = {
     "mhz":   (_f_mhz,  lambda v: "ok"),
     "gb":    (_f_gb,   lambda v: "ok"),
     "mb":    (_f_mb,   lambda v: "ok"),
+    "volt":  (_f_volt, lambda v: "ok"),
+    "rpm":   (_f_rpm,  lambda v: "ok"),
     "disk":  (_f_pct,  _t_disk),
 }
 
@@ -233,6 +237,8 @@ class DeepMonitorTable(tk.Frame):
         self._tree.tag_configure("warm",  foreground=_AMBER, background=_BG)
         self._tree.tag_configure("hot",   foreground=_RED,   background=_BG)
         self._tree.tag_configure("na",    foreground=_FG_DIM, background=_BG)
+        # a reading core/sensor_sanity.py flagged: shown, greyed, never alarming
+        self._tree.tag_configure("fake",  foreground="#6b7280", background="#0b0d12")
 
         # Scrollbar
         sb = tk.Scrollbar(wrap, orient="vertical", command=self._tree.yview,
@@ -273,7 +279,8 @@ class DeepMonitorTable(tk.Frame):
             iid=iid, text=f"{indent}{label}",
             values=("...", "...", "..."),
             tags=("na",))
-        self._store[iid] = {"current": None, "min": None, "max": None, "type": dtype}
+        self._store[iid] = {"current": None, "min": None, "max": None, "type": dtype,
+                            "label": f"{indent}{label}"}
 
     # ── POPULATE TREE ─────────────────────────────────────────────────────────
 
@@ -283,19 +290,27 @@ class DeepMonitorTable(tk.Frame):
 
         t_sub = self._sub(cpu, "Temperatures", "temp")
         self._row(t_sub, "cpu_t_pkg",      "Package",    "temp")
-        self._row(t_sub, "cpu_t_core_max", "Core (Max)", "temp")
         n_log = (psutil.cpu_count(logical=True) if psutil else 0) or 0
-        for i in range(min(n_log, 8)):
-            self._row(t_sub, f"cpu_t_c{i}", f"Core #{i}", "temp")
+        if psutil and hasattr(psutil, "sensors_temperatures"):
+            self._row(t_sub, "cpu_t_core_max", "Core (Max)", "temp")
+        # per-core temperatures come only from psutil.sensors_temperatures,
+        # which Windows does not have: rows that stayed "..." forever
+        if psutil and hasattr(psutil, "sensors_temperatures"):
+            for i in range(n_log):
+                self._row(t_sub, f"cpu_t_c{i}", f"Core #{i}", "temp")
 
         u_sub = self._sub(cpu, "Utilization", "util")
         self._row(u_sub, "cpu_util",  "Processor", "util")
-        for i in range(min(n_log, 8)):
+        # every logical core (was the first 8: an i5-12400F has 12)
+        for i in range(n_log):
             self._row(u_sub, f"cpu_u_c{i}", f"Core #{i}", "util")
 
         c_sub = self._sub(cpu, "Clocks", "clk")
         self._row(c_sub, "cpu_clk_cur",  "Current",    "mhz")
         self._row(c_sub, "cpu_clk_base", "Base speed", "mhz")
+
+        v_sub = self._sub(cpu, "Voltages", "clk")
+        self._row(v_sub, "cpu_vcore", "Vcore", "volt")
 
         # ── GPU ──────────────────────────────────────────────────────────────
         gpu = self._cat("GPU", "")
@@ -310,6 +325,21 @@ class DeepMonitorTable(tk.Frame):
         gm_sub = self._sub(gpu, "Memory", "mem")
         self._row(gm_sub, "gpu_mem_used",  "Used",  "mb")
         self._row(gm_sub, "gpu_mem_total", "Total", "mb")
+
+        gf_sub = self._sub(gpu, "Cooling", "clk")
+        self._row(gf_sub, "gpu_fan", "Fan", "pct")
+
+        # ── Motherboard (2026-11-21): rails, every board temperature, fans;
+        # rows for temperatures and fans appear as the sensors report them
+        mb = self._cat("Motherboard", "")
+        self._mb_t = self._sub(mb, "Temperatures", "temp")
+        self._mb_v = self._sub(mb, "Voltages", "clk")
+        self._row(self._mb_v, "mb_volt_12v", "+12V", "volt")
+        self._row(self._mb_v, "mb_volt_5v", "+5V", "volt")
+        self._row(self._mb_v, "mb_volt_33v", "+3.3V", "volt")
+        self._mb_f = self._sub(mb, "Fans", "clk")
+        self._tree.insert(mb, 0, iid="mb_none", values=("", "", ""), tags=("na",),
+                          text="      No board sensors: they need LibreHardwareMonitor with its web server")
 
         # ── RAM ──────────────────────────────────────────────────────────────
         mem = self._cat("Memory", "")
@@ -353,6 +383,7 @@ class DeepMonitorTable(tk.Frame):
     def _fetch_all(self):
         self._upd_cpu()
         self._upd_gpu()
+        self._upd_board()
         self._upd_memory()
         self._upd_storage()
 
@@ -389,7 +420,7 @@ class DeepMonitorTable(tk.Frame):
                     self._set("cpu_t_pkg",      pkg_val,  "temp")
                 if core_max is not None:
                     self._set("cpu_t_core_max", core_max, "temp")
-                for i, e in enumerate(cores_only[:8]):
+                for i, e in enumerate(cores_only):
                     k = f"cpu_t_c{i}"
                     if k in self._store:
                         self._set(k, e.current, "temp")
@@ -399,20 +430,35 @@ class DeepMonitorTable(tk.Frame):
         # Utilization
         try:
             if psutil:
-                self._set("cpu_util", psutil.cpu_percent(), "util")
-                for i, pct in enumerate((psutil.cpu_percent(percpu=True) or [])[:8]):
+                # own measuring window (utils.cpu_sampler): psutil's shared one
+                # was reset by the collector and showed 0.0 % here (2026-11-21)
+                from utils.cpu_sampler import percent as _cpu_pct
+                self._set("cpu_util", _cpu_pct("deepmonitor"), "util")
+                for i, pct in enumerate(_cpu_pct("deepmonitor", percpu=True) or []):
                     k = f"cpu_u_c{i}"
                     if k in self._store:
                         self._set(k, float(pct), "util")
         except Exception:
             pass
 
-        # Clocks
+        # Clocks. psutil reports the BASE clock on Windows ("2500 MHz" on an
+        # i5-12400F running at 4400); the collector measures the real one, so
+        # "Current" takes it from there when it is fresh (2026-11-21)
         try:
             if psutil:
                 freq = psutil.cpu_freq()
-                if freq:
+                real = None
+                try:
+                    from hck_gpt.data import live_sensors as _ls
+                    if _ls.is_fresh(10.0):
+                        real = _ls.get("cpu_mhz")
+                except Exception:
+                    real = None
+                if real and real > 0:
+                    self._set("cpu_clk_cur", float(real), "mhz")
+                elif freq:
                     self._set("cpu_clk_cur", freq.current, "mhz")
+                if freq:
                     base = freq.min if freq.min and freq.min > 0 else freq.max
                     if base:
                         self._set("cpu_clk_base", base, "mhz")
@@ -484,6 +530,104 @@ class DeepMonitorTable(tk.Frame):
                     pass
         except Exception:
             pass
+
+    # ── Board, Vcore, GPU fan; false sensors marked (2026-11-21) ──────────────
+    def _ensure(self, parent, iid, label, dtype):
+        if iid not in self._store:
+            self._row(parent, iid, label, dtype)
+
+    def _val(self, iid, v, dtype, reason=None):
+        """Show one reading. A reason from core/sensor_sanity.py either
+        marks the row as a false sensor (value greyed, min/max untouched)
+        or adds a note (GPU fan quiet mode)."""
+        store = self._store.get(iid)
+        if store is None or v is None:
+            return
+        try:
+            v = float(v)
+        except (TypeError, ValueError):
+            return
+        if v < 0:
+            return
+        try:
+            from core.sensor_sanity import reason_text
+            from utils.i18n import get_lang
+            note = reason_text(reason, "en" if get_lang() == "en" else "pl", short=True) if reason else ""
+        except Exception:
+            note = ""
+        if reason in ("impossible", "jumps", "stuck"):
+            fmt_fn = _FMTS.get(dtype, _FMTS["pct"])[0]
+            store["current"] = None
+            try:
+                self._tree.item(iid, text=f"{store['label']}  ·  {note}",
+                                values=(fmt_fn(v) + "  ✗", "—", "—"), tags=("fake",))
+            except Exception:
+                pass
+            return
+        self._set(iid, v, dtype)
+        try:
+            self._tree.item(iid, text=f"{store['label']}  ·  {note}" if note else store["label"])
+            if reason == "stopped_hot":
+                self._tree.item(iid, tags=("hot",))
+        except Exception:
+            pass
+
+    @staticmethod
+    def _slug(name):
+        return "".join(c if c.isalnum() else "_" for c in str(name).lower())[:40]
+
+    def _upd_board(self):
+        try:
+            from hck_gpt.data import live_sensors as ls
+            snap = ls.snapshot()
+            if not ls.is_fresh(15.0):
+                return
+        except Exception:
+            return
+        flags = snap.get("sensor_flags") or {}
+        raw = snap.get("mb_raw") or {}
+
+        def _raw(k):
+            return raw.get(k, snap.get(k, -1.0))
+
+        self._val("cpu_vcore", _raw("mb_volt_vcore"), "volt", flags.get("mb_volt_vcore"))
+        try:
+            from core.sensor_sanity import gpu_fan_state
+            st = gpu_fan_state(snap.get("gpu_fan_pct", -1), snap.get("gpu_load", -1),
+                               snap.get("gpu_temp", -1))
+        except Exception:
+            st = None
+        self._val("gpu_fan", snap.get("gpu_fan_pct", -1), "pct", st)
+
+        if snap.get("mb_source") and self._tree.exists("mb_none"):
+            self._tree.delete("mb_none")
+        temps = snap.get("mb_temps") or []
+        if temps:
+            seen = set()
+            for t in temps:
+                iid = "mbt_" + self._slug(t.get("name"))
+                if iid in seen:
+                    continue
+                seen.add(iid)
+                self._ensure(self._mb_t, iid, t.get("name", "Temperature"), "temp")
+                self._val(iid, t.get("c"), "temp", t.get("flag"))
+        else:
+            for key, label in (("mb_temp_sys", "System"), ("mb_temp_vrm", "VRM")):
+                v = _raw(key)
+                if v is not None and v >= 0:
+                    self._ensure(self._mb_t, key, label, "temp")
+                    self._val(key, v, "temp", flags.get(key))
+        for key in ("mb_volt_12v", "mb_volt_5v", "mb_volt_33v"):
+            self._val(key, _raw(key), "volt", flags.get(key))
+        try:
+            from core.sensor_sanity import FAN_MAX_RPM
+        except Exception:
+            FAN_MAX_RPM = 15000
+        for f in snap.get("fans") or []:
+            iid = "fan_" + self._slug(f.get("name"))
+            self._ensure(self._mb_f, iid, f.get("name", "Fan"), "rpm")
+            rpm = f.get("rpm", -1)
+            self._val(iid, rpm, "rpm", "impossible" if (rpm or 0) > FAN_MAX_RPM else None)
 
     # ── CORE SET ──────────────────────────────────────────────────────────────
 

@@ -2,6 +2,7 @@
 MY PC - Hardware & Health
 """
 
+from utils.cpu_sampler import percent as _cpu_pct  # own CPU window (utils/cpu_sampler.py)
 from utils.fonts import UI as _FONT_UI, HDR as _FONT_HDR, HEAVY as _FONT_HEAVY, LIGHT as _FONT_LIGHT  # noqa: F401
 import tkinter as tk
 import os
@@ -377,6 +378,23 @@ def _build_central(self, parent):
                        _t("my_pc.tooltip_cleanup"),
                        # the Cleanup page (2026-11-20)
                        lambda: _open_extra(self, "cleanup"))
+
+    # Row 1b (2026-11-28, Marcin's list): the Process Center deserved a tile
+    # of its own in My PC (it was reachable only from the sidebar and by
+    # clicking a process), and the new Turbo Boost page sits next to it
+    row1b = tk.Frame(left, bg="#0a0e14")
+    row1b.pack(fill="x")
+    r1b_left = tk.Frame(row1b, bg="#0a0e14")
+    r1b_left.pack(side="left", fill="both", expand=True, padx=(0, 1))
+    r1b_right = tk.Frame(row1b, bg="#0a0e14")
+    r1b_right.pack(side="left", fill="both", expand=True, padx=(1, 0))
+    _create_action_btn(r1b_left, "◉", _t("my_pc.process_center"), "#a3e635", None,
+                       _t("my_pc.tooltip_process_center"),
+                       lambda: self.open_process_center() if hasattr(self, "open_process_center")
+                       else _open_extra(self, "process_center"))
+    _create_action_btn(r1b_right, "⚡", _t("my_pc.turbo_boost"), "#f87171", None,
+                       _t("my_pc.tooltip_turbo_boost"),
+                       lambda: _open_extra(self, "turbo_boost"))
 
     # Row 1.5: GAMING / In-Game overlay (replaces the device/task/export shortcuts)
     _create_gaming_tile(left, lambda: _open_gaming_home(self))
@@ -1521,6 +1539,16 @@ def _build_gaming_configurator(self, parent):
         _paint_ov()
 
         _mini_overlay_section(self, body)
+        # per-game profiles: overlay layout + TURBO when a game starts
+        try:
+            from ui.components.game_profiles_section import build_game_profiles_section
+
+            def _layout():
+                c = _gaming_load_cfg()
+                return (c.get("custom_metrics", _GAMING_PRESETS["default"][1]), c.get("style"))
+            build_game_profiles_section(body, _layout)
+        except Exception as exc:
+            print(f"[gaming] game profiles: {exc}")
 
     # ── STATE: intro (entry) ────────────────────────────────────────────────
     def _render_intro():
@@ -2162,7 +2190,7 @@ def _build_hey_user_table(self, parent):
                 return
 
             # ── CPU data ──────────────────────────────────────────────────
-            cpu_load  = psutil.cpu_percent(interval=None)
+            cpu_load  = _cpu_pct("yourpc")
             # the real clock from the live collector (psutil gives the base
             # clock on Windows: "2500 MHz" and a false LOW badge, 2026-11-20)
             try:
@@ -3580,7 +3608,7 @@ except Exception:
     _HAS_PROC_LIB_YP = False
 
 _PROC_TIP: dict = {"win": None}
-# the main window, for process_ref's double click (set by build_yourpc_page)
+# the main window, for process_ref's click (set by build_yourpc_page)
 _APP_REF: dict = {"app": None}
 
 
@@ -3683,7 +3711,7 @@ def _render_proc_rows(parent, procs, metric_key, bar_color, kind, now):
         _name_lbl = tk.Label(row, text=name_s, font=(_BODY, 7),
                              bg=BG, fg="#94a3b8", anchor="w")
         _name_lbl.pack(side="left", padx=(2, 2), fill="x", expand=True)
-        # the program-wide process card; double click -> Process Center
+        # the program-wide process card; click -> Process Center
         try:
             from ui.components import process_ref as _pref
             _pref.bind([row] + list(row.winfo_children()), name,

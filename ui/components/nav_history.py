@@ -39,6 +39,7 @@ _NAMES = {
     "cleanup":           {"pl": "Oczyszczanie", "en": "Cleanup"},
     "health_report":     {"pl": "Raport zdrowia", "en": "Health report"},
     "profile":           {"pl": "Twój profil", "en": "Your profile"},
+    "turbo_boost":       {"pl": "Turbo Boost", "en": "Turbo Boost"},
     "activity_cpu":      {"pl": "Historia CPU", "en": "CPU history"},
     "activity_ram":      {"pl": "Historia RAM", "en": "RAM history"},
     "activity_gpu":      {"pl": "Historia GPU", "en": "GPU history"},
