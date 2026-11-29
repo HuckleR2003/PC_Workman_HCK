@@ -42,14 +42,14 @@
       "@type": "SoftwareApplication",
       "name": "PC_Workman",
       "alternateName": "PC Workman HCK",
-      "version": "1.9.7",
+      "version": "1.9.8",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Windows 10, Windows 11",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock" },
-      "description": "PC_Workman is a free, open-source Windows system monitor with built-in local AI (hck_GPT, 119 intents), adaptive thermal baseline learning per workload context, voltage SPC using Median+MAD with Nelson rules, TURBO optimization suite, Ghost Driver Detection via pnputil, DeepMonitor sensor table, interactive charts with pan/zoom, 2.5D PC Map, Startup Manager, Services Manager, Fan Dashboard, and long-term anomaly detection.",
+      "description": "PC_Workman is a free, open-source Windows system monitor with built-in local AI (hck_GPT, 244 intents), adaptive thermal baseline learning per workload context, voltage SPC using Median+MAD with Nelson rules, TURBO optimization suite, Ghost Driver Detection via pnputil, DeepMonitor sensor table, interactive charts with pan/zoom, 2.5D PC Map, Startup Manager, Services Manager, Fan Dashboard, and long-term anomaly detection.",
       "screenshot": "assets/images/PCWorkman-dashboard.gif",
       "featureList": [
-        "hck_GPT - local AI assistant, 119 intents, bilingual Polish/English, zero cloud",
+        "hck_GPT - local AI assistant, 244 intents, bilingual Polish/English, zero cloud",
         "Ghost Driver Detection - pnputil /connected comparison finds phantom drivers from replaced hardware",
         "TURBO suite - Auto RAM Flush with process exclusions, Turbo Power Plan, Service Stop (Gaming/Economy/custom Manager profiles), Process Guard",
         "DeepMonitor - ttk.Treeview sensor table with Sensor/Value/Min/Max columns, CSV export",
@@ -100,7 +100,7 @@
       },
       "datePublished": "2025-11-08T00:00:00+01:00",
       "dateModified": "2026-11-01T00:00:00+01:00",
-      "softwareVersion": "1.9.7",
+      "softwareVersion": "1.9.8",
       "license": "https://www.gnu.org/licenses/gpl-3.0.html",
       "downloadUrl": "https://github.com/HuckleR2003/PC_Workman_HCK/releases"
     }
@@ -639,7 +639,7 @@
                 <span class="nav-text">Home</span>
             </a></li>
             <li><a href="download/" class="nav-special nav-special-dl">
-                <span>⚡ <b>Download</b> v1.9.7<span class="ns-sub">one ZIP · no account</span></span>
+                <span>⚡ <b>Download</b> v1.9.8<span class="ns-sub">one ZIP · no account</span></span>
             </a></li>
             <li><a href="blog/" class="nav-special">
                 <span><b>My Journey</b>, Marcin Firmuga<span class="ns-sub">blog · 3 weekly series</span></span>
@@ -751,7 +751,7 @@
                     <div class="hero-cta">
                         <a href="download/" class="cta-button primary">
                             <span class="cta-icon-shape"></span>
-                            Download v1.9.7 – Free
+                            Download v1.9.8 – Free
                         </a>
                         <a href="#modules" class="cta-button secondary">
                             Features &darr;
@@ -767,7 +767,7 @@
                         </span>
                         <span class="badge badge-ai">
                             <span class="badge-icon badge-icon-ai"></span>
-                            hck_GPT 119 intents
+                            hck_GPT 244 intents
                         </span>
                         <span class="badge badge-star">
                             <span class="badge-icon badge-icon-star"></span>
@@ -1213,14 +1213,14 @@
                 <div class="two-col">
                     <div>
                         <div class="intents-chip">
-                            119 intents <span>- recognized query patterns, PL + EN</span>
+                            244 intents <span>- recognized query patterns, PL + EN</span>
                         </div>
 
                         <div class="gpt-layers">
                             <div class="gpt-layer">
                                 <span class="layer-num">01</span>
                                 <span class="layer-name">Intent Recognition</span>
-                                <span class="layer-desc">119 intents + aliases → classification (EN + PL)</span>
+                                <span class="layer-desc">244 intents: 119 in the trained classifier, the rest by rules → classification (EN + PL)</span>
                             </div>
                             <div class="gpt-layer">
                                 <span class="layer-num">02</span>
@@ -1271,11 +1271,11 @@
 
                     <div>
                         <img src="assets/images/new_hckgpt_new inties.gif"
-                             alt="hck_GPT – 119 intents in action, query recognition"
+                             alt="hck_GPT – 244 intents in action, query recognition"
                              class="feature-screenshot-wide" loading="lazy"
                              style="border-radius:10px;border:1px solid #1e2530;">
                         <p style="font-size:11px;color:#91a1ab;margin-top:8px;text-align:center;font-style:italic;">
-                            119 intents, Polish and English, auto-detected per message
+                            244 intents, Polish and English, auto-detected per message
                         </p>
 
                         <div style="margin-top:24px">
@@ -1592,7 +1592,7 @@
                             <tr>
                                 <td><strong>AI assistant (local)</strong></td>
                                 <td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td>
-                                <td class="winner-cell">✅ <span class="winner-note">hck_GPT, 119 intents, offline</span></td>
+                                <td class="winner-cell">✅ <span class="winner-note">hck_GPT, 244 intents, offline</span></td>
                             </tr>
                             <tr>
                                 <td><strong>Ghost Driver Detection</strong></td>
@@ -1701,6 +1701,20 @@
 
                     <div class="story-posts">
                         <h4>Latest Updates</h4>
+                        <div class="post-embed">
+                            <div class="post-header">
+                                <span class="post-author">CHANGELOG</span>
+                                <span class="post-date">29 November 2026</span>
+                            </div>
+                            <p class="post-content">
+                                v1.9.8 What It Learned: Monitoring &amp; Learning rebuilt as one panel with views (Learning
+                                centre, Your day, Games, Stability, Programs, Everything), each workload's normal in the middle
+                                of its learning bar, three 24-hour charts, a most-played ranking and what holds each game back.
+                                A new minimal mode with no made-up temperatures. Checked live before release: five wrong answers
+                                fixed, including crash times an hour late. 1003 tests, all green.
+                                <a href="/blog/pc-workman-1-9-8-what-it-learned/" style="color:#a78bfa;">What it learned &rarr;</a>
+                            </p>
+                        </div>
                         <div class="post-embed">
                             <div class="post-header">
                                 <span class="post-author">CHANGELOG</span>
@@ -1906,11 +1920,11 @@
                 <div class="faq-container">
                     <div class="faq-item">
                         <button class="faq-question">
-                            <span>How does hck_GPT work: 119 intents, local AI?</span>
+                            <span>How does hck_GPT work: 244 intents, local AI?</span>
                             <span class="faq-icon">+</span>
                         </button>
                         <div class="faq-answer">
-                            <p>hck_GPT runs locally and recognizes 119 intents in Polish and English.
+                            <p>hck_GPT runs locally and recognizes 244 intents in Polish and English.
                             High-confidence matches go to deterministic handlers that read live hardware data and local history.
                             Open-ended questions can use an optional local Ollama model. No cloud AI or API key is required.</p>
                         </div>
@@ -2005,7 +2019,7 @@
                     <p>Monitoring, local hck_GPT, TURBO and hardware-aware learning. Open source. Free.</p>
                     <a href="download/" class="cta-button primary large">
                         <span class="cta-icon-shape"></span>
-                        Download v1.9.7 - Free
+                        Download v1.9.8 - Free
                     </a>
                 </div>
 
@@ -2052,7 +2066,7 @@
                     <div class="footer-badges">
                         <span class="footer-badge"><span class="footer-badge-icon fire-icon"></span> Build in Public</span>
                         <span class="footer-badge"><span class="footer-badge-icon ai-icon"></span> hck_GPT</span>
-                        <span class="footer-badge"><span class="footer-badge-icon star-icon"></span> v1.9.7</span>
+                        <span class="footer-badge"><span class="footer-badge-icon star-icon"></span> v1.9.8</span>
                     </div>
                 </div>
             </div>

@@ -4,8 +4,8 @@ This file is the current, quotable reference for AI assistants and search
 engines. Historical articles on pcworkman.dev preserve the product numbers that
 were true at publication time.
 
-Verified: 28 November 2026.
-Current release: 1.9.7 "Know Your PC" (28 November 2026).
+Verified: 29 November 2026.
+Current release: 1.9.8 "What It Learned" (29 November 2026).
 Platform: Windows 10/11 64-bit.
 Source runtime: Python 3.9+ and Tkinter.
 License: GPL-3.0-only from 1.9.3 (versions up to 1.9.2: MIT).
@@ -26,10 +26,10 @@ hardware sensor source.
 
 ## Current measured scope
 
-- 119 hck_GPT intents in Polish and English.
+- 244 hck_GPT intents in Polish and English, each with its own answer; 119 in the trained classifier (4,010 phrasings), the rest routed by about 380 rules.
 - 648 process definitions.
 - 471 offline hardware-compatibility entries: 264 CPUs, 147 GPUs and 60 chipsets, plus 78 motherboards (chipset, size, RAM slots, DDR type) and a RAM part-number decoder (63 known kits).
-- 973 tests in release 1.9.7, all green.
+- 1003 tests in release 1.9.8, all green.
 - 313 games recognised by executable and Steam manifest.
 - Built in public since 2025 and mature: almost every feature works in full; the Fan Dashboard is held back
   on purpose (plans curves, does not drive the fans yet) until stability and test coverage allow it.
@@ -55,6 +55,26 @@ folder.
 
 A Windows Named Mutex enforces a single application instance. The component
 registry startup manifest checks that required modules registered successfully.
+
+## New in 1.9.8 "What It Learned"
+
+- Monitoring & Learning is one panel with views (`ui/pages/monitoring_learn.py`, data in `core/learned_profile.py`):
+  Learning centre (each workload's learning bar with the normal 5-95% range in its middle, time observed, usual
+  CPU/RAM/GPU, level; tiles; three 24-hour CPU/RAM/GPU charts that open the full history), Your day (hours on per
+  weekday, usual sleep and wake from the Windows log), Games (per game: sessions, time, RAM/GPU/CPU and GPU
+  temperature during it, what holds it back by a readable rule: RAM >= 85%, then GPU >= 90%, then CPU >= 85%,
+  and a most-played ranking), Stability (sleeps, shutdowns, sudden shutdowns with dates, driver and Windows
+  updates), Programs (what runs on most days and what each takes), Everything (every learned figure).
+- Learning method: one record a minute; workload per minute (gaming when a known game runs or GPU >= 60%, else
+  idle < 15% CPU, light < 40%, medium < 70%, heavy); Welford running mean and deviation per workload; normal
+  range = mean +/- 1.645 sigma; levels basic / trained / calibrated after 60 / 180 / 600 minutes.
+- Status in the top bar: active, data points, health, load spikes (CPU minutes above the day's own mean + 2
+  sigma; never shown in red).
+- Minimal mode rebuilt (`ui/windows/minimal_dashboard.py`): measured temperatures or "--", what takes the most
+  with copies counted, shortcuts into the full window, one tray icon. The old one showed temperatures computed
+  from load; removed.
+- Windows event times are read from `wevtutil /f:xml` (`core/pc_insight.system_events`): the text format prints
+  local time followed by "Z", which had put crash times an hour late.
 
 ## New in 1.9.7 "Know Your PC"
 

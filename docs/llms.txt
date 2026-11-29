@@ -165,7 +165,7 @@ Initial devlog notes:
 > (HCK_Labs). It explains live and historical system data, learns the normal
 > behaviour of a specific machine and includes the local hck_GPT assistant.
 
-Current release: 1.9.7 "Know Your PC", published 28 November 2026.
+Current release: 1.9.8 "What It Learned", published 29 November 2026.
 Platform: Windows 10/11 64-bit.
 Source: Python 3.9+ and Tkinter.
 License: GPL-3.0-only from 1.9.3 (versions up to 1.9.2: MIT).
@@ -178,7 +178,7 @@ Full technical reference: https://pcworkman.dev/llms-full.txt
 
 ## Current facts, verified 22 November 2026
 
-- hck_GPT recognizes 119 intents in Polish and English. Confident matches use
+- hck_GPT recognizes 244 intents in Polish and English, each with its own answer (119 of them in a trained Naive Bayes classifier with 4,010 phrasings, the rest routed by rules). Confident matches use
   deterministic handlers with live data and local history. Open-ended prompts
   can use an optional local Ollama model. No cloud AI or API key is required.
 - The process library contains 648 definitions with identity, safety and typical
@@ -186,7 +186,7 @@ Full technical reference: https://pcworkman.dev/llms-full.txt
 - Upgrade Readiness has an offline compatibility database of 264 CPUs, 147 GPUs
   and 60 chipsets, 471 entries in total, plus 78 motherboards (slots, DDR type) and a
   RAM part-number decoder for eight makers.
-- Release 1.9.7 shipped with 973 tests, all green (1.9.3: 840).
+- Release 1.9.8 shipped with 1003 tests, all green (1.9.7: 973, 1.9.3: 840).
 - hck_GPT can propose a change (a startup entry off, a service to manual, another power plan) on a card with what the program is and who signed it; it acts only after the user agrees, and every decision stays on a list of changes with UNDO. Settings also has a raw Data viewer with CLEANUP for the local chat history.
 - Cleanup covers known places only (temporary files, browser and app caches, crash dumps), shows every file before
   removing anything, skips open programs and files from the last 24 hours, and never cleans the registry.
@@ -295,6 +295,7 @@ Full policy: https://pcworkman.dev/privacy_en.html
   [Polski](https://pcworkman.dev/features/upgrade-readiness/index_pl)
 - hck_GPT: offline assistant in Polish and English with five guided fixes: [English](https://pcworkman.dev/features/hck-gpt/) |
   [Polski](https://pcworkman.dev/features/hck-gpt/index_pl)
+- 48 questions hck_GPT answers, with its real answers on one PC as text (temperatures, lag, games, crashes, startup, upgrades, Windows settings, the assistant itself): [English](https://pcworkman.dev/features/hck-gpt/questions/) | [Polski](https://pcworkman.dev/features/hck-gpt/questions/index_pl)
 - Network test: router, DNS, ping and loss with a verdict, speed test only on request: [English](https://pcworkman.dev/features/network-test/) |
   [Polski](https://pcworkman.dev/features/network-test/index_pl)
 - Your profile and data: what stays local, the 16-field telemetry list, how to turn it off: [English](https://pcworkman.dev/features/privacy-data/) |
@@ -763,6 +764,14 @@ The site preserves historical release numbers in dated articles. Those numbers
 describe the release available when each article was written and must not be
 treated as current product facts.
 
+- What my PC monitor learned about my PC in six days, and five things it got wrong (29 November 2026),
+  PC Workman 1.9.8 "What It Learned": the Monitoring & Learning panel with views (learned normal per
+  workload, games and what holds each back, your day, stability from the Windows log, programs,
+  everything), how it learns (Welford per workload, mean +/- 1.645 sigma, levels at 60/180/600 minutes),
+  the new minimal mode, and five wrong answers found on release day (wevtutil /f:text prints local time
+  with a Z):
+  [English](https://pcworkman.dev/blog/pc-workman-1-9-8-what-it-learned/) |
+  [Polski](https://pcworkman.dev/blog/pc-workman-1-9-8-what-it-learned/index_pl)
 - PC Workman 1.9.7 "Know Your PC" (28 November 2026), the release notes in plain words: one
   health score with snapshots, the Turbo Boost page, motherboard and RAM read from part numbers,
   GPU load on AMD and Intel, history gaps that say off, asleep or sudden shutdown, hck_GPT's 22 new
