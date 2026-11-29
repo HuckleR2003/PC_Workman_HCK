@@ -385,19 +385,19 @@ def build_guide_page(win, parent):
                    L("Pełna lista: CHANGELOG.md", "The full list: CHANGELOG.md"), accent=EMERALD)
     g = _grid(sf, cols=4)
     news = [
-        # 1.9.2 (2026-11-21)
-        (EMERALD, L("Oczyszczanie", "Cleanup"),
-         L("Pliki tymczasowe, pamięć przeglądarek i aplikacji, Kosz. Wynik analizy z paskami, usuwa tylko to, co zaznaczysz.",
-           "Temporary files, browser and app caches, the Recycle Bin. A scan with bars; it removes only what you tick.")),
-        (BLUE, L("Centrum procesów", "Process Center"),
-         L("Każdy proces: co to jest, ile kosztuje teraz i przez 7 dni, czy można go zamknąć.",
-           "Every process: what it is, what it costs now and over 7 days, whether it can be closed.")),
-        (VIOLET, L("Test internetu", "Internet test"),
-         L("„Sprawdź internet”, „jaki mam ping”: test połączenia, ocena i kroki, na życzenie pomiar prędkości.",
-           "\"Check my internet\", \"what's my ping\": a connection test, a verdict and steps, a speed test on request.")),
-        (AMBER, L("Mapa PC i gry", "PC map and games"),
-         L("Nowa mapa podzespołów z temperaturami. Baza 228 gier z gatunkami i powitaniami.",
-           "A new parts map with temperatures. A library of 228 games with genres and greetings.")),
+        # 1.9.8 What It Learned (2026-11-29)
+        (EMERALD, L("Czego się nauczył", "What it learned"),
+         L("Monitoring & Learning: norma każdego obciążenia, Twój dzień, gry, stabilność i programy w jednym panelu z widokami.",
+           "Monitoring & Learning: the normal for each workload, your day, games, stability and programs in one panel with views.")),
+        (BLUE, L("Wykresy i ranking gier", "Charts and top games"),
+         L("Ostatnie 24 h CPU, RAM i GPU pod Centrum nauki, a przy grach ranking najdłużej granych.",
+           "The last 24 h of CPU, RAM and GPU under the Learning centre, and a ranking of the most played games.")),
+        (AMBER, L("Nowy tryb mini", "New Minimal mode"),
+         L("Jeden ekran w rogu: karty z ostatnią minutą, prawdziwe temperatury, co najwięcej zużywa i skróty do pełnego okna.",
+           "One screen in the corner: cards with the last minute, real temperatures, what takes the most and shortcuts to the full window.")),
+        (VIOLET, L("Historia i czat", "History and chat"),
+         L("Przerwy w historii jako banery: wyłączony, uśpiony, nagłe wyłączenie. hck_GPT rozumie dużo więcej pytań i zna 22 nowe tematy.",
+           "Gaps in the history as banners: off, asleep, sudden shutdown. hck_GPT understands many more questions and knows 22 new subjects.")),
     ]
     for i, (col, t, b) in enumerate(news):
         _card(g, col, t, b, 0, i, cols=4)

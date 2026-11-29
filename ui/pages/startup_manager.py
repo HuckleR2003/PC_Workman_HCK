@@ -62,7 +62,19 @@ PANEL_DIV     = "#111a26"       # divider between left/right panels
 QUEUED_BG     = "#0d0915"       # queued-entry tint in list
 
 _IC = {"high": RED,   "medium": AMBER, "low": GREEN}
-_IL = {"high": "H",   "medium": "M",   "low": "L"}
+# impact letters per language (2026-11-21: the Polish page said "Duży wpływ"
+# in the header and "H" on the rows)
+_IL_BY_LANG = {"pl": {"high": "D", "medium": "Ś", "low": "M"},
+               "en": {"high": "H", "medium": "M", "low": "L"}}
+
+
+def _il(impact: str) -> str:
+    try:
+        from utils.i18n import get_lang
+        lang = "en" if get_lang() == "en" else "pl"
+    except Exception:
+        lang = "en"
+    return _IL_BY_LANG[lang].get(impact, "?")
 _IB = {"high": "#1c0808", "medium": "#1c1008", "low": "#081c0e"}
 _IF = {"high": "#fca5a5", "medium": "#fcd34d", "low": "#86efac"}
 
@@ -602,6 +614,37 @@ def _bind_scroll(widget, canvas):
     widget.bind("<MouseWheel>", _scroll, add="+")
 
 
+# ── Click: "Turn off" or "Ask hck_GPT" (2026-11-28) ──────────────────────────
+# A click used to queue the entry at once. Someone who does not know what
+# "RtkAudUService" is wants to ask first: a click now opens a small menu at
+# the mouse with both. An entry already queued leaves the queue on a click,
+# as before (no menu needed to undo).
+
+_HOST = {"app": None}          # the main window, set by build_startup_manager_page
+
+
+def ask_question(entry: dict) -> tuple[str, str]:
+    name = entry.get("name") or entry.get("exe") or "?"
+    q = {"pl": f"Co to jest {name} w autostarcie i czy mogę to wyłączyć?",
+         "en": f"What is {name} at startup and can I turn it off?"}
+    return q["pl"], q["en"]
+
+
+def _click_menu(event, entry: dict, on_queue, queued_ids: set) -> None:
+    if entry.get("id") in (queued_ids or set()):
+        on_queue(entry)
+        return
+    from ui.components.ask_gpt import ask, choice_menu, lang
+    pl = lang() == "pl"
+    q_pl, q_en = ask_question(entry)
+    items = [("Wyłącz" if pl else "Turn off", lambda: on_queue(entry))]
+    if getattr(_HOST["app"], "gpt_panel", None) is not None:
+        items.append(("Zapytaj hck_GPT" if pl else "Ask hck_GPT",
+                      lambda: ask(_HOST["app"], q_pl, q_en)))
+    if len(items) == 1 or choice_menu(event, items) is None:
+        on_queue(entry)          # no chat, or no menu: the old one-click queue
+
+
 # ── Compact entry row (click-to-queue) ───────────────────────────────────────
 
 def _compact_row(parent, entry: dict, prefs: dict,
@@ -662,12 +705,23 @@ def _compact_row(parent, entry: dict, prefs: dict,
                      padx=4, pady=1).pack(side="left", padx=(4, 0))
 
     if not is_dis:
-        tag = tk.Label(line1, text=_IL.get(impact, "?"),
+        tag = tk.Label(line1, text=_il(impact),
                        font=(_F, 7, "bold"),
                        bg=_IB.get(impact, "#111"),
                        fg=_IF.get(impact, SUB),
                        padx=4, pady=1)
         tag.pack(side="left", padx=(5, 0))
+        # measured cost at startup: median CPU seconds in the first 3 minutes
+        try:
+            from core.boot_cost import entry_cost
+            _c = entry_cost(entry.get("exe") or "", _BOOT["d"]) if _BOOT["d"] else None
+        except Exception:
+            _c = None
+        if _c:
+            _cs = f"{_c['cpu_s']:.1f}".replace(".", ",") if _sx("boot_chip").startswith("Start ") else f"{_c['cpu_s']:.1f}"
+            tk.Label(line1, text=_sx("cost_tip", s=_cs), font=(_F, 7),
+                     bg=base_bg, fg=RED if _c["cpu_s"] >= 10 else AMBER if _c["cpu_s"] >= 3 else SUB
+                     ).pack(side="left", padx=(5, 0))
     else:
         tk.Label(line1, text="OFF", font=(_F, 7),
                  bg=base_bg, fg=MUTED).pack(side="left", padx=(6, 0))
@@ -734,7 +788,7 @@ def _compact_row(parent, entry: dict, prefs: dict,
     # Click handler - only for active (non-disabled) entries
     if not is_dis:
         def _click(e, _entry=entry):
-            on_queue(_entry)
+            _click_menu(e, _entry, on_queue, queued_ids)
         for w in all_w:
             w.bind("<Button-1>", _click, add="+")
 
@@ -937,12 +991,12 @@ def _actionable_row(parent: tk.Frame, entry: dict, on_queue, queued_ids: set,
             if entry.get("_task")
             else _t("startup_manager.kind_uwp", "Microsoft Store app (⊞)"))
     _Tooltip(row, _t("startup_manager.row_tip",
-                     "{kind} - click to add it to the disable list.\n"
+                     "{kind} - click: turn it off, or ask hck_GPT what it is.\n"
                      "Fully reversible in the Disabled tab.", kind=kind)
                   + f"\n{entry.get('reg_path','')}")
 
     def _click(e, _entry=entry):
-        on_queue(_entry)
+        _click_menu(e, _entry, on_queue, queued_ids)
     for w in (row, body, line1, name_l, exe_l):
         w.bind("<Button-1>", _click)
     tk.Frame(parent, bg=SEP, height=1).pack(fill="x")
@@ -1086,9 +1140,20 @@ _SX = {
                      "en": "  ⚠  Not running as administrator: entries for all users (HKLM) cannot be changed. Run PC Workman as administrator."},
     "store_title": {"pl": "Wersja ze Sklepu", "en": "Store version"},
     "scanning": {"pl": "Sprawdzam, co startuje z Windows…", "en": "Scanning startup entries…"},
+    "boot_chip": {"pl": "Start Windows", "en": "Windows start"},
+    "boot_admin": {"pl": "tylko jako admin", "en": "admin only"},
+    "boot_wait": {"pl": "po restarcie", "en": "after a restart"},
+    "boot_cmp": {"pl": "Start Windows przed ostatnią zmianą autostartu: {b} s, po: {a} s (mediana).",
+                 "en": "Windows start before the last startup change: {b} s, after: {a} s (median)."},
+    "cost_tip": {"pl": "⏱ {s} s CPU", "en": "⏱ {s} s CPU"},
     "store_skip": {"pl": "Tych wpisów nie wyłączę z wersji ze Sklepu (Windows zapisałby zmianę tylko w prywatnej kopii rejestru tej aplikacji):\n\n{names}\n\nOtworzyć Menedżer zadań na stronie Aplikacje autostartu?",
                    "en": "I cannot disable these from the Store version (Windows would only change this app's private copy of the registry):\n\n{names}\n\nOpen Task Manager on its Startup apps page?"},
 }
+
+
+# boot cost per entry and Windows start time (core/boot_cost.py, 2026-11-21);
+# loaded once per render, read by every row
+_BOOT = {"d": None}
 
 
 def _sx(k, **kw):
@@ -1114,6 +1179,7 @@ def _store_blocked(entry) -> bool:
         return False
 
 def build_startup_manager_page(host, parent: tk.Frame):
+    _HOST["app"] = host          # "Ask hck_GPT" in the click menu
     prefs = _load_prefs()
 
     page = tk.Frame(parent, bg=BG)
@@ -1279,7 +1345,22 @@ def _render(page: tk.Frame, entries: list[dict], prefs: dict, host=None):
     _chip(chips_row, _ptx("sm_total"),   len(entries), TEXT)
     _chip(chips_row, _ptx("sm_high"),    n_high,        RED)
     _chip(chips_row, _ptx("sm_flagged"), len(flagged),  AMBER)
+    # Windows start time: Windows' own number, readable only as admin
+    try:
+        from core import boot_cost as _bc
+        _BOOT["d"] = _bc._load()
+        _bs = _bc.boot_summary(_BOOT["d"], _bc.last_startup_change())
+        if _bs["median_s"]:
+            _chip(chips_row, _sx("boot_chip"), f"{_bs['median_s']:.0f} s", GREEN if _bs["median_s"] < 40 else AMBER)
+        else:
+            _chip(chips_row, _sx("boot_chip"), _sx("boot_wait" if _is_admin() else "boot_admin"), SUB)
+    except Exception:
+        _bs = {}
 
+    if _bs.get("before_s") and _bs.get("after_s"):
+        tk.Label(header_block, text=_sx("boot_cmp", b=f"{_bs['before_s']:.0f}", a=f"{_bs['after_s']:.0f}"),
+                 font=(_F, 8), bg=BG, fg=GREEN if _bs["after_s"] < _bs["before_s"] else AMBER,
+                 anchor="w").pack(fill="x", padx=16, pady=(2, 0))
     tk.Frame(header_block, bg=BORDER, height=1).pack(fill="x", padx=16, pady=(6, 0))
 
     # ── Tab bar - only 2 tabs: Startup Menu + Disabled ───────────────────────
@@ -1420,6 +1501,18 @@ def _render(page: tk.Frame, entries: list[dict], prefs: dict, host=None):
         for it in items:
             if not _disable_entry(it["payload"]):
                 failed.append(it["label"])
+        # a receipt like every other optimisation (2026-11-21); the effect
+        # shows at the next start, and the receipt says so instead of
+        # pretending a before/after of the next 20 seconds proves anything
+        done = len(items) - len(failed)
+        if done:
+            try:
+                from core.opt_receipts import record as _receipt
+                _receipt(f"Startup: {done} off", detail=(
+                    ", ".join(it["label"] for it in items if it["label"] not in failed)[:40]
+                    + " (effect after restart)"))
+            except Exception:
+                pass
 
         _save_prefs(prefs)
         queued_ids.clear()

@@ -63,9 +63,36 @@ _TX = {
     "tel_on": {"pl": "Wysyłany jest tylko anonimowy raport o sprzęcie (modele części, ekrany, wersja Windows, czas pracy programu). Nigdy pliki, nazwy ani procesy.",
                "en": "Only an anonymous hardware snapshot is sent (part models, screens, Windows version, how long the app ran). Never files, names or processes."},
     "tel_off": {"pl": "Nic nie jest wysyłane: telemetria jest wyłączona.", "en": "Nothing is sent: telemetry is off."},
-    "delete": {"pl": "Usunięcie danych: zamknij PC Workman i usuń folder data obok programu (w wersji ze Sklepu: %LOCALAPPDATA%\\PC_Workman_HCK). Przed tym możesz je wyeksportować.",
-               "en": "To delete the data: close PC Workman and delete the data folder next to it (Store version: %LOCALAPPDATA%\\PC_Workman_HCK). Export it first if you like."},
+    "delete": {"pl": "Usuń moje dane kasuje historię, wyuczone normy, notatki, ustawienia i wiedzę hck_GPT z tego komputera. Program zostaje. Przed tym możesz je wyeksportować.",
+               "en": "Delete my data removes the history, the learned normals, notes, settings and hck_GPT's knowledge from this PC. The program stays. Export it first if you like."},
+    "del_btn": {"pl": "Usuń moje dane…", "en": "Delete my data…"},
+    "del_title": {"pl": "Usunąć Twoje dane?", "en": "Delete your data?"},
+    "del_ask": {"pl": "PC Workman usunie {n} plików ({mb} MB): historię, wyuczone normy, notatki, ustawienia i wiedzę hck_GPT. Tego nie da się cofnąć.\n\nUsunięcie nastąpi przy następnym uruchomieniu programu (baza historii jest teraz otwarta). Eksport zrobisz przyciskiem obok, zanim zamkniesz program.\n\nUsunąć?",
+                "en": "PC Workman will remove {n} files ({mb} MB): the history, learned normals, notes, settings and hck_GPT's knowledge. This cannot be undone.\n\nIt happens at the next start (the history database is open now). Export first with the button next to it, before you close the app.\n\nDelete?"},
+    "del_pending": {"pl": "Usunięcie zaplanowane: stanie się przy następnym uruchomieniu.", "en": "Deletion planned: it happens at the next start."},
+    "del_cancel": {"pl": "Anuluj usunięcie", "en": "Cancel deletion"},
     "exported": {"pl": "✓ Zapisano: {p}", "en": "✓ Saved: {p}"},
+    # Load data from PC Workman (2026-11-28)
+    "import": {"pl": "Wczytaj dane z PC Workmana", "en": "Load data from PC Workman"},
+    "imp_pick": {"pl": "Wybierz ZIP wyeksportowany z PC Workmana", "en": "Choose a ZIP exported from PC Workman"},
+    "imp_title": {"pl": "Wczytać te dane?", "en": "Load this data?"},
+    "imp_ask": {"pl": "W pliku: {n} plików ({mb} MB){h}{k}.\n\nDane z pliku zastąpią obecne na tym komputerze. Obecne dane zostaną najpierw skopiowane do folderu kopii zapasowej, nic nie przepadnie.\n\nWczytanie nastąpi przy następnym uruchomieniu programu (baza historii jest teraz otwarta). Wczytać?",
+                "en": "In the file: {n} files ({mb} MB){h}{k}.\n\nThe data from the file replaces the data on this PC. The current data is copied to a backup folder first, nothing is lost.\n\nIt happens at the next start (the history database is open now). Load it?"},
+    "imp_h": {"pl": ", w tym historia", "en": ", including the history"},
+    "imp_k": {"pl": " i wiedza hck_GPT", "en": " and hck_GPT's knowledge"},
+    "imp_restart": {"pl": "Dane czekają na wczytanie. Uruchomić PC Workman ponownie teraz?",
+                    "en": "The data is waiting to be loaded. Restart PC Workman now?"},
+    "imp_pending": {"pl": "Wczytanie danych zaplanowane: stanie się przy następnym uruchomieniu.",
+                    "en": "Loading the data is planned: it happens at the next start."},
+    "imp_err": {"not_zip": {"pl": "To nie jest plik ZIP.", "en": "This is not a ZIP file."},
+                "not_ours": {"pl": "To nie jest eksport PC Workmana (brak README_IMPORT.txt albo nieznane pliki).",
+                             "en": "This is not a PC Workman export (no README_IMPORT.txt or unknown files)."},
+                "unsafe": {"pl": "Plik zawiera niebezpieczne ścieżki. Nic nie zostało wczytane.",
+                           "en": "The file has unsafe paths. Nothing was loaded."},
+                "too_big": {"pl": "Plik jest podejrzanie duży. Nic nie zostało wczytane.",
+                            "en": "The file is suspiciously large. Nothing was loaded."},
+                "bad_file": {"pl": "Jeden z plików w środku jest uszkodzony. Nic nie zostało wczytane.",
+                             "en": "One of the files inside is damaged. Nothing was loaded."}},
 }
 
 
@@ -178,12 +205,51 @@ def build_profile_page(app, parent):
         except Exception:
             pass
 
+    def _import():
+        """Load a ZIP made by "Export my data" (2026-11-28): check it, ask,
+        stage it for the next start, offer a restart."""
+        from tkinter import filedialog, messagebox
+        from core import data_import
+        path = filedialog.askopenfilename(title=_tx("imp_pick", lang),
+                                          filetypes=[("ZIP", "*.zip")], parent=root)
+        if not path:
+            return
+        info = data_import.inspect(path)
+        if not info.get("ok"):
+            status["lbl"].config(text=_TX["imp_err"][info.get("error", "bad_file")][lang],
+                                 fg="#f87171")
+            return
+        ask = _tx("imp_ask", lang, n=info["files"], mb=info["mb"],
+                  h=_tx("imp_h", lang) if info["history"] else "",
+                  k=_tx("imp_k", lang) if info["knowledge"] else "")
+        if not messagebox.askyesno(_tx("imp_title", lang), ask, parent=root):
+            return
+        res = data_import.stage(path)
+        if not res.get("ok"):
+            status["lbl"].config(text=_TX["imp_err"][res.get("error", "bad_file")][lang],
+                                 fg="#f87171")
+            return
+        status["lbl"].config(text=_tx("imp_pending", lang), fg=GREEN)
+        if messagebox.askyesno(_tx("imp_title", lang), _tx("imp_restart", lang), parent=root):
+            if data_import.relaunch():
+                try:
+                    app._quit_from_tray()
+                except Exception:
+                    pass
+
     from ui.components.hero_banner import hero_banner, nav_crumbs
     hero_banner(root, _tx("title", lang), _tx("sub", lang), stops=["#8b5cf6", "#ec4899", "#f59e0b"],
                 height=96, crumbs=nav_crumbs(app, _tx("title", lang)),
-                buttons=[(_tx("export", lang), _export, True), (_tx("settings", lang), _settings, False)])
+                buttons=[(_tx("export", lang), _export, True), (_tx("import", lang), _import, False),
+                         (_tx("settings", lang), _settings, False)])
     status["lbl"] = tk.Label(root, text="", font=(_BODY, 8, "bold"), bg=BG, fg=GREEN, anchor="w")
     status["lbl"].pack(fill="x", padx=16, pady=(6, 0))
+    try:
+        from core.data_import import has_pending
+        if has_pending():
+            status["lbl"].config(text=_tx("imp_pending", lang))
+    except Exception:
+        pass
     body = tk.Frame(root, bg=BG)
     body.pack(fill="both", expand=True, padx=16, pady=(4, 12))
     left = tk.Frame(body, bg=BG)
@@ -249,7 +315,8 @@ def build_profile_page(app, parent):
     tk.Label(priv, text=_tx("tel_on" if on else "tel_off", lang), font=(_BODY, 8), bg=PANEL, fg=TEXT,
              anchor="w", justify="left", wraplength=350).pack(fill="x", padx=12)
     tk.Label(priv, text=_tx("delete", lang), font=(_BODY, 8), bg=PANEL, fg=MUTED, anchor="w",
-             justify="left", wraplength=350).pack(fill="x", padx=12, pady=(6, 10))
+             justify="left", wraplength=350).pack(fill="x", padx=12, pady=(6, 4))
+    _delete_row(priv, lang)
 
     box = _Box()
     threading.Thread(target=_work, args=(box,), daemon=True, name="profile").start()
@@ -286,6 +353,43 @@ def build_profile_page(app, parent):
         tk.Frame(miles, bg=PANEL, height=8).pack()
     _poll()
     return root
+
+
+def _delete_row(parent, lang):
+    """"Delete my data" with a confirmation; done at the next start
+    (core/data_wipe.py), and cancellable until then (2026-11-21)."""
+    from core import data_wipe
+    row = tk.Frame(parent, bg=PANEL)
+    row.pack(fill="x", padx=12, pady=(0, 10))
+    btn = tk.Label(row, text="", font=(_BODY, 8, "bold"), cursor="hand2", padx=10, pady=3)
+    btn.pack(side="left")
+    note = tk.Label(row, text="", font=(_BODY, 8), bg=PANEL, fg="#fbbf24", anchor="w",
+                    justify="left", wraplength=210)
+    note.pack(side="left", padx=(8, 0), fill="x")
+
+    def _paint():
+        if data_wipe.pending():
+            btn.config(text=_tx("del_cancel", lang), bg=PANEL2, fg=TEXT)
+            note.config(text=_tx("del_pending", lang))
+        else:
+            btn.config(text=_tx("del_btn", lang), bg="#7f1d1d", fg="#ffffff")
+            note.config(text="")
+
+    def _click(e=None):
+        if data_wipe.pending():
+            data_wipe.cancel()
+            _paint()
+            return
+        from tkinter import messagebox
+        info = data_wipe.summary()
+        if messagebox.askyesno(_tx("del_title", lang),
+                               _tx("del_ask", lang, n=info["files"], mb=info["mb"]),
+                               icon="warning", default="no", parent=row):
+            data_wipe.request()
+        _paint()
+
+    btn.bind("<Button-1>", _click)
+    _paint()
 
 
 def _card(parent, title):

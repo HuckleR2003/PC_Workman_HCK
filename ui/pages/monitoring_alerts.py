@@ -85,7 +85,10 @@ CRIT_C  = "#ef4444"    # red    - critical
 # Entry point
 # ──────────────────────────────────────────────────────────────────────────────
 
-def build_monitoring_alerts_page(self, parent):
+def build_monitoring_alerts_page(self, parent, in_overlay: bool = False):
+    """in_overlay: the page sits under the overlay's own header (the Dashboard's
+    MONITORING tile); title and status then go into that header instead of a
+    second, larger one on the page (2026-11-28)."""
     main = tk.Frame(parent, bg=BG)
     main.pack(fill="both", expand=True)
 
@@ -119,22 +122,20 @@ def build_monitoring_alerts_page(self, parent):
     canvas.pack(side="left", fill="both", expand=True)
     sb.pack(side="right", fill="y")
 
-    # ── Header (contains HEALTH + ANOMALIES badges) ───────────────────────────
-    rings_cv, score_ref, health_lbl, anom_lbl = _build_page_header(sf)
+    # ── Title and status: one slim line (2026-11-28) ──────────────────────────
+    # The big header (title, ACTIVE, "Time-Travel Statistics Center", the
+    # description, HEALTH and ANOMALIES boxes, a score ring) took a fifth of
+    # the page. Now the title and a status line sit in the overlay's header,
+    # or in one slim bar when the page is opened from the sidebar.
+    status = _StatusLine(self, sf, in_overlay)
 
-    # Upgrade Readiness entry (2026-07): components are charted here, so the
-    # compatibility check is one click away.
-    _ur = tk.Frame(sf, bg=BG)
-    _ur.pack(fill="x", padx=16)
-    _lnk = tk.Label(_ur, text="UPGRADE READINESS ->", font=(_MONO, 7, "bold"),
-                    bg=BG, fg="#10b981", cursor="hand2")
-    _lnk.pack(side="right")
-    _lnk.bind("<Enter>", lambda e=None: _lnk.config(fg="#34d399"))
-    _lnk.bind("<Leave>", lambda e=None: _lnk.config(fg="#10b981"))
-    _lnk.bind("<Button-1>", lambda e=None: self.open_upgrade_readiness("cpu"))
-
-    # ── Learning status bar ───────────────────────────────────────────────────
-    _build_learning_center(sf, app=self)
+    # ── What PC Workman has learned: one panel, views to switch ──────────────
+    try:
+        from ui.pages.monitoring_learn import build_learn_panel
+        build_learn_panel(sf, app=self)
+    except Exception as _e:
+        print(f"[Monitoring] learn panel: {_e}")
+        _build_learning_center(sf, app=self)
 
     # ── Temperature section ───────────────────────────────────────────────────
     temp_sec = _build_temperature_section(sf)
@@ -161,8 +162,95 @@ def build_monitoring_alerts_page(self, parent):
         _volt_az.maybe_rebuild(60.0)
 
     # ── Auto-refresh ─────────────────────────────────────────────────────────
-    _start_refresh(parent, rings_cv, score_ref, health_lbl, anom_lbl,
-                   temp_sec, load_sec, volt_sec)
+    _start_refresh(parent, status, temp_sec, load_sec, volt_sec)
+
+
+class _StatusLine:
+    """The page's title and status: ● active · data points · health · anomalies.
+
+    In the overlay ("sensors", the Dashboard's MONITORING tile) it is drawn in
+    the overlay's header (app._ov_status_by / app._ov_hdr_redraws, kept by
+    main_window_expanded per overlay page); otherwise in a slim bar on top of
+    the page."""
+
+    def __init__(self, app, parent, in_overlay: bool):
+        self.app = app
+        self.in_overlay = bool(in_overlay and "sensors" in (getattr(app, "_ov_hdr_redraws", None) or {}))
+        self.points = 0
+        self.ok = False
+        try:
+            from hck_stats_engine.db_manager import db_manager
+            self.ok = bool(db_manager.is_ready)
+            con = db_manager.get_connection() if self.ok else None
+            if con:
+                self.points = con.execute("SELECT COUNT(*) FROM minute_stats").fetchone()[0]
+        except Exception:
+            pass
+        self.score = None
+        self.anom = None
+        self.labels = []
+        if not self.in_overlay:
+            bar = tk.Frame(parent, bg=PANEL)
+            bar.pack(fill="x")
+            tk.Frame(bar, bg=TEMP_C, height=2).pack(fill="x")
+            row = tk.Frame(bar, bg=PANEL)
+            row.pack(fill="x", padx=16, pady=8)
+            tk.Label(row, text="◈  MONITORING & LEARNING", font=(_HDR, 12, "bold"), bg=PANEL,
+                     fg=TEXT).pack(side="left")
+            self.row = tk.Frame(row, bg=PANEL)
+            self.row.pack(side="left", padx=(16, 0))
+            lnk = tk.Label(row, text="UPGRADE READINESS ›", font=(_MONO, 7, "bold"), bg=PANEL,
+                           fg="#10b981", cursor="hand2")
+            lnk.pack(side="right")
+            lnk.bind("<Button-1>", lambda e=None: app.open_upgrade_readiness("cpu")
+                     if hasattr(app, "open_upgrade_readiness") else None)
+            tk.Frame(parent, bg=BORDER, height=1).pack(fill="x")
+        self.draw()
+
+    def segments(self) -> list:
+        segs = [(("● " + _t("monitoring.ui.active", default="ACTIVE")) if self.ok
+                 else ("● " + _t("monitoring.ui.offline", default="OFFLINE")), OK_C if self.ok else CRIT_C)]
+        if self.points:
+            segs.append((_t("monitoring.ui.points", default="{n} data points",
+                            n=f"{self.points:,}".replace(",", " ")), MUTED))
+        if self.score is not None:
+            col = OK_C if self.score >= 80 else WARN_C if self.score >= 55 else CRIT_C
+            segs.append((_t("monitoring.ui.health", default="Health {s}", s=self.score), col))
+        if self.anom is not None:
+            # CPU minutes above the day's own mean + 2 sigma: ordinary spikes, not
+            # faults, so never red (2026-11-28: "Anomalies 11" in red scared more than it said)
+            col = MUTED if self.anom < 10 else WARN_C
+            segs.append((_t("monitoring.ui.spikes", default="Spikes {n}", n=self.anom), col))
+        return segs
+
+    def update(self, score=None, anomalies=None):
+        if score is not None:
+            self.score = score
+        if anomalies is not None:
+            self.anom = anomalies
+        self.draw()
+
+    def draw(self):
+        segs = self.segments()
+        if self.in_overlay:
+            try:
+                self.app._ov_status_by["sensors"] = segs
+                self.app._ov_hdr_redraws["sensors"]()
+            except Exception:
+                pass
+            return
+        try:
+            if not self.row.winfo_exists():
+                return
+        except Exception:
+            return
+        for w in self.row.winfo_children():
+            w.destroy()
+        for i, (txt, col) in enumerate(segs):
+            if i:
+                tk.Label(self.row, text="·", font=(_BODY, 9), bg=PANEL, fg=DIM).pack(side="left", padx=6)
+            tk.Label(self.row, text=txt, font=(_BODY, 9, "bold") if i == 0 else (_BODY, 9), bg=PANEL,
+                     fg=col).pack(side="left")
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -183,8 +271,8 @@ def _build_page_header(parent):
     rings_cv = tk.Canvas(body, width=214, height=84,
                          bg=PANEL, highlightthickness=0)
     rings_cv.pack(side="right", padx=(0, 10))
-    score_ref = [90]
-    _draw_health_rings(rings_cv, 84, 90, 70, 55)
+    score_ref = [None]
+    _draw_health_rings(rings_cv, 84, None, [])   # "--" until the score is known
 
     # ── Centre: HEALTH + ANOMALIES mini badges (stacked vertically) ──────────
     mid = tk.Frame(body, bg=PANEL)
@@ -264,10 +352,12 @@ def _build_page_header(parent):
     return rings_cv, score_ref, health_lbl, anom_lbl
 
 
-def _draw_health_rings(canvas, size, thermal, memory, load):
-    """Health score widget: one clean arc gauge (overall) + three labeled
-    component bars. Replaced the three concentric rings, which overlapped
-    into an unreadable blob at 80 px."""
+def _draw_health_rings(canvas, size, total, rows):
+    """Health score widget: one arc gauge (overall) + up to three labeled
+    part bars. Since 2026-11-28 both come from core.health_score, the score
+    the Health report, the Health centre and hck_GPT show: this widget used
+    to compute "Thermal / Memory / Load" of its own from the chart data and
+    started at an invented 90 / 70 / 55. total=None draws "--"."""
     canvas.delete("all")
     W = canvas.winfo_width()
     if W <= 1:
@@ -276,8 +366,7 @@ def _draw_health_rings(canvas, size, thermal, memory, load):
     if H <= 1:
         H = int(canvas["height"])
 
-    avg   = int(round((thermal + memory + load) / 3))
-    a_col = OK_C if avg >= 80 else WARN_C if avg >= 55 else CRIT_C
+    a_col = DIM if total is None else OK_C if total >= 80 else WARN_C if total >= 55 else CRIT_C
 
     # ── Left: single arc gauge with the overall score ─────────────────────────
     r  = 28
@@ -286,22 +375,20 @@ def _draw_health_rings(canvas, size, thermal, memory, load):
     canvas.create_arc(cx - r, cy - r, cx + r, cy + r,
                       start=225, extent=-270,
                       outline="#1c2433", width=7, style="arc")
-    canvas.create_arc(cx - r, cy - r, cx + r, cy + r,
-                      start=225,
-                      extent=-(270 * max(0, min(100, avg)) / 100),
-                      outline=a_col, width=7, style="arc")
-    canvas.create_text(cx, cy - 3, text=str(avg),
+    if total is not None:
+        canvas.create_arc(cx - r, cy - r, cx + r, cy + r,
+                          start=225,
+                          extent=-(270 * max(0, min(100, total)) / 100),
+                          outline=a_col, width=7, style="arc")
+    canvas.create_text(cx, cy - 3, text="--" if total is None else str(total),
                        font=(_MONO, 15, "bold"), fill=a_col)
     canvas.create_text(cx, cy + 15, text="SCORE",
                        font=(_MONO, 7), fill=DIM)
 
-    # ── Right: three labeled component bars ───────────────────────────────────
+    # ── Right: the weakest parts ──────────────────────────────────────────────
     bx = cx + r + 16
     bw = W - bx - 8
-    rows = [("Thermal", thermal, TEMP_C),
-            ("Memory",  memory,  RAM_C),
-            ("Load",    load,    LOAD_C)]
-    for i, (name, val, base_col) in enumerate(rows):
+    for i, (name, val) in enumerate(list(rows)[:3]):
         y = cy - 24 + i * 24
         v = max(0, min(100, int(val)))
         v_col = OK_C if v >= 80 else WARN_C if v >= 55 else CRIT_C
@@ -314,7 +401,42 @@ def _draw_health_rings(canvas, size, thermal, memory, load):
         fw = int(bw * v / 100)
         if fw > 0:
             canvas.create_rectangle(bx, y + 6, bx + fw, y + 11,
-                                    fill=base_col, outline="")
+                                    fill=v_col, outline="")
+
+
+_HEALTH = {"scored": None, "busy": False}
+
+
+def _health_rows(scored) -> list:
+    """[(part name, score)] of the three weakest parts, in the UI language."""
+    try:
+        from ui.components.health_center import part_text
+        from utils.i18n import get_lang
+        lang = "en" if get_lang() == "en" else "pl"
+    except Exception:
+        part_text, lang = None, "en"
+    out = []
+    for p in sorted((scored or {}).get("parts") or [], key=lambda x: x["score"])[:3]:
+        name = part_text(p, lang)[0] if part_text else p["key"]
+        out.append((name, p["score"]))
+    return out
+
+
+def _refresh_health_score() -> None:
+    """core.health_score in the background (it reads the event log)."""
+    if _HEALTH["busy"]:
+        return
+    _HEALTH["busy"] = True
+
+    def _work():
+        try:
+            from core.health_score import cached_score
+            _HEALTH["scored"] = cached_score()
+        except Exception:
+            pass
+        finally:
+            _HEALTH["busy"] = False
+    threading.Thread(target=_work, daemon=True, name="monitoring-health").start()
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -399,12 +521,12 @@ def _build_temperature_section(parent):
     tk.Frame(hdr, bg=TEMP_C, height=2).pack(fill="x")
     hdr_body = tk.Frame(hdr, bg="#1a1200")
     hdr_body.pack(fill="x", padx=10, pady=5)
-    tk.Label(hdr_body, text="🌡  TEMPERATURE MONITOR",
+    tk.Label(hdr_body, text=_t("monitoring.ui.temp_header", default="🌡  TEMPERATURE MONITOR"),
              font=(_MONO, 9, "bold"),
              bg="#1a1200", fg=TEMP_C).pack(side="left")
 
     # Workload badge (updated by refresh)
-    workload_lbl = tk.Label(hdr_body, text="Workload: detecting…",
+    workload_lbl = tk.Label(hdr_body, text=_t("monitoring.ui.workload_detecting", default="Workload: detecting…"),
                             font=(_MONO, 7), bg="#1a1200", fg=MUTED)
     workload_lbl.pack(side="left", padx=(14, 0))
 
@@ -451,9 +573,9 @@ def _build_temperature_section(parent):
     learn_bar = tk.Frame(section, bg=PANEL)
     learn_bar.pack(fill="x", padx=8, pady=(0, 6))
     tk.Label(learn_bar, text="🧠", font=(_BODY, 8), bg=PANEL).pack(side="left")
-    tk.Label(learn_bar, text="Adapts to your device's temperature patterns over time",
+    tk.Label(learn_bar, text=_t("monitoring.ui.temp_learns", default="Adapts to your device's temperature patterns over time"),
              font=(_BODY, 7), bg=PANEL, fg="#94a3b8").pack(side="left", padx=(4, 8))
-    badge = tk.Label(learn_bar, text="No regular problems",
+    badge = tk.Label(learn_bar, text=_t("monitoring.ui.no_regular_problems", default="No regular problems"),
                      font=(_MONO, 7, "bold"),
                      bg="#0d2818", fg="#4ade80", padx=8, pady=1)
     badge.pack(side="right")
@@ -464,7 +586,7 @@ def _build_temperature_section(parent):
 
 
 def _build_temp_stats(parent):
-    tk.Label(parent, text="STATISTICS",
+    tk.Label(parent, text=_t("monitoring.ui.statistics", default="STATISTICS"),
              font=(_MONO, 8, "bold"),
              bg=PANEL2, fg=TEMP_C, pady=5).pack(fill="x")
 
@@ -480,7 +602,7 @@ def _build_temp_stats(parent):
     for label, value, col, key in stats:
         row = tk.Frame(parent, bg=PANEL2)
         row.pack(fill="x", padx=6, pady=2)
-        tk.Label(row, text=label, font=(_MONO, 8),
+        tk.Label(row, text=_t(f"monitoring.ui.stat.{key}", default=label), font=(_MONO, 8),
                  bg=PANEL2, fg=TEXT, anchor="w").pack(side="left")
         lbl = tk.Label(row, text=value, font=(_MONO, 9, "bold"),
                        bg=PANEL2, fg=col, anchor="e")
@@ -500,7 +622,7 @@ def _build_load_section(parent):
     tk.Frame(hdr, bg=LOAD_C, height=2).pack(fill="x")
     hdr_body = tk.Frame(hdr, bg="#08101a")
     hdr_body.pack(fill="x", padx=10, pady=5)
-    tk.Label(hdr_body, text="⚡  VOLTAGE / LOAD MONITOR",
+    tk.Label(hdr_body, text=_t("monitoring.ui.load_header", default="⚡  VOLTAGE / LOAD MONITOR"),
              font=(_MONO, 9, "bold"),
              bg="#08101a", fg=LOAD_C).pack(side="left")
 
@@ -561,9 +683,9 @@ def _build_load_section(parent):
     learn_bar = tk.Frame(section, bg=PANEL)
     learn_bar.pack(fill="x", padx=8, pady=(0, 6))
     tk.Label(learn_bar, text="🧠", font=(_BODY, 8), bg=PANEL).pack(side="left")
-    tk.Label(learn_bar, text="Learns normal load patterns - unusual spikes stand out more over time",
+    tk.Label(learn_bar, text=_t("monitoring.ui.load_learns", default="Learns normal load patterns - unusual spikes stand out more over time"),
              font=(_BODY, 7), bg=PANEL, fg="#94a3b8").pack(side="left", padx=(4, 8))
-    badge = tk.Label(learn_bar, text="No load anomalies",
+    badge = tk.Label(learn_bar, text=_t("monitoring.ui.no_load_anomalies", default="No load anomalies"),
                      font=(_MONO, 7, "bold"),
                      bg="#0d2818", fg="#4ade80", padx=8, pady=1)
     badge.pack(side="right")
@@ -573,7 +695,7 @@ def _build_load_section(parent):
 
 
 def _build_load_stats(parent):
-    tk.Label(parent, text="LOAD STATS",
+    tk.Label(parent, text=_t("monitoring.ui.load_stats", default="LOAD STATS"),
              font=(_MONO, 8, "bold"),
              bg=PANEL2, fg=LOAD_C, pady=5).pack(fill="x")
 
@@ -589,7 +711,7 @@ def _build_load_stats(parent):
     for label, value, col, key in stats:
         row = tk.Frame(parent, bg=PANEL2)
         row.pack(fill="x", padx=6, pady=2)
-        tk.Label(row, text=label, font=(_MONO, 8),
+        tk.Label(row, text=_t(f"monitoring.ui.stat.{key}", default=label), font=(_MONO, 8),
                  bg=PANEL2, fg=TEXT, anchor="w").pack(side="left")
         lbl = tk.Label(row, text=value, font=(_MONO, 9, "bold"),
                        bg=PANEL2, fg=col, anchor="e")
@@ -779,7 +901,13 @@ def _lc_thermal(parent):
 
     # Time counter: how long we've been observing + hours of real machine time
     try:
-        since = _thermal_bl.learning_since_str()
+        try:
+            from utils.i18n import get_lang as _gl
+            _lang = _gl()
+        except Exception:
+            _lang = "en"
+        # "Uczy się od 6 days" on a Polish interface (2026-11-28)
+        since = _thermal_bl.learning_since_str(_lang)
         hrs   = _thermal_bl.total_observed_hours()
         _lf = tk.Label(parent,
                  text=_t("monitoring.learn.learning_for",
@@ -998,14 +1126,14 @@ def _build_voltage_section(parent):
 
     hdr_body = tk.Frame(hdr, bg="#0a0f1a")
     hdr_body.pack(fill="x", padx=10, pady=6)
-    tk.Label(hdr_body, text="⚡  VOLTAGE RAILS  -  Statistical Process Control",
+    tk.Label(hdr_body, text=_t("monitoring.ui.volt_header", default="⚡  VOLTAGE RAILS  -  Statistical Process Control"),
              font=(_MONO, 9, "bold"),
              bg="#0a0f1a", fg=VOLT_C).pack(side="left")
 
     if _HAS_VOLT_AZ:
         snap_n = _volt_az.snapshot_count()
         src_lbl = (f"{snap_n:,} snapshots · LHM" if snap_n
-                   else "Awaiting LHM data")
+                   else _t("monitoring.ui.awaiting_lhm", default="Awaiting LHM data"))
         tk.Label(hdr_body,
                  text=src_lbl,
                  font=(_MONO, 7), bg="#0a0f1a", fg=DIM).pack(side="right")
@@ -1035,12 +1163,11 @@ def _build_voltage_section(parent):
     if _HAS_VOLT_AZ:
         tk.Label(learn_bar, text="⚗", font=(_BODY, 8), bg=PANEL).pack(side="left")
         tk.Label(learn_bar,
-                 text="Learns your hardware's natural voltage variance - "
-                      "flags only statistically unusual deviations",
+                 text=_t("monitoring.ui.volt_learns", default="Learns your hardware's natural voltage variance - flags only statistically unusual deviations"),
                  font=(_BODY, 7), bg=PANEL, fg="#94a3b8").pack(side="left", padx=(4, 8))
         section._volt_badge = tk.Label(
             learn_bar,
-            text="Initializing…" if not data_available else "Analyzing…",
+            text=_t("monitoring.ui.volt_initializing", default="Initializing…") if not data_available else _t("monitoring.ui.volt_analyzing", default="Analyzing…"),
             font=(_MONO, 7, "bold"),
             bg="#0d1020", fg=VOLT_C, padx=8, pady=1)
         section._volt_badge.pack(side="right")
@@ -1054,16 +1181,14 @@ def _build_voltage_no_data(parent):
     pad.pack(fill="x", padx=20, pady=18)
 
     tk.Label(pad,
-             text="⚠  No voltage sensor data available",
+             text=_t("monitoring.ui.volt_no_data", default="⚠  No voltage sensor data available"),
              font=(_MONO, 9, "bold"), bg=PANEL, fg=DIM).pack(anchor="w")
     tk.Label(pad,
-             text="Voltage monitoring requires LibreHardwareMonitor (LHM) or OpenHardwareMonitor (OHM).\n"
-                  "Once running, PC Workman automatically reads 12V / 5V / 3.3V rails and starts\n"
-                  "building statistical baselines.  Anomaly detection begins after ~50 snapshots (≈4h).",
+             text=_t("monitoring.ui.volt_requires", default="Voltage monitoring requires LibreHardwareMonitor (LHM) or OpenHardwareMonitor (OHM).\nOnce running, PC Workman automatically reads 12V / 5V / 3.3V rails and starts\nbuilding statistical baselines.  Anomaly detection begins after ~50 snapshots (≈4h)."),
              font=(_BODY, 8), bg=PANEL, fg=MUTED,
              justify="left").pack(anchor="w", pady=(6, 0))
     tk.Label(pad,
-             text="DeepMonitor stores a snapshot every 5 minutes - baseline learning is fully automatic.",
+             text=_t("monitoring.ui.volt_snapshot", default="DeepMonitor stores a snapshot every 5 minutes - baseline learning is fully automatic."),
              font=(_BODY, 7, "italic"), bg=PANEL, fg=DIM
              ).pack(anchor="w", pady=(4, 0))
 
@@ -1171,7 +1296,7 @@ def _draw_voltage_chart(canvas, timeline, rail_key, stats, height=90):
 
     if not timeline or stats is None or not stats.has_data:
         canvas.create_text(w // 2, height // 2,
-                           text="Collecting data…",
+                           text=_t("monitoring.ui.collecting", default="Collecting data…"),
                            fill=MUTED, font=(_MONO, 7))
         return
 
@@ -1179,7 +1304,7 @@ def _draw_voltage_chart(canvas, timeline, rail_key, stats, height=90):
     valid = [(i, v) for i, v in enumerate(vals) if v > 0]
     if len(valid) < 2:
         canvas.create_text(w // 2, height // 2,
-                           text="Not enough data",
+                           text=_t("monitoring.ui.not_enough", default="Not enough data"),
                            fill=MUTED, font=(_MONO, 7))
         return
 
@@ -1358,11 +1483,11 @@ def _refresh_voltage(section):
                 bg="#2a1800", fg=WARN_C)
         elif _volt_az.is_data_available():
             section._volt_badge.config(
-                text="All rails within normal bounds",
+                text=_t("monitoring.ui.rails_ok", default="All rails within normal bounds"),
                 bg="#0d2818", fg="#4ade80")
         else:
             section._volt_badge.config(
-                text="Awaiting LHM data",
+                text=_t("monitoring.ui.awaiting_lhm", default="Awaiting LHM data"),
                 bg="#0d1020", fg=VOLT_C)
 
 
@@ -1379,22 +1504,24 @@ def _build_anomaly_calendar(parent):
     hdr.pack(fill="x")
     hdr_body = tk.Frame(hdr, bg="#0a081a")
     hdr_body.pack(fill="x", padx=10, pady=5)
-    tk.Label(hdr_body, text="◈  ANOMALY CALENDAR  -  30 days",
+    tk.Label(hdr_body, text=_t("monitoring.ui.cal_header", default="◈  ANOMALY CALENDAR  -  30 days"),
              font=(_MONO, 8, "bold"),
              bg="#0a081a", fg="#a78bfa").pack(side="left")
-    tk.Label(hdr_body, text="Lighter = more anomalies that day",
+    tk.Label(hdr_body, text=_t("monitoring.ui.cal_hint", default="Lighter = more anomalies that day"),
              font=(_BODY, 7), bg="#0a081a", fg=DIM).pack(side="right")
 
     body = tk.Frame(section, bg=PANEL)
     body.pack(fill="x", padx=12, pady=8)
 
-    # Load data
+    # Load data. Calendar days from midnight (2026-11-28: each cell was the 24 h
+    # ending at this time of day N days ago, so "22" held half of the 23rd).
     anomaly_by_day: dict[int, int] = {}
+    detail_by_day: dict[int, dict] = {}
+    midnight = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
     try:
-        now = time.time()
         from hck_stats_engine.query_api import query_api
         for i in range(30):
-            start_ts = now - (29 - i) * 86400
+            start_ts = (midnight - timedelta(days=29 - i)).timestamp()
             end_ts   = start_ts + 86400
             data = query_api.get_usage_for_range(start_ts, end_ts, max_points=120)
             if data:
@@ -1403,15 +1530,58 @@ def _build_anomaly_calendar(parent):
                 var_v  = sum((v - mean_v) ** 2 for v in vals) / max(1, len(vals))
                 std_v  = math.sqrt(var_v) if var_v > 0 else 1
                 anomaly_by_day[i] = sum(1 for v in vals if v > mean_v + 2 * std_v)
+                peak = max(data, key=lambda d: d.get("cpu_avg", 0) or 0)
+                detail_by_day[i] = {"n": anomaly_by_day[i], "mean": mean_v, "limit": mean_v + 2 * std_v,
+                                    "peak": peak.get("cpu_avg", 0) or 0, "peak_ts": peak.get("timestamp"),
+                                    "start": start_ts, "end": end_ts}
     except Exception:
         pass
+
+    # what a clicked day was (2026-11-28: the cells lit up and said nothing)
+    detail = tk.Label(section, text="", font=(_BODY, 8), bg=PANEL, fg="#c4b5fd",
+                      anchor="w", justify="left", wraplength=900)
+
+    def _show_day(i: int):
+        d = detail_by_day.get(i)
+        day_txt = (midnight - timedelta(days=29 - i)).strftime("%d.%m")
+        if not d:
+            detail.config(text=_t("monitoring.ui.cal_no_data", default="{d}: nothing recorded that day.", d=day_txt))
+        else:
+            lines = [_t("monitoring.ui.cal_day", default="{d}: average CPU {m}%, {n} readings above the day's own normal (over {l}%).",
+                        d=day_txt, m=f"{d['mean']:.0f}", n=d["n"], l=f"{d['limit']:.0f}")]
+            if d.get("peak_ts"):
+                lines.append(_t("monitoring.ui.cal_peak", default="Highest: {v}% at {t}.",
+                                v=f"{d['peak']:.0f}", t=datetime.fromtimestamp(d["peak_ts"]).strftime("%H:%M")))
+            try:
+                from hck_stats_engine.db_manager import db_manager
+                con = db_manager.get_connection()
+                rows = con.execute("SELECT event_type, process_name FROM events WHERE timestamp >= ? AND timestamp < ? "
+                                   "AND event_type IN ('game_session','load_period','sleep','spike')",
+                                   (d["start"], d["end"])).fetchall()
+                games = sorted({r[1] for r in rows if r[0] == "game_session" and r[1]})
+                busy = sum(1 for r in rows if r[0] == "load_period")
+                sleeps = sum(1 for r in rows if r[0] == "sleep")
+                bits = []
+                if games:
+                    bits.append(_t("monitoring.ui.cal_games", default="games: {g}", g=", ".join(games[:4])))
+                if busy:
+                    bits.append(_t("monitoring.ui.cal_busy", default="high-load periods: {n}", n=busy))
+                if sleeps:
+                    bits.append(_t("monitoring.ui.cal_sleeps", default="sleeps: {n}", n=sleeps))
+                if bits:
+                    lines.append(_t("monitoring.ui.cal_that_day", default="That day: {b}.", b="; ".join(bits)))
+            except Exception:
+                pass
+            detail.config(text="  ".join(lines))
+        if not detail.winfo_ismapped():
+            detail.pack(fill="x", padx=12, pady=(0, 8))
 
     # Draw cells
     cells_row = tk.Frame(body, bg=PANEL)
     cells_row.pack(fill="x")
 
     for i in range(30):
-        day_date  = datetime.now() - timedelta(days=29 - i)
+        day_date  = midnight - timedelta(days=29 - i)
         anomalies = anomaly_by_day.get(i, 0)
 
         # Color tiers
@@ -1445,12 +1615,13 @@ def _build_anomaly_calendar(parent):
 
         lbl.bind("<Enter>", _enter)
         lbl.bind("<Leave>", _leave)
+        lbl.bind("<Button-1>", lambda e=None, i=i: _show_day(i))
 
     # Legend
     legend = tk.Frame(body, bg=PANEL)
     legend.pack(fill="x", pady=(6, 0))
-    tk.Label(legend, text="Clean", font=(_MONO, 7), bg=PANEL, fg=DIM).pack(side="left", padx=(0, 6))
-    for col, txt in [("#4ade80", "Mild"), ("#f59e0b", "Moderate"), ("#ef4444", "Heavy")]:
+    tk.Label(legend, text=_t("monitoring.ui.cal_clean", default="Clean"), font=(_MONO, 7), bg=PANEL, fg=DIM).pack(side="left", padx=(0, 6))
+    for col, txt in [("#4ade80", _t("monitoring.ui.cal_mild", default="Mild")), ("#f59e0b", _t("monitoring.ui.cal_moderate", default="Moderate")), ("#ef4444", _t("monitoring.ui.cal_heavy", default="Heavy"))]:
         dot = tk.Frame(legend, bg=col, width=8, height=8)
         dot.pack(side="left", padx=(0, 2))
         tk.Label(legend, text=txt, font=(_MONO, 7),
@@ -1470,10 +1641,10 @@ def _build_alerts_log(parent):
     hdr.pack(fill="x")
     hdr_b = tk.Frame(hdr, bg="#12080a")
     hdr_b.pack(fill="x", padx=10, pady=5)
-    tk.Label(hdr_b, text="🔔  RECENT EVENTS",
+    tk.Label(hdr_b, text=_t("monitoring.ui.events_header", default="🔔  RECENT EVENTS"),
              font=(_MONO, 9, "bold"),
              bg="#12080a", fg=ALERT_C).pack(side="left")
-    tk.Label(hdr_b, text="last 10 entries",
+    tk.Label(hdr_b, text=_t("monitoring.ui.events_last", default="last 10 entries"),
              font=(_BODY, 7), bg="#12080a", fg=DIM).pack(side="right")
 
     container = tk.Frame(section, bg=PANEL)
@@ -1494,7 +1665,7 @@ def _build_alerts_log(parent):
             _render_event_row(container, evt)
     else:
         tk.Label(container,
-                 text="No events recorded yet - PC Workman is monitoring your system…",
+                 text=_t("monitoring.ui.events_none", default="No events recorded yet - PC Workman is monitoring your system…"),
                  font=(_MONO, 7), bg=PANEL2, fg=MUTED,
                  padx=12, pady=10).pack(fill="x")
 
@@ -1526,6 +1697,9 @@ def _event_message(evt: dict) -> str:
         return txt
 
     desc = (evt.get("description") or "").strip()
+    # a sleep read "INFO 526 min" with no word of what it was (2026-11-28)
+    if etype == "sleep":
+        return _t("monitoring.ui.event_sleep", default="PC asleep · {d}", d=desc or "?")
     # a game session or busy stretch said only "26 min": name what ran
     if etype in ("game_session", "load_period"):
         who = (evt.get("process_name") or "").strip()
@@ -1540,13 +1714,19 @@ def _event_message(evt: dict) -> str:
     return "System event"
 
 
+def _weekday_short(i: int) -> str:
+    """Mon..Sun in the interface language (strftime("%a") gave English on a Polish UI)."""
+    names = _t("monitoring.ui.weekdays", default="Mon,Tue,Wed,Thu,Fri,Sat,Sun").split(",")
+    return names[i] if 0 <= i < len(names) else "---"
+
+
 def _render_event_row(parent, evt: dict):
     sev        = evt.get("severity", "info")
     sev_colors = {"info": LOAD_C, "warning": WARN_C, "critical": CRIT_C}
     sev_col    = sev_colors.get(sev, MUTED)
     ts         = evt.get("timestamp", 0)
     time_str   = datetime.fromtimestamp(ts).strftime("%H:%M") if ts else "--:--"
-    day_str    = datetime.fromtimestamp(ts).strftime("%a") if ts else "---"
+    day_str    = _weekday_short(datetime.fromtimestamp(ts).weekday()) if ts else "---"
     message    = _event_message(evt)[:64]
 
     row = tk.Frame(parent, bg=PANEL2)
@@ -1591,7 +1771,7 @@ def _draw_adaptive_chart(canvas, data, key, color, height=150,
     w = canvas.winfo_width() or 500
 
     if not data:
-        canvas.create_text(w // 2, height // 2, text="Collecting data…",
+        canvas.create_text(w // 2, height // 2, text=_t("monitoring.ui.collecting", default="Collecting data…"),
                            fill=MUTED, font=(_MONO, 8))
         return
 
@@ -1734,7 +1914,7 @@ def _draw_multi_load_chart(canvas, data, height=150):
     w = canvas.winfo_width() or 500
 
     if not data:
-        canvas.create_text(w // 2, height // 2, text="Collecting data…",
+        canvas.create_text(w // 2, height // 2, text=_t("monitoring.ui.collecting", default="Collecting data…"),
                            fill=MUTED, font=(_MONO, 8))
         return
 
@@ -1928,64 +2108,19 @@ def _compute_adaptive(values: list) -> tuple[float, float]:
 
 def _classify_workload(data: list) -> tuple[str, str]:
     if not data:
-        return "Idle 🌙", DIM
+        return _t("monitoring.ui.wl.idle", default="Idle") + " 🌙", DIM
     recent = data[-min(8, len(data)):]
     gpu    = sum(d.get("gpu_avg", 0) or 0 for d in recent) / len(recent)
     cpu    = sum(d.get("cpu_avg", 0) or 0 for d in recent) / len(recent)
     if gpu > 55:
-        return "Gaming 🎮", GPU_C
+        return _t("monitoring.ui.wl.gaming", default="Gaming") + " 🎮", GPU_C
     elif cpu > 50:
-        return "Dev / Work 💻", LOAD_C
+        return _t("monitoring.ui.wl.work", default="Dev / Work") + " 💻", LOAD_C
     elif cpu < 12:
-        return "Idle 🌙", DIM
-    return "Mixed 🔄", RAM_C
+        return _t("monitoring.ui.wl.idle", default="Idle") + " 🌙", DIM
+    return _t("monitoring.ui.wl.mixed", default="Mixed") + " 🔄", RAM_C
 
 
-def _compute_health_scores(data: list) -> tuple[int, int, int]:
-    """Return (thermal_score, memory_score, load_score) each 0–100."""
-    if not data:
-        return 85, 80, 80
-
-    temps = [float(d.get("display_temp", d.get("cpu_temp", 0) or 0)) for d in data if d.get("cpu_temp")]
-    cpus  = [float(d.get("cpu_avg", 0) or 0) for d in data]
-    rams  = [float(d.get("ram_avg", 0) or 0) for d in data]
-
-    # Thermal score
-    th = 100
-    if temps:
-        mx = max(temps)
-        av = sum(temps) / len(temps)
-        if mx > 90: th -= 40
-        elif mx > 82: th -= 25
-        elif mx > 70: th -= 10
-        if av > 65: th -= 10
-    th = max(0, th)
-
-    # Memory score
-    mem = 100
-    if rams:
-        mx = max(rams)
-        av = sum(rams) / len(rams)
-        if mx > 92: mem -= 35
-        elif mx > 80: mem -= 20
-        elif mx > 65: mem -= 8
-        if av > 55: mem -= 8
-    mem = max(0, mem)
-
-    # Load score
-    ld = 100
-    if cpus:
-        mx = max(cpus)
-        av = sum(cpus) / len(cpus)
-        if mx > 95: ld -= 30
-        elif mx > 80: ld -= 15
-        elif mx > 65: ld -= 5
-        _, sigma = _compute_adaptive(cpus)
-        anom = sum(1 for v in cpus if v > av + sigma * 2)
-        ld -= min(30, anom * 3)
-    ld = max(0, ld)
-
-    return th, mem, ld
 
 
 def _refresh_temp(section):
@@ -2149,10 +2284,11 @@ def _update_temp_stats(section, data):
 
     # Workload badge - shows workload context
     wl, wl_col = _classify_workload(data)
-    bucket_name = getattr(section, "_current_workload", "unknown").title()
+    _bk = getattr(section, "_current_workload", "unknown")
+    bucket_name = _t(f"monitoring.learn.bucket.{_bk}", default=str(_bk).title())
     if hasattr(section, "_workload_lbl"):
         section._workload_lbl.config(
-            text=f"Workload: {wl}  ·  Context: {bucket_name}", fg=wl_col)
+            text=_t("monitoring.ui.workload_ctx", default="Workload: {wl}  ·  Context: {ctx}", wl=wl, ctx=bucket_name), fg=wl_col)
 
     # Status badge - uses baseline context when trained, else fixed thresholds
     if hasattr(section, "_temp_badge"):
@@ -2160,28 +2296,29 @@ def _update_temp_stats(section, data):
             cl = bl_rng.classify_temp(cur)
             if cl == "critical":
                 section._temp_badge.config(
-                    text=f"Critical - {bl_rng.context_label(cur)}",
+                    text=_t("monitoring.ui.t_critical", default="Critical - {c}", c=bl_rng.context_label(cur)),
                     bg="#2a0a0a", fg=CRIT_C)
             elif cl == "high":
                 section._temp_badge.config(
-                    text=f"High for {bucket_name}",
+                    text=_t("monitoring.ui.t_high", default="High for {b}", b=bucket_name),
                     bg="#2a1800", fg=WARN_C)
             elif cl == "elevated":
                 section._temp_badge.config(
-                    text=f"Slightly elevated for {bucket_name}",
+                    text=_t("monitoring.ui.t_elevated", default="Slightly elevated for {b}", b=bucket_name),
                     bg="#1a1400", fg=WARN_C)
             else:
                 section._temp_badge.config(
-                    text=f"Normal ({bucket_name}: {bl_rng.p5:.0f}–{bl_rng.p95:.0f}°C)",
+                    text=_t("monitoring.ui.t_normal", default="Normal ({b}: {lo}-{hi}°C)", b=bucket_name, lo=f"{bl_rng.p5:.0f}", hi=f"{bl_rng.p95:.0f}"),
                     bg="#0d2818", fg="#4ade80")
         else:
             if spikes > 5 or mx > 85:
                 col = CRIT_C if mx > 85 else WARN_C
                 bgc = "#2a0a0a" if mx > 85 else "#2a1800"
-                msg = "High temps detected" if mx > 85 else "Frequent spikes"
+                msg = (_t("monitoring.ui.t_hot", default="High temps detected") if mx > 85
+                       else _t("monitoring.ui.t_spikes", default="Frequent spikes"))
                 section._temp_badge.config(text=msg, bg=bgc, fg=col)
             else:
-                section._temp_badge.config(text="No regular problems",
+                section._temp_badge.config(text=_t("monitoring.ui.no_regular_problems", default="No regular problems"),
                                             bg="#0d2818", fg="#4ade80")
 
 
@@ -2233,7 +2370,7 @@ def _update_load_stats(section, data):
             section._load_badge.config(text=f"{anomalies} load anomalies",
                                         bg="#2a1800", fg=WARN_C)
         else:
-            section._load_badge.config(text="No load anomalies",
+            section._load_badge.config(text=_t("monitoring.ui.no_load_anomalies", default="No load anomalies"),
                                         bg="#0d2818", fg="#4ade80")
 
 
@@ -2241,8 +2378,7 @@ def _update_load_stats(section, data):
 # AUTO-REFRESH
 # ──────────────────────────────────────────────────────────────────────────────
 
-def _start_refresh(parent, rings_cv, score_ref, health_lbl, anom_lbl,
-                   temp_sec, load_sec, volt_sec=None):
+def _start_refresh(parent, status, temp_sec, load_sec, volt_sec=None):
     def _do():
         try:
             if not parent.winfo_exists():
@@ -2278,19 +2414,26 @@ def _start_refresh(parent, rings_cv, score_ref, health_lbl, anom_lbl,
                 mean_c, sigma_c = _compute_adaptive(cpus)
                 anom_count = sum(1 for v in cpus if v > mean_c + sigma_c * 2)
 
-                th, mem, ld = _compute_health_scores(td)
-                avg_score   = (th + mem + ld) // 3
-                score_ref[0] = avg_score
-
-                _draw_health_rings(rings_cv, rings_cv.winfo_width() or 80, th, mem, ld)
-
-                s_col = OK_C if avg_score >= 80 else WARN_C if avg_score >= 55 else CRIT_C
-                a_col = OK_C if anom_count == 0 else WARN_C if anom_count < 5 else CRIT_C
-
-                if health_lbl.winfo_exists():
-                    health_lbl.config(text=str(avg_score), fg=s_col)
-                if anom_lbl.winfo_exists():
-                    anom_lbl.config(text=str(anom_count), fg=a_col)
+                status.update(anomalies=anom_count)
+            _refresh_health_score()
+            hs = _HEALTH["scored"] or {}
+            if hs.get("total") is not None:
+                status.update(score=hs.get("total"))
+            else:
+                # the score is read on a thread: show it as soon as it is there
+                # (asked every 1.5 s; once after 4 s missed a slower first read
+                # and the header waited 30 s for "Health", 2026-11-28)
+                def _late(tries=12):
+                    s = (_HEALTH["scored"] or {}).get("total")
+                    if s is not None:
+                        status.update(score=s)
+                    elif tries > 0:
+                        try:
+                            if parent.winfo_exists():
+                                parent.after(1500, lambda: _late(tries - 1))
+                        except Exception:
+                            pass
+                parent.after(1500, _late)
         except Exception:
             pass
 

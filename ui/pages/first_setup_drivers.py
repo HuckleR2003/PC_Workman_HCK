@@ -104,18 +104,46 @@ def _driver_age_days(date_str):
     return None
 
 
-def _age_info(days):
+# Driver age is rated per device class (2026-11-21): a graphics driver a
+# year old misses game fixes, an audio or USB driver of four years is normal.
+# (current until, old from) in days. Microsoft's own drivers for audio, USB
+# and network ship with Windows and carry a fixed old date (often 2006):
+# they are updated by Windows Update, so their date says nothing.
+_AGE_LIMITS = {"GPU": (180, 365), "NETWORK": (365, 1095),
+               "AUDIO": (730, 1825), "USB": (730, 1825)}
+_AGE_DEFAULT = (180, 730)
+
+
+def _age_limits(dev=None):
+    return _AGE_LIMITS.get((dev or {}).get("cat"), _AGE_DEFAULT)
+
+
+def _is_inbox(dev=None) -> bool:
+    dev = dev or {}
+    return (dev.get("cat") not in (None, "GPU")
+            and "microsoft" in str(dev.get("provider", "")).lower())
+
+
+def _is_old(dev, days=None) -> bool:
+    """Past the 'old' limit of its class (and not a Windows inbox driver)."""
+    if _is_inbox(dev):
+        return False
+    days = _driver_age_days(dev.get("date", "")) if days is None else days
+    return days is not None and days >= _age_limits(dev)[1]
+
+
+def _age_info(days, dev=None):
     """(status_text, fg, badge_bg, bar_color, card_border)"""
+    if _is_inbox(dev):
+        return "WINDOWS",    GREEN,  "#064e3b", GREEN,     "#065f46"
     if days is None:
         return "UNKNOWN",    MUTED,  "#1f2937", "#374151", BORDER
-    if days < 180:
+    cur, old = _age_limits(dev)
+    if days < cur:
         return "CURRENT",    GREEN,  "#064e3b", GREEN,     "#065f46"
-    if days < 365:
-        return "6+ MONTHS",  AMBER,  "#451a03", AMBER,     "#78350f"
-    if days < 730:
-        mo = days // 30
-        return f"{mo}mo OLD", AMBER, "#451a03", AMBER,    "#78350f"
     mo = days // 30
+    if days < old:
+        return f"{mo}mo OLD", AMBER, "#451a03", AMBER,    "#78350f"
     return f"{mo}mo OLD",    RED,    "#450a0a", RED,       "#7f1d1d"
 
 
@@ -194,7 +222,12 @@ def _read_all_class_drivers(guid, max_entries=32):
                             drv_date = winreg.QueryValueEx(dev, "DriverDate")[0]
                         except OSError:
                             pass
-                        results.append({"name": desc, "version": ver, "date": drv_date})
+                        try:
+                            prov = winreg.QueryValueEx(dev, "ProviderName")[0]
+                        except OSError:
+                            prov = ""
+                        results.append({"name": desc, "version": ver, "date": drv_date,
+                                        "provider": prov})
                         if len(results) >= max_entries:
                             break
                 except OSError:
@@ -381,7 +414,7 @@ def _open_ghost_dialog(root, dev: dict, pnp_entry: dict, category: str,
         tk.Label(meta, text=f"  ·  {date}", font=(_MONO, 7), bg=_W, fg=MUTED).pack(side="left")
     if days:
         mo = days // 30
-        col = RED if days >= 730 else AMBER
+        col = RED if _is_old(dev, days) else AMBER
         tk.Label(meta, text=f"  ·  {mo} months old", font=(_MONO, 7, "bold"),
                  bg=_W, fg=col).pack(side="left")
 
@@ -459,7 +492,7 @@ def _build_ext_device_row(parent, dev: dict, pnp_entry: dict, category: str,
                            accent: str, root_ref) -> tk.Frame:
     """Single driver row for SEE EVERYTHING / SEE OUTDATED views."""
     days = _driver_age_days(dev.get("date", ""))
-    status_txt, _, _, bar_col, _ = _age_info(days)
+    status_txt, _, _, bar_col, _ = _age_info(days, dev)
 
     is_ghost        = dev.get("_ghost", False)
     confirmed_unused = dev.get("_confirmed_unused", False)
@@ -496,7 +529,8 @@ def _build_ext_device_row(parent, dev: dict, pnp_entry: dict, category: str,
     right = tk.Frame(outer, bg=row_bg)
     right.pack(side="right", padx=6, pady=3)
 
-    badge_fg = RED if days and days >= 730 else (AMBER if days and days >= 365 else bar_col)
+    badge_fg = RED if days and _is_old(dev, days) else (
+        AMBER if days and not _is_inbox(dev) and days >= _age_limits(dev)[0] else bar_col)
     tk.Label(right, text=f" {status_txt} ",
              font=(_MONO, 7, "bold"), bg="#0d1522", fg=badge_fg,
              padx=4, pady=2).pack()
@@ -561,7 +595,7 @@ def _build_see_everything_view(parent, all_lists: list, ghost_sets: list,
 
 def _build_see_outdated_view(parent, all_lists: list, ghost_sets: list,
                               pnp_lists: list) -> tk.Frame:
-    """Extended view - only drivers >= 730 days (24 months), oldest first."""
+    """Extended view - only drivers past their class's age limit, oldest first."""
     wrap = tk.Frame(parent, bg=PANEL2)
     wrap.pack(fill="x", padx=10, pady=(4, 8))
 
@@ -572,7 +606,7 @@ def _build_see_outdated_view(parent, all_lists: list, ghost_sets: list,
         pnp_ds = pnp_lists[idx] if idx < len(pnp_lists) else []
         for dev in devs:
             days = _driver_age_days(dev.get("date", ""))
-            if days is not None and days >= 730:
+            if _is_old(dev, days):
                 pnp_match = next(
                     (p for p in pnp_ds
                      if dev.get("name", "").lower() in p.get("description", "").lower()),
@@ -585,7 +619,7 @@ def _build_see_outdated_view(parent, all_lists: list, ghost_sets: list,
 
     if not aged:
         tk.Label(wrap,
-                 text="  No drivers older than 24 months detected.",
+                 text="  No driver is past its age limit (graphics 1 year, network 3, audio and USB 5).",
                  font=(_BODY, 8), bg=PANEL2, fg=MUTED, pady=12).pack(fill="x")
         return wrap
 
@@ -600,7 +634,7 @@ def _build_see_outdated_view(parent, all_lists: list, ghost_sets: list,
                           highlightbackground=row_bd)
         outer.pack(fill="x", pady=1)
 
-        tk.Frame(outer, bg=RED if days >= 730 else AMBER, width=3).pack(side="left", fill="y")
+        tk.Frame(outer, bg=RED, width=3).pack(side="left", fill="y")
 
         lbl_frame = tk.Frame(outer, bg=row_bg)
         lbl_frame.pack(side="left", fill="x", expand=True, padx=(6, 0), pady=3)
@@ -617,7 +651,7 @@ def _build_see_outdated_view(parent, all_lists: list, ghost_sets: list,
         right.pack(side="right", padx=8, pady=3)
         tk.Label(right, text=f"{mo}mo OLD",
                  font=(_MONO, 7, "bold"), bg="#0d1522",
-                 fg=RED if days >= 730 else AMBER, padx=5, pady=2).pack()
+                 fg=RED, padx=5, pady=2).pack()
 
         if is_g:
             lbl_t = "100% UNUSED" if d2["_confirmed_unused"] else "⚠ GHOST"
@@ -700,12 +734,15 @@ def _get_startup_programs():
 def _compute_score(drivers, startup_count):
     score = 100
     for d in drivers:
+        if d and _is_inbox(d):
+            continue
         days = _driver_age_days(d.get("date", "") if d else "")
+        cur, old = _age_limits(d)
         if days is None:
             score -= 6
-        elif days >= 365:
+        elif days >= old:
             score -= 20
-        elif days >= 180:
+        elif days >= cur:
             score -= 9
     if startup_count > 12:
         score -= 15
@@ -784,7 +821,10 @@ def build_first_setup_page(win_self, parent):
         # ── Registry: all devices per class ──────────────────────────────────
         raw_lists = []
         for guid, cat, wmi_cls, _ in _CAT_META:
-            raw_lists.append(_read_all_class_drivers(guid))
+            lst = _read_all_class_drivers(guid)
+            for d in lst:
+                d["cat"] = cat
+            raw_lists.append(lst)
 
         _FALLBACK_NAMES = [
             "Display adapter not detected", "Audio device not detected",
@@ -815,12 +855,12 @@ def build_first_setup_page(win_self, parent):
         for guid, cat, wmi_cls, _ in _CAT_META:
             pnp_lists.append(_enum_pnp_class(guid))
 
-        # ── Count outdated drivers (>= 730 days) ─────────────────────────────
+        # ── Count outdated drivers (past their class limit) ─────────────────────────────
         outdated_count = sum(
             1
             for lst in all_lists
             for d in lst
-            if (_driver_age_days(d.get("date", "")) or 0) >= 730
+            if _is_old(d)
         )
 
         win_info = _get_windows_info()
@@ -1565,8 +1605,9 @@ def _fill_card(card, data, ghost_names: set = None):
     version  = data.get("version", "")
     date_str = data.get("date", "")
     days     = _driver_age_days(date_str)
-    status, txt_col, badge_bg, bar_col, brd_col = _age_info(days)
-    age_ratio = max(0.0, 1.0 - days / 730) if days is not None else 0.0
+    status, txt_col, badge_bg, bar_col, brd_col = _age_info(days, data)
+    age_ratio = (1.0 if _is_inbox(data) else
+                 max(0.0, 1.0 - days / _age_limits(data)[1]) if days is not None else 0.0)
     ghost_count = len(ghost_names) if ghost_names else 0
 
     try:
@@ -1662,7 +1703,7 @@ def _fill_expand_panel(card, all_devs: list, ghost_names: set = None):
             ver      = dev.get("version", "")
             date_str = dev.get("date", "")
             days     = _driver_age_days(date_str)
-            status, txt_col, _, bar_col, _ = _age_info(days)
+            status, txt_col, _, bar_col, _ = _age_info(days, dev)
             is_ghost = name.lower() in (ghost_names or set())
 
             # Ghost or old driver overrides
@@ -1671,7 +1712,7 @@ def _fill_expand_panel(card, all_devs: list, ghost_names: set = None):
                 row_bd = GHOST_BD
                 bar_col = GHOST_MARK
                 txt_col = GHOST_MARK
-            elif days is not None and days >= 730:
+            elif _is_old(dev, days):
                 row_bg = _EXP_BG
                 row_bd = "#111e2e"
                 txt_col = RED

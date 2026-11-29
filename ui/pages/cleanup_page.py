@@ -41,6 +41,9 @@ _TX = {
     "opt": {"pl": "Centrum optymalizacji", "en": "Optimization Center"},
     "rescan": {"pl": "Skanuj ponownie", "en": "Scan again"},
     "scanning": {"pl": "Skanuję foldery…", "en": "Scanning the folders…"},
+    "wait": {"pl": "Chwila, sprawdzam, co da się bezpiecznie usunąć…",
+             "en": "One moment, checking what can be removed safely…"},
+    "wait_n": {"pl": "{d} z {n} miejsc", "en": "{d} of {n} places"},
     "what": {"pl": "CO WYCZYŚCIĆ", "en": "WHAT TO CLEAN"},
     "found": {"pl": "WYNIK ANALIZY", "en": "WHAT THE SCAN FOUND"},
     "can": {"pl": "MOŻESZ ODZYSKAĆ", "en": "YOU CAN FREE"},
@@ -72,14 +75,78 @@ _TX = {
     "tips": {"pl": "hck_GPT: CO JESZCZE PRZYSPIESZY KOMPUTER", "en": "hck_GPT: WHAT ELSE SPEEDS THE PC UP"},
     "ask": {"pl": "Zapytaj hck_GPT", "en": "Ask hck_GPT"},
     "ask_q": {"pl": "jak przyspieszyć komputer", "en": "how to speed up my pc"},
+    # receipt
+    "receipt": {"pl": "{d}: {a} → {b} wolnego", "en": "{d}: {a} → {b} free"},
+    "done_rcpt": {"pl": "Wolne miejsce: {r}.", "en": "Free space: {r}."},
+    "done_bin": {"pl": "Pliki przeniesione do Kosza zwolnią miejsce dopiero po jego opróżnieniu.",
+                 "en": "Files moved to the Recycle Bin free the space only once it is emptied."},
+    # Windows components (DISM)
+    "comp": {"pl": "Wyczyść składniki Windows", "en": "Clean Windows components"},
+    "comp_d": {"pl": "Stare wersje składników Windows (WinSxS), zastąpione przez nowsze aktualizacje. To samo robi „Oczyszczanie po aktualizacji” w Oczyszczaniu dysku. Trwa od minuty do kwadransa.",
+               "en": "Old versions of Windows components (WinSxS), replaced by newer updates. Disk Cleanup calls it \"Windows Update Cleanup\". Takes from a minute to a quarter of an hour."},
+    "comp_admin": {"pl": "Wymaga uruchomienia PC Workman jako administrator.",
+                   "en": "Needs PC Workman run as administrator."},
+    "comp_q": {"pl": "Windows usunie stare wersje swoich składników, zastąpione przez nowsze aktualizacje (DISM /StartComponentCleanup). Może to potrwać do kwadransa; komputer działa normalnie.\n\nKontynuować?",
+               "en": "Windows will remove old versions of its components, replaced by newer updates (DISM /StartComponentCleanup). It may take up to a quarter of an hour; the PC works normally meanwhile.\n\nContinue?"},
+    "comp_run": {"pl": "Windows czyści składniki… ({s} s)", "en": "Windows is cleaning its components… ({s} s)"},
+    "comp_ok": {"pl": "✓ Składniki Windows wyczyszczone: zwolniono {s} w {t} s.",
+                "en": "✓ Windows components cleaned: freed {s} in {t} s."},
+    "comp_err": {"pl": "DISM zakończył się kodem {c}. Nic nie zostało zepsute; spróbuj po ponownym uruchomieniu komputera.",
+                 "en": "DISM ended with code {c}. Nothing was broken; try again after a restart."},
+    # Steam per game
+    "per_game": {"pl": "Najwięcej: {g}", "en": "Most: {g}"},
+    "non_steam": {"pl": "gra spoza Steama", "en": "non-Steam game"},
+    # free space over time
+    "hist": {"pl": "WOLNE MIEJSCE NA {d} W CZASIE", "en": "FREE SPACE ON {d} OVER TIME"},
+    "r30": {"pl": "30 dni", "en": "30 days"},
+    "r365": {"pl": "Rok", "en": "Year"},
+    "rall": {"pl": "Wszystko", "en": "All"},
+    "h_unknown": {"pl": "Zbieram dane: zapisuję wolne miejsce raz dziennie, trend pokażę po 5 dniach. Nic nie wychodzi z komputera.",
+                  "en": "Collecting: I note the free space once a day and show a trend after 5 days. Nothing leaves the PC."},
+    "h_shrinks": {"pl": "Od {n} dni ubywa średnio {s} dziennie. W tym tempie dysk zapełni się za około {f} dni.",
+                  "en": "For {n} days about {s} a day has gone. At this pace the drive is full in about {f} days."},
+    "h_steady": {"pl": "Od {n} dni wolne miejsce stoi w miejscu (zmiana poniżej 200 MB dziennie).",
+                 "en": "For {n} days the free space has held steady (under 200 MB a day)."},
+    "h_grows": {"pl": "Od {n} dni wolnego miejsca przybywa, średnio {s} dziennie.",
+                "en": "For {n} days the free space has grown, about {s} a day."},
+    "h_now": {"pl": "Teraz: {f} wolnego z {t}.", "en": "Now: {f} free of {t}."},
+    "h_marks": {"pl": "Zielone kropki: czyszczenia.", "en": "Green dots: cleanups."},
+    # what takes the space
+    "du": {"pl": "CO ZAJMUJE MIEJSCE NA {d}", "en": "WHAT TAKES THE SPACE ON {d}"},
+    "du_d": {"pl": "Przeszukam cały dysk i powiem, co to za foldery i czy wolno je ruszyć. Tylko czytam, niczego nie usuwam. Trwa około minuty.",
+             "en": "I go through the whole drive and say what the folders are and whether they can go. Read only, nothing is deleted. Takes about a minute."},
+    "du_go": {"pl": "Analizuj dysk {d}", "en": "Analyze drive {d}"},
+    "du_again": {"pl": "Analizuj ponownie", "en": "Analyze again"},
+    "dup": {"pl": "Duplikaty…", "en": "Duplicates…"},
+    "du_run": {"pl": "Przeszukano {n} plików ({s})…", "en": "Went through {n} files ({s})…"},
+    "du_cov": {"pl": "{dt}: {n} plików w {t} s. Policzone {s} z {u} zajętych; resztę trzymają foldery bez dostępu ({x}).",
+               "en": "{dt}: {n} files in {t} s. Counted {s} of {u} used; the rest is in folders I cannot read ({x})."},
+    "du_back": {"pl": "← Wyżej", "en": "← Up"},
+    "du_open": {"pl": "Otwórz", "en": "Open"},
+    "du_show": {"pl": "Pokaż w Eksploratorze", "en": "Show in Explorer"},
+    "du_big": {"pl": "NAJWIĘKSZE PLIKI NA DYSKU", "en": "THE BIGGEST FILES ON THE DRIVE"},
+    "du_unknown": {"pl": "Nie znam tego folderu. Otwórz go, żeby zobaczyć, co rośnie w środku.",
+                   "en": "I do not know this folder. Open it to see what grows inside."},
+    "k_system": {"pl": "ZOSTAW", "en": "LEAVE IT"},
+    "k_tool": {"pl": "NARZĘDZIE WINDOWS", "en": "WINDOWS TOOL"},
+    "k_cleanup": {"pl": "OCZYSZCZANIE", "en": "CLEANUP"},
+    "k_app": {"pl": "PROGRAMY", "en": "PROGRAMS"},
+    "k_yours": {"pl": "TWOJE PLIKI", "en": "YOUR FILES"},
+    "trend_tip": {"pl": "Na dysku {d} ubywa średnio {s} dziennie od {n} dni. Analiza niżej pokaże, który folder rośnie.",
+                  "en": "Drive {d} loses about {s} a day for {n} days. The analysis below shows which folder grows."},
 }
 
 _GROUP = {
     "windows": {"pl": "Windows", "en": "Windows"},
     "browsers": {"pl": "Przeglądarki", "en": "Browsers"},
+    "games": {"pl": "Gry", "en": "Games"},
     "apps": {"pl": "Aplikacje", "en": "Apps"},
+    "dev": {"pl": "Dla programistów", "en": "For developers"},
     "files": {"pl": "Twoje pliki", "en": "Your files"},
 }
+
+_KIND_COLOR = {"system": "#64748b", "tool": "#38bdf8", "cleanup": "#34d399", "app": "#fbbf24",
+               "yours": "#a78bfa"}
 
 # key: (name, one line of what it is)
 _CAT = {
@@ -133,6 +200,33 @@ _CAT = {
     "app_spotify": ({"pl": "Spotify", "en": "Spotify"},
                     {"pl": "Utwory odtworzone online. Pobrane do słuchania offline zostają.",
                      "en": "Songs streamed online. Those downloaded for offline stay."}),
+    "driver_installers": ({"pl": "Instalatory sterowników karty", "en": "Graphics driver installers"},
+                          {"pl": "Rozpakowane instalatory NVIDIA i AMD (C:\\NVIDIA, C:\\AMD). Zainstalowany sterownik ich nie używa.",
+                           "en": "Unpacked NVIDIA and AMD installers (C:\\NVIDIA, C:\\AMD). The installed driver does not use them."}),
+    "br_vivaldi": ({"pl": "Vivaldi", "en": "Vivaldi"},
+                   {"pl": "Pamięć podręczna stron. Bez haseł, historii i ciasteczek.",
+                    "en": "The page cache. No passwords, history or cookies."}),
+    "steam_shaders": ({"pl": "Shadery gier Steam", "en": "Steam game shaders"},
+                      {"pl": "Shadery zapisane przez Steam dla każdej gry. Gra zbuduje je albo pobierze przy następnym starcie.",
+                       "en": "Shaders Steam keeps per game. The game builds or downloads them on its next start."}),
+    "game_epic": ({"pl": "Epic Games Launcher", "en": "Epic Games Launcher"},
+                  {"pl": "Pamięć stron sklepu w launcherze. Gry i zapisy zostają.",
+                   "en": "The launcher's store page cache. Games and saves stay."}),
+    "game_battlenet": ({"pl": "Battle.net", "en": "Battle.net"},
+                       {"pl": "Pamięć podręczna aplikacji Battle.net. Gry i zapisy zostają.",
+                        "en": "The Battle.net app cache. Games and saves stay."}),
+    "dev_npm": ({"pl": "npm", "en": "npm"},
+                {"pl": "Pobrane paczki npm. Projekt pobierze je znowu przy instalacji (potrzebny internet).",
+                 "en": "Downloaded npm packages. A project downloads them again on install (needs internet)."}),
+    "dev_pip": ({"pl": "pip", "en": "pip"},
+                {"pl": "Pobrane paczki Pythona. pip pobierze je znowu, gdy będą potrzebne.",
+                 "en": "Downloaded Python packages. pip downloads them again when needed."}),
+    "dev_nuget": ({"pl": "NuGet", "en": "NuGet"},
+                  {"pl": "Pamięć pobierania NuGet. Same paczki projektów zostają.",
+                   "en": "NuGet's download cache. The projects' packages stay."}),
+    "dev_gradle": ({"pl": "Gradle", "en": "Gradle"},
+                   {"pl": "Pamięć Gradle: zależności i zbudowane skrypty. Następny build pobierze je znowu.",
+                    "en": "Gradle's cache: dependencies and compiled scripts. The next build downloads them again."}),
     "big_downloads": ({"pl": "Duże pliki w Pobranych", "en": "Big files in Downloads"},
                       {"pl": "Ponad 100 MB i starsze niż 90 dni. Twoje pliki: nie zaznaczam ich sam, trafią do Kosza.",
                        "en": "Over 100 MB, older than 90 days. Your files: never ticked by me, they go to the Recycle Bin."}),
@@ -205,9 +299,10 @@ def _drive_free():
         return None, None
 
 
-def speed_tips(cats, lang="pl", drive=None, free_pct=None):
+def speed_tips(cats, lang="pl", drive=None, free_pct=None, trend=None):
     """[(text, (button text, action) or None)] from this scan; action is a
-    page id. Pure: no Tk, the free space comes in from the caller."""
+    page id. Pure: no Tk, the free space and the trend come in from the
+    caller (trend = core.disk_history.trend() of the system drive)."""
     lang = "en" if lang == "en" else "pl"
     by = {c.key: c for c in cats}
 
@@ -217,6 +312,9 @@ def speed_tips(cats, lang="pl", drive=None, free_pct=None):
     out = []
     if free_pct is not None and free_pct < 15:
         out.append((t("disk", d=drive or "C:", p=free_pct), None))
+    if trend and trend.get("per_day") is not None and trend["per_day"] < -1024 ** 3:
+        out.append((_TX["trend_tip"][lang].format(d=drive or "C:", s=fmt_size(-trend["per_day"], lang),
+                                                   n=trend.get("days", 0)), None))
     tmp = by.get("user_temp")
     if tmp and tmp.size >= 1024 ** 3:
         out.append((t("temp", s=fmt_size(tmp.size, lang)), None))
@@ -241,12 +339,66 @@ class _Shared:
         self.cats = None
         self.result = None
         self.dns = None
+        self.comp = None
+        self.hist = None
+        self.du = None
+        self.du_pr = None
+        self.progress = (0, 0)       # (places scanned, all places)
+
+
+def _hist_worker(sh):
+    """Today's point first, so a fresh install has one; then read."""
+    try:
+        from core import disk_history
+        disk_history.record()
+        sh.hist = {"drives": disk_history.drives()}
+    except Exception as e:
+        print(f"[Cleanup] disk history: {e}")
+        sh.hist = {"drives": []}
+
+
+def _du_worker(sh, root):
+    try:
+        from core import disk_usage
+        r = disk_usage.analyze(root, sh.du_pr)
+        if r.get("complete"):
+            disk_usage.save(r)
+        sh.du = r
+    except Exception as e:
+        print(f"[Cleanup] disk usage: {e}")
+        sh.du = {}
+
+
+def _comp_worker(sh):
+    from core.cleanup import clean_components
+    sh.comp = clean_components()
+
+
+def _sys_drive():
+    import os
+    return (os.environ.get("SystemDrive") or "C:").upper()
+
+
+def history_text(t, lang="pl"):
+    """One sentence about the trend of core.disk_history.trend()."""
+    from core import disk_history
+    from core.cleanup import fmt_size
+    lang = "en" if lang == "en" else "pl"
+    v = disk_history.verdict(t)
+    if v == "unknown":
+        return _TX["h_unknown"][lang]
+    s = fmt_size(abs(t["per_day"]), lang)
+    key = {"shrinks": "h_shrinks", "steady": "h_steady", "grows": "h_grows"}[v]
+    return _TX[key][lang].format(n=t["days"], s=s, f=t.get("full_in") or "?")
 
 
 def _scan_worker(sh):
     try:
         from core.cleanup import scan
-        sh.cats = scan()
+
+        def _progress(done, total, key):
+            sh.progress = (done, total)    # read by the UI thread (a tuple swap)
+        sh.cats = scan(progress=_progress)
     except Exception as e:
         print(f"[Cleanup] scan: {e}")
         sh.cats = []
@@ -310,10 +462,28 @@ class CleanupPage:
         self.status.pack(fill="x", pady=(6, 0))
         self.found = tk.Frame(right, bg=PANEL, highlightthickness=1, highlightbackground=LINE)
         self.found.pack(fill="x", pady=(6, 0))
+        self.hist = tk.Frame(right, bg=PANEL, highlightthickness=1, highlightbackground=LINE)
+        self.hist.pack(fill="x", pady=(10, 0))
+        self.space = tk.Frame(right, bg=PANEL, highlightthickness=1, highlightbackground=LINE)
+        self.space.pack(fill="x", pady=(10, 0))
         self.tips = tk.Frame(right, bg=PANEL, highlightthickness=1, highlightbackground="#3b2f63")
         self.tips.pack(fill="x", pady=(10, 0))
+        self.h_range = 30
+        self.h_drive = _sys_drive()
+        try:
+            from core import disk_usage
+            self.du = disk_usage.last()
+        except Exception:
+            self.du = None
+        self.du_dir = None
+        self.du_big = False
+        # leaving the page stops a running analysis
+        self.root.bind("<Destroy>", lambda e=None: setattr(self.sh.du_pr, "stop", True)
+                       if self.sh.du_pr is not None else None, add="+")
         self._show_last()
         self._scan()
+        self._load_history()
+        self._draw_space()
 
     # ── pieces ───────────────────────────────────────────────────────────
     def _tile(self, parent, cap, col, last=False):
@@ -342,11 +512,21 @@ class CleanupPage:
         v, s = self.t_last
         if last:
             v.config(text=_size(last.get("freed", 0)))
-            s.config(text=time.strftime("%d.%m.%Y %H:%M", time.localtime(last["ts"])) + "  ·  "
-                     + _tx("last_v", n=last.get("files", 0)))
+            sub = time.strftime("%d.%m.%Y %H:%M", time.localtime(last["ts"])) + "  ·  " \
+                + _tx("last_v", n=last.get("files", 0))
+            rc = self._receipt(last)
+            s.config(text=sub + ("\n" + rc if rc else ""), justify="left")
         else:
             v.config(text="--")
             s.config(text=_tx("never"))
+
+    @staticmethod
+    def _receipt(result):
+        """"C: 41.2 GB → 52.3 GB free" for every drive the cleanup changed."""
+        parts = []
+        for drv, (a, b) in sorted((result.get("drives") or {}).items()):
+            parts.append(_tx("receipt", d=drv, a=_size(a), b=_size(b)))
+        return ", ".join(parts)
 
     # ── the remembered choice ────────────────────────────────────────────
     def _settings_file(self):
@@ -377,11 +557,15 @@ class CleanupPage:
     # ── scan ─────────────────────────────────────────────────────────────
     def _scan(self):
         self.sh.cats = None
+        self.sh.progress = (0, 0)
         for fr in (self.left, self.found, self.tips):
             for w in fr.winfo_children():
                 w.destroy()
-        tk.Label(self.found, text=_tx("scanning"), font=(_BODY, 9), bg=PANEL, fg=MUTED).pack(
-            anchor="w", padx=12, pady=12)
+        # a square filling from the centre with the real progress of the
+        # scan, and a line to wait (2026-11-28, Marcin's list)
+        from ui.components.fill_square import FillSquare
+        self._fill = FillSquare(self.found, PANEL, size=96, text=_tx("wait"))
+        self._fill.pack(anchor="w", padx=14, pady=14)
         # the left column too: a scan of a big TEMP takes 10+ s, and an empty
         # box looked broken in the test build (2026-11-21)
         self._caption(self.left, _tx("what"))
@@ -395,9 +579,16 @@ class CleanupPage:
     def _wait_scan(self):
         if not self._alive():
             return
+        fill = getattr(self, "_fill", None)
         if self.sh.cats is None:
+            if fill is not None:
+                d, n = self.sh.progress
+                fill.set(d, n, sub=_tx("wait_n", d=d, n=n) if n else "")
             self.root.after(150, self._wait_scan)
             return
+        if fill is not None:
+            fill.stop()
+            self._fill = None
         self.cats = [c for c in self.sh.cats if visible(c)]
         for c in self.cats:
             if c.blocked or not c.size:
@@ -472,6 +663,16 @@ class CleanupPage:
         btn.bind("<Button-1>", lambda e=None: self._dns())
         tk.Label(q, text=_tx("dns_d"), font=(_BODY, 7), bg=PANEL, fg=DIM, anchor="w", justify="left",
                  wraplength=LEFT_W - 30).pack(fill="x", pady=(4, 0))
+        from core.cleanup import is_admin
+        admin = is_admin()
+        cb = tk.Label(q, text=_tx("comp"), font=(_BODY, 9, "bold"), bg="#1e293b" if admin else "#161c26",
+                      fg=TEXT if admin else DIM, padx=10, pady=4, cursor="hand2" if admin else "arrow")
+        cb.pack(anchor="w", pady=(10, 0))
+        if admin:
+            cb.bind("<Button-1>", lambda e=None: self._components())
+        tk.Label(q, text=_tx("comp_d") + ("" if admin else "\n" + _tx("comp_admin")), font=(_BODY, 7),
+                 bg=PANEL, fg=DIM if admin else AMBER, anchor="w", justify="left",
+                 wraplength=LEFT_W - 30).pack(fill="x", pady=(4, 0))
 
     def _draw_found(self):
         for w in self.found.winfo_children():
@@ -517,6 +718,12 @@ class CleanupPage:
             info.pack(fill="x", pady=(1, 0))
             tk.Label(info, text=_CAT.get(c.key, (None, {lang: ""}))[1][lang], font=(_BODY, 7), bg=PANEL,
                      fg=DIM, anchor="w").pack(side="left")
+            if c.detail:
+                from core.cleanup import NON_STEAM
+                games = ", ".join(
+                    f"{_tx('non_steam') if n == NON_STEAM else n} {_size(sz)}" for n, sz in c.detail[:4])
+                tk.Label(r, text=_tx("per_game", g=games), font=(_BODY, 7), bg=PANEL, fg=MUTED,
+                         anchor="w", justify="left", wraplength=600).pack(fill="x")
             if c.key != "recycle_bin" and c.files:
                 lnk = tk.Label(info, text=(_tx("hide") if c.key in self.open_preview else _tx("show"))
                                + "  ·  " + _tx("files", n=len(c.files)),
@@ -541,7 +748,12 @@ class CleanupPage:
         lang = _lang()
         self._caption(self.tips, _tx("tips"), fg=VIOLET)
         d, p = _drive_free()
-        for text, act in speed_tips(self.cats, lang, d, p):
+        try:
+            from core import disk_history
+            tr = disk_history.trend(d or _sys_drive())
+        except Exception:
+            tr = None
+        for text, act in speed_tips(self.cats, lang, d, p, tr):
             row = tk.Frame(self.tips, bg=PANEL)
             row.pack(fill="x", padx=12, pady=2)
             tk.Label(row, text="•", font=(_BODY, 9), bg=PANEL, fg=VIOLET).pack(side="left", anchor="n")
@@ -624,10 +836,292 @@ class CleanupPage:
             self.root.after(200, self._wait_clean)
             return
         r = self.sh.result
-        self.status.config(text=_tx("done", s=_size(r.get("freed", 0)), n=r.get("files", 0),
-                                    k=r.get("skipped", 0)), fg=GREEN)
+        msg = _tx("done", s=_size(r.get("freed", 0)), n=r.get("files", 0), k=r.get("skipped", 0))
+        rc = self._receipt(r)
+        if rc:
+            msg += "  " + _tx("done_rcpt", r=rc)
+        if r.get("per", {}).get("big_downloads"):
+            msg += "  " + _tx("done_bin")
+        self.status.config(text=msg, fg=GREEN)
         self._show_last()
         self._scan()
+        self._load_history()
+
+    # ── Windows components (DISM) ────────────────────────────────────────
+    def _components(self):
+        if self.sh.comp is False:          # already running
+            return
+        if not messagebox.askyesno(_tx("comp"), _tx("comp_q"), parent=self.root):
+            return
+        self.sh.comp = False
+        self._comp_t0 = time.time()
+        threading.Thread(target=_comp_worker, args=(self.sh,), daemon=True, name="cleanup-dism").start()
+        self._wait_comp()
+
+    def _wait_comp(self):
+        if not self._alive():
+            return
+        if self.sh.comp is False:
+            self.status.config(text=_tx("comp_run", s=int(time.time() - self._comp_t0)), fg=MUTED)
+            self.root.after(1000, self._wait_comp)
+            return
+        r = self.sh.comp or {}
+        if r.get("ok"):
+            self.status.config(text=_tx("comp_ok", s=_size(r.get("freed", 0)), t=r.get("seconds", 0)),
+                               fg=GREEN)
+        else:
+            self.status.config(text=_tx("comp_err", c=r.get("code")), fg=AMBER)
+        self._show_last()
+        self._load_history()
+
+    # ── free space over time ─────────────────────────────────────────────
+    def _load_history(self):
+        self.sh.hist = None
+        threading.Thread(target=_hist_worker, args=(self.sh,), daemon=True, name="cleanup-hist").start()
+        self._wait_hist()
+
+    def _wait_hist(self):
+        if not self._alive():
+            return
+        if self.sh.hist is None:
+            self.root.after(200, self._wait_hist)
+            return
+        self._draw_hist()
+
+    def _set_range(self, days):
+        self.h_range = days
+        self._draw_hist()
+
+    def _set_drive(self, drv):
+        self.h_drive = drv
+        self._draw_hist()
+
+    def _draw_hist(self):
+        for w in self.hist.winfo_children():
+            w.destroy()
+        from core import disk_history
+        drives = (self.sh.hist or {}).get("drives") or [self.h_drive]
+        if self.h_drive not in drives:
+            self.h_drive = drives[0]
+        head = tk.Frame(self.hist, bg=PANEL)
+        head.pack(fill="x", padx=12, pady=(10, 4))
+        tk.Label(head, text=_tx("hist", d=self.h_drive), font=(_BODY, 8, "bold"), bg=PANEL, fg=MUTED).pack(
+            side="left")
+        for days, key in ((None, "rall"), (365, "r365"), (30, "r30")):
+            on = self.h_range == days
+            b = tk.Label(head, text=_tx(key), font=(_BODY, 8, "bold" if on else "normal"),
+                         bg="#2a2244" if on else PANEL2, fg="#ffffff" if on else MUTED, padx=8, pady=1,
+                         cursor="hand2")
+            b.pack(side="right", padx=(4, 0))
+            b.bind("<Button-1>", lambda e=None, d=days: self._set_range(d))
+        if len(drives) > 1:
+            for drv in reversed(drives):
+                on = drv == self.h_drive
+                b = tk.Label(head, text=drv, font=(_BODY, 8, "bold" if on else "normal"),
+                             bg="#1e293b" if on else PANEL2, fg=TEXT if on else MUTED, padx=6, pady=1,
+                             cursor="hand2")
+                b.pack(side="right", padx=(4, 0))
+                b.bind("<Button-1>", lambda e=None, d=drv: self._set_drive(d))
+        pts = disk_history.series(self.h_drive, self.h_range)
+        marks = {x["date"] for x in disk_history.cleanups(self.h_drive)}
+        cv = tk.Canvas(self.hist, height=110, bg=PANEL2, highlightthickness=0)
+        cv.pack(fill="x", padx=12)
+        cv.bind("<Configure>", lambda e=None, c=cv, p=pts, m=marks: self._plot(c, p, m))
+        t = disk_history.trend(self.h_drive)
+        lines = [history_text(t, _lang())]
+        if pts:
+            lines.append(_tx("h_now", f=_size(pts[-1][1]), t=_size(pts[-1][2])))
+        if any(p[0] in marks for p in pts):
+            lines.append(_tx("h_marks"))
+        tk.Label(self.hist, text="  ".join(lines), font=(_BODY, 8), bg=PANEL, fg=TEXT, anchor="w",
+                 justify="left", wraplength=640).pack(fill="x", padx=12, pady=(6, 12))
+
+    @staticmethod
+    def _plot(cv, pts, marks):
+        cv.delete("all")
+        w, h = cv.winfo_width(), cv.winfo_height()
+        if w < 50:
+            return
+        if not pts:
+            return
+        gb = [p[1] / 1024 ** 3 for p in pts]
+        lo, hi = min(gb), max(gb)
+        pad = max(1.0, (hi - lo) * 0.15)
+        lo, hi = max(0.0, lo - pad), hi + pad
+        x0, x1, y0, y1 = 44, w - 10, 10, h - 20
+
+        def xy(i, v):
+            x = x0 + (x1 - x0) * (i / max(1, len(gb) - 1))
+            y = y1 - (y1 - y0) * ((v - lo) / max(0.001, hi - lo))
+            return x, y
+        for v in (lo, (lo + hi) / 2, hi):
+            _x, y = xy(0, v)
+            cv.create_line(x0, y, x1, y, fill="#1f2937")
+            cv.create_text(x0 - 6, y, text=f"{v:.0f} GB", fill=DIM, font=(_BODY, 7), anchor="e")
+        if len(gb) == 1:
+            x, y = xy(0, gb[0])
+            cv.create_oval(x - 3, y - 3, x + 3, y + 3, fill="#38bdf8", width=0)
+        else:
+            coords = []
+            for i, v in enumerate(gb):
+                coords += xy(i, v)
+            cv.create_line(*coords, fill="#38bdf8", width=2)
+        for i, p in enumerate(pts):
+            if p[0] in marks:
+                x, y = xy(i, gb[i])
+                cv.create_oval(x - 4, y - 4, x + 4, y + 4, fill=GREEN, width=0)
+        cv.create_text(x0, h - 8, text=pts[0][0], fill=DIM, font=(_BODY, 7), anchor="w")
+        cv.create_text(x1, h - 8, text=pts[-1][0], fill=DIM, font=(_BODY, 7), anchor="e")
+
+    # ── what takes the space ─────────────────────────────────────────────
+    def _analyze(self):
+        from core import disk_usage
+        if self.sh.du_pr is not None and not self.sh.du_pr.stop and self.sh.du is None:
+            return                                   # already running
+        self.sh.du = None
+        self.sh.du_pr = disk_usage.Progress()
+        threading.Thread(target=_du_worker, args=(self.sh, self.h_root()), daemon=True,
+                         name="cleanup-du").start()
+        self._wait_du()
+
+    @staticmethod
+    def h_root():
+        return _sys_drive() + "\\"
+
+    def _wait_du(self):
+        if not self._alive():
+            return
+        if self.sh.du is None:
+            pr = self.sh.du_pr
+            self._draw_space(running=_tx("du_run", n=f"{pr.files:,}".replace(",", " "), s=_size(pr.bytes)))
+            self.root.after(300, self._wait_du)
+            return
+        if self.sh.du:
+            self.du = self.sh.du
+            self.du_dir = None
+        self.sh.du_pr = None
+        self._draw_space()
+
+    def _duplicates(self):
+        from ui.pages.duplicates_window import open_duplicates
+        open_duplicates(self.root)
+
+    def _du_go(self, folder):
+        self.du_dir = folder
+        self._draw_space()
+
+    def _explorer(self, path, is_dir):
+        import os
+        import subprocess
+        try:
+            if is_dir:
+                os.startfile(path)
+            else:
+                subprocess.Popen(["explorer", "/select,", path])
+        except Exception as e:
+            print(f"[Cleanup] explorer: {e}")
+
+    def _draw_space(self, running=None):
+        import os
+        for w in self.space.winfo_children():
+            w.destroy()
+        lang = _lang()
+        drv = _sys_drive()
+        self._caption(self.space, _tx("du", d=drv))
+        top = tk.Frame(self.space, bg=PANEL)
+        top.pack(fill="x", padx=12)
+        if running:
+            tk.Label(top, text=running, font=(_BODY, 9), bg=PANEL, fg=MUTED, anchor="w").pack(fill="x", pady=(0, 12))
+            return
+        go = tk.Label(top, text=_tx("du_again") if self.du else _tx("du_go", d=drv), font=(_BODY, 9, "bold"),
+                      bg="#1e293b", fg=TEXT, padx=10, pady=4, cursor="hand2")
+        go.pack(side="right", anchor="n")
+        go.bind("<Button-1>", lambda e=None: self._analyze())
+        # duplicates in the user's folders, in their own window (2026-11-21)
+        dup = tk.Label(top, text=_tx("dup"), font=(_BODY, 9, "bold"), bg="#1e293b", fg=TEXT,
+                       padx=10, pady=4, cursor="hand2")
+        dup.pack(side="right", anchor="n", padx=(0, 6))
+        dup.bind("<Button-1>", lambda e=None: self._duplicates())
+        r = self.du
+        if not r:
+            tk.Label(top, text=_tx("du_d"), font=(_BODY, 8), bg=PANEL, fg=MUTED, anchor="w", justify="left",
+                     wraplength=380).pack(side="left", fill="x", expand=True)
+            tk.Frame(self.space, bg=PANEL, height=12).pack(fill="x")
+            return
+        from core import disk_usage
+        cov = _tx("du_cov", dt=time.strftime("%d.%m.%Y %H:%M", time.localtime(r.get("ts", 0))),
+                  n=f"{r.get('files', 0):,}".replace(",", " "), t=int(round(r.get("seconds", 0) or 0)),
+                  s=_size(r.get("bytes", 0)), u=_size(r.get("used") or 0), x=r.get("denied", 0))
+        tk.Label(top, text=cov, font=(_BODY, 7), bg=PANEL, fg=DIM, anchor="w", justify="left",
+                 wraplength=380).pack(side="left", fill="x", expand=True)
+        folder = self.du_dir or r.get("root")
+        if self.du_dir:
+            nav = tk.Frame(self.space, bg=PANEL)
+            nav.pack(fill="x", padx=12, pady=(6, 0))
+            up = os.path.dirname(os.path.normpath(self.du_dir))
+            parent = None if os.path.normpath(up) == os.path.normpath(r.get("root")) else up
+            b = tk.Label(nav, text=_tx("du_back"), font=(_BODY, 8, "bold"), bg=PANEL2, fg=TEXT, padx=8,
+                         pady=1, cursor="hand2")
+            b.pack(side="left")
+            b.bind("<Button-1>", lambda e=None, p=parent: self._du_go(p))
+            tk.Label(nav, text=self.du_dir, font=(_MONO, 8), bg=PANEL, fg=MUTED, anchor="w").pack(
+                side="left", padx=8)
+        rows = disk_usage.children(r, folder)[:12]
+        biggest = max([s for _p, s, _d in rows] + [1])
+        for path, size, is_dir in rows:
+            self._du_row(path, size, is_dir, biggest, lang, r)
+        if not self.du_dir:
+            b = tk.Label(self.space, text=("▾ " if self.du_big else "▸ ") + _tx("du_big"), font=(_BODY, 8, "bold"),
+                         bg=PANEL, fg=VIOLET, cursor="hand2", anchor="w")
+            b.pack(fill="x", padx=12, pady=(10, 2))
+            b.bind("<Button-1>", lambda e=None: (setattr(self, "du_big", not self.du_big), self._draw_space()))
+            if self.du_big:
+                for path, size in (r.get("big_files") or [])[:10]:
+                    self._du_row(path, size, False, biggest, lang, r, full=True)
+        tk.Frame(self.space, bg=PANEL, height=12).pack(fill="x")
+
+    def _du_row(self, path, size, is_dir, biggest, lang, r, full=False):
+        import os
+        from core import disk_usage
+        e = disk_usage.explain(path)
+        row = tk.Frame(self.space, bg=PANEL)
+        row.pack(fill="x", padx=12, pady=(6, 0))
+        line = tk.Frame(row, bg=PANEL)
+        line.pack(fill="x")
+        name = path if full else (os.path.basename(path.rstrip("\\/")) or path)
+        openable = is_dir and disk_usage.can_open(path, r) and disk_usage.children(r, path)
+        nm = tk.Label(line, text=("📁 " if is_dir else "📄 ") + name, font=(_BODY, 9, "bold"), bg=PANEL,
+                      fg=TEXT, anchor="w", cursor="hand2" if openable else "arrow")
+        nm.pack(side="left")
+        if openable:
+            nm.bind("<Button-1>", lambda ev=None, p=path: self._du_go(p))
+        if e:
+            k = e["kind"]
+            tk.Label(line, text=_tx("k_" + k), font=(_BODY, 7, "bold"), bg=PANEL2, fg=_KIND_COLOR.get(k, MUTED),
+                     padx=5).pack(side="left", padx=(8, 0))
+        tk.Label(line, text=_size(size), font=(_HDR, 10, "bold"), bg=PANEL,
+                 fg=AMBER if size >= 10 * 1024 ** 3 else TEXT).pack(side="right")
+        ex = tk.Label(line, text=_tx("du_show"), font=(_BODY, 7), bg=PANEL, fg=DIM, cursor="hand2")
+        ex.pack(side="right", padx=(0, 10))
+        ex.bind("<Button-1>", lambda ev=None, p=path, d=is_dir: self._explorer(p, d))
+        if openable:
+            op = tk.Label(line, text=_tx("du_open") + " →", font=(_BODY, 7, "bold"), bg=PANEL, fg=VIOLET,
+                          cursor="hand2")
+            op.pack(side="right", padx=(0, 10))
+            op.bind("<Button-1>", lambda ev=None, p=path: self._du_go(p))
+        bar = tk.Canvas(row, height=5, bg=BAR_BG, highlightthickness=0)
+        bar.pack(fill="x", pady=(2, 0))
+        frac = size / biggest
+        col = _KIND_COLOR.get(e["kind"], "#475569") if e else "#475569"
+        bar.bind("<Configure>", lambda ev=None, f=frac, k=col, b=bar: (
+            b.delete("all"), b.create_rectangle(0, 0, max(2, int(b.winfo_width() * f)), 5, fill=k, width=0)))
+        if e:
+            tk.Label(row, text=e["what"][lang], font=(_BODY, 7), bg=PANEL, fg=MUTED, anchor="w",
+                     justify="left", wraplength=640).pack(fill="x")
+            tk.Label(row, text="→ " + e["act"][lang], font=(_BODY, 7), bg=PANEL, fg=TEXT, anchor="w",
+                     justify="left", wraplength=640).pack(fill="x")
+        elif is_dir and not full:
+            tk.Label(row, text=_tx("du_unknown"), font=(_BODY, 7), bg=PANEL, fg=DIM, anchor="w").pack(fill="x")
 
 
 def build_cleanup_page(app, parent) -> CleanupPage:

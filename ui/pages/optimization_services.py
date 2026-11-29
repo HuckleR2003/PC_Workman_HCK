@@ -1,3 +1,4 @@
+from utils.cpu_sampler import percent as _cpu_pct  # own CPU window (utils/cpu_sampler.py)
 from utils.fonts import UI as _FONT_UI, HDR as _FONT_HDR, HEAVY as _FONT_HEAVY, LIGHT as _FONT_LIGHT  # noqa: F401
 import tkinter as tk
 import subprocess
@@ -236,12 +237,16 @@ def set_turbo_active(on: bool) -> dict:
         svc_armed = bool(_prof and _tsvc.get_profile_services(_prof))
     except Exception:
         _tsvc, _prof = None, None
-    if tpp_armed:
-        applied.append(("Turbo Power Plan", admin))      # powercfg needs admin
-    if hib_armed:
-        applied.append(("App Hibernation", True))
-    if svc_armed:
-        applied.append(("Service Stop", admin))          # sc stop needs admin
+    # The list comes from turbo_armed_summary(), the same source as the
+    # Quick Actions X/N counter (2026-11-28): this function kept its own list
+    # without RAM Flush, so with RAM Flush armed the Dashboard said "configure"
+    # or a lower "N fired" while the counter elsewhere counted it. RAM Flush
+    # runs in the always-on daemon (auto_optimizer.set_turbo above), so it
+    # needs no admin; the power plan and service stops do.
+    _needs_admin = {"Turbo Power Plan", "Service Stop"}
+    for _name, _armed in turbo_armed_summary():
+        if _armed:
+            applied.append((_name, admin if _name in _needs_admin else True))
 
     # ALL of it runs on one worker, the power plan included: powercfg can
     # take seconds, and it used to run right here on the UI thread. (Lesson
@@ -312,6 +317,113 @@ def turbo_armed_summary() -> list[tuple[str, bool]]:
         pass
     out.append(("App Hibernation", hib))
     return out
+
+
+# ── Turbo Boost page helpers (2026-11-28) ─────────────────────────────────────
+# The Turbo Boost page (ui/pages/turbo_boost.py) configures the same prefs the
+# feature cards here use, so both always agree: no second copy of a setting.
+
+def turbo_options() -> dict:
+    """Everything the Turbo Boost page shows, from the one prefs file."""
+    o = _load_prefs().get("optimization", {})
+    return {
+        "tpp_on_turbo": bool(o.get("tpp_on_turbo", False)),
+        "tpp_mode": o.get("tpp_turbo_mode", "max") if o.get("tpp_turbo_mode") in ("max", "default", "eco") else "max",
+        "ram_on_turbo": bool(o.get("ram_on_turbo", False)),
+        "ram_every": int(o.get("ram_turbo_every_min", 0) or 0),
+        "ram_threshold": int(o.get("ram_threshold", 75)),
+        "auto_on_game": bool(o.get("turbo_on_game", False)),
+    }
+
+
+def set_turbo_option(key: str, value) -> None:
+    """Save one Turbo Boost option and tell the daemon at once."""
+    try:
+        from core.auto_optimizer import auto_optimizer as _ao
+    except Exception:
+        _ao = None
+    if key == "tpp_on_turbo":
+        _save_opt(tpp_on_turbo=bool(value))
+        if _ao:
+            _ao.set_tpp_on_turbo(bool(value))
+    elif key == "tpp_mode":
+        _save_opt(tpp_turbo_mode=value)
+        if _ao:
+            _ao.set_tpp_mode(value)
+    elif key == "ram_on_turbo":
+        _save_opt(ram_on_turbo=bool(value))
+        if _ao:
+            _ao.set_ram_on_turbo(bool(value))
+    elif key == "ram_every":
+        _save_opt(ram_turbo_every_min=int(value))
+        if _ao:
+            _ao.set_ram_turbo_every(int(value))
+    elif key == "auto_on_game":
+        _save_opt(turbo_on_game=bool(value))
+    _refresh_armed_ui()
+
+
+def turbo_preview(lang: str = "pl") -> list:
+    """What a Launch would do right now, honestly, before it is clicked:
+    [{"name", "armed", "text", "blocked"}]. "blocked" names why an armed
+    feature would not work (no admin rights)."""
+    pl = lang == "pl"
+    o = turbo_options()
+    admin = _is_admin()
+    out = []
+    mode_txt = {"max": ("plan Turbo PC (maksymalna wydajność)", "the Turbo PC plan (maximum performance)"),
+                "default": ("plan Zrównoważony", "the Balanced plan"),
+                "eco": ("plan Oszczędzanie energii", "the Power saver plan")}[o["tpp_mode"]]
+    out.append({"name": "Turbo Power Plan", "armed": o["tpp_on_turbo"],
+                "text": ("przełączy na " + mode_txt[0]) if pl else ("switches to " + mode_txt[1]),
+                "blocked": None if admin else ("brak praw administratora" if pl else "no administrator rights")})
+    if o["ram_every"]:
+        ram_txt = (f"czyści RAM co {o['ram_every']} min" if pl else f"flushes the RAM every {o['ram_every']} min")
+    else:
+        ram_txt = (f"czyści RAM, gdy przez 30 s jest powyżej {o['ram_threshold']}%" if pl
+                   else f"flushes the RAM when it stays above {o['ram_threshold']}% for 30 s")
+    out.append({"name": "RAM Flush", "armed": o["ram_on_turbo"], "text": ram_txt, "blocked": None})
+    apps = []
+    try:
+        from import_core import COMPONENTS
+        hibm = COMPONENTS.get("core.hibernation_manager")
+        apps = sorted((hibm.turbo_behaviors or {}).keys()) if hibm is not None else []
+    except Exception:
+        pass
+    out.append({"name": "App Hibernation", "armed": bool(apps),
+                "text": ((f"usypia w tle: {', '.join(apps[:4])}" + ("…" if len(apps) > 4 else ""))
+                         if apps else ("brak wybranych aplikacji" if pl else "no apps chosen")) if pl else
+                        ((f"puts to sleep in the background: {', '.join(apps[:4])}" + ("…" if len(apps) > 4 else ""))
+                         if apps else "no apps chosen"),
+                "blocked": None})
+    svcs, prof = [], None
+    try:
+        from core.turbo_manager import turbo_services
+        prof = turbo_services.get_active_profile()
+        svcs = turbo_services.get_profile_services(prof) if prof else []
+    except Exception:
+        pass
+    out.append({"name": "Service Stop", "armed": bool(svcs),
+                "text": (f"zatrzymuje {len(svcs)} usług (profil {prof})" if pl else
+                         f"stops {len(svcs)} services (profile {prof})") if svcs else
+                        ("brak profilu usług" if pl else "no service profile"),
+                "blocked": None if (admin or not svcs) else
+                ("brak praw administratora" if pl else "no administrator rights")})
+    return out
+
+
+def launch_turbo(on: bool) -> dict:
+    """The Turbo Boost page's Launch: the master switch plus a before/after
+    receipt of what it did (core/opt_receipts), so "faster" has numbers."""
+    res = set_turbo_active(on)
+    if on and res.get("applied"):
+        try:
+            from core.opt_receipts import record as _receipt
+            names = ", ".join(n for n, ok in res["applied"] if ok)
+            _receipt("Turbo Boost", delay=30.0, detail=names or None)
+        except Exception:
+            pass
+    return res
 
 
 # ═════════════════════════════════════════════════════════════════════════════
@@ -508,7 +620,7 @@ def _build_snapshot_strip(parent):
     def _refresh():
         try:
             import psutil
-            cpu_v  = psutil.cpu_percent(interval=None)
+            cpu_v  = _cpu_pct("optimization")
             ram_v  = psutil.virtual_memory().percent
             disk_v = psutil.disk_usage("C:\\").percent
         except Exception:
@@ -1819,8 +1931,10 @@ def _build_features_grid(parent):
          "color": AMBER,   "icon": _ico_power, "ready": True,
          "info": t("optimization.features.cpu_throttle.info"),
          "run_label": "OPEN", "run_color": AMBER},
-        {"key": "browser_cache", "title": "Safe Storage Advisor",
-         "desc": t("optimization.features.browser_cache.desc", default="Large files, duplicates, old installers - preview before delete"),
+        # large files and duplicates now live in Cleanup (2026-11-22); only
+        # the old installers finder is still to come
+        {"key": "browser_cache", "title": t("optimization.features.browser_cache.title", default="Old Installers Finder"),
+         "desc": t("optimization.features.browser_cache.desc", default="Setup files left in Downloads - preview before delete"),
          "color": BLUE,    "icon": _ico_glob_feat, "ready": False,
          "info": t("optimization.features.browser_cache.info"),
          "run_label": "RUN", "run_color": BLUE},
@@ -1902,6 +2016,8 @@ def _build_features_grid(parent):
     canvas.pack(side="left", fill="both", expand=True)
     sb.pack(side="right", fill="y")
 
+    TOUR["canvas"], TOUR["grid"], TOUR["cards"] = canvas, grid_frame, []
+
     # ── Build pairs ───────────────────────────────────────────────────────────
     grid_frame.columnconfigure(0, weight=1, uniform="feat")
     grid_frame.columnconfigure(1, weight=1, uniform="feat")
@@ -1909,6 +2025,8 @@ def _build_features_grid(parent):
     # Expanding a card makes it span BOTH columns (takes the neighbour's slot) and
     # the rest re-flow around it - far more room for the expanded content.
     _cards: list = []
+
+    _bands, _band_tint = {}, {}
 
     def _relayout():
         # Expanding a card makes it span BOTH columns and its pair-neighbour
@@ -1919,6 +2037,19 @@ def _build_features_grid(parent):
         # bumps the lone left card down, so both columns behave identically.
         r = c = 0
         last_closed = None            # (outer,) most recent lone col-0 card
+        g_rows = {}                   # group -> [first row, last row] (2026-11-22)
+
+        def _mark(state, row):
+            g = state.get("group")
+            if g is not None:
+                lo_hi = g_rows.setdefault(g, [row, row])
+                lo_hi[0], lo_hi[1] = min(lo_hi[0], row), max(lo_hi[1], row)
+
+        def _px(state, col, full=False):
+            if state.get("group") is None:
+                return 0 if full else ((0, 4) if col == 0 else 0)
+            return (10, 10) if full else ((10, 4) if col == 0 else (0, 10))
+
         for outer, state in _cards:
             if state.get("header") or state.get("slim"):
                 # 2026-07 redesign: SOON rows (and the divider) are quiet
@@ -1928,7 +2059,8 @@ def _build_features_grid(parent):
                     r += 1; c = 0
                 outer.grid(row=r, column=0, columnspan=2, sticky="nsew",
                            padx=0,
-                           pady=(8, 2) if state.get("header") else 1)
+                           pady=(10, 2) if state.get("header") else 1)
+                _mark(state, r)
                 r += 1
                 last_closed = None
                 continue
@@ -1937,48 +2069,67 @@ def _build_features_grid(parent):
                     # A lone closed card sits at (r, 0): give this open card that
                     # whole row and drop the lone card to the next row.
                     outer.grid(row=r, column=0, columnspan=2,
-                               sticky="nsew", padx=0, pady=4)
+                               sticky="nsew", padx=_px(state, 0, True), pady=4)
+                    _mark(state, r)
                     r += 1
                     last_closed.grid(row=r, column=0, columnspan=1,
-                                     sticky="nsew", padx=(0, 4), pady=4)
+                                     sticky="nsew", padx=_px(state, 0), pady=4)
+                    _mark(state, r)
                     c = 1             # next closed card fills (r, 1)
                 else:
                     outer.grid(row=r, column=0, columnspan=2,
-                               sticky="nsew", padx=0, pady=4)
+                               sticky="nsew", padx=_px(state, 0, True), pady=4)
+                    _mark(state, r)
                     r += 1; c = 0
                     last_closed = None
             else:
                 outer.grid(row=r, column=c, columnspan=1, sticky="nsew",
-                           padx=(0, 4) if c == 0 else 0, pady=4)
+                           padx=_px(state, c), pady=4)
+                _mark(state, r)
                 last_closed = outer if c == 0 else None
                 c += 1
                 if c == 2:
                     c = 0; r += 1
+        # each category sits on a band of its own colour, about a quarter
+        # strength over the page (2026-11-22, Marcin's request); the band is
+        # one frame behind the header and the cards of that group
+        for g, (r0, r1) in g_rows.items():
+            band = _bands.get(g)
+            if band is None:
+                band = tk.Frame(grid_frame, bg=_band_tint[g])
+                _bands[g] = band
+            band.grid(row=r0, column=0, columnspan=2, rowspan=r1 - r0 + 1, sticky="nsew",
+                      pady=(6, 0))
+            band.lower()
 
     # 2026-11-20 redesign: the ready features come in groups with a line
     # that says what the group is for, one colour per group (there were
     # eight colours for nine cards); "coming next" stays below them.
     by_key = {f["key"]: f for f in features}
     placed = set()
-    for title, desc, color, keys in _FEATURE_GROUPS:
+    for gi, (title, desc, color, keys) in enumerate(_FEATURE_GROUPS):
         group = [by_key[k] for k in keys if k in by_key and by_key[k]["ready"]]
         if not group:
             continue
-        hdr = tk.Frame(grid_frame, bg=BG)
-        top = tk.Frame(hdr, bg=BG)
-        top.pack(fill="x", padx=2)
+        tint = _blend_hex(color, BG, 0.75)      # 25 % of the category colour over the page
+        _band_tint[gi] = tint
+        hdr = tk.Frame(grid_frame, bg=tint)
+        top = tk.Frame(hdr, bg=tint)
+        top.pack(fill="x", padx=10, pady=(8, 0))
         tk.Frame(top, bg=color, width=3, height=14).pack(side="left", padx=(0, 6))
-        tk.Label(top, text=_gtx(title), font=(_HDR, 9, "bold"), bg=BG,
+        tk.Label(top, text=_gtx(title), font=(_HDR, 9, "bold"), bg=tint,
                  fg=TEXT).pack(side="left")
-        tk.Label(top, text="  " + _gtx(desc), font=(_F, 8), bg=BG,
-                 fg=MUTED).pack(side="left")
-        _cards.append((hdr, {"open": False, "header": True}))
+        tk.Label(top, text="  " + _gtx(desc), font=(_F, 8), bg=tint,
+                 fg="#c3cad6").pack(side="left")
+        _cards.append((hdr, {"open": False, "header": True, "group": gi}))
         for feat in group:
             feat["color"] = color
             if feat.get("run_label"):
                 feat["run_color"] = color
             outer, state = _build_feature_card(grid_frame, feat, _relayout)
+            state["group"] = gi
             _cards.append((outer, state))
+            TOUR["cards"].append((outer, feat))
             placed.add(feat["key"])
     features = [f for f in features if f["key"] not in placed]
 
@@ -2663,7 +2814,9 @@ def _wire_turbo_pp(run_btn, auto_pill, auto_state,
 
 _OPT_TX = {
     "title": {"pl": "Centrum optymalizacji", "en": "Optimization Center"},
-    "guide": {"pl": "Przewodnik krok po kroku", "en": "Step-by-step guide"},
+    "guide": {"pl": "Zoptymalizujmy w przewodniku", "en": "Optimize with the guide"},
+    "net": {"pl": "Sprawdź połączenie", "en": "Check the connection"},
+    "tour": {"pl": "Przewodnik funkcji", "en": "Feature guide"},
     "startup": {"pl": "Autostart i usługi", "en": "Startup and services"},
     "status": {"pl": "TURBO: {a} z {n} uzbrojone  ·  RAM {ram}%  ·  każda akcja zostawia paragon przed i po",
                "en": "TURBO: {a} of {n} armed  ·  RAM {ram}%  ·  every action leaves a before-and-after receipt"},
@@ -2678,6 +2831,11 @@ def _otx(key: str, **kw) -> str:
         lang = "pl"
     txt = _OPT_TX[key][lang]
     return txt.format(**kw) if kw else txt
+
+
+# what the Feature guide (ui/components/feature_tour.py) walks through:
+# the banner's button and every feature card with its feature dict
+TOUR = {"button": None, "cards": [], "canvas": None}
 
 
 def _build_opt_banner(win, parent):
@@ -2700,19 +2858,30 @@ def _build_opt_banner(win, parent):
             panel.ask("optimize my pc" if _otx("title").startswith("Opt")
                       else "zoptymalizuj komputer")
 
-    def _startup():
-        nav = getattr(win, "_switch_to_page", None)
-        if nav:
-            win.current_view = None
-            nav("startup_manager")
+    def _net():
+        panel = getattr(win, "gpt_panel", None)
+        if panel is not None and hasattr(panel, "ask"):
+            # hck_GPT's connection test: a quick check, the speed test only after a yes
+            panel.ask("check my internet" if _otx("title").startswith("Opt") else "sprawdz internet")  # folded like typed text
+
+    def _tour():
+        try:
+            from ui.components.feature_tour import start_feature_tour
+            start_feature_tour(win)
+        except Exception as e:
+            print(f"[Optimization] feature tour: {e}")
     from ui.components.hero_banner import nav_crumbs
     crumbs = nav_crumbs(win, _otx("title"),
                         [(_gtx({"pl": "Autostart", "en": "Startup"}), "startup_manager"),
                          (_gtx({"pl": "Usługi", "en": "Services"}), "services_manager")])
-    hero_banner(parent, _otx("title"), _otx("status", a=a, n=n, ram=ram),
+    _cv = hero_banner(parent, _otx("title"), _otx("status", a=a, n=n, ram=ram),
                 stops=["#7c3aed", "#db2777", "#f59e0b"], height=96,
-                buttons=[(_otx("guide"), _guide, True), (_otx("startup"), _startup, False)],
+                buttons=[(_otx("guide"), _guide, True), (_otx("net"), _net, False), (_otx("tour"), _tour, False)],
                 crumbs=crumbs)
+    try:
+        TOUR["button"] = _cv.hero_buttons[2]
+    except Exception:
+        TOUR["button"] = None
 
 
 def build_optimization_page(self, parent):

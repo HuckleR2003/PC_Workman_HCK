@@ -103,14 +103,26 @@ def build_upgrade_readiness_page(win, parent, focus=None):
         gpu = plat.get("gpu")
         _plat_cell(row, "CPU", cpu["label"] if cpu
                    else (plat.get("cpu_name") or "").strip()[:34])
-        _plat_cell(row, "MOTHERBOARD",
-                   " / ".join(filter(None, [plat.get("chipset"),
-                                            plat.get("socket")])))
+        # the board and its RAM from the library when the model is known
+        # (2026-11-28: it read "B760 / LGA1700" and "DDR4/DDR5 2133 MHz"
+        # on a DDR4-only board with a 3200 kit running at 2133)
+        brec = plat.get("board_rec")
+        board_bits = " / ".join(filter(None, [plat.get("chipset"), plat.get("socket")]))
+        if brec:
+            name = (plat.get("board") or "").split("(")[0].strip()[:30]
+            board_bits = f"{name or brec['chipset']} · {brec['form']}, {brec['slots']} RAM slots"
+        _plat_cell(row, "MOTHERBOARD", board_bits)
         _plat_cell(row, "GPU", gpu["label"] if gpu
                    else (plat.get("gpu_name") or "").strip()[:30])
-        ram_bits = [plat.get("ram_type") or ""]
+        ram_bits = [plat.get("ram_actual") or plat.get("ram_type") or ""]
         if plat.get("ram_speed"):
             ram_bits.append(f"{plat['ram_speed']} MHz")
+        try:
+            f = hc.ram_facts(plat)
+            if f.get("xmp_off") and f.get("rated"):
+                ram_bits.append(f"(rated {f['rated']})")
+        except Exception:
+            pass
         _plat_cell(row, "RAM", " ".join(b for b in ram_bits if b).strip())
         _render_chips()
 
@@ -359,7 +371,8 @@ def build_upgrade_readiness_page(win, parent, focus=None):
     try:
         s = hc.db_stats()
         foot = (f"Offline library v{s['version']}: {s['cpus']} CPUs · "
-                f"{s['gpus']} GPUs · {s['chipsets']} chipsets. Guidance only - "
+                f"{s['gpus']} GPUs · {s['chipsets']} chipsets · {s.get('boards', 0)} boards · "
+                f"{s.get('ram_kits', 0)} RAM kits. Guidance only - "
                 "always cross-check the board vendor's CPU support list.")
     except Exception:
         foot = "Offline library. Cross-check the board vendor's support list."

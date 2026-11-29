@@ -1409,6 +1409,50 @@ class SettingsPage:
                      _t("settings.data_privacy.retention_desc"),
                      separator=True)
 
+        # every approved change in one place, with UNDO (2026-11-22)
+        def _changes_right(row):
+            btn = tk.Label(
+                row, text=_t("settings.data_privacy.changes_btn", "Open list"),
+                font=(_BODY, 8, "bold"),
+                bg=_ACCENT2, fg="#ffffff",
+                padx=10, pady=3, cursor="hand2", relief="flat",
+            )
+            btn.pack(side="right", padx=(8, 0))
+
+            def _open(e=None):
+                try:
+                    from ui.components.changes_window import open_changes
+                    open_changes(row.winfo_toplevel(), "gpt")
+                except Exception as exc:
+                    print(f"[Settings] changes: {exc}")
+            btn.bind("<Button-1>", _open)
+
+        # the raw data viewer (2026-11-22, ui/components/data_viewer.py)
+        def _viewer_right(row):
+            btn = tk.Label(
+                row, text=_t("settings.data_privacy.viewer_btn", "Open viewer"),
+                font=(_BODY, 8, "bold"),
+                bg=_ACCENT2, fg="#ffffff",
+                padx=10, pady=3, cursor="hand2", relief="flat",
+            )
+            btn.pack(side="right", padx=(8, 0))
+
+            def _open(e=None):
+                try:
+                    from ui.components.data_viewer import open_viewer
+                    open_viewer(row.winfo_toplevel(), "chat")
+                except Exception as exc:
+                    print(f"[Settings] viewer: {exc}")
+            btn.bind("<Button-1>", _open)
+
+        _setting_row(card, _t("settings.data_privacy.viewer_label", "Data viewer"),
+                     _t("settings.data_privacy.viewer_desc", "Raw data PC Workman keeps, each with its file."),
+                     right_widget_factory=_viewer_right)
+
+        _setting_row(card, _t("settings.data_privacy.changes_label", "Approved changes"),
+                     _t("settings.data_privacy.changes_desc", "hck_GPT's suggestions with UNDO and every startup entry that is off."),
+                     right_widget_factory=_changes_right)
+
         def _export_right(row):
             btn = tk.Label(
                 row, text=_t("settings.data_privacy.export_btn"),

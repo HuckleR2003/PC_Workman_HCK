@@ -19,9 +19,13 @@ What is on the page, top to bottom:
                  change against the period before
     bottom       heaviest processes of the period, recorded load spikes
 
-Time on the x axis is real time: hours the PC was off stay empty instead of
-being squeezed out, so the chart never suggests activity that did not
-happen. All queries run on a worker thread (hck_stats_engine.history).
+Time on the x axis is real time where something was recorded. A hole of
+half an hour or more is squeezed into a banner that says what it was
+(off, asleep, a sudden shutdown, or PC Workman closed) and how long, read
+from Windows' own log (core/power_timeline.py, 2026-11-28); before, those
+hours stayed empty and on a rarely used PC took most of the chart. Nothing
+suggests activity that did not happen. All queries run on a worker thread
+(hck_stats_engine.history).
 """
 from __future__ import annotations
 
@@ -61,6 +65,7 @@ WINE = "#8b1e3f"          # the bordeaux accent of this page family
 WINE_SOFT = "#2a0f19"
 TEMP_COL = "#f97316"
 UP_COL = "#ef4444"
+SYS_COL = "#a78bfa"   # Windows / driver change (core/system_changes.py)
 DOWN_COL = "#10b981"
 
 ACCENT = {"cpu": "#3b82f6", "ram": "#fbbf24", "gpu": "#10b981", "hardware": "#a78bfa"}
@@ -219,6 +224,124 @@ def segments(points, resolution):
     return segs
 
 
+# ── gaps squeezed into banners (2026-11-28) ──────────────────────────────────
+# On a PC used now and then, the hours it was off took most of the chart and
+# the recorded work was a few thin slivers. A long hole is now drawn as a
+# banner of fixed width saying what it was: wide and light blue for a PC
+# that was off, medium for asleep, red-tinted for a sudden shutdown, grey
+# when the PC was on but PC Workman was closed. The banner names the time
+# it stands for, so nothing suggests activity that did not happen.
+GAP_MIN_S = 30 * 60
+GAP_W = {"off": 64, "crash": 64, "sleep": 40, "none": 34}
+GAP_BG = {"off": "#9cc9f5", "crash": "#ef4444", "sleep": "#6d7fe0", "none": "#4b5563"}
+GAP_MIX = {"off": 0.78, "crash": 0.22, "sleep": 0.26, "none": 0.18}
+# light blue needs dark text; the darker banners take a light one
+GAP_FG = {"off": "#0c1a2b"}
+
+
+def _power_spans(start, end):
+    """Off / sleep / sudden-shutdown spans from Windows' log (core.power_timeline)."""
+    try:
+        from core.power_timeline import spans
+        days = int(min(400, max(2, (time.time() - start) / 86400 + 2)))
+        return spans(start - 86400, end, days=days)
+    except Exception:
+        return []
+
+
+def find_gaps(points, a, b, step, now=None):
+    """(start, end) of every hole in [a, b] at least GAP_MIN_S and 2 steps long."""
+    now = time.time() if now is None else now
+    if not points:
+        return []
+    least = max(GAP_MIN_S, 2 * step)
+    out = []
+    first = points[0]["ts"]
+    if first - a >= least:
+        out.append((a, first))
+    for p, q in zip(points, points[1:]):
+        g0, g1 = p["ts"] + step, q["ts"]
+        if g1 - g0 >= least:
+            out.append((g0, g1))
+    last_end = points[-1]["ts"] + step
+    tail = min(b, now)
+    if tail - last_end >= least:
+        out.append((last_end, tail))
+    return [(max(a, g0), min(b, g1)) for g0, g1 in out if min(b, g1) > max(a, g0)]
+
+
+def build_axis(a, b, cw, gaps, widths=None):
+    """Pieces of the x axis: (t0, t1, x0, x1, gap or None), x from 0 to cw.
+
+    gaps: [{"start", "end", "kind"}]. A gap is squeezed only when its real
+    width would be wider than its banner; banners never take more than
+    45 % of the chart."""
+    widths = widths or {k: v for k, v in GAP_W.items()}
+    span = max(b - a, 1.0)
+    chosen = []
+    for g in sorted(gaps, key=lambda g: g["start"]):
+        w = widths.get(g["kind"], 40)
+        if (g["end"] - g["start"]) / span * cw > w + 8:
+            chosen.append((g, w))
+    if not chosen:
+        return [(a, b, 0.0, float(cw), None)]
+    total_w = sum(w for _, w in chosen)
+    if total_w > 0.45 * cw:
+        f = 0.45 * cw / total_w
+        chosen = [(g, max(14.0, w * f)) for g, w in chosen]
+        total_w = sum(w for _, w in chosen)
+    squeezed = sum(g["end"] - g["start"] for g, _ in chosen)
+    lin_s = max(span - squeezed, 1.0)
+    k = max(cw - total_w, 1.0) / lin_s
+    pieces, t, x = [], a, 0.0
+    for g, w in chosen:
+        if g["start"] > t:
+            x1 = x + (g["start"] - t) * k
+            pieces.append((t, g["start"], x, x1, None))
+            x = x1
+        pieces.append((g["start"], g["end"], x, x + w, g))
+        x += w
+        t = g["end"]
+    if t < b:
+        pieces.append((t, b, x, x + (b - t) * k, None))
+    return pieces
+
+
+def axis_x(pieces, ts):
+    """Time -> x on the pieces; outside the view the edge scale continues."""
+    if not pieces:
+        return 0.0
+    t0, t1, x0, x1, _ = pieces[0]
+    if ts <= t0:
+        return x0 - (t0 - ts) * (x1 - x0) / max(t1 - t0, 1)
+    for t0, t1, x0, x1, _ in pieces:
+        if t0 <= ts <= t1:
+            return x0 + (ts - t0) / max(t1 - t0, 1e-9) * (x1 - x0)
+    t0, t1, x0, x1, _ = pieces[-1]
+    return x1 + (ts - t1) * (x1 - x0) / max(t1 - t0, 1)
+
+
+def axis_ts(pieces, x):
+    """x -> time, the inverse of axis_x."""
+    if not pieces:
+        return 0.0
+    t0, t1, x0, x1, _ = pieces[0]
+    if x <= x0:
+        return t0 - (x0 - x) * (t1 - t0) / max(x1 - x0, 1e-9)
+    for t0, t1, x0, x1, _ in pieces:
+        if x0 <= x <= x1:
+            return t0 + (x - x0) / max(x1 - x0, 1e-9) * (t1 - t0)
+    t0, t1, x0, x1, _ = pieces[-1]
+    return t1 + (x - x1) * (t1 - t0) / max(x1 - x0, 1e-9)
+
+
+def gap_at(pieces, x):
+    for t0, t1, x0, x1, g in pieces:
+        if g is not None and x0 <= x <= x1:
+            return g
+    return None
+
+
 # ── timeline chart ────────────────────────────────────────────────────────────
 
 class TimelineChart:
@@ -254,10 +377,11 @@ class TimelineChart:
 
     # data
     def set_data(self, points, start, end, resolution, events=(), show_temp=False,
-                 periods=(), sleeps=(), sessions=()):
+                 periods=(), sleeps=(), sessions=(), power=()):
         self.points = points
         self.sessions = list(sessions)
         self.sleeps = list(sleeps)
+        self.power = list(power)
         self.start, self.end = start, end
         self.resolution = resolution
         self.events = list(events)
@@ -289,15 +413,109 @@ class TimelineChart:
     def _view(self):
         return self.start + self.shift, self.end + self.shift
 
-    def _x(self, ts, PL, cw):
+    def _make_axis(self, cw):
+        """The x axis for the current view, long gaps squeezed into banners."""
         a, b = self._view()
-        return PL + (ts - a) / max(b - a, 1) * cw
+        pieces = [(a, b, 0.0, float(cw), None)]
+        self._gaps = []
+        if self.points and not self.loading:
+            try:
+                from core.power_timeline import classify_gap
+                gaps = [classify_gap(g0, g1, getattr(self, "power", []), getattr(self, "sleeps", []))
+                        for g0, g1 in find_gaps(self.points, a, b, STEP[self.resolution])]
+                self._gaps = gaps
+                pieces = build_axis(a, b, cw, gaps, {k: _sc(v) for k, v in GAP_W.items()})
+            except Exception:
+                pass
+        self._pieces = pieces
+        return pieces
+
+    def _gap_for(self, x, PL):
+        """The gap under x: a banner, or a hole too short to squeeze."""
+        g = gap_at(getattr(self, "_pieces", None) or [], x - PL)
+        if g is not None:
+            return g
+        ts = self._ts_at(x)
+        return next((g for g in getattr(self, "_gaps", []) if g["start"] <= ts <= g["end"]), None)
+
+    def _x(self, ts, PL, cw):
+        pieces = getattr(self, "_pieces", None)
+        a, b = self._view()
+        if not pieces or pieces[0][0] != a or abs(pieces[-1][3] - cw) > 0.5:
+            return PL + (ts - a) / max(b - a, 1) * cw
+        return PL + axis_x(pieces, ts)
 
     def _ts_at(self, x):
         W, H, PL, PR, PT, PB = self._geom()
         cw = W - PL - PR
         a, b = self._view()
+        pieces = getattr(self, "_pieces", None)
+        if pieces and pieces[0][0] == a and abs(pieces[-1][3] - cw) <= 0.5:
+            return axis_ts(pieces, x - PL)
         return a + (x - PL) / max(cw, 1) * (b - a)
+
+    def _secs_per_px(self, cw):
+        """Seconds per pixel where time is drawn to scale (drag speed)."""
+        lin = [(t1 - t0, x1 - x0) for t0, t1, x0, x1, g in getattr(self, "_pieces", None) or [] if g is None]
+        px = sum(p for _, p in lin)
+        if px > 1:
+            return sum(s for s, _ in lin) / px
+        return (self.end - self.start) / max(cw, 1)
+
+    def _draw_gaps(self, cv, PL, PT, ch):
+        # holes too short to squeeze: the same colour, fainter, no label
+        squeezed = {id(g) for *_, g in getattr(self, "_pieces", None) or [] if g is not None}
+        cw = self._geom()[0] - PL - self._geom()[3]
+        for g in getattr(self, "_gaps", []):
+            if id(g) in squeezed:
+                continue
+            x0, x1 = self._x(g["start"], PL, cw), self._x(g["end"], PL, cw)
+            if x1 - x0 >= 1:
+                cv.create_rectangle(x0, PT, x1, PT + ch, outline="",
+                                    fill=_blend(GAP_BG[g["kind"]], PANEL, GAP_MIX[g["kind"]] * 0.55))
+        for t0, t1, x0, x1, g in getattr(self, "_pieces", None) or []:
+            if g is None:
+                continue
+            kind = g["kind"]
+            bx0, bx1 = PL + x0, PL + x1
+            cv.create_rectangle(bx0, PT, bx1, PT + ch,
+                                fill=_blend(GAP_BG[kind], PANEL, GAP_MIX[kind]), outline="")
+            edge = _blend(GAP_BG[kind], PANEL, 0.6)
+            cv.create_line(bx0, PT, bx0, PT + ch, fill=edge, dash=(2, 3))
+            cv.create_line(bx1, PT, bx1, PT + ch, fill=edge, dash=(2, 3))
+            dur = fmt_minutes((g['end'] - g['start']) / 60)
+            col = GAP_FG.get(kind) or _blend(GAP_BG[kind], TEXT, 0.55)
+            # the label runs up the banner: on the short charts of the
+            # Hardware view the whole of it did not fit (2026-11-28)
+            room = ch - _sc(10)
+            label = f"{t('activity.gap_' + kind)} · {dur}"
+            for cand in (label, dur, ""):
+                label = cand
+                if len(cand) * _sc(6.5) <= room:
+                    break
+            if not label:
+                mins = (g["end"] - g["start"]) / 60
+                short = (f"{mins / 1440:.0f} d" if mins >= 2880 else
+                         f"{mins / 60:.0f} h" if mins >= 60 else f"{mins:.0f} min")
+                if len(short) * _sc(6.5) <= bx1 - bx0 - 2:
+                    cv.create_text((bx0 + bx1) / 2, PT + ch / 2, text=short,
+                                   font=(_BODY, 8, "bold"), fill=col)
+                continue
+            try:
+                cv.create_text((bx0 + bx1) / 2, PT + ch / 2, text=label, angle=90,
+                               font=(_BODY, 8, "bold"), fill=col)
+            except tk.TclError:
+                cv.create_text((bx0 + bx1) / 2, PT + ch / 2, text=t("activity.gap_" + kind),
+                               font=(_BODY, 7, "bold"), fill=col, width=max(bx1 - bx0 - 4, 10))
+
+    def _gap_tip(self, g):
+        kind = g["kind"]
+        span = t("activity.gap_tip_span", a=fmt_moment(g["start"], "minute"),
+                 b=fmt_moment(g["end"], "minute"), v=fmt_minutes((g["end"] - g["start"]) / 60))
+        return [(_blend(GAP_BG[kind], TEXT, 0.4), t("activity.gap_" + kind)),
+                (MUTED, span),
+                (DIM, t("activity.gap_tip_" + kind)),
+                (DIM, t("activity.gap_tip_squeezed"))]
 
     # drawing
     def draw(self):
@@ -310,6 +528,7 @@ class TimelineChart:
         cv.delete("all")
         W, H, PL, PR, PT, PB = self._geom()
         cw, ch = W - PL - PR, H - PT - PB
+        self._make_axis(cw)
         if self.title:
             cv.create_text(PL, 2, anchor="nw", text=self.title,
                            font=(_HDR, 8), fill=self.accent)
@@ -325,13 +544,22 @@ class TimelineChart:
                            font=(_MONO, 8), fill=DIM)
 
         a, b = self._view()
-        for ts, lab in time_ticks(a, b, max(2, int(cw / 96))):
+        pieces = getattr(self, "_pieces", None) or []
+        # with gaps squeezed the drawn hours are spread wider: ask for ticks
+        # as if the whole chart were drawn at that scale
+        spp = self._secs_per_px(cw)
+        n_ticks = max(2, int((b - a) / max(spp, 1e-9) / 96)) if spp else max(2, int(cw / 96))
+        for ts, lab in time_ticks(a, b, min(n_ticks, 60)):
             x = self._x(ts, PL, cw)
+            if gap_at(pieces, x - PL) is not None:
+                continue
             if PL <= x <= W - PR:
                 cv.create_line(x, PT, x, PT + ch, fill=GRID, dash=(1, 5))
                 cv.create_line(x, PT + ch, x, PT + ch + 4, fill=LINE)
                 cv.create_text(x, PT + ch + 15, text=lab, font=(_BODY, 8),
                                fill=MUTED)
+
+        self._draw_gaps(cv, PL, PT, ch)
 
         # "now" edge
         now = time.time()
@@ -425,6 +653,12 @@ class TimelineChart:
         for ev in self.events:
             ex = self._x(ev["timestamp"], PL, cw)
             if PL <= ex <= W - PR:
+                if ev.get("event_type") == "system_change":
+                    # a Windows / driver change: a dashed line through the chart
+                    cv.create_line(ex, PT, ex, PT + ch, fill=SYS_COL, dash=(3, 3))
+                    cv.create_polygon(ex - 4, PT - 1, ex + 4, PT - 1, ex, PT + 6,
+                                      fill=SYS_COL, outline="")
+                    continue
                 cv.create_polygon(ex - 4, PT - 1, ex + 4, PT - 1, ex, PT + 6,
                                   fill=UP_COL, outline="")
 
@@ -452,7 +686,13 @@ class TimelineChart:
         if not (PL <= hx <= W - PR):
             return
         j = self._nearest(self._ts_at(hx))
-        if j is None:
+        g = self._gap_for(hx, PL) if j is None or gap_at(getattr(self, "_pieces", None) or [], hx - PL) else None
+        if g is not None:
+            j = None
+        if g is not None:
+            cv.create_line(hx, PT, hx, PT + ch, fill=DIM, dash=(2, 3))
+            lines = self._gap_tip(g)
+        elif j is None:
             cv.create_line(hx, PT, hx, PT + ch, fill=DIM, dash=(2, 3))
             ts_h = self._ts_at(hx)
             slept = next((sl for sl in getattr(self, "sleeps", [])
@@ -502,13 +742,15 @@ class TimelineChart:
 
     def _press(self, e=None):
         self._drag_x0 = e.x if e is not None else None
+        self._drag_spp = None
 
     def _drag(self, e=None):
         if self._drag_x0 is None or e is None:
             return
         W, H, PL, PR, PT, PB = self._geom()
-        span = self.end - self.start
-        self.shift = -(e.x - self._drag_x0) / max(W - PL - PR, 1) * span
+        if getattr(self, "_drag_spp", None) is None:
+            self._drag_spp = self._secs_per_px(W - PL - PR)
+        self.shift = -(e.x - self._drag_x0) * self._drag_spp
         self.cv.config(cursor="fleur")
         self.draw()
 
@@ -542,9 +784,20 @@ class OverviewStrip:
                             cursor="hand2")
         self.cv.pack(fill="x")
         self.days, self.first, self.win = [], None, (0, 0)
+        # Dragging the window frame (2026-11-28): <B1-Motion> used to call
+        # on_jump -> load() on every mouse move, one history query per pixel,
+        # so the strip lagged behind the hand and dragging felt broken. Now
+        # the frame follows the cursor on the canvas alone, the chart catches
+        # up at most every LIVE_MS, and the release loads the final place.
+        # Grabbing inside the frame keeps the grab point under the cursor.
+        self._grab = None            # offset (s) between cursor and centre
+        self._live_after = None
         self.cv.bind("<Configure>", lambda e=None: self.draw())
-        self.cv.bind("<Button-1>", self._jump)
-        self.cv.bind("<B1-Motion>", self._jump)
+        self.cv.bind("<Button-1>", self._press)
+        self.cv.bind("<B1-Motion>", self._motion)
+        self.cv.bind("<ButtonRelease-1>", self._release)
+
+    LIVE_MS = 220
 
     def set_data(self, days, first, win):
         self.days, self.first, self.win = days, first, win
@@ -586,14 +839,60 @@ class OverviewStrip:
         cv.create_text(W - PR, H - 5, text=t("activity.now"), anchor="e",
                        font=(_BODY, 7), fill=DIM)
 
-    def _jump(self, e=None):
-        if e is None:
-            return
+    def _ts_at(self, x):
         W = max(self.cv.winfo_width(), 50)
         PL, PR = 48, 18
         a, b = self._span()
-        frac = min(max((e.x - PL) / max(W - PL - PR, 1), 0), 1)
-        self.on_jump(a + frac * (b - a))
+        frac = min(max((x - PL) / max(W - PL - PR, 1), 0), 1)
+        return a + frac * (b - a)
+
+    def _centre(self):
+        return (self.win[0] + self.win[1]) / 2
+
+    def _move_to(self, centre):
+        half = (self.win[1] - self.win[0]) / 2
+        self.win = (centre - half, centre + half)
+        self.draw()
+
+    def _press(self, e=None):
+        if e is None:
+            return
+        ts = self._ts_at(e.x)
+        inside = self.win[0] <= ts <= self.win[1]
+        self._grab = (self._centre() - ts) if inside else 0.0
+        if not inside:
+            self._move_to(ts)
+
+    def _motion(self, e=None):
+        if e is None or self._grab is None:
+            return
+        self._move_to(self._ts_at(e.x) + self._grab)
+        if self._live_after is None:
+            self._live_after = self.cv.after(self.LIVE_MS, self._live)
+
+    def _live(self):
+        self._live_after = None
+        if self._grab is not None:
+            self.on_jump(self._centre())
+
+    def _release(self, e=None):
+        if self._live_after is not None:
+            try:
+                self.cv.after_cancel(self._live_after)
+            except Exception:
+                pass
+            self._live_after = None
+        if self._grab is None:
+            return
+        self._grab = None
+        self.on_jump(self._centre())
+
+    def _jump(self, e=None):
+        """One click-and-release at x (kept for callers and tests)."""
+        if e is None:
+            return
+        self._press(e)
+        self._release(e)
 
 
 # ── page ──────────────────────────────────────────────────────────────────────
@@ -848,14 +1147,20 @@ class ActivityMemoryPage:
         self.load()
 
     def _set_span(self, label, center=None):
-        if label == self.span_label and center is None:
-            return
+        if label == self.span_label and center is None and self.end is None:
+            return                 # already showing the latest period
+        # (clicking the chip that is already lit, after scrolling back, used
+        # to return here and change nothing)
         self.span_label = label
         if label in ZOOM_ORDER:
             _remember_range(self.app, label)
-        if label == "ALL":
+        if label == "ALL" or center is None:
+            # a range chip (1H, 24H...) shows the latest period, like
+            # "Now ->": it kept the old end, so 1H after scrolling back often
+            # showed an empty hour (Marcin, 2026-11-28). The wheel and the
+            # double click pass a centre and still zoom where the cursor is.
             self.end = None
-        elif center is not None:
+        else:
             self.end = center + self._span_s() / 2
         self._paint_chips()
         self._set_end(self.end)
@@ -955,6 +1260,14 @@ class ActivityMemoryPage:
                     comp, start, end, 6,
                     recorded_seconds=rec * 3600 if rec else None)
                 out["events"] = h.events(comp, start, end, 6)
+                # Windows / driver changes: before vs after (2026-11-21)
+                for ev in out["events"]:
+                    if ev.get("event_type") == "system_change":
+                        try:
+                            from core.system_changes import before_after
+                            ev["cmp"] = before_after(comp, ev["timestamp"])
+                        except Exception:
+                            ev["cmp"] = {"has_data": False}
                 if comp in ("cpu", "gpu"):
                     from hck_stats_engine.load_periods import periods as _periods
                     out["periods"] = _periods(start, end, comp)
@@ -963,6 +1276,7 @@ class ActivityMemoryPage:
                     out["sessions"] = _sessions(start, end)
                 from hck_stats_engine.load_periods import sleeps as _sleeps
                 out["sleeps"] = _sleeps(start, end)
+                out["power"] = _power_spans(start, end)
             except Exception as e:
                 out["error"] = str(e)
             self._result_pending = out
@@ -999,6 +1313,7 @@ class ActivityMemoryPage:
                 from hck_stats_engine.game_sessions import sessions as _sessions
                 out["sessions"] = _sessions(start, end)
                 out["sleeps"] = _sleeps(start, end)
+                out["power"] = _power_spans(start, end)
                 out["series"] = out["hw"]["cpu"]["series"]
             except Exception as e:
                 out["error"] = str(e)
@@ -1039,7 +1354,8 @@ class ActivityMemoryPage:
                             r.get("events") or [], show_temp=self.show_temp,
                             periods=r.get("periods") or [],
                             sessions=r.get("sessions") or [],
-                            sleeps=r.get("sleeps") or [])
+                            sleeps=r.get("sleeps") or [],
+                            power=r.get("power") or [])
         self.overview.set_data(getattr(self, "_days", []), self._first_ts,
                                (r["start"], r["end"]))
         self.res_lbl.config(text=t(f"activity.res_{s['resolution']}"))
@@ -1056,7 +1372,8 @@ class ActivityMemoryPage:
                            show_temp=self.show_temp and c != "ram",
                            periods=(r.get("periods_by") or {}).get(c, []),
                            sessions=(r.get("sessions") or []) if c != "ram" else [],
-                           sleeps=r.get("sleeps") or [])
+                           sleeps=r.get("sleeps") or [],
+                           power=r.get("power") or [])
         s = (hw.get("cpu") or {}).get("series") or empty
         self.overview.set_data(getattr(self, "_days", []), self._first_ts,
                                (r["start"], r["end"]))
@@ -1209,6 +1526,23 @@ class ActivityMemoryPage:
                 self._set_span(lab, center=(per["timestamp"] + per["end"]) / 2)
                 return
 
+    def _system_change_row(self, box, ev):
+        row = tk.Frame(box, bg=PANEL)
+        row.pack(fill="x", padx=10, pady=(2, 1))
+        top = tk.Frame(row, bg=PANEL)
+        top.pack(fill="x")
+        tk.Label(top, text="⟳", font=(_BODY, 8), bg=PANEL, fg=SYS_COL).pack(side="left")
+        tk.Label(top, text=fmt_moment(ev["timestamp"], "minute"), font=(_BODY, 8),
+                 bg=PANEL, fg=MUTED, width=14, anchor="w").pack(side="left", padx=(4, 0))
+        tk.Label(top, text=_sys_change_text(ev), font=(_BODY, 8), bg=PANEL, fg=TEXT,
+                 anchor="w").pack(side="left", fill="x")
+        tk.Label(row, text=_sys_cmp_text(ev, self.comp), font=(_BODY, 8), bg=PANEL, fg=MUTED,
+                 anchor="w", justify="left", wraplength=_sc(300)).pack(fill="x", padx=(18, 0))
+        for w in (row, top, *row.winfo_children(), *top.winfo_children()):
+            w.bind("<Button-1>", lambda e=None, ts=ev["timestamp"]:
+                   self._set_span("30D", center=ts))
+            w.config(cursor="hand2")
+
     def _fill_events(self, events, periods=()):
         box = self.ev_box
         self._clear(box)
@@ -1238,6 +1572,9 @@ class ActivityMemoryPage:
                 w.config(cursor="hand2")
         room -= min(len(periods), room)
         for ev in events[:max(0, room)]:
+            if ev.get("event_type") == "system_change":
+                self._system_change_row(box, ev)
+                continue
             row = tk.Frame(box, bg=PANEL)
             row.pack(fill="x", padx=10, pady=1)
             tk.Label(row, text="▲", font=(_BODY, 7), bg=PANEL, fg=UP_COL).pack(side="left")
@@ -1255,6 +1592,27 @@ class ActivityMemoryPage:
                 w.bind("<Button-1>", lambda e=None, ts=ev["timestamp"]:
                        self._set_span("1H", center=ts))
                 w.config(cursor="hand2")
+
+
+def _sys_change_text(ev) -> str:
+    """'Graphics driver: A → B' in the interface language."""
+    what = ev.get("process_name") or ""
+    desc = ev.get("description") or ""
+    change = desc.split(": ", 1)[1] if ": " in desc else desc
+    label = t("activity.sys_" + what) if what in ("windows", "gpu_driver") else ""
+    return f"{label}: {change}" if label else desc
+
+
+def _sys_cmp_text(ev, comp) -> str:
+    c = ev.get("cmp") or {}
+    if not c.get("has_data"):
+        return t("activity.sys_cmp_wait")
+    b, a = c["before"], c["after"]
+    txt = t("activity.sys_cmp", b=_num(b.get("avg"), 0), a=_num(a.get("avg"), 0),
+            d=_num(c.get("days_after"), 0))
+    if b.get("temp_avg") is not None and a.get("temp_avg") is not None:
+        txt += "  " + t("activity.sys_cmp_temp", b=_num(b["temp_avg"], 0), a=_num(a["temp_avg"], 0))
+    return txt
 
 
 def build_activity_memory_page(app, parent, comp: str) -> ActivityMemoryPage:

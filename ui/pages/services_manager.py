@@ -958,6 +958,14 @@ def _render(page: tk.Frame, statuses: dict, is_admin: bool):
 
         def _do():
             from datetime import datetime as _dt
+            # receipt opens BEFORE the change, as TURBO's does (2026-11-21)
+            try:
+                from core.opt_receipts import record as _receipt
+                _acts = sorted({p["action"] for p in payloads})
+                _receipt(f"Services: {len(payloads)} {'/'.join(_acts)}",
+                         detail=lambda: f"{len(payloads) - len(failed)} of {len(payloads)} applied")
+            except Exception:
+                pass
             for p in payloads:
                 n, action = p["name"], p["action"]
                 ok, out = _sc_run([action, n])
