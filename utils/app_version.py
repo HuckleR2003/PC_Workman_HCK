@@ -18,11 +18,14 @@ Rules (guarded by tests/test_version.py):
     focus quietly stopped working
 """
 
-APP_VERSION = "1.9.2"
+APP_VERSION = "1.9.8"
 
 # Day this version was released (ISO). hck_GPT answers "do I have the
 # latest version?" from its age, without going online. Bump with APP_VERSION.
-RELEASE_DATE = "2026-11-21"
+RELEASE_DATE = "2026-11-29"
+
+# The release's name, shown next to the number ("What's new", release notes).
+RELEASE_NAME = "What It Learned"
 
 # Exact main-window title. startup.py's single-instance path looks this
 # string up via FindWindowW, so the two must be THE SAME object - never

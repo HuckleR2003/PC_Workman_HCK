@@ -43,6 +43,11 @@ _PAGES = {
 }
 
 
+# Friendly names a web page may use, mapped to router ids (2026-11-21).
+# "deepmonitor" is what pcworkman.dev/features/deepmonitor/ links to.
+_ALIASES = {"deepmonitor": "live_graphs"}
+
+
 def parse(url: str):
     """
     Turn a pcworkman:// URL into an intent dict, or None when it is not ours
@@ -68,6 +73,7 @@ def parse(url: str):
 
     if head == "open":
         page = tail.lower()
+        page = _ALIASES.get(page, page)
         return {"action": "open", "page": page} if page in _PAGES else None
 
     if head == "guide":
