@@ -91,7 +91,7 @@ TEST_FACT_SURFACES = (
     "llms-full.txt",
     "blog/profile.html",
     "blog/profile_pl.html",
-    "blog/road-to-1.8.0_pl.html",
+    # blog/road-to-1.8.0_pl.html is a dated release story: its counts stay as published (2026-11-27)
 )
 ENGLISH_ARCHIVE_PREFIXES = (
     "blog/monday-grind-blueprint/",
@@ -316,12 +316,26 @@ def local_target(
     except (OSError, ValueError):
         return candidate, unquote(parsed.fragment), True
 
-    if not candidate.exists() and not candidate.suffix:
+    if not candidate.exists():
         directory_index = candidate / "index.html"
-        if directory_index.exists():
+        pretty_html = candidate.with_name(candidate.name + ".html")
+        if not candidate.suffix and directory_index.exists():
             candidate = directory_index
+        elif pretty_html.exists():
+            # Cloudflare Pages serves /x/page for x/page.html (2026-11-27)
+            candidate = pretty_html
 
     return candidate, unquote(parsed.fragment), True
+
+
+def self_canonical(name: str) -> str:
+    """The address Cloudflare Pages serves a file at: x/index.html -> /x/, x/page.html -> /x/page."""
+    path = name.replace(os.sep, "/")
+    if path == "index.html":
+        return "https://pcworkman.dev/"
+    if path.endswith("/index.html"):
+        return "https://pcworkman.dev/" + path[: -len("index.html")]
+    return "https://pcworkman.dev/" + path[: -len(".html")]
 
 
 def page_for_target(target: Path, pages: dict[Path, Page]) -> Page | None:
@@ -339,6 +353,10 @@ def expected_sitemap_target(url: str, root: Path) -> Path | None:
     target = root / path_text.lstrip(os.sep)
     if not parsed.path or parsed.path.endswith("/"):
         target = target / "index.html"
+    elif not target.exists():
+        pretty_html = target.with_name(target.name + ".html")
+        if pretty_html.exists():
+            target = pretty_html
     return target.resolve()
 
 
@@ -460,14 +478,26 @@ def load_source_facts(project_root: Path) -> tuple[dict[str, str | int], list[st
             tree = ast.parse(
                 test_path.read_text(encoding="utf-8"), filename=str(test_path)
             )
-            for class_node in (
-                node for node in ast.walk(tree) if isinstance(node, ast.ClassDef)
-            ):
-                test_count += sum(
-                    isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
+            classes = {
+                node.name: node for node in ast.walk(tree) if isinstance(node, ast.ClassDef)
+            }
+
+            def own_tests(class_node):
+                return {
+                    item.name for item in class_node.body
+                    if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
                     and item.name.startswith("test")
-                    for item in class_node.body
-                )
+                }
+
+            def all_tests(class_node, seen=()):
+                names = own_tests(class_node)
+                for base in class_node.bases:
+                    if isinstance(base, ast.Name) and base.id in classes and base.id not in seen:
+                        names |= all_tests(classes[base.id], seen + (class_node.name,))
+                return names
+
+            for class_node in classes.values():
+                test_count += len(all_tests(class_node))
         if not test_count:
             raise ValueError("no unittest methods found")
         facts["tests"] = test_count
@@ -592,6 +622,7 @@ def audit(root: Path) -> tuple[list[str], list[str], dict[str, int]]:
 
     canonical_to_pages: defaultdict[str, list[str]] = defaultdict(list)
     canonical_to_page: dict[str, Page] = {}
+    declared_duplicates: defaultdict[str, list[str]] = defaultdict(list)
 
     for path, page in pages.items():
         name = rel(path, root)
@@ -628,8 +659,11 @@ def audit(root: Path) -> tuple[list[str], list[str], dict[str, int]]:
             if len(canonicals) != 1:
                 errors.append(f"{name}: expected one canonical URL, found {len(canonicals)}")
             else:
-                canonical_to_pages[canonicals[0]].append(name)
-                canonical_to_page.setdefault(canonicals[0], page)
+                if canonicals[0] == self_canonical(name):
+                    canonical_to_pages[canonicals[0]].append(name)
+                    canonical_to_page[canonicals[0]] = page
+                else:
+                    declared_duplicates[canonicals[0]].append(name)
                 parsed_canonical = urlsplit(canonicals[0])
                 if (
                     parsed_canonical.scheme != "https"
@@ -673,6 +707,9 @@ def audit(root: Path) -> tuple[list[str], list[str], dict[str, int]]:
     for canonical, names in sorted(canonical_to_pages.items()):
         if len(names) > 1:
             errors.append(f"duplicate canonical {canonical}: {', '.join(names)}")
+    for canonical, names in sorted(declared_duplicates.items()):
+        if canonical not in canonical_to_pages:
+            errors.append(f"canonical points at a page that does not exist: {canonical} ({', '.join(names)})")
 
     expected_languages = {"en", "pl", "x-default"}
     html_hreflang: dict[str, dict[str, str]] = {}
