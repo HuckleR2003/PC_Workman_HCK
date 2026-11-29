@@ -38,6 +38,69 @@ _FEAT = (r"(oczyszczani\w*|raport\w* zdrowia|health report|twoj\w* profil|centru
 _NET = r"(internet\w*|\bnet\b|neta|necie|wi ?fi|siec\w*|polaczeni\w*|lacz\w*|connection|router\w*)"
 
 RULES = [
+    # ── Marcin's chat log, 22.11.2026 (hck_gpt/responses/r_everyday3.py) ───
+    ("reinstall_advice", r"^(?!.*(\bdan[eyi]\b|danych|eksport|export|przenies|przeniesc|nauk|ustawien)).*"
+                         r"(instal\w* (na nowo|od nowa|ponownie)|(na nowo|od nowa|ponownie) (za)?instal\w*|"
+                         r"(windows\w*|system\w*) (na nowo|od nowa)|reinstal\w*|przeinstal\w*|"
+                         r"format\w* (dysku|komputera|systemu|dysk c)|czyst\w* instalacj\w*|clean install|fresh install|"
+                         r"postawi\w* (system|windows\w*) (od nowa|na nowo)|reinstall)"),
+    ("windows_next", r"windows ?12|(czy|pojdzie|uciagnie|wymagania|spelni\w*|gotow\w*).{0,25}windows ?1[12]|"
+                     r"windows ?1[12] .{0,20}(wymagan|pojdzie|uciagnie|zainstal|zadziala|spelni)|"
+                     r"(requirements|ready) .{0,10}windows ?1[12]"),
+    ("os_info", r"jaki (mam |jest )?(system|windows\w*)( operacyjny)?$|jak\w* (mam )?(wersj\w*|aktualizacj\w*|build\w*) (windows\w*|systemu)|"
+                r"ktor\w* (mam )?wersj\w* windows\w*|what (windows|os) (do i have|version)|which windows|my windows version"),
+    ("linux_question", r"\blinux\w*|\bubuntu|\bdebian|\bfedora"),
+    ("program_tour", r"(poradnik\w*|samouczek\w*|tutorial\w*|instrukcj\w*|przewodnik\w*) (do |dla )?(programu|pc ?workman\w*|aplikacji)|"
+                     r"^(samouczek|tutorial|guide|przewodnik|poradnik|instrukcja)$|"
+                     r"(czy (jest|znajde|mam|macie)|gdzie (jest|znajde)) .{0,12}(poradnik|samouczek|tutorial|instrukcj|przewodnik)|"
+                     r"wytlumacz\w* (mi )?(ten )?(program|najwazniejsze miejsca|jak (to )?dziala)|o co chodzi w (tym )?programie|"
+                     r"przeprowadz (mnie )?przez program|program nie komunikat|"
+                     r"jak (uzywac|korzystac z) (tego )?(programu|pc ?workman\w*)|how (do i|to) use (this|the) (app|program)"),
+    ("video_stutter", r"(zacina|przycina|tnie|klatkuje|laguje|przerywa|zawiesza|scina)\w* .{0,15}(film\w*|serial\w*|wideo|video|youtube|netflix|stream\w*|odtwarz\w*|firmy)|"
+                      r"(film\w*|serial\w*|wideo|video|youtube|netflix) .{0,15}(zacina|przycina|tnie|laguje|klatkuje|przerywa|scina)|"
+                      r"video (stutters|lags|is choppy)|choppy video"),
+    ("usage_top", r"z czego (najczesciej|najwiecej) (korzystam|uzywam)|co (najczesciej|najwiecej) (jest wlaczone|uzywam|odpalam|wlaczam|chodzi)|"
+                  r"czego (najczesciej|najwiecej) uzywam|what do i use (the )?most|most used (apps|programs)"),
+    ("game_suggest", r"w co (moglbym|moge|bym|mam|by) (za)?grac|^co (moglbym|bym) (po)?robic\??$|^co moge porobic\??$|^w co gram|what (should|could) i play|suggest a game"),
+    ("background_overview", r"^(?!.*(podejrzan|wirus|bezpieczn|niebezpieczn|niepotrzebnie|bez potrzeby|smieci)).*("
+                        r"(duzo|za duzo|wiele|ile|sporo) .{0,15}(aplikacj\w*|program\w*|proces\w*) .{0,15}(w tle|chodzi|dziala)|"
+                        r"(aplikacj\w*|program\w*|proces\w*) .{0,6}w tle|(gdzie|jak) .{0,20}(dowiem|dowiedziec|wiecej) .{0,20}proces\w*|"
+                        r"dowiedz sie wiecej o proces\w*|too many (background )?(apps|processes))"),
+    ("chat_history", r"(histori\w*|log\w*|zapis\w*) (naszego |naszych |mojego |moich )?(czatu|rozmow\w*|pytan)|"
+                     r"(wyczysc|usun|skasuj|wymaz)\w* (mi )?(cala |moja )?(historie|historia) (czatu|rozmow\w*)|"
+                     r"(gdzie|co) (zapisujesz|przechowujesz|trzymasz) .{0,15}(rozmow|czat|pytan|dane)|podglad danych|surowe dane|"
+                     r"chat (history|log)|clear (my |the )?chat( history)?|data viewer|raw data"),
+    ("undo_help", r"(jak|gdzie|czy (da sie|moge|mozna)) .{0,12}(cofnac|cofne|odwrocic|przywrocic) .{0,20}(zmian\w*|to|ostatni\w*|wylaczon\w*|co zrobiles)|"
+                  r"^cofnij( to| ostatni\w*( zmian\w*)?| zmian\w*)?$|co (ty )?(zmieniles|wylaczyles|zrobiles) (na|w|z) (moim |tym )?(komputerze|pc|autostarcie)|"
+                  r"historia (zmian|sugestii)|lista zmian|how (do i|to|can i) undo|undo (the |my )?(last )?(change|changes)|what did you change"),
+    ("disabled_list", r"(co|ktore|jakie|lista) .{0,20}(mam )?(wylaczon\w*|wylaczyl\w*) .{0,15}autostar\w*|wylaczone (programy |wpisy )?(w |z )?autostar\w*|"
+                      r"what (is|did i) (turned |turn )?off at startup|disabled (startup|at startup)"),
+    ("startup_cleanup", r"(oczysc|oczyscisz|wyczysc|wyczyscisz|posprzataj|posprzatasz|zoptymalizuj|uporzadkuj)\w* (mi )?(moj |ten )?autostar\w*|"
+                        r"(co|ktore|jakie) .{0,25}(wylaczyc|wylacze|wylaczasz|usunac) .{0,6}(z )?autostar\w*|autostar\w* .{0,10}lista|lista .{0,10}autostar\w*|"
+                        r"clean ?up (my )?startup|what should i (turn off|disable) at startup"),
+    ("suggest_actions", r"(co|czy (jest )?cos,? co) (proponujesz|polecasz|radzisz|sugerujesz|bys zrobil)|"
+                        r"czy (cos|mozna cos) bys (naprawil|poprawil|zmienil)|co (bys|mozna|moge) (naprawic|poprawic) w (moim |tym )?" + _PC + r"|"
+                        r"czy moge cos wylaczyc,? (by|zeby|aby)|nie (chce |chodzi o |wymieniam |bede )?(wymieniac |wymiane |wymienic,? )?.{0,15}sprzet\w*|"
+                        r"chodzi (mi )?o programy|what (would|do) you (suggest|recommend)|what should i (do|fix)"),
+    ("bottleneck", r"czy cos bys wymienil|co bys wymienil|czy (mam|moj) (dobry|slaby|mocny) (komputer|pc|sprzet|kompa?)|"
+                   r"czy (moj )?(komputer|pc|sprzet) jest (slaby|dobry|mocny)|is my (pc|computer) (good|weak|bad)"),
+    ("startup_disable_ask", r"^(?!.*(komputer|\bpc\b|turbo|nagrywani|obserwacj|pomiar|overlay|nakladk|monitor|wentylator|ekran|internet|wi ?fi)).*"
+                            r"^(wylacz|wylaczyc|zablokuj|usun z autostartu) (mi )?(z autostartu |autostart )?[a-z0-9 ._-]{3,40}$|"
+                            r"nie wylaczasz|nie wylaczyles|dlaczego nie wylacz\w*|(czemu|nie) (nic )?nie wylaczyl\w*"),
+    ("date_time", r"(jak\w*|ktor\w*) (mamy |jest )?(dzisiaj |dzis )?(date|dzien tygodnia|data|godzin\w*)|ktora (jest )?godzina|"
+                  r"what (day|date|time) is it|what s the (date|time)"),
+    ("negative_feedback", r"^(nie|nie to|zle|nie tak|nie o to|nie o to chodzi|bledna odpowiedz|zla odpowiedz|wrong|not that|nope)$"),
+    ("about_scaling_laws", r"scaling ?laws"),
+    ("virus_check", r"(mam|zlapalem|zlapal\w*|chyba mam) (chyba )?(jakiegos )?wirus\w*|wirus\w* (chyba|mam)|i (think i )?(have|got) a virus"),
+    ("network_down", r"nie dziala (mi )?(chyba )?(internet|net|neta|wi ?fi)"),
+    ("network_slow", r"jak (przyspieszyc|poprawic|zwiekszyc) .{0,12}(internet\w*|polaczeni\w*|wi ?fi|lacze|predkosc\w* internet\w*)|"
+                     r"how (to|do i|can i) (speed up|improve) (my )?(internet|connection|wifi)"),
+    ("network_check", r"^jak (jest |wyglada |dziala )?(moje |moj )?(polaczenie|internet)( internetowe)?\??$|"
+                      r"(lagi|laguje|lagow|lag) (mi )?(internet\w*|w necie|sieci)|internet\w* lag"),
+    ("presence", r"^(sluchasz|zyjesz|co robisz|co tam robisz|jestes tu|jestes tutaj)$"),
+    ("about_assistant", r"(czy )?jestes (google|chat ?gpt|sztuczn\w* inteligencj\w*|\bai\b|botem|czlowiekiem)|are you (google|chat ?gpt|human|a bot)"),
+    ("compliment", r"^(o,? )?(dobrze|swietnie|super|ladnie) (odpowiedziales|odpowiedzial|to zrobiles)|^(jeey|jej|yeah|yay|ekstra|sztos|git)$|good answer"),
+    ("app_capabilities", r"co (monitorujesz|sledzisz|obserwujesz|mierzysz)|what do you (monitor|track|watch)"),
     # ── fifth long test (2026-11-17): the program's own features ───────────
     ("observe_start", r"^(nagrywaj|nagraj|record|start recording)$"),
     ("feature_info", r"^(a |ok )?(czym (jest|sa)|co to( jest| za)?|co robi|do czego (sluzy|jest)|jak dziala|"
@@ -153,7 +216,7 @@ RULES = [
     ("what_remembered", r"co (o mnie |o nim )?(pamietasz|zapamietales|zapamietalas|wiesz o mnie)|zobaczyc,? co .{0,15}zapamietal|what (do )?you remember"),
     ("virus_capability", r"(rozpoznac|rozpoznajesz|wykryc|wykryjesz|znalezc|umiesz .{0,10}) .{0,6}wirus|(detect|find|recogni[sz]e) (a )?(virus|viruses|malware)"),
     ("defender_enough", r"defender\w* .{0,12}(wystarczy|starczy|enough|dobry)|czy (sam )?(windows )?defender|is (windows )?defender enough"),
-    ("svchost_safety", r"svchost\S* .{0,20}(bezpieczn|safe|ok|wirus)|(kazdy|wszystkie) (proces )?svchost|every svchost"),
+    ("svchost_safety", r"svchost\S* .{0,20}(bezpieczn|safe|ok|wirus|virus|malware)|(kazdy|wszystkie) (proces )?svchost|every svchost"),
     ("signed_trust", r"podpis\w* cyfrow|podpisan\w* program|trust signed|signed (programs|apps)"),
     ("impostor_check", r"podszywa|podrobion\w* (proces|program)|fake (process|program)|impostor|udaje (inny|proces|system)"),
     ("predict_slowdown", r"przewidziec .{0,40}(zwalnia|zwolni|zamula|problem)|przewidzisz|predict .{0,25}(slow|problem)"),

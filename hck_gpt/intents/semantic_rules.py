@@ -65,7 +65,7 @@ _PC_ANCHORS = (
 )
 
 _OOD_CUES = (
-    "pogod", "weather forecast", "bedzie padac", "weekend weather",
+    "pogod", "weather", "bedzie padac", "weekend weather",
     "ugotow", "przepis", "makaron", "piec chleb", "bake a sourdough",
     "lot do", "tani lot", "trip around", "wycieczk", "wakacj",
     "politycz", "wiadomosci ze swiata", "today s political news",
@@ -94,6 +94,9 @@ def _looks_out_of_domain(text: str) -> bool:
         "pc", "pecet", "komputer", "windows", "cpu", "gpu", "ram", "dysk",
         "ssd", "hdd", "procesor", "procek", ".exe", "taskbar", "pulpit",
         "sprzet", "hardware", "wentyl", "temperatur", "bateri", "fps",
+        # 2026-11-28: "laptop gra na intelu zamiast na nvidii" was rejected
+        # ("nvidii" is a cue for "akcje nvidii")
+        "laptop", "karta", "karcie", "grafik", "zintegrowan", "intelu",
     )
     return not _has(text, *strong_pc)
 
@@ -142,6 +145,18 @@ def _route_thermal(text: str) -> Optional[str]:
         "przegrz", "gotuje",
         "temperature", "heat", " hot", "hot ", "thermal",
     )
+    # which reading is the real one / a board at 110-127 °C (2026-11-21)
+    if (_has(text, "tctl", "tdie")
+            or _all(text, ("ktora", "which"), ("temperatur", "temp"),
+                    ("prawdziw", "real", "wlasciw", "true", "correct", "wierzyc", "trust"))
+            or _all(text, ("prawdziw", "real ", "fake", "falszyw", "bledn", "wrong", "zepsut",
+                           "broken", "bogus", "nierealn", "impossible"),
+                    ("czujnik", "sensor", "odczyt", "reading"),
+                    ("temperatur", "temp", "stopni", "plyt", "motherboard", "board"))
+            or (re.search(r"\b1[12]\d\b", text)
+                and _has(text, "plyt", "motherboard", "board", "czujnik", "sensor", "auxtin")
+                and _has(text, "temperatur", "stopni", "c ", "°", "pokazuj", "shows", "reads"))):
+        return "sensor_truth"
     if _all(
         text,
         ("czujnik", "sensor", "odczyt"),
@@ -636,8 +651,16 @@ def _route_conversation_control(text: str) -> Optional[str]:
         "i meant", "correction i meant", "not that process", "my mistake",
     ):
         return "correct_subject"
+    # a bare "why" after an answer is about that answer (2026-11-29: "why"
+    # after a diagnosis got "Didn't catch that"); whole sentence only, so
+    # "why is my pc slow" keeps its own answer
+    if text in ("why", "why so", "why that", "why is that", "why did you say that", "how do you know",
+                "how do you know that", "dlaczego", "czemu", "czemu tak", "dlaczego tak", "dlaczego to",
+                "skad wiesz", "skad to wiesz", "na jakiej podstawie", "po co"):
+        return "explain_previous_advice"
     if _has(
         text,
+        "why did you recommend", "why did you suggest", "why do you say",
         "dlaczego to radzisz", "czemu mam to zrobic",
         "wyjasnij poprzednia porade", "na czym opierasz te porade",
         "skad taki krok", "why do you recommend", "why this step",
@@ -870,11 +893,171 @@ def _route_everyday(text: str) -> Optional[str]:
     return None
 
 
+# Questions sent by the "Ask hck_GPT" buttons (2026-11-28): checked before
+# every other rule, because they name a topic ("stability", "temperatures
+# in games") that broader rules would take for a plain question about it.
+_RX_UI_ASK = [
+    # "Ask hck_GPT" from the Health report and the Startup Manager (2026-11-28)
+    ("health_fix", re.compile(
+        r"(jak|co zrobic,? (zeby|by)) (poprawic|naprawic|polepszyc|podniesc|ulepszyc)\b.{0,60}(krok po kroku|prowadz)|"
+        r"how (do i|can i|to) (improve|fix|raise)\b.{0,60}(step by step|walk me)")),
+    ("startup_entry_ask", re.compile(
+        r"(co to (jest|za)|czym jest|what is|what s|whats|tell me about|opowiedz (mi )?o) .{1,60}"
+        r"(w autostarcie|z autostartu|ze startu|(at|in|on) (my |the )?(startup|autostart|boot))|"
+        r"czy (moge|mozna|warto|powinienem) wylaczyc .{1,40} (z autostartu|ze startu|w autostarcie)|"
+        r"(can|should) i (turn off|disable|remove) .{1,40} (at|from|in|on) (my |the )?(startup|boot)|"
+        r"is it safe to (turn off|disable|remove) .{1,40} (at|from|in|on) (my |the )?(startup|boot)")),
+    # what the Games view learned, asked in the chat (2026-11-29): "what holds
+    # back my games" got "I am adding that detail to the same diagnosis"
+    ("games_held_back", re.compile(
+        r"(co|czym) (ogranicza|blokuje|hamuje|limituje|dlawi) (moje |mi )?gr(y|e|ach)\b|"
+        r"co (najbardziej )?(ogranicza|spowalnia) (mnie |mi )?w gr(ach|ze)\b|"
+        r"(czego|co) (mi )?brakuje (w|do) gier|"
+        r"what (holds|is holding|s holding) (back )?my games( back)?|what (limits|bottlenecks|slows down) my games|"
+        r"what (holds|is holding) back (my )?(gaming|games)|which part (limits|holds back) my games")),
+    # "my pc lags when i play" was understood only as a continuation of an open
+    # diagnosis; on its own it got "Can't match that" (2026-11-29). Polish
+    # "laguje kiedy gram" already reached why_slow.
+    ("why_slow", re.compile(
+        r"^(my )?(pc|computer|laptop|game|games|everything)? ?(lags|is lagging|stutters|is stuttering|freezes|"
+        r"is slow|runs slow|feels slow) (when|while|in) (i )?(play|am playing|gaming|games?|a game)$")),
+    # "czy moj komputer jest sprawny" got "Nie łapię, o co chodzi" while "is my pc
+    # ok" got the health score (2026-11-29)
+    ("health_check", re.compile(
+        r"^czy (moj |ten |m[oó]j )?(komputer|komp|kompa|pc|laptop|sprzet) (jest )?(sprawny|"
+        r"w dobrym stanie|w dobrej kondycji)\??$")),
+    # The question catalogue for pcworkman.dev (2026-11-29): the same question
+    # in the other language, or a common wording, was not understood.
+    ("ai_context", re.compile(
+        r"what (did|have) you learn(ed)? about (my|this) (pc|computer|laptop|machine)|"
+        r"what do you know about (my|this) (pc|computer|laptop)")),
+    ("game_suggest", re.compile(
+        r"^what (game )?do i play (the )?most|which games? do i play (the )?most|^my most played games?$")),
+    ("gpu_not_used", re.compile(
+        r"(game|games)\b.{0,30}\b(integrated|onboard|intel) (graphics|gpu)|"
+        r"(integrated|onboard) (graphics|gpu) instead of (the |my )?(graphics card|gpu|nvidia|amd|radeon)")),
+    ("restart_check", re.compile(
+        r"(restart\w*|reboot\w*|shuts? down|turns? off|restartuje|resetuje|wylacza)( sie)?\b.{0,20}"
+        r"\b(while|when|during|in|w|podczas|przy) (gaming|playing|a game|games|grach|grze|graniu|gry)\b")),
+    ("usage_top", re.compile(
+        r"z czego (najwiecej )?korzystam|czego (najwiecej |najczesciej )?uzywam|"
+        r"jakich programow (najwiecej |najczesciej )?uzywam|z jakich programow (najwiecej )?korzystam")),
+    ("privacy_data", re.compile(
+        r"(does|do|can) (hck.?gpt|it|you|pc workman) (need|use|require|work without) (the )?internet|"
+        r"(work|works|run|runs) offline|"
+        r"czy (hck.?gpt |pc workman |on |to )?(potrzebuje|wymaga|uzywa) internetu|dziala (bez internetu|offline)|"
+        r"co (wysylasz|wysyla|zbierasz|zbiera)|what (do you|does it) (send|collect)|send(s)? my data")),
+    # "should i buy more ram or a new graphics card" showed the card's specs (2026-11-29)
+    ("upgrade_advice", re.compile(
+        r"\b(ram|pamiec\w*|memory)\b.{0,25}\b(or|czy|albo|vs)\b.{0,15}(gpu|graphics card|video card|karta|karte|grafik\w*)|"
+        r"(gpu|graphics card|video card|karta|karte|grafik\w*).{0,25}\b(or|czy|albo|vs)\b.{0,15}\b(ram|pamiec\w*|memory)\b")),
+    # English "turn off Teams in startup" went to the general startup list
+    # while the Polish "wyłącz teams z autostartu" got the decision card (2026-11-29)
+    ("startup_disable_ask", re.compile(
+        r"^(please )?(turn off|disable|remove|stop|block) (the )?[a-z0-9 ._-]{3,40} "
+        r"(in|from|at|on) (my |the )?(startup|autostart|boot)$|"
+        r"^(please )?(turn off|disable|remove|stop) (the )?[a-z0-9 ._-]{3,40} from (starting|running|launching) "
+        r"(with windows|at startup|on boot|automatically)$|"
+        r"^(please )?(stop|don t let) (the )?[a-z0-9 ._-]{3,40} (from )?(starting|launching|opening) "
+        r"(with windows|at startup|on boot|automatically|by itself)$")),
+]
+
+
+_KNOWN_PROGRAMS: Optional[set] = None
+
+
+def _known_programs() -> set:
+    """Names from the process library (648), lower case: the .exe stem and the
+    product name ("teams", "microsoft teams", "opera gx")."""
+    global _KNOWN_PROGRAMS
+    if _KNOWN_PROGRAMS is None:
+        names = set()
+        try:
+            import json
+            import os as _os
+            try:
+                from utils.paths import BUNDLE_DIR
+            except Exception:
+                BUNDLE_DIR = _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+            with open(_os.path.join(BUNDLE_DIR, "data", "process_library.json"), encoding="utf-8") as f:
+                d = json.load(f)
+            procs = d.get("processes", d) if isinstance(d, dict) else {}
+            for exe, info in procs.items():
+                if not isinstance(info, dict):
+                    continue
+                stem = exe.lower().removesuffix(".exe")
+                if len(stem) >= 3:
+                    names.add(stem)
+                nm = _fold(str(info.get("name") or ""))
+                if len(nm) >= 3:
+                    names.add(nm)
+        except Exception:
+            pass
+        _KNOWN_PROGRAMS = names
+    return _KNOWN_PROGRAMS
+
+
+# "what is teams" fell to "I did not understand": only "what is teams exe" was
+# understood. Asked about a name the process library knows, it is a program
+# (2026-11-29); "what is xmp" is not in the library and keeps its own answer.
+_RX_WHAT_IS = re.compile(
+    r"^(what is|what s|whats|what does|tell me about|co to (jest|za)|czym jest|co robi) "
+    r"(the |a |an )?(program |app |application |process |proces |aplikacja )?([a-z0-9 ._-]{3,30}?)"
+    r"( exe| do| program| app| process)?$")
+
+
+def _route_known_program(text: str) -> Optional[str]:
+    m = _RX_WHAT_IS.match(text)
+    if not m:
+        return None
+    name = m.group(5).strip()
+    if name in _known_programs():
+        return "process_identity"
+    return None
+
+
+def _route_ui_ask(text: str) -> Optional[str]:
+    for intent, rx in _RX_UI_ASK:
+        if rx.search(text):
+            return intent
+    return _route_known_program(text)
+
+
 # ── Second long test + 122-question sweep (2026-11-17) ──────────────────────
 # Checked before _RX_EVERYDAY: these are narrower, and some of them used to be
 # caught there by a broader rule ("fps drops in games" read as the overlay,
 # "co to pamiec wirtualna" as the last TIP, "czy komputer spal" as a game).
 _RX_EVERYDAY2 = [
+    # "what to turn off so games run better": what to close in the background
+    ("closable_apps", re.compile(
+        r"(co|cos)\b.{0,12}(wylaczyc|zamknac|wylacz|zamknij).{0,30}(gry|gra|gier|granie|gaming|fps)|"
+        r"what (should i|to) (close|turn off) .{0,20}(gaming|games|fps)")),
+    # Marcin's own questions that got "I did not recognise" (21 of 96 in
+    # his chat log, 22.11-27.11). Folded text: no Polish letters here.
+    ("closable_apps", re.compile(
+        r"(co|cos)\b.{0,20}(wylacz\w*|zamkn\w*).{0,12}\bw tle\b|"
+        r"\bw tle\b.{0,15}(wylacz|zamkn)|what (can i )?(close|turn off) in the background")),
+    ("startup_cleanup", re.compile(
+        r"^(czy )?(mam |jest |moge )?(co|cos)( jeszcze)? ?(mam |moge |warto )?"
+        r"(do wylaczenia|wylaczyc)\s*$|^what (else )?(can|should) i (turn off|disable)\s*$")),
+    # what it knows about this PC: the same answer as "znasz juz moj komputer"
+    ("ai_context", re.compile(
+        r"(znasz|poznal\w*|nauczyl\w* sie)( juz)? (moj\w*|mego|ten) "
+        r"(o?k\w{0,2}mput\w*|kompa|pc|peceta|sprzet)|do you (already )?know my (pc|computer)")),
+    ("report_bug", re.compile(
+        r"zglos\w* (blad|bledu|bledy|problem\w*|bug\w*|uwag\w*)|^feedback$|"
+        r"(chce|chcialbym|chcialabym) (wyslac|dac|zostawic) (feedback|uwag\w*|opini\w*)|"
+        r"report (a )?(bug|problem)|send (some )?feedback")),
+    ("network_check", re.compile(r"^(siec|internet|net|neta|wifi|wi-fi)$")),
+    ("network_slow", re.compile(
+        r"(zacina|laguje|muli|tnie|przerywa) (mi )?(net|neta|internet|siec)|"
+        r"(net|neta|internet|siec) (mi )?(zacina|laguje|muli|tnie|przerywa)")),
+    ("about_assistant", re.compile(
+        r"czym (ty )?jestes|z kim (gadam|rozmawiam|pisze)|(czym|kim|co to) (jest )?hck ?gpt|"
+        r"who am i talking to|what are you\b")),
+    ("undo_help", re.compile(r"^gdzie (sa |znajde )?(te |moje )?zmiany|^lista zmian|where are the changes")),
+    ("feature_info", re.compile(
+        r"test\w* (obciazen\w*|stabilnosc\w*)|obciazeniow\w* test\w*")),
     ("restart_check", re.compile(
         r"niebieski ekran|blue ?screen|\bbsod\b|sam (sie )?(restartuje|wylacza|resetuje)|"
         r"(restartuje|wylacza|resetuje) sie sam|keeps (restarting|shutting down)|"
@@ -1010,15 +1193,39 @@ def _route_insight(text: str) -> Optional[str]:
         return None
 
 
+def _route_everyday4(text: str) -> Optional[str]:
+    """272-question sweep (2026-11-28): hck_gpt.intents.everyday4_rules."""
+    try:
+        from hck_gpt.intents.everyday4_rules import route
+        return route(text)
+    except Exception:
+        return None
+
+
+def _route_general(text: str) -> Optional[str]:
+    """Word families, last of the rules (2026-11-28): hck_gpt.intents.everyday4_rules."""
+    try:
+        from hck_gpt.intents.everyday4_rules import route_general
+        return route_general(text)
+    except Exception:
+        return None
+
+
 def route_semantic(raw_text: str) -> Optional[str]:
     """Return a high-confidence semantic intent or ``None``."""
+    # emoticons fold to nothing: answer them before folding (2026-11-22,
+    # ":)" after a good answer got "I did not understand")
+    if (raw_text or "").strip() in (":)", ":-)", ":D", ";)", "<3", ":P", "xD", "XD", "😊", "🙂", "👍"):
+        return "compliment"
     text = _fold(raw_text)
     if not text:
         return None
     if _looks_out_of_domain(text):
         return "unknown"
     for resolver in (
+        _route_ui_ask,
         _route_conversation_control,
+        _route_everyday4,
         _route_insight,
         _route_everyday2,
         _route_everyday,
@@ -1030,6 +1237,7 @@ def route_semantic(raw_text: str) -> Optional[str]:
         _route_history,
         _route_hardware,
         _route_conversation,
+        _route_general,
     ):
         intent = resolver(text)
         if intent:

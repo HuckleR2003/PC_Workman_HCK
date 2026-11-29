@@ -173,7 +173,10 @@ class IntentParser:
         "pasuje", "pasowa", "wejdzie", "wymien", "wymian", "zmien", "zmian",
         "kupic", "kupie", "zakup", "upgrade", "kompatybil", "socket",
         "zadziala", "zadziała", "fit", "compatible", "compatib", "swap",
-        "replace", "will work", "work with")
+        "replace", "will work", "work with",
+        # "czy ryzen 7 5800x3d pojdzie na mojej plycie" (2026-11-28); not a
+        # bare "pojdzie": "czy pojdzie mi cyberpunk na rtx 3060" is a game
+        "pojdzie na moj", "pojdzie z moj", "pojdzie w moj")
 
     def _upgrade_compat_override(self, folded_text: str):
         """'upgrade_compat'/'ram_compat' when a concrete part model appears
