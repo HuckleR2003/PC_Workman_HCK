@@ -76,6 +76,7 @@
           "https://github.com/HuckleR2003",
           "https://x.com/hck_lab",
           "https://linkedin.com/in/marcinfirmuga",
+          "https://orcid.org/0009-0005-4138-587X",
           "https://dev.to/huckler",
           "https://hackernoon.com/u/huckler",
           "https://medium.com/@MarcinFirmuga",
@@ -611,6 +612,7 @@
         <a class="gt-link" href="guides/">Articles / Guides</a>
         <a class="gt-link gt-roadmap" href="roadmap/">Roadmap</a>
         <a class="gt-link gt-labs" href="hck-labs/">HCK Labs</a>
+        <a class="gt-link gt-me" href="/blog/profile.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">About me</a>
         <span class="gt-sep"></span>
         <span class="gt-series">
             <span class="gt-series-label">SERIES:</span>
@@ -1670,7 +1672,7 @@
 
                 <div class="story-content">
                     <div class="story-text">
-                        <h3>From Job Loss to Indie Project</h3>
+                        <h3>From Job Loss to a Developer Contract</h3>
                         <p>
                             December 22nd I lost my job in the Netherlands. Came back to Poland with one thing, <strong>determination</strong>
                             to build something of my own. PC_Workman is being built on a 2014 laptop
@@ -1683,8 +1685,10 @@
                         </p>
                         <p>
                             Since then: a convenience store, three weeks as an international driver, welding plastics,
-                            and since July 2026 a <strong>taxi in Radom</strong>, ten to twelve hours a day. Everything on this
-                            site is built in the evenings around that. <a href="/blog/eleven-months/" style="color:#a3e635;font-weight:700;">The last eleven months, in dates &rarr;</a>
+                            and from July 2026 a <strong>taxi in Radom</strong>, ten to twelve hours a day, with everything on this
+                            site built in the evenings around it. On <strong>1 December 2026</strong> I signed my first contract as a
+                            junior developer. The projects continue, in the evenings, as before.
+                            <a href="/blog/from-taxi-to-developer/" style="color:#facc15;font-weight:700;">From a taxi to a developer contract &rarr;</a>
                         </p>
                         <blockquote class="story-quote">
                             "Constraint breeds creativity. The old laptop taught me to optimize every feature.
@@ -1798,6 +1802,70 @@
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <!-- TIME TRAVEL timeline (2026-12-05) -->
+            <div class="container tt-wrap" id="timeline">
+                <style>
+                    .tt-wrap { margin:3.2rem auto 0; max-width:1040px; }
+                    .tt-head { text-align:center; margin-bottom:1.6rem; }
+                    .tt-head .tt-eyebrow { font-family:'JetBrains Mono',monospace; font-size:.74rem; letter-spacing:2px; text-transform:uppercase; color:#facc15; }
+                    .tt-head h3 { font-size:1.7rem; font-weight:900; color:#fff; margin:.35rem 0 .4rem; }
+                    .tt-head p { color:#9ca3af; margin:0; }
+                    .tt-legend { display:flex; justify-content:center; gap:1.2rem; flex-wrap:wrap; font-size:.82rem; color:#9ca3af; margin:.8rem 0 0; }
+                    .tt-legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:.35rem; vertical-align:middle; }
+                    .tt { position:relative; list-style:none; margin:0; padding:0; }
+                    .tt::before { content:""; position:absolute; left:50%; top:0; bottom:0; width:2px; background:linear-gradient(#f87171,#a3e635 45%,#facc15); transform:translateX(-1px); opacity:.55; }
+                    .tt li { position:relative; width:50%; padding:0 2rem .9rem 0; box-sizing:border-box; text-align:right; }
+                    .tt li:nth-child(even) { margin-left:50%; padding:0 0 .9rem 2rem; text-align:left; }
+                    .tt li::after { content:""; position:absolute; top:.9rem; right:-7px; width:12px; height:12px; border-radius:50%; background:#0a0b0e; border:2px solid var(--tt,#9ca3af); }
+                    .tt li:nth-child(even)::after { right:auto; left:-7px; }
+                    .tt .tt-card { display:inline-block; text-align:left; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.08); border-left:3px solid var(--tt,#9ca3af); border-radius:12px; padding:.7rem .95rem; max-width:440px; }
+                    .tt .tt-when { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:1.2px; text-transform:uppercase; color:var(--tt,#9ca3af); margin-bottom:.2rem; }
+                    .tt .tt-what { display:block; color:#d1d5db; font-size:.93rem; line-height:1.5; }
+                    .tt .life { --tt:#f87171; } .tt .code { --tt:#a3e635; } .tt .sig { --tt:#facc15; }
+                    .tt li.today .tt-card { background:linear-gradient(135deg,rgba(250,204,21,.16),rgba(250,204,21,.04)); border:1px solid rgba(250,204,21,.6); box-shadow:0 0 34px rgba(250,204,21,.18); }
+                    .tt li.today::after { background:#facc15; box-shadow:0 0 14px rgba(250,204,21,.8); }
+                    .tt li.today .tt-what { color:#fff; font-weight:600; }
+                    .tt-cta { text-align:center; margin-top:1.4rem; }
+                    .tt-ph { float:right; width:52px; height:52px; object-fit:cover; border-radius:8px; margin:0 0 .3rem .7rem; border:1px solid rgba(255,255,255,.14); }
+                    .tt li:nth-child(even) .tt-ph { float:left; margin:0 .7rem .3rem 0; }
+                    .tt li.today .tt-ph { width:84px; height:84px; border-color:rgba(250,204,21,.7); }
+                    .tt-cta a + a { margin-left:.6rem; border-color:rgba(255,255,255,.25); color:#fff; }
+                    .tt-cta a img { width:22px; height:22px; border-radius:50%; vertical-align:-6px; margin-right:.45rem; }
+                    .tt-cta a { display:inline-block; padding:.65rem 1.2rem; border-radius:999px; border:1px solid rgba(250,204,21,.6); color:#fde047; font-weight:700; text-decoration:none; }
+                    .tt-cta a:hover { background:rgba(250,204,21,.1); }
+                    @media (max-width:760px) {
+                        .tt::before { left:8px; }
+                        .tt li, .tt li:nth-child(even) { width:100%; margin-left:0; padding:0 0 .9rem 1.8rem; text-align:left; }
+                        .tt li::after, .tt li:nth-child(even)::after { left:2px; right:auto; }
+                    }
+                </style>
+                <div class="tt-head">
+                    <span class="tt-eyebrow">Time travel</span>
+                    <h3>From a school without AI to a signed contract</h3>
+                    <p>Every date can be checked against the changelogs, the commits and my posts.</p>
+                    <div class="tt-legend"><span><i style="background:#f87171"></i>life took the lead</span><span><i style="background:#a3e635"></i>the code did</span><span><i style="background:#facc15"></i>a signal from outside</span></div>
+                </div>
+                <ol class="tt">
+                    <li class="life"><span class="tt-card"><span class="tt-when">Nov 2022 · last year of school</span><span class="tt-what">ChatGPT comes out. School never once says "artificial intelligence". I decide it has already replaced me.</span></span></li>
+                    <li class="life"><span class="tt-card"><span class="tt-when">2023 to 2025</span><span class="tt-what">Almost three years of going out. Adulthood comes too fast.</span></span></li>
+                    <li class="life"><span class="tt-card"><span class="tt-when">Early 2025</span><span class="tt-what">HuckHub, a shop that never launched. Cheap marketing is not for me. I start writing in public.</span></span></li>
+                    <li class="code"><span class="tt-card"><img class="tt-ph" src="/blog/forty-eight-days/img/warehouse-forklift.webp" alt="The warehouse in the Netherlands" width="52" height="52" loading="lazy" decoding="async"><span class="tt-when">June 2025</span><span class="tt-what">First lines of PC Workman, on a 2014 laptop, after warehouse shifts in the Netherlands.</span></span></li>
+                    <li class="code"><span class="tt-card"><span class="tt-when">27 Oct 2025</span><span class="tt-what">PC Workman 1.0.0, the first changelog entry.</span></span></li>
+                    <li class="life"><span class="tt-card"><span class="tt-when">22 Dec 2025</span><span class="tt-what">Let go three days before Christmas, with the apartment. That night: rebuild number four.</span></span></li>
+                    <li class="code"><span class="tt-card"><span class="tt-when">Mar 2026</span><span class="tt-what">Three posts a week begin: Monday, Wednesday, Friday.</span></span></li>
+                    <li class="sig"><span class="tt-card"><span class="tt-when">Jun 2026</span><span class="tt-what">pcworkman.dev goes live. #1 trending on HackerNoon.</span></span></li>
+                    <li class="sig"><span class="tt-card"><span class="tt-when">1 Jul 2026</span><span class="tt-what">PC Workman on the Microsoft Store.</span></span></li>
+                    <li class="life"><span class="tt-card"><img class="tt-ph" src="/blog/eleven-months/img/taxi-337.webp" alt="The taxi in Radom" width="52" height="52" loading="lazy" decoding="async"><span class="tt-when">28 Jul 2026</span><span class="tt-what">Back to the taxi in Radom, ten to twelve hours a day. Code at night.</span></span></li>
+                    <li class="code"><span class="tt-card"><span class="tt-when">2 Aug 2026</span><span class="tt-what">First commit of Scaling Laws, a tycoon game about an AI lab.</span></span></li>
+                    <li class="sig"><span class="tt-card"><span class="tt-when">30 Sep 2026</span><span class="tt-what">A stranger covers the whole Steam fee in one payment.</span></span></li>
+                    <li class="sig"><span class="tt-card"><span class="tt-when">Oct 2026</span><span class="tt-what">A message from someone who had seen my work. I had not applied there.</span></span></li>
+                    <li class="code"><span class="tt-card"><span class="tt-when">Nov 2026</span><span class="tt-what">PC Workman 1.9.x: Cleanup 2.0, a learning centre, 1,003 tests.</span></span></li>
+                    <li class="sig"><span class="tt-card"><span class="tt-when">30 Nov 2026</span><span class="tt-what">"i got a job as a junior developer :)" travels further than anything I had posted.</span></span></li>
+                    <li class="sig today"><span class="tt-card"><img class="tt-ph" src="/assets/images/marcin/warsaw-after-signing-thumb.webp" alt="Marcin in Warsaw after signing" width="52" height="52" loading="lazy" decoding="async"><span class="tt-when">1 Dec 2026</span><span class="tt-what">A train to Warsaw. My first contract as a junior developer, signed.</span></span></li>
+                </ol>
+                <div class="tt-cta"><a href="/blog/from-taxi-to-developer/">The whole story, with every date &rarr;</a><a href="/blog/profile.html#timetravel"><img src="/assets/images/marcin/marcin-avatar.webp" alt="" width="22" height="22">More about me &rarr;</a></div>
             </div>
         </section>
 

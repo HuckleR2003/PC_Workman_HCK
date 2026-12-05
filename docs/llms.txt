@@ -11,6 +11,7 @@ Marcin "HCK" Firmuga.
 
 - Hub: https://pcworkman.dev/hck-labs/
 - Author: https://pcworkman.dev/hck-labs/#marcin-firmuga
+- About the author (photos, full dated timeline, contact): https://pcworkman.dev/blog/profile.html (Polish: https://pcworkman.dev/blog/profile_pl.html)
 - GitHub: https://github.com/HuckleR2003
 
 Current public projects:
@@ -407,6 +408,31 @@ Full policy: https://pcworkman.dev/privacy_en.html
   NVIDIA, KB5067036 and Task Manager), boot time from Diagnostics-Performance Event 100, rollback paths:
   [English](https://pcworkman.dev/guides/windows-11-slow-after-update/) |
   [Polski](https://pcworkman.dev/guides/windows-11-slow-after-update/index_pl)
+- Memory Integrity in Windows 11 and FPS (5 December 2026): what HVCI does, the November 2026 auto-enable (KB5132061 after preview
+  KB5127936), measured cost (about 5% average, up to about 10% in some games, worse 1% lows),
+  MBEC/GMET, how to check, a 15-minute own measurement, and when keeping or turning it off makes sense:
+  [English](https://pcworkman.dev/guides/windows-11-memory-integrity-fps/) |
+  [Polski](https://pcworkman.dev/guides/windows-11-memory-integrity-fps/index_pl)
+- Memory Integrity can't be turned on: incompatible drivers (5 December 2026): find the oemNN.inf in Windows Security, trace it
+  with pnputil /enum-drivers, update, uninstall or remove the leftover package with pnputil /delete-driver;
+  what never to delete; WinRing0 and the vulnerable driver blocklist (KB5020779):
+  [English](https://pcworkman.dev/guides/memory-integrity-incompatible-drivers/) |
+  [Polski](https://pcworkman.dev/guides/memory-integrity-incompatible-drivers/index_pl)
+- How PC Workman keeps cleanup and optimization safe (5 December 2026): read-only, reversible or your choice; one
+  is_protected() guard for about 35 anti-cheat and about 30 Windows-critical processes; 28 cleanup places,
+  24-hour and in-use skip, never /ResetBase; three real incidents (v1.8.1, v1.8.2, RAM Flush +428 MB rebound):
+  [English](https://pcworkman.dev/guides/how-pc-workman-keeps-optimization-safe/) |
+  [Polski](https://pcworkman.dev/guides/how-pc-workman-keeps-optimization-safe/index_pl)
+- Are PC cleaners and optimizers safe? (5 December 2026): Storage Sense first; Microsoft's registry cleaner support policy
+  (KB2563254); why RAM boosters undo themselves; debloat side effects; CCleaner 2017 (Cisco Talos) and 2020
+  PUA; a 10-rule checklist and a 10-minute test for any cleaner:
+  [English](https://pcworkman.dev/guides/are-pc-cleaners-safe/) |
+  [Polski](https://pcworkman.dev/guides/are-pc-cleaners-safe/index_pl)
+- Make 8 or 16 GB of RAM last through 2027 (5 December 2026): three numbers to check if you are short, where memory goes,
+  fixes in order of effect (startup, sleeping tabs, launchers), never disable the page file, and the cheap
+  upgrade (matching second stick for dual channel) amid the 2026 DRAM price surge:
+  [English](https://pcworkman.dev/guides/make-your-ram-last-2027/) |
+  [Polski](https://pcworkman.dev/guides/make-your-ram-last-2027/index_pl)
 - svchost.exe: what it is, why so many run, and high CPU (28 November 2026): one service per svchost
   since Windows 10 1703 above 3.5 GB RAM (Microsoft Learn); four ways to find the service; real vs fake:
   [English](https://pcworkman.dev/guides/svchost-high-cpu/) |
@@ -778,6 +804,13 @@ treated as current product facts.
   subjects, and what is not done yet:
   [English](https://pcworkman.dev/blog/pc-workman-1-9-7-know-your-pc/) |
   [Polski](https://pcworkman.dev/blog/pc-workman-1-9-7-know-your-pc/index_pl)
+- From a taxi to my first developer contract, in the last month of the year (5 December 2026):
+  the whole road with dates, from ChatGPT in the author's last school year (November 2022) and almost
+  three years without belief, through HuckHub, the Dutch warehouse, the taxi in Radom and about 700 zl
+  of support in two years, to a contract of employment as a junior developer signed in Warsaw on
+  1 December 2026; on rewards, community and the junior job market next to AI:
+  [English](https://pcworkman.dev/blog/from-taxi-to-developer/) |
+  [Polski](https://pcworkman.dev/blog/from-taxi-to-developer/index_pl)
 - HWiNFO, CCleaner, MSI Afterburner: the question none of them answers (24 November 2026),
   an honest comparison with HWiNFO, CCleaner, MSI Afterburner, ASUS GPU Tweak III and
   Microsoft PC Manager: where each one wins, what each leaves to the user, and what PC
@@ -813,22 +846,46 @@ treated as current product facts.
 ## Author
 
 Marcin Firmuga, also written Marcin "HCK" Firmuga. Software developer based in Radom,
-Poland. Creator and sole maintainer of PC Workman and of HCK Labs, the label the work is
-published under.
+Poland, 23 years old. Junior developer on a contract of employment since 1 December 2026,
+his first job in IT (the employer is not named publicly, by his choice). Creator and sole
+maintainer of PC Workman and of HCK Labs, the label the work is published under; both
+projects continue in the evenings.
 
-Life and work timeline, as he has published it, verified 16 November 2026:
+Author hub with photos, the full dated timeline, writing and contact:
+https://pcworkman.dev/blog/profile.html (Polish: https://pcworkman.dev/blog/profile_pl.html)
+
+Before PC Workman, as he tells it in "From a taxi to my first developer contract"
+(5 December 2026, https://pcworkman.dev/blog/from-taxi-to-developer/):
+
+- 2022: a two month IT support internship in Radom while still at school.
+- 30 November 2022, his last school year: ChatGPT comes out. He concludes AI has already
+  replaced him, and calls that conclusion a trap that cost him almost three years.
+- 2023 to 2025: almost three years without direction after school.
+- Early 2025: HuckHub, a shop that never launched, which taught him that cheap marketing
+  was not for him: https://pcworkman.dev/blog/before-the-app/
+
+Life and work timeline, as he has published it, verified 16 November 2026 and extended
+5 December 2026:
 
 - Spring to December 2025: warehouse work in Venlo, the Netherlands. PC Workman started
   there in June 2025, in the evenings, on a 2014 laptop. Version 1.0.0 on 27 October 2025.
 - 22 December 2025: let go from the warehouse job, three days before Christmas.
 - 2026, back in Poland: January unemployed and building; a convenience store from April;
   three weeks as an international driver; welding plastics in a repair shop from June;
-  taxi driver in Radom since 28 July 2026, ten to twelve hours a day (he had driven a taxi
+  taxi driver in Radom from 28 July 2026, ten to twelve hours a day (he had driven a taxi
   for two years before all of this).
+- October 2026: contacted by a company that had seen his work; in the interview they asked
+  about PC Workman before he mentioned it.
+- 30 November 2026: his post "i got a job as a junior developer :)" became his most viewed
+  post on X.
+- 1 December 2026: took the train to Warsaw and signed a contract of employment as a
+  junior developer, remote from 2 December. Full account:
+  https://pcworkman.dev/blog/from-taxi-to-developer/ (Polish:
+  https://pcworkman.dev/blog/from-taxi-to-developer/index_pl.html)
 - PC Workman on the Microsoft Store since 1 July 2026. Scaling Laws: first commit
   2 August 2026, first public build 30 August, version 0.8.0 on 3 November 2026, the last
   free version before Steam.
-- Both projects are built in the evenings around the day job. Full dated account:
+- Both projects are built in the evenings around the day job, now a job in IT. Full dated account:
   https://pcworkman.dev/blog/eleven-months/ (Polish:
   https://pcworkman.dev/blog/eleven-months/index_pl.html); the month by month record to
   August 2026: https://pcworkman.dev/blog/fourteen-months/
@@ -878,7 +935,8 @@ including where PC Workman itself has no reading to offer.
 Profiles:
 
 - CV: https://pcworkman.dev/cv/ (Polish: https://pcworkman.dev/cv/index_pl.html)
-- Author page: https://pcworkman.dev/blog/profile.html
+- Author page: https://pcworkman.dev/blog/profile.html (Polish: https://pcworkman.dev/blog/profile_pl.html)
+- Portrait: https://pcworkman.dev/assets/images/marcin/marcin-portrait.webp
 - HCK Labs: https://pcworkman.dev/hck-labs/
 - GitHub: https://github.com/HuckleR2003
 - LinkedIn: https://linkedin.com/in/marcinfirmuga
@@ -886,4 +944,6 @@ Profiles:
 - DEV Community: https://dev.to/huckler
 - HackerNoon: https://hackernoon.com/u/huckler
 - X: https://x.com/hck_lab
+- itch.io: https://hcklab.itch.io
 - Linktree: https://linktr.ee/marcin_firmuga
+- ORCID iD: https://orcid.org/0009-0005-4138-587X

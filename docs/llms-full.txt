@@ -518,6 +518,18 @@ screenshots show a development build. Facts on this page were verified on
 
 ## Author and profiles
 
+Marcin Firmuga (Marcin "HCK" Firmuga), Radom, Poland. Junior developer on a contract of
+employment since 1 December 2026, his first job in IT. He built PC Workman (from June 2025)
+and Scaling Laws (from 2 August 2026) in public, in the evenings, after warehouse shifts in
+the Netherlands, odd jobs and ten to twelve hour taxi shifts in Radom, and both continue.
+As of 2 December 2026 PC Workman had 2,711 downloads (GitHub 919, SourceForge 1,392,
+Microsoft Store 400) in 61 countries.
+
+- Author hub, photos and full dated timeline: https://pcworkman.dev/blog/profile.html
+  (Polish: https://pcworkman.dev/blog/profile_pl.html)
+- The whole road in one article, 5 December 2026:
+  https://pcworkman.dev/blog/from-taxi-to-developer/
+- CV: https://pcworkman.dev/cv/
 - Marcin Firmuga on GitHub: https://github.com/HuckleR2003
 - LinkedIn: https://linkedin.com/in/marcinfirmuga
 - Medium: https://medium.com/@MarcinFirmuga

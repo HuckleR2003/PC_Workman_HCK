@@ -1,0 +1,19 @@
+/* TEAM */
+  Author, developer, writer: Marcin "HCK" Firmuga
+  From: Radom, Poland
+  About: https://pcworkman.dev/blog/profile.html
+  GitHub: https://github.com/HuckleR2003
+  X: @hck_lab
+  LinkedIn: https://linkedin.com/in/marcinfirmuga
+  ORCID: https://orcid.org/0009-0005-4138-587X
+
+/* THANKS */
+  Every tester who wrote back, more than 200 emails of them.
+  Everyone who bought a coffee, and everyone who simply cheered.
+
+/* SITE */
+  Last update: 2026/12/05
+  Language: English, Polish
+  Standards: HTML5, CSS3, schema.org JSON-LD
+  Components: plain HTML and CSS, no framework
+  Built: by hand, in public, with AI assistance used openly
