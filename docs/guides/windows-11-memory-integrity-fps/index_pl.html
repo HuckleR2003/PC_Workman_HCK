@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<!-- HCK_Labs -> PC_Workman · Poradnik (PL) · Integralność pamięci w Windows 11: ile kosztuje w grach i kiedy ją zostawić -->
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integralność pamięci w Windows 11: czy obniża FPS? (XI 2026)</title>
+    <meta name="description" content="Windows 11 sam włącza integralność pamięci (HVCI). Przed czym chroni, ile naprawdę kosztuje w grach, jak to sprawdzić i kiedy wyłączenie jest rozsądnym wyborem.">
+    <meta name="keywords" content="integralność pamięci windows 11, integralność pamięci fps, izolacja rdzenia fps, hvci gry wydajność, czy wyłączyć integralność pamięci, integralność pamięci sama się włączyła, KB5132061, vbs spadek fps">
+    <meta name="author" content="Marcin Firmuga">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="canonical" href="https://pcworkman.dev/guides/windows-11-memory-integrity-fps/index_pl">
+    <link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/windows-11-memory-integrity-fps/">
+    <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/windows-11-memory-integrity-fps/index_pl">
+    <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/windows-11-memory-integrity-fps/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="og:title" content="Windows 11 włączył integralność pamięci. Czy zabiera Ci FPS?">
+    <meta property="og:description" content="Listopadowa aktualizacja 2026 włącza integralność pamięci na kolejnych komputerach. Testy: średnio około 5%, w niektórych grach do 10%. Jak zmierzyć własny koszt i zdecydować.">
+    <meta property="og:url" content="https://pcworkman.dev/guides/windows-11-memory-integrity-fps/index_pl">
+    <meta property="og:locale" content="pl_PL">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+    <meta property="article:published_time" content="2026-12-05T12:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-05T12:00:00+01:00">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../blog/series.css">
+    <link rel="stylesheet" href="/assets/css/topnav.css">
+    <style>
+        .tw { overflow-x:auto; }
+        .quick { border:1px solid #2f2558; border-left:3px solid #a78bfa; background:#0f0c1c; border-radius:10px; padding:1rem 1.2rem; margin:1.2rem 0 1.6rem; }
+        .quick b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#c4b5fd; margin-bottom:.4rem; }
+        .quick ol, .quick ul { margin:.5rem 0 0 1.2rem; }
+        .steps li { margin-bottom:.55rem; }
+        .safety { border:2px solid #facc15; border-left:8px solid #facc15; background:#2a2306; color:#fef9c3; border-radius:10px; padding:1rem 1.25rem; margin:1.6rem 0; box-shadow:0 0 0 1px rgba(250,204,21,.15), 0 6px 24px rgba(250,204,21,.08); }
+        .safety b.h { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.76rem; letter-spacing:2px; text-transform:uppercase; color:#1a1400; background:#facc15; border-radius:5px; padding:.25rem .65rem; margin-bottom:.6rem; }
+        .safety b { color:#fde68a; }
+        .safety b.h { color:#1a1400; }
+        .safety ul, .safety ol { margin:.45rem 0 0 1.2rem; }
+        .safety li { margin-bottom:.35rem; }
+        .safety a, .safety code { color:#fde047; }
+        .proof { border:1px solid #1f3b2c; border-left:3px solid #34d399; background:#07150f; border-radius:10px; padding:.9rem 1.2rem; margin:1.2rem 0; }
+        .proof b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#6ee7b7; margin-bottom:.4rem; }
+        .sources { font-size:.9rem; color:#9ca3af; }
+        .sources a { color:#c4b5fd; }
+        pre.cmd { background:#0b0b10; border:1px solid #26262f; border-radius:8px; padding:.7rem .9rem; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:.85rem; }
+    </style>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "headline": "Integralność pamięci w Windows 11: ile kosztuje w grach i kiedy ją zostawić",
+          "description": "Windows 11 sam włącza integralność pamięci (HVCI). Przed czym chroni, ile naprawdę kosztuje w grach, jak to sprawdzić i kiedy wyłączenie jest rozsądnym wyborem.",
+          "url": "https://pcworkman.dev/guides/windows-11-memory-integrity-fps/index_pl",
+          "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://pcworkman.dev/guides/windows-11-memory-integrity-fps/index_pl"
+          },
+          "datePublished": "2026-12-05T12:00:00+01:00",
+          "dateModified": "2026-12-05T12:00:00+01:00",
+          "inLanguage": "pl",
+          "isAccessibleForFree": true,
+          "keywords": "integralność pamięci windows 11, integralność pamięci fps, izolacja rdzenia fps, hvci gry wydajność, czy wyłączyć integralność pamięci, integralność pamięci sama się włączyła, KB5132061, vbs spadek fps",
+          "author": {
+            "@type": "Person",
+            "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+            "name": "Marcin Firmuga",
+            "url": "https://pcworkman.dev/hck-labs/",
+            "sameAs": [
+              "https://github.com/HuckleR2003",
+              "https://linkedin.com/in/marcinfirmuga",
+              "https://x.com/hck_lab"
+            ]
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "HCK Labs",
+            "url": "https://pcworkman.dev/"
+          },
+          "citation": [
+            "https://learn.microsoft.com/en-us/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity",
+            "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/oem-hvci-enablement",
+            "https://support.microsoft.com/en-us/windows/security/windows-security/device-security-in-the-windows-security-app",
+            "https://support.microsoft.com/kb/5020779",
+            "https://www.windowslatest.com/2026/11/11/windows-11-is-now-force-enabling-memory-integrity-a-feature-microsoft-admitted-can-hurt-gaming-performance-and-heres-how-to-turn-it-off/",
+            "https://www.techpowerup.com/354789/microsoft-turns-on-memory-integrity-for-more-windows-11-pcs-with-november-update",
+            "https://www.tomshardware.com/software/windows/microsoft-will-expand-windows-11-memory-integrity-feature-to-more-pcs-starting-in-october-security-feature-reduces-gaming-performance-on-some-systems",
+            "https://www.tomshardware.com/news/windows-11-gaming-benchmarks-performance-vbs-hvci-security",
+            "https://www.tomshardware.com/news/windows-vbs-harms-performance-rtx-4090",
+            "https://www.pcworld.com/article/541137/tested-does-windows-11-nuke-gaming-performance.html",
+            "https://borncity.com/news/windows-11-kb5132061-microsoft-aktiviert-speicherintegritaet-schrittweise/",
+            "https://borncity.com/news/windows-11-und-gaming-speicherintegritaet-kostet-teils-bis-zu-10-prozent-leistung/"
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Czy integralność pamięci obniża FPS?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Czasem, trochę. Tom's Hardware zmierzył średnio około 5% z RTX 4090 i do około 10% w niektórych grach; PCWorld w większości gier nie widział różnicy. Więcej tracą gry ograniczane przez procesor i starsze procesory bez MBEC lub GMET, a 1% low cierpi bardziej niż średnia."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Dlaczego integralność pamięci włączyła się sama?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Listopadowa aktualizacja Windows 11 z 2026 roku (KB5132061, po październikowej testowej KB5127936) stopniowo włącza ją na uprawnionych komputerach z 25H2 i 26H2 ze zgodnymi sterownikami. Komputery, na których użytkownik wcześniej sam ją wyłączył, zostają bez zmian."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Czy wyłączenie integralności pamięci jest bezpieczne?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "To wymiana bezpieczeństwa na wydajność. Tracisz sprawdzanie sterowników jądra przez hiperwizor i na większości komputerów egzekwowanie listy podatnych sterowników Microsoftu. Rozsądne tylko wtedy, gdy zmierzyłeś prawdziwą stratę w grze, na której Ci zależy, i nigdy dlatego, że prosi o to jakiś program."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Jak sprawdzić, czy integralność pamięci jest włączona?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Zabezpieczenia Windows > Zabezpieczenia urządzenia > Szczegóły izolacji rdzenia > Integralność pamięci. W msinfo32 wpis \"Hypervisor enforced Code Integrity\" wśród uruchomionych usług zabezpieczeń opartych na wirtualizacji oznacza, że działa."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Czym się różni VBS od integralności pamięci?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "VBS (Virtualization-based Security) to odizolowany obszar pamięci tworzony przez hiperwizor. Integralność pamięci (HVCI) to jedna z funkcji, które w nim działają: sprawdzanie kodu jądra. Większość kosztu w grach pochodzi z HVCI, a nie z samego VBS."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body class="page-friday">
+
+    <nav class="global-topnav" id="globalTopnav" aria-label="Nawigacja główna">
+        <a class="gt-brand" href="/">PC<span>_</span>Workman <span>/ poradniki</span></a>
+        <a class="gt-link gt-blog" href="/blog/index_pl.html">Blog</a>
+        <a class="gt-link gt-white" href="/SECURITY_report_pl.html">Bezpieczeństwo</a>
+        <a class="gt-link gt-white" href="/download/index_pl.html">Pobierz</a>
+        <a class="gt-link" href="/features/index_pl.html">Funkcje</a>
+        <a class="gt-link gt-central" href="/central/index_pl.html">Central</a>
+        <a class="gt-link" href="/guides/index_pl.html">Artykuły / Poradniki</a>
+        <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
+        <a class="gt-link gt-me" href="/blog/profile_pl.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">O mnie</a>
+        <span class="gt-sep"></span>
+        <span class="gt-spacer"></span>
+        <span class="gt-lang">
+            <a href="/guides/windows-11-memory-integrity-fps/index_pl.html" class="active" data-lang="pl" lang="pl" aria-current="page">PL</a>
+            <span class="gt-slash">/</span>
+            <a href="/guides/windows-11-memory-integrity-fps/" data-lang="en" lang="en">EN</a>
+        </span>
+    </nav>
+
+    <section class="hero">
+        <span class="day-badge day-friday">Windows &middot; Bezpieczeństwo &middot; Gry</span>
+        <h1>Integralność pamięci w Windows 11: ile kosztuje w grach i kiedy ją zostawić</h1>
+        <p class="tagline">W listopadzie 2026 Windows 11 zaczął sam włączać funkcję bezpieczeństwa, o której Microsoft sam pisze, że może kosztować klatki. Nikt Cię nie pytał. Co ona robi, ile kosztuje i jak zdecydować na własnych liczbach.</p>
+    </section>
+
+    <main class="article">
+        <div class="meta">
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-12-05</span><span>&middot;</span><span>10 min czytania</span>
+        </div>
+
+        <div class="quick">
+            <b class="h">Krótka odpowiedź</b>
+            <p><b>Integralność pamięci (Memory Integrity, HVCI) sprawdza każdy sterownik jądra w chronionej, odizolowanej przez hiperwizor części pamięci, zanim pozwoli mu działać.</b> Blokuje jeden z najczęstszych dziś sposobów przejęcia komputera: załadowanie złośliwego albo starego, dziurawego sterownika. Od listopadowej aktualizacji 2026 (KB5132061) Windows 11 stopniowo włącza ją na komputerach, na których była wyłączona, ale nie wyłączył jej sam użytkownik.</p>
+            <ul>
+                <li><b>Koszt w grach:</b> w testach Tom's Hardware średnio około 5%, w niektórych tytułach do około 10%. Starsze procesory bez MBEC (Intel) lub GMET (AMD) tracą więcej.</li>
+                <li><b>Sprawdzenie:</b> Zabezpieczenia Windows &gt; Zabezpieczenia urządzenia &gt; Szczegóły izolacji rdzenia &gt; Integralność pamięci.</li>
+                <li><b>Nasza rada:</b> zostaw włączoną, chyba że zmierzyłeś stratę w grze, na której Ci zależy. Nigdy nie wyłączaj jej dlatego, że każe Ci to trainer, cheat albo „FPS booster”.</li>
+            </ul>
+        </div>
+
+        <div class="toc">
+            <b>W tym poradniku</b>
+            <ol>
+                <li><a href="#what">Co właściwie robi integralność pamięci</a></li>
+                <li><a href="#november">Co zmieniło się w listopadzie 2026</a></li>
+                <li><a href="#cost">Ile kosztuje: pomiary</a></li>
+                <li><a href="#check">Jak sprawdzić, czy jest włączona</a></li>
+                <li><a href="#measure">Zmierz własny koszt w 15 minut</a></li>
+                <li><a href="#decide">Zostawić czy wyłączyć?</a></li>
+                <li><a href="#workman">Gdzie pomaga PC Workman</a></li>
+                <li><a href="#faq">Krótkie odpowiedzi</a></li>
+            </ol>
+        </div>
+
+        <h2 id="what">Co właściwie robi integralność pamięci</h2>
+        <p>Windows ma dwie połowy: Twoje programy i jądro, czyli część, która rozmawia ze sprzętem. Sterowniki działają w jądrze i mają pełną władzę nad komputerem. Jeśli atakujący załaduje jeden zły sterownik, może od spodu wyłączyć antywirusa, hasła i anti-cheat.</p>
+        <p>Integralność pamięci (technicznie Hypervisor-protected Code Integrity, HVCI) wynosi strażnika poza jądro. Windows uruchamia mały hiperwizor i tworzy odizolowany obszar pamięci, <b>Virtualization-based Security (VBS)</b>, do którego nie sięgnie nawet całkowicie przejęte jądro. Tam działa sprawdzanie kodu. Wynikają z tego dwie zasady:</p>
+        <ol class="steps">
+            <li><b>W jądrze może działać tylko sprawdzony, podpisany kod.</b> Sterownik, który nie przejdzie kontroli, nie wystartuje.</li>
+            <li><b>Pamięć jądra nigdy nie jest jednocześnie zapisywalna i wykonywalna.</b> To zamyka całą rodzinę ataków, które wpisują kod do pamięci i do niego skaczą.</li>
+        </ol>
+        <p>Ma to znaczenie przy nowszym zagrożeniu: <b>„przynieś własny dziurawy sterownik”</b>. Atakujący nie pisze sterownika, tylko instaluje stary, legalnie podpisany, ze znaną luką, i wykorzystuje tę lukę. Microsoft prowadzi <a href="../memory-integrity-incompatible-drivers/index_pl.html">listę zablokowanych podatnych sterowników</a>, a na zwykłym komputerze z Windows 11 jest ona egzekwowana, gdy włączona jest integralność pamięci, Smart App Control albo tryb S.</p>
+
+        <h2 id="november">Co zmieniło się w listopadzie 2026</h2>
+        <p>Integralność pamięci nie jest nowa: nowe komputery z Windows 11 mają ją włączoną od lat. Nowe jest to, że Windows włącza ją teraz na komputerach zaktualizowanych lub skonfigurowanych bez niej.</p>
+        <div class="tw">
+        <table>
+            <thead><tr><th>Kiedy</th><th>Co</th></tr></thead>
+            <tbody>
+                <tr><td>Październik 2026</td><td>Opcjonalna aktualizacja testowa KB5127936 zaczyna włączać integralność pamięci na kolejnych komputerach</td></tr>
+                <tr><td>Listopad 2026</td><td>Miesięczna aktualizacja KB5132061 wprowadza ją u wszystkich uprawnionych, stopniowo</td></tr>
+                <tr><td>Kogo dotyczy</td><td>Windows 11 25H2 i 26H2, sprzęt ją obsługuje, wszystkie sterowniki są zgodne</td></tr>
+                <tr><td>Kogo nie</td><td>Komputery, na których użytkownik wcześniej sam ją wyłączył; komputery z niezgodnym sterownikiem</td></tr>
+            </tbody>
+        </table>
+        </div>
+        <p>Jeśli więc FPS zmienił się pod koniec listopada, a Ty niczego nie ruszałeś, to jedna z pierwszych rzeczy do sprawdzenia, razem ze sterownikiem karty (zobacz <a href="../windows-11-slow-after-update/index_pl.html">Windows 11 wolny po aktualizacji</a>).</p>
+
+        <h2 id="cost">Ile kosztuje: pomiary</h2>
+        <p>Każde sprawdzenie wywołania sterownika zabiera odrobinę czasu. Gry wołają sterownik karty tysiące razy na sekundę, więc czują to bardziej niż przeglądarka. Opublikowane testy są zgodne co do skali, mniej więcej:</p>
+        <div class="tw">
+        <table>
+            <thead><tr><th>Test</th><th>Sprzęt</th><th>Wynik z włączoną integralnością pamięci</th></tr></thead>
+            <tbody>
+                <tr><td>Tom's Hardware, 2021</td><td>Core i7-11700K, i7-10700K, Ryzen 7 5800X, 3800X</td><td>Około 3 do 6% niższy średni FPS w zestawie gier</td></tr>
+                <tr><td>Tom's Hardware, 2023</td><td>Core i9-13900K, RTX 4090</td><td>Średnio około 5% mniej, w niektórych tytułach do około 10%</td></tr>
+                <tr><td>PCWorld, 2021</td><td>10 gier</td><td>W większości tytułów różnice w granicach błędu</td></tr>
+                <tr><td>Doniesienia po KB5132061, 2026</td><td>Różny</td><td>W niektórych grach do około 10%, 1% low spada mocniej niż średnia</td></tr>
+            </tbody>
+        </table>
+        </div>
+        <p>To, gdzie wyląduje Twój komputer, zależy od trzech rzeczy:</p>
+        <ul>
+            <li><b>Procesor.</b> Microsoft wymienia dwie funkcje sprzętowe, które zmniejszają koszt: <b>MBEC</b> u Intela (7. generacja, Kaby Lake, i nowsze) oraz <b>GMET</b> u AMD (Zen 2, Ryzen 3000, i nowsze). Bez nich Windows emuluje sprawdzanie programowo i koszt rośnie.</li>
+            <li><b>Gdzie jest wąskie gardło.</b> Gra ograniczana przez procesor przy wysokim FPS (e-sport, symulacje z wieloma jednostkami) czuje to najbardziej. Gra ograniczana przez kartę przy 60 FPS w 4K może nie pokazać nic.</li>
+            <li><b>1% low, nie średnia.</b> Dodatkowa praca trafia w wywołania sterownika, więc krótkie skoki czasu klatki rosną bardziej, niż spada średnia. Jeśli gra „chodzi gorzej”, a licznik FPS wygląda tak samo, przeczytaj o <a href="../game-stutters-high-fps-frame-time/index_pl.html">czasie klatki i 1% low</a>.</li>
+        </ul>
+
+        <h2 id="check">Jak sprawdzić, czy jest włączona</h2>
+        <ol class="steps">
+            <li><b>Zabezpieczenia Windows</b>: Start &gt; Zabezpieczenia Windows &gt; Zabezpieczenia urządzenia &gt; Szczegóły izolacji rdzenia. Przełącznik to <b>Integralność pamięci</b>.</li>
+            <li><b>Informacje o systemie</b>: uruchom <code>msinfo32</code>, znajdź <b>Uruchomione usługi zabezpieczeń opartych na wirtualizacji</b>. Wpis „Hypervisor enforced Code Integrity” oznacza, że działa w tej chwili.</li>
+            <li><b>PowerShell</b> (bez uprawnień administratora):
+<pre class="cmd">(Get-CimInstance -Namespace root\Microsoft\Windows\DeviceGuard -ClassName Win32_DeviceGuard).SecurityServicesRunning</pre>
+            Liczba <code>2</code> w wyniku oznacza, że integralność pamięci działa.</li>
+        </ol>
+        <p>Jeśli przełącznik jest wyszarzony albo Windows pisze o „niezgodnych sterownikach”, jest wyłączona przez sterownik. To ma osobny poradnik: <a href="../memory-integrity-incompatible-drivers/index_pl.html">Nie można włączyć integralności pamięci</a>.</p>
+
+        <h2 id="measure">Zmierz własny koszt w 15 minut</h2>
+        <p>Recenzje mówią, co stało się na ich komputerze. Twoja odpowiedź to jedna gra na Twoim sprzęcie:</p>
+        <ol class="steps">
+            <li>Wybierz grę, w którą grasz najwięcej, i powtarzalną scenę: benchmark, powtórkę, te same 60 sekund mapy.</li>
+            <li>Z integralnością pamięci <b>włączoną</b> przejdź scenę trzy razy. Zapisz średni FPS i 1% low (wystarczy dowolna nakładka, która pokazuje 1% low).</li>
+            <li>Wyłącz ją w Zabezpieczeniach Windows, uruchom ponownie (zmiana wymaga restartu), przejdź tę samą scenę trzy razy.</li>
+            <li>Porównaj mediany. Różnica mniejsza niż rozrzut między Twoimi trzema przejściami to szum.</li>
+            <li>Włącz ją z powrotem, chyba że wynik każe Ci zdecydować inaczej.</li>
+        </ol>
+        <p>Większość osób, które to zrobią, zobaczy różnicę od zera do kilku procent. Niektórzy zobaczą prawdziwą w jednej konkretnej grze. Obie odpowiedzi są cenne, bo teraz wiesz.</p>
+
+        <aside class="safety" role="note" aria-label="Bezpieczeństwo">
+            <b class="h">&#9888; Bezpieczeństwo: zanim ją wyłączysz</b>
+            <ul>
+                <li><b>Wyłączenie integralności pamięci wyłącza też egzekwowanie listy zablokowanych podatnych sterowników</b> na większości komputerów (chyba że działa Smart App Control albo tryb S). Tracisz dwie ochrony, nie jedną.</li>
+                <li><b>Nigdy nie wyłączaj jej, bo prosi o to program.</b> Cheaty, trainery, „odblokowywacze FPS” i część crackowanego oprogramowania proszą właśnie o to, bo ich sterowniki zostałyby zablokowane.</li>
+                <li>Używaj przełącznika w Zabezpieczeniach Windows. Edycje rejestru i skrypty „optymalizacji jednym kliknięciem”, które wyłączają całe VBS, często wyłączają więcej, niż chciałeś (Credential Guard, ochronę Windows Hello).</li>
+                <li>Jeśli z komputera korzysta rodzina albo instalujesz mody i narzędzia z forów, zostaw ją włączoną.</li>
+            </ul>
+        </aside>
+
+        <h2 id="decide">Zostawić czy wyłączyć?</h2>
+        <div class="tw">
+        <table>
+            <thead><tr><th>Twoja sytuacja</th><th>Nasza rekomendacja</th></tr></thead>
+            <tbody>
+                <tr><td>Brak mierzalnej różnicy w Twoich grach</td><td>Zostaw. Nic nie płacisz za prawdziwą ochronę.</td></tr>
+                <tr><td>Laptop, komputer wspólny lub rodzinny, praca na tym samym sprzęcie</td><td>Zostaw.</td></tr>
+                <tr><td>Zmierzona strata kilku procent w jednej grze, FPS i tak powyżej odświeżania monitora</td><td>Zostaw. Nie zobaczysz różnicy.</td></tr>
+                <tr><td>Zmierzona, powtarzalna strata w grze, w którą dużo grasz, ograniczanej przez procesor, starszy procesor bez MBEC lub GMET</td><td>Wyłączenie to rozsądny, świadomy wybór. Zostaw Defendera, instaluj sterowniki tylko od producenta i sprawdź ponownie po następnej zmianie procesora lub Windows.</td></tr>
+                <tr><td>Program prosi Cię o wyłączenie</td><td>Nie wyłączaj.</td></tr>
+            </tbody>
+        </table>
+        </div>
+        <p>Windows pamięta świadomy wybór: jeśli wyłączysz ją sam, listopadowe wdrożenie nie włączy jej z powrotem.</p>
+
+        <h2 id="workman">Gdzie pomaga PC Workman</h2>
+        <p>Najtrudniejsze w pomiarze powyżej jest „przed”. Od następnej wersji (po 1.9.8) PC Workman zachowuje je za Ciebie:</p>
+        <ul>
+            <li>Zapisuje stan integralności pamięci razem z innymi zmianami systemu (wersja Windows, sterownik karty). Gdy Windows ją przełączy, <a href="/features/time-travel/index_pl.html">Pamięć aktywności</a> pokazuje „Integralność pamięci: wyłączona &rarr; włączona” w dniu, w którym to się stało.</li>
+            <li>Dla każdej sesji gry dłuższej niż pięć minut, w której da się odczytać FPS, zapisuje średni FPS i 1% low. Po zmianie porównuje sesje każdej gry z 30 dni przed z sesjami po, ważone czasem gry, na przykład „61 &rarr; 56 FPS (-8%), 1% low 46 &rarr; 40 (-13%)”.</li>
+            <li>Zapytaj hck_GPT „czy wyłączyć integralność pamięci”, a odpowie stanem na Twoim komputerze i liczbami Twoich gier, nie średnią z forum.</li>
+            <li>Nigdy nie zmienia tego ustawienia za Ciebie. Odczytuje jedną wartość z rejestru i ją raportuje.</li>
+        </ul>
+
+        <h2 id="faq">Krótkie odpowiedzi</h2>
+        <h3>Czy integralność pamięci obniża FPS?</h3>
+        <p>Czasem, trochę. Tom's Hardware zmierzył średnio około 5% z RTX 4090 i do około 10% w niektórych grach; PCWorld w większości gier nie widział różnicy. Więcej tracą gry ograniczane przez procesor i starsze procesory bez MBEC lub GMET, a 1% low cierpi bardziej niż średnia.</p>
+        <h3>Dlaczego integralność pamięci włączyła się sama?</h3>
+        <p>Listopadowa aktualizacja Windows 11 z 2026 roku (KB5132061, po październikowej testowej KB5127936) stopniowo włącza ją na uprawnionych komputerach z 25H2 i 26H2 ze zgodnymi sterownikami. Komputery, na których użytkownik wcześniej sam ją wyłączył, zostają bez zmian.</p>
+        <h3>Czy wyłączenie integralności pamięci jest bezpieczne?</h3>
+        <p>To wymiana bezpieczeństwa na wydajność. Tracisz sprawdzanie sterowników jądra przez hiperwizor i na większości komputerów egzekwowanie listy podatnych sterowników Microsoftu. Rozsądne tylko wtedy, gdy zmierzyłeś prawdziwą stratę w grze, na której Ci zależy, i nigdy dlatego, że prosi o to jakiś program.</p>
+        <h3>Jak sprawdzić, czy integralność pamięci jest włączona?</h3>
+        <p>Zabezpieczenia Windows &gt; Zabezpieczenia urządzenia &gt; Szczegóły izolacji rdzenia &gt; Integralność pamięci. W msinfo32 wpis "Hypervisor enforced Code Integrity" wśród uruchomionych usług zabezpieczeń opartych na wirtualizacji oznacza, że działa.</p>
+        <h3>Czym się różni VBS od integralności pamięci?</h3>
+        <p>VBS (Virtualization-based Security) to odizolowany obszar pamięci tworzony przez hiperwizor. Integralność pamięci (HVCI) to jedna z funkcji, które w nim działają: sprawdzanie kodu jądra. Większość kosztu w grach pochodzi z HVCI, a nie z samego VBS.</p>
+
+        <p class="sources">Źródła: Microsoft Learn: <a href="https://learn.microsoft.com/en-us/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity" rel="noopener" target="_blank">Enable memory integrity</a> oraz <a href="https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/oem-hvci-enablement" rel="noopener" target="_blank">Memory integrity and VBS enablement (MBEC, GMET)</a>; Microsoft Support, <a href="https://support.microsoft.com/en-us/windows/security/windows-security/device-security-in-the-windows-security-app" rel="noopener" target="_blank">Device protection in Windows Security</a> oraz <a href="https://support.microsoft.com/kb/5020779" rel="noopener" target="_blank">KB5020779, lista zablokowanych podatnych sterowników</a>; Windows Latest, <a href="https://www.windowslatest.com/2026/11/11/windows-11-is-now-force-enabling-memory-integrity-a-feature-microsoft-admitted-can-hurt-gaming-performance-and-heres-how-to-turn-it-off/" rel="noopener" target="_blank">Windows 11 is now force-enabling Memory Integrity</a>; TechPowerUp, <a href="https://www.techpowerup.com/354789/microsoft-turns-on-memory-integrity-for-more-windows-11-pcs-with-november-update" rel="noopener" target="_blank">Memory Integrity on more PCs with the November update</a>; Tom's Hardware, <a href="https://www.tomshardware.com/software/windows/microsoft-will-expand-windows-11-memory-integrity-feature-to-more-pcs-starting-in-october-security-feature-reduces-gaming-performance-on-some-systems" rel="noopener" target="_blank">rozszerzenie z października 2026</a>, <a href="https://www.tomshardware.com/news/windows-11-gaming-benchmarks-performance-vbs-hvci-security" rel="noopener" target="_blank">testy VBS i HVCI z 2021</a> oraz <a href="https://www.tomshardware.com/news/windows-vbs-harms-performance-rtx-4090" rel="noopener" target="_blank">powtórka z RTX 4090 z 2023</a>; PCWorld, <a href="https://www.pcworld.com/article/541137/tested-does-windows-11-nuke-gaming-performance.html" rel="noopener" target="_blank">Does Windows 11 nuke gaming performance?</a>; Born City, <a href="https://borncity.com/news/windows-11-kb5132061-microsoft-aktiviert-speicherintegritaet-schrittweise/" rel="noopener" target="_blank">KB5132061 enables memory integrity step by step</a> oraz <a href="https://borncity.com/news/windows-11-und-gaming-speicherintegritaet-kostet-teils-bis-zu-10-prozent-leistung/" rel="noopener" target="_blank">do 10% w grach</a>.</p>
+
+        <nav class="guide-related" aria-label="Czytaj dalej">
+            <h2>Czytaj dalej</h2>
+            <ul>
+                <li><a href="../memory-integrity-incompatible-drivers/index_pl.html">Nie można włączyć integralności pamięci: niezgodne sterowniki</a></li>
+                <li><a href="../game-stutters-high-fps-frame-time/index_pl.html">Wysoki FPS, a gra nadal się tnie? Czas klatki i 1% low</a></li>
+                <li><a href="../windows-11-slow-after-update/index_pl.html">Windows 11 wolny po aktualizacji? Udowodnij, zanim naprawisz</a></li>
+                <li><a href="../ghost-drivers-windows/index_pl.html">Sterowniki-duchy: sprzęt, który wyjąłeś lata temu</a></li>
+                <li><a href="../are-pc-cleaners-safe/index_pl.html">Czy programy do czyszczenia i optymalizacji są bezpieczne?</a></li>
+            </ul>
+        </nav>
+
+        <div class="guide-cta">
+            <b>Wiedz, co zmienił Windows i ile to kosztowało w Twoich grach.</b> PC Workman zapisuje zmiany systemu i FPS Twoich gier przed i po, na Twoim komputerze, offline. <a href="../../download/index_pl.html">Pobierz na Windows</a>, za darmo, open source, bez konta.
+        </div>
+
+        <div class="author-card">
+            <a class="avatar-link" href="../../blog/profile_pl.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="../../blog/profile_pl.html">Marcin Firmuga</a></h4>
+                <div class="role">Twórca PC Workman &middot; HCK_Labs</div>
+                <p>Funkcja bezpieczeństwa, która kosztuje 3%, to dobry interes. Taka, która kosztuje 12% w jedynej grze, w którą grasz co wieczór, to decyzja. W obu przypadkach to Ty powinieneś ją podjąć, na własnych liczbach.</p>
+                <div class="author-links">
+                    <a href="/hck-labs/">HCK Labs</a>
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="../index_pl.html">Poradniki</a> &middot; <a href="../../index.html">PC Workman</a> &middot; <a href="../../download/index_pl.html">Pobierz</a></p>
+    </footer>
+    <script src="/assets/js/topnav.js"></script>
+</body>
+</html>

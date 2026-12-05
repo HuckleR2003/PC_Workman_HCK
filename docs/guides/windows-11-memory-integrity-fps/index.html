@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<!-- HCK_Labs -> PC_Workman · Guide (EN) · Memory Integrity in Windows 11: what it costs in games, and when to keep it -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Integrity in Windows 11: Does It Lower FPS? (Nov 2026)</title>
+    <meta name="description" content="Windows 11 now turns Memory Integrity (HVCI) on by itself. What it protects, what it really costs in games, how to check it, and when turning it off is a reasonable choice.">
+    <meta name="keywords" content="memory integrity windows 11, memory integrity fps, hvci gaming performance, core isolation fps, should i turn off memory integrity, memory integrity turned on by itself, KB5132061 memory integrity, vbs gaming performance">
+    <meta name="author" content="Marcin Firmuga">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="canonical" href="https://pcworkman.dev/guides/windows-11-memory-integrity-fps/">
+    <link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/windows-11-memory-integrity-fps/">
+    <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/windows-11-memory-integrity-fps/index_pl">
+    <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/windows-11-memory-integrity-fps/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="og:title" content="Windows 11 turned Memory Integrity on. Is it costing you FPS?">
+    <meta property="og:description" content="The November 2026 update enables Memory Integrity on more PCs. Reviews measure about 5% on average and up to 10% in some games. How to measure your own cost and decide.">
+    <meta property="og:url" content="https://pcworkman.dev/guides/windows-11-memory-integrity-fps/">
+    <meta property="og:locale" content="en_GB">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+    <meta property="article:published_time" content="2026-12-05T12:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-05T12:00:00+01:00">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../blog/series.css">
+    <link rel="stylesheet" href="/assets/css/topnav.css">
+    <style>
+        .tw { overflow-x:auto; }
+        .quick { border:1px solid #2f2558; border-left:3px solid #a78bfa; background:#0f0c1c; border-radius:10px; padding:1rem 1.2rem; margin:1.2rem 0 1.6rem; }
+        .quick b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#c4b5fd; margin-bottom:.4rem; }
+        .quick ol, .quick ul { margin:.5rem 0 0 1.2rem; }
+        .steps li { margin-bottom:.55rem; }
+        .safety { border:2px solid #facc15; border-left:8px solid #facc15; background:#2a2306; color:#fef9c3; border-radius:10px; padding:1rem 1.25rem; margin:1.6rem 0; box-shadow:0 0 0 1px rgba(250,204,21,.15), 0 6px 24px rgba(250,204,21,.08); }
+        .safety b.h { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.76rem; letter-spacing:2px; text-transform:uppercase; color:#1a1400; background:#facc15; border-radius:5px; padding:.25rem .65rem; margin-bottom:.6rem; }
+        .safety b { color:#fde68a; }
+        .safety b.h { color:#1a1400; }
+        .safety ul, .safety ol { margin:.45rem 0 0 1.2rem; }
+        .safety li { margin-bottom:.35rem; }
+        .safety a, .safety code { color:#fde047; }
+        .proof { border:1px solid #1f3b2c; border-left:3px solid #34d399; background:#07150f; border-radius:10px; padding:.9rem 1.2rem; margin:1.2rem 0; }
+        .proof b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#6ee7b7; margin-bottom:.4rem; }
+        .sources { font-size:.9rem; color:#9ca3af; }
+        .sources a { color:#c4b5fd; }
+        pre.cmd { background:#0b0b10; border:1px solid #26262f; border-radius:8px; padding:.7rem .9rem; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:.85rem; }
+    </style>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "headline": "Memory Integrity in Windows 11: what it costs in games, and when to keep it",
+          "description": "Windows 11 now turns Memory Integrity (HVCI) on by itself. What it protects, what it really costs in games, how to check it, and when turning it off is a reasonable choice.",
+          "url": "https://pcworkman.dev/guides/windows-11-memory-integrity-fps/",
+          "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://pcworkman.dev/guides/windows-11-memory-integrity-fps/"
+          },
+          "datePublished": "2026-12-05T12:00:00+01:00",
+          "dateModified": "2026-12-05T12:00:00+01:00",
+          "inLanguage": "en",
+          "isAccessibleForFree": true,
+          "keywords": "memory integrity windows 11, memory integrity fps, hvci gaming performance, core isolation fps, should i turn off memory integrity, memory integrity turned on by itself, KB5132061 memory integrity, vbs gaming performance",
+          "author": {
+            "@type": "Person",
+            "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+            "name": "Marcin Firmuga",
+            "url": "https://pcworkman.dev/hck-labs/",
+            "sameAs": [
+              "https://github.com/HuckleR2003",
+              "https://linkedin.com/in/marcinfirmuga",
+              "https://x.com/hck_lab"
+            ]
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "HCK Labs",
+            "url": "https://pcworkman.dev/"
+          },
+          "citation": [
+            "https://learn.microsoft.com/en-us/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity",
+            "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/oem-hvci-enablement",
+            "https://support.microsoft.com/en-us/windows/security/windows-security/device-security-in-the-windows-security-app",
+            "https://support.microsoft.com/kb/5020779",
+            "https://www.windowslatest.com/2026/11/11/windows-11-is-now-force-enabling-memory-integrity-a-feature-microsoft-admitted-can-hurt-gaming-performance-and-heres-how-to-turn-it-off/",
+            "https://www.techpowerup.com/354789/microsoft-turns-on-memory-integrity-for-more-windows-11-pcs-with-november-update",
+            "https://www.tomshardware.com/software/windows/microsoft-will-expand-windows-11-memory-integrity-feature-to-more-pcs-starting-in-october-security-feature-reduces-gaming-performance-on-some-systems",
+            "https://www.tomshardware.com/news/windows-11-gaming-benchmarks-performance-vbs-hvci-security",
+            "https://www.tomshardware.com/news/windows-vbs-harms-performance-rtx-4090",
+            "https://www.pcworld.com/article/541137/tested-does-windows-11-nuke-gaming-performance.html",
+            "https://borncity.com/news/windows-11-kb5132061-microsoft-aktiviert-speicherintegritaet-schrittweise/",
+            "https://borncity.com/news/windows-11-und-gaming-speicherintegritaet-kostet-teils-bis-zu-10-prozent-leistung/"
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Does Memory Integrity lower FPS?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Sometimes, a little. Tom's Hardware measured about 5% on average with an RTX 4090 and up to about 10% in some games; PCWorld found mostly no difference. CPU-bound games and older CPUs without MBEC or GMET lose more, and 1% lows suffer more than averages."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Why did Memory Integrity turn on by itself?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "The November 2026 Windows 11 update (KB5132061, after the October preview KB5127936) turns it on gradually for eligible 25H2 and 26H2 PCs with compatible drivers. PCs where the user had turned it off before are left as they are."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Is it safe to turn off Memory Integrity?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "It is a security trade-off. You lose the hypervisor check of kernel drivers and, on most PCs, the enforcement of Microsoft's vulnerable driver blocklist. It is a reasonable choice only after you measured a real loss in a game you care about, and never because a program asks you to."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How do I check if Memory Integrity is on?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Windows Security > Device security > Core isolation details > Memory integrity. In msinfo32, \"Hypervisor enforced Code Integrity\" under Virtualization-based security Services Running means it is active."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What is the difference between VBS and Memory Integrity?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "VBS (Virtualization-based Security) is the isolated memory region the hypervisor creates. Memory Integrity (HVCI) is one feature that runs inside it: the check of kernel code. Most of the game performance cost comes from HVCI, not from VBS alone."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body class="page-friday">
+
+    <nav class="global-topnav" id="globalTopnav" aria-label="Primary navigation">
+        <a class="gt-brand" href="/index_en.html">PC<span>_</span>Workman <span>/ guides</span></a>
+        <a class="gt-link gt-blog" href="/blog/">Blog</a>
+        <a class="gt-link gt-white" href="/SECURITY_report.html">Security</a>
+        <a class="gt-link gt-white" href="/download/">Download</a>
+        <a class="gt-link" href="/features/">Features</a>
+        <a class="gt-link gt-central" href="/central/">Central</a>
+        <a class="gt-link" href="/guides/">Articles / Guides</a>
+        <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
+        <a class="gt-link gt-me" href="/blog/profile.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">About me</a>
+        <span class="gt-sep"></span>
+        <span class="gt-spacer"></span>
+        <span class="gt-lang">
+            <a href="/guides/windows-11-memory-integrity-fps/index_pl.html" data-lang="pl" lang="pl">PL</a>
+            <span class="gt-slash">/</span>
+            <a href="/guides/windows-11-memory-integrity-fps/" class="active" data-lang="en" lang="en" aria-current="page">EN</a>
+        </span>
+    </nav>
+
+    <section class="hero">
+        <span class="day-badge day-friday">Windows &middot; Security &middot; Games</span>
+        <h1>Memory Integrity in Windows 11: what it costs in games, and when to keep it</h1>
+        <p class="tagline">In November 2026 Windows 11 started switching on a security feature that Microsoft itself says can cost frame rate. Nobody asked you. Here is what it does, what it costs, and how to decide with your own numbers.</p>
+    </section>
+
+    <main class="article">
+        <div class="meta">
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-12-05</span><span>&middot;</span><span>10 min read</span>
+        </div>
+
+        <div class="quick">
+            <b class="h">Short answer</b>
+            <p><b>Memory Integrity (HVCI) checks every kernel driver inside a protected, hypervisor-isolated part of memory before it can run.</b> It blocks one of the most common ways attackers take over a PC today: loading a malicious or old, vulnerable driver. Since the November 2026 update (KB5132061) Windows 11 turns it on gradually for eligible PCs where it was off but never switched off by the user.</p>
+            <ul>
+                <li><b>Cost in games:</b> about 5% on average in Tom's Hardware's tests, up to about 10% in some titles. Older CPUs without MBEC (Intel) or GMET (AMD) lose more.</li>
+                <li><b>Check it:</b> Windows Security &gt; Device security &gt; Core isolation details &gt; Memory integrity.</li>
+                <li><b>Our advice:</b> keep it on unless you measured a loss in a game you care about. Never turn it off because a trainer, cheat or "FPS booster" tells you to.</li>
+            </ul>
+        </div>
+
+        <div class="toc">
+            <b>In this guide</b>
+            <ol>
+                <li><a href="#what">What Memory Integrity actually does</a></li>
+                <li><a href="#november">What changed in November 2026</a></li>
+                <li><a href="#cost">What it costs: the measurements</a></li>
+                <li><a href="#check">How to check if it is on</a></li>
+                <li><a href="#measure">Measure your own cost in 15 minutes</a></li>
+                <li><a href="#decide">Keep it or turn it off?</a></li>
+                <li><a href="#workman">Where PC Workman helps</a></li>
+                <li><a href="#faq">Short answers</a></li>
+            </ol>
+        </div>
+
+        <h2 id="what">What Memory Integrity actually does</h2>
+        <p>Windows has two halves: your apps, and the kernel, the part that talks to hardware. Drivers run inside the kernel with full power over the machine. If an attacker can load one bad driver, antivirus, passwords and anti-cheat can all be switched off from below.</p>
+        <p>Memory Integrity (its technical name is Hypervisor-protected Code Integrity, HVCI) moves the guard out of the kernel. Windows starts a small hypervisor and creates an isolated region of memory, <b>Virtualization-based Security (VBS)</b>, that even a fully compromised kernel cannot reach. The code integrity check runs there. Two rules follow:</p>
+        <ol class="steps">
+            <li><b>Only checked, signed code can run in the kernel.</b> A driver that fails the check never starts.</li>
+            <li><b>Kernel memory is never writable and executable at the same time.</b> This removes a whole family of attacks that write code into memory and then jump to it.</li>
+        </ol>
+        <p>It also matters for a newer threat: <b>"bring your own vulnerable driver"</b>. The attacker does not write a driver; they install an old, legitimately signed one with a known hole and use that hole. Microsoft keeps a <a href="../memory-integrity-incompatible-drivers/">vulnerable driver blocklist</a>, and on a normal Windows 11 PC that list is enforced when Memory Integrity, Smart App Control or S mode is on.</p>
+
+        <h2 id="november">What changed in November 2026</h2>
+        <p>Memory Integrity is not new: new PCs with Windows 11 have shipped with it on for years. What is new is that Windows now turns it on for PCs that were upgraded or set up without it.</p>
+        <div class="tw">
+        <table>
+            <thead><tr><th>When</th><th>What</th></tr></thead>
+            <tbody>
+                <tr><td>October 2026</td><td>Optional preview update KB5127936 starts enabling Memory Integrity on more Windows 11 PCs</td></tr>
+                <tr><td>November 2026</td><td>Monthly update KB5132061 brings it to everyone eligible, gradually</td></tr>
+                <tr><td>Who</td><td>Windows 11 25H2 and 26H2 PCs whose hardware supports it and whose drivers are all compatible</td></tr>
+                <tr><td>Who not</td><td>PCs where the user had switched it off before; PCs with an incompatible driver</td></tr>
+            </tbody>
+        </table>
+        </div>
+        <p>So if your FPS changed in late November and you did not touch anything, this is one of the first things to check, together with the graphics driver (see <a href="../windows-11-slow-after-update/">Windows 11 slow after an update</a>).</p>
+
+        <h2 id="cost">What it costs: the measurements</h2>
+        <p>Every check of a driver call costs a little time. Games call the graphics driver thousands of times per second, so they feel it more than a browser does. Published tests agree on the size of the effect, roughly:</p>
+        <div class="tw">
+        <table>
+            <thead><tr><th>Test</th><th>Hardware</th><th>Result with Memory Integrity on</th></tr></thead>
+            <tbody>
+                <tr><td>Tom's Hardware, 2021</td><td>Core i7-11700K, i7-10700K, Ryzen 7 5800X, 3800X</td><td>About 3 to 6% lower average FPS across the game suite</td></tr>
+                <tr><td>Tom's Hardware, 2023</td><td>Core i9-13900K, RTX 4090</td><td>About 5% lower on average, up to about 10% in some titles</td></tr>
+                <tr><td>PCWorld, 2021</td><td>10 games</td><td>"Mostly a wash": small differences in most titles</td></tr>
+                <tr><td>Reports after KB5132061, 2026</td><td>Various</td><td>Up to about 10% in some games, with 1% lows hit harder than averages</td></tr>
+            </tbody>
+        </table>
+        </div>
+        <p>Three things decide where your PC lands:</p>
+        <ul>
+            <li><b>Your CPU.</b> Microsoft names two hardware features that make Memory Integrity cheaper: <b>MBEC</b> on Intel (7th generation, Kaby Lake, and newer) and <b>GMET</b> on AMD (Zen 2, Ryzen 3000, and newer). Without them Windows emulates the check in software and the cost goes up.</li>
+            <li><b>Where the bottleneck is.</b> A CPU-bound game at high frame rate (esports titles, simulations with many units) feels it most. A GPU-bound game at 60 FPS in 4K may show nothing.</li>
+            <li><b>1% lows, not averages.</b> The extra work lands on driver calls, so short spikes in frame time grow more than the average falls. If a game "feels worse" but the FPS counter looks the same, read <a href="../game-stutters-high-fps-frame-time/">frame time and 1% lows</a>.</li>
+        </ul>
+
+        <h2 id="check">How to check if it is on</h2>
+        <ol class="steps">
+            <li><b>Windows Security</b>: Start &gt; Windows Security &gt; Device security &gt; Core isolation details. The switch is <b>Memory integrity</b>.</li>
+            <li><b>System Information</b>: run <code>msinfo32</code>, look at <b>Virtualization-based security Services Running</b>. "Hypervisor enforced Code Integrity" there means it is active right now.</li>
+            <li><b>PowerShell</b> (no admin needed):
+<pre class="cmd">(Get-CimInstance -Namespace root\Microsoft\Windows\DeviceGuard -ClassName Win32_DeviceGuard).SecurityServicesRunning</pre>
+            A <code>2</code> in the result means Memory Integrity is running.</li>
+        </ol>
+        <p>If the switch is greyed out or Windows says "incompatible drivers", it is off because of a driver. That has its own guide: <a href="../memory-integrity-incompatible-drivers/">Memory Integrity can't be turned on</a>.</p>
+
+        <h2 id="measure">Measure your own cost in 15 minutes</h2>
+        <p>Reviews tell you what happened on their PC. Your answer is one game, on your hardware:</p>
+        <ol class="steps">
+            <li>Pick the game you play most and a repeatable scene: a benchmark, a replay, the same 60 seconds of a map.</li>
+            <li>With Memory Integrity <b>on</b>, run the scene three times. Write down average FPS and 1% low (any overlay that shows 1% lows works).</li>
+            <li>Turn it <b>off</b> in Windows Security, restart (the change needs a restart), run the same scene three times.</li>
+            <li>Compare the medians. A difference smaller than the spread between your own three runs is noise.</li>
+            <li>Turn it back <b>on</b> unless the result makes you decide otherwise.</li>
+        </ol>
+        <p>Most people who do this find a difference between nothing and a few percent. Some find a real one in one particular game. Both answers are useful, because now you know.</p>
+
+        <aside class="safety" role="note" aria-label="Safety">
+            <b class="h">&#9888; Safety: before you turn it off</b>
+            <ul>
+                <li><b>Turning Memory Integrity off also stops the vulnerable driver blocklist from being enforced</b> on most PCs (unless Smart App Control or S mode is on). You lose two protections, not one.</li>
+                <li><b>Never turn it off because a program asks you to.</b> Cheats, game trainers, "FPS unlockers" and some cracked software ask for exactly this, because their drivers would be blocked.</li>
+                <li>Use the switch in Windows Security. Registry edits and "one-click optimizer" scripts that disable VBS completely often switch off more than you intended (Credential Guard, Windows Hello protection).</li>
+                <li>If a family member uses the PC, or you install mods and tools from forums, keep it on.</li>
+            </ul>
+        </aside>
+
+        <h2 id="decide">Keep it or turn it off?</h2>
+        <div class="tw">
+        <table>
+            <thead><tr><th>Your situation</th><th>Our recommendation</th></tr></thead>
+            <tbody>
+                <tr><td>No measurable difference in your games</td><td>Keep it on. You pay nothing for real protection.</td></tr>
+                <tr><td>Laptop, shared or family PC, work on the same machine</td><td>Keep it on.</td></tr>
+                <tr><td>Measured loss of a few percent in one game, frame rate already above your monitor's refresh rate</td><td>Keep it on. You will not see the difference.</td></tr>
+                <tr><td>Measured, repeatable loss in a game you play a lot, CPU-bound, older CPU without MBEC or GMET</td><td>Turning it off is a reasonable, informed choice. Keep Defender on, install drivers only from the maker, and check again after the next CPU or Windows upgrade.</td></tr>
+                <tr><td>A program asks you to turn it off</td><td>Do not.</td></tr>
+            </tbody>
+        </table>
+        </div>
+        <p>Windows remembers a deliberate choice: if you switch it off yourself, the November rollout does not switch it on again.</p>
+
+        <h2 id="workman">Where PC Workman helps</h2>
+        <p>The hard part of the measurement above is the "before". From the next version (after 1.9.8), PC Workman keeps it for you:</p>
+        <ul>
+            <li>It records the state of Memory Integrity with the other system changes (Windows build, graphics driver). When Windows switches it, <a href="/features/time-travel/">Activity Memory</a> shows "Memory Integrity: off &rarr; on" on the day it happened.</li>
+            <li>For every game session longer than five minutes where the frame rate can be read, it stores average FPS and 1% lows. After a change it compares each game's sessions from the 30 days before with the sessions after, weighted by how long you played, for example "61 &rarr; 56 FPS (-8%), 1% low 46 &rarr; 40 (-13%)".</li>
+            <li>Ask hck_GPT "should I turn off memory integrity" and it answers with the state on your PC and your games' numbers, not a forum average.</li>
+            <li>It never changes the setting for you. It reads one registry value and reports it.</li>
+        </ul>
+
+        <h2 id="faq">Short answers</h2>
+        <h3>Does Memory Integrity lower FPS?</h3>
+        <p>Sometimes, a little. Tom's Hardware measured about 5% on average with an RTX 4090 and up to about 10% in some games; PCWorld found mostly no difference. CPU-bound games and older CPUs without MBEC or GMET lose more, and 1% lows suffer more than averages.</p>
+        <h3>Why did Memory Integrity turn on by itself?</h3>
+        <p>The November 2026 Windows 11 update (KB5132061, after the October preview KB5127936) turns it on gradually for eligible 25H2 and 26H2 PCs with compatible drivers. PCs where the user had turned it off before are left as they are.</p>
+        <h3>Is it safe to turn off Memory Integrity?</h3>
+        <p>It is a security trade-off. You lose the hypervisor check of kernel drivers and, on most PCs, the enforcement of Microsoft's vulnerable driver blocklist. It is a reasonable choice only after you measured a real loss in a game you care about, and never because a program asks you to.</p>
+        <h3>How do I check if Memory Integrity is on?</h3>
+        <p>Windows Security &gt; Device security &gt; Core isolation details &gt; Memory integrity. In msinfo32, "Hypervisor enforced Code Integrity" under Virtualization-based security Services Running means it is active.</p>
+        <h3>What is the difference between VBS and Memory Integrity?</h3>
+        <p>VBS (Virtualization-based Security) is the isolated memory region the hypervisor creates. Memory Integrity (HVCI) is one feature that runs inside it: the check of kernel code. Most of the game performance cost comes from HVCI, not from VBS alone.</p>
+
+        <p class="sources">Sources: Microsoft Learn, <a href="https://learn.microsoft.com/en-us/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity" rel="noopener" target="_blank">Enable memory integrity</a> and <a href="https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/oem-hvci-enablement" rel="noopener" target="_blank">Memory integrity and VBS enablement (MBEC, GMET)</a>; Microsoft Support, <a href="https://support.microsoft.com/en-us/windows/security/windows-security/device-security-in-the-windows-security-app" rel="noopener" target="_blank">Device protection in Windows Security</a> and <a href="https://support.microsoft.com/kb/5020779" rel="noopener" target="_blank">KB5020779, the vulnerable driver blocklist</a>; Windows Latest, <a href="https://www.windowslatest.com/2026/11/11/windows-11-is-now-force-enabling-memory-integrity-a-feature-microsoft-admitted-can-hurt-gaming-performance-and-heres-how-to-turn-it-off/" rel="noopener" target="_blank">Windows 11 is now force-enabling Memory Integrity</a>; TechPowerUp, <a href="https://www.techpowerup.com/354789/microsoft-turns-on-memory-integrity-for-more-windows-11-pcs-with-november-update" rel="noopener" target="_blank">Memory Integrity on more PCs with the November update</a>; Tom's Hardware, <a href="https://www.tomshardware.com/software/windows/microsoft-will-expand-windows-11-memory-integrity-feature-to-more-pcs-starting-in-october-security-feature-reduces-gaming-performance-on-some-systems" rel="noopener" target="_blank">the October 2026 expansion</a>, <a href="https://www.tomshardware.com/news/windows-11-gaming-benchmarks-performance-vbs-hvci-security" rel="noopener" target="_blank">the 2021 VBS and HVCI benchmarks</a> and <a href="https://www.tomshardware.com/news/windows-vbs-harms-performance-rtx-4090" rel="noopener" target="_blank">the 2023 RTX 4090 retest</a>; PCWorld, <a href="https://www.pcworld.com/article/541137/tested-does-windows-11-nuke-gaming-performance.html" rel="noopener" target="_blank">Does Windows 11 nuke gaming performance?</a>; Born City, <a href="https://borncity.com/news/windows-11-kb5132061-microsoft-aktiviert-speicherintegritaet-schrittweise/" rel="noopener" target="_blank">KB5132061 enables memory integrity step by step</a> and <a href="https://borncity.com/news/windows-11-und-gaming-speicherintegritaet-kostet-teils-bis-zu-10-prozent-leistung/" rel="noopener" target="_blank">up to 10% in games</a>.</p>
+
+        <nav class="guide-related" aria-label="Keep reading">
+            <h2>Keep reading</h2>
+            <ul>
+                <li><a href="../memory-integrity-incompatible-drivers/">Memory Integrity can't be turned on: incompatible drivers</a></li>
+                <li><a href="../game-stutters-high-fps-frame-time/">High FPS but the game still stutters? Frame time and 1% lows</a></li>
+                <li><a href="../windows-11-slow-after-update/">Windows 11 slow after an update? Prove it before you fix it</a></li>
+                <li><a href="../ghost-drivers-windows/">Ghost drivers: the hardware you removed years ago</a></li>
+                <li><a href="../are-pc-cleaners-safe/">Are PC cleaners and optimizers safe?</a></li>
+            </ul>
+        </nav>
+
+        <div class="guide-cta">
+            <b>Know what Windows changed, and what it cost in your games.</b> PC Workman records system changes and your games' FPS before and after, on your PC, offline. <a href="../../download/">Download for Windows</a>, free, open source, no account.
+        </div>
+
+        <div class="author-card">
+            <a class="avatar-link" href="../../blog/profile.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="../../blog/profile.html">Marcin Firmuga</a></h4>
+                <div class="role">Developer of PC Workman &middot; HCK_Labs</div>
+                <p>A security feature that costs 3% is a good deal. A security feature that costs 12% in the one game you play every evening is a decision. Either way, you should be the one making it, with your own numbers.</p>
+                <div class="author-links">
+                    <a href="/hck-labs/">HCK Labs</a>
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="../">Guides</a> &middot; <a href="../../index_en.html">PC Workman</a> &middot; <a href="../../download/">Download</a></p>
+    </footer>
+    <script src="/assets/js/topnav.js"></script>
+</body>
+</html>
