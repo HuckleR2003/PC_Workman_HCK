@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<!-- HCK_Labs -> PC_Workman · Poradnik (PL) · Czy programy do czyszczenia i optymalizacji są bezpieczne? Co pomaga, co psuje Windows i 10 zasad sprawdzania -->
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Czy programy do czyszczenia komputera są bezpieczne? 10 zasad</title>
+    <meta name="description" content="Czyszczenie rejestru, „przyspieszacze RAM”, skrypty debloat i optymalizatory jednym kliknięciem: co naprawdę pomaga, przed czym ostrzega Microsoft, prawdziwe incydenty i lista 10 punktów do oceny każdego programu.">
+    <meta name="keywords" content="czy programy do czyszczenia komputera są bezpieczne, czy ccleaner jest bezpieczny, czyszczenie rejestru bezpieczne, czy czyszczenie ram działa, bezpieczny optymalizator pc, czy windows potrzebuje programu do czyszczenia, skrypt debloat bezpieczny">
+    <meta name="author" content="Marcin Firmuga">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="canonical" href="https://pcworkman.dev/guides/are-pc-cleaners-safe/index_pl">
+    <link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/are-pc-cleaners-safe/">
+    <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/are-pc-cleaners-safe/index_pl">
+    <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/are-pc-cleaners-safe/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="og:title" content="Czy programy do czyszczenia są bezpieczne? Co pomaga, co psuje Windows i 10 zasad sprawdzania">
+    <meta property="og:description" content="Microsoft nie wspiera czyszczenia rejestru. „Przyspieszacze RAM” cofają się same w kilka sekund. Jeden program do czyszczenia rozesłał kiedyś złośliwy kod na 2,27 mln komputerów. Jak odróżnić bezpieczny od reszty.">
+    <meta property="og:url" content="https://pcworkman.dev/guides/are-pc-cleaners-safe/index_pl">
+    <meta property="og:locale" content="pl_PL">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+    <meta property="article:published_time" content="2026-12-05T12:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-05T12:00:00+01:00">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../blog/series.css">
+    <link rel="stylesheet" href="/assets/css/topnav.css">
+    <style>
+        .tw { overflow-x:auto; }
+        .quick { border:1px solid #2f2558; border-left:3px solid #a78bfa; background:#0f0c1c; border-radius:10px; padding:1rem 1.2rem; margin:1.2rem 0 1.6rem; }
+        .quick b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#c4b5fd; margin-bottom:.4rem; }
+        .quick ol, .quick ul { margin:.5rem 0 0 1.2rem; }
+        .steps li { margin-bottom:.55rem; }
+        .safety { border:2px solid #facc15; border-left:8px solid #facc15; background:#2a2306; color:#fef9c3; border-radius:10px; padding:1rem 1.25rem; margin:1.6rem 0; box-shadow:0 0 0 1px rgba(250,204,21,.15), 0 6px 24px rgba(250,204,21,.08); }
+        .safety b.h { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.76rem; letter-spacing:2px; text-transform:uppercase; color:#1a1400; background:#facc15; border-radius:5px; padding:.25rem .65rem; margin-bottom:.6rem; }
+        .safety b { color:#fde68a; }
+        .safety b.h { color:#1a1400; }
+        .safety ul, .safety ol { margin:.45rem 0 0 1.2rem; }
+        .safety li { margin-bottom:.35rem; }
+        .safety a, .safety code { color:#fde047; }
+        .proof { border:1px solid #1f3b2c; border-left:3px solid #34d399; background:#07150f; border-radius:10px; padding:.9rem 1.2rem; margin:1.2rem 0; }
+        .proof b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#6ee7b7; margin-bottom:.4rem; }
+        .sources { font-size:.9rem; color:#9ca3af; }
+        .sources a { color:#c4b5fd; }
+        pre.cmd { background:#0b0b10; border:1px solid #26262f; border-radius:8px; padding:.7rem .9rem; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:.85rem; }
+    </style>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "headline": "Czy programy do czyszczenia i optymalizacji są bezpieczne? Co pomaga, co psuje Windows i 10 zasad sprawdzania",
+          "description": "Czyszczenie rejestru, „przyspieszacze RAM”, skrypty debloat i optymalizatory jednym kliknięciem: co naprawdę pomaga, przed czym ostrzega Microsoft, prawdziwe incydenty i lista 10 punktów do oceny każdego programu.",
+          "url": "https://pcworkman.dev/guides/are-pc-cleaners-safe/index_pl",
+          "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://pcworkman.dev/guides/are-pc-cleaners-safe/index_pl"
+          },
+          "datePublished": "2026-12-05T12:00:00+01:00",
+          "dateModified": "2026-12-05T12:00:00+01:00",
+          "inLanguage": "pl",
+          "isAccessibleForFree": true,
+          "keywords": "czy programy do czyszczenia komputera są bezpieczne, czy ccleaner jest bezpieczny, czyszczenie rejestru bezpieczne, czy czyszczenie ram działa, bezpieczny optymalizator pc, czy windows potrzebuje programu do czyszczenia, skrypt debloat bezpieczny",
+          "author": {
+            "@type": "Person",
+            "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+            "name": "Marcin Firmuga",
+            "url": "https://pcworkman.dev/hck-labs/",
+            "sameAs": [
+              "https://github.com/HuckleR2003",
+              "https://linkedin.com/in/marcinfirmuga",
+              "https://x.com/hck_lab"
+            ]
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "HCK Labs",
+            "url": "https://pcworkman.dev/"
+          },
+          "citation": [
+            "https://support.microsoft.com/kb/2563254",
+            "https://support.microsoft.com/windows/manage-drive-space-with-storage-sense-654f6ada-7bfc-45e5-966b-e24aded96ad5",
+            "https://blog.talosintelligence.com/avast-distributes-malware/",
+            "https://www.bleepingcomputer.com/news/microsoft/microsoft-now-detects-ccleaner-as-a-potentially-unwanted-application/",
+            "https://support.microsoft.com/windows/security/threat-malware-protection/microsoft-defender-antivirus-alert-vulnerabledriver-winnt-winring0",
+            "https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/how-to-determine-the-appropriate-page-file-size-for-64-bit-versions-of-windows",
+            "https://www.windowslatest.com/2026/11/05/windows-11-using-most-of-your-ram-microsoft-says-thats-a-good-thing-as-the-real-test-is-whether-your-pc-stays-responsive/"
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Czy czyszczenie rejestru jest bezpieczne?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Nie. Microsoft nie wspiera programów czyszczących rejestr i ostrzega, że spowodowane przez nie problemy mogą wymagać ponownej instalacji Windows. Pozostałe klucze rejestru nie spowalniają komputera, więc nie ma nic do zyskania."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Czy czyszczenie RAM przyspiesza komputer?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Rzadko i nie na długo. Zmusza programy do oddania pamięci, którą Windows potem wczytuje z dysku. W naszym pomiarze na komputerze z 8 GB wolnej pamięci było 20 sekund po czyszczeniu mniej niż przed nim."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Czy CCleaner jest teraz bezpieczny?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Obecne wersje nie są znane jako złośliwe. W 2017 roku wersja 5.33 zawierała tylną furtkę po przejęciu kompilacji, a w 2020 Defender oznaczył darmowy instalator za dołączane oferty. Oceniaj go, jak każdy program do czyszczenia, według 10 zasad: najpierw skan, Twój wybór, bez rejestru, bez dodatków."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Czy Windows 11 potrzebuje programu do czyszczenia?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Niekoniecznie. Czujnik pamięci, Oczyszczanie dysku i strona Aplikacje autostartu załatwiają podstawy. Program zewnętrzny ma sens tylko wtedy, gdy daje więcej widoczności i wygody, nie łamiąc zasad bezpieczeństwa."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Czego bezpieczny optymalizator nigdy nie powinien robić?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Czyścić rejestru, wyłączać Windows Update ani Defendera, wyłączać integralności pamięci, dotykać procesów anti-cheat, usuwać plików bez pokazania ich najpierw ani instalować sterowników jądra i dołączonego oprogramowania."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body class="page-friday">
+
+    <nav class="global-topnav" id="globalTopnav" aria-label="Nawigacja główna">
+        <a class="gt-brand" href="/">PC<span>_</span>Workman <span>/ poradniki</span></a>
+        <a class="gt-link gt-blog" href="/blog/index_pl.html">Blog</a>
+        <a class="gt-link gt-white" href="/SECURITY_report_pl.html">Bezpieczeństwo</a>
+        <a class="gt-link gt-white" href="/download/index_pl.html">Pobierz</a>
+        <a class="gt-link" href="/features/index_pl.html">Funkcje</a>
+        <a class="gt-link gt-central" href="/central/index_pl.html">Central</a>
+        <a class="gt-link" href="/guides/index_pl.html">Artykuły / Poradniki</a>
+        <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
+        <a class="gt-link gt-me" href="/blog/profile_pl.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">O mnie</a>
+        <span class="gt-sep"></span>
+        <span class="gt-spacer"></span>
+        <span class="gt-lang">
+            <a href="/guides/are-pc-cleaners-safe/index_pl.html" class="active" data-lang="pl" lang="pl" aria-current="page">PL</a>
+            <span class="gt-slash">/</span>
+            <a href="/guides/are-pc-cleaners-safe/" data-lang="en" lang="en">EN</a>
+        </span>
+    </nav>
+
+    <section class="hero">
+        <span class="day-badge day-friday">Windows &middot; Optymalizacja &middot; Bezpieczeństwo</span>
+        <h1>Czy programy do czyszczenia i optymalizacji są bezpieczne? Co pomaga, co psuje Windows i 10 zasad sprawdzania</h1>
+        <p class="tagline">„Znaleziono 1247 problemów!” Każdy program do czyszczenia chce Cię najpierw wystraszyć. Część tego, co robią, jest nieszkodliwa, część bezużyteczna, a kilka rzeczy potrafi sprawić, że Windows nie wstanie. Jak odróżnić jedno od drugiego.</p>
+    </section>
+
+    <main class="article">
+        <div class="meta">
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-12-05</span><span>&middot;</span><span>11 min czytania</span>
+        </div>
+
+        <div class="quick">
+            <b class="h">Krótka odpowiedź</b>
+            <p><b>Program do czyszczenia jest bezpieczny, gdy usuwa tylko pliki, które Windows i aplikacje potrafią odtworzyć, pokazuje wszystko przed działaniem i potrafi cofnąć to, co zmienił.</b> Staje się niebezpieczny, gdy edytuje rejestr, hurtowo wyłącza usługi lub zabezpieczenia, instaluje sterowniki jądra albo dokłada inne oprogramowanie.</p>
+            <ul>
+                <li><b>Przydatne:</b> usuwanie plików tymczasowych, resztek aktualizacji i pamięci podręcznej (Windows sam robi sporo z tego Czujnikiem pamięci), wyłączanie zbędnych programów z autostartu.</li>
+                <li><b>Bezużyteczne:</b> „przyspieszacze RAM”. Windows odbiera pamięć z powrotem w kilka sekund.</li>
+                <li><b>Ryzykowne:</b> czyszczenie rejestru (Microsoft go nie wspiera), skrypty „debloat” wyłączające usługi, aktualizatory sterowników z nieznanych źródeł.</li>
+            </ul>
+            <p>Użyj listy 10 zasad poniżej na dowolnym programie, także naszym.</p>
+        </div>
+
+        <div class="toc">
+            <b>W tym poradniku</b>
+            <ol>
+                <li><a href="#builtin">Co Windows robi już za darmo</a></li>
+                <li><a href="#registry">Czyszczenie rejestru: stanowisko Microsoftu</a></li>
+                <li><a href="#ram">„Przyspieszacze RAM”: dlaczego cofają się same</a></li>
+                <li><a href="#debloat">Skrypty debloat i wyłączanie usług</a></li>
+                <li><a href="#supply">Gdy problemem jest sam program</a></li>
+                <li><a href="#rules">10 zasad bezpiecznego programu do czyszczenia</a></li>
+                <li><a href="#test">Sprawdź dowolny program w 10 minut</a></li>
+                <li><a href="#workman">Gdzie jest PC Workman</a></li>
+                <li><a href="#faq">Krótkie odpowiedzi</a></li>
+            </ol>
+        </div>
+
+        <h2 id="builtin">Co Windows robi już za darmo</h2>
+        <p>Zanim cokolwiek zainstalujesz, sprawdź, co ma Windows 11:</p>
+        <ul>
+            <li><b>Czujnik pamięci</b> (Ustawienia &gt; System &gt; Magazyn) usuwa pliki tymczasowe, opróżnia Kosz według harmonogramu i może czyścić stare Pobrane. <b>Zalecenia dotyczące oczyszczania</b> pokazują duże pliki, nieużywane aplikacje i stare pliki aktualizacji.</li>
+            <li><b>Oczyszczanie dysku</b> (<code>cleanmgr</code>) nadal usuwa resztki aktualizacji, w tym poprzednią instalację Windows po aktualizacji funkcji.</li>
+            <li><b>Aplikacje autostartu</b> w Ustawienia &gt; Aplikacje &gt; Uruchamianie oraz w Menedżerze zadań wyłączają programy bez kasowania czegokolwiek.</li>
+            <li><b>Zarządzanie pamięcią</b>: Windows celowo używa wolnego RAM jako pamięci podręcznej i kompresuje pamięć, zanim zapisze ją na dysk. Wysokie zużycie RAM jest normalne, to nie problem do czyszczenia (zobacz <a href="../why-is-my-ram-usage-so-high/index_pl.html">dlaczego zużycie RAM jest wysokie</a>).</li>
+        </ul>
+        <p>Dobry program zewnętrzny dodaje wygodę (więcej miejsc, jeden widok, historię), a nie tajne moce. Jeśli narzędzie twierdzi, że znajduje rzeczy, których Windows „nie potrafi”, zachowaj ostrożność.</p>
+
+        <h2 id="registry">Czyszczenie rejestru: stanowisko Microsoftu</h2>
+        <p>Rejestr to baza danych, którą Windows czyta bez przerwy. Pozostałe klucze po odinstalowanych programach zajmują kilka kilobajtów i nikt ich nie czyta, więc ich usunięcie niczego nie przyspiesza. Usunięcie niewłaściwego może sprawić, że program, sterownik albo sam Windows nie wystartuje.</p>
+        <p>Polityka wsparcia Microsoftu mówi wprost: Microsoft nie wspiera używania programów czyszczących rejestr, a problemów przez nie spowodowanych może nie dać się naprawić bez ponownej instalacji Windows.</p>
+        <aside class="safety" role="note" aria-label="Bezpieczeństwo">
+            <b class="h">&#9888; Bezpieczeństwo: czyszczenie rejestru</b>
+            <ul>
+                <li><b>Nie używaj programów czyszczących rejestr.</b> Zysk jest zbyt mały, by go zmierzyć; ryzyko to Windows, który nie wstaje.</li>
+                <li>„Liczba błędów rejestru” nie jest miarą zdrowia. Tysiące nieużywanych kluczy to norma na każdym komputerze używanym od roku.</li>
+                <li>Jeśli program już „naprawił” rejestr i coś przestało działać, najpierw użyj kopii, którą zrobił, albo Przywracania systemu.</li>
+            </ul>
+        </aside>
+
+        <h2 id="ram">„Przyspieszacze RAM”: dlaczego cofają się same</h2>
+        <p>„Przyspieszacz RAM” zmusza każdy program do oddania pamięci (opróżnia ich „zestawy robocze”). Liczba w Menedżerze zadań spada i wygląda świetnie. Potem programy znowu potrzebują tej pamięci, Windows wczytuje ją z pliku stronicowania albo pamięci podręcznej, a Ty płacisz za to pracą dysku i drobnymi przycięciami.</p>
+        <p>Zmierzyliśmy to sami, budując RAM Flush w PC Workman: na komputerze z 8 GB czyszczenie zwolniło 428 MB, a <b>20 sekund później wolnej pamięci było o 267 MB mniej niż przed czyszczeniem</b>. Dlatego nasze własne narzędzie czeka od 5 do 30 minut między czyszczeniami i dlatego w ogóle nie polecamy automatycznego czyszczenia RAM. Prawdziwym rozwiązaniem dla komputera z za małą ilością RAM jest zamknięcie tego, czego nie używasz, albo <a href="../make-your-ram-last-2027/index_pl.html">sprawienie, by 8 lub 16 GB wystarczyło</a>.</p>
+        <aside class="safety" role="note" aria-label="Bezpieczeństwo">
+            <b class="h">&#9888; Bezpieczeństwo: ustawienia pamięci</b>
+            <ul>
+                <li><b>Nigdy nie wyłączaj pliku stronicowania.</b> Niektóre programy i zrzuty awaryjne go potrzebują, a Windows bez niego potrafi odmówić przydzielenia pamięci, nawet gdy RAM wygląda na wolny. Microsoft zaleca, by rozmiarem zarządzał Windows.</li>
+                <li>Nie wyłączaj kompresji pamięci ani SysMain, bo tak każe lista porad; najpierw zmierz, zmieniaj jedną rzecz naraz.</li>
+            </ul>
+        </aside>
+
+        <h2 id="debloat">Skrypty debloat i wyłączanie usług</h2>
+        <p>Skrypty „debloat” z forów wyłączają dziesiątki usług i usuwają wbudowane aplikacje za jednym razem. Część tego jest nieszkodliwa. Część psuje rzeczy, które zauważysz dopiero po tygodniach:</p>
+        <div class="tw">
+        <table>
+            <thead><tr><th>Często wyłączane</th><th>Co przestaje działać później</th></tr></thead>
+            <tbody>
+                <tr><td>Windows Update, BITS, Optymalizacja dostarczania</td><td>Aktualizacje zabezpieczeń stają; pobieranie ze Sklepu i Xbox nie działa</td></tr>
+                <tr><td>Bufor wydruku</td><td>Drukowanie i „Drukuj do PDF”</td></tr>
+                <tr><td>Windows Search</td><td>Wyszukiwanie w menu Start i w Outlooku</td></tr>
+                <tr><td>Sklep i jego składniki</td><td>Aktualizacje wbudowanych aplikacji, część gier i Game Pass</td></tr>
+                <tr><td>Defender albo SmartScreen</td><td>Sama ochrona, często bez widocznego ostrzeżenia</td></tr>
+            </tbody>
+        </table>
+        </div>
+        <p>Jeśli chcesz mniej usług w tle, zmieniaj jedną naraz, na Ręczny zamiast Wyłączony, i zapisuj, co zmieniłeś. Nasz poradnik <a href="../ktore-uslugi-windows-wylaczyc/">Które usługi Windows można wyłączyć?</a> wymienia bezpieczne.</p>
+
+        <h2 id="supply">Gdy problemem jest sam program</h2>
+        <p>Program do czyszczenia działa z uprawnieniami administratora i dotyka plików wszędzie. To sprawia, że narzędzie i firma za nim stają się częścią Twojego bezpieczeństwa:</p>
+        <ul>
+            <li><b>2017:</b> CCleaner 5.33, pobrany z oficjalnej strony, zawierał tylną furtkę wstawioną do kompilacji. Odkrył ją Cisco Talos; Avast oszacował później liczbę zainfekowanych instalacji na 2,27 mln. Lekcja nie brzmi „ta marka jest zła”, tylko: nawet słynne narzędzie może zostać przejęte, więc mniej narzędzi z prawami administratora to bezpieczniej.</li>
+            <li><b>2020:</b> Microsoft Defender zaczął oznaczać darmowy instalator CCleanera jako potencjalnie niechcianą aplikację, bo dołączał oferty innego oprogramowania.</li>
+            <li><b>2025:</b> Defender zaczął wykrywać sterownik WinRing0, używany przez wiele programów do wentylatorów, RGB i monitoringu, jako podatny. Narzędzie, które instaluje sterownik jądra, zwiększa powierzchnię ataku, nawet jeśli samo jest uczciwe (zobacz <a href="../memory-integrity-incompatible-drivers/index_pl.html">niezgodne i podatne sterowniki</a>).</li>
+        </ul>
+
+        <h2 id="rules">10 zasad bezpiecznego programu do czyszczenia</h2>
+        <aside class="safety" role="note" aria-label="Lista bezpieczeństwa">
+            <b class="h">&#9888; Lista bezpieczeństwa: użyj jej na każdym programie do czyszczenia</b>
+            <ol>
+                <li><b>Najpierw skan, potem działanie.</b> Pokazuje, co usunie i ile, zanim usunie.</li>
+                <li><b>Nic bez Twojego wyboru.</b> Żadnego czyszczenia przy instalacji, żadnego „napraw wszystko” jako jedynego przycisku.</li>
+                <li><b>Usuwa tylko to, co da się odtworzyć</b>: pliki tymczasowe, pamięć podręczną, resztki aktualizacji. Twoje pliki idą do Kosza.</li>
+                <li><b>Żadnego czyszczenia rejestru.</b></li>
+                <li><b>Dane przeglądarki zostają Twoje.</b> Hasła, historia i ciasteczka domyślnie nigdy nie są czyszczone.</li>
+                <li><b>Wyłącza, nie kasuje.</b> Autostart i usługi są wyłączane tak, by sam Windows mógł to cofnąć.</li>
+                <li><b>COFNIJ i dziennik zmian.</b> Widzisz, co się zmieniło, i możesz to przywrócić.</li>
+                <li><b>Nigdy nie dotyka zabezpieczeń</b>: Windows Update, Defendera, integralności pamięci, anti-cheatów.</li>
+                <li><b>Żadnych dołączonych ofert ani straszących liczb.</b> „Znaleziono 1247 problemów” to marketing, nie diagnoza.</li>
+                <li><b>Przejrzystość</b>: kto go robi, jakie dane opuszczają komputer, a najlepiej kod, który Ty albo inni możecie przeczytać.</li>
+            </ol>
+        </aside>
+
+        <h2 id="test">Sprawdź dowolny program w 10 minut</h2>
+        <ol class="steps">
+            <li>Utwórz punkt przywracania.</li>
+            <li>Przed instalacją uruchom <code>pnputil /enum-drivers &gt; przed.txt</code> i zapisz listę autostartu.</li>
+            <li>Zainstaluj program i patrz, czy instalator nie dokłada ofert.</li>
+            <li>Uruchom tylko skan. Przeczytaj każdą kategorię. Jeśli nie widzisz, co zostanie usunięte, odinstaluj.</li>
+            <li>Potem uruchom <code>pnputil /enum-drivers &gt; po.txt</code> i porównaj: czy dodał sterownik? Czy dodał się do autostartu albo do zadań zaplanowanych?</li>
+        </ol>
+
+        <h2 id="workman">Gdzie jest PC Workman</h2>
+        <p>Spisaliśmy te zasady, zanim napisaliśmy ten poradnik; <a href="/features/cleanup/index_pl.html">Czyszczenie</a>, TURBO i narzędzia autostartu w PC Workman są na nich zbudowane, a kod jest otwarty dla każdego. Pełna lista, z prawdziwymi błędami, przez które każda zasada stała się konieczna, jest w poradniku <a href="../how-pc-workman-keeps-optimization-safe/index_pl.html">Jak PC Workman dba o bezpieczną optymalizację</a>. Jeśli wolisz porównanie, zobacz <a href="/alternatives/ccleaner/index_pl.html">PC Workman a CCleaner</a> i <a href="/alternatives/microsoft-pc-manager/index_pl.html">a Microsoft PC Manager</a>.</p>
+
+        <h2 id="faq">Krótkie odpowiedzi</h2>
+        <h3>Czy czyszczenie rejestru jest bezpieczne?</h3>
+        <p>Nie. Microsoft nie wspiera programów czyszczących rejestr i ostrzega, że spowodowane przez nie problemy mogą wymagać ponownej instalacji Windows. Pozostałe klucze rejestru nie spowalniają komputera, więc nie ma nic do zyskania.</p>
+        <h3>Czy czyszczenie RAM przyspiesza komputer?</h3>
+        <p>Rzadko i nie na długo. Zmusza programy do oddania pamięci, którą Windows potem wczytuje z dysku. W naszym pomiarze na komputerze z 8 GB wolnej pamięci było 20 sekund po czyszczeniu mniej niż przed nim.</p>
+        <h3>Czy CCleaner jest teraz bezpieczny?</h3>
+        <p>Obecne wersje nie są znane jako złośliwe. W 2017 roku wersja 5.33 zawierała tylną furtkę po przejęciu kompilacji, a w 2020 Defender oznaczył darmowy instalator za dołączane oferty. Oceniaj go, jak każdy program do czyszczenia, według 10 zasad: najpierw skan, Twój wybór, bez rejestru, bez dodatków.</p>
+        <h3>Czy Windows 11 potrzebuje programu do czyszczenia?</h3>
+        <p>Niekoniecznie. Czujnik pamięci, Oczyszczanie dysku i strona Aplikacje autostartu załatwiają podstawy. Program zewnętrzny ma sens tylko wtedy, gdy daje więcej widoczności i wygody, nie łamiąc zasad bezpieczeństwa.</p>
+        <h3>Czego bezpieczny optymalizator nigdy nie powinien robić?</h3>
+        <p>Czyścić rejestru, wyłączać Windows Update ani Defendera, wyłączać integralności pamięci, dotykać procesów anti-cheat, usuwać plików bez pokazania ich najpierw ani instalować sterowników jądra i dołączonego oprogramowania.</p>
+
+        <p class="sources">Źródła: Microsoft Support, <a href="https://support.microsoft.com/kb/2563254" rel="noopener" target="_blank">polityka wsparcia dla programów czyszczących rejestr</a> oraz <a href="https://support.microsoft.com/windows/manage-drive-space-with-storage-sense-654f6ada-7bfc-45e5-966b-e24aded96ad5" rel="noopener" target="_blank">Zarządzanie miejscem z Czujnikiem pamięci</a>; Cisco Talos, <a href="https://blog.talosintelligence.com/avast-distributes-malware/" rel="noopener" target="_blank">CCleanup: A Vast Number of Machines at Risk (2017)</a>; BleepingComputer, <a href="https://www.bleepingcomputer.com/news/microsoft/microsoft-now-detects-ccleaner-as-a-potentially-unwanted-application/" rel="noopener" target="_blank">Microsoft now detects CCleaner as a potentially unwanted application (2020)</a>; Microsoft Support, <a href="https://support.microsoft.com/windows/security/threat-malware-protection/microsoft-defender-antivirus-alert-vulnerabledriver-winnt-winring0" rel="noopener" target="_blank">VulnerableDriver:WinNT/Winring0</a>; Microsoft Learn, <a href="https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/how-to-determine-the-appropriate-page-file-size-for-64-bit-versions-of-windows" rel="noopener" target="_blank">jak dobrać rozmiar pliku stronicowania</a>; Windows Latest, <a href="https://www.windowslatest.com/2026/11/05/windows-11-using-most-of-your-ram-microsoft-says-thats-a-good-thing-as-the-real-test-is-whether-your-pc-stays-responsive/" rel="noopener" target="_blank">Windows 11 using most of your RAM is a good thing (2026)</a>.</p>
+
+        <nav class="guide-related" aria-label="Czytaj dalej">
+            <h2>Czytaj dalej</h2>
+            <ul>
+                <li><a href="../how-pc-workman-keeps-optimization-safe/index_pl.html">Jak PC Workman dba o bezpieczne czyszczenie i optymalizację</a></li>
+                <li><a href="../why-is-my-ram-usage-so-high/index_pl.html">Dlaczego zużycie RAM jest tak wysokie?</a></li>
+                <li><a href="../ktore-uslugi-windows-wylaczyc/">Które usługi Windows można wyłączyć?</a></li>
+                <li><a href="../which-startup-apps-can-i-disable/index_pl.html">Które programy startowe można wyłączyć?</a></li>
+                <li><a href="../make-your-ram-last-2027/index_pl.html">Jak sprawić, by 8 lub 16 GB RAM wystarczyło na 2027</a></li>
+            </ul>
+        </nav>
+
+        <div class="guide-cta">
+            <b>Program do czyszczenia, który przechodzi własną listę kontrolną.</b> PC Workman najpierw skanuje, usuwa tylko to, co zaznaczysz, nigdy nie czyści rejestru i ma COFNIJ dla każdej zmiany. <a href="../../download/index_pl.html">Pobierz na Windows</a>, za darmo, open source, bez konta.
+        </div>
+
+        <div class="author-card">
+            <a class="avatar-link" href="../../blog/profile_pl.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="../../blog/profile_pl.html">Marcin Firmuga</a></h4>
+                <div class="role">Twórca PC Workman &middot; HCK_Labs</div>
+                <p>Najuczciwsza liczba, jaką może pokazać program do czyszczenia, to „zwolniono 3,2 GB, nic więcej się nie zmieniło”. Wszystko, co brzmi dramatyczniej, pewnie robi więcej, niż prosiłeś.</p>
+                <div class="author-links">
+                    <a href="/hck-labs/">HCK Labs</a>
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="../index_pl.html">Poradniki</a> &middot; <a href="../../index.html">PC Workman</a> &middot; <a href="../../download/index_pl.html">Pobierz</a></p>
+    </footer>
+    <script src="/assets/js/topnav.js"></script>
+</body>
+</html>

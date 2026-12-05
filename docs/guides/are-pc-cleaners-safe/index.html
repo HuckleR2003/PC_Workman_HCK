@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<!-- HCK_Labs -> PC_Workman · Guide (EN) · Are PC cleaners and optimizers safe? What helps, what breaks Windows, and 10 rules to check any of them -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Are PC Cleaners and Optimizers Safe? 10 Rules a Safe One Follows</title>
+    <meta name="description" content="Registry cleaners, RAM boosters, debloat scripts and one-click optimizers: what actually helps, what Microsoft warns against, real incidents, and a 10-point checklist to judge any cleaner before you run it.">
+    <meta name="keywords" content="are pc cleaners safe, is ccleaner safe, are registry cleaners safe, do ram cleaners work, are pc optimizers safe, best safe pc cleaner, does windows need a cleaner, pc optimizer scam, debloat script safe">
+    <meta name="author" content="Marcin Firmuga">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="canonical" href="https://pcworkman.dev/guides/are-pc-cleaners-safe/">
+    <link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/are-pc-cleaners-safe/">
+    <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/are-pc-cleaners-safe/index_pl">
+    <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/are-pc-cleaners-safe/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="og:title" content="Are PC cleaners safe? What helps, what breaks Windows, and 10 rules to check any of them">
+    <meta property="og:description" content="Microsoft does not support registry cleaners. RAM boosters undo themselves in seconds. A cleaner once shipped malware to 2.27 million PCs. How to tell a safe one from the rest.">
+    <meta property="og:url" content="https://pcworkman.dev/guides/are-pc-cleaners-safe/">
+    <meta property="og:locale" content="en_GB">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+    <meta property="article:published_time" content="2026-12-05T12:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-05T12:00:00+01:00">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../blog/series.css">
+    <link rel="stylesheet" href="/assets/css/topnav.css">
+    <style>
+        .tw { overflow-x:auto; }
+        .quick { border:1px solid #2f2558; border-left:3px solid #a78bfa; background:#0f0c1c; border-radius:10px; padding:1rem 1.2rem; margin:1.2rem 0 1.6rem; }
+        .quick b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#c4b5fd; margin-bottom:.4rem; }
+        .quick ol, .quick ul { margin:.5rem 0 0 1.2rem; }
+        .steps li { margin-bottom:.55rem; }
+        .safety { border:2px solid #facc15; border-left:8px solid #facc15; background:#2a2306; color:#fef9c3; border-radius:10px; padding:1rem 1.25rem; margin:1.6rem 0; box-shadow:0 0 0 1px rgba(250,204,21,.15), 0 6px 24px rgba(250,204,21,.08); }
+        .safety b.h { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.76rem; letter-spacing:2px; text-transform:uppercase; color:#1a1400; background:#facc15; border-radius:5px; padding:.25rem .65rem; margin-bottom:.6rem; }
+        .safety b { color:#fde68a; }
+        .safety b.h { color:#1a1400; }
+        .safety ul, .safety ol { margin:.45rem 0 0 1.2rem; }
+        .safety li { margin-bottom:.35rem; }
+        .safety a, .safety code { color:#fde047; }
+        .proof { border:1px solid #1f3b2c; border-left:3px solid #34d399; background:#07150f; border-radius:10px; padding:.9rem 1.2rem; margin:1.2rem 0; }
+        .proof b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#6ee7b7; margin-bottom:.4rem; }
+        .sources { font-size:.9rem; color:#9ca3af; }
+        .sources a { color:#c4b5fd; }
+        pre.cmd { background:#0b0b10; border:1px solid #26262f; border-radius:8px; padding:.7rem .9rem; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:.85rem; }
+    </style>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "headline": "Are PC cleaners and optimizers safe? What helps, what breaks Windows, and 10 rules to check any of them",
+          "description": "Registry cleaners, RAM boosters, debloat scripts and one-click optimizers: what actually helps, what Microsoft warns against, real incidents, and a 10-point checklist to judge any cleaner before you run it.",
+          "url": "https://pcworkman.dev/guides/are-pc-cleaners-safe/",
+          "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://pcworkman.dev/guides/are-pc-cleaners-safe/"
+          },
+          "datePublished": "2026-12-05T12:00:00+01:00",
+          "dateModified": "2026-12-05T12:00:00+01:00",
+          "inLanguage": "en",
+          "isAccessibleForFree": true,
+          "keywords": "are pc cleaners safe, is ccleaner safe, are registry cleaners safe, do ram cleaners work, are pc optimizers safe, best safe pc cleaner, does windows need a cleaner, pc optimizer scam, debloat script safe",
+          "author": {
+            "@type": "Person",
+            "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+            "name": "Marcin Firmuga",
+            "url": "https://pcworkman.dev/hck-labs/",
+            "sameAs": [
+              "https://github.com/HuckleR2003",
+              "https://linkedin.com/in/marcinfirmuga",
+              "https://x.com/hck_lab"
+            ]
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "HCK Labs",
+            "url": "https://pcworkman.dev/"
+          },
+          "citation": [
+            "https://support.microsoft.com/kb/2563254",
+            "https://support.microsoft.com/windows/manage-drive-space-with-storage-sense-654f6ada-7bfc-45e5-966b-e24aded96ad5",
+            "https://blog.talosintelligence.com/avast-distributes-malware/",
+            "https://www.bleepingcomputer.com/news/microsoft/microsoft-now-detects-ccleaner-as-a-potentially-unwanted-application/",
+            "https://support.microsoft.com/windows/security/threat-malware-protection/microsoft-defender-antivirus-alert-vulnerabledriver-winnt-winring0",
+            "https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/how-to-determine-the-appropriate-page-file-size-for-64-bit-versions-of-windows",
+            "https://www.windowslatest.com/2026/11/05/windows-11-using-most-of-your-ram-microsoft-says-thats-a-good-thing-as-the-real-test-is-whether-your-pc-stays-responsive/"
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Are registry cleaners safe?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. Microsoft does not support registry cleaners and warns that problems they cause may require reinstalling Windows. Leftover registry keys do not slow a PC down, so there is nothing to gain."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Do RAM cleaners speed up a PC?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Rarely, and not for long. They force programs to give up memory that Windows then reads back from disk. In our own measurement on an 8 GB PC, free memory was lower 20 seconds after a flush than before it."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Is CCleaner safe now?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Current versions are not known to be malicious. In 2017 version 5.33 shipped with a backdoor after the build was compromised, and in 2020 Defender flagged the free installer for bundled offers. Judge it, like any cleaner, by the 10 rules: scan first, your choice, no registry cleaning, no bundles."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does Windows 11 need a PC cleaner?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Not necessarily. Storage Sense, Disk Cleanup and the Startup apps page cover the basics. A third-party cleaner is worth it only if it adds visibility and convenience without breaking the safety rules."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What should a safe PC optimizer never do?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Clean the registry, disable Windows Update or Defender, turn off Memory Integrity, touch anti-cheat processes, delete files without showing them first, or install kernel drivers and bundled software."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body class="page-friday">
+
+    <nav class="global-topnav" id="globalTopnav" aria-label="Primary navigation">
+        <a class="gt-brand" href="/index_en.html">PC<span>_</span>Workman <span>/ guides</span></a>
+        <a class="gt-link gt-blog" href="/blog/">Blog</a>
+        <a class="gt-link gt-white" href="/SECURITY_report.html">Security</a>
+        <a class="gt-link gt-white" href="/download/">Download</a>
+        <a class="gt-link" href="/features/">Features</a>
+        <a class="gt-link gt-central" href="/central/">Central</a>
+        <a class="gt-link" href="/guides/">Articles / Guides</a>
+        <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
+        <a class="gt-link gt-me" href="/blog/profile.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">About me</a>
+        <span class="gt-sep"></span>
+        <span class="gt-spacer"></span>
+        <span class="gt-lang">
+            <a href="/guides/are-pc-cleaners-safe/index_pl.html" data-lang="pl" lang="pl">PL</a>
+            <span class="gt-slash">/</span>
+            <a href="/guides/are-pc-cleaners-safe/" class="active" data-lang="en" lang="en" aria-current="page">EN</a>
+        </span>
+    </nav>
+
+    <section class="hero">
+        <span class="day-badge day-friday">Windows &middot; Optimization &middot; Safety</span>
+        <h1>Are PC cleaners and optimizers safe? What helps, what breaks Windows, and 10 rules to check any of them</h1>
+        <p class="tagline">"1,247 problems found!" Every cleaner wants to scare you first. Some of what they do is harmless, some is useless, and a few things can make Windows unbootable. Here is how to tell which is which.</p>
+    </section>
+
+    <main class="article">
+        <div class="meta">
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-12-05</span><span>&middot;</span><span>11 min read</span>
+        </div>
+
+        <div class="quick">
+            <b class="h">Short answer</b>
+            <p><b>A cleaner is safe when it only deletes files that Windows and your apps can recreate, shows you everything before it acts, and can undo what it changed.</b> It becomes unsafe when it edits the registry, disables services or security features in bulk, installs kernel drivers, or bundles other software.</p>
+            <ul>
+                <li><b>Useful:</b> removing temporary files, update leftovers and caches (Windows already does much of this with Storage Sense), switching off startup apps you do not need.</li>
+                <li><b>Useless:</b> RAM boosters. Windows takes the memory back within seconds.</li>
+                <li><b>Risky:</b> registry cleaners (Microsoft does not support them), "debloat" scripts that disable services, driver updaters from unknown sources.</li>
+            </ul>
+            <p>Use the 10-rule checklist below on any tool, including ours.</p>
+        </div>
+
+        <div class="toc">
+            <b>In this guide</b>
+            <ol>
+                <li><a href="#builtin">What Windows already does for free</a></li>
+                <li><a href="#registry">Registry cleaners: the Microsoft position</a></li>
+                <li><a href="#ram">RAM boosters: why they undo themselves</a></li>
+                <li><a href="#debloat">Debloat scripts and service tweaks</a></li>
+                <li><a href="#supply">When the cleaner itself is the problem</a></li>
+                <li><a href="#rules">10 rules a safe cleaner follows</a></li>
+                <li><a href="#test">Test any cleaner in 10 minutes</a></li>
+                <li><a href="#workman">Where PC Workman stands</a></li>
+                <li><a href="#faq">Short answers</a></li>
+            </ol>
+        </div>
+
+        <h2 id="builtin">What Windows already does for free</h2>
+        <p>Before installing anything, know what Windows 11 includes:</p>
+        <ul>
+            <li><b>Storage Sense</b> (Settings &gt; System &gt; Storage) deletes temporary files, empties the Recycle Bin on a schedule and can clear old Downloads. Its <b>Cleanup recommendations</b> list large files, unused apps and old update files.</li>
+            <li><b>Disk Cleanup</b> (<code>cleanmgr</code>) still removes update leftovers, including the previous Windows installation after a feature update.</li>
+            <li><b>Startup apps</b> in Settings &gt; Apps &gt; Startup, and in Task Manager, switch apps off without deleting anything.</li>
+            <li><b>Memory management</b>: Windows uses free RAM as a cache on purpose and compresses memory before it pages to disk. High RAM use is normal, not a problem to clean (see <a href="../why-is-my-ram-usage-so-high/">why RAM usage is so high</a>).</li>
+        </ul>
+        <p>A good third-party cleaner adds convenience (more places, one view, history), not secret powers. If a tool claims to find things Windows "cannot", be suspicious.</p>
+
+        <h2 id="registry">Registry cleaners: the Microsoft position</h2>
+        <p>The registry is the database Windows reads constantly. Leftover keys from uninstalled programs take a few kilobytes and are never read, so removing them does not make anything faster. Removing the wrong one can stop a program, a driver or Windows itself from starting.</p>
+        <p>Microsoft's support policy is direct: Microsoft does not support the use of registry cleaners, and problems caused by them may not be fixable without reinstalling Windows.</p>
+        <aside class="safety" role="note" aria-label="Safety">
+            <b class="h">&#9888; Safety: registry cleaning</b>
+            <ul>
+                <li><b>Do not use registry cleaners.</b> The gain is too small to measure; the risk is a Windows that does not start.</li>
+                <li>A "registry error count" is not a health measure. Thousands of unused keys are normal on any PC that has been used for a year.</li>
+                <li>If a tool has already "fixed" the registry and something broke, use the backup it made, or System Restore, before anything else.</li>
+            </ul>
+        </aside>
+
+        <h2 id="ram">RAM boosters: why they undo themselves</h2>
+        <p>A RAM booster forces every program to give up its memory (it empties their "working sets"). The number in Task Manager drops, which looks great. Then programs need that memory again, Windows reads it back from the page file or the standby cache, and you pay for it in disk activity and small stutters.</p>
+        <p>We measured this ourselves while building PC Workman's RAM Flush: on an 8 GB PC, a flush freed 428 MB, and <b>20 seconds later free memory was 267 MB lower than before the flush</b>. That is why our own tool waits 5 to 30 minutes between flushes and why we do not recommend automatic RAM cleaning at all. The real fix for a RAM-short PC is closing what you do not use, or <a href="../make-your-ram-last-2027/">making 8 or 16 GB last</a>.</p>
+        <aside class="safety" role="note" aria-label="Safety">
+            <b class="h">&#9888; Safety: memory settings</b>
+            <ul>
+                <li><b>Never disable the page file.</b> Some programs and crash dumps need it, and Windows can refuse to allocate memory without it even when RAM looks free. Microsoft's guidance is to let Windows manage its size.</li>
+                <li>Do not disable memory compression or SysMain because a tweak list says so; measure first, change one thing at a time.</li>
+            </ul>
+        </aside>
+
+        <h2 id="debloat">Debloat scripts and service tweaks</h2>
+        <p>"Debloat" scripts from forums disable dozens of services and remove built-in apps in one run. Some of it is harmless. Some of it breaks things you will only notice weeks later:</p>
+        <div class="tw">
+        <table>
+            <thead><tr><th>Often disabled</th><th>What breaks later</th></tr></thead>
+            <tbody>
+                <tr><td>Windows Update, BITS, Delivery Optimization</td><td>Security updates stop; Store and Xbox downloads fail</td></tr>
+                <tr><td>Print Spooler</td><td>Printing and "Print to PDF"</td></tr>
+                <tr><td>Windows Search</td><td>Start menu and Outlook search</td></tr>
+                <tr><td>Store and its components</td><td>Updates of built-in apps, some games and Game Pass</td></tr>
+                <tr><td>Defender or SmartScreen</td><td>Protection itself, often without a visible warning</td></tr>
+            </tbody>
+        </table>
+        </div>
+        <p>If you want fewer background services, change one at a time, to Manual rather than Disabled, and note what you changed. Our guide <a href="../ktore-uslugi-windows-wylaczyc/index_en.html">Which Windows services can you disable?</a> lists the safe ones.</p>
+
+        <h2 id="supply">When the cleaner itself is the problem</h2>
+        <p>A cleaner runs with administrator rights and touches files everywhere. That makes the tool, and the company behind it, part of your security:</p>
+        <ul>
+            <li><b>2017:</b> CCleaner 5.33, downloaded from the official site, contained a backdoor inserted into the build. Cisco Talos discovered it; Avast later put the number of affected installs at 2.27 million. The lesson is not "this brand is bad", but that even a famous tool can be compromised, so fewer tools with admin rights is safer.</li>
+            <li><b>2020:</b> Microsoft Defender began flagging the free CCleaner installer as a potentially unwanted application, because it bundled offers for other software.</li>
+            <li><b>2025:</b> Defender started detecting the WinRing0 driver used by many fan, RGB and monitoring tools as a vulnerable driver. A tool that installs a kernel driver adds attack surface even if the tool itself is honest (see <a href="../memory-integrity-incompatible-drivers/">incompatible and vulnerable drivers</a>).</li>
+        </ul>
+
+        <h2 id="rules">10 rules a safe cleaner follows</h2>
+        <aside class="safety" role="note" aria-label="Safety checklist">
+            <b class="h">&#9888; Safety checklist: use it on any cleaner or optimizer</b>
+            <ol>
+                <li><b>Scan first, act second.</b> It shows what it will delete and how much, before deleting.</li>
+                <li><b>Nothing happens without your choice.</b> No auto-clean on install, no "fix all" as the only button.</li>
+                <li><b>It only deletes what can be recreated</b>: temporary files, caches, update leftovers. Your own files go to the Recycle Bin.</li>
+                <li><b>No registry cleaning.</b></li>
+                <li><b>Browser data stays yours.</b> Passwords, history and cookies are never cleaned by default.</li>
+                <li><b>Switch off, do not delete.</b> Startup entries and services are disabled in a way Windows itself can undo.</li>
+                <li><b>Undo and a change log.</b> You can see what changed and put it back.</li>
+                <li><b>Never touches security</b>: Windows Update, Defender, Memory Integrity, anti-cheat.</li>
+                <li><b>No bundled offers, no fear numbers.</b> "1,247 problems found" is marketing, not diagnosis.</li>
+                <li><b>Transparent</b>: who makes it, what data leaves your PC, and ideally source code you or others can read.</li>
+            </ol>
+        </aside>
+
+        <h2 id="test">Test any cleaner in 10 minutes</h2>
+        <ol class="steps">
+            <li>Create a restore point.</li>
+            <li>Before installing, run <code>pnputil /enum-drivers &gt; before.txt</code> and note your startup apps.</li>
+            <li>Install the tool and watch the installer for extra offers.</li>
+            <li>Run a scan only. Read every category. If you cannot see what will be deleted, uninstall it.</li>
+            <li>Afterwards run <code>pnputil /enum-drivers &gt; after.txt</code> and compare: did it add a driver? Did it add itself to startup or a scheduled task?</li>
+        </ol>
+
+        <h2 id="workman">Where PC Workman stands</h2>
+        <p>We wrote these rules down before we wrote this guide; PC Workman's <a href="/features/cleanup/">Cleanup</a>, TURBO and startup tools are built on them, and the code is open for anyone to check. The full list, with the real bugs that made each rule necessary, is in <a href="../how-pc-workman-keeps-optimization-safe/">How PC Workman keeps optimization safe</a>. If you prefer a comparison, see <a href="/alternatives/ccleaner/">PC Workman vs CCleaner</a> and <a href="/alternatives/microsoft-pc-manager/">vs Microsoft PC Manager</a>.</p>
+
+        <h2 id="faq">Short answers</h2>
+        <h3>Are registry cleaners safe?</h3>
+        <p>No. Microsoft does not support registry cleaners and warns that problems they cause may require reinstalling Windows. Leftover registry keys do not slow a PC down, so there is nothing to gain.</p>
+        <h3>Do RAM cleaners speed up a PC?</h3>
+        <p>Rarely, and not for long. They force programs to give up memory that Windows then reads back from disk. In our own measurement on an 8 GB PC, free memory was lower 20 seconds after a flush than before it.</p>
+        <h3>Is CCleaner safe now?</h3>
+        <p>Current versions are not known to be malicious. In 2017 version 5.33 shipped with a backdoor after the build was compromised, and in 2020 Defender flagged the free installer for bundled offers. Judge it, like any cleaner, by the 10 rules: scan first, your choice, no registry cleaning, no bundles.</p>
+        <h3>Does Windows 11 need a PC cleaner?</h3>
+        <p>Not necessarily. Storage Sense, Disk Cleanup and the Startup apps page cover the basics. A third-party cleaner is worth it only if it adds visibility and convenience without breaking the safety rules.</p>
+        <h3>What should a safe PC optimizer never do?</h3>
+        <p>Clean the registry, disable Windows Update or Defender, turn off Memory Integrity, touch anti-cheat processes, delete files without showing them first, or install kernel drivers and bundled software.</p>
+
+        <p class="sources">Sources: Microsoft Support, <a href="https://support.microsoft.com/kb/2563254" rel="noopener" target="_blank">Support policy for the use of registry cleaning utilities</a> and <a href="https://support.microsoft.com/windows/manage-drive-space-with-storage-sense-654f6ada-7bfc-45e5-966b-e24aded96ad5" rel="noopener" target="_blank">Manage drive space with Storage Sense</a>; Cisco Talos, <a href="https://blog.talosintelligence.com/avast-distributes-malware/" rel="noopener" target="_blank">CCleanup: A Vast Number of Machines at Risk (2017)</a>; BleepingComputer, <a href="https://www.bleepingcomputer.com/news/microsoft/microsoft-now-detects-ccleaner-as-a-potentially-unwanted-application/" rel="noopener" target="_blank">Microsoft now detects CCleaner as a potentially unwanted application (2020)</a>; Microsoft Support, <a href="https://support.microsoft.com/windows/security/threat-malware-protection/microsoft-defender-antivirus-alert-vulnerabledriver-winnt-winring0" rel="noopener" target="_blank">VulnerableDriver:WinNT/Winring0</a>; Microsoft Learn, <a href="https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/how-to-determine-the-appropriate-page-file-size-for-64-bit-versions-of-windows" rel="noopener" target="_blank">How to determine the appropriate page file size</a>; Windows Latest, <a href="https://www.windowslatest.com/2026/11/05/windows-11-using-most-of-your-ram-microsoft-says-thats-a-good-thing-as-the-real-test-is-whether-your-pc-stays-responsive/" rel="noopener" target="_blank">Windows 11 using most of your RAM is a good thing (2026)</a>.</p>
+
+        <nav class="guide-related" aria-label="Keep reading">
+            <h2>Keep reading</h2>
+            <ul>
+                <li><a href="../how-pc-workman-keeps-optimization-safe/">How PC Workman keeps cleanup and optimization safe</a></li>
+                <li><a href="../why-is-my-ram-usage-so-high/">Why is my RAM usage so high?</a></li>
+                <li><a href="../ktore-uslugi-windows-wylaczyc/index_en.html">Which Windows services can you disable?</a></li>
+                <li><a href="../which-startup-apps-can-i-disable/">Which startup apps can I disable?</a></li>
+                <li><a href="../make-your-ram-last-2027/">Make 8 or 16 GB of RAM last through 2027</a></li>
+            </ul>
+        </nav>
+
+        <div class="guide-cta">
+            <b>A cleaner that passes its own checklist.</b> PC Workman scans first, deletes only what you tick, never cleans the registry and keeps UNDO for every change. <a href="../../download/">Download for Windows</a>, free, open source, no account.
+        </div>
+
+        <div class="author-card">
+            <a class="avatar-link" href="../../blog/profile.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="../../blog/profile.html">Marcin Firmuga</a></h4>
+                <div class="role">Developer of PC Workman &middot; HCK_Labs</div>
+                <p>The most honest number a cleaner can show is "freed 3.2 GB, nothing else changed". Anything that sounds more dramatic is probably doing more than you asked.</p>
+                <div class="author-links">
+                    <a href="/hck-labs/">HCK Labs</a>
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="../">Guides</a> &middot; <a href="../../index_en.html">PC Workman</a> &middot; <a href="../../download/">Download</a></p>
+    </footer>
+    <script src="/assets/js/topnav.js"></script>
+</body>
+</html>

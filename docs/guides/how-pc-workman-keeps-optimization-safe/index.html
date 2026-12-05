@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<!-- HCK_Labs -> PC_Workman · Guide (EN) · How PC Workman keeps cleanup and optimization safe: the rules, and the bugs that wrote them -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How PC Workman Keeps Cleanup and Optimization Safe: Rules and Proof</title>
+    <meta name="description" content="The safety rules behind PC Workman&#x27;s cleanup, RAM, startup and process tools: what it never touches, what only happens after you choose, what can always be undone, and the real bugs that wrote each rule.">
+    <meta name="keywords" content="is pc workman safe, safe pc optimizer, safe pc cleaner, pc cleanup safety, optimizer that does not break windows, open source pc optimizer, anti-cheat safe optimizer, pc workman cleanup">
+    <meta name="author" content="Marcin Firmuga">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="canonical" href="https://pcworkman.dev/guides/how-pc-workman-keeps-optimization-safe/">
+    <link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/how-pc-workman-keeps-optimization-safe/">
+    <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/how-pc-workman-keeps-optimization-safe/index_pl">
+    <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/how-pc-workman-keeps-optimization-safe/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="og:title" content="Why PC Workman&#x27;s optimization can&#x27;t hurt your Windows: the rules, with real examples">
+    <meta property="og:description" content="Read-only, reversible, or your choice. A never-touch list in one place, under tests. Every rule, and the real bug that made it necessary.">
+    <meta property="og:url" content="https://pcworkman.dev/guides/how-pc-workman-keeps-optimization-safe/">
+    <meta property="og:locale" content="en_GB">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+    <meta property="article:published_time" content="2026-12-05T12:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-05T12:00:00+01:00">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../blog/series.css">
+    <link rel="stylesheet" href="/assets/css/topnav.css">
+    <style>
+        .tw { overflow-x:auto; }
+        .quick { border:1px solid #2f2558; border-left:3px solid #a78bfa; background:#0f0c1c; border-radius:10px; padding:1rem 1.2rem; margin:1.2rem 0 1.6rem; }
+        .quick b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#c4b5fd; margin-bottom:.4rem; }
+        .quick ol, .quick ul { margin:.5rem 0 0 1.2rem; }
+        .steps li { margin-bottom:.55rem; }
+        .safety { border:2px solid #facc15; border-left:8px solid #facc15; background:#2a2306; color:#fef9c3; border-radius:10px; padding:1rem 1.25rem; margin:1.6rem 0; box-shadow:0 0 0 1px rgba(250,204,21,.15), 0 6px 24px rgba(250,204,21,.08); }
+        .safety b.h { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.76rem; letter-spacing:2px; text-transform:uppercase; color:#1a1400; background:#facc15; border-radius:5px; padding:.25rem .65rem; margin-bottom:.6rem; }
+        .safety b { color:#fde68a; }
+        .safety b.h { color:#1a1400; }
+        .safety ul, .safety ol { margin:.45rem 0 0 1.2rem; }
+        .safety li { margin-bottom:.35rem; }
+        .safety a, .safety code { color:#fde047; }
+        .proof { border:1px solid #1f3b2c; border-left:3px solid #34d399; background:#07150f; border-radius:10px; padding:.9rem 1.2rem; margin:1.2rem 0; }
+        .proof b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#6ee7b7; margin-bottom:.4rem; }
+        .sources { font-size:.9rem; color:#9ca3af; }
+        .sources a { color:#c4b5fd; }
+        pre.cmd { background:#0b0b10; border:1px solid #26262f; border-radius:8px; padding:.7rem .9rem; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:.85rem; }
+    </style>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "headline": "How PC Workman keeps cleanup and optimization safe: the rules, and the bugs that wrote them",
+          "description": "The safety rules behind PC Workman's cleanup, RAM, startup and process tools: what it never touches, what only happens after you choose, what can always be undone, and the real bugs that wrote each rule.",
+          "url": "https://pcworkman.dev/guides/how-pc-workman-keeps-optimization-safe/",
+          "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://pcworkman.dev/guides/how-pc-workman-keeps-optimization-safe/"
+          },
+          "datePublished": "2026-12-05T12:00:00+01:00",
+          "dateModified": "2026-12-05T12:00:00+01:00",
+          "inLanguage": "en",
+          "isAccessibleForFree": true,
+          "keywords": "is pc workman safe, safe pc optimizer, safe pc cleaner, pc cleanup safety, optimizer that does not break windows, open source pc optimizer, anti-cheat safe optimizer, pc workman cleanup",
+          "author": {
+            "@type": "Person",
+            "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+            "name": "Marcin Firmuga",
+            "url": "https://pcworkman.dev/hck-labs/",
+            "sameAs": [
+              "https://github.com/HuckleR2003",
+              "https://linkedin.com/in/marcinfirmuga",
+              "https://x.com/hck_lab"
+            ]
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "HCK Labs",
+            "url": "https://pcworkman.dev/"
+          },
+          "citation": [
+            "https://github.com/HuckleR2003/PC_Workman_HCK",
+            "https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/protected_processes.py",
+            "https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/cleanup.py",
+            "https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/CHANGELOG.md",
+            "https://pcworkman.dev/SECURITY_report.html",
+            "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/clean-up-the-winsxs-folder",
+            "https://support.microsoft.com/kb/2563254"
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Is PC Workman safe to use?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Every action is read-only, reversible, or happens only after you choose it. It does not clean the registry, install drivers, or switch off security features, and one guard protects about 35 anti-cheat and about 30 Windows-critical processes from every process action. The code is open source under GPL-3.0."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can PC Workman get me banned in online games?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "It is designed not to. Anti-cheat executables and drivers (Vanguard, EasyAntiCheat, BattlEye, FACEIT and others) are on a list that every process action checks, so they are never suspended, deprioritized or trimmed. The game itself can still get priority."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What does PC Workman's cleanup delete?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Only what you tick, from 28 known places such as Windows temporary files, update leftovers and browser page caches. Files newer than 24 hours or in use are skipped, browser passwords, history and cookies are never touched, and your own files go to the Recycle Bin."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I undo what PC Workman changed?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Startup entries, services and power plans have UNDO and a history of every change. Startup entries are switched off the way Task Manager does it, and services keep a record of their previous start type."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does PC Workman clean the registry?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. Microsoft does not support registry cleaners, and the speed gain is negligible while the risk is real. PC Workman reads the registry and writes only the documented startup flags that Task Manager uses."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body class="page-friday">
+
+    <nav class="global-topnav" id="globalTopnav" aria-label="Primary navigation">
+        <a class="gt-brand" href="/index_en.html">PC<span>_</span>Workman <span>/ guides</span></a>
+        <a class="gt-link gt-blog" href="/blog/">Blog</a>
+        <a class="gt-link gt-white" href="/SECURITY_report.html">Security</a>
+        <a class="gt-link gt-white" href="/download/">Download</a>
+        <a class="gt-link" href="/features/">Features</a>
+        <a class="gt-link gt-central" href="/central/">Central</a>
+        <a class="gt-link" href="/guides/">Articles / Guides</a>
+        <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
+        <a class="gt-link gt-me" href="/blog/profile.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">About me</a>
+        <span class="gt-sep"></span>
+        <span class="gt-spacer"></span>
+        <span class="gt-lang">
+            <a href="/guides/how-pc-workman-keeps-optimization-safe/index_pl.html" data-lang="pl" lang="pl">PL</a>
+            <span class="gt-slash">/</span>
+            <a href="/guides/how-pc-workman-keeps-optimization-safe/" class="active" data-lang="en" lang="en" aria-current="page">EN</a>
+        </span>
+    </nav>
+
+    <section class="hero">
+        <span class="day-badge day-friday">PC Workman &middot; Safety</span>
+        <h1>How PC Workman keeps cleanup and optimization safe: the rules, and the bugs that wrote them</h1>
+        <p class="tagline">An optimizer has one job before it saves a single megabyte: do no harm. This is how PC Workman makes that a rule in code rather than a promise on a website, with the real incidents that taught us each rule.</p>
+    </section>
+
+    <main class="article">
+        <div class="meta">
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-12-05</span><span>&middot;</span><span>11 min read</span>
+        </div>
+
+        <div class="quick">
+            <b class="h">Short answer</b>
+            <p><b>Everything PC Workman does to your PC falls into one of three groups: read-only, reversible, or done only after you choose it.</b> There is no fourth group.</p>
+            <ul>
+                <li><b>Never touched:</b> the registry for "cleaning", system files, drivers, Windows Update, Defender, anti-cheat and around 30 Windows-critical processes. One guard function protects all of them, and every action that touches a process must pass it.</li>
+                <li><b>Only after you choose:</b> cleanup scans first and deletes only what you tick, in 28 known places, skipping anything newer than 24 hours or in use.</li>
+                <li><b>Always reversible:</b> startup entries, services and power plans changed by PC Workman or hck_GPT have UNDO, and a history of every change.</li>
+            </ul>
+            <p>The code is open (GPL-3.0), more than 1,000 automated tests run before each release, and the CHANGELOG lists every safety bug we found and fixed.</p>
+        </div>
+
+        <div class="toc">
+            <b>In this guide</b>
+            <ol>
+                <li><a href="#principle">The principle: three groups, no fourth</a></li>
+                <li><a href="#never">What PC Workman never touches</a></li>
+                <li><a href="#cleanup">Cleanup: scan, choose, then delete</a></li>
+                <li><a href="#processes">Processes: one guard for every action</a></li>
+                <li><a href="#incidents">The bugs that wrote the rules</a></li>
+                <li><a href="#undo">Startup, services, power plans: always undo</a></li>
+                <li><a href="#verify">How you can check all of this yourself</a></li>
+                <li><a href="#honest">One developer: the honest part</a></li>
+                <li><a href="#faq">Short answers</a></li>
+            </ol>
+        </div>
+
+        <h2 id="principle">The principle: three groups, no fourth</h2>
+        <p>Most "PC optimizer" horror stories have the same shape: the tool changed something you did not see, and there was no way back. So the rule we build on is about the <b>kind</b> of action, not its size:</p>
+        <ol class="steps">
+            <li><b>Read-only.</b> Monitoring, history, health reports, drivers, hck_GPT explanations. Most of PC Workman is here and cannot change anything.</li>
+            <li><b>Reversible.</b> Startup entries, services, power plans, process priority, a suspended background app. The state before is saved, and UNDO puts it back.</li>
+            <li><b>Your choice, shown first.</b> Deleting files. You see the list and the size, you tick, then it happens. Anything that can be kept in the Recycle Bin goes there.</li>
+        </ol>
+        <p>If an action fits none of these, PC Workman does not have it. That is why there is no registry cleaner, no "debloat" button and no driver updater.</p>
+
+        <aside id="never" class="safety" role="note" aria-label="Safety">
+            <b class="h">&#9888; Safety rule 1: what PC Workman never touches</b>
+            <ul>
+                <li><b>No registry cleaning.</b> Microsoft does not support registry cleaners and warns they can make Windows unbootable. PC Workman only reads the registry, and writes only the documented startup flags that Task Manager itself uses.</li>
+                <li><b>No system files, no WinSxS deletion by hand, no drivers.</b> PC Workman installs no kernel driver of its own and never removes one.</li>
+                <li><b>No switching off Windows Update, Defender, Memory Integrity or other security features.</b> hck_GPT explains them; it does not change them.</li>
+                <li><b>Never touches anti-cheat or Windows-critical processes</b>: about 35 anti-cheat executables (Vanguard, EasyAntiCheat, BattlEye, FACEIT and more), about 30 system processes (dwm, explorer, csrss, lsass, services, Defender) and PC Workman itself.</li>
+                <li><b>Never your passwords, browsing history or cookies.</b> Browser cleanup is limited to the page cache.</li>
+            </ul>
+        </aside>
+
+        <h2 id="cleanup">Cleanup: scan, choose, then delete</h2>
+        <p>Cleanup was rebuilt from scratch in version 1.9.3 around one idea: a cleaner should be boring. It knows exactly 28 places where Windows, browsers, games and tools leave files that are safe to remove, and nothing outside them.</p>
+        <aside class="safety" role="note" aria-label="Safety">
+            <b class="h">&#9888; Safety rule 2: how a file gets deleted</b>
+            <ol>
+                <li><b>Scan first, nothing deleted during a scan.</b> You see every category with its size before anything happens.</li>
+                <li><b>Nothing is deleted unless you tick it.</b></li>
+                <li><b>Files newer than 24 hours or in use are skipped</b>, so a running program or a game's next start never finds its files gone.</li>
+                <li><b>Browser caches only while the browser is closed</b>, and only the cache: never passwords, history or cookies.</li>
+                <li><b>Your own files go to the Recycle Bin.</b> Big files from Downloads are never ticked by default and are moved, not destroyed.</li>
+                <li><b>Developer caches</b> (package managers, build tools) are shown but never ticked by default: deleting them is safe but costs a slow re-download.</li>
+                <li><b>Windows component cleanup</b> runs Microsoft's own <code>DISM /StartComponentCleanup</code>, only with administrator rights and after a confirmation, and <b>never with <code>/ResetBase</code></b>, which would make installed updates impossible to uninstall.</li>
+                <li><b>A receipt</b> records free space before and after, and what was removed.</li>
+            </ol>
+        </aside>
+        <p><b>Duplicates</b> follow the same rule set: files are compared by size, then by a hash of the first and last 64 KB, then by a full SHA-256, so two files are only called duplicates when they really are. The oldest copy of each group stays and <b>cannot be ticked</b>; nothing is ticked by itself; ticked copies go to the Recycle Bin after a confirmation. Program folders, AppData and hidden folders are never read.</p>
+
+        <h2 id="processes">Processes: one guard for every action</h2>
+        <p>PC Workman can do four things to a running process: suspend it (App Hibernation and TURBO), lower its priority, trim its memory (RAM Flush) or end it from the overlay. All four go through one function, <code>is_protected()</code>, at the lowest level, so no button, setting or future feature can skip it.</p>
+        <ul>
+            <li><b>TURBO never suspends the window you are using</b>, nor any process of the same app family. Suspension is limited to known background apps.</li>
+            <li><b>Suspended processes are written to disk.</b> If PC Workman crashes or is killed while something is frozen, the next start wakes it.</li>
+            <li><b>TURBO</b> remembers every service and power plan it changed, on disk, and restores them on the next start if the session ended unexpectedly.</li>
+            <li><b>Games stay optimizable, anti-cheat does not.</b> <code>VALORANT.exe</code> can get priority; <code>vgc.exe</code> is never touched.</li>
+        </ul>
+
+        <h2 id="incidents">The bugs that wrote the rules</h2>
+        <p>Safety rules are easy to write after the fact. These are three of ours, with the incident that made each one necessary. All three are in the public CHANGELOG.</p>
+        <div class="proof">
+            <b class="h">Incident 1 &middot; v1.8.1 &middot; the League kick</b>
+            <p>A tester was kicked from League of Legends while PC Workman was running and suspected the optimizer had frozen Riot Vanguard. Suspending or trimming an anti-cheat can look like tampering and risk a ban. <b>Rule:</b> one authoritative list of about 35 anti-cheat executables and drivers, checked by every process action. Games stay optimizable; their anti-cheat engines never are.</p>
+        </div>
+        <div class="proof">
+            <b class="h">Incident 2 &middot; v1.8.2 &middot; the white screen</b>
+            <p>In long sessions App Hibernation could suspend a process Windows needs to draw the screen (dwm.exe) or the desktop itself (explorer.exe). The result was a frozen system that needed a restart. <b>Rule:</b> the same guard now covers about 30 Windows-critical processes and PC Workman itself, and because all four process actions share it, one fix hardened all of them. Regression tests block 13 critical processes and confirm normal apps and games are still optimizable.</p>
+        </div>
+        <div class="proof">
+            <b class="h">Incident 3 &middot; Auto RAM Flush &middot; the loop that did nothing</b>
+            <p>Above 75% RAM, Auto RAM Flush trimmed every process about once a minute. We measured it on an 8 GB machine: +428 MB free right after a flush, and 267 MB less than before it just 20 seconds later, because Windows pulled the memory straight back. <b>Rule:</b> an action that does not last is not repeated. It now waits 5 minutes after a flush and up to 30 when the effect fades. This is also why we tell people that <a href="../why-is-my-ram-usage-so-high/">RAM cleaners rarely help</a>.</p>
+        </div>
+
+        <h2 id="undo">Startup, services, power plans: always undo</h2>
+        <ul>
+            <li><b>Startup entries</b> are switched off the way Task Manager does it (the StartupApproved flag), not deleted. Task Manager shows the same state and can turn them back on; so can UNDO. Only for an old-style entry that has no such flag is the entry removed, with its command line saved so it can be put back.</li>
+            <li><b>Services</b> changed by hck_GPT are set to Manual, not Disabled, and the start type each one had is saved, so UNDO restores it exactly and starts the service if it was running. TURBO stops services only for its session and restores them afterwards.</li>
+            <li><b>hck_GPT</b> can propose a change and make it only after your yes. Every decision lands in a history with its UNDO, kept even after you undo it, so you can always see what changed and when.</li>
+            <li><b>"Delete my data"</b> asks for confirmation and runs on the next start, so nothing is removed while the app is still using it.</li>
+        </ul>
+
+        <aside class="safety" role="note" aria-label="Safety">
+            <b class="h">&#9888; Safety rule 3: before you trust any optimizer, including this one</b>
+            <ul>
+                <li>Create a restore point before the first big change. Windows makes it in a minute.</li>
+                <li>Read what will change before you click. If a tool will not show you, do not run it.</li>
+                <li>Prefer tools that turn things off over tools that delete them.</li>
+                <li>Check that the change can be undone, and where the list of changes is.</li>
+            </ul>
+        </aside>
+
+        <h2 id="verify">How you can check all of this yourself</h2>
+        <p>Trust should not depend on believing a website. Every rule above can be checked:</p>
+        <ul>
+            <li><b>The code</b> is public under GPL-3.0 on <a href="https://github.com/HuckleR2003/PC_Workman_HCK" rel="noopener" target="_blank">GitHub</a>. The never-touch list is one file, <code>core/protected_processes.py</code>; the cleanup rules are at the top of <code>core/cleanup.py</code>.</li>
+            <li><b>The tests</b>: more than 1,000 automated tests run before each release, including the regression tests for the incidents above.</li>
+            <li><b>The history</b>: the CHANGELOG records each safety bug with its cause and fix, not only new features.</li>
+            <li><b>Your data</b>: everything stays on your PC. <a href="/features/privacy-data/">Privacy &amp; data</a> shows every file PC Workman keeps, and the <a href="/SECURITY_report.html">security report</a> lists what the program can and cannot do.</li>
+        </ul>
+
+        <h2 id="honest">One developer: the honest part</h2>
+        <p>PC Workman is built by one person, Marcin Firmuga, at HCK Labs. Reviews and AI summaries name that as the biggest risk, and that is fair: one person cannot test every PC in the world. So the answer is not "trust me". It is a design where a mistake cannot become damage: no irreversible action without your choice, one guard that every process action must pass, tests that fail if a protected process ever becomes touchable, and a public record of every bug. If you find something that does not follow these rules, <a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues" rel="noopener" target="_blank">report it on GitHub</a>; it gets fixed, tested and written down.</p>
+
+        <h2 id="faq">Short answers</h2>
+        <h3>Is PC Workman safe to use?</h3>
+        <p>Every action is read-only, reversible, or happens only after you choose it. It does not clean the registry, install drivers, or switch off security features, and one guard protects about 35 anti-cheat and about 30 Windows-critical processes from every process action. The code is open source under GPL-3.0.</p>
+        <h3>Can PC Workman get me banned in online games?</h3>
+        <p>It is designed not to. Anti-cheat executables and drivers (Vanguard, EasyAntiCheat, BattlEye, FACEIT and others) are on a list that every process action checks, so they are never suspended, deprioritized or trimmed. The game itself can still get priority.</p>
+        <h3>What does PC Workman's cleanup delete?</h3>
+        <p>Only what you tick, from 28 known places such as Windows temporary files, update leftovers and browser page caches. Files newer than 24 hours or in use are skipped, browser passwords, history and cookies are never touched, and your own files go to the Recycle Bin.</p>
+        <h3>Can I undo what PC Workman changed?</h3>
+        <p>Yes. Startup entries, services and power plans have UNDO and a history of every change. Startup entries are switched off the way Task Manager does it, and services keep a record of their previous start type.</p>
+        <h3>Does PC Workman clean the registry?</h3>
+        <p>No. Microsoft does not support registry cleaners, and the speed gain is negligible while the risk is real. PC Workman reads the registry and writes only the documented startup flags that Task Manager uses.</p>
+
+        <p class="sources">Sources: PC Workman source code on <a href="https://github.com/HuckleR2003/PC_Workman_HCK" rel="noopener" target="_blank">GitHub</a> (GPL-3.0), including <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/protected_processes.py" rel="noopener" target="_blank">core/protected_processes.py</a>, <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/cleanup.py" rel="noopener" target="_blank">core/cleanup.py</a> and the <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/CHANGELOG.md" rel="noopener" target="_blank">CHANGELOG</a>; <a href="https://pcworkman.dev/SECURITY_report.html">PC Workman security report</a>; Microsoft Learn, <a href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/clean-up-the-winsxs-folder" rel="noopener" target="_blank">Clean up the WinSxS folder (StartComponentCleanup and /ResetBase)</a>; Microsoft Support, <a href="https://support.microsoft.com/kb/2563254" rel="noopener" target="_blank">Support policy for registry cleaning utilities</a>.</p>
+
+        <nav class="guide-related" aria-label="Keep reading">
+            <h2>Keep reading</h2>
+            <ul>
+                <li><a href="../are-pc-cleaners-safe/">Are PC cleaners and optimizers safe? 10 rules a safe one follows</a></li>
+                <li><a href="../which-startup-apps-can-i-disable/">Which startup apps can I disable?</a></li>
+                <li><a href="../ktore-uslugi-windows-wylaczyc/index_en.html">Which Windows services can you disable?</a></li>
+                <li><a href="../why-is-my-ram-usage-so-high/">Why is my RAM usage so high?</a></li>
+                <li><a href="../jak-przyspieszyc-komputer/index_en.html">How to speed up your PC</a></li>
+            </ul>
+        </nav>
+
+        <div class="guide-cta">
+            <b>An optimizer you can read before you run.</b> Cleanup, TURBO, startup and services with a never-touch list, UNDO and open source code. <a href="../../download/">Download PC Workman for Windows</a>, free, no account. Or start with <a href="/features/cleanup/">how Cleanup works</a>.
+        </div>
+
+        <div class="author-card">
+            <a class="avatar-link" href="../../blog/profile.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="../../blog/profile.html">Marcin Firmuga</a></h4>
+                <div class="role">Developer of PC Workman &middot; HCK_Labs</div>
+                <p>I would rather ship an optimizer that frees 2 GB and never breaks anything than one that frees 20 GB and breaks one PC in a thousand. The one PC is somebody's only PC.</p>
+                <div class="author-links">
+                    <a href="/hck-labs/">HCK Labs</a>
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="../">Guides</a> &middot; <a href="../../index_en.html">PC Workman</a> &middot; <a href="../../download/">Download</a></p>
+    </footer>
+    <script src="/assets/js/topnav.js"></script>
+</body>
+</html>
