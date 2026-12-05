@@ -67,3 +67,9 @@ body { padding-top: var(--topnav-h); }
 /* Central in the top nav: violet, like its sidebar button (2026-11-22) */
 .gt-link.gt-central { color: #c4b5fd; font-weight: 600; }
 .gt-link.gt-central:hover { color: #fff; }
+
+/* About me: the author's face next to the label everything is published under. One small avatar,
+   so a reader on any page is one click from who built this. */
+.gt-link.gt-me { display: inline-flex; align-items: center; gap: .4rem; color: #fff; font-weight: 600; flex: 0 0 auto; padding: .2rem .62rem .2rem .25rem; border-radius: 999px; }
+.gt-link.gt-me img { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(255, 213, 74, .6); display: block; }
+.gt-link.gt-me.active { background: rgba(255, 255, 255, .1); }
