@@ -5,8 +5,16 @@
     <link>https://pcworkman.dev/blog/index_pl.html</link>
     <description>Polskie artykuły techniczne, poradniki Windows i historie wydań PC Workmana.</description>
     <language>pl</language>
-    <lastBuildDate>Sun, 29 Nov 2026 18:00:00 +0100</lastBuildDate>
+    <lastBuildDate>Sat, 05 Dec 2026 19:00:00 GMT</lastBuildDate>
     <atom:link href="https://pcworkman.dev/blog/feed_pl.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Z taksówki do pierwszej umowy programisty, w ostatnim miesiącu roku</title>
+      <link>https://pcworkman.dev/blog/from-taxi-to-developer/index_pl.html</link>
+      <guid isPermaLink="true">https://pcworkman.dev/blog/from-taxi-to-developer/index_pl.html</guid>
+      <pubDate>Sat, 05 Dec 2026 20:00:00 +0100</pubDate>
+      <description>1 grudnia 2026 pojechałem pociągiem do Warszawy i podpisałem pierwszą umowę jako programista. Cała droga z datami: szkoła i ChatGPT, prawie trzy stracone lata, magazyn, taksówka i około 700 zł wsparcia przez dwa lata.</description>
+    </item>
+
     <item>
       <title>Czego mój monitor komputera nauczył się o moim PC w sześć dni, i pięć rzeczy, w których się mylił</title>
       <link>https://pcworkman.dev/blog/pc-workman-1-9-8-what-it-learned/index_pl.html</link>

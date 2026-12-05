@@ -7,7 +7,15 @@
   <description>Three weekly series documenting the development of PC Workman, an AI-powered Windows system monitor: Monday Grind Blueprint, Wednesday Code Autopsy, Friday Shipped &amp; Scarred. By Marcin Firmuga, HCK_Labs.</description>
   <language>en</language>
   <managingEditor>kematex2202@gmail.com (Marcin Firmuga)</managingEditor>
-  <lastBuildDate>Sun, 29 Nov 2026 17:00:00 GMT</lastBuildDate>
+  <lastBuildDate>Sat, 05 Dec 2026 19:00:00 GMT</lastBuildDate>
+  <item>
+    <title>From a taxi to my first developer contract, in the last month of the year</title>
+    <link>https://pcworkman.dev/blog/from-taxi-to-developer/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/from-taxi-to-developer/</guid>
+    <pubDate>Sat, 05 Dec 2026 19:00:00 GMT</pubDate>
+    <description>On 1 December 2026 I took a train to Warsaw and signed my first contract as a junior developer. The whole road with dates: school and ChatGPT, almost three lost years, a warehouse, a taxi, and about 700 zł of support in two years.</description>
+  </item>
+
   <item>
     <title>What my PC monitor learned about my PC in six days, and five things it got wrong</title>
     <link>https://pcworkman.dev/blog/pc-workman-1-9-8-what-it-learned/</link>
