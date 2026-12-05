@@ -1,85 +1,313 @@
 <!-- Marcin HCK Firmuga -->
-<!-- HCK_Labs -> PC Workman roadmap do v2.1.0 -->
+<!-- HCK_Labs -> PC Workman roadmap, generated 2026-12-05 from CHANGELOG.md and the GitHub issues -->
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
-    <meta name="theme-color" content="#07080c">
-    <meta name="description" content="Roadmapa PC Workmana do wersji 2.1.0. Osiemnaście obszarów już dostarczonych i trzynaście kolejnych zaplanowanych, z rozdzieleniem gotowego kodu od planów.">
-    <meta name="author" content="Marcin Firmuga">
-    <link rel="canonical" href="https://pcworkman.dev/roadmap/index_pl">
-    <link rel="alternate" hreflang="en" href="https://pcworkman.dev/roadmap/">
-    <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/roadmap/index_pl">
-    <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/roadmap/">
-    <meta property="og:title" content="PC Workman: roadmapa do wersji 2.1.0">
-    <meta property="og:description" content="Co już działa w 1.9.8, co jest następne i co pozostaje planem. Publiczna roadmapa rozwijana przez jednego autora.">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://pcworkman.dev/roadmap/index_pl">
-    <meta property="og:locale" content="pl_PL">
-    <meta property="og:locale:alternate" content="en_US">
-    <meta property="og:image" content="https://pcworkman.dev/assets/images/og-technology.png">
-    <meta property="og:site_name" content="PC Workman">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:site" content="@hck_lab">
-    <title>PC Workman: roadmapa do wersji 2.1.0 | HCK_Labs</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../blog/series.css">
-    <link rel="stylesheet" href="/assets/css/topnav.css">
-    <script type="application/ld+json">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta name="theme-color" content="#0a0a0a">
+<title>Roadmapa PC Workmana: każde wydanie i co dalej | HCK_Labs</title>
+<meta name="description" content="Roadmapa PC Workmana: 1.9.9 w trakcie, 2.0 i 2.1 zaplanowane, PC Workman Central dla sal od 10 do 60 komputerów i każde wydanie od 1.0.0 z października 2025, z linkami do funkcji i issues na GitHubie.">
+<meta name="author" content="Marcin Firmuga">
+<link rel="canonical" href="https://pcworkman.dev/roadmap/index_pl">
+<link rel="alternate" hreflang="en" href="https://pcworkman.dev/roadmap/">
+<link rel="alternate" hreflang="pl" href="https://pcworkman.dev/roadmap/index_pl">
+<link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/roadmap/">
+<meta property="og:title" content="Roadmapa PC Workmana: każde wydanie i co dalej | HCK_Labs">
+<meta property="og:description" content="Roadmapa PC Workmana: 1.9.9 w trakcie, 2.0 i 2.1 zaplanowane, PC Workman Central dla sal od 10 do 60 komputerów i każde wydanie od 1.0.0 z października 2025, z linkami do funkcji i issues na GitHubie.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pcworkman.dev/roadmap/index_pl.html">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:image" content="https://pcworkman.dev/assets/images/og-technology.png">
+<meta property="og:site_name" content="PC Workman">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@hck_lab">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/blog/series.css">
+<link rel="stylesheet" href="/assets/css/topnav.css">
+<style>
+  .rm { max-width: 1240px; margin: 0 auto; padding: 4.6rem 1.25rem 3rem; }
+  .rm-hero { text-align: center; max-width: 820px; margin: 0 auto; }
+  .rm-hero .brand { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .3em; color: var(--text-dim); text-transform: uppercase; }
+  .rm-hero h1 { font-size: clamp(2rem, 4.6vw, 3rem); font-weight: 900; margin: .5rem 0 .6rem; }
+  .rm-hero p { color: var(--text-secondary); }
+  .rm-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; margin: 1.1rem 0 0; padding: 0; list-style: none; }
+  .rm-stats li { font-family: var(--font-mono); font-size: .74rem; color: #c3cbd6; padding: .3rem .75rem; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-card); }
+  .rm-stats b { color: #a3e635; }
+  .rm-jump { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin: 1.4rem 0 0; }
+  .rm-jump a { font-size: .84rem; padding: .4rem .8rem; border-radius: 8px; border: 1px solid var(--border); color: #dfe5ee; }
+  .rm-jump a:hover { border-color: #a3e635; text-decoration: none; }
+  .rm section { margin-top: 3.4rem; scroll-margin-top: 64px; }
+  .rm h2 { font-size: clamp(1.4rem, 2.8vw, 1.9rem); margin: 0 0 .3rem; }
+  .rm .sub { color: var(--text-secondary); margin: 0 0 1.2rem; }
+  .rm-era { font-family: var(--font-mono); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: #a3e635; margin: 2rem 0 .8rem; display: flex; align-items: center; gap: .7rem; }
+  .rm-era::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(163,230,53,.5), transparent); }
+  .rm-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: .8rem; align-items: start; }
+  .rc { background: var(--bg-card); border: 1px solid var(--border); border-top: 3px solid #a3e635; border-radius: 12px; padding: .85rem .95rem .8rem; scroll-margin-top: 70px; }
+  .rc header { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; margin-bottom: .45rem; }
+  .rc h3 { font-size: 1.12rem; margin: 0; color: #fff; }
+  .rc h3 small { display: block; font-size: .78rem; font-weight: 600; color: var(--text-secondary); margin-top: .1rem; }
+  .rc .st { font-family: var(--font-mono); font-size: .68rem; color: var(--text-dim); white-space: nowrap; }
+  .rc ul { list-style: none; margin: 0; padding: 0; }
+  .rc li { position: relative; padding: .28rem 0 .28rem 1rem; font-size: .88rem; line-height: 1.45; color: #d6dce5; border-top: 1px solid rgba(255,255,255,.05); }
+  .rc li:first-child { border-top: 0; }
+  .rc li::before { content: ""; position: absolute; left: 0; top: .72rem; width: 6px; height: 6px; border-radius: 50%; background: #a3e635; }
+  .rc li a { color: #e8edf4; text-decoration: underline; text-decoration-color: rgba(163,230,53,.45); text-underline-offset: 3px; }
+  .rc li a:hover { color: #a3e635; }
+  .rc .iss { font-family: var(--font-mono); font-size: .7rem; color: var(--text-dim); }
+  .rc details { margin-top: .35rem; }
+  .rc summary { cursor: pointer; list-style: none; display: inline-flex; gap: .4rem; align-items: center; font-size: .8rem; font-weight: 700; color: #a3e635; padding: .3rem .6rem; border: 1px solid rgba(163,230,53,.35); border-radius: 999px; }
+  .rc summary::-webkit-details-marker { display: none; }
+  .rc summary span { color: var(--text-dim); font-weight: 600; }
+  .rc details[open] summary { margin-bottom: .3rem; }
+  .rc summary:focus-visible, .rm a:focus-visible { outline: 2px solid #a3e635; outline-offset: 2px; }
+  .rc .rn { display: inline-block; margin-top: .5rem; font-size: .8rem; font-weight: 600; }
+  .rc.wip { border-top-color: #facc15; } .rc.wip li::before { background: #facc15; } .rc.wip .st { color: #facc15; }
+  .rc.next { border-top-color: #e11d2f; } .rc.next li::before { background: #e11d2f; } .rc.next .st { color: #f87171; }
+  .rc.later { border-top-color: #6b7280; } .rc.later li::before { background: #6b7280; }
+  .rc.central { border-top-color: #a78bfa; } .rc.central li::before { background: #a78bfa; } .rc.central .st { color: #c4b5fd; }
+  .rc.wip summary, .rc.next summary, .rc.later summary, .rc.central summary { color: #e6e6e6; border-color: rgba(255,255,255,.2); }
+  .rm-central { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.2rem; align-items: center; background: linear-gradient(135deg, rgba(167,139,250,.12), var(--bg-card) 60%); border: 1px solid rgba(167,139,250,.35); border-radius: 16px; padding: 1.3rem 1.4rem; }
+  .rm-central .btns { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .rm-btn { display: inline-block; padding: .6rem 1rem; border-radius: 10px; border: 1px solid rgba(167,139,250,.5); color: #fff; font-weight: 700; font-size: .9rem; }
+  .rm-btn:hover { background: rgba(167,139,250,.15); text-decoration: none; }
+  .rm-how { padding-left: 1.2rem; color: #d6dce5; } .rm-how li { margin: .35rem 0; }
+  .rm-foot { text-align: center; color: var(--text-dim); font-size: .85rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+  @media (max-width: 760px) { .rm-central { grid-template-columns: 1fr; } }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebPage",
+   "@id": "https://pcworkman.dev/roadmap/index_pl.html#page",
+   "url": "https://pcworkman.dev/roadmap/index_pl.html",
+   "name": "Roadmapa PC Workmana: każde wydanie i co dalej | HCK_Labs",
+   "description": "Roadmapa PC Workmana: 1.9.9 w trakcie, 2.0 i 2.1 zaplanowane, PC Workman Central dla sal od 10 do 60 komputerów i każde wydanie od 1.0.0 z października 2025, z linkami do funkcji i issues na GitHubie.",
+   "inLanguage": "pl",
+   "dateModified": "2026-12-05T22:00:00+01:00",
+   "isPartOf": {
+    "@type": "WebSite",
+    "name": "PC Workman",
+    "url": "https://pcworkman.dev/"
+   },
+   "about": {
+    "@id": "https://pcworkman.dev/#software"
+   },
+   "author": {
+    "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga"
+   },
+   "publisher": {
+    "@id": "https://pcworkman.dev/hck-labs/#organization"
+   },
+   "breadcrumb": {
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "PC Workman",
+      "item": "https://pcworkman.dev/index.html"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Roadmapa PC Workmana",
+      "item": "https://pcworkman.dev/roadmap/index_pl.html"
+     }
+    ]
+   }
+  },
+  {
+   "@type": "ItemList",
+   "name": "Wydane, wersja po wersji",
+   "itemListOrder": "https://schema.org/ItemListOrderDescending",
+   "numberOfItems": 24,
+   "itemListElement": [
     {
-      "@context": "https://schema.org",
-      "@type": "WebPage",
-      "name": "PC Workman: roadmapa do wersji 2.1.0",
-      "description": "Publiczna lista elementów dostarczonych i planowanych w PC Workmanie.",
-      "url": "https://pcworkman.dev/roadmap/index_pl.html",
-      "dateModified": "2026-11-06T00:00:00+01:00",
-      "inLanguage": "pl",
-      "isAccessibleForFree": true,
-      "translationOfWork": "https://pcworkman.dev/roadmap/",
-      "author": {
-        "@type": "Person",
-        "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
-        "name": "Marcin Firmuga",
-        "alternateName": "Marcin HCK Firmuga",
-        "url": "https://pcworkman.dev/hck-labs/",
-        "jobTitle": "Software developer",
-        "sameAs": [
-          "https://github.com/HuckleR2003",
-          "https://x.com/hck_lab",
-          "https://linkedin.com/in/marcinfirmuga",
-          "https://dev.to/huckler",
-          "https://hackernoon.com/u/huckler",
-          "https://medium.com/@MarcinFirmuga",
-          "https://linktr.ee/marcin_firmuga"
-        ]
-      },
-      "publisher": {
-        "@type": "Organization",
-        "@id": "https://pcworkman.dev/hck-labs/#organization",
-        "name": "HCK Labs",
-        "alternateName": "HCK_Labs",
-        "url": "https://pcworkman.dev/hck-labs/",
-        "logo": {
-          "@type": "ImageObject",
-          "url": "https://pcworkman.dev/assets/images/hck-labs-logo.png",
-          "width": 600,
-          "height": 600
-        },
-        "founder": {
-          "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga"
-        }
-      }
+     "@type": "ListItem",
+     "position": 1,
+     "url": "https://pcworkman.dev/roadmap/index_pl.html#v1-9-8",
+     "name": "PC Workman 1.9.8 What It Learned (2026-11-29)"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "url": "https://pcworkman.dev/roadmap/index_pl.html#v1-9-7",
+     "name": "PC Workman 1.9.7 Know Your PC (2026-11-28)"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "url": "https://pcworkman.dev/roadmap/index_pl.html#v1-9-3",
+     "name": "PC Workman 1.9.3 PC Cleanup Overhaul (2026-11-22)"
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "url": "https://pcworkman.dev/roadmap/index_pl.html#v1-9-2",
+     "name": "PC Workman 1.9.2 Centrum procesów, podróż w czasie, mapa PC (2026-11-21)"
+    },
+    {
+     "@type": "ListItem",
+     "position": 5,
+     "url": "https://pcworkman.dev/roadmap/index_pl.html#v1-9-0",
+     "name": "PC Workman 1.9.0 hck_GPT wyciąga wnioski (2026-11-17)"
+    },
+    {
+     "@type": "ListItem",
+     "position": 6,
+     "url": "https://pcworkman.dev/roadmap/index_pl.html#v1-8-8",
+     "name": "PC Workman 1.8.8 Pamięć aktywności (2026-11-16)"
+    },
+    {
+     "@type": "ListItem",
+     "position": 7,
+     "url": "https://pcworkman.dev/roadmap/index_pl.html#v1-8-7",
+     "name": "PC Workman 1.8.7 hck_GPT od nowa (2026-08-08)"
+    },
+    {
+     "@type": "ListItem",
+     "position": 8,
+     "url": "https://pcworkman.dev/roadmap/index_pl.html#v1-8-5",
+     "name": "PC Workman 1.8.5 Gotowość na upgrade (2026-07-21)"
+    },
+    {
+     "@type": "ListItem",
+     "position": 9,
+     "url": "https://pcworkman.dev/roadmap/index_pl.html#v1-8-2",
+     "name": "PC Workman 1.8.2 Poprawka zawieszeń (2026-07-09)"
+    },
+    {
+     "@type": "ListItem",
+     "position": 10,
+     "url": "https://pcworkman.dev/roadmap/index_pl.html#v1-8-1",
+     "name": "PC Workman 1.8.1 Uczy się na każdej maszynie (2026-07-05)"
+    },
+    {
+     "@type": "ListItem",
+     "position": 11,
+     "url": "https://pcworkman.dev/roadmap/index_pl.html#v1-8-0",
+     "name": "PC Workman 1.8.0 Smart Learning, w Sklepie (2026-06-22)"
+    },
+    {
+     "@type": "ListItem",
+     "position": 12,
+     "url": "https://pcworkman.dev/roadmap/index_pl.html#v1-7-9",
+     "name": "PC Workman 1.7.9 Widok zmaksymalizowany (2026-06-11)"
+    },
+    {
+     "@type": "ListItem",
+     "position": 13,
+     "url": "https://pcworkman.dev/roadmap/index_pl.html#v1-7-8",
+     "name": "PC Workman 1.7.8 Uczy się Twojej normy (2026-06-05)"
+    },
+    {
+     "@type": "ListItem",
+     "position": 14,
+     "url": "https://pcworkman.dev/roadmap/index_pl.html#v1-7-7",
+     "name": "PC Workman 1.7.7 Sterowniki-duchy (2026-06-02)"
+    },
+    {
+     "@type": "ListItem",
+     "position": 15,
+     "url": "https://pcworkman.dev/roadmap/index_pl.html#v1-7-6",
+     "name": "PC Workman 1.7.6 DeepMonitor i mapa (2026-05-29)"
+    },
+    {
+     "@type": "ListItem",
+     "position": 16,
+     "url": "https://pcworkman.dev/roadmap/index_pl.html#v1-7-5",
+     "name": "PC Workman 1.7.5 Intencje od społeczności (2026-05-25)"
+    },
+    {
+     "@type": "ListItem",
+     "position": 17,
+     "url": "https://pcworkman.dev/roadmap/index_pl.html#v1-7-4",
+     "name": "PC Workman 1.7.4 Centrum optymalizacji (2026-05-14)"
+    },
+    {
+     "@type": "ListItem",
+     "position": 18,
+     "url": "https://pcworkman.dev/roadmap/index_pl.html#v1-7-3",
+     "name": "PC Workman 1.7.3 Przewodnik na żywo (2026-05-02)"
+    },
+    {
+     "@type": "ListItem",
+     "position": 19,
+     "url": "https://pcworkman.dev/roadmap/index_pl.html#v1-7-2",
+     "name": "PC Workman 1.7.2 Mój PC, hybrydowe AI (2026-04-27)"
+    },
+    {
+     "@type": "ListItem",
+     "position": 20,
+     "url": "https://pcworkman.dev/roadmap/index_pl.html#v1-7-1",
+     "name": "PC Workman 1.7.1 Czysty kod, testy (2026-04-10)"
+    },
+    {
+     "@type": "ListItem",
+     "position": 21,
+     "url": "https://pcworkman.dev/roadmap/index_pl.html#v1-6-8",
+     "name": "PC Workman 1.6.8 Stats Engine v2 (2026-02-17)"
+    },
+    {
+     "@type": "ListItem",
+     "position": 22,
+     "url": "https://pcworkman.dev/roadmap/index_pl.html#v1-6-3",
+     "name": "PC Workman 1.6.3 Pierwszy .exe (2026-01-12)"
+    },
+    {
+     "@type": "ListItem",
+     "position": 23,
+     "url": "https://pcworkman.dev/roadmap/index_pl.html#v1-5-x",
+     "name": "PC Workman 1.5.x Dwa tryby (2025-12-17)"
+    },
+    {
+     "@type": "ListItem",
+     "position": 24,
+     "url": "https://pcworkman.dev/roadmap/index_pl.html#v1-0-x",
+     "name": "PC Workman 1.0.x Fundament diagnostyki (2025-10-27)"
     }
-    </script>
+   ]
+  },
+  {
+   "@type": "ItemList",
+   "name": "Co dalej",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "PC Workman 1.9.9: hck_GPT mówi mniej: około 20 wiadomości dziennie, pilne zawsze; Integralność pamięci: co zmienił Windows i ile to kosztowało w grach; Wysoki RAM jako stały element, nie codzienny alarm; Ustawienia zawsze dostępne w niskich oknach i na małych laptopach; Lista stron przewija się kółkiem, gdy się nie mieści; Strażnik zawieszeń: uśpiony PC nie jest już zgłaszany jako zawieszenie; Bez uwag o samym PC Workmanie, procesy Windows wyjaśniane raz dziennie"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "PC Workman 2.0.0: Sprawdzanie aktualizacji poza Microsoft Store; Sterowanie wentylatorami z bezpiecznikami, po etapie samego planowania; Fan Dashboard przebudowany dla czytelności, każda liczba zmierzona; Pełny przegląd polskiej i angielskiej wersji każdej strony; Odparkowanie rdzeni i podbicie priorytetu w TURBO, odwracalne; Doradca czyszczenia magazynu sterowników: stare paczki pokazane przed usunięciem; Monitor zostaje poniżej 5% CPU na słabym laptopie; 1000 definicji procesów, z 648 dziś; Więcej intencji hck_GPT, każda sprawdzona na prawdziwych pytaniach (dziś 119); Zrzuty i krótkie nagrania każdej funkcji na pcworkman.dev"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "PC Workman 2.1.0: Zakładka Narzędzia na Dashboardzie; Karteczki przypięte do pulpitu, z eksportem do .txt; hck_GPT proponuje krzywą wentylatorów z Twoich temperatur; Biblioteka ciężkich aplikacji: pakiety i launchery, które spowalniają PC; Język niemiecki, po polskim i angielskim; Więcej powitań w grach i easter eggów hck_GPT; macOS: wczesna dyskusja, bez obietnic"
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "name": "Central: Etap 1: 10 komputerów stabilnie na jednej maszynie admina; Etapy 2 do 4: 20, potem 40, potem 60 komputerów; Porównanie na żywo: ten jeden PC, na którym znany proces zachowuje się inaczej; Raporty z harmonogramem: dziennie, tygodniowo, miesięcznie, pierwszego dnia miesiąca; Nic nie wychodzi poza Twoją sieć oprócz jednego sprawdzenia licencji w miesiącu; Parowanie kodem, szyfrowane połączenie, agenci bez otwartych portów"
+    }
+   ]
+  }
+ ]
+}
+</script>
 </head>
-<body class="page-friday">
+<body>
     <nav class="global-topnav" id="globalTopnav" aria-label="Główna nawigacja">
-        <a class="gt-brand" href="/index.html">PC<span>_</span>Workman <span>/ roadmapa</span></a>
+        <a class="gt-brand" href="/index.html">PC<span>_</span>Workman <span>/ roadmap</span></a>
         <a class="gt-link gt-blog" href="/blog/index_pl.html">Blog</a>
         <a class="gt-link gt-white" href="/SECURITY_report_pl.html">Bezpieczeństwo</a>
         <a class="gt-link gt-white" href="/download/index_pl.html">Pobierz</a>
@@ -87,76 +315,429 @@
         <a class="gt-link gt-central" href="/central/index_pl.html">Central</a>
         <a class="gt-link" href="/guides/index_pl.html">Artykuły / Poradniki</a>
         <a class="gt-link gt-labs" href="/hck-labs/index_pl.html">HCK Labs</a>
+        <a class="gt-link gt-me" href="/blog/profile_pl.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">O mnie</a>
         <span class="gt-spacer"></span>
         <span class="gt-lang">
-            <a href="/roadmap/index_pl.html" class="active" data-lang="pl" lang="pl" aria-current="page">PL</a>
+            <a href="/roadmap/index_pl.html" class="active" aria-current="page" data-lang="pl" lang="pl">PL</a>
             <span class="gt-slash">/</span>
             <a href="/roadmap/" data-lang="en" lang="en">EN</a>
         </span>
     </nav>
-    <section class="hero">
-        <span class="day-badge day-friday">Build in public &middot; Wersja 1.9.3</span>
-        <h1>PC Workman<br>roadmapa do 2.1.0</h1>
-        <p class="tagline">Osiemnaście obszarów dostarczonych. Trzynaście pozostaje planem. Gotowy kod i przyszłość są oznaczone osobno.</p>
-    </section>
-    <main class="article">
-        <div class="callout">
-            <b>Stan na 29 listopada 2026:</b> projekt jest rozwijany przez jedną osobę. Bieżąca wersja to
-            1.9.8. Kolejność i zakres planów mogą się zmienić po testach i informacjach od użytkowników.
-        </div>
-        <h2>Dostarczone</h2>
-        <ol>
-            <li><strong>Lokalny asystent hck_GPT.</strong> 244 intencje w języku polskim i angielskim, każda z własną odpowiedzią, bez wymaganej usługi chmurowej.</li>
-            <li><strong>Nauka konkretnej maszyny.</strong> Linie bazowe temperatur dla pięciu rodzajów obciążenia oraz statystyczna kontrola napięć.</li>
-            <li><strong>Upgrade Readiness.</strong> Lokalna zgodność podzespołów, 264 CPU, 147 GPU, 60 chipsetów i 78 płyt.</li>
-            <li><strong>OVERCLOCK, Headroom Lab.</strong> Widok pokazujący ograniczenia zegarów oraz kontekst temperatur i zasilania.</li>
-            <li><strong>Fan Dashboard.</strong> Krzywe i profile wentylatorów jako planer; wentylatorami nadal steruje BIOS albo program producenta płyty.</li>
-            <li><strong>Protokoły optymalizacji.</strong> Pomiar przed i po działaniu zamiast ogólnej obietnicy przyspieszenia.</li>
-            <li><strong>Wykrywanie anomalii napięć.</strong> Mediana, MAD, zmodyfikowany Z-score i reguły kontroli procesu.</li>
-            <li><strong>Mapa podzespołów 2.5D.</strong> Widok elementów wykrytych w konkretnym komputerze.</li>
-            <li><strong>Nakładka w grze.</strong> Konfigurowalne metryki, FPS odczytywany z RTSS i brak przejmowania fokusu.</li>
-            <li><strong>Microsoft Store.</strong> Dystrybucja z polskim i angielskim interfejsem.</li>
-            <li><strong>Oczyszczanie 2.0.</strong> 28 znanych miejsc, duplikaty, każdy plik pokazany przed usunięciem.</li>
-            <li><strong>Testy stabilności.</strong> Procesor, pamięć i dysk pod obciążeniem, jeden werdykt po ludzku.</li>
-            <li><strong>DeepMonitor.</strong> Fałszywe czujniki oznaczone, norma wyuczona dla każdego obciążenia.</li>
-            <li><strong>Activity Memory.</strong> Historia, do której można wrócić, z zaznaczonymi aktualizacjami Windows.</li>
-            <li><strong>Centrum informacji o procesach.</strong> 648 procesów opisanych zwykłym językiem.</li>
-            <li><strong>hck_GPT proponuje, Ty decydujesz.</strong> Karta decyzji przy każdej zmianie i UNDO dla każdej.</li>
-            <li><strong>Monitoring i nauka.</strong> Wszystko, czego się nauczył, w jednym panelu z widokami (1.9.8).</li>
-            <li><strong>Nowy tryb mini.</strong> Zmierzone albo &bdquo;--&rdquo;, nic zmyślonego (1.9.8).</li>
-        </ol>
-        <h2>Następne w kolejce</h2>
-        <ol>
-            <li><strong>Pełna stabilność Fan Dashboard.</strong> Bezpieczne stosowanie ustawień i histereza.</li>
-            <li><strong>Dziesięć zbadanych optymalizacji.</strong> Każda odwracalna i opisana prostym językiem.</li>
-            <li><strong>Aktualizacje sterowników w aplikacji.</strong> Wykrycie, weryfikacja i instalacja.</li>
-            <li><strong>Sprawdzanie aktualizacji poza Microsoft Store.</strong></li>
-            <li><strong>Krzywa wentylatora proponowana przez hck_GPT</strong> na podstawie lokalnej historii temperatur.</li>
-            <li><strong>Biblioteka ciężkich aplikacji</strong> z wyjaśnieniem ich wpływu na system.</li>
-            <li><strong>Zużycie CPU poniżej 5 procent</strong> jako twardy cel dla samego monitora.</li>
-            <li><strong>1000 definicji procesów</strong>, startując z 648 dzisiaj.</li>
-            <li><strong>1400 intencji hck_GPT</strong> (dziś 244), każda sprawdzona na prawdziwych pytaniach.</li>
-        </ol>
-        <h2>Później</h2>
-        <ol start="10">
-            <li><strong><a href="/central/index_pl.html">PC Workman Central</a>.</strong> Stan sprzętu całej pracowni na jednym ekranie, w przygotowaniu.</li>
-            <li><strong>Język niemiecki</strong> po ustabilizowaniu polskiego i angielskiego.</li>
-            <li><strong>Więcej powitań dla wykrywanych gier.</strong></li>
-            <li><strong>Więcej ukrytych reakcji hck_GPT</strong> bez ujawniania słów wyzwalających.</li>
-        </ol>
-        <p>
-            Element na tej stronie jest „dostarczony” dopiero wtedy, gdy działa w opublikowanym kodzie. Sama
-            obecność w roadmapie nie jest obietnicą daty wydania.
-        </p>
-        <div class="guide-cta">
-            <b>Sprawdź to, co działa już dziś.</b>
-            <a href="../download/index_pl.html">Pobierz PC Workmana</a> albo
-            <a href="https://github.com/HuckleR2003/PC_Workman_HCK" target="_blank" rel="noopener">przejrzyj kod źródłowy</a>.
-        </div>
-    </main>
-    <footer class="foot">
-        <p>&copy; 2026 HCK_Labs &middot; <a href="../blog/profile_pl.html">Marcin Firmuga</a> &middot; <a href="../guides/index_pl.html">Poradniki</a></p>
-    </footer>
-    <script src="/assets/js/topnav.js"></script>
+<main class="rm">
+  <header class="rm-hero">
+    <div class="brand">HCK_Labs &middot; build in public</div>
+    <h1>Roadmapa PC Workmana</h1>
+    <p>Co powstaje teraz, co dalej i każde wydanie od pierwszego wpisu w changelogu 27 października 2025. Każda linia prowadzi do strony funkcji albo issue na GitHubie.</p>
+    <ul class="rm-stats"><li>bieżąca: <b>v1.9.8</b></li><li>pierwsza linia: <b>czerwiec 2025</b></li><li><b>24</b> wydań poniżej</li><li>w <b>Microsoft Store</b></li><li><b>87</b> issues na GitHubie</li></ul>
+    <nav class="rm-jump" aria-label="Roadmapa PC Workmana"><a href="#next">Co dalej</a><a href="#shipped">Wydane, wersja po wersji</a><a href="#central">PC Workman Central</a><a href="#how">Jak czytać</a></nav>
+  </header>
+
+  <section id="next" aria-labelledby="next-h">
+    <h2 id="next-h">Co dalej</h2>
+    <p class="sub">Oznaczone stanem, nie obiecane datą. 1.9.9 powstaje teraz.</p>
+    <div class="rm-row">
+      <article class="rc wip" id="v1-9-9" aria-labelledby="v1-9-9-h">
+        <header><h3 id="v1-9-9-h">v1.9.9 <small>W trakcie</small></h3><span class="st">W TRAKCIE</span></header>
+        <ul>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/70" target="_blank" rel="noopener">hck_GPT mówi mniej: około 20 wiadomości dziennie, pilne zawsze</a> <span class="iss">#70</span></li>
+          <li><a href="/guides/windows-11-memory-integrity-fps/index_pl.html">Integralność pamięci: co zmienił Windows i ile to kosztowało w grach</a> <a class="iss" href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/104" target="_blank" rel="noopener" aria-label="GitHub issue #104">#104</a></li>
+          <li><a href="/features/learning/index_pl.html">Wysoki RAM jako stały element, nie codzienny alarm</a> <a class="iss" href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/105" target="_blank" rel="noopener" aria-label="GitHub issue #105">#105</a></li>
+          <li>Ustawienia zawsze dostępne w niskich oknach i na małych laptopach</li>
+        </ul>
+        <details><summary>Rozszerz <span>+3</span></summary><ul>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/90" target="_blank" rel="noopener">Lista stron przewija się kółkiem, gdy się nie mieści</a> <span class="iss">#90</span></li>
+          <li>Strażnik zawieszeń: uśpiony PC nie jest już zgłaszany jako zawieszenie</li>
+          <li><a href="/features/hck-gpt/index_pl.html">Bez uwag o samym PC Workmanie, procesy Windows wyjaśniane raz dziennie</a></li>
+        </ul></details>
+      </article>
+      <article class="rc next" id="v2-0-0" aria-labelledby="v2-0-0-h">
+        <header><h3 id="v2-0-0-h">v2.0.0 <small>Zaplanowane</small></h3><span class="st">NASTĘPNE</span></header>
+        <ul>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/14" target="_blank" rel="noopener">Sprawdzanie aktualizacji poza Microsoft Store</a> <span class="iss">#14</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/69" target="_blank" rel="noopener">Sterowanie wentylatorami z bezpiecznikami, po etapie samego planowania</a> <span class="iss">#69</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/68" target="_blank" rel="noopener">Fan Dashboard przebudowany dla czytelności, każda liczba zmierzona</a> <span class="iss">#68</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/82" target="_blank" rel="noopener">Pełny przegląd polskiej i angielskiej wersji każdej strony</a> <span class="iss">#82</span></li>
+        </ul>
+        <details><summary>Rozszerz <span>+6</span></summary><ul>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/23" target="_blank" rel="noopener">Odparkowanie rdzeni i podbicie priorytetu w TURBO, odwracalne</a> <span class="iss">#23</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/95" target="_blank" rel="noopener">Doradca czyszczenia magazynu sterowników: stare paczki pokazane przed usunięciem</a> <span class="iss">#95</span></li>
+          <li>Monitor zostaje poniżej 5% CPU na słabym laptopie <a class="iss" href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/106" target="_blank" rel="noopener" aria-label="GitHub issue #106">#106</a></li>
+          <li><a href="/features/process-center/index_pl.html">1000 definicji procesów, z 648 dziś</a> <a class="iss" href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/107" target="_blank" rel="noopener" aria-label="GitHub issue #107">#107</a></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/35" target="_blank" rel="noopener">Więcej intencji hck_GPT, każda sprawdzona na prawdziwych pytaniach (dziś 119)</a> <span class="iss">#35</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/72" target="_blank" rel="noopener">Zrzuty i krótkie nagrania każdej funkcji na pcworkman.dev</a> <span class="iss">#72</span></li>
+        </ul></details>
+      </article>
+      <article class="rc later" id="v2-1-0" aria-labelledby="v2-1-0-h">
+        <header><h3 id="v2-1-0-h">v2.1.0 <small>Później</small></h3><span class="st">PÓŹNIEJ</span></header>
+        <ul>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/77" target="_blank" rel="noopener">Zakładka Narzędzia na Dashboardzie</a> <span class="iss">#77</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/78" target="_blank" rel="noopener">Karteczki przypięte do pulpitu, z eksportem do .txt</a> <span class="iss">#78</span></li>
+          <li><a href="/features/fan-dashboard/index_pl.html">hck_GPT proponuje krzywą wentylatorów z Twoich temperatur</a></li>
+          <li>Biblioteka ciężkich aplikacji: pakiety i launchery, które spowalniają PC</li>
+        </ul>
+        <details><summary>Rozszerz <span>+3</span></summary><ul>
+          <li>Język niemiecki, po polskim i angielskim</li>
+          <li><a href="/features/games/index_pl.html">Więcej powitań w grach i easter eggów hck_GPT</a></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/46" target="_blank" rel="noopener">macOS: wczesna dyskusja, bez obietnic</a> <span class="iss">#46</span></li>
+        </ul></details>
+      </article>
+      <article class="rc central" id="vCentral" aria-labelledby="vCentral-h">
+        <header><h3 id="vCentral-h">Central <small>Dla sal i flot</small></h3><span class="st">CENTRAL</span></header>
+        <ul>
+          <li><a href="/central/plan/index_pl.html#scale">Etap 1: 10 komputerów stabilnie na jednej maszynie admina</a> <a class="iss" href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/108" target="_blank" rel="noopener" aria-label="GitHub issue #108">#108</a></li>
+          <li><a href="/central/plan/index_pl.html#scale">Etapy 2 do 4: 20, potem 40, potem 60 komputerów</a> <a class="iss" href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/113" target="_blank" rel="noopener" aria-label="GitHub issue #113">#113</a></li>
+          <li><a href="/central/plan/index_pl.html#compare">Porównanie na żywo: ten jeden PC, na którym znany proces zachowuje się inaczej</a> <a class="iss" href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/110" target="_blank" rel="noopener" aria-label="GitHub issue #110">#110</a></li>
+          <li><a href="/central/plan/index_pl.html#reports">Raporty z harmonogramem: dziennie, tygodniowo, miesięcznie, pierwszego dnia miesiąca</a> <a class="iss" href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/111" target="_blank" rel="noopener" aria-label="GitHub issue #111">#111</a></li>
+        </ul>
+        <details><summary>Rozszerz <span>+2</span></summary><ul>
+          <li><a href="/central/plan/index_pl.html#licence">Nic nie wychodzi poza Twoją sieć oprócz jednego sprawdzenia licencji w miesiącu</a> <a class="iss" href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/112" target="_blank" rel="noopener" aria-label="GitHub issue #112">#112</a></li>
+          <li><a href="/central/plan/index_pl.html#security">Parowanie kodem, szyfrowane połączenie, agenci bez otwartych portów</a> <a class="iss" href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/109" target="_blank" rel="noopener" aria-label="GitHub issue #109">#109</a></li>
+        </ul></details>
+      </article>
+    </div>
+  </section>
+
+  <section id="shipped" aria-labelledby="shipped-h">
+    <h2 id="shipped-h">Wydane, wersja po wersji</h2>
+    <p class="sub">Od najnowszych. Cztery linie na wydanie; „Rozszerz” pokazuje resztę. Pełne szczegóły są w changelogu. <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Pełny changelog &rarr;</a></p>
+    <h3 class="rm-era">Jesień 2026</h3>
+    <div class="rm-row">
+      <article class="rc done" id="v1-9-8" aria-labelledby="v1-9-8-h">
+        <header><h3 id="v1-9-8-h">v1.9.8 <small>What It Learned</small></h3><span class="st">2026-11-29</span></header>
+        <ul>
+          <li><a href="/features/learning/index_pl.html">Monitoring i nauka: wszystko, czego się nauczył, jeden panel z widokami</a></li>
+          <li><a href="/features/overlay/index_pl.html">Tryb minimalny od nowa: zmierzone albo „--”, nic zmyślonego</a></li>
+          <li><a href="/features/hck-gpt/index_pl.html">hck_GPT łączy w odpowiedziach to, czego nauczył się PC Workman</a></li>
+          <li><a href="/features/time-travel/index_pl.html">Twój typowy dzień: godziny i dni, kiedy PC pracuje</a></li>
+        </ul>
+        <details><summary>Rozszerz <span>+2</span></summary><ul>
+          <li><a href="/features/startup-manager/index_pl.html">Paczka ze Sklepu mówi wprost, co Windows pozwala jej zmienić</a></li>
+          <li>Poprawki przed wydaniem, po sprawdzeniu wszystkiego na prawdziwym oknie</li>
+        </ul></details>
+        <a class="rn" href="/blog/pc-workman-1-9-8-what-it-learned/index_pl.html">opis wydania &rarr;</a>
+      </article>
+      <article class="rc done" id="v1-9-7" aria-labelledby="v1-9-7-h">
+        <header><h3 id="v1-9-7-h">v1.9.7 <small>Know Your PC</small></h3><span class="st">2026-11-28</span></header>
+        <ul>
+          <li><a href="/features/health-report/index_pl.html">Jedna ocena zdrowia, migawki i Raport zdrowia</a></li>
+          <li><a href="/features/turbo/index_pl.html">Strona Turbo Boost: TURBO dostaje własną stronę</a></li>
+          <li><a href="/features/hck-gpt/index_pl.html">„Zapytaj hck_GPT” tam, gdzie ludzie nie wiedzą</a></li>
+          <li>542 codzienne pytania, 22 nowe odpowiedzi</li>
+        </ul>
+        <details><summary>Rozszerz <span>+5</span></summary><ul>
+          <li><a href="/features/process-center/index_pl.html">Co PC Workman wie o procesach</a></li>
+          <li><a href="/features/games/index_pl.html">Obciążenie GPU na AMD i Intelu, większa biblioteka sprzętu i gier</a></li>
+          <li><a href="/features/privacy-data/index_pl.html">Wczytanie danych ze starszej instalacji</a></li>
+          <li><a href="/features/time-travel/index_pl.html">Historia: długie przerwy jako banery, nie płaskie linie</a></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/25" target="_blank" rel="noopener">Pakiet TURBO kompletny: RAM Flush, plan zasilania, usługi, Process Guard</a> <span class="iss">#25</span></li>
+        </ul></details>
+        <a class="rn" href="/blog/pc-workman-1-9-7-know-your-pc/index_pl.html">opis wydania &rarr;</a>
+      </article>
+      <article class="rc done" id="v1-9-3" aria-labelledby="v1-9-3-h">
+        <header><h3 id="v1-9-3-h">v1.9.3 <small>PC Cleanup Overhaul</small></h3><span class="st">2026-11-22</span></header>
+        <ul>
+          <li><a href="/features/cleanup/index_pl.html">Cleanup 2.0: 28 znanych miejsc, każdy plik najpierw pokazany</a></li>
+          <li><a href="/features/hck-gpt/index_pl.html">hck_GPT proponuje, decydujesz jednym kliknięciem, UNDO dla każdej decyzji</a></li>
+          <li><a href="/features/stability-tests/index_pl.html">Testy stabilności, które coś testują: CPU, pamięć, dysk</a></li>
+          <li><a href="/features/overlay/index_pl.html">1% i 0,1% low FPS oraz profile gier</a></li>
+        </ul>
+        <details><summary>Rozszerz <span>+7</span></summary><ul>
+          <li><a href="/features/startup-manager/index_pl.html">Ile kosztuje każdy wpis autostartu i czas startu Windows</a></li>
+          <li><a href="/features/cleanup/index_pl.html">Duplikaty w folderach</a></li>
+          <li><a href="/features/deepmonitor/index_pl.html">DeepMonitor: fałszywe czujniki oznaczone, płyta, każdy rdzeń</a></li>
+          <li><a href="/features/time-travel/index_pl.html">Zmiany Windows i sterowników zaznaczone w Pamięci aktywności</a></li>
+          <li><a href="/features/privacy-data/index_pl.html">Usuń moje dane, w jednym miejscu</a></li>
+          <li><a href="/features/optimization-guide/index_pl.html">Centrum optymalizacji, przewodnik po funkcjach i podgląd danych</a></li>
+          <li>Licencja: GPL-3.0-only od tej wersji</li>
+        </ul></details>
+      </article>
+      <article class="rc done" id="v1-9-2" aria-labelledby="v1-9-2-h">
+        <header><h3 id="v1-9-2-h">v1.9.2 <small>Centrum procesów, podróż w czasie, mapa PC</small></h3><span class="st">2026-11-21</span></header>
+        <ul>
+          <li><a href="/features/process-center/index_pl.html">Centrum informacji o procesach: 648 procesów prostymi słowami</a></li>
+          <li><a href="/features/time-travel/index_pl.html">Podróż w czasie po własnej historii komputera</a></li>
+          <li><a href="/features/pc-map/index_pl.html">Mapa PC od nowa: podzespoły kolorowane temperaturą</a></li>
+          <li><a href="/features/games/index_pl.html">Biblioteka gier</a></li>
+        </ul>
+        <details><summary>Rozszerz <span>+4</span></summary><ul>
+          <li><a href="/features/health-report/index_pl.html">Mój PC, Cleanup, Raport zdrowia i Twój profil przerobione</a></li>
+          <li><a href="/features/optimization-guide/index_pl.html">Pasek boczny i Centrum optymalizacji</a></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/96" target="_blank" rel="noopener">Żaden wątek roboczy nie dotyka okna: cała klasa zawieszeń znika</a> <span class="iss">#96</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/89" target="_blank" rel="noopener">Sprawdzone przy skalowaniu 100% i 125%</a> <span class="iss">#89</span></li>
+        </ul></details>
+      </article>
+      <article class="rc done" id="v1-9-0" aria-labelledby="v1-9-0-h">
+        <header><h3 id="v1-9-0-h">v1.9.0 <small>hck_GPT wyciąga wnioski</small></h3><span class="st">2026-11-17</span></header>
+        <ul>
+          <li><a href="/features/hck-gpt/index_pl.html">hck_GPT wyciąga wnioski z tego, co zapisał PC Workman</a></li>
+          <li><a href="/features/hck-gpt/index_pl.html">Rozmowy w kilku turach</a></li>
+          <li>Notatki obserwacji: zapisz, zmień, porównaj</li>
+          <li>Pięć długich testów, jeden z 73 pytaniami z prawdziwego popołudnia</li>
+        </ul>
+        <details><summary>Rozszerz <span>+1</span></summary><ul>
+          <li>„Sprawdź aktualizacje” pokazuje zainstalowaną wersję</li>
+        </ul></details>
+      </article>
+      <article class="rc done" id="v1-8-8" aria-labelledby="v1-8-8-h">
+        <header><h3 id="v1-8-8-h">v1.8.8 <small>Pamięć aktywności</small></h3><span class="st">2026-11-16</span></header>
+        <ul>
+          <li><a href="/features/time-travel/index_pl.html">Pamięć aktywności: historia CPU, RAM i GPU</a></li>
+          <li><a href="/features/hck-gpt/index_pl.html">hck_GPT rozumie codzienne pytania, po sześciogodzinnym teście</a></li>
+          <li><a href="/features/optimization-guide/index_pl.html">Przewodnik optymalizacji w 6 krokach</a></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/89" target="_blank" rel="noopener">Czytelny tekst: brakujący font, większy i sprawdzony</a> <span class="iss">#89</span></li>
+        </ul>
+        <details><summary>Rozszerz <span>+5</span></summary><ul>
+          <li>Start bez okna konsoli</li>
+          <li><a href="/features/services-manager/index_pl.html">Menedżer usług już nie skacze przy 125%</a></li>
+          <li><a href="/features/fan-dashboard/index_pl.html">Wentylatory: tylko zmierzone wartości</a></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/96" target="_blank" rel="noopener">Wolne zapytania do systemu poza wątkiem okna, znikają 15-sekundowe przestoje</a> <span class="iss">#96</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/81" target="_blank" rel="noopener">Program pamięta rozmiar okna, pozycję i ustawienia</a> <span class="iss">#81</span></li>
+        </ul></details>
+      </article>
+    </div>
+    <h3 class="rm-era">Lato 2026: Microsoft Store</h3>
+    <div class="rm-row">
+      <article class="rc done" id="v1-8-7" aria-labelledby="v1-8-7-h">
+        <header><h3 id="v1-8-7-h">v1.8.7 <small>hck_GPT od nowa</small></h3><span class="st">2026-08-08</span></header>
+        <ul>
+          <li><a href="/features/hck-gpt/index_pl.html">hck_GPT, największa przebudowa: routing semantyczny i prowadzone ścieżki</a></li>
+          <li>Proaktywny hck_GPT, który da się przetestować</li>
+          <li><a href="/features/optimization-guide/index_pl.html">Poradniki w aplikacji</a></li>
+          <li><a href="/features/turbo/index_pl.html">Paragony optymalizacji obejmują TURBO</a></li>
+        </ul>
+        <details><summary>Rozszerz <span>+2</span></summary><ul>
+          <li><a href="/features/process-center/index_pl.html">Biblioteka procesów z 485 do 521 wpisów</a></li>
+          <li>Paczka Sklepu: linki, działające skróty, ekran startowy zamiast pustki</li>
+        </ul></details>
+      </article>
+      <article class="rc done" id="v1-8-5" aria-labelledby="v1-8-5-h">
+        <header><h3 id="v1-8-5-h">v1.8.5 <small>Gotowość na upgrade</small></h3><span class="st">2026-07-21</span></header>
+        <ul>
+          <li><a href="/features/upgrade-readiness/index_pl.html">Gotowość na upgrade: czy ta część pasuje, offline (dziś 471 części: 264 procesory, 147 kart graficznych, 60 chipsetów)</a></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/93" target="_blank" rel="noopener">Biblioteka zgodności sprzętu offline</a> <span class="iss">#93</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/97" target="_blank" rel="noopener">Mój PC otwiera się szybko: budowany raz, potem pokazywany</a> <span class="iss">#97</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/100" target="_blank" rel="noopener">Jedno źródło wersji dla całej aplikacji</a> <span class="iss">#100</span></li>
+        </ul>
+        <details><summary>Rozszerz <span>+5</span></summary><ul>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/79" target="_blank" rel="noopener">Karta doradcy upgrade w Centrum optymalizacji</a> <span class="iss">#79</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/92" target="_blank" rel="noopener">Lista kontrolna upgrade w hck_GPT</a> <span class="iss">#92</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/98" target="_blank" rel="noopener">Strony trzymane w pamięci zamiast przebudowy</a> <span class="iss">#98</span></li>
+          <li>Strażnik zawieszeń: kolejne zawieszenie wskazuje dokładną linię</li>
+          <li><a href="/features/turbo/index_pl.html">Panel uzbrojonego TURBO, Fan Dashboard przebudowany</a></li>
+        </ul></details>
+      </article>
+      <article class="rc done" id="v1-8-2" aria-labelledby="v1-8-2-h">
+        <header><h3 id="v1-8-2-h">v1.8.2 <small>Poprawka zawieszeń</small></h3><span class="st">2026-07-09</span></header>
+        <ul>
+          <li>Krytyczne: naprawione całkowite zawieszenie systemu</li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/89" target="_blank" rel="noopener">Poprawka skalowania na małych ekranach i laptopach 125%</a> <span class="iss">#89</span></li>
+          <li>Uruchom jako administrator, opcjonalnie</li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/84" target="_blank" rel="noopener">Instalacja ze Sklepu zapisuje swoje dane</a> <span class="iss">#84</span></li>
+        </ul>
+        <details><summary>Rozszerz <span>+1</span></summary><ul>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/83" target="_blank" rel="noopener">Czujniki temperatur działają przy zamkniętych stronach</a> <span class="iss">#83</span></li>
+        </ul></details>
+      </article>
+      <article class="rc done" id="v1-8-1" aria-labelledby="v1-8-1-h">
+        <header><h3 id="v1-8-1-h">v1.8.1 <small>Uczy się na każdej maszynie</small></h3><span class="st">2026-07-05</span></header>
+        <ul>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/87" target="_blank" rel="noopener">Silnik nauki v3: uczy się na każdej maszynie, także bez dodatkowych czujników</a> <span class="iss">#87</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/85" target="_blank" rel="noopener">Twarda ochrona anty-cheat: optymalizator nigdy jej nie dotyka</a> <span class="iss">#85</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/86" target="_blank" rel="noopener">Menedżer autostartu: wyłączenia, które zostają</a> <span class="iss">#86</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/88" target="_blank" rel="noopener">Auto RAM Flush działa po restarcie</a> <span class="iss">#88</span></li>
+        </ul>
+        <details><summary>Rozszerz <span>+3</span></summary><ul>
+          <li>Jedna, stale działająca maszyna danych</li>
+          <li><a href="/features/deepmonitor/index_pl.html">20 odpowiedzi DeepMonitora w hck_GPT</a></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/80" target="_blank" rel="noopener">Wpisy OneDrive i iCloud zostają wyłączone</a> <span class="iss">#80</span></li>
+        </ul></details>
+      </article>
+      <article class="rc done" id="v1-8-0" aria-labelledby="v1-8-0-h">
+        <header><h3 id="v1-8-0-h">v1.8.0 <small>Smart Learning, w Sklepie</small></h3><span class="st">2026-06-22</span></header>
+        <ul>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/26" target="_blank" rel="noopener">W Microsoft Store od 1 lipca 2026</a> <span class="iss">#26</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/67" target="_blank" rel="noopener">Smart Learning: silniki podpięte do czatu, i się kumulują</a> <span class="iss">#67</span></li>
+          <li><a href="/features/overlay/index_pl.html">Nakładka w grach z wizualnym konfiguratorem</a></li>
+          <li><a href="/features/startup-manager/index_pl.html">Menedżer autostartu: wszystkie źródła</a></li>
+        </ul>
+        <details><summary>Rozszerz <span>+5</span></summary><ul>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/74" target="_blank" rel="noopener">Menedżer usług: konfigurator trybów i szybka konfiguracja</a> <span class="iss">#74</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/34" target="_blank" rel="noopener">Process Suspect Guard, mini antywirus offline</a> <span class="iss">#34</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/76" target="_blank" rel="noopener">Alerty temperatur względem Twojej normy, nie stałych progów</a> <span class="iss">#76</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/75" target="_blank" rel="noopener">hck_GPT korzysta z własnych silników nauki</a> <span class="iss">#75</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/71" target="_blank" rel="noopener">Około 300 znanych procesów od startu</a> <span class="iss">#71</span></li>
+        </ul></details>
+      </article>
+    </div>
+    <h3 class="rm-era">Wiosna 2026: wielkie przebudowy</h3>
+    <div class="rm-row">
+      <article class="rc done" id="v1-7-9" aria-labelledby="v1-7-9-h">
+        <header><h3 id="v1-7-9-h">v1.7.9 <small>Widok zmaksymalizowany</small></h3><span class="st">2026-06-11</span></header>
+        <ul>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/81" target="_blank" rel="noopener">Tryb zmaksymalizowany, od nowa</a> <span class="iss">#81</span></li>
+          <li>Dymki wykresu 2.0 i TOP 8 procesów</li>
+          <li><a href="/features/hck-gpt/index_pl.html">Panel hck_GPT na każdej zakładce</a></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/47" target="_blank" rel="noopener">Audyt: wycieki zasobów i martwy kod</a> <span class="iss">#47</span></li>
+        </ul>
+        <details><summary>Rozszerz <span>+1</span></summary><ul>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/50" target="_blank" rel="noopener">hck_GPT: zdublowane handlery, brakujące wzorce, 19 odczytów na wiadomość naprawione</a> <span class="iss">#50</span></li>
+        </ul></details>
+      </article>
+      <article class="rc done" id="v1-7-8" aria-labelledby="v1-7-8-h">
+        <header><h3 id="v1-7-8-h">v1.7.8 <small>Uczy się Twojej normy</small></h3><span class="st">2026-06-05</span></header>
+        <ul>
+          <li><a href="/features/learning/index_pl.html">Linia bazowa temperatur: normalna temperatura Twojego PC</a></li>
+          <li><a href="/features/deepmonitor/index_pl.html">Wykrywanie anomalii napięć metodą kontroli statystycznej</a></li>
+          <li>Interaktywny wykres na Dashboardzie</li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/64" target="_blank" rel="noopener">Historia czatu zostaje między stronami</a> <span class="iss">#64</span></li>
+        </ul>
+        <details><summary>Rozszerz <span>+2</span></summary><ul>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/65" target="_blank" rel="noopener">Paski HOT i TIP poprawione i zawijane</a> <span class="iss">#65</span></li>
+          <li>Audyt jakości: 6 modułów, 13 poprawek</li>
+        </ul></details>
+      </article>
+      <article class="rc done" id="v1-7-7" aria-labelledby="v1-7-7-h">
+        <header><h3 id="v1-7-7-h">v1.7.7 <small>Sterowniki-duchy</small></h3><span class="st">2026-06-02</span></header>
+        <ul>
+          <li><a href="/features/drivers/index_pl.html">Wykrywanie sterowników-duchów</a></li>
+          <li><a href="/features/drivers/index_pl.html">Zakładka sterowników: wszystko, przestarzałe, każde urządzenie w klasie</a></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/61" target="_blank" rel="noopener">Auto RAM Flush z listą wykluczeń procesów</a> <span class="iss">#61</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/62" target="_blank" rel="noopener">Wykluczenia przetrwają restart</a> <span class="iss">#62</span></li>
+        </ul>
+        <details><summary>Rozszerz <span>+3</span></summary><ul>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/58" target="_blank" rel="noopener">Przebudowa autostartu: wyłączanie bez usuwania, łatwe cofnięcie</a> <span class="iss">#58</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/44" target="_blank" rel="noopener">Pomysły społeczności jako nowe intencje</a> <span class="iss">#44</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/57" target="_blank" rel="noopener">Usługi: wyłączone nie są pokazywane jako do zatrzymania</a> <span class="iss">#57</span></li>
+        </ul></details>
+      </article>
+      <article class="rc done" id="v1-7-6" aria-labelledby="v1-7-6-h">
+        <header><h3 id="v1-7-6-h">v1.7.6 <small>DeepMonitor i mapa</small></h3><span class="st">2026-05-29</span></header>
+        <ul>
+          <li><a href="/features/deepmonitor/index_pl.html">DeepMonitor, przepisany od zera</a></li>
+          <li><a href="/features/pc-map/index_pl.html">Mapa podzespołów, nowa funkcja</a></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/37" target="_blank" rel="noopener">Pełny język polski i wybór języka</a> <span class="iss">#37</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/36" target="_blank" rel="noopener">System fontów na 100% interfejsu</a> <span class="iss">#36</span></li>
+        </ul>
+        <details><summary>Rozszerz <span>+2</span></summary><ul>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/43" target="_blank" rel="noopener">Ostateczny układ Ustawień</a> <span class="iss">#43</span></li>
+          <li>Pasek alertów HOT z ochroną przed spamem</li>
+        </ul></details>
+      </article>
+      <article class="rc done" id="v1-7-5" aria-labelledby="v1-7-5-h">
+        <header><h3 id="v1-7-5-h">v1.7.5 <small>Intencje od społeczności</small></h3><span class="st">2026-05-25</span></header>
+        <ul>
+          <li><a href="/features/hck-gpt/index_pl.html">13 nowych intencji hck_GPT z próśb społeczności</a></li>
+          <li>Pamięć sesji i osobny handler czatu</li>
+          <li><a href="/features/process-center/index_pl.html">Biblioteka procesów rośnie</a></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/22" target="_blank" rel="noopener">TURBO: zatrzymanie zbędnych usług Windows</a> <span class="iss">#22</span></li>
+        </ul>
+      </article>
+      <article class="rc done" id="v1-7-4" aria-labelledby="v1-7-4-h">
+        <header><h3 id="v1-7-4-h">v1.7.4 <small>Centrum optymalizacji</small></h3><span class="st">2026-05-14</span></header>
+        <ul>
+          <li><a href="/features/optimization-guide/index_pl.html">Centrum optymalizacji, pełna przebudowa</a></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/21" target="_blank" rel="noopener">TURBO: wstrzymanie nieaktywnych procesów w tle</a> <span class="iss">#21</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/24" target="_blank" rel="noopener">TURBO: automatyczna zmiana planu zasilania</a> <span class="iss">#24</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/33" target="_blank" rel="noopener">Trwałe metryki DeepMonitora dla hck_GPT</a> <span class="iss">#33</span></li>
+        </ul>
+      </article>
+      <article class="rc done" id="v1-7-3" aria-labelledby="v1-7-3-h">
+        <header><h3 id="v1-7-3-h">v1.7.3 <small>Przewodnik na żywo</small></h3><span class="st">2026-05-02</span></header>
+        <ul>
+          <li>Przewodnik na żywo, nowy moduł</li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/31" target="_blank" rel="noopener">12 nowych typów pytań dla hck_GPT</a> <span class="iss">#31</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/32" target="_blank" rel="noopener">Działająca tabela DeepMonitora z pamięcią</a> <span class="iss">#32</span></li>
+          <li>Skaner sprzętu i dane sesji</li>
+        </ul>
+      </article>
+      <article class="rc done" id="v1-7-2" aria-labelledby="v1-7-2-h">
+        <header><h3 id="v1-7-2-h">v1.7.2 <small>Mój PC, hybrydowe AI</small></h3><span class="st">2026-04-27</span></header>
+        <ul>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/18" target="_blank" rel="noopener">Mój PC: zakładka zdrowia</a> <span class="iss">#18</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/28" target="_blank" rel="noopener">Warstwa AI hck_GPT i silnik hybrydowy, opcjonalna lokalna Ollama</a> <span class="iss">#28</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/29" target="_blank" rel="noopener">Strona autostartu, Centrum przyspieszenia</a> <span class="iss">#29</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/30" target="_blank" rel="noopener">Menedżer usług Windows z integracją TURBO</a> <span class="iss">#30</span></li>
+        </ul>
+        <details><summary>Rozszerz <span>+4</span></summary><ul>
+          <li><a href="/features/drivers/index_pl.html">Strona Pierwsza konfiguracja i sterowniki</a></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/19" target="_blank" rel="noopener">Narzędzia czyszczenia systemu</a> <span class="iss">#19</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/20" target="_blank" rel="noopener">TURBO: Auto RAM Flush powyżej 75%</a> <span class="iss">#20</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/15" target="_blank" rel="noopener">Przyciski Dashboardu od nowa</a> <span class="iss">#15</span></li>
+        </ul></details>
+      </article>
+      <article class="rc done" id="v1-7-1" aria-labelledby="v1-7-1-h">
+        <header><h3 id="v1-7-1-h">v1.7.1 <small>Czysty kod, testy</small></h3><span class="st">2026-04-10</span></header>
+        <ul>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/16" target="_blank" rel="noopener">core/monitor.py zoptymalizowany</a> <span class="iss">#16</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/17" target="_blank" rel="noopener">Moduły hck_gpt zoptymalizowane</a> <span class="iss">#17</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/11" target="_blank" rel="noopener">Pokrycie testami i pakowanie</a> <span class="iss">#11</span></li>
+          <li>Panele TOP 5 procesów i animowany pasek</li>
+        </ul>
+      </article>
+    </div>
+    <h3 class="rm-era">Zima 2025 do 2026: początki</h3>
+    <div class="rm-row">
+      <article class="rc done" id="v1-6-8" aria-labelledby="v1-6-8-h">
+        <header><h3 id="v1-6-8-h">v1.6.8 <small>Stats Engine v2</small></h3><span class="st">2026-02-17</span></header>
+        <ul>
+          <li><a href="/features/time-travel/index_pl.html">HCK Stats Engine v2: długoterminowy zapis w SQLite</a></li>
+          <li><a href="/features/learning/index_pl.html">Monitoring i alerty: centrum statystyk z podróżą w czasie</a></li>
+          <li><a href="/features/overlay/index_pl.html">Nakładka CPU, RAM i GPU na pulpicie</a></li>
+          <li><a href="/features/hck-gpt/index_pl.html">System inteligencji hck_GPT</a></li>
+        </ul>
+        <details><summary>Rozszerz <span>+1</span></summary><ul>
+          <li>Dashboard bez opóźnień</li>
+        </ul></details>
+      </article>
+      <article class="rc done" id="v1-6-3" aria-labelledby="v1-6-3-h">
+        <header><h3 id="v1-6-3-h">v1.6.3 <small>Pierwszy .exe</small></h3><span class="st">2026-01-12</span></header>
+        <ul>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/1" target="_blank" rel="noopener">Pierwszy .exe PC Workmana, 19 stycznia 2026</a> <span class="iss">#1</span></li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/6" target="_blank" rel="noopener">Przebudowa Fan Dashboardu</a> <span class="iss">#6</span></li>
+          <li>Nowy system menu</li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/5" target="_blank" rel="noopener">Sterowanie chłodzeniem przygotowane, zapis wentylatorów odłożony do bezpiecznego</a> <span class="iss">#5</span></li>
+        </ul>
+        <details><summary>Rozszerz <span>+2</span></summary><ul>
+          <li>Pływający widżet monitora (1.6.1, 10 stycznia)</li>
+          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/8" target="_blank" rel="noopener">Poprawki jakości kodu od społeczności</a> <span class="iss">#8</span></li>
+        </ul></details>
+      </article>
+      <article class="rc done" id="v1-5-x" aria-labelledby="v1-5-x-h">
+        <header><h3 id="v1-5-x-h">v1.5.x <small>Dwa tryby</small></h3><span class="st">2025-12-17</span></header>
+        <ul>
+          <li>Architektura dwóch trybów: minimalny i pełne okno (1.5.7)</li>
+          <li>Nowoczesny Dashboard i strona zdrowia Twojego PC (1.5.0)</li>
+          <li>Pierwsza strona opcji optymalizacji</li>
+          <li>Zasobnik systemowy i lepsze śledzenie procesów (1.4.0)</li>
+        </ul>
+      </article>
+      <article class="rc done" id="v1-0-x" aria-labelledby="v1-0-x-h">
+        <header><h3 id="v1-0-x-h">v1.0.x <small>Fundament diagnostyki</small></h3><span class="st">2025-10-27</span></header>
+        <ul>
+          <li>1.0.0 Alpha Demo, 27 października 2025: pierwszy wpis w changelogu</li>
+          <li>1.0.6: rdzeń przepisany, pierwszy działający interfejs</li>
+          <li>Odczyty CPU, RAM i GPU na żywo</li>
+          <li><a href="/blog/from-a-warehouse-floor-to-the-microsoft-store/index_pl.html">Początek w czerwcu 2025 na laptopie z 2014 roku, po zmianach w magazynie</a></li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section id="central" aria-labelledby="central-h">
+    <div class="rm-central">
+      <div><h2 id="central-h">PC Workman Central</h2><p class="sub" style="margin:0">Ta sama nauka, na każdym komputerze w sali. Central jest w przygotowaniu, a jego założenia, etapy skali, model bezpieczeństwa i sprawdzanie licencji są spisane publicznie.</p></div>
+      <div class="btns"><a class="rm-btn" href="/central/index_pl.html">Czym jest Central &rarr;</a><a class="rm-btn" href="/central/plan/index_pl.html">Jak powstaje Central &rarr;</a></div>
+    </div>
+  </section>
+
+  <section id="how" aria-labelledby="how-h">
+    <h2 id="how-h">Jak czytać</h2>
+    <ul class="rm-how"><li>Zielone karty to wydane wersje. Każda linia pochodzi z changelogu tej wersji.</li><li>Numer w rodzaju #89 to issue na GitHubie. Otwarte są w planie, zamknięte to historia do przeczytania.</li><li>Nic tu nie ma daty, dopóki nie wyjdzie. Zaplanowany punkt może przejść do innej wersji; nigdy nie znika po cichu.</li><li>Chcesz coś na liście? Otwórz issue na GitHubie albo napisz do mnie.</li></ul>
+    <p><a class="rm-btn" style="border-color:rgba(163,230,53,.5)" href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/new" target="_blank" rel="noopener">Otwórz issue na GitHubie &rarr;</a></p>
+  </section>
+
+  <footer class="rm-foot"><p>Buduje Marcin „HCK” Firmuga, samodzielnie i publicznie &middot; <a href="/features/index_pl.html">Funkcje</a> &middot; <a href="/download/index_pl.html">Pobierz</a> &middot; <a href="/blog/profile_pl.html">O mnie</a></p></footer>
+</main>
+<script src="/assets/js/topnav.js"></script>
 </body>
 </html>
