@@ -98,7 +98,7 @@
         {
           "@type": "Question",
           "name": "Czy potrzebny jest internet albo konto w chmurze?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Nie. Wersja 1 działa tylko w sieci lokalnej. Każdy komputer paruje się kodem, a połączenie jest szyfrowane. Dane nie wychodzą z budynku." }
+          "acceptedAnswer": { "@type": "Answer", "text": "Nie do danych. Wersja 1 działa w sieci lokalnej albo w Twojej własnej zabezpieczonej sieci. Każdy komputer paruje się kodem, połączenie jest szyfrowane, a dane nie wychodzą z budynku. Jedyne połączenie na zewnątrz to Central sprawdzający licencję raz w miesiącu, tylko z komputera admina; agenci nigdy nie łączą się poza sieć." }
         },
         {
           "@type": "Question",
@@ -143,6 +143,7 @@
         <a class="gt-link gt-central" href="/central/index_pl.html">Central</a>
         <a class="gt-link" href="/guides/">Artykuły / Poradniki</a>
         <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
+        <a class="gt-link gt-me" href="/blog/profile_pl.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">O mnie</a>
         <span class="gt-sep"></span>
         <span class="gt-series">
             <span class="gt-series-label">SERIE:</span>
@@ -195,6 +196,7 @@
                 <li><a href="#already">Co już istnieje w PC Workman</a></li>
                 <li><a href="#first">Najpierw stabilność</a></li>
                 <li><a href="#plan">Plan, etap po etapie</a></li>
+                <li><a href="/central/plan/index_pl.html">Założenia: skala, porównanie, raporty, bezpieczeństwo, licencja &rarr;</a></li>
                 <li><a href="#rules">Zasady techniczne</a></li>
                 <li><a href="#risks">Ryzyka</a></li>
                 <li><a href="#compare">Central, Veyon, NetSupport School, NinjaOne</a></li>
@@ -263,7 +265,7 @@
             <li><b>Agent</b> to PC Workman działający bez okna na każdym komputerze. Zbiera lokalnie przez cały czas, uczy się normy tej maszyny i trzyma jej historię, nawet gdy Central jest wyłączony.</li>
             <li><b>Central</b> działa na komputerze administratora i tylko czyta z agentów.</li>
             <li><b>Parowanie kodem</b>, jak Bluetooth: kod na agencie, wpisany w Centralu. Połączenie jest szyfrowane kluczem z parowania, więc nikt inny w sieci nie przeczyta cudzego komputera.</li>
-            <li><b>Tylko sieć lokalna</b> w wersji 1. Bez chmury, bez kont. Dane nie wychodzą z budynku.</li>
+            <li><b>Tylko sieć lokalna</b> w wersji 1, albo Twoja zabezpieczona sieć dla miejsc na odległość. Żadna chmura nie przechowuje danych i nie wychodzą one z budynku. Jedyne konto to licencja w Centralu, sprawdzana raz w miesiącu. <a href="/central/plan/index_pl.html#licence">Jak działa sprawdzenie licencji</a>.</li>
             <li><b>Wersja 1 tylko do podglądu.</b> Bez zdalnego zamykania procesów, restartów i instalacji: zdalna akcja na czterdziestu komputerach to największe ryzyko dla pracowni. Zdalne akcje mogą przyjść później, za uprawnieniami i z dziennikiem.</li>
             <li><b>Cicha instalacja dla administratora:</b> instalator z parametrami (cicha instalacja, kod parowania), żeby czterdzieści komputerów nie oznaczało dnia klikania.</li>
         </ol>
@@ -311,7 +313,7 @@
         </ul>
 
         <h2 id="plan">Plan, etap po etapie</h2>
-        <p>Każdy etap kończy się czymś, co działa i co można pokazać.</p>
+        <p>Każdy etap kończy się czymś, co działa i co można pokazać. Skala rośnie w czterech etapach, <b>10, 20, 40 i 60 komputerów</b> na jednej maszynie admina, każdy dopiero po siedmiodniowym teście poprzedniego. <a href="/central/plan/index_pl.html#scale">Etapy i ich kryteria &rarr;</a></p>
         <ol class="ct-steps">
             <li><b>Stabilność PC Workman.</b> Audyt zamrażania, limity czasu, konsola tylko wtedy, gdy coś nie gra, i obsługa wielu rozdzielczości. To samo, czego wymaga każdy komputer w sali.</li>
             <li><b>Agent bez okna.</b> PC Workman działający jako cichy agent: zbiera, uczy się, trzyma historię, wystawia tylko odczyt. Parowanie kodem i szyfrowanie.</li>
@@ -381,7 +383,7 @@
             </details>
             <details>
                 <summary>Czy potrzebny jest internet albo konto w chmurze?</summary>
-                <p>Nie. Tylko sieć lokalna, parowanie kodem, szyfrowane połączenie. Dane nie wychodzą z budynku.</p>
+                <p>Nie do danych. Sieć lokalna albo Twoja zabezpieczona sieć, parowanie kodem, szyfrowane połączenie; dane nie wychodzą z budynku. Tylko Central sprawdza licencję raz w miesiącu. <a href="/central/plan/index_pl.html#licence">Szczegóły</a>.</p>
             </details>
             <details>
                 <summary>Czy może zdalnie restartować albo naprawiać komputery?</summary>

@@ -97,7 +97,7 @@
         {
           "@type": "Question",
           "name": "Does it need the internet or a cloud account?",
-          "acceptedAnswer": { "@type": "Answer", "text": "No. Version 1 works on the local network only. Each PC is paired with a code and the connection is encrypted. The data does not leave the building." }
+          "acceptedAnswer": { "@type": "Answer", "text": "Not for the data. Version 1 works on the local network or your own secured network. Each PC is paired with a code and the connection is encrypted, and the data does not leave the building. The only outside connection is Central checking its licence once a month, from the admin PC only; agents never connect outside." }
         },
         {
           "@type": "Question",
@@ -142,6 +142,7 @@
         <a class="gt-link gt-central" href="/central/">Central</a>
         <a class="gt-link" href="/guides/">Articles / Guides</a>
         <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
+        <a class="gt-link gt-me" href="/blog/profile.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">About me</a>
         <span class="gt-sep"></span>
         <span class="gt-series">
             <span class="gt-series-label">SERIES:</span>
@@ -194,6 +195,7 @@
                 <li><a href="#already">What already exists in PC Workman</a></li>
                 <li><a href="#first">Stability first</a></li>
                 <li><a href="#plan">The plan, step by step</a></li>
+                <li><a href="/central/plan/">Design notes: scale, comparison, reports, security, licence &rarr;</a></li>
                 <li><a href="#rules">Technical rules</a></li>
                 <li><a href="#risks">Risks</a></li>
                 <li><a href="#compare">Central, Veyon, NetSupport School, NinjaOne</a></li>
@@ -262,7 +264,7 @@
             <li><b>The agent</b> is PC Workman running without a window on every PC. It collects locally all the time, learns that machine's normal and keeps its history, even when Central is off.</li>
             <li><b>Central</b> runs on the admin's PC and only reads from the agents.</li>
             <li><b>Pairing with a code</b>, like Bluetooth: a code on the agent, typed into Central. The connection is encrypted with a key from the pairing, so nobody else on the network can read another PC.</li>
-            <li><b>Local network only</b> in version 1. No cloud, no accounts. The data does not leave the building.</li>
+            <li><b>Local network only</b> in version 1, or your own secured network for sites at a distance. No cloud stores the data, and it does not leave the building. The one account is the licence on Central, checked once a month. <a href="/central/plan/#licence">How the licence check works</a>.</li>
             <li><b>Version 1 is view only.</b> No remote killing of processes, restarts or installs: a remote action on forty PCs is the biggest risk a lab can take. Remote actions may come later, behind permissions and with a log.</li>
             <li><b>Quiet install for admins:</b> an installer with parameters (silent install, pairing code), so forty PCs are not a day of clicking.</li>
         </ol>
@@ -310,7 +312,7 @@
         </ul>
 
         <h2 id="plan">The plan, step by step</h2>
-        <p>Every step ends with something that works and can be shown.</p>
+        <p>Every step ends with something that works and can be shown. Scale grows in four stages, <b>10, 20, 40 and 60 PCs</b> on one admin machine, each one only after the previous passes a seven-day test. <a href="/central/plan/#scale">The stages and their criteria &rarr;</a></p>
         <ol class="ct-steps">
             <li><b>PC Workman stability.</b> The freeze audit, time limits, a console only when something is wrong, and support for many resolutions. The same things every PC in a lab needs.</li>
             <li><b>A windowless agent.</b> PC Workman running as a quiet agent: collects, learns, keeps history, exposes reading only. Pairing by code and encryption.</li>
@@ -380,7 +382,7 @@
             </details>
             <details>
                 <summary>Does it need the internet or a cloud account?</summary>
-                <p>No. Local network only, pairing with a code, encrypted connection. The data does not leave the building.</p>
+                <p>Not for the data. Local network or your own secured network, pairing with a code, encrypted connection; the data does not leave the building. Central alone checks its licence once a month. <a href="/central/plan/#licence">Details</a>.</p>
             </details>
             <details>
                 <summary>Can it restart or fix PCs remotely?</summary>
