@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<!-- HCK_Labs -> PC_Workman · Poradnik (PL) · Nie można włączyć integralności pamięci: niezgodne sterowniki, naprawione bezpiecznie -->
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integralność pamięci wyłączona: niezgodne sterowniki? Napraw bezpiecznie</title>
+    <meta name="description" content="Nie można włączyć integralności pamięci przez niezgodne sterowniki. Jak znaleźć sterownik, ustalić, który program go zainstalował, i usunąć go bez psucia Windows.">
+    <meta name="keywords" content="integralność pamięci niezgodne sterowniki, nie można włączyć integralności pamięci, izolacja rdzenia niezgodny sterownik, usunąć niezgodny sterownik windows 11, pnputil usuń sterownik, wdcsam64.sys, winring0">
+    <meta name="author" content="Marcin Firmuga">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="canonical" href="https://pcworkman.dev/guides/memory-integrity-incompatible-drivers/index_pl">
+    <link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/memory-integrity-incompatible-drivers/">
+    <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/memory-integrity-incompatible-drivers/index_pl">
+    <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/memory-integrity-incompatible-drivers/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="og:title" content="Nie da się włączyć integralności pamięci? Znajdź i bezpiecznie usuń sterownik">
+    <meta property="og:description" content="Windows podaje nazwę sterownika, ale nie mówi, skąd się wziął. Jak go namierzyć, zaktualizować albo bezpiecznie usunąć i czego nigdy nie kasować ręcznie.">
+    <meta property="og:url" content="https://pcworkman.dev/guides/memory-integrity-incompatible-drivers/index_pl">
+    <meta property="og:locale" content="pl_PL">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+    <meta property="article:published_time" content="2026-12-05T12:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-05T12:00:00+01:00">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../blog/series.css">
+    <link rel="stylesheet" href="/assets/css/topnav.css">
+    <style>
+        .tw { overflow-x:auto; }
+        .quick { border:1px solid #2f2558; border-left:3px solid #a78bfa; background:#0f0c1c; border-radius:10px; padding:1rem 1.2rem; margin:1.2rem 0 1.6rem; }
+        .quick b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#c4b5fd; margin-bottom:.4rem; }
+        .quick ol, .quick ul { margin:.5rem 0 0 1.2rem; }
+        .steps li { margin-bottom:.55rem; }
+        .safety { border:2px solid #facc15; border-left:8px solid #facc15; background:#2a2306; color:#fef9c3; border-radius:10px; padding:1rem 1.25rem; margin:1.6rem 0; box-shadow:0 0 0 1px rgba(250,204,21,.15), 0 6px 24px rgba(250,204,21,.08); }
+        .safety b.h { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.76rem; letter-spacing:2px; text-transform:uppercase; color:#1a1400; background:#facc15; border-radius:5px; padding:.25rem .65rem; margin-bottom:.6rem; }
+        .safety b { color:#fde68a; }
+        .safety b.h { color:#1a1400; }
+        .safety ul, .safety ol { margin:.45rem 0 0 1.2rem; }
+        .safety li { margin-bottom:.35rem; }
+        .safety a, .safety code { color:#fde047; }
+        .proof { border:1px solid #1f3b2c; border-left:3px solid #34d399; background:#07150f; border-radius:10px; padding:.9rem 1.2rem; margin:1.2rem 0; }
+        .proof b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#6ee7b7; margin-bottom:.4rem; }
+        .sources { font-size:.9rem; color:#9ca3af; }
+        .sources a { color:#c4b5fd; }
+        pre.cmd { background:#0b0b10; border:1px solid #26262f; border-radius:8px; padding:.7rem .9rem; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:.85rem; }
+    </style>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "headline": "Nie można włączyć integralności pamięci: niezgodne sterowniki, naprawione bezpiecznie",
+          "description": "Nie można włączyć integralności pamięci przez niezgodne sterowniki. Jak znaleźć sterownik, ustalić, który program go zainstalował, i usunąć go bez psucia Windows.",
+          "url": "https://pcworkman.dev/guides/memory-integrity-incompatible-drivers/index_pl",
+          "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://pcworkman.dev/guides/memory-integrity-incompatible-drivers/index_pl"
+          },
+          "datePublished": "2026-12-05T12:00:00+01:00",
+          "dateModified": "2026-12-05T12:00:00+01:00",
+          "inLanguage": "pl",
+          "isAccessibleForFree": true,
+          "keywords": "integralność pamięci niezgodne sterowniki, nie można włączyć integralności pamięci, izolacja rdzenia niezgodny sterownik, usunąć niezgodny sterownik windows 11, pnputil usuń sterownik, wdcsam64.sys, winring0",
+          "author": {
+            "@type": "Person",
+            "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+            "name": "Marcin Firmuga",
+            "url": "https://pcworkman.dev/hck-labs/",
+            "sameAs": [
+              "https://github.com/HuckleR2003",
+              "https://linkedin.com/in/marcinfirmuga",
+              "https://x.com/hck_lab"
+            ]
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "HCK Labs",
+            "url": "https://pcworkman.dev/"
+          },
+          "citation": [
+            "https://learn.microsoft.com/en-us/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity",
+            "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/design/microsoft-recommended-driver-block-rules",
+            "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/pnputil-command-syntax",
+            "https://support.microsoft.com/kb/5020779",
+            "https://support.microsoft.com/windows/security/threat-malware-protection/microsoft-defender-antivirus-alert-vulnerabledriver-winnt-winring0",
+            "https://learn.microsoft.com/en-us/answers/questions/5614312/how-to-resolve-the-incompatible-driver-issue",
+            "https://www.neowin.net/news/windows-1110-is-flagging-winring0-on-your-pc-monitoring-fan-control-apps-heres-why/",
+            "https://www.theregister.com/2022/10/26/microsoft_windows_driver_hvci_blocked_list/"
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Co znaczy „niezgodny sterownik” przy integralności pamięci?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Sterownik nie był pisany pod zasady, które egzekwuje integralność pamięci, na przykład pamięć jednocześnie zapisywalną i wykonywalną. Gdyby Windows włączył tę funkcję, sterownik by się nie załadował, więc Windows trzyma ją wyłączoną, dopóki sterownik nie zostanie zaktualizowany lub usunięty."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Czy usunięcie niezgodnego sterownika jest bezpieczne?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Tak, jeśli sterownik należy do sprzętu lub programu, którego już nie używasz, usuwasz go przez pnputil /delete-driver (a nie kasując plik .sys) i wcześniej utworzyłeś punkt przywracania. Nie usuwaj sterowników pamięci masowej, chipsetu ani karty graficznej, jeśli nie masz pewności."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Jak sprawdzić, który program zainstalował sterownik?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Uruchom pnputil /enum-drivers i sprawdź Provider Name dla oemNN.inf z listy Zabezpieczeń Windows, potem otwórz Właściwości > Szczegóły pliku .sys, żeby zobaczyć nazwę produktu. Ukryte urządzenia w Menedżerze urządzeń pokazują sprzęt, którego już nie ma."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Dlaczego nie mogę włączyć integralności pamięci po odinstalowaniu programu?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Deinstalatory często zostawiają pakiet sterownika w magazynie sterowników Windows. Usuń pozostały pakiet poleceniem pnputil /delete-driver oemNN.inf /uninstall, uruchom ponownie i przeskanuj w Szczegółach izolacji rdzenia."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Dlaczego Windows Defender oznacza WinRing0?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "WinRing0 to stary sterownik dostępu do sprzętu używany przez wiele programów do wentylatorów, RGB i monitoringu. Ma znaną lukę, więc od 2025 roku Defender zgłasza go jako VulnerableDriver:WinNT/Winring0. Zaktualizuj narzędzie albo je usuń."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body class="page-friday">
+
+    <nav class="global-topnav" id="globalTopnav" aria-label="Nawigacja główna">
+        <a class="gt-brand" href="/">PC<span>_</span>Workman <span>/ poradniki</span></a>
+        <a class="gt-link gt-blog" href="/blog/index_pl.html">Blog</a>
+        <a class="gt-link gt-white" href="/SECURITY_report_pl.html">Bezpieczeństwo</a>
+        <a class="gt-link gt-white" href="/download/index_pl.html">Pobierz</a>
+        <a class="gt-link" href="/features/index_pl.html">Funkcje</a>
+        <a class="gt-link gt-central" href="/central/index_pl.html">Central</a>
+        <a class="gt-link" href="/guides/index_pl.html">Artykuły / Poradniki</a>
+        <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
+        <a class="gt-link gt-me" href="/blog/profile_pl.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">O mnie</a>
+        <span class="gt-sep"></span>
+        <span class="gt-spacer"></span>
+        <span class="gt-lang">
+            <a href="/guides/memory-integrity-incompatible-drivers/index_pl.html" class="active" data-lang="pl" lang="pl" aria-current="page">PL</a>
+            <span class="gt-slash">/</span>
+            <a href="/guides/memory-integrity-incompatible-drivers/" data-lang="en" lang="en">EN</a>
+        </span>
+    </nav>
+
+    <section class="hero">
+        <span class="day-badge day-friday">Windows &middot; Bezpieczeństwo &middot; Sterowniki</span>
+        <h1>Nie można włączyć integralności pamięci: niezgodne sterowniki, naprawione bezpiecznie</h1>
+        <p class="tagline">„Rozwiąż problemy z niezgodnością sterowników i ponownie przeskanuj.” Windows mówi, że przeszkadza sterownik, podaje nazwę w rodzaju oem42.inf i resztę zostawia Tobie. Oto reszta.</p>
+    </section>
+
+    <main class="article">
+        <div class="meta">
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-12-05</span><span>&middot;</span><span>8 min czytania</span>
+        </div>
+
+        <div class="quick">
+            <b class="h">Krótka odpowiedź</b>
+            <p><b>Otwórz Zabezpieczenia Windows &gt; Zabezpieczenia urządzenia &gt; Szczegóły izolacji rdzenia &gt; Przejrzyj niezgodne sterowniki i zapisz „Opublikowaną nazwę” (oemNN.inf) oraz nazwę pliku sterownika.</b> Potem, w tej kolejności:</p>
+            <ol>
+                <li><b>Zaktualizuj</b> program lub urządzenie, które go zainstalowało, ze strony producenta.</li>
+                <li><b>Odinstaluj</b> program w Ustawienia &gt; Aplikacje, jeśli już go nie używasz.</li>
+                <li>Jeśli sterownik to pozostałość bez programu, <b>utwórz punkt przywracania</b> i usuń pakiet poleceniem <code>pnputil /delete-driver oemNN.inf /uninstall</code> w terminalu administratora. Uruchom ponownie i przeskanuj.</li>
+            </ol>
+            <p>Nigdy nie kasuj ręcznie plików <code>.sys</code> z <code>C:\Windows\System32\drivers</code>.</p>
+        </div>
+
+        <div class="toc">
+            <b>W tym poradniku</b>
+            <ol>
+                <li><a href="#why">Dlaczego sterownik blokuje integralność pamięci</a></li>
+                <li><a href="#find">Znajdź sterownik i jego właściciela</a></li>
+                <li><a href="#fix">Napraw, zaczynając od najbezpieczniejszego kroku</a></li>
+                <li><a href="#winring0">Przypadek WinRing0: wentylatory, RGB, monitoring</a></li>
+                <li><a href="#blocklist">Lista zablokowanych podatnych sterowników</a></li>
+                <li><a href="#stuck">Nadal nie działa?</a></li>
+                <li><a href="#workman">Gdzie pomaga PC Workman</a></li>
+                <li><a href="#faq">Krótkie odpowiedzi</a></li>
+            </ol>
+        </div>
+
+        <h2 id="why">Dlaczego sterownik blokuje integralność pamięci</h2>
+        <p>Przy włączonej <a href="../windows-11-memory-integrity-fps/index_pl.html">integralności pamięci</a> pamięć jądra nigdy nie jest jednocześnie zapisywalna i wykonywalna, a każdy sterownik jest sprawdzany przed załadowaniem. Sterownik napisany, zanim te zasady istniały, może je łamać. Gdyby Windows i tak włączył integralność pamięci, taki sterownik by się nie załadował, a urządzenie lub program przestałby działać, czasem komputer by nie wystartował. Dlatego Windows odmawia i zostawia przełącznik wyłączony.</p>
+        <p>Winne sterowniki to rzadko te, o których myślisz. Typowe źródła:</p>
+        <ul>
+            <li><b>Oprogramowanie do sprzętu, którego już nie masz</b>: stary dysk zewnętrzny, drukarka, przejściówka USB, program do synchronizacji telefonu. Urządzenia nie ma, pakiet sterownika zostaje. Często zgłaszany przykład to <code>wdcsam64.sys</code> ze starego oprogramowania do dysków Western Digital.</li>
+            <li><b>Programy do wentylatorów, RGB i monitoringu</b>, które czytają czujniki przez sterownik jądra, zwłaszcza starsze, oparte na WinRing0 (o tym niżej).</li>
+            <li><b>Stare anti-cheaty, VPN-y, wirtualne karty dźwiękowe i napędy</b>, które odinstalowano, ale zostawiły sterownik.</li>
+        </ul>
+
+        <h2 id="find">Znajdź sterownik i jego właściciela</h2>
+        <ol class="steps">
+            <li><b>Lista od Windows.</b> Zabezpieczenia Windows &gt; Zabezpieczenia urządzenia &gt; Szczegóły izolacji rdzenia &gt; Przejrzyj niezgodne sterowniki. Każdy wpis pokazuje plik sterownika (np. <code>xyz64.sys</code>), <b>Opublikowaną nazwę</b> (<code>oem42.inf</code>), nazwę oryginalną, datę i wersję. Zrób zrzut ekranu.</li>
+            <li><b>Kto go zrobił.</b> W terminalu (do odczytu nie trzeba administratora):
+<pre class="cmd">pnputil /enum-drivers</pre>
+            Znajdź pasującą <b>Published Name</b>. <b>Provider Name</b> i <b>Class Name</b> mówią, jaka firma i jaki rodzaj urządzenia. <code>dism /online /get-drivers /format:table</code> pokazuje to samo w tabeli.</li>
+            <li><b>Który program.</b> Kliknij prawym plik <code>.sys</code> w <code>C:\Windows\System32\drivers</code> &gt; Właściwości &gt; Szczegóły. Nazwa produktu i firma zwykle wprost nazywają program. Tylko patrz; nie kasuj i nie zmieniaj nazwy.</li>
+            <li><b>Czy urządzenie jeszcze jest?</b> Menedżer urządzeń &gt; Widok &gt; Pokaż ukryte urządzenia. Wyszarzone wpisy to urządzenia już niepodłączone; ich sterowniki to często szukane pozostałości (zobacz <a href="../ghost-drivers-windows/index_pl.html">sterowniki-duchy</a>).</li>
+        </ol>
+
+        <h2 id="fix">Napraw, zaczynając od najbezpieczniejszego kroku</h2>
+        <ol class="steps">
+            <li><b>Zaktualizuj.</b> Jeśli nadal używasz urządzenia lub programu, pobierz najnowszą wersję od producenta. Większość aktywnych firm od lat wydaje sterowniki zgodne z HVCI; niezgodny jest często po prostu stary.</li>
+            <li><b>Odinstaluj program.</b> Ustawienia &gt; Aplikacje &gt; Zainstalowane aplikacje. Porządny deinstalator usuwa też swój sterownik. Uruchom ponownie i sprawdź listę jeszcze raz.</li>
+            <li><b>Usuń pozostały pakiet sterownika.</b> Gdy programu już nie ma, a urządzenie zniknęło:
+                <ol>
+                    <li>Utwórz punkt przywracania: Start &gt; „Utwórz punkt przywracania” &gt; Utwórz.</li>
+                    <li>Otwórz Terminal jako administrator i uruchom, ze swoim numerem:
+<pre class="cmd">pnputil /delete-driver oem42.inf /uninstall</pre></li>
+                    <li>Jeśli Windows mówi, że sterownik jest w użyciu, najpierw ustal, co go używa, zanim sięgniesz po <code>/force</code>. Używaj <code>/force</code> tylko dla pakietu, o którym wiesz na pewno, że należy do sprzętu lub programu, którego już nie masz.</li>
+                    <li>Uruchom ponownie, potem Zabezpieczenia Windows &gt; Szczegóły izolacji rdzenia &gt; Skanuj ponownie.</li>
+                </ol>
+            </li>
+        </ol>
+
+        <aside class="safety" role="note" aria-label="Bezpieczeństwo">
+            <b class="h">&#9888; Bezpieczeństwo: czego nigdy nie usuwać</b>
+            <ul>
+                <li><b>Nigdy nie kasuj ręcznie plików <code>.sys</code> z <code>System32\drivers</code>.</b> Magazyn sterowników ma własną kopię i Windows może go zainstalować ponownie, albo gorzej: zniknie sterownik potrzebny do startu i Windows się nie uruchomi. <code>pnputil</code> usuwa pakiet w obsługiwany sposób.</li>
+                <li><b>Nie usuwaj sterowników klasy pamięć masowa, dysk, chipset, system ani karta graficzna</b>, chyba że masz pewność, że są od sprzętu, którego już nie ma. Dysk systemowy potrzebuje swojego sterownika.</li>
+                <li>Przed usunięciem sprawdź <b>Provider Name</b>. Jeśli to Microsoft, Intel, AMD albo NVIDIA, a nie masz pewności, aktualizuj zamiast kasować.</li>
+                <li>Zawsze najpierw punkt przywracania. Jeśli po usunięciu sterownika Windows nie wstaje, Uruchamianie zaawansowane &gt; Rozwiąż problemy &gt; Przywracanie systemu cofa zmianę.</li>
+                <li>Omijaj „naprawiacze sterowników” obiecujące rozwiązanie jednym kliknięciem. Instalują sterowniki z nieznanych źródeł, czyli dokładnie to ryzyko, przed którym chroni integralność pamięci.</li>
+            </ul>
+        </aside>
+
+        <h2 id="winring0">Przypadek WinRing0: wentylatory, RGB, monitoring</h2>
+        <p>WinRing0 to stary otwartoźródłowy sterownik, który pozwala programom bezpośrednio czytać i zapisywać rejestry sprzętu. Wiele programów do wentylatorów, RGB i monitoringu dołączało go latami. Ma znaną lukę, a od 2025 roku Microsoft Defender wykrywa go jako <b>VulnerableDriver:WinNT/Winring0</b>. Zgłoszenia wymieniały m.in. Fan Control, OpenRGB, LibreHardwareMonitor, MSI Afterburner i pakiety RGB producentów.</p>
+        <p>Rozwiązanie jest to samo: zaktualizuj narzędzie (kilka przeszło już na inne sterowniki) albo odinstaluj je, jeśli go nie potrzebujesz. Wyjątek w Defenderze sprawi, że narzędzie zadziała, ale dziura zostanie otwarta; to Twój świadomy wybór, nie naprawa.</p>
+
+        <h2 id="blocklist">Lista zablokowanych podatnych sterowników</h2>
+        <p>Niezależnie od zgodności Microsoft prowadzi listę sterowników legalnie podpisanych, ale znanych z wykorzystywania przez atakujących. W Windows 11 lista jest domyślnie włączona i egzekwowana, gdy działa integralność pamięci, Smart App Control albo tryb S. Aktualizuje się razem z Windows, zwykle raz lub dwa razy w roku. Sterownik z listy jest blokowany mimo ważnego podpisu, przez co stare narzędzie może przestać działać po aktualizacji. To znaczy, że lista działa.</p>
+
+        <h2 id="stuck">Nadal nie działa?</h2>
+        <ul>
+            <li><b>Lista jest pusta, a przełącznik nadal wyłączony</b>: uruchom ponownie dwa razy, potem sprawdź, czy w BIOS/UEFI jest włączona wirtualizacja (Intel VT-x albo AMD SVM). Bez niej nie ma hiperwizora, na którym działa integralność pamięci.</li>
+            <li><b>Sterownik wraca po usunięciu</b>: instaluje go ponownie jakiś program albo Windows Update. Znajdź i odinstaluj program albo ukryj aktualizację.</li>
+            <li><b>Potrzebujesz starego urządzenia</b>, a nowszego sterownika nie ma: wtedy to prawdziwa wymiana. Zostaw integralność pamięci wyłączoną, trzymaj Defendera i Smart App Control tam, gdzie się da, i wróć do tematu przy wymianie urządzenia.</li>
+        </ul>
+
+        <h2 id="workman">Gdzie pomaga PC Workman</h2>
+        <p>Widok <a href="/features/drivers/index_pl.html">Sterowniki</a> w PC Workman znajduje sterowniki-duchy po urządzeniach dawno odłączonych i ocenia wiek sterowników, których nadal używasz, więc prawdopodobne pozostałości widać bez wpisywania poleceń. Od następnej wersji PC Workman zapisuje też, kiedy Windows włącza lub wyłącza integralność pamięci. PC Workman nigdy sam nie usuwa sterownika i nie instaluje własnego sterownika jądra: nie dokłada niczego do listy, którą próbujesz wyczyścić.</p>
+
+        <h2 id="faq">Krótkie odpowiedzi</h2>
+        <h3>Co znaczy „niezgodny sterownik” przy integralności pamięci?</h3>
+        <p>Sterownik nie był pisany pod zasady, które egzekwuje integralność pamięci, na przykład pamięć jednocześnie zapisywalną i wykonywalną. Gdyby Windows włączył tę funkcję, sterownik by się nie załadował, więc Windows trzyma ją wyłączoną, dopóki sterownik nie zostanie zaktualizowany lub usunięty.</p>
+        <h3>Czy usunięcie niezgodnego sterownika jest bezpieczne?</h3>
+        <p>Tak, jeśli sterownik należy do sprzętu lub programu, którego już nie używasz, usuwasz go przez pnputil /delete-driver (a nie kasując plik .sys) i wcześniej utworzyłeś punkt przywracania. Nie usuwaj sterowników pamięci masowej, chipsetu ani karty graficznej, jeśli nie masz pewności.</p>
+        <h3>Jak sprawdzić, który program zainstalował sterownik?</h3>
+        <p>Uruchom pnputil /enum-drivers i sprawdź Provider Name dla oemNN.inf z listy Zabezpieczeń Windows, potem otwórz Właściwości &gt; Szczegóły pliku .sys, żeby zobaczyć nazwę produktu. Ukryte urządzenia w Menedżerze urządzeń pokazują sprzęt, którego już nie ma.</p>
+        <h3>Dlaczego nie mogę włączyć integralności pamięci po odinstalowaniu programu?</h3>
+        <p>Deinstalatory często zostawiają pakiet sterownika w magazynie sterowników Windows. Usuń pozostały pakiet poleceniem pnputil /delete-driver oemNN.inf /uninstall, uruchom ponownie i przeskanuj w Szczegółach izolacji rdzenia.</p>
+        <h3>Dlaczego Windows Defender oznacza WinRing0?</h3>
+        <p>WinRing0 to stary sterownik dostępu do sprzętu używany przez wiele programów do wentylatorów, RGB i monitoringu. Ma znaną lukę, więc od 2025 roku Defender zgłasza go jako VulnerableDriver:WinNT/Winring0. Zaktualizuj narzędzie albo je usuń.</p>
+
+        <p class="sources">Źródła: Microsoft Learn, <a href="https://learn.microsoft.com/en-us/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity" rel="noopener" target="_blank">Enable memory integrity</a>, <a href="https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/design/microsoft-recommended-driver-block-rules" rel="noopener" target="_blank">Microsoft recommended driver block rules</a> oraz <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/pnputil-command-syntax" rel="noopener" target="_blank">PnPUtil command syntax</a>; Microsoft Support, <a href="https://support.microsoft.com/kb/5020779" rel="noopener" target="_blank">KB5020779, lista zablokowanych podatnych sterowników</a> oraz <a href="https://support.microsoft.com/windows/security/threat-malware-protection/microsoft-defender-antivirus-alert-vulnerabledriver-winnt-winring0" rel="noopener" target="_blank">VulnerableDriver:WinNT/Winring0</a>; Microsoft Q&amp;A, <a href="https://learn.microsoft.com/en-us/answers/questions/5614312/how-to-resolve-the-incompatible-driver-issue" rel="noopener" target="_blank">How to resolve the incompatible driver issue</a>; Neowin, <a href="https://www.neowin.net/news/windows-1110-is-flagging-winring0-on-your-pc-monitoring-fan-control-apps-heres-why/" rel="noopener" target="_blank">Windows oznacza WinRing0 w programach do monitoringu i wentylatorów</a>; The Register, <a href="https://www.theregister.com/2022/10/26/microsoft_windows_driver_hvci_blocked_list/" rel="noopener" target="_blank">lista blokad nie była aktualizowana (2022)</a>.</p>
+
+        <nav class="guide-related" aria-label="Czytaj dalej">
+            <h2>Czytaj dalej</h2>
+            <ul>
+                <li><a href="../windows-11-memory-integrity-fps/index_pl.html">Integralność pamięci w Windows 11: ile kosztuje w grach</a></li>
+                <li><a href="../ghost-drivers-windows/index_pl.html">Sterowniki-duchy: sprzęt, który wyjąłeś lata temu</a></li>
+                <li><a href="../are-pc-cleaners-safe/index_pl.html">Czy programy do czyszczenia i optymalizacji są bezpieczne?</a></li>
+                <li><a href="../windows-errors/index_pl.html">Błędy Windows: od czego zacząć</a></li>
+                <li><a href="../what-is-this-process/index_pl.html">Co to za proces w Menedżerze zadań?</a></li>
+            </ul>
+        </nav>
+
+        <div class="guide-cta">
+            <b>Znajdź pozostałe sterowniki bez wpisywania poleceń.</b> PC Workman znajduje sterowniki-duchy po odłączonych urządzeniach i ocenia wiek sterowników, a nigdy niczego sam nie usuwa. <a href="../../download/index_pl.html">Pobierz na Windows</a>, za darmo, open source, bez konta.
+        </div>
+
+        <div class="author-card">
+            <a class="avatar-link" href="../../blog/profile_pl.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="../../blog/profile_pl.html">Marcin Firmuga</a></h4>
+                <div class="role">Twórca PC Workman &middot; HCK_Labs</div>
+                <p>Sterownik, który blokuje Twoją funkcję bezpieczeństwa, zwykle nie jest od niczego, co jeszcze masz. To drukarka z poprzedniego mieszkania.</p>
+                <div class="author-links">
+                    <a href="/hck-labs/">HCK Labs</a>
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="../index_pl.html">Poradniki</a> &middot; <a href="../../index.html">PC Workman</a> &middot; <a href="../../download/index_pl.html">Pobierz</a></p>
+    </footer>
+    <script src="/assets/js/topnav.js"></script>
+</body>
+</html>

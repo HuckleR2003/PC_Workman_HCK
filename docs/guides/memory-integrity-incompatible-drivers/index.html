@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<!-- HCK_Labs -> PC_Workman · Guide (EN) · Memory Integrity can&#x27;t be turned on: incompatible drivers, fixed safely -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Integrity Off: Incompatible Drivers? Fix It Safely (2026)</title>
+    <meta name="description" content="Memory Integrity can&#x27;t be turned on because of incompatible drivers. Find which driver it is, which program brought it, and remove it without breaking Windows.">
+    <meta name="keywords" content="memory integrity incompatible drivers, memory integrity is off incompatible driver, core isolation incompatible drivers, cannot turn on memory integrity, remove incompatible driver windows 11, pnputil delete driver, wdcsam64.sys, winring0 vulnerable driver">
+    <meta name="author" content="Marcin Firmuga">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="canonical" href="https://pcworkman.dev/guides/memory-integrity-incompatible-drivers/">
+    <link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/memory-integrity-incompatible-drivers/">
+    <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/memory-integrity-incompatible-drivers/index_pl">
+    <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/memory-integrity-incompatible-drivers/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="og:title" content="Memory Integrity can&#x27;t be turned on? Find and remove the driver safely">
+    <meta property="og:description" content="Windows names the driver, but not where it came from. How to trace it, update or remove it safely, and what never to delete by hand.">
+    <meta property="og:url" content="https://pcworkman.dev/guides/memory-integrity-incompatible-drivers/">
+    <meta property="og:locale" content="en_GB">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+    <meta property="article:published_time" content="2026-12-05T12:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-05T12:00:00+01:00">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../blog/series.css">
+    <link rel="stylesheet" href="/assets/css/topnav.css">
+    <style>
+        .tw { overflow-x:auto; }
+        .quick { border:1px solid #2f2558; border-left:3px solid #a78bfa; background:#0f0c1c; border-radius:10px; padding:1rem 1.2rem; margin:1.2rem 0 1.6rem; }
+        .quick b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#c4b5fd; margin-bottom:.4rem; }
+        .quick ol, .quick ul { margin:.5rem 0 0 1.2rem; }
+        .steps li { margin-bottom:.55rem; }
+        .safety { border:2px solid #facc15; border-left:8px solid #facc15; background:#2a2306; color:#fef9c3; border-radius:10px; padding:1rem 1.25rem; margin:1.6rem 0; box-shadow:0 0 0 1px rgba(250,204,21,.15), 0 6px 24px rgba(250,204,21,.08); }
+        .safety b.h { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.76rem; letter-spacing:2px; text-transform:uppercase; color:#1a1400; background:#facc15; border-radius:5px; padding:.25rem .65rem; margin-bottom:.6rem; }
+        .safety b { color:#fde68a; }
+        .safety b.h { color:#1a1400; }
+        .safety ul, .safety ol { margin:.45rem 0 0 1.2rem; }
+        .safety li { margin-bottom:.35rem; }
+        .safety a, .safety code { color:#fde047; }
+        .proof { border:1px solid #1f3b2c; border-left:3px solid #34d399; background:#07150f; border-radius:10px; padding:.9rem 1.2rem; margin:1.2rem 0; }
+        .proof b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#6ee7b7; margin-bottom:.4rem; }
+        .sources { font-size:.9rem; color:#9ca3af; }
+        .sources a { color:#c4b5fd; }
+        pre.cmd { background:#0b0b10; border:1px solid #26262f; border-radius:8px; padding:.7rem .9rem; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:.85rem; }
+    </style>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "headline": "Memory Integrity can't be turned on: incompatible drivers, fixed safely",
+          "description": "Memory Integrity can't be turned on because of incompatible drivers. Find which driver it is, which program brought it, and remove it without breaking Windows.",
+          "url": "https://pcworkman.dev/guides/memory-integrity-incompatible-drivers/",
+          "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://pcworkman.dev/guides/memory-integrity-incompatible-drivers/"
+          },
+          "datePublished": "2026-12-05T12:00:00+01:00",
+          "dateModified": "2026-12-05T12:00:00+01:00",
+          "inLanguage": "en",
+          "isAccessibleForFree": true,
+          "keywords": "memory integrity incompatible drivers, memory integrity is off incompatible driver, core isolation incompatible drivers, cannot turn on memory integrity, remove incompatible driver windows 11, pnputil delete driver, wdcsam64.sys, winring0 vulnerable driver",
+          "author": {
+            "@type": "Person",
+            "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+            "name": "Marcin Firmuga",
+            "url": "https://pcworkman.dev/hck-labs/",
+            "sameAs": [
+              "https://github.com/HuckleR2003",
+              "https://linkedin.com/in/marcinfirmuga",
+              "https://x.com/hck_lab"
+            ]
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "HCK Labs",
+            "url": "https://pcworkman.dev/"
+          },
+          "citation": [
+            "https://learn.microsoft.com/en-us/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity",
+            "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/design/microsoft-recommended-driver-block-rules",
+            "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/pnputil-command-syntax",
+            "https://support.microsoft.com/kb/5020779",
+            "https://support.microsoft.com/windows/security/threat-malware-protection/microsoft-defender-antivirus-alert-vulnerabledriver-winnt-winring0",
+            "https://learn.microsoft.com/en-us/answers/questions/5614312/how-to-resolve-the-incompatible-driver-issue",
+            "https://www.neowin.net/news/windows-1110-is-flagging-winring0-on-your-pc-monitoring-fan-control-apps-heres-why/",
+            "https://www.theregister.com/2022/10/26/microsoft_windows_driver_hvci_blocked_list/"
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What does \"incompatible driver\" mean for Memory Integrity?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "The driver was not built for the rules Memory Integrity enforces, for example memory that is writable and executable at the same time. If Windows turned Memory Integrity on, that driver would fail to load, so Windows keeps the feature off until the driver is updated or removed."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Is it safe to delete an incompatible driver?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "It is safe when the driver belongs to hardware or software you no longer use, you remove it with pnputil /delete-driver (not by deleting the .sys file), and you made a restore point first. Do not remove storage, chipset or display drivers you are unsure about."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How do I find which program installed a driver?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Run pnputil /enum-drivers and look at the Provider Name for the oemNN.inf that Windows Security listed, then open the .sys file's Properties > Details to see the product name. Hidden devices in Device Manager show hardware that is gone."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Why can't I turn on Memory Integrity after uninstalling the program?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Uninstallers often leave the driver package in the Windows driver store. Remove the leftover package with pnputil /delete-driver oemNN.inf /uninstall, restart, and scan again in Core isolation details."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Why does Windows Defender flag WinRing0?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "WinRing0 is an old hardware-access driver used by many fan, RGB and monitoring tools. It has a known vulnerability, so since 2025 Defender reports it as VulnerableDriver:WinNT/Winring0. Update the tool or remove it."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body class="page-friday">
+
+    <nav class="global-topnav" id="globalTopnav" aria-label="Primary navigation">
+        <a class="gt-brand" href="/index_en.html">PC<span>_</span>Workman <span>/ guides</span></a>
+        <a class="gt-link gt-blog" href="/blog/">Blog</a>
+        <a class="gt-link gt-white" href="/SECURITY_report.html">Security</a>
+        <a class="gt-link gt-white" href="/download/">Download</a>
+        <a class="gt-link" href="/features/">Features</a>
+        <a class="gt-link gt-central" href="/central/">Central</a>
+        <a class="gt-link" href="/guides/">Articles / Guides</a>
+        <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
+        <a class="gt-link gt-me" href="/blog/profile.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">About me</a>
+        <span class="gt-sep"></span>
+        <span class="gt-spacer"></span>
+        <span class="gt-lang">
+            <a href="/guides/memory-integrity-incompatible-drivers/index_pl.html" data-lang="pl" lang="pl">PL</a>
+            <span class="gt-slash">/</span>
+            <a href="/guides/memory-integrity-incompatible-drivers/" class="active" data-lang="en" lang="en" aria-current="page">EN</a>
+        </span>
+    </nav>
+
+    <section class="hero">
+        <span class="day-badge day-friday">Windows &middot; Security &middot; Drivers</span>
+        <h1>Memory Integrity can't be turned on: incompatible drivers, fixed safely</h1>
+        <p class="tagline">"Resolve any driver incompatibilities and scan again." Windows tells you a driver is in the way, gives you a file name like oem42.inf, and leaves the rest to you. Here is the rest.</p>
+    </section>
+
+    <main class="article">
+        <div class="meta">
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-12-05</span><span>&middot;</span><span>8 min read</span>
+        </div>
+
+        <div class="quick">
+            <b class="h">Short answer</b>
+            <p><b>Open Windows Security &gt; Device security &gt; Core isolation details &gt; Review incompatible drivers, and write down the "Published name" (oemNN.inf) and the driver file name.</b> Then, in this order:</p>
+            <ol>
+                <li><b>Update</b> the program or device that installed it, from the maker's site.</li>
+                <li><b>Uninstall</b> the program in Settings &gt; Apps if you no longer use it.</li>
+                <li>If the driver is a leftover with no program behind it, <b>create a restore point</b> and remove the package with <code>pnputil /delete-driver oemNN.inf /uninstall</code> in an admin terminal. Restart and scan again.</li>
+            </ol>
+            <p>Never delete <code>.sys</code> files from <code>C:\Windows\System32\drivers</code> by hand.</p>
+        </div>
+
+        <div class="toc">
+            <b>In this guide</b>
+            <ol>
+                <li><a href="#why">Why a driver blocks Memory Integrity</a></li>
+                <li><a href="#find">Find the driver and who it belongs to</a></li>
+                <li><a href="#fix">Fix it, safest step first</a></li>
+                <li><a href="#winring0">The WinRing0 case: fan, RGB and monitoring tools</a></li>
+                <li><a href="#blocklist">The vulnerable driver blocklist</a></li>
+                <li><a href="#stuck">Still stuck?</a></li>
+                <li><a href="#workman">Where PC Workman helps</a></li>
+                <li><a href="#faq">Short answers</a></li>
+            </ol>
+        </div>
+
+        <h2 id="why">Why a driver blocks Memory Integrity</h2>
+        <p>With <a href="../windows-11-memory-integrity-fps/">Memory Integrity</a> on, kernel memory can never be writable and executable at the same time, and every driver is checked before it loads. A driver written before those rules existed may break them. If Windows switched Memory Integrity on anyway, that driver would fail to load, and the device or program behind it would stop working, sometimes the PC would not start. So Windows refuses and leaves the switch off.</p>
+        <p>The drivers that cause this are rarely the ones you think about. Typical sources:</p>
+        <ul>
+            <li><b>Software for hardware you no longer have</b>: an old external drive, a printer, a USB adapter, a phone sync tool. The device is gone, the driver package stays. A commonly reported example is <code>wdcsam64.sys</code> from old Western Digital drive software.</li>
+            <li><b>Fan, RGB and monitoring tools</b> that read sensors through a kernel driver, especially older ones built on WinRing0 (more below).</li>
+            <li><b>Old anti-cheat, VPN, virtual audio or virtual drive software</b> that was uninstalled but left its driver behind.</li>
+        </ul>
+
+        <h2 id="find">Find the driver and who it belongs to</h2>
+        <ol class="steps">
+            <li><b>The list from Windows.</b> Windows Security &gt; Device security &gt; Core isolation details &gt; Review incompatible drivers. Each entry shows the driver file (for example <code>xyz64.sys</code>), its <b>Published name</b> (<code>oem42.inf</code>), the original name, date and version. Take a screenshot.</li>
+            <li><b>Who made it.</b> In a terminal (admin not needed to read):
+<pre class="cmd">pnputil /enum-drivers</pre>
+            Find the matching <b>Published Name</b>. The <b>Provider Name</b> and <b>Class Name</b> tell you the company and the kind of device. <code>dism /online /get-drivers /format:table</code> shows the same as a table.</li>
+            <li><b>Which program.</b> Right-click the <code>.sys</code> file in <code>C:\Windows\System32\drivers</code> &gt; Properties &gt; Details. Product name and company usually name the program directly. Only look; do not delete or rename it.</li>
+            <li><b>Is the device still there?</b> Device Manager &gt; View &gt; Show hidden devices. Greyed-out entries are devices that are no longer connected; their drivers are often the leftovers you are looking for (see <a href="../ghost-drivers-windows/">ghost drivers</a>).</li>
+        </ol>
+
+        <h2 id="fix">Fix it, safest step first</h2>
+        <ol class="steps">
+            <li><b>Update.</b> If you still use the device or program, get the newest version from the maker. Most active vendors have shipped HVCI-compatible drivers for years; the incompatible one is often just old.</li>
+            <li><b>Uninstall the program.</b> Settings &gt; Apps &gt; Installed apps. A proper uninstaller removes its driver too. Restart, then check the list again.</li>
+            <li><b>Remove a leftover driver package.</b> When there is no program left and the device is gone:
+                <ol>
+                    <li>Create a restore point: Start &gt; "Create a restore point" &gt; Create.</li>
+                    <li>Open Terminal as administrator and run, with your own number:
+<pre class="cmd">pnputil /delete-driver oem42.inf /uninstall</pre></li>
+                    <li>If Windows says the driver is in use, find out what still uses it before reaching for <code>/force</code>. Use <code>/force</code> only for a package you are sure belongs to hardware or software you no longer have.</li>
+                    <li>Restart, then Windows Security &gt; Core isolation details &gt; Scan again.</li>
+                </ol>
+            </li>
+        </ol>
+
+        <aside class="safety" role="note" aria-label="Safety">
+            <b class="h">&#9888; Safety: what never to remove</b>
+            <ul>
+                <li><b>Never delete <code>.sys</code> files from <code>System32\drivers</code> by hand.</b> The driver store keeps its own copy and Windows may reinstall it, or worse, a boot-critical driver goes missing and Windows does not start. <code>pnputil</code> removes the package the supported way.</li>
+                <li><b>Do not remove drivers whose class is storage, disk, chipset, system or display</b> unless you are certain they are for hardware that is gone. Your boot drive needs its storage driver.</li>
+                <li>Check the <b>Provider Name</b> before you delete anything. If it says Microsoft, Intel, AMD or NVIDIA and you are not sure, update instead of deleting.</li>
+                <li>Always make a restore point first. If Windows does not start after a driver removal, Advanced startup &gt; Troubleshoot &gt; System Restore takes you back.</li>
+                <li>Ignore "driver fixer" downloads that promise to solve this in one click. They install drivers from unknown sources, which is exactly the risk Memory Integrity exists to stop.</li>
+            </ul>
+        </aside>
+
+        <h2 id="winring0">The WinRing0 case: fan, RGB and monitoring tools</h2>
+        <p>WinRing0 is an old open-source driver that lets programs read and write hardware registers directly. Many fan control, RGB and hardware monitoring tools shipped it for years. It has a known vulnerability, and since 2025 Microsoft Defender detects it as <b>VulnerableDriver:WinNT/Winring0</b>. Reports named tools such as Fan Control, OpenRGB, LibreHardwareMonitor, MSI Afterburner and vendor RGB suites.</p>
+        <p>The fix is the same: update the tool (several have moved to other drivers), or uninstall it if you do not need it. Adding a Defender exclusion keeps the tool working but also keeps the hole open; that is your choice to make knowingly, not a fix.</p>
+
+        <h2 id="blocklist">The vulnerable driver blocklist</h2>
+        <p>Separate from compatibility, Microsoft keeps a list of drivers that are legitimately signed but known to be abused by attackers. On Windows 11 the list is on by default and is enforced when Memory Integrity, Smart App Control or S mode is active. It is updated with Windows, typically once or twice a year. A driver on that list is blocked even though its signature is valid, which can make an old tool stop working after an update. That is the list doing its job.</p>
+
+        <h2 id="stuck">Still stuck?</h2>
+        <ul>
+            <li><b>The list is empty but the switch stays off</b>: restart twice, then check that virtualization is enabled in the BIOS or UEFI (Intel VT-x or AMD SVM). Without it there is no hypervisor to run Memory Integrity.</li>
+            <li><b>The driver comes back after removal</b>: a program or Windows Update reinstalls it. Find and uninstall the program, or hide the update.</li>
+            <li><b>You need the old device</b> and there is no newer driver: then you have a real trade-off. Keep Memory Integrity off, keep Defender and Smart App Control where possible, and revisit when you replace the device.</li>
+        </ul>
+
+        <h2 id="workman">Where PC Workman helps</h2>
+        <p>PC Workman's <a href="/features/drivers/">Drivers</a> view finds ghost drivers, left by devices you removed long ago, and rates the age of the drivers you still use, so the likely leftovers stand out without typing commands. From the next version PC Workman also records when Windows switches Memory Integrity on or off. PC Workman never deletes a driver by itself and does not install a kernel driver of its own: it does not add to the list you are trying to clean.</p>
+
+        <h2 id="faq">Short answers</h2>
+        <h3>What does "incompatible driver" mean for Memory Integrity?</h3>
+        <p>The driver was not built for the rules Memory Integrity enforces, for example memory that is writable and executable at the same time. If Windows turned Memory Integrity on, that driver would fail to load, so Windows keeps the feature off until the driver is updated or removed.</p>
+        <h3>Is it safe to delete an incompatible driver?</h3>
+        <p>It is safe when the driver belongs to hardware or software you no longer use, you remove it with pnputil /delete-driver (not by deleting the .sys file), and you made a restore point first. Do not remove storage, chipset or display drivers you are unsure about.</p>
+        <h3>How do I find which program installed a driver?</h3>
+        <p>Run pnputil /enum-drivers and look at the Provider Name for the oemNN.inf that Windows Security listed, then open the .sys file's Properties &gt; Details to see the product name. Hidden devices in Device Manager show hardware that is gone.</p>
+        <h3>Why can't I turn on Memory Integrity after uninstalling the program?</h3>
+        <p>Uninstallers often leave the driver package in the Windows driver store. Remove the leftover package with pnputil /delete-driver oemNN.inf /uninstall, restart, and scan again in Core isolation details.</p>
+        <h3>Why does Windows Defender flag WinRing0?</h3>
+        <p>WinRing0 is an old hardware-access driver used by many fan, RGB and monitoring tools. It has a known vulnerability, so since 2025 Defender reports it as VulnerableDriver:WinNT/Winring0. Update the tool or remove it.</p>
+
+        <p class="sources">Sources: Microsoft Learn, <a href="https://learn.microsoft.com/en-us/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity" rel="noopener" target="_blank">Enable memory integrity</a>, <a href="https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/design/microsoft-recommended-driver-block-rules" rel="noopener" target="_blank">Microsoft recommended driver block rules</a> and <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/pnputil-command-syntax" rel="noopener" target="_blank">PnPUtil command syntax</a>; Microsoft Support, <a href="https://support.microsoft.com/kb/5020779" rel="noopener" target="_blank">KB5020779, the vulnerable driver blocklist</a> and <a href="https://support.microsoft.com/windows/security/threat-malware-protection/microsoft-defender-antivirus-alert-vulnerabledriver-winnt-winring0" rel="noopener" target="_blank">VulnerableDriver:WinNT/Winring0</a>; Microsoft Q&amp;A, <a href="https://learn.microsoft.com/en-us/answers/questions/5614312/how-to-resolve-the-incompatible-driver-issue" rel="noopener" target="_blank">How to resolve the incompatible driver issue</a>; Neowin, <a href="https://www.neowin.net/news/windows-1110-is-flagging-winring0-on-your-pc-monitoring-fan-control-apps-heres-why/" rel="noopener" target="_blank">Windows is flagging WinRing0 in monitoring and fan control apps</a>; The Register, <a href="https://www.theregister.com/2022/10/26/microsoft_windows_driver_hvci_blocked_list/" rel="noopener" target="_blank">Microsoft's driver blocklist was not being updated (2022)</a>.</p>
+
+        <nav class="guide-related" aria-label="Keep reading">
+            <h2>Keep reading</h2>
+            <ul>
+                <li><a href="../windows-11-memory-integrity-fps/">Memory Integrity in Windows 11: what it costs in games</a></li>
+                <li><a href="../ghost-drivers-windows/">Ghost drivers: the hardware you removed years ago</a></li>
+                <li><a href="../are-pc-cleaners-safe/">Are PC cleaners and optimizers safe?</a></li>
+                <li><a href="../windows-errors/">Windows errors: where to start</a></li>
+                <li><a href="../what-is-this-process/">What is this process in Task Manager?</a></li>
+            </ul>
+        </nav>
+
+        <div class="guide-cta">
+            <b>Find leftover drivers without typing a command.</b> PC Workman finds ghost drivers from removed devices and rates driver age, and never deletes anything on its own. <a href="../../download/">Download for Windows</a>, free, open source, no account.
+        </div>
+
+        <div class="author-card">
+            <a class="avatar-link" href="../../blog/profile.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="../../blog/profile.html">Marcin Firmuga</a></h4>
+                <div class="role">Developer of PC Workman &middot; HCK_Labs</div>
+                <p>The driver blocking your security feature is usually not for anything you still own. It is the printer from your last flat.</p>
+                <div class="author-links">
+                    <a href="/hck-labs/">HCK Labs</a>
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="../">Guides</a> &middot; <a href="../../index_en.html">PC Workman</a> &middot; <a href="../../download/">Download</a></p>
+    </footer>
+    <script src="/assets/js/topnav.js"></script>
+</body>
+</html>
