@@ -129,7 +129,7 @@
     .cp-card span, .cp-card a span { color: var(--text-secondary); font-size: .9rem; }
     a.cp-card:hover { border-color: #a78bfa; text-decoration: none; }
     .cp-scale { list-style: none; margin: 1rem 0 0 !important; padding: 0; display: grid; gap: .7rem; }
-    .cp-scale li { display: grid; grid-template-columns: 120px 1fr; gap: 1rem; background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid #a78bfa; border-radius: 10px; padding: .85rem 1rem; }
+    .cp-scale > li { display: grid; grid-template-columns: 120px 1fr; gap: 1rem; background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid #a78bfa; border-radius: 10px; padding: .85rem 1rem; }
     .cp-scale .n { font-family: var(--font-mono); }
     .cp-scale .n small { display: block; color: var(--text-dim); font-size: .72rem; }
     .cp-scale .n b { font-size: 1.35rem; color: #c4b5fd; }
@@ -138,7 +138,7 @@
     .cp-dec { list-style: none; margin-left: 0 !important; padding: 0; }
     .cp-dec li { display: grid; grid-template-columns: 110px 1fr; gap: .8rem; padding: .5rem 0; border-top: 1px solid var(--border); }
     .cp-dec time { font-family: var(--font-mono); font-size: .8rem; color: var(--text-dim); }
-    @media (max-width: 760px) { .cp-how, .cp-cards { grid-template-columns: 1fr; } .cp-box + .cp-box::before { content: "\2193"; left: 50%; top: -.95rem; } .cp-scale li, .cp-dec li { grid-template-columns: 1fr; gap: .3rem; } }
+    @media (max-width: 760px) { .cp-how, .cp-cards { grid-template-columns: 1fr; } .cp-box + .cp-box::before { content: "\2193"; left: 50%; top: -.95rem; } .cp-scale > li, .cp-dec > li { grid-template-columns: 1fr; gap: .3rem; } }
 </style>
 </head>
 <body class="page-feature">
