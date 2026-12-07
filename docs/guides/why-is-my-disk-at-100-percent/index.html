@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-07-29T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-09-06T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-07T23:30:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -45,7 +45,7 @@
       "description": "100% disk active time measures time spent working, not throughput. How to read response time instead, the real causes behind sustained 100%, and the fixes in the order worth trying.",
       "url": "https://pcworkman.dev/guides/why-is-my-disk-at-100-percent/",
       "datePublished": "2026-07-29T00:00:00+02:00",
-      "dateModified": "2026-09-06T00:00:00+02:00",
+      "dateModified": "2026-12-07T23:30:00+01:00",
       "inLanguage": "en",
       "isAccessibleForFree": true,
       "citation": [
@@ -106,12 +106,34 @@
         {
           "@type": "Question",
           "name": "Why does Task Manager show 100% disk usage with only 2 MB/s?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Because the percentage measures time, not speed. It shows the share of the last interval during which the drive had at least one request in flight. A mechanical hard drive handling many small scattered reads can be busy 100 percent of the time while moving only a few megabytes per second. The number to judge instead is response time, the average wait per request." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the percentage measures time, not speed. It shows the share of the last interval during which the drive had at least one request in flight. A mechanical hard drive handling many small scattered reads can be busy 100 percent of the time while moving only a few megabytes per second. The number to judge instead is response time, the average wait per request."
+          }
         },
         {
           "@type": "Question",
           "name": "How do I fix 100% disk usage in Windows?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Find what is actually queuing the requests before changing settings. Open Resource Monitor, sort by disk activity and read response time. Common causes are a first-run search indexing pass, Windows Update or Delivery Optimization, an antivirus scan, SysMain prefetching on an old drive, and memory pressure forcing paging. Let one-off passes finish, and only then consider disabling a service." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Find what is actually queuing the requests before changing settings. Open Resource Monitor, sort by disk activity and read response time. Common causes are a first-run search indexing pass, Windows Update or Delivery Optimization, an antivirus scan, SysMain prefetching on an old drive, and memory pressure forcing paging. Let one-off passes finish, and only then consider disabling a service."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is my disk always at 100%?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Usually because it is a hard drive that cannot keep up with Windows background work: updates, indexing, antivirus scans and prefetching all queue small random reads, which a hard drive serves slowly. If it is always at 100% on a hard drive, moving Windows to an SSD fixes it for good. On an SSD, constant 100% points to one process writing nonstop or a failing drive."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is 100% disk usage bad?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not for a few minutes after startup or during an update. It is a problem when it lasts and the PC feels slow: clicks wait, apps open late. Then find the process in Resource Monitor and check response time; a busy hard drive at 100% is a bottleneck, not damage."
+          }
         }
       ]
     }
@@ -181,7 +203,11 @@
     <main class="article">
 
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-07-29</span><span>&middot;</span><span>8 min read</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-07-29</span><span>&middot;</span><span>Updated 2026-12-07</span><span>&middot;</span><span>8 min read</span>
+        </div>
+
+        <div class="callout">
+            <b>Quick answer.</b> 100% in Task Manager is active time, not speed: the disk was busy every moment of the last second, even if it moved only 2 MB/s. On a hard drive, Windows Update, Search indexing, Defender scans and SysMain often do this for several minutes after startup. Open Resource Monitor (resmon), Disk tab, to see which process is reading or writing. If it lasts hours, or response time stays in the hundreds of milliseconds on an SSD, check the drive's health.
         </div>
 
         <p>
@@ -303,6 +329,16 @@
             answer is patience, sometimes it is a setting, and occasionally it is a
             <a href="../is-my-pc-healthy/">health signal worth taking seriously</a>.
         </p>
+
+        <h2 id="faq">Short answers</h2>
+        <h3>Why does Task Manager show 100% disk usage with only 2 MB/s?</h3>
+        <p>Because the percentage measures time, not speed. It shows the share of the last interval during which the drive had at least one request in flight. A mechanical hard drive handling many small scattered reads can be busy 100 percent of the time while moving only a few megabytes per second. The number to judge instead is response time, the average wait per request.</p>
+        <h3>How do I fix 100% disk usage in Windows?</h3>
+        <p>Find what is actually queuing the requests before changing settings. Open Resource Monitor, sort by disk activity and read response time. Common causes are a first-run search indexing pass, Windows Update or Delivery Optimization, an antivirus scan, SysMain prefetching on an old drive, and memory pressure forcing paging. Let one-off passes finish, and only then consider disabling a service.</p>
+        <h3>Why is my disk always at 100%?</h3>
+        <p>Usually because it is a hard drive that cannot keep up with Windows background work: updates, indexing, antivirus scans and prefetching all queue small random reads, which a hard drive serves slowly. If it is always at 100% on a hard drive, moving Windows to an SSD fixes it for good. On an SSD, constant 100% points to one process writing nonstop or a failing drive.</p>
+        <h3>Is 100% disk usage bad?</h3>
+        <p>Not for a few minutes after startup or during an update. It is a problem when it lasts and the PC feels slow: clicks wait, apps open late. Then find the process in Resource Monitor and check response time; a busy hard drive at 100% is a bottleneck, not damage.</p>
 
         <a class="receipt-link" href="../silent-failures-that-pass-every-test/" aria-label="Read the PRO essay: the most dangerous bug does not crash, it succeeds">
             <span class="rl-stamp">Receipt</span>

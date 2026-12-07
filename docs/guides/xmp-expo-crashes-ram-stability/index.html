@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-07-30T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-07-30T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-07T23:30:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -45,7 +45,7 @@
       "description": "A controlled method for comparing default JEDEC memory settings with an XMP or EXPO profile, testing outside Windows and interpreting WHEA and application failures.",
       "url": "https://pcworkman.dev/guides/xmp-expo-crashes-ram-stability/",
       "datePublished": "2026-07-30T00:00:00+02:00",
-      "dateModified": "2026-07-30T00:00:00+02:00",
+      "dateModified": "2026-12-07T23:30:00+01:00",
       "inLanguage": "en",
       "isAccessibleForFree": true,
       "citation": [
@@ -110,17 +110,34 @@
         {
           "@type": "Question",
           "name": "Can XMP or EXPO cause games to crash?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes. XMP and EXPO apply memory overclocking profiles. A system can boot and handle light work yet fail in a game, compilation job or memory test. Compare the same machine at default memory settings and with only the profile enabled before blaming the game or driver." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. XMP and EXPO apply memory overclocking profiles. A system can boot and handle light work yet fail in a game, compilation job or memory test. Compare the same machine at default memory settings and with only the profile enabled before blaming the game or driver."
+          }
         },
         {
           "@type": "Question",
           "name": "Does one MemTest86 error matter?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Expected data and returned data should match. One reproducible memory error means the tested configuration cannot be treated as stable. It does not by itself identify the DIMM, memory controller, motherboard, firmware or profile setting responsible." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Expected data and returned data should match. One reproducible memory error means the tested configuration cannot be treated as stable. It does not by itself identify the DIMM, memory controller, motherboard, firmware or profile setting responsible."
+          }
         },
         {
           "@type": "Question",
           "name": "Is XMP or EXPO guaranteed to work at the advertised speed?",
-          "acceptedAnswer": { "@type": "Answer", "text": "The profile and compatible modules are validated under specified conditions, but XMP and EXPO are still memory overclocking. Check the exact module part number, motherboard support list, processor memory specification and BIOS. Stability of the complete installed system must be verified." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The profile and compatible modules are validated under specified conditions, but XMP and EXPO are still memory overclocking. Check the exact module part number, motherboard support list, processor memory specification and BIOS. Stability of the complete installed system must be verified."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it safe to turn on XMP or EXPO?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Safe for the hardware in almost every case, because the voltages are within what the RAM maker rates. What is not guaranteed is stability: the profile may not hold on your CPU and board. Turn it on, then test before trusting it with important work."
+          }
         }
       ]
     }
@@ -180,7 +197,11 @@
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-07-30</span><span>&middot;</span><span>16 min read</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-07-30</span><span>&middot;</span><span>Updated 2026-12-07</span><span>&middot;</span><span>16 min read</span>
+        </div>
+
+        <div class="callout">
+            <b>Quick answer.</b> Yes, XMP and EXPO can cause crashes. They are overclocking profiles: the RAM is rated for them, but your CPU's memory controller and board are not guaranteed to hold them. If games crash or Windows restarts only with the profile on, test it: turn XMP/EXPO off for a week of normal use, then back on and run a memory test. Stable without, unstable with, means a lower speed or a looser profile, not broken RAM.
         </div>
 
         <p>
@@ -369,6 +390,9 @@
             system.
         </p>
 
+        <h3>Is it safe to turn on XMP or EXPO?</h3>
+        <p>Safe for the hardware in almost every case, because the voltages are within what the RAM maker rates. What is not guaranteed is stability: the profile may not hold on your CPU and board. Turn it on, then test before trusting it with important work.</p>
+        
         <h2 id="sources">Primary sources</h2>
         <ul class="source-list">
             <li><a href="https://www.intel.com/content/www/us/en/gaming/extreme-memory-profile-xmp.html" rel="noopener">Intel: Extreme Memory Profile (XMP)</a>.</li>

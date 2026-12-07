@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-07-30T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-07-30T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-07T23:30:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -45,7 +45,7 @@
       "description": "Kontrolowana metoda porównania domyślnych ustawień JEDEC z profilem XMP lub EXPO, testowania poza Windows oraz interpretacji błędów WHEA i awarii aplikacji.",
       "url": "https://pcworkman.dev/guides/xmp-expo-crashes-ram-stability/index_pl.html",
       "datePublished": "2026-07-30T00:00:00+02:00",
-      "dateModified": "2026-07-30T00:00:00+02:00",
+      "dateModified": "2026-12-07T23:30:00+01:00",
       "inLanguage": "pl",
       "isAccessibleForFree": true,
       "citation": [
@@ -110,17 +110,34 @@
         {
           "@type": "Question",
           "name": "Czy XMP lub EXPO może powodować wyłączanie gier?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Tak. XMP i EXPO stosują profile podkręcania pamięci. Komputer może uruchamiać się i wykonywać lekką pracę, a zawodzić w grze, kompilacji lub teście pamięci. Przed obwinieniem gry lub sterownika porównaj tę samą maszynę przy domyślnych ustawieniach RAM-u oraz po włączeniu wyłącznie profilu." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Tak. XMP i EXPO stosują profile podkręcania pamięci. Komputer może uruchamiać się i wykonywać lekką pracę, a zawodzić w grze, kompilacji lub teście pamięci. Przed obwinieniem gry lub sterownika porównaj tę samą maszynę przy domyślnych ustawieniach RAM-u oraz po włączeniu wyłącznie profilu."
+          }
         },
         {
           "@type": "Question",
           "name": "Czy jeden błąd w MemTest86 ma znaczenie?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Tak. Oczekiwane i odczytane dane powinny być identyczne. Jeden powtarzalny błąd oznacza, że testowanej konfiguracji nie można uznać za stabilną. Sam błąd nie wskazuje jeszcze modułu, kontrolera pamięci, płyty, firmware ani ustawienia profilu jako winowajcy." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Tak. Oczekiwane i odczytane dane powinny być identyczne. Jeden powtarzalny błąd oznacza, że testowanej konfiguracji nie można uznać za stabilną. Sam błąd nie wskazuje jeszcze modułu, kontrolera pamięci, płyty, firmware ani ustawienia profilu jako winowajcy."
+          }
         },
         {
           "@type": "Question",
           "name": "Czy XMP lub EXPO gwarantuje reklamowaną prędkość?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Profil i zgodne moduły są sprawdzane w określonych warunkach, lecz XMP i EXPO nadal są podkręcaniem pamięci. Sprawdź dokładny numer zestawu, listę obsługi płyty, oficjalną specyfikację pamięci procesora i BIOS. Stabilność całego zainstalowanego systemu trzeba zweryfikować." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Profil i zgodne moduły są sprawdzane w określonych warunkach, lecz XMP i EXPO nadal są podkręcaniem pamięci. Sprawdź dokładny numer zestawu, listę obsługi płyty, oficjalną specyfikację pamięci procesora i BIOS. Stabilność całego zainstalowanego systemu trzeba zweryfikować."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Czy włączenie XMP albo EXPO jest bezpieczne?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Dla sprzętu prawie zawsze tak, bo napięcia mieszczą się w tym, co deklaruje producent pamięci. Gwarancji nie ma za to stabilność: profil może nie utrzymać się na twoim procesorze i płycie. Włącz go, a potem przetestuj, zanim powierzysz mu ważną pracę."
+          }
         }
       ]
     }
@@ -180,7 +197,11 @@
 
     <main class="article">
         <div class="meta">
-            <span>Autor: Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-07-30</span><span>&middot;</span><span>16 min czytania</span>
+            <span>Autor: Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-07-30</span><span>&middot;</span><span>Zaktualizowano 2026-12-07</span><span>&middot;</span><span>16 min czytania</span>
+        </div>
+
+        <div class="callout">
+            <b>Szybka odpowiedź.</b> Tak, XMP i EXPO mogą powodować awarie. To profile podkręcania: pamięć ma je w specyfikacji, ale kontroler pamięci w twoim procesorze i płyta nie mają gwarancji, że je utrzymają. Jeśli gry się wysypują albo Windows restartuje się tylko z włączonym profilem, przetestuj to: wyłącz XMP/EXPO na tydzień zwykłej pracy, potem włącz z powrotem i zrób test pamięci. Stabilnie bez profilu i niestabilnie z nim znaczy: niższa prędkość albo luźniejszy profil, a nie zepsuty RAM.
         </div>
 
         <p>
@@ -367,6 +388,9 @@
             Sprawdź dokładny zestaw, płytę, specyfikację procesora i BIOS, a potem przetestuj własny komputer.
         </p>
 
+        <h3>Czy włączenie XMP albo EXPO jest bezpieczne?</h3>
+        <p>Dla sprzętu prawie zawsze tak, bo napięcia mieszczą się w tym, co deklaruje producent pamięci. Gwarancji nie ma za to stabilność: profil może nie utrzymać się na twoim procesorze i płycie. Włącz go, a potem przetestuj, zanim powierzysz mu ważną pracę.</p>
+        
         <h2 id="sources">Źródła pierwotne</h2>
         <ul class="source-list">
             <li><a href="https://www.intel.com/content/www/us/en/gaming/extreme-memory-profile-xmp.html" rel="noopener">Intel: Extreme Memory Profile (XMP)</a>.</li>

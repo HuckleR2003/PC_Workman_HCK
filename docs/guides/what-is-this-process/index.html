@@ -44,7 +44,7 @@
       "description": "A familiar process name is not evidence. How to read a process by its path, digital signature, parent process and live behaviour, with a reference table for the Windows processes people most often panic about.",
       "url": "https://pcworkman.dev/guides/what-is-this-process/",
       "datePublished": "2026-07-25T00:00:00+02:00",
-      "dateModified": "2026-07-25T00:00:00+02:00",
+      "dateModified": "2026-12-07T23:00:00+01:00",
       "inLanguage": "en",
       "isAccessibleForFree": true,
       "citation": [
@@ -107,12 +107,42 @@
         {
           "@type": "Question",
           "name": "Is svchost.exe a virus?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Usually not. svchost.exe is a normal Windows process that hosts system services, and several copies running at once is expected. The genuine file lives in C:\\Windows\\System32. A file using the same name from a user folder such as AppData, Temp or Downloads, or a misspelling like svch0st.exe, is the case worth investigating." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Usually not. svchost.exe is a normal Windows process that hosts system services, and several copies running at once is expected. The genuine file lives in C:\\Windows\\System32. A file using the same name from a user folder such as AppData, Temp or Downloads, or a misspelling like svch0st.exe, is the case worth investigating."
+          }
         },
         {
           "@type": "Question",
           "name": "How can I tell if a process is real or malware?",
-          "acceptedAnswer": { "@type": "Answer", "text": "The name alone is not enough. Check four things: the full path the file runs from, its digital signature and publisher, the parent process that launched it, and whether its resource use matches what it claims to be. A system name running from an unexpected folder, or with a missing or invalid signature, is the strongest warning." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The name alone is not enough. Check four things: the full path the file runs from, its digital signature and publisher, the parent process that launched it, and whether its resource use matches what it claims to be. A system name running from an unexpected folder, or with a missing or invalid signature, is the strongest warning."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is svch0st.exe a virus?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "There is no Windows file called svch0st.exe, with a zero. A name one letter away from svchost.exe is a classic disguise, so treat it as suspicious: open its file location, check the signature and run a full Windows Security scan."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is csrss.exe?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Client Server Runtime Process, a critical part of Windows that handles console windows and parts of the session. The real one runs from C:\\Windows\\System32, is signed by Microsoft and cannot be ended: Windows stops with a blue screen if it dies. A csrss.exe anywhere else is suspicious."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I end a process I do not recognise?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not before you know what it is. Ending a critical Windows process crashes or signs you out, and ending an updater can corrupt it. Check its file location and signature first; an unsigned file in AppData or Temp that you did not install is the one to scan and remove."
+          }
         }
       ]
     }
@@ -186,7 +216,16 @@
     <main class="article">
 
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>·</span><span>Published 2026-07-25</span><span>·</span><span>8 min read</span>
+            <span>By Marcin Firmuga</span><span>·</span><span>Published 2026-07-25</span><span>·</span><span>Updated 2026-12-07</span><span>·</span><span>8 min read</span>
+        </div>
+
+        <div class="callout">
+            <b>Quick answer.</b> Right-click the process in Task Manager and choose <em>Open file location</em>.
+            A Windows process such as <code>svchost.exe</code> or <code>csrss.exe</code> lives in
+            <code>C:\Windows\System32</code> and its file is signed by Microsoft (Properties &rsaquo; Digital
+            Signatures). The same name in a user folder, Temp or AppData, or a lookalike spelling such as
+            <code>svch0st.exe</code>, is a reason to run a full Windows Security scan. Not sure what a name is?
+            Search it in the <a href="../windows-processes/">list of 522 Windows processes</a>.
         </div>
 
         <p>
@@ -367,6 +406,18 @@ Secure System / Registry   kernel-side, part of the system    (no file path show
             location, check the signer, look at what launched it, and watch what it does. Four questions,
             about two minutes, and almost every "is this a virus" scare resolves itself, one way or the other.
         </p>
+
+        <h2 id="faq">Short answers</h2>
+        <h3>Is svchost.exe a virus?</h3>
+        <p>Usually not. svchost.exe is a normal Windows process that hosts system services, and several copies running at once is expected. The genuine file lives in C:\Windows\System32. A file using the same name from a user folder such as AppData, Temp or Downloads, or a misspelling like svch0st.exe, is the case worth investigating.</p>
+        <h3>How can I tell if a process is real or malware?</h3>
+        <p>The name alone is not enough. Check four things: the full path the file runs from, its digital signature and publisher, the parent process that launched it, and whether its resource use matches what it claims to be. A system name running from an unexpected folder, or with a missing or invalid signature, is the strongest warning.</p>
+        <h3>Is svch0st.exe a virus?</h3>
+        <p>There is no Windows file called svch0st.exe, with a zero. A name one letter away from svchost.exe is a classic disguise, so treat it as suspicious: open its file location, check the signature and run a full Windows Security scan.</p>
+        <h3>What is csrss.exe?</h3>
+        <p>Client Server Runtime Process, a critical part of Windows that handles console windows and parts of the session. The real one runs from C:\Windows\System32, is signed by Microsoft and cannot be ended: Windows stops with a blue screen if it dies. A csrss.exe anywhere else is suspicious.</p>
+        <h3>Can I end a process I do not recognise?</h3>
+        <p>Not before you know what it is. Ending a critical Windows process crashes or signs you out, and ending an updater can corrupt it. Check its file location and signature first; an unsigned file in AppData or Temp that you did not install is the one to scan and remove.</p>
 
         <a class="receipt-link" href="../silent-failures-that-pass-every-test/" aria-label="Read the PRO essay: the most dangerous bug does not crash, it succeeds">
             <span class="rl-stamp">Receipt</span>

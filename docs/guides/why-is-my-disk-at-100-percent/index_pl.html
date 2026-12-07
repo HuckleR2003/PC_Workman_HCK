@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-07-29T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-09-06T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-07T23:30:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -42,7 +42,7 @@
       "description": "100% czasu aktywności dysku mierzy czas pracy, nie transfer. Jak czytać czas odpowiedzi, znaleźć przyczynę kolejki i naprawiać problem we właściwej kolejności.",
       "url": "https://pcworkman.dev/guides/why-is-my-disk-at-100-percent/index_pl.html",
       "datePublished": "2026-07-29T00:00:00+02:00",
-      "dateModified": "2026-09-06T00:00:00+02:00",
+      "dateModified": "2026-12-07T23:30:00+01:00",
       "inLanguage": "pl",
       "isAccessibleForFree": true,
       "translationOfWork": "https://pcworkman.dev/guides/why-is-my-disk-at-100-percent/",
@@ -104,12 +104,34 @@
         {
           "@type": "Question",
           "name": "Dlaczego Menedżer zadań pokazuje 100% dysku przy transferze 2 MB/s?",
-          "acceptedAnswer": {"@type": "Answer", "text": "Procent mierzy czas, przez który dysk miał co najmniej jedno oczekujące żądanie, a nie ilość przenoszonych danych. Dysk HDD może przez cały czas obsługiwać małe, rozproszone operacje i pozostawać na 100% przy transferze kilku megabajtów na sekundę."}
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Procent mierzy czas, przez który dysk miał co najmniej jedno oczekujące żądanie, a nie ilość przenoszonych danych. Dysk HDD może przez cały czas obsługiwać małe, rozproszone operacje i pozostawać na 100% przy transferze kilku megabajtów na sekundę."
+          }
         },
         {
           "@type": "Question",
           "name": "Jak naprawić 100% użycia dysku w Windows?",
-          "acceptedAnswer": {"@type": "Answer", "text": "Najpierw otwórz Monitor zasobów, sprawdź czas odpowiedzi i proces tworzący kolejkę. Częstymi przyczynami są indeksowanie, Windows Update, skan antywirusa, SysMain na starym HDD i brak pamięci RAM wymuszający stronicowanie. Jednorazowym zadaniom pozwól się zakończyć, a usługi wyłączaj dopiero po potwierdzeniu przyczyny."}
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Najpierw otwórz Monitor zasobów, sprawdź czas odpowiedzi i proces tworzący kolejkę. Częstymi przyczynami są indeksowanie, Windows Update, skan antywirusa, SysMain na starym HDD i brak pamięci RAM wymuszający stronicowanie. Jednorazowym zadaniom pozwól się zakończyć, a usługi wyłączaj dopiero po potwierdzeniu przyczyny."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Dlaczego dysk ma ciągle 100%?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Zwykle dlatego, że to dysk talerzowy, który nie nadąża za pracą Windows w tle: aktualizacje, indeksowanie, skanowanie antywirusa i wstępne wczytywanie ustawiają w kolejce małe losowe odczyty, a dysk talerzowy obsługuje je wolno. Jeśli talerzowy ciągle ma 100%, przeniesienie Windows na SSD rozwiązuje to na dobre. Na SSD ciągłe 100% wskazuje jeden proces, który nieustannie zapisuje, albo psujący się dysk."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Czy 100% użycia dysku to źle?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nie przez kilka minut po starcie albo w czasie aktualizacji. Problem jest wtedy, gdy trwa i komputer działa wolno: kliknięcia czekają, programy otwierają się z opóźnieniem. Wtedy znajdź proces w Monitorze zasobów i sprawdź czas odpowiedzi; zajęty dysk talerzowy na 100% to wąskie gardło, a nie uszkodzenie."
+          }
         }
       ]
     }
@@ -145,8 +167,12 @@
     </section>
     <main class="article">
         <div class="meta">
-            <span>Autor: Marcin Firmuga</span><span>&middot;</span><span>2026-07-29</span><span>&middot;</span><span>8 min czytania</span>
+            <span>Autor: Marcin Firmuga</span><span>&middot;</span><span>2026-07-29</span><span>&middot;</span><span>Zaktualizowano 2026-12-07</span><span>&middot;</span><span>8 min czytania</span>
         </div>
+        <div class="callout">
+            <b>Szybka odpowiedź.</b> 100% w Menedżerze zadań to czas aktywności, a nie prędkość: dysk był zajęty przez całą ostatnią sekundę, nawet jeśli przesłał tylko 2 MB/s. Na dysku talerzowym Windows Update, indeksowanie wyszukiwania, skanowanie Defendera i SysMain często robią to przez kilka minut po starcie. Otwórz Monitor zasobów (resmon), kartę Dysk, i zobacz, który proces czyta albo zapisuje. Jeśli trwa to godzinami albo czas odpowiedzi na SSD stoi na setkach milisekund, sprawdź zdrowie dysku.
+        </div>
+
         <p>
             Komputer ledwo reaguje. Otwierasz Menedżera zadań, kolumna Dysk świeci na czerwono przy 100%, a obok
             widzisz absurdalnie niski transfer, na przykład 1,8 MB/s. Sto procent czego? Dysk najwyraźniej nie
@@ -260,6 +286,16 @@
             czasem ustawienie, a sporadycznie
             <a href="../is-my-pc-healthy/index_pl.html">sygnał stanu wymagający poważnego sprawdzenia</a>.
         </p>
+        <h2 id="faq">Krótkie odpowiedzi</h2>
+        <h3>Dlaczego Menedżer zadań pokazuje 100% dysku przy transferze 2 MB/s?</h3>
+        <p>Procent mierzy czas, przez który dysk miał co najmniej jedno oczekujące żądanie, a nie ilość przenoszonych danych. Dysk HDD może przez cały czas obsługiwać małe, rozproszone operacje i pozostawać na 100% przy transferze kilku megabajtów na sekundę.</p>
+        <h3>Jak naprawić 100% użycia dysku w Windows?</h3>
+        <p>Najpierw otwórz Monitor zasobów, sprawdź czas odpowiedzi i proces tworzący kolejkę. Częstymi przyczynami są indeksowanie, Windows Update, skan antywirusa, SysMain na starym HDD i brak pamięci RAM wymuszający stronicowanie. Jednorazowym zadaniom pozwól się zakończyć, a usługi wyłączaj dopiero po potwierdzeniu przyczyny.</p>
+        <h3>Dlaczego dysk ma ciągle 100%?</h3>
+        <p>Zwykle dlatego, że to dysk talerzowy, który nie nadąża za pracą Windows w tle: aktualizacje, indeksowanie, skanowanie antywirusa i wstępne wczytywanie ustawiają w kolejce małe losowe odczyty, a dysk talerzowy obsługuje je wolno. Jeśli talerzowy ciągle ma 100%, przeniesienie Windows na SSD rozwiązuje to na dobre. Na SSD ciągłe 100% wskazuje jeden proces, który nieustannie zapisuje, albo psujący się dysk.</p>
+        <h3>Czy 100% użycia dysku to źle?</h3>
+        <p>Nie przez kilka minut po starcie albo w czasie aktualizacji. Problem jest wtedy, gdy trwa i komputer działa wolno: kliknięcia czekają, programy otwierają się z opóźnieniem. Wtedy znajdź proces w Monitorze zasobów i sprawdź czas odpowiedzi; zajęty dysk talerzowy na 100% to wąskie gardło, a nie uszkodzenie.</p>
+
         <a class="receipt-link" href="../silent-failures-that-pass-every-test/index_pl.html" aria-label="Przeczytaj artykuł PRO: najgroźniejszy błąd nie wywala programu, on kończy się sukcesem">
             <span class="rl-stamp">Paragon</span>
             <span class="rl-tag">Artykuł PRO &middot; <b>ciche awarie</b></span>

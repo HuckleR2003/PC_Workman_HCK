@@ -8,7 +8,7 @@
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
     <meta name="theme-color" content="#0a0a0a">
-    <meta name="description" content="Task Manager shows 80% and nothing is open. Used memory is not wasted. What active, standby and committed mean, and the one number that shows real pressure.">
+    <meta name="description" content="Is 80, 85 or 90% RAM usage bad? Usually not. The two numbers that show real memory pressure in Windows 11, memory compression, and when to act.">
     <meta name="keywords" content="why is my RAM usage so high, high memory usage Windows 11, free up RAM, memory pressure, hard faults, background apps RAM, standby memory, committed memory, available memory">
     <meta name="author" content="Marcin Firmuga">
     <link rel="canonical" href="https://pcworkman.dev/guides/why-is-my-ram-usage-so-high/">
@@ -44,7 +44,7 @@
       "description": "Used memory is not wasted memory. What the active, standby, committed and available figures mean, how hard faults reveal genuine memory pressure, and how to suspend idle apps instead of killing them.",
       "url": "https://pcworkman.dev/guides/why-is-my-ram-usage-so-high/",
       "datePublished": "2026-07-25T00:00:00+02:00",
-      "dateModified": "2026-07-25T00:00:00+02:00",
+      "dateModified": "2026-12-07T23:00:00+01:00",
       "inLanguage": "en",
       "isAccessibleForFree": true,
       "citation": [
@@ -106,12 +106,58 @@
         {
           "@type": "Question",
           "name": "Is high RAM usage bad?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Not on its own. Windows deliberately fills unused memory with cached data because empty RAM does no work, so seeing 70 to 85 percent usage is normal. What matters is the Available figure and whether anything is waiting for memory it cannot get. If Available memory stays healthy and hard faults are low, high usage is the system working as designed." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not on its own. Windows deliberately fills unused memory with cached data because empty RAM does no work, so seeing 70 to 85 percent usage is normal. What matters is the Available figure and whether anything is waiting for memory it cannot get. If Available memory stays healthy and hard faults are low, high usage is the system working as designed."
+          }
         },
         {
           "@type": "Question",
           "name": "How do I fix high memory usage in Windows 11 without breaking apps?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Find the real consumer in Task Manager's Details tab by the Commit size column, limit background permission for apps you do not need syncing or notifying (Settings, Apps, Installed apps, Advanced options, Background apps permissions, Never), and avoid RAM cleaner tools that empty the standby cache and cause a burst of hard faults right after. Suspending an idle app keeps its state while freeing its memory, which is safer than ending it." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Find the real consumer in Task Manager's Details tab by the Commit size column, limit background permission for apps you do not need syncing or notifying (Settings, Apps, Installed apps, Advanced options, Background apps permissions, Never), and avoid RAM cleaner tools that empty the standby cache and cause a burst of hard faults right after. Suspending an idle app keeps its state while freeing its memory, which is safer than ending it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is 85 percent memory usage bad?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Usually not. At 85 percent Windows is normally using spare memory as cache it can hand back instantly. Check Available on Task Manager's Memory page: 2 GB or more and a responsive PC means it is fine. Under 1 GB for long stretches, with hard faults in the hundreds per second, means real pressure."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What percentage of RAM usage is too high?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "There is no single percentage. Up to about 85 percent is typical, and 90 to 95 percent is still fine while the PC stays responsive. The warning signs are Available memory staying under 1 to 2 GB and constant hard faults, not the height of the bar."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is my RAM usage high for no reason?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Usually one of four things: many browser tabs and extensions, Windows filling memory with cache, memory compression holding pages it squeezed instead of writing them to disk, or a driver leaking non-paged pool. The first three are normal. A non-paged pool that keeps growing for hours is the one worth fixing."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the system working set?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Memory Windows itself keeps in RAM, mostly its file cache. Together with the standby and modified lists it makes up the Cached figure in Task Manager. A large system working set is cache, and Windows gives it back when apps need the memory."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is memory compression bad?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Windows compresses rarely used pages inside RAM instead of writing them to the pagefile, because decompressing is faster than reading from disk. Task Manager shows the amount in brackets after In use. Turning it off usually means more disk paging, not more free memory."
+          }
         }
       ]
     }
@@ -181,9 +227,15 @@
     <main class="article">
 
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>·</span><span>Published 2026-07-25</span><span>·</span><span>8 min read</span>
+            <span>By Marcin Firmuga</span><span>·</span><span>Published 2026-07-25</span><span>·</span><span>Updated 2026-12-07</span><span>·</span><span>8 min read</span>
         </div>
 
+        <div class="callout">
+            <b>Quick answer.</b> 70 to 85 percent RAM usage is normal on Windows 11, and even 90 percent is fine
+            while the PC stays responsive. Windows fills spare memory with cache it hands back instantly. It is a
+            real problem only when Available memory stays under 1 to 2 GB and hard faults climb into the hundreds
+            per second while you wait. Check those two numbers before you close anything.
+        </div>
         <p>
             Your memory sits at 82 percent and you have barely opened anything. The instinct is to open Task
             Manager and start closing things until the number falls. Hold on a second, because that number is
@@ -206,9 +258,12 @@
             <ol>
                 <li><a href="#numbers">What the memory numbers actually mean</a></li>
                 <li><a href="#pressure">When high usage is a real problem</a></li>
+                <li><a href="#percent">Is 80, 85 or 90 percent bad?</a></li>
+                <li><a href="#no-reason">High for no reason: the usual causes</a></li>
                 <li><a href="#fix">Reclaim memory without breaking things</a></li>
                 <li><a href="#hibernate">The smarter move: suspend, do not kill</a></li>
                 <li><a href="#receipt">How PC Workman does it</a></li>
+                <li><a href="#faq">Short answers</a></li>
             </ol>
         </div>
 
@@ -257,6 +312,51 @@
             A full bar with healthy Available memory is a well-fed cache. A half-full bar with hundreds of hard
             faults a second is a machine in trouble. The percentage alone cannot tell them apart.
         </div>
+
+        <h2 id="percent">Is 80, 85 or 90 percent RAM usage bad?</h2>
+        <p>
+            This is the question most people arrive with, so here is the short version. Read the percentage
+            together with Available memory on Task Manager's Performance &rsaquo; Memory page.
+        </p>
+        <table>
+            <thead><tr><th>Usage</th><th>Available</th><th>What it usually means</th></tr></thead>
+            <tbody>
+                <tr><td>Under 70%</td><td>plenty</td><td>Headroom. Nothing to do.</td></tr>
+                <tr><td>70 to 85%</td><td>2 GB or more</td><td>Normal. Windows uses spare memory as cache and hands it back instantly.</td></tr>
+                <tr><td>85 to 95%</td><td>2 GB or more</td><td>Still fine while the PC stays responsive. Common with a browser and a game open.</td></tr>
+                <tr><td>85 to 95%</td><td>under 1 to 2 GB for minutes</td><td>Pressure is building. Check hard faults and the largest Commit size.</td></tr>
+                <tr><td>95% and up</td><td>under 1 GB</td><td>The PC is short of memory: stutter, slow app switching, constant disk activity. Close or restart the largest consumer, or add RAM.</td></tr>
+            </tbody>
+        </table>
+        <p>
+            Microsoft puts it the same way: a Windows 11 PC using most of its RAM is fine, and the real test is
+            whether it stays responsive (<a href="https://www.windowslatest.com/2026/11/05/windows-11-using-most-of-your-ram-microsoft-says-thats-a-good-thing-as-the-real-test-is-whether-your-pc-stays-responsive/" target="_blank" rel="noopener">Windows Latest, November 2026</a>).
+            On an 8 GB PC a browser and a game together can push past 90 percent, and that is where
+            <a href="../how-much-ram-2027/">more RAM</a> starts to pay off.
+        </p>
+
+        <h2 id="no-reason">High RAM usage for no reason: the usual causes</h2>
+        <ul>
+            <li><strong>Browser tabs and extensions.</strong> Each tab and extension runs as its own process, so
+                forty tabs look like forty small programs. Add them up in the Details tab before blaming Windows.</li>
+            <li><strong>Memory compression.</strong> Task Manager's Memory page shows a value in brackets after
+                In use, for example 9.1 GB (612 MB). The bracket is memory Windows compressed inside RAM instead of
+                writing it to the pagefile, because decompressing is faster than reading from disk. The process
+                that holds it is hidden from the Processes tab. It is normal, and turning compression off usually
+                means more disk paging, not more free memory.</li>
+            <li><strong>The system working set and "Cached".</strong> The Cached figure adds up the system working
+                set, the standby list and modified pages, as Microsoft's support engineers explain in the
+                <a href="https://www.windowslatest.com/2026/11/05/windows-11-using-most-of-your-ram-microsoft-says-thats-a-good-thing-as-the-real-test-is-whether-your-pc-stays-responsive/" target="_blank" rel="noopener">same Windows Latest piece</a>. The system working set
+                is memory Windows itself keeps resident, mostly file cache. A large value after copying big files
+                or playing a game is cache, and Windows gives it back on demand.</li>
+            <li><strong>A driver that leaks.</strong> The same page shows Non-paged pool. Up to roughly 1 GB is
+                common. If it keeps climbing for hours into several gigabytes and only a restart brings it down,
+                a driver is leaking. Network, VPN, antivirus and RGB or fan tools are the usual suspects: update or
+                remove the one you installed most recently.</li>
+            <li><strong>Too much starting with Windows.</strong> Every launcher and updater that starts at sign-in
+                keeps a little memory. <a href="../which-startup-apps-can-i-disable/">Which startup apps you can
+                disable</a> lists the safe ones.</li>
+        </ul>
 
         <h2 id="fix">Reclaim memory without breaking things</h2>
         <ol>
@@ -317,6 +417,18 @@
             are curious, the hard-fault counter. If both look healthy, your RAM is doing its job. If they do not,
             you now know which lever to pull and which ones to leave alone.
         </p>
+
+        <h2 id="faq">Short answers</h2>
+        <h3>Is 85 percent memory usage bad?</h3>
+        <p>Usually not. At 85 percent Windows is normally using spare memory as cache it can hand back instantly. Check Available on Task Manager's Memory page: 2 GB or more and a responsive PC means it is fine. Under 1 GB for long stretches, with hard faults in the hundreds per second, means real pressure.</p>
+        <h3>What percentage of RAM usage is too high?</h3>
+        <p>There is no single percentage. Up to about 85 percent is typical, and 90 to 95 percent is still fine while the PC stays responsive. The warning signs are Available memory staying under 1 to 2 GB and constant hard faults, not the height of the bar.</p>
+        <h3>Why is my RAM usage high for no reason?</h3>
+        <p>Usually one of four things: many browser tabs and extensions, Windows filling memory with cache, memory compression holding pages it squeezed instead of writing them to disk, or a driver leaking non-paged pool. The first three are normal. A non-paged pool that keeps growing for hours is the one worth fixing.</p>
+        <h3>What is the system working set?</h3>
+        <p>Memory Windows itself keeps in RAM, mostly its file cache. Together with the standby and modified lists it makes up the Cached figure in Task Manager. A large system working set is cache, and Windows gives it back when apps need the memory.</p>
+        <h3>Is memory compression bad?</h3>
+        <p>No. Windows compresses rarely used pages inside RAM instead of writing them to the pagefile, because decompressing is faster than reading from disk. Task Manager shows the amount in brackets after In use. Turning it off usually means more disk paging, not more free memory.</p>
 
         <a class="receipt-link" href="../silent-failures-that-pass-every-test/" aria-label="Read the PRO essay: the most dangerous bug does not crash, it succeeds">
             <span class="rl-stamp">Receipt</span>
