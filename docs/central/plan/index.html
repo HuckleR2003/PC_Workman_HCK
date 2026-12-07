@@ -42,7 +42,7 @@
    "inLanguage": "en",
    "url": "https://pcworkman.dev/central/plan/",
    "datePublished": "2026-12-05T22:00:00+01:00",
-   "dateModified": "2026-12-05T22:00:00+01:00",
+   "dateModified": "2026-12-07T18:00:00+01:00",
    "about": {
     "@id": "https://pcworkman.dev/central/#software"
    },
@@ -175,7 +175,7 @@
 
         <h2 id="security">Security of the organisation first</h2>
         <p>A program that sits on forty computers of a school or a company is trusted with the whole building. That trust has to be earned before the first line of Central, and PC Workman has been earning it from its first public alpha:</p>
-        <div class="cp-cards"><a class="cp-card" href="/SECURITY_report.html"><b>Signed from the alpha</b><span>Releases were signed with Sigstore before the Microsoft Store existed for PC Workman, with my full name and my ORCID iD (0009-0005-4138-587X), so anyone can check that a file was last changed by me.</span></a><a class="cp-card" href="/SECURITY_report.html"><b>Scanned and analysed</b><span>Every release goes through VirusTotal, and CodeQL analyses every commit.</span></a><a class="cp-card" href="/blog/"><b>Explained in public</b><span>Article series written before the Store described how PC Workman is secured and why it is built around the user's safety.</span></a><a class="cp-card" href="/download/"><b>Distributed through the Microsoft Store</b><span>Since 1 July 2026, next to signed GitHub releases and SourceForge.</span></a></div>
+        <div class="cp-cards"><a class="cp-card" href="/SECURITY_report.html"><b>Signed from the alpha</b><span>Releases were signed with Sigstore before the Microsoft Store existed for PC Workman. From v1.9.8 the signature file sits next to every release and is recorded in a public log, so anyone can check that a file was last changed by me. The author is identifiable by full name and ORCID iD (0009-0005-4138-587X).</span></a><a class="cp-card" href="/SECURITY_report.html"><b>Scanned and analysed</b><span>Each release ZIP is scanned on VirusTotal with the report linked (v1.9.8: 0/65), and CodeQL analyses the code every week and on every pull request.</span></a><a class="cp-card" href="/blog/"><b>Explained in public</b><span>Article series written before the Store described how PC Workman is secured and why it is built around the user's safety.</span></a><a class="cp-card" href="/download/"><b>Distributed through the Microsoft Store</b><span>Since 1 July 2026, next to signed GitHub releases and SourceForge.</span></a></div>
         <h3>Rules Central inherits and adds</h3>
         <ul><li>Everything runs inside the network you choose: the local network of the room, or your own secured network for sites at a distance. No cloud stores your data.</li><li>The agent connects to Central; the PCs being watched listen on no port.</li><li>Pairing with a one-time code, and an encrypted connection with a key from that pairing.</li><li>Version 1 only looks. No remote process kills, restarts or installs.</li><li>An access log: who looked at which PC, and when.</li><li>A signed installer with parameters, ready for Group Policy or Intune.</li><li>Hardware only: never screens, keystrokes, websites, file names or Windows user names.</li></ul>
 
