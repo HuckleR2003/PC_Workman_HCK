@@ -1,0 +1,100 @@
+/* Trust bar: public numbers + links to sources + one-line PC Workman Central note.
+   Generated markup comes from scripts/site_trust_bar.py. Self-contained colours so it fits
+   both the home page (styles.css) and the series/feature subpages. */
+.trust-bar {
+    --tb-bg: rgba(14, 18, 28, .82);
+    --tb-line: rgba(120, 160, 255, .16);
+    --tb-text: #d7deea;
+    --tb-dim: #8a96a8;
+    --tb-accent: #4ade80;
+    --tb-blue: #60a5fa;
+    position: relative;
+    z-index: 2;
+    max-width: 1180px;
+    margin: 1.6rem auto 2.2rem;
+    padding: 0 1.1rem;
+    color: var(--tb-text);
+    font-family: inherit;
+}
+.trust-bar * { box-sizing: border-box; }
+.trust-bar a { text-decoration: none; }
+.tb-inner {
+    background: var(--tb-bg);
+    border: 1px solid var(--tb-line);
+    border-radius: 16px;
+    padding: 1.25rem 1.35rem 1rem;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .28);
+    backdrop-filter: blur(6px);
+}
+.tb-head {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: .4rem 1rem; margin-bottom: .95rem;
+}
+.trust-bar .tb-title {
+    margin: 0; font-size: 1.12rem; line-height: 1.35; font-weight: 700; color: #fff;
+    letter-spacing: 0; text-align: left;
+}
+.trust-bar .tb-title span { color: var(--tb-accent); }
+.tb-how {
+    font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .78rem;
+    color: var(--tb-blue); white-space: nowrap;
+}
+.tb-how:hover { text-decoration: underline; }
+.tb-stats {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem;
+}
+.tb-stat {
+    display: flex; flex-direction: column; gap: .15rem;
+    padding: .8rem .9rem; border-radius: 12px;
+    background: rgba(255, 255, 255, .035); border: 1px solid rgba(255, 255, 255, .06);
+    color: var(--tb-text); transition: border-color .15s, transform .15s;
+}
+.tb-stat:hover { border-color: rgba(74, 222, 128, .45); transform: translateY(-1px); }
+.tb-stat b {
+    font-size: 1.7rem; line-height: 1.1; font-weight: 800; color: #fff;
+    font-variant-numeric: tabular-nums;
+}
+.tb-stat span { font-size: .92rem; font-weight: 600; color: var(--tb-text); }
+.tb-stat small { font-size: .74rem; line-height: 1.35; color: var(--tb-dim); }
+.tb-sources {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .45rem;
+    margin-top: .95rem; padding-top: .85rem; border-top: 1px dashed var(--tb-line);
+}
+.tb-label {
+    font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .7rem;
+    letter-spacing: 1.4px; text-transform: uppercase; color: var(--tb-dim); margin-right: .25rem;
+}
+.tb-chip {
+    display: inline-flex; align-items: center; gap: .4rem;
+    padding: .32rem .62rem; border-radius: 999px; font-size: .78rem; line-height: 1.2;
+    color: var(--tb-text); background: rgba(255, 255, 255, .05);
+    border: 1px solid rgba(255, 255, 255, .1); transition: border-color .15s, background .15s;
+}
+.tb-chip:hover { border-color: rgba(96, 165, 250, .6); background: rgba(96, 165, 250, .1); }
+.tb-chip svg { width: 14px; height: 14px; flex: 0 0 14px; }
+.tb-chip em { font-style: normal; color: var(--tb-dim); }
+.tb-chip .tb-ext { color: var(--tb-dim); font-size: .72rem; }
+.trust-bar .tb-note, .article .trust-bar p.tb-note { margin: .75rem 0 0; font-size: .72rem; line-height: 1.45; color: var(--tb-dim); }
+.tb-central {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem;
+    margin-top: .6rem; padding: .62rem 1rem; border-radius: 12px;
+    background: linear-gradient(90deg, rgba(96, 165, 250, .12), rgba(74, 222, 128, .06));
+    border: 1px solid rgba(96, 165, 250, .22); color: var(--tb-text); font-size: .86rem; line-height: 1.4;
+}
+.tb-central:hover { border-color: rgba(96, 165, 250, .55); }
+.tb-pill {
+    font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .64rem; font-weight: 700;
+    letter-spacing: 1.3px; text-transform: uppercase; padding: .2rem .5rem; border-radius: 999px;
+    color: #0b1220; background: var(--tb-blue);
+}
+.tb-central b { color: #fff; }
+.tb-ctext { color: var(--tb-dim); }
+.tb-go { color: var(--tb-blue); white-space: nowrap; margin-left: auto; }
+@media (max-width: 860px) {
+    .tb-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+    .tb-inner { padding: 1rem; }
+    .tb-stat b { font-size: 1.4rem; }
+    .tb-go { margin-left: 0; }
+}
