@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-07-30T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-07-30T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-07T23:00:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -45,7 +45,7 @@
       "description": "Jak rozdzielić ukryty błąd Stop, twarde zawieszenie i nagłą utratę zasilania przez pola Event ID 41, konfigurację dumpu i oś czasu przed restartem.",
       "url": "https://pcworkman.dev/guides/pc-restarts-while-gaming-kernel-power-41/index_pl.html",
       "datePublished": "2026-07-30T00:00:00+02:00",
-      "dateModified": "2026-07-30T00:00:00+02:00",
+      "dateModified": "2026-12-07T23:00:00+01:00",
       "inLanguage": "pl",
       "isAccessibleForFree": true,
       "citation": [
@@ -109,17 +109,50 @@
         {
           "@type": "Question",
           "name": "Czy Kernel-Power 41 oznacza uszkodzony zasilacz?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Nie. Zdarzenie 41 oznacza, że Windows wykrył nieprawidłowe zakończenie poprzedniej sesji. Uszkodzony lub zbyt słaby zasilacz jest jedną z możliwych przyczyn, gdy zasilanie znika zbyt szybko na zapisanie kodu Stop, ale samo zdarzenie nie dowodzi, który podzespół spowodował restart." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nie. Zdarzenie 41 oznacza, że Windows wykrył nieprawidłowe zakończenie poprzedniej sesji. Uszkodzony lub zbyt słaby zasilacz jest jedną z możliwych przyczyn, gdy zasilanie znika zbyt szybko na zapisanie kodu Stop, ale samo zdarzenie nie dowodzi, który podzespół spowodował restart."
+          }
         },
         {
           "@type": "Question",
           "name": "Dlaczego komputer zrestartował się bez bluescreena?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Komputer mógł stracić zasilanie, twardo się zawiesić albo automatycznie uruchomić ponownie po błędzie Stop tak szybko, że ekran nie został zauważony. Odczytaj BugcheckCode w zdarzeniu 41, sprawdź zdarzenie BugCheck 1001, pliki dump i konfigurację pliku stronicowania." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Komputer mógł stracić zasilanie, twardo się zawiesić albo automatycznie uruchomić ponownie po błędzie Stop tak szybko, że ekran nie został zauważony. Odczytaj BugcheckCode w zdarzeniu 41, sprawdź zdarzenie BugCheck 1001, pliki dump i konfigurację pliku stronicowania."
+          }
         },
         {
           "@type": "Question",
           "name": "Co sprawdzić najpierw po restarcie podczas grania?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Zapisz dokładną godzinę, odczytaj szczegóły zdarzenia 41 oraz zdarzenia bezpośrednio przed 6008, sprawdź Monitor niezawodności i tworzenie dumpu, przywróć domyślne taktowanie CPU, GPU i pamięci oraz loguj temperatury podczas powtarzalnego obciążenia. Zmieniaj jedną rzecz naraz." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Zapisz dokładną godzinę, odczytaj szczegóły zdarzenia 41 oraz zdarzenia bezpośrednio przed 6008, sprawdź Monitor niezawodności i tworzenie dumpu, przywróć domyślne taktowanie CPU, GPU i pamięci oraz loguj temperatury podczas powtarzalnego obciążenia. Zmieniaj jedną rzecz naraz."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Co znaczy błąd krytyczny Kernel-Power?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Kernel-Power to składnik Windows zapisujący zmiany stanu zasilania. Krytyczne zdarzenie 41 mówi, że system uruchomił się ponownie bez poprawnego zamknięcia. To zapis tego, co się stało, a nie diagnoza: przyczynę odczytuje się z pól zdarzenia i z wpisów tuż przed nim."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Czy Kernel-Power 41 w grze to wina sprzętu?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Często, ale nie zawsze. Przy wspólnym obciążeniu CPU i GPU najczęstsze przyczyny to zasilanie, temperatura i niestabilne ustawienia (podkręcanie, undervolting, XMP/EXPO). Niezerowy BugcheckCode wskazuje raczej na błąd zatrzymania, który może pochodzić od sterownika. Przed wymianą części przetestuj komputer na ustawieniach domyślnych."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Czy można zignorować Kernel-Power 41?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Tylko wtedy, gdy znasz powód, na przykład przytrzymałeś przycisk zasilania albo zabrakło prądu. Powtarzające się zdarzenie 41 przy tym samym obciążeniu to objaw, który warto wyjaśnić, bo kolejne nieczyste zamknięcie może uszkodzić otwarte pliki."
+          }
         }
       ]
     }
@@ -169,13 +202,23 @@
 
     <section class="hero">
         <span class="day-badge day-friday">Windows &middot; Diagnoza restartu</span>
-        <h1>Najpierw był restart. Zdarzenie 41 przyszło później.</h1>
+        <h1>Kernel-Power 41 w grze: najpierw był restart, zdarzenie przyszło później</h1>
         <p class="tagline">Kernel-Power zapisuje nieprawidłowy koniec. Nie podaje sprawcy.</p>
     </section>
 
     <main class="article">
         <div class="meta">
-            <span>Autor: Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-07-30</span><span>&middot;</span><span>17 min czytania</span>
+            <span>Autor: Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-07-30</span><span>&middot;</span><span>Zaktualizowano 2026-12-07</span><span>&middot;</span><span>17 min czytania</span>
+        </div>
+
+        <div class="callout">
+            <b>Szybka odpowiedź.</b> Kernel-Power, identyfikator zdarzenia 41, znaczy, że Windows poprzednim razem
+            nie zamknął się poprawnie. Wpis powstaje przy następnym starcie i nie podaje przyczyny. Otwórz kartę
+            Szczegóły zdarzenia: niezerowy <code>BugcheckCode</code> wskazuje ukryty bluescreen
+            (<a href="../kernel-power-41-bugcheckcode/index_pl.html">tu go odczytasz</a>), niezerowy
+            <code>PowerButtonTimestamp</code> to przytrzymany przycisk zasilania po zawieszeniu, a oba zera podczas
+            grania najczęściej oznaczają zasilanie albo temperaturę pod obciążeniem. Zanim zaczniesz testy, przywróć
+            podkręcanie, undervolting i XMP/EXPO do ustawień domyślnych.
         </div>
 
         <p>
@@ -367,6 +410,13 @@
             strojenie i zaloguj małe powtarzalne obciążenie. Zmieniaj jedną rzecz naraz.
         </p>
 
+        <h3>Co znaczy błąd krytyczny Kernel-Power?</h3>
+        <p>Kernel-Power to składnik Windows zapisujący zmiany stanu zasilania. Krytyczne zdarzenie 41 mówi, że system uruchomił się ponownie bez poprawnego zamknięcia. To zapis tego, co się stało, a nie diagnoza: przyczynę odczytuje się z pól zdarzenia i z wpisów tuż przed nim.</p>
+        <h3>Czy Kernel-Power 41 w grze to wina sprzętu?</h3>
+        <p>Często, ale nie zawsze. Przy wspólnym obciążeniu CPU i GPU najczęstsze przyczyny to zasilanie, temperatura i niestabilne ustawienia (podkręcanie, undervolting, XMP/EXPO). Niezerowy BugcheckCode wskazuje raczej na błąd zatrzymania, który może pochodzić od sterownika. Przed wymianą części przetestuj komputer na ustawieniach domyślnych.</p>
+        <h3>Czy można zignorować Kernel-Power 41?</h3>
+        <p>Tylko wtedy, gdy znasz powód, na przykład przytrzymałeś przycisk zasilania albo zabrakło prądu. Powtarzające się zdarzenie 41 przy tym samym obciążeniu to objaw, który warto wyjaśnić, bo kolejne nieczyste zamknięcie może uszkodzić otwarte pliki.</p>
+        
         <h2 id="sources">Źródła pierwotne</h2>
         <ul class="source-list">
             <li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/event-id-41-restart" rel="noopener">Microsoft: zaawansowane rozwiązywanie problemów ze zdarzeniem 41</a>.</li>

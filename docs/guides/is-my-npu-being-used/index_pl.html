@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-technology.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-09-05T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-09-05T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-07T23:30:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -45,7 +45,7 @@
       "description": "Gdzie w Windows 11 widać aktywność NPU, które funkcje faktycznie z niego korzystają, trzy powody odczytu zero i jak nagrać ślad Neural Processing, który rozstrzyga sprawę.",
       "url": "https://pcworkman.dev/guides/is-my-npu-being-used/index_pl.html",
       "datePublished": "2026-09-05T00:00:00+02:00",
-      "dateModified": "2026-09-05T00:00:00+02:00",
+      "dateModified": "2026-12-07T23:30:00+01:00",
       "inLanguage": "pl",
       "isAccessibleForFree": true,
       "citation": [
@@ -109,17 +109,50 @@
         {
           "@type": "Question",
           "name": "Dlaczego NPU stale pokazuje 0% w Menedżerze zadań?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Bo prawie nic o nie nie prosi. NPU nie jest ogólnym akceleratorem, na który Windows rozkłada pracę tak, jak równoważy rdzenie procesora. Uruchamia modele zbudowane, skwantyzowane i skompilowane pod to konkretne NPU, więc program korzysta z niego tylko wtedy, gdy autor dostarczył taki model. W zwykłym dniu pracy poprawnym odczytem jest zero, a wartość rośnie na kilka sekund, gdy na ekranie działa funkcja taka jak Efekty Studia Windows, napisy na żywo albo Click to Do." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Bo prawie nic o nie nie prosi. NPU nie jest ogólnym akceleratorem, na który Windows rozkłada pracę tak, jak równoważy rdzenie procesora. Uruchamia modele zbudowane, skwantyzowane i skompilowane pod to konkretne NPU, więc program korzysta z niego tylko wtedy, gdy autor dostarczył taki model. W zwykłym dniu pracy poprawnym odczytem jest zero, a wartość rośnie na kilka sekund, gdy na ekranie działa funkcja taka jak Efekty Studia Windows, napisy na żywo albo Click to Do."
+          }
         },
         {
           "@type": "Question",
           "name": "Jak zobaczyć zużycie NPU dla poszczególnych aplikacji w Windows 11?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Otwórz Menedżer zadań, przejdź do zakładki Szczegóły lub Procesy, kliknij prawym przyciskiem nagłówek dowolnej kolumny, wybierz Wybierz kolumny i zaznacz NPU oraz Aparat NPU. Obie są domyślnie ukryte i pojawiają się tylko na komputerach z NPU. W zakładce Szczegóły dostępne są dodatkowo Dedykowana pamięć NPU i Pamięć współdzielona NPU. Zakładka Wydajność pokazuje osobny wykres NPU obok procesora, karty graficznej, pamięci i dysku." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Otwórz Menedżer zadań, przejdź do zakładki Szczegóły lub Procesy, kliknij prawym przyciskiem nagłówek dowolnej kolumny, wybierz Wybierz kolumny i zaznacz NPU oraz Aparat NPU. Obie są domyślnie ukryte i pojawiają się tylko na komputerach z NPU. W zakładce Szczegóły dostępne są dodatkowo Dedykowana pamięć NPU i Pamięć współdzielona NPU. Zakładka Wydajność pokazuje osobny wykres NPU obok procesora, karty graficznej, pamięci i dysku."
+          }
         },
         {
           "@type": "Question",
           "name": "Czy lokalny model AI automatycznie uruchomi się na NPU?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Nie. Modele zwykle są w formacie zmiennoprzecinkowym, na przykład FP32 lub FP16, a większość NPU wykonuje działania na liczbach całkowitych, na przykład INT8, więc model trzeba najpierw skwantyzować i skompilować pod ten sprzęt. Gdy brakuje odpowiedniego dostawcy wykonania, Windows ML po cichu przechodzi na kartę graficzną albo procesor, a praca i tak się kończy, tylko NPU stoi bezczynnie." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nie. Modele zwykle są w formacie zmiennoprzecinkowym, na przykład FP32 lub FP16, a większość NPU wykonuje działania na liczbach całkowitych, na przykład INT8, więc model trzeba najpierw skwantyzować i skompilować pod ten sprzęt. Gdy brakuje odpowiedniego dostawcy wykonania, Windows ML po cichu przechodzi na kartę graficzną albo procesor, a praca i tak się kończy, tylko NPU stoi bezczynnie."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Czy Copilot jest potrzebny na komputerze?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nie. Windows działa w pełni bez niego. Copilot to aplikacja, której możesz nie używać albo ją odinstalować. Funkcje komputerów Copilot+ to osobna sprawa: według Microsoftu wymagają NPU o mocy 40 TOPS lub więcej, 16 GB RAM i 256 GB miejsca (https://support.microsoft.com/help/5039678). Bez nich po prostu nie dostajesz tych dodatkowych funkcji."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Co to są TOPS?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Biliony operacji na sekundę (trillions of operations per second): przybliżona miara tego, ile obliczeń AI może wykonać układ. 40 TOPS to około 40 bilionów operacji na sekundę. Sprawdź, czy liczba dotyczy samego NPU, czy CPU, GPU i NPU razem, bo specyfikacje to mieszają, a prawdziwa szybkość zależy też od pamięci i wsparcia w programach."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Jak sprawdzić TOPS NPU w laptopie?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Windows nie pokazuje TOPS. Odczytaj model procesora w Ustawieniach, System, Informacje, a potem znajdź go na stronie producenta (Intel, AMD albo Qualcomm), która podaje TOPS układu NPU. Menedżer zadań w karcie Wydajność pokazuje, czy NPU jest i ma sterownik."
+          }
         }
       ]
     }
@@ -154,7 +187,11 @@
     <main class="article">
 
         <div class="meta">
-            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-09-05</span><span>&middot;</span><span>7 min czytania</span>
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-09-05</span><span>&middot;</span><span>Zaktualizowano 2026-12-07</span><span>&middot;</span><span>7 min czytania</span>
+        </div>
+
+        <div class="callout">
+            <b>Szybka odpowiedź.</b> NPU na 0% to norma. Pracuje tylko wtedy, gdy aplikacja jest napisana, żeby go używać, na przykład Efekty Windows Studio, napisy na żywo albo funkcje Copilot+, a większość gier i narzędzi AI nadal działa na GPU albo CPU. Menedżer zadań pokazuje NPU w karcie Wydajność tylko z aktualnym sterownikiem. „40+ TOPS” to próg Microsoftu dla komputerów Copilot+: mówi, jak szybki mógłby być NPU, a nie czy cokolwiek go używa.
         </div>
 
         <p>
@@ -335,6 +372,20 @@ wpr -stop npu.etl -compress</code></pre>
             przyspieszają w trakcie wideorozmowy na maszynie z NPU 40 TOPS, coś liczy się w złym miejscu, a to
             widać w licznikach, które PC Workman już czyta.
         </p>
+
+        <h2 id="faq">Krótkie odpowiedzi</h2>
+        <h3>Dlaczego NPU stale pokazuje 0% w Menedżerze zadań?</h3>
+        <p>Bo prawie nic o nie nie prosi. NPU nie jest ogólnym akceleratorem, na który Windows rozkłada pracę tak, jak równoważy rdzenie procesora. Uruchamia modele zbudowane, skwantyzowane i skompilowane pod to konkretne NPU, więc program korzysta z niego tylko wtedy, gdy autor dostarczył taki model. W zwykłym dniu pracy poprawnym odczytem jest zero, a wartość rośnie na kilka sekund, gdy na ekranie działa funkcja taka jak Efekty Studia Windows, napisy na żywo albo Click to Do.</p>
+        <h3>Jak zobaczyć zużycie NPU dla poszczególnych aplikacji w Windows 11?</h3>
+        <p>Otwórz Menedżer zadań, przejdź do zakładki Szczegóły lub Procesy, kliknij prawym przyciskiem nagłówek dowolnej kolumny, wybierz Wybierz kolumny i zaznacz NPU oraz Aparat NPU. Obie są domyślnie ukryte i pojawiają się tylko na komputerach z NPU. W zakładce Szczegóły dostępne są dodatkowo Dedykowana pamięć NPU i Pamięć współdzielona NPU. Zakładka Wydajność pokazuje osobny wykres NPU obok procesora, karty graficznej, pamięci i dysku.</p>
+        <h3>Czy lokalny model AI automatycznie uruchomi się na NPU?</h3>
+        <p>Nie. Modele zwykle są w formacie zmiennoprzecinkowym, na przykład FP32 lub FP16, a większość NPU wykonuje działania na liczbach całkowitych, na przykład INT8, więc model trzeba najpierw skwantyzować i skompilować pod ten sprzęt. Gdy brakuje odpowiedniego dostawcy wykonania, Windows ML po cichu przechodzi na kartę graficzną albo procesor, a praca i tak się kończy, tylko NPU stoi bezczynnie.</p>
+        <h3>Czy Copilot jest potrzebny na komputerze?</h3>
+        <p>Nie. Windows działa w pełni bez niego. Copilot to aplikacja, której możesz nie używać albo ją odinstalować. Funkcje komputerów Copilot+ to osobna sprawa: według Microsoftu wymagają NPU o mocy 40 TOPS lub więcej, 16 GB RAM i 256 GB miejsca (<a href="https://support.microsoft.com/help/5039678" target="_blank" rel="noopener">Microsoft</a>). Bez nich po prostu nie dostajesz tych dodatkowych funkcji.</p>
+        <h3>Co to są TOPS?</h3>
+        <p>Biliony operacji na sekundę (trillions of operations per second): przybliżona miara tego, ile obliczeń AI może wykonać układ. 40 TOPS to około 40 bilionów operacji na sekundę. Sprawdź, czy liczba dotyczy samego NPU, czy CPU, GPU i NPU razem, bo specyfikacje to mieszają, a prawdziwa szybkość zależy też od pamięci i wsparcia w programach.</p>
+        <h3>Jak sprawdzić TOPS NPU w laptopie?</h3>
+        <p>Windows nie pokazuje TOPS. Odczytaj model procesora w Ustawieniach, System, Informacje, a potem znajdź go na stronie producenta (Intel, AMD albo Qualcomm), która podaje TOPS układu NPU. Menedżer zadań w karcie Wydajność pokazuje, czy NPU jest i ma sterownik.</p>
 
         <!-- guide-related -->
         <nav class="guide-related" aria-label="Czytaj dalej">

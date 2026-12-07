@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-07-30T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-07-30T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-07T23:00:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -45,7 +45,7 @@
       "description": "How to separate a hidden Stop error, hard hang and abrupt power loss by reading Event ID 41 fields, dump configuration and the timeline before the restart.",
       "url": "https://pcworkman.dev/guides/pc-restarts-while-gaming-kernel-power-41/",
       "datePublished": "2026-07-30T00:00:00+02:00",
-      "dateModified": "2026-07-30T00:00:00+02:00",
+      "dateModified": "2026-12-07T23:00:00+01:00",
       "inLanguage": "en",
       "isAccessibleForFree": true,
       "citation": [
@@ -109,17 +109,50 @@
         {
           "@type": "Question",
           "name": "Does Kernel-Power 41 mean the power supply is bad?",
-          "acceptedAnswer": { "@type": "Answer", "text": "No. Event ID 41 means Windows detected that the previous shutdown was not clean. A failed or undersized power supply is one possible cause when the machine loses power too quickly to save a Stop code, but the event by itself does not prove which component caused the restart." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Event ID 41 means Windows detected that the previous shutdown was not clean. A failed or undersized power supply is one possible cause when the machine loses power too quickly to save a Stop code, but the event by itself does not prove which component caused the restart."
+          }
         },
         {
           "@type": "Question",
           "name": "Why did my PC restart without showing a blue screen?",
-          "acceptedAnswer": { "@type": "Answer", "text": "The system may have lost power, suffered a hard hang or automatically restarted after a Stop error too quickly for you to see it. Read BugcheckCode in Event ID 41, check for BugCheck event 1001 and memory dump files, and verify that the page file and dump configuration allow Windows to save evidence." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The system may have lost power, suffered a hard hang or automatically restarted after a Stop error too quickly for you to see it. Read BugcheckCode in Event ID 41, check for BugCheck event 1001 and memory dump files, and verify that the page file and dump configuration allow Windows to save evidence."
+          }
         },
         {
           "@type": "Question",
           "name": "What should I check first after a gaming restart?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Record the exact time, inspect Event ID 41 details and the events immediately before Event ID 6008, check Reliability Monitor, verify dump creation, return CPU, GPU and memory overclocking to default, and log temperatures during a repeatable workload. Change one factor at a time." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Record the exact time, inspect Event ID 41 details and the events immediately before Event ID 6008, check Reliability Monitor, verify dump creation, return CPU, GPU and memory overclocking to default, and log temperatures during a repeatable workload. Change one factor at a time."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is Kernel-Power in Event Viewer?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Kernel-Power is the Windows component that logs power transitions. Its critical Event ID 41 says the system restarted without a clean shutdown. It is a record of what happened, not a diagnosis, and the cause has to be read from its fields and the events before it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Kernel-Power 41 while gaming a hardware problem?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Often, but not always. Under combined CPU and GPU load, power delivery, heat and unstable tuning (overclock, undervolt, XMP/EXPO) are the most common causes. A nonzero BugcheckCode points to a Stop error instead, which can be a driver. Test at default settings before replacing parts."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I ignore Kernel-Power 41?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only if you know why it happened, for example you held the power button or the power went out. Repeated Event 41 during the same workload is a symptom worth tracking down, because the next unclean shutdown can corrupt open files."
+          }
         }
       ]
     }
@@ -169,13 +202,22 @@
 
     <section class="hero">
         <span class="day-badge day-friday">Windows &middot; Crash diagnosis</span>
-        <h1>The crash happened first. Event 41 came later.</h1>
+        <h1>Kernel-Power 41 while gaming: the crash came first, the event later</h1>
         <p class="tagline">Kernel-Power records an unclean ending. It does not name the killer.</p>
     </section>
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-07-30</span><span>&middot;</span><span>17 min read</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-07-30</span><span>&middot;</span><span>Updated 2026-12-07</span><span>&middot;</span><span>17 min read</span>
+        </div>
+
+        <div class="callout">
+            <b>Quick answer.</b> Kernel-Power Event ID 41 means Windows did not shut down cleanly last time. It is
+            written at the next startup and does not name the cause. Open the event's Details tab: a nonzero
+            <code>BugcheckCode</code> points to a hidden blue screen (<a href="../kernel-power-41-bugcheckcode/">decode
+            it here</a>), a nonzero <code>PowerButtonTimestamp</code> means the power button was held after a freeze,
+            and both at zero while gaming most often means power or heat under load. Return any overclock, undervolt
+            and XMP/EXPO to default before testing anything else.
         </div>
 
         <p>
@@ -366,6 +408,13 @@
             return tuning to default and log a small repeatable workload. Change one thing at a time.
         </p>
 
+        <h3>What is Kernel-Power in Event Viewer?</h3>
+        <p>Kernel-Power is the Windows component that logs power transitions. Its critical Event ID 41 says the system restarted without a clean shutdown. It is a record of what happened, not a diagnosis, and the cause has to be read from its fields and the events before it.</p>
+        <h3>Is Kernel-Power 41 while gaming a hardware problem?</h3>
+        <p>Often, but not always. Under combined CPU and GPU load, power delivery, heat and unstable tuning (overclock, undervolt, XMP/EXPO) are the most common causes. A nonzero BugcheckCode points to a Stop error instead, which can be a driver. Test at default settings before replacing parts.</p>
+        <h3>Can I ignore Kernel-Power 41?</h3>
+        <p>Only if you know why it happened, for example you held the power button or the power went out. Repeated Event 41 during the same workload is a symptom worth tracking down, because the next unclean shutdown can corrupt open files.</p>
+        
         <h2 id="sources">Primary sources</h2>
         <ul class="source-list">
             <li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/event-id-41-restart" rel="noopener">Microsoft: advanced troubleshooting for Event ID 41</a>.</li>

@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-technology.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-09-05T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-09-05T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-07T23:30:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -45,7 +45,7 @@
       "description": "Where NPU activity shows up in Windows 11, which features actually use it, the three reasons it reads zero, and how to record a Neural Processing trace that settles the question.",
       "url": "https://pcworkman.dev/guides/is-my-npu-being-used/",
       "datePublished": "2026-09-05T00:00:00+02:00",
-      "dateModified": "2026-09-05T00:00:00+02:00",
+      "dateModified": "2026-12-07T23:30:00+01:00",
       "inLanguage": "en",
       "isAccessibleForFree": true,
       "citation": [
@@ -109,17 +109,50 @@
         {
           "@type": "Question",
           "name": "Why is my NPU always at 0% in Task Manager?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Because almost nothing asks for it. An NPU is not a general accelerator that Windows spreads work across the way it balances CPU cores. It runs models that were built, quantized and compiled for that specific NPU, so a program only uses it if its author shipped a model for it. On a normal desktop day the correct reading is zero, and it rises for seconds at a time when a feature such as Windows Studio Effects, Live Captions or Click to Do is on screen." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because almost nothing asks for it. An NPU is not a general accelerator that Windows spreads work across the way it balances CPU cores. It runs models that were built, quantized and compiled for that specific NPU, so a program only uses it if its author shipped a model for it. On a normal desktop day the correct reading is zero, and it rises for seconds at a time when a feature such as Windows Studio Effects, Live Captions or Click to Do is on screen."
+          }
         },
         {
           "@type": "Question",
           "name": "How do I see NPU usage per application in Windows 11?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Open Task Manager, go to Details or Processes, right-click any column header, choose Select columns, and tick NPU and NPU Engine. Both are hidden by default and only appear on machines that have an NPU. The Details tab additionally offers NPU Dedicated Memory and NPU Shared Memory. The Performance tab shows a separate NPU graph next to CPU, GPU, Memory and Disk." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open Task Manager, go to Details or Processes, right-click any column header, choose Select columns, and tick NPU and NPU Engine. Both are hidden by default and only appear on machines that have an NPU. The Details tab additionally offers NPU Dedicated Memory and NPU Shared Memory. The Performance tab shows a separate NPU graph next to CPU, GPU, Memory and Disk."
+          }
         },
         {
           "@type": "Question",
           "name": "Does a local AI model automatically run on the NPU?",
-          "acceptedAnswer": { "@type": "Answer", "text": "No. Models usually arrive in a floating point format such as FP32 or FP16, and most NPUs execute integer math such as INT8, so a model has to be quantized and compiled for that hardware first. When the right execution provider is missing, Windows ML falls back to the GPU or the CPU and the work still completes, silently, with the NPU idle." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Models usually arrive in a floating point format such as FP32 or FP16, and most NPUs execute integer math such as INT8, so a model has to be quantized and compiled for that hardware first. When the right execution provider is missing, Windows ML falls back to the GPU or the CPU and the work still completes, silently, with the NPU idle."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do you need Copilot on your PC?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Windows works fully without it. Copilot is an app you can leave unused or uninstall. Copilot+ PC features are a separate thing: they need an NPU of 40 TOPS or more, 16 GB of RAM and 256 GB of storage, according to Microsoft (https://support.microsoft.com/help/5039678). Without them you simply do not get those extra features."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is TOPS in AI?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Trillions of operations per second: a rough measure of how many AI calculations a chip can do. 40 TOPS means about 40 trillion operations a second. Check whether a figure is for the NPU alone or for CPU, GPU and NPU together, because spec sheets mix them, and real speed also depends on memory and software support."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I check my laptop's NPU TOPS?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Windows does not show TOPS. Find your processor model in Settings, System, About, then look it up on the maker's page (Intel, AMD or Qualcomm), which lists the NPU's TOPS. Task Manager, Performance, shows whether the NPU exists and has a driver."
+          }
         }
       ]
     }
@@ -161,7 +194,11 @@
     <main class="article">
 
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-09-05</span><span>&middot;</span><span>7 min read</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-09-05</span><span>&middot;</span><span>Updated 2026-12-07</span><span>&middot;</span><span>7 min read</span>
+        </div>
+
+        <div class="callout">
+            <b>Quick answer.</b> An NPU at 0% is normal. It only works when an app is written to use it, such as Windows Studio Effects, Live Captions or a Copilot+ feature, and most games and AI tools still run on the GPU or CPU. Task Manager shows the NPU under Performance only with a current driver. "40+ TOPS" is Microsoft's bar for Copilot+ PCs; it says how fast the NPU could be, not whether anything uses it.
         </div>
 
         <p>
@@ -338,6 +375,20 @@ wpr -stop npu.etl -compress</code></pre>
             fans spin up during a video call on a machine with a 40 TOPS NPU, something is running in the wrong
             place, and that is visible in the counters PC Workman already reads.
         </p>
+
+        <h2 id="faq">Short answers</h2>
+        <h3>Why is my NPU always at 0% in Task Manager?</h3>
+        <p>Because almost nothing asks for it. An NPU is not a general accelerator that Windows spreads work across the way it balances CPU cores. It runs models that were built, quantized and compiled for that specific NPU, so a program only uses it if its author shipped a model for it. On a normal desktop day the correct reading is zero, and it rises for seconds at a time when a feature such as Windows Studio Effects, Live Captions or Click to Do is on screen.</p>
+        <h3>How do I see NPU usage per application in Windows 11?</h3>
+        <p>Open Task Manager, go to Details or Processes, right-click any column header, choose Select columns, and tick NPU and NPU Engine. Both are hidden by default and only appear on machines that have an NPU. The Details tab additionally offers NPU Dedicated Memory and NPU Shared Memory. The Performance tab shows a separate NPU graph next to CPU, GPU, Memory and Disk.</p>
+        <h3>Does a local AI model automatically run on the NPU?</h3>
+        <p>No. Models usually arrive in a floating point format such as FP32 or FP16, and most NPUs execute integer math such as INT8, so a model has to be quantized and compiled for that hardware first. When the right execution provider is missing, Windows ML falls back to the GPU or the CPU and the work still completes, silently, with the NPU idle.</p>
+        <h3>Do you need Copilot on your PC?</h3>
+        <p>No. Windows works fully without it. Copilot is an app you can leave unused or uninstall. Copilot+ PC features are a separate thing: they need an NPU of 40 TOPS or more, 16 GB of RAM and 256 GB of storage, according to Microsoft (<a href="https://support.microsoft.com/help/5039678" target="_blank" rel="noopener">Microsoft</a>). Without them you simply do not get those extra features.</p>
+        <h3>What is TOPS in AI?</h3>
+        <p>Trillions of operations per second: a rough measure of how many AI calculations a chip can do. 40 TOPS means about 40 trillion operations a second. Check whether a figure is for the NPU alone or for CPU, GPU and NPU together, because spec sheets mix them, and real speed also depends on memory and software support.</p>
+        <h3>How do I check my laptop's NPU TOPS?</h3>
+        <p>Windows does not show TOPS. Find your processor model in Settings, System, About, then look it up on the maker's page (Intel, AMD or Qualcomm), which lists the NPU's TOPS. Task Manager, Performance, shows whether the NPU exists and has a driver.</p>
 
         <!-- guide-related -->
         <nav class="guide-related" aria-label="Keep reading">

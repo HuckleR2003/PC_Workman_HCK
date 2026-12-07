@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-09-20T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-09-20T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-07T23:30:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -45,7 +45,7 @@
       "description": "Event 4101 and nvlddmkm Event 153 record a GPU timeout detection and recovery (TDR): the GPU did not finish or preempt its work within two seconds and Windows reset the driver. How to read the pattern, what not to change, and a safe isolation order.",
       "url": "https://pcworkman.dev/guides/nvlddmkm-display-driver-stopped-responding/",
       "datePublished": "2026-09-20T00:00:00+02:00",
-      "dateModified": "2026-09-20T00:00:00+02:00",
+      "dateModified": "2026-12-07T23:30:00+01:00",
       "inLanguage": "en",
       "isAccessibleForFree": true,
       "about": [
@@ -96,16 +96,62 @@
       "@context": "https://schema.org",
       "@type": "FAQPage",
       "mainEntity": [
-        { "@type": "Question", "name": "What does nvlddmkm Event 153 mean?",
-          "acceptedAnswer": { "@type": "Answer", "text": "nvlddmkm is the NVIDIA kernel mode display driver. Event 153 from that source is logged when the GPU stops responding and the driver is reset. NVIDIA does not publish a description for it, which is why Event Viewer says the description cannot be found. Windows records the same reset as Display Event 4101: display driver nvlddmkm stopped responding and has successfully recovered." } },
-        { "@type": "Question", "name": "Is nvlddmkm Event 153 a hardware failure?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Not by itself. It records a timeout: the GPU did not finish or preempt its work within the two second limit. A driver problem, an unstable overclock or undervolt, heat, a power delivery problem, system memory instability or a failing card can all produce the same event. The pattern around it decides which to test first." } },
-        { "@type": "Question", "name": "Should I increase TdrDelay in the registry?",
-          "acceptedAnswer": { "@type": "Answer", "text": "No, not as a fix. Microsoft documents the TDR registry keys as testing and debugging settings for driver developers and states that end users should not change them. A longer delay does not make the GPU finish its work. It turns a two second flicker into a longer freeze and hides the pattern you need to find the cause." } },
-        { "@type": "Question", "name": "Why does the screen flicker black at the desktop, not only in games?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Resets at idle, while browsing or when switching windows often happen while the card moves between power states. Test with the driver set to prefer maximum performance, try the previous driver version, and check display cables and adapters before blaming the GPU itself." } },
-        { "@type": "Question", "name": "When does a driver reset become a blue screen?",
-          "acceptedAnswer": { "@type": "Answer", "text": "By default Windows allows five GPU timeouts within 60 seconds. On the sixth it stops with bug check 0x117 VIDEO_TDR_TIMEOUT_DETECTED. If the driver cannot be reset because threads do not leave it within five seconds, Windows stops with 0x116 VIDEO_TDR_FAILURE." } }
+        {
+          "@type": "Question",
+          "name": "What does nvlddmkm Event 153 mean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "nvlddmkm is the NVIDIA kernel mode display driver. Event 153 from that source is logged when the GPU stops responding and the driver is reset. NVIDIA does not publish a description for it, which is why Event Viewer says the description cannot be found. Windows records the same reset as Display Event 4101: display driver nvlddmkm stopped responding and has successfully recovered."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is nvlddmkm Event 153 a hardware failure?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not by itself. It records a timeout: the GPU did not finish or preempt its work within the two second limit. A driver problem, an unstable overclock or undervolt, heat, a power delivery problem, system memory instability or a failing card can all produce the same event. The pattern around it decides which to test first."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I increase TdrDelay in the registry?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, not as a fix. Microsoft documents the TDR registry keys as testing and debugging settings for driver developers and states that end users should not change them. A longer delay does not make the GPU finish its work. It turns a two second flicker into a longer freeze and hides the pattern you need to find the cause."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the screen flicker black at the desktop, not only in games?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Resets at idle, while browsing or when switching windows often happen while the card moves between power states. Test with the driver set to prefer maximum performance, try the previous driver version, and check display cables and adapters before blaming the GPU itself."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "When does a driver reset become a blue screen?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "By default Windows allows five GPU timeouts within 60 seconds. On the sixth it stops with bug check 0x117 VIDEO_TDR_TIMEOUT_DETECTED. If the driver cannot be reset because threads do not leave it within five seconds, Windows stops with 0x116 VIDEO_TDR_FAILURE."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What do nvlddmkm events 13, 14 and 153 mean together?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "They are one incident logged in pieces. Event 13 is what NVIDIA calls Xid 13, a Graphics Engine Exception: the GPU hit an error while running work, most often from a driver, a game or unstable tuning, rarely from hardware. Event 153 is the reset that followed. Treat the group as one crash and use the first event as the clue. NVIDIA's Xid catalog: https://docs.nvidia.com/deploy/xid-errors/analyzing-xid-catalog.html"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does it say the description for event ID 153 cannot be found?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "NVIDIA does not ship a text for this event, so Event Viewer cannot show one. The message is harmless and does not mean the driver is broken or installed wrongly. The useful part is the data below it: \\Device\\VideoN and GpuId identify which card, not the error, and the time tells you what was running."
+          }
+        }
       ]
     }
     </script>
@@ -163,7 +209,11 @@
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-09-20</span><span>&middot;</span><span>13 min read</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-09-20</span><span>&middot;</span><span>Updated 2026-12-07</span><span>&middot;</span><span>13 min read</span>
+        </div>
+
+        <div class="callout">
+            <b>Quick answer.</b> Event 153 from nvlddmkm is the NVIDIA driver's record of a GPU that stopped responding and was reset; Windows logs the same reset as Display Event 4101. It is not a hardware verdict. Return GPU, CPU and RAM tuning to default, clean-install the current driver, check temperatures and the GPU power cables, then note whether it follows one game or also happens at the desktop.
         </div>
 
         <p>
@@ -352,6 +402,11 @@
             seconds, it stops with 0x116.
         </p>
 
+        <h3>What do nvlddmkm events 13, 14 and 153 mean together?</h3>
+        <p>They are one incident logged in pieces. Event 13 is what NVIDIA calls Xid 13, a Graphics Engine Exception: the GPU hit an error while running work, most often from a driver, a game or unstable tuning, rarely from hardware. Event 153 is the reset that followed. Treat the group as one crash and use the first event as the clue. NVIDIA's Xid catalog: <a href="https://docs.nvidia.com/deploy/xid-errors/analyzing-xid-catalog.html" target="_blank" rel="noopener">NVIDIA Xid catalog</a></p>
+        <h3>Why does it say the description for event ID 153 cannot be found?</h3>
+        <p>NVIDIA does not ship a text for this event, so Event Viewer cannot show one. The message is harmless and does not mean the driver is broken or installed wrongly. The useful part is the data below it: \Device\VideoN and GpuId identify which card, not the error, and the time tells you what was running.</p>
+        
         <h2 id="sources">Primary sources</h2>
         <ul class="source-list">
             <li><a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/display/timeout-detection-and-recovery" rel="noopener">Microsoft: timeout detection and recovery (TDR) in WDDM</a>.</li>

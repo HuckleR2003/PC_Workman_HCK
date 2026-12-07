@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-07-29T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-09-06T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-07T23:30:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -42,7 +42,7 @@
       "description": "Które wartości SMART i NVMe mają znaczenie, jak rozumieć zużycie SSD, jakie objawy wymagają natychmiastowej kopii danych i czego czysty raport nie może zagwarantować.",
       "url": "https://pcworkman.dev/guides/is-my-ssd-dying-drive-health/index_pl.html",
       "datePublished": "2026-07-29T00:00:00+02:00",
-      "dateModified": "2026-09-06T00:00:00+02:00",
+      "dateModified": "2026-12-07T23:30:00+01:00",
       "inLanguage": "pl",
       "isAccessibleForFree": true,
       "translationOfWork": "https://pcworkman.dev/guides/is-my-ssd-dying-drive-health/",
@@ -106,12 +106,42 @@
         {
           "@type": "Question",
           "name": "Które parametry pokazują zużycie SSD lub NVMe?",
-          "acceptedAnswer": {"@type": "Answer", "text": "Najważniejsze są Percentage Used, które rośnie od zera wraz ze zużyciem pamięci flash, Available Spare, które pokazuje pozostałą rezerwę bloków, a także Critical Warning oraz Media and Data Integrity Errors."}
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Najważniejsze są Percentage Used, które rośnie od zera wraz ze zużyciem pamięci flash, Available Spare, które pokazuje pozostałą rezerwę bloków, a także Critical Warning oraz Media and Data Integrity Errors."
+          }
         },
         {
           "@type": "Question",
           "name": "Czy prawidłowy SMART gwarantuje, że dysk nie ulegnie awarii?",
-          "acceptedAnswer": {"@type": "Answer", "text": "Nie. SMART pomaga ostrzegać przed usterkami rozwijającymi się stopniowo, ale awaria kontrolera lub elektroniki może nastąpić bez wcześniejszego sygnału. Dlatego raport stanu nie zastępuje aktualnej kopii zapasowej."}
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nie. SMART pomaga ostrzegać przed usterkami rozwijającymi się stopniowo, ale awaria kontrolera lub elektroniki może nastąpić bez wcześniejszego sygnału. Dlatego raport stanu nie zastępuje aktualnej kopii zapasowej."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Co się dzieje, gdy zdrowie SSD dojdzie do 0%?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Zdrowie 0% znaczy, że Percentage Used doszło do 100: dysk zapisał tyle, ile przewidział producent. Nie przestaje działać tego dnia. Większość dysków pracuje dalej, a wartość w NVMe może przekroczyć 100. Ale deklarowana wytrzymałość, a zwykle też gwarancja, są już za tobą, a gdy skończą się zapasowe bloki, część dysków przechodzi w tryb tylko do odczytu. Trzymaj kopię i wymień go wkrótce."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Dlaczego zdrowie SSD spada?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Każdy zapis zużywa odrobinę deklarowanej wytrzymałości, więc zdrowie może tylko spadać. Szybki spadek to dużo zapisów: duże instalacje i aktualizacje gier, pobieranie, nagrywanie wideo, mocno pracujący plik stronicowania na małym dysku albo prawie pełny dysk, który ma mniej wolnych bloków do rozkładania zapisów. Zanim obwinisz dysk, sprawdź, ile zapisuje dziennie."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Czy zdrowie SSD ma znaczenie?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Tak, jako trend w długim czasie, a nie liczba z dnia na dzień. Spadek o kilka procent rocznie to normalne zużycie. Ważniejsze są flaga Critical Warning, Available Spare poniżej progu i pojawiające się błędy nośnika. Te trzy mówią, że dysk się psuje, niezależnie od procentu zdrowia."
+          }
         }
       ]
     }
@@ -147,8 +177,12 @@
     </section>
     <main class="article">
         <div class="meta">
-            <span>Autor: Marcin Firmuga</span><span>&middot;</span><span>2026-07-29</span><span>&middot;</span><span>8 min czytania</span>
+            <span>Autor: Marcin Firmuga</span><span>&middot;</span><span>2026-07-29</span><span>&middot;</span><span>Zaktualizowano 2026-12-07</span><span>&middot;</span><span>8 min czytania</span>
         </div>
+        <div class="callout">
+            <b>Szybka odpowiedź.</b> Patrz na dwie rzeczy, nie na jeden procent zdrowia. Percentage Used to część zapisów deklarowanych przez producenta, którą dysk już zużył (większość programów pokazuje zdrowie jako 100 minus ta wartość); prawdziwe alarmy to Available Spare i flaga Critical Warning. Dysk z 70% zdrowia bez ostrzeżeń i bez błędów nośnika zwykle ma przed sobą lata. Błędy nośnika, krytyczne ostrzeżenie albo spadający zapas znaczą: zrób kopię teraz i zaplanuj wymianę.
+        </div>
+
         <p>
             Instalujesz program do sprawdzania dysku, bo coś zaczęło działać inaczej. W odpowiedzi dostajesz ścianę
             czterdziestu atrybutów SMART, nazwy takie jak „Seek Error Rate” i surowe wartości liczone w milionach.
@@ -265,6 +299,18 @@
             <a href="../is-my-pc-healthy/index_pl.html">pięciominutowej kontroli stanu</a>: pokazuje dowody,
             nazywa trend i nie udaje pewności.
         </p>
+        <h2 id="faq">Krótkie odpowiedzi</h2>
+        <h3>Które parametry pokazują zużycie SSD lub NVMe?</h3>
+        <p>Najważniejsze są Percentage Used, które rośnie od zera wraz ze zużyciem pamięci flash, Available Spare, które pokazuje pozostałą rezerwę bloków, a także Critical Warning oraz Media and Data Integrity Errors.</p>
+        <h3>Czy prawidłowy SMART gwarantuje, że dysk nie ulegnie awarii?</h3>
+        <p>Nie. SMART pomaga ostrzegać przed usterkami rozwijającymi się stopniowo, ale awaria kontrolera lub elektroniki może nastąpić bez wcześniejszego sygnału. Dlatego raport stanu nie zastępuje aktualnej kopii zapasowej.</p>
+        <h3>Co się dzieje, gdy zdrowie SSD dojdzie do 0%?</h3>
+        <p>Zdrowie 0% znaczy, że Percentage Used doszło do 100: dysk zapisał tyle, ile przewidział producent. Nie przestaje działać tego dnia. Większość dysków pracuje dalej, a wartość w NVMe może przekroczyć 100. Ale deklarowana wytrzymałość, a zwykle też gwarancja, są już za tobą, a gdy skończą się zapasowe bloki, część dysków przechodzi w tryb tylko do odczytu. Trzymaj kopię i wymień go wkrótce.</p>
+        <h3>Dlaczego zdrowie SSD spada?</h3>
+        <p>Każdy zapis zużywa odrobinę deklarowanej wytrzymałości, więc zdrowie może tylko spadać. Szybki spadek to dużo zapisów: duże instalacje i aktualizacje gier, pobieranie, nagrywanie wideo, mocno pracujący plik stronicowania na małym dysku albo prawie pełny dysk, który ma mniej wolnych bloków do rozkładania zapisów. Zanim obwinisz dysk, sprawdź, ile zapisuje dziennie.</p>
+        <h3>Czy zdrowie SSD ma znaczenie?</h3>
+        <p>Tak, jako trend w długim czasie, a nie liczba z dnia na dzień. Spadek o kilka procent rocznie to normalne zużycie. Ważniejsze są flaga Critical Warning, Available Spare poniżej progu i pojawiające się błędy nośnika. Te trzy mówią, że dysk się psuje, niezależnie od procentu zdrowia.</p>
+
         <a class="receipt-link" href="../silent-failures-that-pass-every-test/index_pl.html" aria-label="Przeczytaj artykuł PRO: najgroźniejszy błąd nie wywala programu, on kończy się sukcesem">
             <span class="rl-stamp">Paragon</span>
             <span class="rl-tag">Artykuł PRO &middot; <b>ciche awarie</b></span>

@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-09-20T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-09-20T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-07T23:30:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -45,7 +45,7 @@
       "description": "Zdarzenie 4101 i nvlddmkm 153 zapisują TDR: karta nie skończyła ani nie przerwała pracy w dwie sekundy i Windows zresetował sterownik. Jak czytać wzorzec, czego nie zmieniać i bezpieczna kolejność sprawdzania.",
       "url": "https://pcworkman.dev/guides/nvlddmkm-display-driver-stopped-responding/index_pl.html",
       "datePublished": "2026-09-20T00:00:00+02:00",
-      "dateModified": "2026-09-20T00:00:00+02:00",
+      "dateModified": "2026-12-07T23:30:00+01:00",
       "inLanguage": "pl",
       "isAccessibleForFree": true,
       "about": [
@@ -93,51 +93,67 @@
     </script>
     <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "Co oznacza zdarzenie nvlddmkm 153?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "To własny zapis sterownika NVIDII o zawieszeniu karty i resecie sterownika. NVIDIA nie publikuje jego opisu, więc Podgląd zdarzeń pisze, że go nie znalazł. Ten sam reset Windows zapisuje jako zdarzenie Display 4101."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Czy to awaria sprzętu?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Samo w sobie nie. Zapisuje przekroczenie limitu czasu. Wywołują je problemy ze sterownikiem, niestabilne strojenie, temperatura, zasilanie i niestabilność systemu. Zanim obwinisz kartę, sprawdź na domyślnych ustawieniach z czystym sterownikiem."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Czy zmieniać TdrDelay?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Nie. Microsoft pisze, że użytkownicy końcowi nie powinni zmieniać kluczy TDR. Dłuższe opóźnienie ukrywa objaw i wydłuża każde zawieszenie."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Dlaczego zdarza się na pulpicie, a nie w grach?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Resety w spoczynku często towarzyszą zmianom stanów zasilania albo torowi wyświetlania. Sprawdź z ustawieniem Preferuj maksymalną wydajność, innym kablem i poprzednim sterownikiem."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Kiedy zmienia się w niebieski ekran?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Przy szóstym zawieszeniu w ciągu minuty Windows zatrzymuje się z 0x117. Jeśli sterownika nie da się zresetować w pięć sekund, zatrzymuje się z 0x116."
-      }
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Co oznacza zdarzenie nvlddmkm 153?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "To własny zapis sterownika NVIDII o zawieszeniu karty i resecie sterownika. NVIDIA nie publikuje jego opisu, więc Podgląd zdarzeń pisze, że go nie znalazł. Ten sam reset Windows zapisuje jako zdarzenie Display 4101."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Czy to awaria sprzętu?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Samo w sobie nie. Zapisuje przekroczenie limitu czasu. Wywołują je problemy ze sterownikiem, niestabilne strojenie, temperatura, zasilanie i niestabilność systemu. Zanim obwinisz kartę, sprawdź na domyślnych ustawieniach z czystym sterownikiem."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Czy zmieniać TdrDelay?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nie. Microsoft pisze, że użytkownicy końcowi nie powinni zmieniać kluczy TDR. Dłuższe opóźnienie ukrywa objaw i wydłuża każde zawieszenie."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Dlaczego zdarza się na pulpicie, a nie w grach?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Resety w spoczynku często towarzyszą zmianom stanów zasilania albo torowi wyświetlania. Sprawdź z ustawieniem Preferuj maksymalną wydajność, innym kablem i poprzednim sterownikiem."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Kiedy zmienia się w niebieski ekran?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Przy szóstym zawieszeniu w ciągu minuty Windows zatrzymuje się z 0x117. Jeśli sterownika nie da się zresetować w pięć sekund, zatrzymuje się z 0x116."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Co znaczą zdarzenia nvlddmkm 13, 14 i 153 razem?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "To jeden incydent zapisany w kawałkach. Zdarzenie 13 to według NVIDIA Xid 13, Graphics Engine Exception: karta trafiła na błąd podczas pracy, najczęściej przez sterownik, grę albo niestabilne ustawienia, rzadko przez sprzęt. Zdarzenie 153 to reset, który nastąpił potem. Traktuj grupę jako jedną awarię, a wskazówką jest pierwsze zdarzenie. Katalog Xid NVIDIA: https://docs.nvidia.com/deploy/xid-errors/analyzing-xid-catalog.html"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Dlaczego pisze, że nie można odnaleźć opisu zdarzenia 153?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "NVIDIA nie dostarcza tekstu dla tego zdarzenia, więc Podgląd zdarzeń nie ma czego pokazać. Ten komunikat jest niegroźny i nie znaczy, że sterownik jest uszkodzony albo źle zainstalowany. Ważne są dane poniżej: \\Device\\VideoN i GpuId wskazują, która to karta, a nie jaki błąd, a godzina mówi, co wtedy działało."
+          }
+        }
+      ]
     }
-  ]
-}
     </script>
 
     <style>
@@ -193,7 +209,11 @@
 
     <main class="article">
         <div class="meta">
-            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-09-20</span><span>&middot;</span><span>13 min czytania</span>
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-09-20</span><span>&middot;</span><span>Zaktualizowano 2026-12-07</span><span>&middot;</span><span>13 min czytania</span>
+        </div>
+
+        <div class="callout">
+            <b>Szybka odpowiedź.</b> Zdarzenie 153 ze źródła nvlddmkm to zapis sterownika NVIDIA o karcie, która przestała odpowiadać i została zresetowana; Windows zapisuje ten sam reset jako Display 4101. To nie jest wyrok dla sprzętu. Przywróć ustawienia GPU, CPU i RAM do domyślnych, zainstaluj czysto aktualny sterownik, sprawdź temperatury i kable zasilania karty, a potem zanotuj, czy błąd idzie za jedną grą, czy zdarza się też na pulpicie.
         </div>
 
         <p>
@@ -384,6 +404,11 @@
             zresetować w pięć sekund, zatrzymuje się z 0x116.
         </p>
 
+        <h3>Co znaczą zdarzenia nvlddmkm 13, 14 i 153 razem?</h3>
+        <p>To jeden incydent zapisany w kawałkach. Zdarzenie 13 to według NVIDIA Xid 13, Graphics Engine Exception: karta trafiła na błąd podczas pracy, najczęściej przez sterownik, grę albo niestabilne ustawienia, rzadko przez sprzęt. Zdarzenie 153 to reset, który nastąpił potem. Traktuj grupę jako jedną awarię, a wskazówką jest pierwsze zdarzenie. Katalog Xid NVIDIA: <a href="https://docs.nvidia.com/deploy/xid-errors/analyzing-xid-catalog.html" target="_blank" rel="noopener">NVIDIA Xid catalog</a></p>
+        <h3>Dlaczego pisze, że nie można odnaleźć opisu zdarzenia 153?</h3>
+        <p>NVIDIA nie dostarcza tekstu dla tego zdarzenia, więc Podgląd zdarzeń nie ma czego pokazać. Ten komunikat jest niegroźny i nie znaczy, że sterownik jest uszkodzony albo źle zainstalowany. Ważne są dane poniżej: \Device\VideoN i GpuId wskazują, która to karta, a nie jaki błąd, a godzina mówi, co wtedy działało.</p>
+        
         <h2 id="sources">Źródła pierwotne</h2>
         <ul class="source-list">
             <li><a href="https://learn.microsoft.com/pl-pl/windows-hardware/drivers/display/timeout-detection-and-recovery" rel="noopener">Microsoft: wykrywanie przekroczenia limitu czasu i odzyskiwanie (TDR)</a>.</li>
