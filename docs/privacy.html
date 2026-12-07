@@ -11,10 +11,10 @@
     <meta property="og:url" content="https://pcworkman.dev/privacy">
     <meta property="og:type" content="website">
     <meta property="og:title" content="PC Workman - Polityka Prywatności">
-    <meta property="og:description" content="Wszystko lokalnie, bez konta, bez chmury. Jedyne co może opuścić komputer to opcjonalna anonimowa migawka sprzętu do testów kompatybilności - tu masz dokładnie co zawiera i jak ją wyłączyć.">
+    <meta property="og:description" content="Wszystko lokalnie, bez konta, bez chmury. Wysłana może zostać jedna anonimowa migawka sprzętu: tu jest jej pełna zawartość i jeden przełącznik, który ją wyłącza.">
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <meta name="description" content="Polityka Prywatności PC Workman - monitor systemu działający lokalnie.">
+    <meta name="description" content="Polityka prywatności PC Workmana prostymi słowami: co zostaje na twoim komputerze, jedyna anonimowa migawka, która może zostać wysłana, co program zmienia w systemie i jakie masz prawa.">
     <meta name="author" content="Marcin Firmuga, HCK_Labs">
     <title>Polityka Prywatności - PC Workman</title>
 
@@ -26,16 +26,23 @@
 
     <style>
         .article { padding-top: 1.2rem; padding-bottom: 1rem; }
-        .article .kicker {
-            font-family: var(--font-mono); font-size: .7rem; font-weight: 700;
-            letter-spacing: 2.5px; text-transform: uppercase; color: var(--text-dim); margin-top: 1.4rem;
-        }
-        .article h1 {
-            font-family: var(--font-mono); font-size: clamp(1.6rem, 4vw, 2.1rem);
-            font-weight: 800; letter-spacing: -.5px; margin: .35rem 0 .3rem;
-        }
+        .article .kicker { font-family: var(--font-mono); font-size: .7rem; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: var(--text-dim); margin-top: 1.4rem; }
+        .article h1 { font-family: var(--font-mono); font-size: clamp(1.6rem, 4vw, 2.1rem); font-weight: 800; letter-spacing: -.5px; margin: .35rem 0 .3rem; }
         .article .updated { font-family: var(--font-mono); font-size: .74rem; color: var(--text-dim); margin-bottom: 1.4rem; }
-        .article h2:first-of-type { margin-top: 1.6rem; }
+        .article h2 { scroll-margin-top: 70px; }
+        .pv-glance { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; margin: 1.2rem 0 1.4rem; }
+        .pv-glance div { padding: .9rem 1rem; border-radius: 12px; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.08); }
+        .pv-glance b { display: block; color: #fff; font-size: 1rem; margin-bottom: .25rem; }
+        .pv-glance span { display: block; font-size: .86rem; line-height: 1.5; color: var(--text-secondary, #aab4c3); }
+        .pv-glance .ok b::before { content: "\2713  "; color: #4ade80; }
+        .pv-toc { font-family: var(--font-mono); font-size: .78rem; line-height: 1.9; padding: .9rem 1.1rem; border-radius: 12px; border: 1px dashed rgba(255,255,255,.14); margin: 0 0 1.6rem; columns: 2 240px; }
+        .pv-toc a { color: var(--text-secondary, #aab4c3); }
+        .pv-toc b { display: block; color: var(--text-dim); letter-spacing: 2px; text-transform: uppercase; font-size: .68rem; margin-bottom: .2rem; column-span: all; }
+        .pv-changes td:first-child { font-weight: 600; }
+        .pv-changes code { word-break: break-all; font-size: .78em; }
+        .article table { table-layout: fixed; width: 100%; }
+        .article td { overflow-wrap: anywhere; }
+        @media (max-width: 600px) { .pv-glance { grid-template-columns: 1fr; } }
         .article .back { font-family: var(--font-mono); font-size: .74rem; color: var(--text-secondary); display: inline-block; margin-top: 2rem; }
     </style>
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
@@ -46,8 +53,9 @@
       "@type": "WebPage",
       "url": "https://pcworkman.dev/privacy.html",
       "name": "Polityka prywatności PC Workman",
-      "description": "Co PC Workman zbiera, czego nie zbiera i co zostaje na twoim komputerze.",
+      "description": "Co PC Workman trzyma na twoim komputerze, jedyna anonimowa migawka, którą może wysłać, co zmienia w systemie i tylko za twoją zgodą, jak długo dane są przechowywane i jakie masz prawa.",
       "inLanguage": "pl",
+      "dateModified": "2026-12-07T18:00:00+01:00",
       "isPartOf": { "@type": "WebSite", "name": "PC Workman", "url": "https://pcworkman.dev/" },
       "publisher": { "@id": "https://pcworkman.dev/hck-labs/#organization" },
       "author": { "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga" }
@@ -82,95 +90,136 @@
 
     <main class="article">
         <p class="kicker">Polityka Prywatności</p>
-        <h1>Polityka Prywatności</h1>
-        <p class="updated">Ostatnia aktualizacja: 16 listopada 2026 - dotyczy PC Workman v1.8.0 i nowszych (pole screens od v1.8.8)</p>
+        <h1>Twój komputer, twoje dane</h1>
+        <p class="updated">Ostatnia aktualizacja 7 grudnia 2026 &middot; wersja 2.0 &middot; dotyczy PC Workmana v1.8.0 i nowszych</p>
 
-        <p class="lead">PC Workman to monitor systemu Windows działający lokalnie. Niemal wszystko, co robi, odczyt czujników, uczenie się normalnego zachowania Twojego sprzętu, asystent hck_GPT, cała historia, dzieje się na Twojej maszynie i nigdy jej nie opuszcza. Ten dokument to pełny opis jedynej rzeczy, która <em>może</em> opuścić urządzenie: czym jest, po co istnieje i jak ją wyłączyć.</p>
+        <p class="lead">PC Workman odczytuje czujniki, uczy się, co jest normalne dla twojego sprzętu, i odpowiada na pytania, a wszystko to na twoim komputerze. Ta strona wyjaśnia prostymi słowami jedyną małą rzecz, która może opuścić komputer, co program zmienia w systemie i tylko wtedy, gdy o to poprosisz, oraz jak zachowujesz nad tym kontrolę. Nie ma tu drobnego druku: wszystko jest poniżej.</p>
 
-        <h2>W skrócie</h2>
-        <ul>
-            <li>Dane monitoringu, asystent hck_GPT i Twoja historia zostają na Twoim PC. Bez konta, bez logowania, bez synchronizacji w chmurze.</li>
-            <li>Jedyne dane, które mogą zostać wysłane, to anonimowa migawka sprzętu i użycia, służąca do naprawy niekompatybilności. Jest domyślnie włączona i można ją w każdej chwili wyłączyć.</li>
-            <li>Zawiera losowy identyfikator i modele Twoich podzespołów - nigdy imię, pliki, adres IP ani to, co robisz.</li>
-            <li>Można ją wyłączyć w Ustawieniach. Z wyłączonym dostępem do sieci aplikacja nie wykonuje żadnych połączeń wychodzących.</li>
-        </ul>
+        <div class="pv-glance">
+            <div class="ok"><b>Zostaje na twoim PC</b><span>Dane monitoringu, historia, wyuczone normy i każda rozmowa z hck_GPT. Bez konta, bez synchronizacji w chmurze.</span></div>
+            <div class="ok"><b>Jedna anonimowa migawka</b><span>Modele podzespołów i wersja programu, żeby dało się naprawiać błędy na sprzęcie, którego autor nie ma. Nigdy imię, pliki ani adres IP.</span></div>
+            <div class="ok"><b>Wyłączasz jednym przełącznikiem</b><span>Wyłącz Dostęp do Internetu w Ustawieniach, a PC Workman nie nawiąże żadnego połączenia wychodzącego.</span></div>
+            <div class="ok"><b>Nic bez twojego kliknięcia</b><span>Program zmienia autostart, plany zasilania albo pliki dopiero wtedy, gdy to wybierzesz, i najpierw pokazuje, co się stanie.</span></div>
+        </div>
 
-        <h2>Co zostaje na Twoim urządzeniu</h2>
+        <nav class="pv-toc" aria-label="Na tej stronie">
+            <b>Na tej stronie</b>
+            <a href="#stays">1. Co zostaje na twoim komputerze</a><br>
+            <a href="#snapshot">2. Anonimowa migawka</a><br>
+            <a href="#never">3. Czego nigdy nie zbieramy</a><br>
+            <a href="#changes">4. Co PC Workman zmienia na twoim komputerze</a><br>
+            <a href="#control">5. Twoja kontrola</a><br>
+            <a href="#where">6. Dokąd trafia i jak długo jest przechowywana</a><br>
+            <a href="#numbers">7. Jak liczymy publikowane liczby</a><br>
+            <a href="#rights">8. Twoje prawa (RODO)</a><br>
+            <a href="#contact">9. Zmiany i kontakt</a>
+        </nav>
+
+        <h2 id="stays">1. Co zostaje na twoim komputerze</h2>
         <p>Nic z poniższych rzeczy nigdy nie jest wysyłane:</p>
         <ul>
-            <li>Dane monitoringu - użycie CPU, GPU i RAM, temperatury, napięcia i obroty wentylatorów.</li>
-            <li>Lista procesów i wszystko, co PC Workman wie o Twoich uruchomionych programach.</li>
-            <li>Dane wyuczone - bazowe temperatury per obciążenie, historia anomalii napięć, statystyki długoterminowe.</li>
-            <li>hck_GPT - asystent działa w całości na Twojej maszynie; Twoje pytania i rozmowy nigdy nigdzie nie trafiają.</li>
-            <li>Twoje ustawienia i preferencje.</li>
+            <li>Dane systemu: użycie CPU, GPU i RAM, temperatury, napięcia i obroty wentylatorów.</li>
+            <li>Lista uruchomionych programów i wszystko, co PC Workman o nich wie.</li>
+            <li>Dane wyuczone: normalne temperatury dla danego obciążenia, historia napięć i statystyki długoterminowe.</li>
+            <li>hck_GPT: asystent działa w całości na twoim komputerze. Twoje pytania i jego odpowiedzi nigdzie nie trafiają.</li>
+            <li>Twoje ustawienia, notatki i profil.</li>
         </ul>
-        <p>Dane są przechowywane lokalnie, na przykład baza statystyk w <code>…/data/logs/hck_stats.db</code>, i należą wyłącznie do Ciebie.</p>
+        <p>Te dane leżą w folderze programu i w <code>%LOCALAPPDATA%\PC_Workman_HCK</code> i należą wyłącznie do ciebie.</p>
 
-        <h2>Dane, które mogą zostać wysłane</h2>
-        <p>PC Workman wysyła tę anonimową migawkę przez jedną bramkę sieciową: raz przy starcie aplikacji, raz na godzinę, dopóki jest otwarta, i raz przy normalnym zamknięciu (żeby długość sesji była prawdziwa). Poniższa tabela to cała zawartość; nic więcej nigdy nie jest przesyłane.</p>
+        <h2 id="snapshot">2. Anonimowa migawka</h2>
+        <p><b>Po co istnieje.</b> PC Workmana tworzy jedna osoba, a większość błędów pojawia się na sprzęcie, którego autor nie ma. Wiedza o tym, jakich procesorów, kart graficznych, dysków i ekranów ludzie naprawdę używają, pozwala te błędy odtworzyć i naprawić. To jest cel, razem z anonimowymi sumami opisanymi w <a href="#numbers">części 7</a>. Dane nigdy nie są sprzedawane, nie służą do reklam i nie służą do budowania twojego profilu.</p>
+        <p><b>Kiedy jest wysyłana.</b> Raz przy starcie programu, raz na godzinę, dopóki jest otwarty, i raz przy normalnym zamknięciu. Od v1.8.0 jest domyślnie włączona, a Ustawienia pokazują dokładną migawkę, słowo w słowo, obok przełącznika, który ją wyłącza.</p>
+        <p><b>Pełna zawartość.</b> Tabela poniżej to cała przesyłka. Serwer, który ją odbiera, zapisuje tylko te pola, a wszystko inne odrzuca.</p>
         <table>
             <thead><tr><th>Pole</th><th>Co to jest</th><th>Przykład</th></tr></thead>
             <tbody>
-                <tr><td>install_id</td><td>Losowy identyfikator tworzony raz na Twojej maszynie. Niepowiązany z Tobą, imieniem ani żadnym kontem.</td><td>a1b2c3…</td></tr>
-                <tr><td>app_version</td><td>Której wersji PC Workman używasz.</td><td>1.8.0</td></tr>
-                <tr><td>os</td><td>Twoja wersja i build Windowsa.</td><td>Windows 10 (build 19045)</td></tr>
-                <tr><td>country</td><td>Dwuliterowy region odczytany z ustawienia języka Windows - nigdy z adresu IP.</td><td>PL</td></tr>
-                <tr><td>cpu, cpu_cores</td><td>Model procesora i liczba rdzeni fizycznych.</td><td>Intel Core i7-4710HQ, 4</td></tr>
+                <tr><td>install_id</td><td>Losowy identyfikator tworzony raz na twoim komputerze. Niepowiązany z imieniem ani żadnym kontem.</td><td>a1b2c3&hellip;</td></tr>
+                <tr><td>session_id</td><td>Losowy identyfikator tego uruchomienia programu, żeby raport startowy, godzinne i końcowy należały do siebie.</td><td>9f8e&hellip;</td></tr>
+                <tr><td>kind, ts</td><td>Rodzaj raportu (start, godzinny albo koniec) i kiedy powstał.</td><td>start, 1796659200</td></tr>
+                <tr><td>app_version</td><td>Której wersji PC Workmana używasz.</td><td>1.9.8</td></tr>
+                <tr><td>os</td><td>Wersja i build Windowsa.</td><td>Windows 11 (build 26200)</td></tr>
+                <tr><td>country</td><td>Dwuliterowy region z ustawienia języka Windows, nigdy z adresu IP.</td><td>PL</td></tr>
+                <tr><td>cpu, cpu_cores</td><td>Model procesora i liczba rdzeni fizycznych.</td><td>Intel Core i5-12400F, 6</td></tr>
                 <tr><td>gpu</td><td>Model karty graficznej.</td><td>NVIDIA GeForce RTX 3050</td></tr>
-                <tr><td>ram_gb, ram_mhz</td><td>Rozmiar i prędkość RAM.</td><td>16, 2667</td></tr>
+                <tr><td>ram_gb, ram_mhz</td><td>Rozmiar i prędkość pamięci.</td><td>16, 3200</td></tr>
                 <tr><td>motherboard</td><td>Producent i model płyty głównej.</td><td>ASUS PRIME B450M</td></tr>
-                <tr><td>disks</td><td>Do czterech dysków: model, rozmiar i typ (SSD/HDD).</td><td>-</td></tr>
-                <tr><td>screens</td><td>Do czterech monitorów: rozdzielczość, częstotliwość odświeżania, skalowanie Windows i który jest główny. Nigdy nazwy monitorów ani numery seryjne.</td><td>1920&times;1080, 144 Hz, 125%</td></tr>
-                <tr><td>session_min</td><td>Ile minut aplikacja była otwarta w tym uruchomieniu.</td><td>42</td></tr>
+                <tr><td>disks</td><td>Do czterech dysków: model, rozmiar i typ (SSD albo HDD).</td><td>Samsung SSD 870 EVO, 466 GB, SSD</td></tr>
+                <tr><td>screens</td><td>Do czterech monitorów: rozdzielczość, odświeżanie, skalowanie Windows i który jest główny. Nigdy nazwy monitorów ani numery seryjne.</td><td>1920&times;1080, 144 Hz, 125%</td></tr>
+                <tr><td>session_min</td><td>Ile minut program jest otwarty w tym uruchomieniu.</td><td>42</td></tr>
             </tbody>
         </table>
-        <p>Tę dokładną migawkę możesz przejrzeć, dosłownie, w Ustawieniach - w tym samym miejscu, które pozwala ją wyłączyć.</p>
 
-        <h2>Czego nigdy nie zbieramy</h2>
-        <p>Żeby było jednoznacznie, PC Workman nigdy nie zbiera, nie wysyła ani nie przechowuje:</p>
+        <h2 id="never">3. Czego nigdy nie zbieramy</h2>
         <ul>
-            <li>Twojego imienia, nazwy użytkownika ani nazwy komputera.</li>
-            <li>Twojego adresu e-mail ani żadnych danych kontaktowych.</li>
-            <li>Twojego adresu IP - nie jest logowany po stronie odbierającej.</li>
+            <li>Twojego imienia, nazwy użytkownika Windows ani nazwy komputera.</li>
+            <li>Adresu e-mail ani żadnych danych kontaktowych.</li>
+            <li>Adresu IP: serwer go nie zapisuje.</li>
             <li>Nazw plików, ścieżek ani zawartości plików.</li>
-            <li>Nazw procesów ani programów, które uruchamiasz.</li>
+            <li>Nazw programów i procesów, które uruchamiasz.</li>
             <li>Naciśnięć klawiszy, zawartości ekranu, schowka ani aktywności w przeglądarce.</li>
         </ul>
-        <p>Nie ma żadnych sieci reklamowych, zewnętrznych analityk, pikseli śledzących ani odcisku poza polami modeli sprzętu wymienionymi powyżej.</p>
+        <p>Nie ma sieci reklamowych, zewnętrznych analityk, pikseli śledzących ani odcisku urządzenia poza wymienionymi wyżej modelami sprzętu.</p>
 
-        <h2>Po co te dane są zbierane</h2>
-        <p>PC Workman buduje jedna osoba. Wraz ze wzrostem liczby pobrań rośnie liczba zgłoszeń błędów i niekompatybilności na sprzęcie, którego deweloper nie posiada. Modele podzespołów w migawce wskazują, na jakich procesorach, kartach graficznych, pamięciach, płytach głównych i dyskach ludzie naprawdę uruchamiają PC Workman, od najstarszych maszyn po najnowsze, tak aby problemy można było odtworzyć i naprawić. Rozmiary ekranów i skalowanie pokazują, w jakich układach musi się mieścić interfejs, od małych ekranów laptopów po monitory ultrawide.</p>
-        <p>To jedyny cel. Dane nigdy nie są sprzedawane, udostępniane do reklam ani używane do budowania Twojego profilu.</p>
+        <h2 id="changes">4. Co PC Workman zmienia na twoim komputerze</h2>
+        <p>Odczyt czujników niczego nie zmienia. Niektóre narzędzia mogą zmienić system, a każde z nich działa dopiero wtedy, gdy to wybierzesz, najpierw pokazuje, co się stanie, i zostawia drogę powrotu:</p>
+        <table class="pv-changes">
+            <thead><tr><th>Narzędzie</th><th>Co zmienia</th><th>Jak cofnąć</th></tr></thead>
+            <tbody>
+                <tr><td>Menedżer autostartu</td><td>Wyłącza albo włącza start programu razem z Windowsem, tym samym ustawieniem użytkownika co Menedżer zadań (<code>HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved</code>); dla aplikacji ze Sklepu ich własne ustawienie startu; dla zadań zaplanowanych Harmonogram zadań Windows. Skróty w folderze Autostart są tylko pokazywane, nigdy zmieniane.</td><td>Włącz z powrotem w PC Workmanie albo w Menedżerze zadań.</td></tr>
+                <tr><td>TURBO i plany zasilania</td><td>Przełącza plan zasilania Windows; z uprawnieniami administratora może zatrzymać wybrane usługi dla profilu gier albo oszczędzania.</td><td>Wyłączenie TURBO przywraca poprzedni plan i usługi.</td></tr>
+                <tr><td>Odświeżenie pamięci</td><td>Prosi Windows o zwolnienie pamięci roboczej bezczynnych programów. Nic nie jest zamykane ani usuwane.</td><td>Nie ma czego cofać: programy wczytają, czego potrzebują.</td></tr>
+                <tr><td>Czyszczenie</td><td>Usuwa wybrane przez ciebie pliki tymczasowe. Duże pliki z Pobranych trafiają do Kosza. Opróżnienie Kosza to osobny, wyraźny wybór.</td><td>Pliki z Pobranych przywrócisz z Kosza.</td></tr>
+                <tr><td>Sugestie hck_GPT</td><td>Pokazują kartę: co to za program, kto go podpisał i co się zmieni; działają dopiero po twojej zgodzie.</td><td>Tak samo jak narzędzie, którego używają.</td></tr>
+            </tbody>
+        </table>
+        <p>Żadna z tych zmian nie jest nigdzie zgłaszana; zostają między tobą a twoim komputerem.</p>
 
-        <h2>Gdzie są wysyłane</h2>
-        <p>Po wysłaniu migawka trafia do prywatnego Cloudflare Worker i magazynu, do którego dostęp ma wyłącznie deweloper (Marcin Firmuga, HCK_Labs). Nie jest udostępniana żadnej stronie trzeciej i służy jedynie do opisanego wyżej celu testów kompatybilności i naprawy błędów.</p>
+        <h2 id="control">5. Twoja kontrola</h2>
+        <div class="callout"><b>Wyłączenie migawki.</b> Otwórz Ustawienia i wyłącz Dostęp do Internetu. Po wyłączeniu PC Workman nie nawiązuje żadnych połączeń wychodzących. Możesz to sprawdzić sam zaporą albo analizatorem pakietów, takim jak Wireshark.</div>
+        <ul>
+            <li><b>Zobacz, zanim wyślesz.</b> Ustawienia pokazują dosłowną migawkę obok przełącznika.</li>
+            <li><b>Zobacz każdą zatwierdzoną zmianę.</b> Ustawienia, Dane i prywatność, <b>Zatwierdzone zmiany</b> pokazują każdą sugestię hck_GPT, na którą się zgodziłeś, każdą z UNDO, oraz każdy wyłączony wpis autostartu, niezależnie od tego, gdzie go wyłączono.</li>
+            <li><b>Zobacz, co leży lokalnie.</b> <b>Podgląd danych</b> w tym samym miejscu otwiera surowe dane lokalne, każde ze swoim plikiem, a <b>Eksportuj dane użytkowania</b> zapisuje logi sesji do CSV.</li>
+            <li><b>Nowy losowy identyfikator.</b> Usuń <code>settings/network.json</code>. Następnym razem powstanie nowy identyfikator albo żaden, jeśli przełącznik zostanie wyłączony.</li>
+            <li><b>Usuń wszystko lokalnie.</b> W profilu jest <b>Usuń moje dane</b>: historia, wyuczone normy, notatki, ustawienia i to, czego nauczył się hck_GPT, znikają przy następnym starcie, po potwierdzeniu. Sam program zostaje.</li>
+            <li><b>Usuń to, co wysłano.</b> Wyślij swój <code>install_id</code> (widać go w Ustawieniach), a każdy powiązany z nim raport zostanie usunięty.</li>
+        </ul>
 
-        <h2>Masz kontrolę</h2>
-        <div class="callout"><b>Wyłączenie.</b> Otwórz Ustawienia i wyłącz Dostęp do sieci. Z wyłączonym, PC Workman nie wykonuje żadnych połączeń wychodzących - można to niezależnie sprawdzić firewallem lub analizatorem pakietów, takim jak Wireshark.</div>
-        <p><b>Stan domyślny.</b> Od v1.8.0 przełącznik sieci/telemetrii jest domyślnie włączony, od pierwszego uruchomienia. Opcja w Ustawieniach wyjaśnia dokładnie, co jest wysyłane, pokazuje dosłowną zawartość i wyłącza ją jednym kliknięciem.</p>
-        <p><b>Reset losowego identyfikatora.</b> Usuń <code>settings/network.json</code>. Następnym razem powstanie nowy losowy identyfikator (albo żaden, jeśli telemetria pozostanie wyłączona).</p>
-        <p><b>Żądanie usunięcia.</b> Ponieważ dane są anonimowe, nie ma konta, po którym można by Cię zidentyfikować. Jeśli wyślesz deweloperowi swój <code>install_id</code>, powiązane z nim rekordy mogą zostać usunięte.</p>
+        <h2 id="where">6. Dokąd trafia i jak długo jest przechowywana</h2>
+        <p>Migawka trafia do prywatnego Cloudflare Workera i magazynu, do których dostęp ma tylko deweloper. Cloudflare, Inc. obsługuje tę infrastrukturę dla nas jako podmiot przetwarzający; jak każde połączenie internetowe, zapytanie przechodzi przez jego sieć, ale Worker nie zapisuje adresu IP ani nagłówków zapytania, tylko pola wymienione w części 2.</p>
+        <p>Każdy raport jest usuwany automatycznie po około 13 miesiącach (400 dniach). Wyniki są używane tylko jako sumy, na przykład ile komputerów ma daną kartę graficzną. Nigdy nie powstaje profil osoby, bo nie ma tożsamości, do której można by go przypiąć.</p>
 
-        <h2>Przechowywanie danych</h2>
-        <p>Migawki są przechowywane tylko tak długo, jak pozostają przydatne do analizy kompatybilności i błędów, i są używane zbiorczo (na przykład: ilu użytkowników ma daną kartę graficzną). Nigdy nie powstaje profil użytkownika, bo nie ma tożsamości, do której można by go przypiąć.</p>
+        <!-- TRUST-NUMBERS:START -->
+        <h2 id="numbers">7. Jak liczymy liczby publikowane na tej stronie</h2>
+        <p>Pasek z liczbami na pcworkman.dev powstaje ze źródeł opisanych niżej. Pobrania to szacunek, pozostałe liczby są zaokrąglone w dół. Żadna nie opisuje pojedynczej osoby.</p>
+        <ul>
+            <li><b>Pobrania</b> to szacunek: publiczne liczniki pobrań z GitHub Releases i SourceForge plus instalacje zgłaszane przez Microsoft Store. Dwa pierwsze otworzysz sam z linków w pasku.</li>
+            <li><b>Instalacje, kraje i aktywne komputery</b> to sumy z opisanej wyżej anonimowej migawki, liczone od v1.8.0 (czerwiec 2026). Jedna instalacja to jeden losowy identyfikator, więc ponowna instalacja w nowym folderze liczy się jeszcze raz, a komputer z wyłączonym Dostępem do Internetu nie liczy się wcale. Kraj to region ustawiony w Windows, nie adres IP. „Aktywny” znaczy: co najmniej jeden raport w ostatnich 30 dniach.</li>
+            <li>Komputery autora i jego testowe maszyny wirtualne są odfiltrowane.</li>
+        </ul>
+        <!-- TRUST-NUMBERS:END -->
 
-        <h2>Dzieci</h2>
-        <p>PC Workman to narzędzie dla deweloperów i entuzjastów i nie jest kierowane do dzieci poniżej 13. roku życia.</p>
+        <h2 id="rights">8. Twoje prawa (RODO)</h2>
+        <p>Administratorem tych danych jest <b>Marcin Firmuga</b> (HCK Labs), Polska, dostępny pod kontaktem poniżej. Migawka jest przetwarzana na podstawie prawnie uzasadnionego interesu (art. 6 ust. 1 lit. f RODO): utrzymania darmowego programu w działaniu na prawdziwym sprzęcie. Dane są powiązane tylko z losowym identyfikatorem, więc cię nie identyfikują, ale nadal masz wszystkie prawa, które daje RODO:</p>
+        <ul>
+            <li>wiedzieć, co jest przechowywane pod twoim <code>install_id</code>, i dostać kopię;</li>
+            <li>żądać usunięcia;</li>
+            <li>wnieść sprzeciw, co w praktyce jest jednym kliknięciem: przełącznik w Ustawieniach;</li>
+            <li>złożyć skargę do organu nadzorczego; w Polsce to Prezes Urzędu Ochrony Danych Osobowych (UODO), albo organ w twoim kraju.</li>
+        </ul>
+        <p>PC Workman to narzędzie dla właścicieli komputerów i entuzjastów i nie jest kierowany do dzieci poniżej 13. roku życia.</p>
 
-        <h2>Zmiany w tej polityce</h2>
-        <p>Jeśli ta polityka się zmieni, zaktualizowana wersja zostanie opublikowana tutaj z nową datą, a istotne zmiany zostaną także odnotowane w komunikacji projektu.</p>
+        <h2 id="contact">9. Zmiany i kontakt</h2>
+        <p>Jeśli ta polityka się zmieni, nowa wersja pojawi się tutaj z nową datą i numerem wersji, a istotne zmiany zostaną opisane w notatkach wydania.</p>
+        <p><b>Wersja 2.0, 7 grudnia 2026:</b> przepisana dla przejrzystości; dodana pełna lista pól (session_id, kind, ts), co program zmienia na komputerze, okres przechowywania 13 miesięcy, sposób liczenia publicznych liczb i twoje prawa z RODO.</p>
+        <p>Kontakt: GitHub <a href="https://github.com/HuckleR2003">@HuckleR2003</a> (zgłoszenie albo dyskusja) lub e-mail firmuga.marcin.s@gmail.com. Można pisać po polsku i po angielsku.</p>
+        <p>Nie musisz wierzyć na słowo: PC Workman jest open source na licencji GPL-3.0, a kod, który buduje i wysyła migawkę, jest w <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/telemetry.py">core/telemetry.py</a> i <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/network.py">core/network.py</a>, a strona serwera w <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/cloudflare/telemetry-worker.js">cloudflare/telemetry-worker.js</a>. Więcej dowodów jest na stronie <a href="/trust/index_pl.html">Zaufanie i przejrzystość</a>.</p>
 
-        <h2>Kontakt</h2>
-        <p>GitHub: <a href="https://github.com/HuckleR2003">@HuckleR2003</a> (załóż issue lub dyskusję).<br>
-        E-mail: firmuga.marcin.s@gmail.com</p>
-
-        <p>PC Workman jest oprogramowaniem open source na licencji GPL-3.0. Nie musisz brać tego na słowo - kod, który buduje i wysyła migawkę, jest w <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/telemetry.py">core/telemetry.py</a> i <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/network.py">core/network.py</a>.</p>
-
-        <a class="back" href="index.html">← Wróć do PC Workman</a>
+        <a class="back" href="index.html">&larr; Wróć do PC Workmana</a>
     </main>
 
     <footer class="foot">
-        PC Workman · tworzone build-in-public przez <a href="https://github.com/HuckleR2003">Marcina Firmugę</a> · GPL-3.0 · <a href="SECURITY_report.html">Bezpieczeństwo</a>
+        PC Workman &middot; tworzone build-in-public przez <a href="https://github.com/HuckleR2003">Marcina Firmugę</a> &middot; GPL-3.0 &middot; <a href="SECURITY_report.html">Bezpieczeństwo</a> &middot; <a href="/trust/index_pl.html">Zaufanie</a>
     </footer>
 
     <script src="/assets/js/topnav.js"></script>

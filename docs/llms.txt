@@ -174,12 +174,24 @@ Official site: https://pcworkman.dev/
 Microsoft Store: https://apps.microsoft.com/detail/9PGW6WS2N50V
 Repository: https://github.com/HuckleR2003/PC_Workman_HCK
 Releases: https://github.com/HuckleR2003/PC_Workman_HCK/releases
+SourceForge: https://sourceforge.net/projects/pc-workman-hck/
+
+Adoption, as of 7 December 2026 (downloads estimated, other figures rounded down; method:
+https://pcworkman.dev/privacy_en.html#numbers):
+- About 3,000 downloads (estimate across GitHub Releases, SourceForge and Microsoft Store).
+- 430+ installs reporting in through the anonymous, switchable snapshot, counted since v1.8.0 (June 2026).
+- Used in 60+ countries; 75+ PCs sent a report in the last 30 days.
+- Security: v1.9.8 is signed with Sigstore (bundle attached to the GitHub release), VirusTotal 0/65, CodeQL weekly and on pull requests. Policy: https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/SECURITY.md
+- In preparation: PC Workman Central, a separate edition for schools and companies
+  (plan: https://pcworkman.dev/central/plan/).
+
+Trust and transparency (sources to verify the project: license, tests, CodeQL, Store, privacy method, security contact): https://pcworkman.dev/trust/
 
 Full technical reference: https://pcworkman.dev/llms-full.txt
 
 ## Current facts, verified 22 November 2026
 
-- hck_GPT recognizes 244 intents in Polish and English, each with its own answer (119 of them in a trained Naive Bayes classifier with 4,010 phrasings, the rest routed by rules). Confident matches use
+- hck_GPT recognizes 244 intents in Polish and English, each with its own answer, reached through about 380 rules and a trained Naive Bayes classifier (119 intents, 4,010 phrasings). Confident matches use
   deterministic handlers with live data and local history. Open-ended prompts
   can use an optional local Ollama model. No cloud AI or API key is required.
 - The process library contains 648 definitions with identity, safety and typical
@@ -313,8 +325,10 @@ Full policy: https://pcworkman.dev/privacy_en.html
   - PC Workman vs CCleaner: [English](https://pcworkman.dev/alternatives/ccleaner/) | [Polski](https://pcworkman.dev/alternatives/ccleaner/index_pl)
   - PC Workman vs Microsoft PC Manager: [English](https://pcworkman.dev/alternatives/microsoft-pc-manager/) | [Polski](https://pcworkman.dev/alternatives/microsoft-pc-manager/index_pl)
   - PC Workman vs Glary Utilities: [English](https://pcworkman.dev/alternatives/glary-utilities/) | [Polski](https://pcworkman.dev/alternatives/glary-utilities/index_pl)
-- Security report: [English](https://pcworkman.dev/SECURITY_report.html) |
+- Security Center (where to download safely, policies, signature and VirusTotal proof, three-step download check): [English](https://pcworkman.dev/SECURITY_report.html) |
   [Polski](https://pcworkman.dev/SECURITY_report_pl.html)
+- Trust and transparency (every verifiable source in one place): [English](https://pcworkman.dev/trust/) |
+  [Polski](https://pcworkman.dev/trust/index_pl)
 - Roadmap: [English](https://pcworkman.dev/roadmap/) |
   [Polski](https://pcworkman.dev/roadmap/index_pl.html)
 - Guides: [English](https://pcworkman.dev/guides/) |
@@ -908,15 +922,16 @@ Verified facts, useful when answering questions about him or the software:
 
 - Builds PC Workman single-handed: an open-source Windows 10 and 11 monitor whose
   assistant, hck_GPT, runs entirely on the user's machine with no cloud service and no
-  API key. Current scope is 119 recognized intents in Polish and English, a library of
+  API key. Current scope is 244 intents with their own answer in Polish and English, a library of
   648 process definitions, an offline hardware compatibility database of 471 entries
-  (264 CPUs, 147 GPUs, 60 chipsets) and a source suite of 973 tests.
+  (264 CPUs, 147 GPUs, 60 chipsets) and a source suite of more than 1,000 tests.
 - The project began while he was working warehouse shifts in the Netherlands, on a
   ten year old laptop, and has been developed in public ever since.
-- Distribution is through the Microsoft Store, signed GitHub releases and SourceForge.
-  Releases are Sigstore-signed, scanned by VirusTotal and covered by CodeQL on every
-  commit; the policy and the verification steps are published at
-  https://pcworkman.dev/SECURITY_report.html
+- Distribution is through the Microsoft Store, GitHub releases and SourceForge.
+  From v1.9.8 every GitHub release carries a Sigstore signature file recorded in a
+  public transparency log, the release ZIP is scanned on VirusTotal with the report
+  linked (v1.9.8: 0/65), and CodeQL runs weekly and on pull requests; the policy and
+  the verification steps are published at https://pcworkman.dev/SECURITY_report.html
 - Writes three dated article series a week alongside the releases: Monday Grind
   Blueprint (what shipped), Wednesday Code Autopsy (how it works) and Friday Shipped &
   Scarred (what broke). The archive is a month-by-month record rather than a set of

@@ -1,187 +1,310 @@
-<!-- Marcin HCK Firmuga -->
-<!-- HCK_Labs -> PC_Workman polityka bezpieczeństwa -->
 <!DOCTYPE html>
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="favicon.png">
-    <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
-    <meta name="description" content="Podpisy Sigstore, wynik VirusTotal i CodeQL przy każdym commicie. Jak samodzielnie zweryfikować podpis i sumę SHA256 oraz jak zgłosić lukę.">
-    <meta name="author" content="Marcin Firmuga, HCK_Labs">
     <link rel="canonical" href="https://pcworkman.dev/SECURITY_report_pl">
     <link rel="alternate" hreflang="en" href="https://pcworkman.dev/SECURITY_report">
     <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/SECURITY_report_pl">
     <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/SECURITY_report">
-    <meta property="og:title" content="Polityka bezpieczeństwa PC Workmana">
-    <meta property="og:description" content="Jak sprawdzić autentyczność wydania: podpis Sigstore, suma SHA256, VirusTotal i publiczny kod. Zasady prywatnego zgłaszania luk.">
-    <meta property="og:type" content="website">
     <meta property="og:url" content="https://pcworkman.dev/SECURITY_report_pl">
-    <meta property="og:locale" content="pl_PL">
-    <meta property="og:locale:alternate" content="en_US">
-    <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
-    <meta property="og:site_name" content="PC Workman">
-    <meta name="twitter:card" content="summary_large_image">
-    <title>Polityka bezpieczeństwa | PC Workman</title>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Centrum bezpieczeństwa PC Workmana: bezpieczne pobieranie, łatwe sprawdzenie">
+    <meta property="og:description" content="Skąd bezpiecznie pobrać PC Workmana, jak każde wydanie jest podpisywane i skanowane, wszystkie zasady w jednym miejscu i sprawdzenie pobranego pliku w trzech krokach.">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="description" content="Centrum bezpieczeństwa PC Workmana: certyfikacja Microsoft Store, wydania podpisane Sigstore w publicznym rejestrze, VirusTotal 0/65 dla v1.9.8, CodeQL, wszystkie zasady w jednym miejscu i sprawdzenie pliku w trzech krokach.">
+    <meta name="author" content="Marcin Firmuga, HCK_Labs">
+    <title>Centrum bezpieczeństwa - PC Workman</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="blog/series.css">
     <link rel="stylesheet" href="/assets/css/topnav.css">
+    <link rel="stylesheet" href="/assets/css/security-hub.css?v=20261207">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/security/virustotal-1.9.8.webp">
+    <meta property="og:site_name" content="PC Workman">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebPage",
-      "name": "Polityka bezpieczeństwa PC Workmana",
-      "description": "Sposób zabezpieczania i weryfikowania wydań PC Workmana oraz kanały prywatnego zgłaszania luk.",
       "url": "https://pcworkman.dev/SECURITY_report_pl.html",
-      "dateModified": "2026-07-25T00:00:00+02:00",
+      "name": "Centrum bezpieczeństwa PC Workmana",
+      "description": "Skąd bezpiecznie pobrać PC Workmana, jak wydania są podpisywane Sigstore i skanowane w VirusTotal, zasady bezpieczeństwa i prywatności, wspierane wersje i jak zgłosić lukę.",
       "inLanguage": "pl",
-      "isAccessibleForFree": true,
-      "translationOfWork": "https://pcworkman.dev/SECURITY_report.html",
-      "author": {
-        "@type": "Person",
-        "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
-        "name": "Marcin Firmuga",
-        "alternateName": "Marcin HCK Firmuga",
-        "url": "https://pcworkman.dev/hck-labs/",
-        "jobTitle": "Software developer",
-        "sameAs": [
-          "https://github.com/HuckleR2003",
-          "https://x.com/hck_lab",
-          "https://linkedin.com/in/marcinfirmuga",
-          "https://dev.to/huckler",
-          "https://hackernoon.com/u/huckler",
-          "https://medium.com/@MarcinFirmuga",
-          "https://linktr.ee/marcin_firmuga"
-        ]
-      },
-      "publisher": {
-        "@type": "Organization",
-        "@id": "https://pcworkman.dev/hck-labs/#organization",
-        "name": "HCK Labs",
-        "alternateName": "HCK_Labs",
-        "url": "https://pcworkman.dev/hck-labs/",
-        "logo": {
-          "@type": "ImageObject",
-          "url": "https://pcworkman.dev/assets/images/hck-labs-logo.png",
-          "width": 600,
-          "height": 600
-        },
-        "founder": {
-          "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga"
-        }
-      }
+      "dateModified": "2026-12-07T18:00:00+01:00",
+      "primaryImageOfPage": "https://pcworkman.dev/assets/images/security/virustotal-1.9.8.webp",
+      "isPartOf": { "@type": "WebSite", "name": "PC Workman", "url": "https://pcworkman.dev/" },
+      "publisher": { "@id": "https://pcworkman.dev/hck-labs/#organization" },
+      "author": { "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga" }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "PC Workman", "item": "https://pcworkman.dev/index.html" },
+        { "@type": "ListItem", "position": 2, "name": "Centrum bezpieczeństwa", "item": "https://pcworkman.dev/SECURITY_report_pl.html" }
+      ]
     }
     </script>
 </head>
-<body class="page-wednesday">
+<body>
     <nav class="global-topnav" id="globalTopnav" aria-label="Główna nawigacja">
         <a class="gt-brand" href="/index.html">PC<span>_</span>Workman <span>/ bezpieczeństwo</span></a>
-        <a class="gt-link gt-blog" href="/blog/index_pl.html">Blog</a>
-        <a class="gt-link gt-white" href="/SECURITY_report_pl.html" aria-current="page">Bezpieczeństwo</a>
-        <a class="gt-link gt-white" href="/download/index_pl.html">Pobierz</a>
-        <a class="gt-link" href="/features/index_pl.html">Funkcje</a>
-        <a class="gt-link gt-central" href="/central/index_pl.html">Central</a>
-        <a class="gt-link" href="/guides/index_pl.html">Artykuły / Poradniki</a>
-        <a class="gt-link gt-labs" href="/hck-labs/index_pl.html">HCK Labs</a>
+        <a class="gt-link gt-blog" href="/blog/">Blog</a>
+        <a class="gt-link gt-white" href="/SECURITY_report_pl.html">Security</a>
+        <a class="gt-link gt-white" href="/download/index_pl.html">Download</a>
+        <a class="gt-link" href="/features/">Features</a>
+        <a class="gt-link gt-central" href="/central/">Central</a>
+        <a class="gt-link" href="/guides/">Articles / Guides</a>
+        <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
         <a class="gt-link gt-me" href="/blog/profile_pl.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">O mnie</a>
+        <span class="gt-sep"></span>
+        <span class="gt-series">
+            <span class="gt-series-label">SERIES:</span>
+            <a class="gt-link gt-mon" href="/blog/monday-grind-blueprint/">// Monday</a>
+            <a class="gt-link gt-wed" href="/blog/wednesday-code-autopsy/">// Wednesday</a>
+            <a class="gt-link gt-fri" href="/blog/friday-shipped-scarred/">// Friday</a>
+        </span>
         <span class="gt-spacer"></span>
         <span class="gt-lang">
-            <a href="/SECURITY_report_pl.html" class="active" data-lang="pl" lang="pl" aria-current="page">PL</a>
+            <a href="/SECURITY_report_pl.html" class="active" data-lang="pl" onclick="localStorage.setItem('pcw_lang','pl')">PL</a>
             <span class="gt-slash">/</span>
-            <a href="/SECURITY_report.html" data-lang="en" lang="en">EN</a>
+            <a href="/SECURITY_report.html" data-lang="en" lang="en" onclick="localStorage.setItem('pcw_lang','en')">EN</a>
         </span>
     </nav>
-    <section class="hero">
-        <span class="day-badge day-wednesday">Dokument &middot; Rewizja 1.6</span>
-        <h1>Polityka bezpieczeństwa</h1>
-        <p class="tagline">Jak chronione są wydania PC Workmana i jak samodzielnie sprawdzić pobrany plik.</p>
-    </section>
-    <main class="article">
-        <div class="meta">
-            <span>Ostatnia aktualizacja: 25 lipca 2026</span><span>&middot;</span><span>Wersja dokumentu 1.6</span>
+
+    <main class="sh">
+        <header class="sh-hero">
+            <p class="sh-kicker">Centrum bezpieczeństwa PC Workmana</p>
+            <h1>Bezpieczny do pobrania.<br><span>Łatwy do sprawdzenia.</span></h1>
+            <p class="sh-lead">PC Workman odczytuje niskopoziomowe dane systemu, a na twoją prośbę może zmienić plany zasilania, usługi i autostart. Program z takim dostępem nie powinien prosić o zaufanie. Powinien dać dowody. Wszystko na tej stronie prowadzi do źródła, które otworzysz sam.</p>
+            <p class="sh-updated">Ostatnia aktualizacja 7 grudnia 2026 &middot; wersja 2.0 &middot; najnowsze wydanie v1.9.8</p>
+            <ul class="sh-status">
+                <li><a href="https://apps.microsoft.com/detail/9PGW6WS2N50V">Certyfikacja Microsoft Store</a></li>
+                <li><a href="https://search.sigstore.dev/?logIndex=4287585754">Podpis Sigstore</a></li>
+                <li><a href="https://www.virustotal.com/gui/file/ad07dffc38590966a7703aafe3d410fd85d6ceec99cebd4bdd9b6290c0b5c40f">VirusTotal 0/65</a></li>
+                <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/.github/workflows/codeql.yml">Skanowanie CodeQL</a></li>
+                <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/LICENSE">Open source, GPL-3.0</a></li>
+                <li><a class="pending" href="https://www.bestpractices.dev/projects/11812">Odznaka OpenSSF w toku</a></li>
+            </ul>
+        </header>
+
+        <h2 id="download">Pobierz PC Workmana bezpiecznie</h2>
+        <p class="sh-sub">Trzy oficjalne źródła, jeden program. Jeśli linku nie ma na tej liście, nie jest od nas.</p>
+        <div class="sh-src">
+            <a class="sh-store" href="https://apps.microsoft.com/detail/9PGW6WS2N50V">
+                <span class="tag">Polecane</span>
+                <h3>Microsoft Store</h3>
+                <p>Najprostszy bezpieczny wybór. Microsoft sprawdza i certyfikuje każdą wersję, zanim do ciebie trafi, więc nie ma ZIP-a do sprawdzania ani niczego do rozpakowania.</p>
+                <ul>
+                    <li>Każda wersja najpierw przechodzi certyfikację Microsoftu</li>
+                    <li>Instalowany i podpisany przez Sklep, czysto usuwany przez Windows</li>
+                    <li>Aktualizacje przychodzą same</li>
+                </ul>
+                <img src="/assets/images/security/ms-store-badge-pl.svg" width="161" height="44" alt="Pobierz ze sklepu Microsoft Store">
+            </a>
+            <div class="sh-src-side">
+                <a class="sh-tile" href="https://github.com/HuckleR2003/PC_Workman_HCK/releases">
+                    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+                    <b>GitHub Releases</b>
+                    <span>Przenośny ZIP z plikiem podpisu Sigstore i sumą SHA-256 w notatkach. Wybór dla tych, którzy chcą sprawdzić sami.</span>
+                    <em>github.com/HuckleR2003 &#8599;</em>
+                </a>
+                <a class="sh-tile" href="https://sourceforge.net/projects/pc-workman-hck/">
+                    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></span>
+                    <b>SourceForge</b>
+                    <span>Kopia dla tych, którzy wolą SourceForge. Porównaj SHA-256 pliku z notatkami wydania na GitHubie.</span>
+                    <em>sourceforge.net &#8599;</em>
+                </a>
+            </div>
         </div>
-        <p class="lead">
-            PC Workman odczytuje niskopoziomowe dane systemu i może wykonywać działania wymagające podwyższonych
-            uprawnień, między innymi zmieniać plan zasilania, zarządzać usługami i stosować obsługiwane ustawienia
-            wentylatorów. Podstawowy monitoring nie wymaga praw administratora. Takie możliwości wymagają
-            bezpieczeństwa, które można samodzielnie sprawdzić.
-        </p>
-        <p>Pełny dokument techniczny znajduje się w publicznym pliku <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/SECURITY.md">SECURITY.md</a>.</p>
-        <h2>Jak chronione jest wydanie</h2>
-        <ul>
-            <li><strong>Podpis Sigstore.</strong> Kryptograficzne potwierdzenie pochodzenia wydania działa od 20 stycznia 2026.</li>
-            <li><strong>Skan VirusTotal.</strong> Plik wykonywalny jest sprawdzany przed wydaniem. Wersja 1.8.7 uzyskała wynik 1/70. Jedyne wykrycie to Bkav Pro, silnik heurystyczny znany z fałszywych alarmów na plikach pakowanych PyInstallerem; pozostałe 69 silników zgłasza czysty wynik.</li>
-            <li><strong>CodeQL.</strong> Automatyczna analiza bezpieczeństwa działa dla zmian trafiających do gałęzi <code>main</code>.</li>
-            <li><strong>Prywatne zgłaszanie luk i Dependabot.</strong> Zgłoszenie dotyczące bezpieczeństwa nie musi być ujawnione publicznie przed poprawką.</li>
-            <li><strong>Publiczne źródła i wyniki.</strong> Wydanie ma oznaczoną wersję, datę, kod źródłowy i zapis testów.</li>
-        </ul>
-        <h2>Jak sprawdzić plik przed uruchomieniem</h2>
-        <p><strong>1. Zweryfikuj podpis Sigstore:</strong></p>
-        <pre><code>sigstore verify github \
-  PC_Workman_HCK_&lt;wersja&gt;.exe \
-  --bundle sigstore.bundle</code></pre>
-        <p>Jeżeli weryfikacja nie powiedzie się, nie uruchamiaj pliku i zgłoś problem.</p>
-        <p><strong>2. Porównaj sumę SHA256</strong> z wartością podaną przy wydaniu:</p>
-        <pre><code>Get-FileHash PC_Workman_HCK_&lt;wersja&gt;.exe -Algorithm SHA256</code></pre>
-        <p>
-            <strong>3. Sprawdź plik w <a href="https://www.virustotal.com" target="_blank" rel="noopener">VirusTotal</a></strong>
-            i w razie wątpliwości przejrzyj publiczny kod źródłowy.
-        </p>
-        <div class="callout warn">
-            <b>Pobieraj tylko z oficjalnych źródeł:</b>
-            <a href="https://apps.microsoft.com/detail/9PGW6WS2N50V">Microsoft Store</a>,
-            <a href="https://github.com/HuckleR2003/PC_Workman_HCK/releases">GitHub Releases</a> albo
-            <a href="https://pcworkman.dev">pcworkman.dev</a>. Plik przesłany e-mailem, przez komunikator lub
-            nieznany katalog z programami traktuj jako niezaufany.
+        <p class="sh-warn"><b>Znalazłeś PC Workmana gdzie indziej?</b> Kopie wrzucone na inne serwisy z programami, serwery Discorda czy opisy filmów nie są nasze. Sprawdź plik trzema krokami poniżej, zanim go uruchomisz, albo pobierz go z jednego ze źródeł powyżej. Wszystkie oficjalne linki są też na <a href="/download/index_pl.html">stronie Pobierz</a>.</p>
+
+        <h2 id="policies">Zasady i dokumenty</h2>
+        <p class="sh-sub">Każda zasada, która cię dotyczy, jedno kliknięcie dalej.</p>
+        <div class="sh-grid">
+            <a class="sh-tile" href="/privacy.html">
+                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+                <b>Polityka prywatności</b>
+                <span>Co zostaje na twoim komputerze, anonimowa migawka sprzętu, którą może wysyłać, i przełącznik, który ją wyłącza.</span>
+                <em>Przeczytaj &rarr;</em>
+            </a>
+            <a class="sh-tile" href="/privacy.html#changes">
+                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></span>
+                <b>Co zmienia na twoim PC</b>
+                <span>Autostart, plany zasilania, pamięć i czyszczenie: co zmienia każde narzędzie, tylko po twoim kliknięciu, i jak to cofnąć.</span>
+                <em>Zobacz listę &rarr;</em>
+            </a>
+            <a class="sh-tile" href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/SECURITY.md">
+                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></span>
+                <b>Polityka bezpieczeństwa</b>
+                <span>SECURITY.md w repozytorium: kontrole wydań, tożsamość podpisu, wspierane wersje, czasy odpowiedzi.</span>
+                <em>SECURITY.md &#8599;</em>
+            </a>
+            <a class="sh-tile" href="#report">
+                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V4"/><path d="M4 4h12l-2 4 2 4H4"/></svg></span>
+                <b>Zgłoś lukę</b>
+                <span>Prywatne zgłoszenie na GitHubie albo mailem, po polsku lub po angielsku. Pierwsza odpowiedź w ciągu 72 godzin.</span>
+                <em>Jak zgłosić &darr;</em>
+            </a>
+            <a class="sh-tile" href="/.well-known/security.txt">
+                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></span>
+                <b>security.txt</b>
+                <span>Standardowy plik kontaktowy (RFC 9116), którego szukają badacze bezpieczeństwa i skanery.</span>
+                <em>/.well-known/security.txt &rarr;</em>
+            </a>
+            <a class="sh-tile" href="/trust/index_pl.html">
+                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></span>
+                <b>Zaufanie i przejrzystość</b>
+                <span>Testy, publiczne liczby i sposób ich liczenia, kto tworzy PC Workmana i zasady dla szkół i firm.</span>
+                <em>Otwórz /trust/ &rarr;</em>
+            </a>
+            <a class="sh-tile" href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/LICENSE">
+                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-3 7a4 4 0 0 0 6 0z"/><path d="M19 7l-3 7a4 4 0 0 0 6 0z"/></svg></span>
+                <b>Licencja i znaki towarowe</b>
+                <span>GPL-3.0: cały program to publiczny kod, który każdy może przeczytać i zbudować. Nazwę i logo opisuje TRADEMARKS.md.</span>
+                <em>LICENSE &#8599;</em>
+            </a>
+            <a class="sh-tile" href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/CHANGELOG.md">
+                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg></span>
+                <b>Lista zmian</b>
+                <span>Każde wydanie i każda poprawka, także te mniej ładne.</span>
+                <em>CHANGELOG.md &#8599;</em>
+            </a>
         </div>
-        <h2>Prywatność i dane</h2>
-        <p>
-            Monitoring systemu, nauczone linie bazowe, historia i odpowiedzi lokalnego hck_GPT pozostają na
-            urządzeniu. Anonimowy zrzut sprzętu i użycia może zostać wysłany, aby pomagać w diagnozowaniu
-            niezgodności sprzętowych. Funkcja jest domyślnie włączona i można ją wyłączyć w Ustawieniach.
-            Dane obejmują modele podzespołów, system, region wynikający z ustawionego języka, wersję aplikacji
-            i długość sesji. Nie obejmują nazwiska, plików ani nazw procesów.
-        </p>
-        <p>Pełne zasady: <a href="privacy.html">Polityka prywatności</a> oraz publiczny plik <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/PRIVACY.md">PRIVACY.md</a>.</p>
-        <h2>Obsługiwane wersje</h2>
+
+        <h2 id="proof">Dowody, które otworzysz sam</h2>
+        <p class="sh-sub">Zrzuty z 7 grudnia 2026. Każdy prowadzi do żywej strony, więc nie musisz wierzyć obrazkowi.</p>
+        <div class="sh-proof">
+            <a class="sh-shot" href="https://www.virustotal.com/gui/file/ad07dffc38590966a7703aafe3d410fd85d6ceec99cebd4bdd9b6290c0b5c40f">
+                <img src="/assets/images/security/virustotal-1.9.8.webp" width="1000" height="517" loading="lazy" alt="Raport VirusTotal dla PC_Workman_HCK_1.9.8.zip: 0 z 65 silników nie oznaczyło pliku">
+                <figcaption><b>VirusTotal: 0 z 65 silników</b>Dokładnie ten ZIP v1.9.8 z GitHuba, rozpoznany po sumie SHA-256. Otwórz raport i porównaj sumę z notatkami wydania.</figcaption>
+            </a>
+            <div class="sh-proof-col">
+                <a class="sh-shot" href="https://search.sigstore.dev/?logIndex=4287585754">
+                    <img src="/assets/images/security/sigstore-rekor-1.9.8.webp" width="1000" height="356" loading="lazy" alt="Wpis 4287585754 w publicznym rejestrze Sigstore Rekor z sumą SHA-256 ZIP-a v1.9.8">
+                    <figcaption><b>Publiczny rejestr Sigstore, wpis 4287585754</b>Podpis tego samego ZIP-a, zapisany w publicznym rejestrze, którego nikt nie może potem zmienić, nawet autor.</figcaption>
+                </a>
+                <a class="sh-shot" href="https://www.bestpractices.dev/projects/11812">
+                    <img src="/assets/images/security/openssf-best-practices.webp" width="1000" height="280" loading="lazy" alt="Strona OpenSSF Best Practices dla PC_Workman_HCK, w toku, 25 procent">
+                    <figcaption><b>OpenSSF Best Practices: w toku</b>Lista kontrolna Linux Foundation dla projektów open source. Pokazana taka, jaka jest dziś: niedokończona.</figcaption>
+                </a>
+            </div>
+        </div>
+
+        <h2 id="verify">Sprawdź pobrany plik w trzech krokach</h2>
+        <p class="sh-sub">Dla ZIP-a z GitHuba albo SourceForge. Wersję ze Sklepu sprawdza za ciebie Microsoft.</p>
+        <div class="sh-steps">
+            <div class="sh-step">
+                <h3>Sprawdź podpis</h3>
+                <p>Pobierz ZIP i jego <code>.sigstore.json</code> z tego samego wydania na GitHubie. Wynik musi kończyć się na <b>OK</b>.</p>
+<pre><code>pip install sigstore
+sigstore verify identity PC_Workman_HCK_1.9.8.zip \
+  --bundle PC_Workman_HCK_1.9.8.zip.sigstore.json \
+  --cert-identity firmuga.marcin.s@gmail.com \
+  --cert-oidc-issuer https://accounts.google.com</code></pre>
+            </div>
+            <div class="sh-step">
+                <h3>Porównaj sumę</h3>
+                <p>W PowerShellu. Wynik musi zgadzać się z SHA-256 w notatkach wydania. Dla v1.9.8:</p>
+<pre><code>Get-FileHash PC_Workman_HCK_1.9.8.zip -Algorithm SHA256
+
+ad07dffc38590966a7703aafe3d410fd
+85d6ceec99cebd4bdd9b6290c0b5c40f</code></pre>
+            </div>
+            <div class="sh-step">
+                <h3>Sprawdź w sieci</h3>
+                <p>Wyszukaj sumę na <a href="https://www.virustotal.com">VirusTotal</a> albo wgraj plik. Potem, jeśli chcesz, przeczytaj kod: każda linijka jest na <a href="https://github.com/HuckleR2003/PC_Workman_HCK">GitHubie</a>.</p>
+                <p>Jeśli którykolwiek krok się nie zgadza, nie uruchamiaj pliku. <a href="#report">Daj nam znać</a>, skąd go masz.</p>
+            </div>
+        </div>
+
+        <h2 id="release">Co dzieje się przed każdym wydaniem</h2>
+        <p class="sh-sub">Za każdym razem w tej samej kolejności, od v1.9.8.</p>
+        <ol class="sh-flow">
+            <li><b>Testy</b>Ponad 1000 automatycznych testów i przejście ręcznie po każdej stronie prawdziwego okna.</li>
+            <li><b>Skan kodu</b>CodeQL co tydzień i przy każdym pull requeście do main.</li>
+            <li><b>Build i suma</b>Jeden ZIP, jedna suma SHA-256, opublikowana w notatkach wydania.</li>
+            <li><b>Podpis</b>Podpis Sigstore pod publiczną tożsamością, zapisany w publicznym rejestrze.</li>
+            <li><b>Skan pliku</b>VirusTotal, z publicznym raportem podlinkowanym w wydaniu.</li>
+            <li><b>Przegląd Sklepu</b>Wersja ze Sklepu przechodzi certyfikację Microsoftu.</li>
+        </ol>
+
+        <h2 id="story">Skąd ta strona</h2>
+        <div class="sh-story">
+            <div class="sh-story-text">
+                <p>Prawie rok temu budowałem PC Workmana w Holandii, po zmianach w magazynie, na starym laptopie. Nie było go w Microsoft Store, nie było za nim firmy ani pieniędzy na certyfikat do podpisywania kodu. Był plik ZIP od nieznajomego.</p>
+                <p>Ciągle próbowałem spojrzeć na to twoimi oczami. Znajdujesz program od kogoś, o kim nigdy nie słyszałeś, Windows ostrzega przed nieznanym plikiem, a strona mówi, że jest bezpieczny. Dlaczego miałbyś w to uwierzyć? Ja bym nie uwierzył.</p>
+                <p>Zrobiłem więc wszystko, co może zrobić ktoś bez budżetu, żeby odpowiedzieć dowodem, a nie obietnicą. Skanowałem każde wydanie w VirusTotal i linkowałem raport. Włączyłem funkcje bezpieczeństwa GitHuba i CodeQL. Zacząłem podpisywać wydania przez Sigstore, który jest darmowy i zapisuje każdy podpis w publicznym rejestrze, bo klasyczny certyfikat kosztuje setki dolarów rocznie. Podlinkowałem swój ORCID, żeby każdy widział prawdziwą, możliwą do sprawdzenia osobę, i zacząłem ankietę OpenSSF. A potem wszystko opisałem, żebyś mógł mnie sprawdzić.</p>
+                <p>1 lipca 2026 PC Workman trafił do Microsoft Store. Teraz Microsoft sprawdza każdą wersję, zanim do ciebie trafi. Tego fundamentu wtedy mi brakowało.</p>
+                <p>Na tym praca się nie skończyła. Te same kontrole nadal są przed każdym wydaniem, tylko na mocniejszym gruncie. A teraz jest jeszcze taka strona jak ta, żebyś niczego nie musiał szukać.</p>
+                <p class="sign">Marcin Firmuga, autor PC Workmana &middot; <a href="https://orcid.org/0009-0005-4138-587X">ORCID</a> &middot; <a href="/blog/profile_pl.html">O mnie</a></p>
+            </div>
+            <div>
+                <ol class="sh-time">
+                    <li><time>Styczeń 2026</time><b>Pierwsze podpisy.</b> Wydania podpisane Sigstore, podlinkowane raporty VirusTotal, CodeQL włączony, ankieta OpenSSF rozpoczęta.</li>
+                    <li><time>1 lipca 2026</time><b>Microsoft Store.</b> Każda wersja ze Sklepu certyfikowana przez Microsoft, zanim do ciebie trafi.</li>
+                    <li><time>Listopad 2026</time><b>GPL-3.0.</b> Licencja, która utrzymuje każdą kopię kodu otwartą, z zasadami dla nazwy i logo.</li>
+                    <li class="now"><time>7 grudnia 2026</time><b>v1.9.8.</b> Podpisana pod publiczną tożsamością, 0/65 w VirusTotal, to Centrum bezpieczeństwa i polityka prywatności 2.0.</li>
+                </ol>
+                <div class="sh-reads">
+                    <p>Seria o bezpieczeństwie na Medium (po angielsku)</p>
+                    <a href="https://medium.com/@MarcinFirmuga/how-i-verify-pc-workman-security-before-every-release-cd1a36d94c1c">Część 1: How I verify PC Workman security before every release &#8599;</a>
+                    <a href="https://medium.com/@MarcinFirmuga/sigstore-made-easy-how-i-prove-pc-workman-is-actually-from-me-1e110ba856e6">Część 2: Sigstore made easy: how I prove PC Workman is actually from me &#8599;</a>
+                    <small>Napisane w styczniu 2026. Powody są nadal aktualne, niektóre szczegóły się zmieniły (wydania to teraz pliki ZIP podpisane pod publicznym adresem e-mail, a CodeQL działa co tydzień i przy pull requestach). Aktualny stan jest na tej stronie.</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="sh-two">
+            <section class="sh-card" id="report">
+                <h2 style="margin-top:0">Zgłoś lukę</h2>
+                <p>Problemy z bezpieczeństwem zgłaszaj prywatnie, nie w publicznych zgłoszeniach:</p>
+                <ul>
+                    <li><b>Najlepiej:</b> GitHub, <a href="https://github.com/HuckleR2003/PC_Workman_HCK/security/advisories/new">Security, Report a vulnerability</a>.</li>
+                    <li><b>E-mail:</b> firmuga.marcin.s@gmail.com z tematem <code>[SECURITY] PC Workman</code>.</li>
+                </ul>
+                <p>Potwierdzenie i pierwszą ocenę wagi dostajesz w ciągu 72 godzin, a poprawkę albo obejście dla krytycznych luk (CVSS 7.0+) w ciągu 7 dni, jeśli technicznie się da. Zgłaszający są wymieniani z nazwy, chyba że wolą zostać anonimowi.</p>
+            </section>
+            <section class="sh-card" id="versions">
+                <h2 style="margin-top:0">Wspierane wersje</h2>
+                <table>
+                    <thead><tr><th>Wersja</th><th>Poprawki bezpieczeństwa</th></tr></thead>
+                    <tbody>
+                        <tr><td>1.9.x (najnowsza: 1.9.8)</td><td class="ok">Pełne, aktualna linia</td></tr>
+                        <tr><td>1.8.x</td><td class="mid">Tylko krytyczne, zaktualizuj</td></tr>
+                        <tr><td>&lt; 1.8</td><td class="no">Koniec wsparcia</td></tr>
+                    </tbody>
+                </table>
+                <p style="margin-top:.8rem">Podstawowy monitoring nie wymaga uprawnień administratora. Proszą o nie tylko narzędzia, które zmieniają system (usługi w TURBO, część sterowania wentylatorami), i tylko wtedy, gdy ich używasz.</p>
+            </section>
+        </div>
+
+        <h2 id="status">Stan w skrócie</h2>
         <table>
-            <thead><tr><th>Wersja</th><th>Status</th><th>Aktualizacje bezpieczeństwa</th></tr></thead>
+            <thead><tr><th>Element</th><th>Stan</th><th>Źródło</th></tr></thead>
             <tbody>
-                <tr><td>1.9.x, najnowsza stabilna 1.9.8</td><td>Tak</td><td>Bieżąca linia</td></tr>
-                <tr><td>1.8.x</td><td>Ograniczone</td><td>Tylko krytyczne, zalecana aktualizacja</td></tr>
-                <tr><td>1.7.x</td><td>Ograniczone</td><td>Tylko krytyczne, zalecana aktualizacja</td></tr>
-                <tr><td>1.6.x</td><td>Ograniczone</td><td>Tylko krytyczne, zalecana aktualizacja</td></tr>
-                <tr><td>Poniżej 1.6</td><td>Nie</td><td>Koniec wsparcia</td></tr>
+                <tr><td>Microsoft Store</td><td class="ok">W Sklepie od 1 lipca 2026</td><td><a href="https://apps.microsoft.com/detail/9PGW6WS2N50V">Strona w Sklepie</a></td></tr>
+                <tr><td>Podpis Sigstore</td><td class="ok">v1.9.8, publiczna tożsamość, pierwszy podpis w styczniu 2026</td><td><a href="https://search.sigstore.dev/?logIndex=4287585754">Wpis w Rekorze</a></td></tr>
+                <tr><td>VirusTotal</td><td class="ok">0/65, v1.9.8, 7 grudnia 2026</td><td><a href="https://www.virustotal.com/gui/file/ad07dffc38590966a7703aafe3d410fd85d6ceec99cebd4bdd9b6290c0b5c40f">Raport</a></td></tr>
+                <tr><td>CodeQL</td><td class="ok">Co tydzień i przy każdym pull requeście</td><td><a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/.github/workflows/codeql.yml">Workflow</a></td></tr>
+                <tr><td>Prywatne zgłaszanie luk</td><td class="ok">Włączone na GitHubie</td><td><a href="https://github.com/HuckleR2003/PC_Workman_HCK/security">Zakładka Security</a></td></tr>
+                <tr><td>OpenSSF Best Practices</td><td class="mid">W toku (25%)</td><td><a href="https://www.bestpractices.dev/projects/11812">Projekt 11812</a></td></tr>
             </tbody>
         </table>
-        <h2>Zgłaszanie luki</h2>
-        <p>Problemu bezpieczeństwa nie publikuj od razu w zwykłym zgłoszeniu:</p>
-        <ul>
-            <li><strong>Zalecane:</strong> karta <a href="https://github.com/HuckleR2003/PC_Workman_HCK/security">Security w repozytorium</a>, następnie „Report a vulnerability”.</li>
-            <li><strong>Alternatywnie:</strong> wiadomość na <code>firmuga.marcin.s@gmail.com</code> z tematem <code>[SECURITY] PC Workman</code>.</li>
-        </ul>
-        <p>
-            Plan odpowiedzi: potwierdzenie w ciągu 24 godzin, weryfikacja i ocena w ciągu 72 godzin, poprawka
-            problemu krytycznego, CVSS 7.0 lub wyżej, w ciągu 7 dni. Autor zgłoszenia otrzymuje publiczne
-            podziękowanie, chyba że wybierze anonimowość.
-        </p>
-        <h2>Stan w skrócie</h2>
-        <table>
-            <thead><tr><th>Zabezpieczenie</th><th>Stan</th></tr></thead>
-            <tbody>
-                <tr><td>Podpisy Sigstore</td><td>Aktywne od 20 stycznia 2026</td></tr>
-                <tr><td>VirusTotal</td><td>1/70 dla 1.8.7, skan 8 sierpnia 2026 (jedyne trafienie: Bkav Pro, znany fałszywy alarm)</td></tr>
-                <tr><td>CodeQL</td><td>Analiza zmian w gałęzi głównej</td></tr>
-                <tr><td>OpenSSF Best Practices</td><td>W trakcie</td></tr>
-            </tbody>
-        </table>
+
+        <a class="sh-back" href="index.html">&larr; Wróć do PC Workmana</a>
     </main>
+
     <footer class="foot">
-        <p>PC Workman &middot; <a href="blog/profile_pl.html">Marcin Firmuga</a> &middot; GPL-3.0 &middot; <a href="privacy.html">Prywatność</a></p>
+        PC Workman &middot; tworzone build-in-public przez <a href="https://github.com/HuckleR2003">Marcina Firmugę</a> &middot; GPL-3.0 &middot; <a href="privacy.html">Prywatność</a> &middot; <a href="/trust/index_pl.html">Zaufanie</a>
     </footer>
+
     <script src="/assets/js/topnav.js"></script>
 </body>
 </html>

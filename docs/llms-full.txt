@@ -26,7 +26,7 @@ hardware sensor source.
 
 ## Current measured scope
 
-- 244 hck_GPT intents in Polish and English, each with its own answer; 119 in the trained classifier (4,010 phrasings), the rest routed by about 380 rules.
+- 244 hck_GPT intents in Polish and English, each with its own answer, recognized by about 380 rules and a trained classifier (119 intents, 4,010 phrasings).
 - 648 process definitions.
 - 471 offline hardware-compatibility entries: 264 CPUs, 147 GPUs and 60 chipsets, plus 78 motherboards (chipset, size, RAM slots, DDR type) and a RAM part-number decoder (63 known kits).
 - 1003 tests in release 1.9.8, all green.
@@ -266,9 +266,18 @@ Privacy policy: https://pcworkman.dev/privacy_en.html
 ## Distribution and verification
 
 - Microsoft Store: https://apps.microsoft.com/detail/9PGW6WS2N50V
-- Signed ZIP releases: https://github.com/HuckleR2003/PC_Workman_HCK/releases
+- ZIP releases: https://github.com/HuckleR2003/PC_Workman_HCK/releases
+- Signing: from v1.9.8 each GitHub release has a Sigstore bundle (`PC_Workman_HCK_<version>.zip.sigstore.json`)
+  recorded in the public Rekor transparency log. Identity `firmuga.marcin.s@gmail.com`, issuer `https://accounts.google.com`.
+  Verify: `sigstore verify identity <zip> --bundle <zip>.sigstore.json --cert-identity firmuga.marcin.s@gmail.com --cert-oidc-issuer https://accounts.google.com`
+- v1.9.8 ZIP SHA-256: ad07dffc38590966a7703aafe3d410fd85d6ceec99cebd4bdd9b6290c0b5c40f; VirusTotal 0/65:
+  https://www.virustotal.com/gui/file/ad07dffc38590966a7703aafe3d410fd85d6ceec99cebd4bdd9b6290c0b5c40f
+- CodeQL runs weekly and on every pull request to main; 1,000+ automated test functions in tests/.
+- OpenSSF Best Practices badge: in progress, https://www.bestpractices.dev/projects/11812
+- Security policy: https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/SECURITY.md
+- Trust and transparency page: https://pcworkman.dev/trust/
 - SourceForge history: https://sourceforge.net/projects/pc-workman-hck/
-- Security report: https://pcworkman.dev/SECURITY_report.html
+- Security Center: https://pcworkman.dev/SECURITY_report.html (official download sources with Microsoft Store first, every policy as a tile, screenshots of the VirusTotal 0/65 report and the Sigstore public log entry, a three-step download check, supported versions and vulnerability reporting)
 - Source build: `python startup.py`
 - Tests: `python -m unittest discover tests`
 - PyInstaller build: `python -m PyInstaller PCWorkman.spec --noconfirm`
