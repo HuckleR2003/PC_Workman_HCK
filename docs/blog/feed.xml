@@ -6,14 +6,38 @@
   <atom:link href="https://pcworkman.dev/blog/feed.xml" rel="self" type="application/rss+xml"/>
   <description>Three weekly series documenting the development of PC Workman, an AI-powered Windows system monitor: Monday Grind Blueprint, Wednesday Code Autopsy, Friday Shipped &amp; Scarred. By Marcin Firmuga, HCK_Labs.</description>
   <language>en</language>
-  <managingEditor>kematex2202@gmail.com (Marcin Firmuga)</managingEditor>
-  <lastBuildDate>Sat, 05 Dec 2026 19:00:00 GMT</lastBuildDate>
+  <managingEditor>firmuga.marcin.s@gmail.com (Marcin Firmuga)</managingEditor>
+  <lastBuildDate>Wed, 09 Dec 2026 12:00:00 GMT</lastBuildDate>
   <item>
     <title>From a taxi to my first developer contract, in the last month of the year</title>
     <link>https://pcworkman.dev/blog/from-taxi-to-developer/</link>
     <guid isPermaLink="true">https://pcworkman.dev/blog/from-taxi-to-developer/</guid>
     <pubDate>Sat, 05 Dec 2026 19:00:00 GMT</pubDate>
     <description>On 1 December 2026 I took a train to Warsaw and signed my first contract as a junior developer. The whole road with dates: school and ChatGPT, almost three lost years, a warehouse, a taxi, and about 700 zł of support in two years.</description>
+  </item>
+
+  <item>
+    <title>Friday Shipped &amp; Scarred #35: My App Got 542 Questions Written the Way People Type. It Understood 290.</title>
+    <link>https://pcworkman.dev/blog/friday-shipped-scarred/542-questions/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/friday-shipped-scarred/542-questions/</guid>
+    <pubDate>Fri, 04 Dec 2026 12:00:00 GMT</pubDate>
+    <description>hck_GPT, PC Workman's offline assistant, faced 542 questions in casual Polish, without diacritics, with typos and in English. Before: 290 understood. After: 538.</description>
+  </item>
+
+  <item>
+    <title>Wednesday Code Autopsy #36: Two Days Into My First Job, I Counted Where My App Has Been: 61 Countries</title>
+    <link>https://pcworkman.dev/blog/wednesday-code-autopsy/61-countries/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/wednesday-code-autopsy/61-countries/</guid>
+    <pubDate>Wed, 02 Dec 2026 12:00:00 GMT</pubDate>
+    <description>A free Windows system monitor started on a 2014 laptop in the Netherlands: 2,711 downloads from GitHub, SourceForge and the Microsoft Store, in 61 countries, no ads.</description>
+  </item>
+
+  <item>
+    <title>Monday Grind Blueprint #36: My PC Has 8 GB of RAM and Runs at 90% Every Day. My Monitor Does Not Panic.</title>
+    <link>https://pcworkman.dev/blog/monday-grind-blueprint/90-percent-ram-is-my-normal/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/monday-grind-blueprint/90-percent-ram-is-my-normal/</guid>
+    <pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
+    <description>Most PC monitors warn when you cross a line, so on an 8 GB PC the warning becomes noise. PC Workman learns what is normal on your PC and speaks up when that changes.</description>
   </item>
 
   <item>
@@ -33,11 +57,51 @@
   </item>
 
   <item>
+    <title>Wednesday Code Autopsy #35: For Months the Main Page of My App Showed a Number Nobody Needed</title>
+    <link>https://pcworkman.dev/blog/wednesday-code-autopsy/uptime-nobody-needed/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/wednesday-code-autopsy/uptime-nobody-needed/</guid>
+    <pubDate>Wed, 25 Nov 2026 12:00:00 GMT</pubDate>
+    <description>Windows uptime sat in the middle of PC Workman's My PC page. Now it answers what people ask: what do you know about my PC, why is it slow, and is it healthy?</description>
+  </item>
+
+  <item>
     <title>HWiNFO, CCleaner, MSI Afterburner: the question none of them answers</title>
     <link>https://pcworkman.dev/blog/the-question-none-of-them-answers/</link>
     <guid isPermaLink="true">https://pcworkman.dev/blog/the-question-none-of-them-answers/</guid>
     <pubDate>Tue, 24 Nov 2026 11:00:00 GMT</pubDate>
     <description>Every new PC gets HWiNFO, CCleaner, MSI Afterburner, a GPU tool and PC Manager. An honest comparison of where each one wins, and the question all of them leave to you: is my PC all right, and what do I do?</description>
+  </item>
+
+  <item>
+    <title>Monday Grind Blueprint #35: My App Could Not Read a Single Temperature on Computers in My Own Country</title>
+    <link>https://pcworkman.dev/blog/monday-grind-blueprint/a-comma-broke-temperatures/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/monday-grind-blueprint/a-comma-broke-temperatures/</guid>
+    <pubDate>Mon, 23 Nov 2026 12:00:00 GMT</pubDate>
+    <description>Polish Windows writes 43,5 °C with a comma. My parser expected a dot. Now PC Workman reads temperatures the same way in every Windows language.</description>
+  </item>
+
+  <item>
+    <title>Friday Shipped &amp; Scarred #34: I Wrote 47 Free Guides. Google Showed Them 1,001 Times in One Day. Eight People Clicked.</title>
+    <link>https://pcworkman.dev/blog/friday-shipped-scarred/47-guides-8-clicks/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/friday-shipped-scarred/47-guides-8-clicks/</guid>
+    <pubDate>Fri, 20 Nov 2026 12:00:00 GMT</pubDate>
+    <description>pcworkman.dev guides went from about 120 Google impressions a day to 34,000 in three months, yet fewer than 1 in 100 became a visit. I rewrote 13 titles and set a date.</description>
+  </item>
+
+  <item>
+    <title>Wednesday Code Autopsy #34: My App Can Now Answer “Should I Buy a New PC?” With What It Measured on Yours</title>
+    <link>https://pcworkman.dev/blog/wednesday-code-autopsy/pc-workman-1-9-0-should-i-buy-a-new-pc/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/wednesday-code-autopsy/pc-workman-1-9-0-should-i-buy-a-new-pc/</guid>
+    <pubDate>Wed, 18 Nov 2026 12:00:00 GMT</pubDate>
+    <description>The biggest PC Workman update: hck_GPT reads real CPU clocks, drive health, event log errors and game behaviour, names your bottleneck and measures before and after.</description>
+  </item>
+
+  <item>
+    <title>Monday Grind Blueprint #34: Four Features of My App Were Built, and Nobody Could Click Them</title>
+    <link>https://pcworkman.dev/blog/monday-grind-blueprint/features-nobody-could-click/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/monday-grind-blueprint/features-nobody-could-click/</guid>
+    <pubDate>Mon, 16 Nov 2026 12:00:00 GMT</pubDate>
+    <description>I stopped adding features and checked every page and button of PC Workman on Windows 11: hidden controls, cut-off text, and a Disable button that only stopped services.</description>
   </item>
 
   <item>
@@ -49,6 +113,158 @@
   </item>
 
   <item>
+    <title>Friday Shipped &amp; Scarred #33: Six People in Six Countries Were Using My New Version in Under Two Days</title>
+    <link>https://pcworkman.dev/blog/friday-shipped-scarred/802-installs-61-countries/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/friday-shipped-scarred/802-installs-61-countries/</guid>
+    <pubDate>Fri, 13 Nov 2026 12:00:00 GMT</pubDate>
+    <description>PC Workman, a free Windows monitor with no marketing budget: 802 installs in 61 countries, 70 to 90 new each month, 95 people back after a week, 51 after a month.</description>
+  </item>
+
+  <item>
+    <title>Wednesday Code Autopsy #33: Two Players Asked for a Feature I Had Already Built Three Months Ago</title>
+    <link>https://pcworkman.dev/blog/wednesday-code-autopsy/built-but-never-shown/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/wednesday-code-autopsy/built-but-never-shown/</guid>
+    <pubDate>Wed, 11 Nov 2026 12:00:00 GMT</pubDate>
+    <description>Every market tip in my game was stored with its date, confidence and outcome. No screen ever read it back. Finished means somebody outside the building can use it.</description>
+  </item>
+
+  <item>
+    <title>Monday Grind Blueprint #33: Giving Software Away Does Not Get You Users. It Gets You Reviewers.</title>
+    <link>https://pcworkman.dev/blog/monday-grind-blueprint/reviewers-not-users/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/monday-grind-blueprint/reviewers-not-users/</guid>
+    <pubDate>Mon, 09 Nov 2026 12:00:00 GMT</pubDate>
+    <description>Seven volunteers test my game. One sent 21 bug reports and declined a reward. A user tells you they stopped playing. A reviewer tells you where.</description>
+  </item>
+
+  <item>
+    <title>Friday Shipped &amp; Scarred #32: My Game Had a Tax Office for Months. It Never Collected From Anyone Who Ignored It.</title>
+    <link>https://pcworkman.dev/blog/friday-shipped-scarred/the-tax-office-never-collected/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/friday-shipped-scarred/the-tax-office-never-collected/</guid>
+    <pubDate>Fri, 06 Nov 2026 12:00:00 GMT</pubDate>
+    <description>Unpaid taxes and fines in Scaling Laws rolled over forever. A test player that presses every button was the first to pay, and went bankrupt in year twelve.</description>
+  </item>
+
+  <item>
+    <title>Wednesday Code Autopsy #32: Two Letters in a Stylesheet Deleted My Entire Interface</title>
+    <link>https://pcworkman.dev/blog/wednesday-code-autopsy/two-letters-in-a-stylesheet/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/wednesday-code-autopsy/two-letters-in-a-stylesheet/</guid>
+    <pubDate>Wed, 04 Nov 2026 12:00:00 GMT</pubDate>
+    <description>I wrote 0.08em in a Unity stylesheet. It reads only pixels and percentages, so the whole file failed and every screen fell back to defaults. 1,772 fast tests passed.</description>
+  </item>
+
+  <item>
+    <title>Monday Grind Blueprint #32: Anybody Can Ship a Prototype in a Weekend. Projects Die at the First Bug Nobody Can Reproduce.</title>
+    <link>https://pcworkman.dev/blog/monday-grind-blueprint/the-bug-nobody-could-reproduce/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/monday-grind-blueprint/the-bug-nobody-could-reproduce/</guid>
+    <pubDate>Mon, 02 Nov 2026 12:00:00 GMT</pubDate>
+    <description>A tester said one screen changed a number on another. Four paths, no repro. Asking when instead of what found two shipped faults that appear only after a long session.</description>
+  </item>
+
+  <item>
+    <title>Friday Shipped &amp; Scarred #31: Somebody Compiled My Game Himself to Play It on a Mac</title>
+    <link>https://pcworkman.dev/blog/friday-shipped-scarred/mac-and-linux-builds/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/friday-shipped-scarred/mac-and-linux-builds/</guid>
+    <pubDate>Fri, 30 Oct 2026 12:00:00 GMT</pubDate>
+    <description>Nothing in Scaling Laws was Windows specific, so Mac and Linux builds were one command I had not written. A reason that stopped me for a month fell apart in an afternoon.</description>
+  </item>
+
+  <item>
+    <title>Wednesday Code Autopsy #31: My Best Tester Found a Feature No Player Could Reach, in One Hour</title>
+    <link>https://pcworkman.dev/blog/wednesday-code-autopsy/a-method-with-no-caller/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/wednesday-code-autopsy/a-method-with-no-caller/</guid>
+    <pubDate>Wed, 28 Oct 2026 12:00:00 GMT</pubDate>
+    <description>A finished stand-booking screen nothing could open, and every test passed. Now a check fails the build if no button calls a rules method. It found two more.</description>
+  </item>
+
+  <item>
+    <title>Monday Grind Blueprint #31: A Stranger Paid $100 for My Game at 6:30 in the Morning, and I Cannot Thank Him</title>
+    <link>https://pcworkman.dev/blog/monday-grind-blueprint/the-stranger-who-paid/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/monday-grind-blueprint/the-stranger-who-paid/</guid>
+    <pubDate>Mon, 26 Oct 2026 12:00:00 GMT</pubDate>
+    <description>One payment closed my Steam fund. It moved a date to now, and the PC Workman release I promised for October slipped. The receipt I could not send, written down here.</description>
+  </item>
+
+  <item>
+    <title>Wednesday Code Autopsy #30: I Added a Cost to My Game and Every Company Got Richer</title>
+    <link>https://pcworkman.dev/blog/wednesday-code-autopsy/the-mechanic-that-made-everyone-richer/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/wednesday-code-autopsy/the-mechanic-that-made-everyone-richer/</guid>
+    <pubDate>Wed, 21 Oct 2026 12:00:00 GMT</pubDate>
+    <description>Billing for extra accounts made every simulated company 9 to 83 percent richer, because spare capacity served them for free. The fix, and the 52.7% loss it revealed.</description>
+  </item>
+
+  <item>
+    <title>Monday Grind Blueprint #30: I Shipped the Last Free Version of My Game, Then Drove All Day</title>
+    <link>https://pcworkman.dev/blog/monday-grind-blueprint/what-it-actually-bought/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/monday-grind-blueprint/what-it-actually-bought/</guid>
+    <pubDate>Mon, 19 Oct 2026 12:00:00 GMT</pubDate>
+    <description>Not the game. A Microsoft Store app, 700 downloads, 30 people who reported bugs for nothing, 1,619 tests and a public record of every mistake, with a date on it.</description>
+  </item>
+
+  <item>
+    <title>Friday Shipped &amp; Scarred #29: Today I Give Away the Last Free Version of My Game</title>
+    <link>https://pcworkman.dev/blog/friday-shipped-scarred/the-last-free-version/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/friday-shipped-scarred/the-last-free-version/</guid>
+    <pubDate>Fri, 16 Oct 2026 12:00:00 GMT</pubDate>
+    <description>Not a demo, the whole game. 700 downloads, 30 people who reported bugs, 1,601 tests, small text from 7.8 to 9.3 px on a 1366x768 laptop, and holes labelled, not hidden.</description>
+  </item>
+
+  <item>
+    <title>Wednesday Code Autopsy #29: This Was a One Person Project From the First Commit Until This Week</title>
+    <link>https://pcworkman.dev/blog/wednesday-code-autopsy/not-a-one-person-project/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/wednesday-code-autopsy/not-a-one-person-project/</guid>
+    <pubDate>Wed, 14 Oct 2026 12:00:00 GMT</pubDate>
+    <description>My partner started making her own material about the game, in two languages. I believed doing every part myself was the serious version. It was the slower one.</description>
+  </item>
+
+  <item>
+    <title>Monday Grind Blueprint #29: Seven Hundred People Downloaded My Game. Three of Them Found What I Could Not.</title>
+    <link>https://pcworkman.dev/blog/monday-grind-blueprint/seven-hundred-downloads/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/monday-grind-blueprint/seven-hundred-downloads/</guid>
+    <pubDate>Mon, 12 Oct 2026 12:00:00 GMT</pubDate>
+    <description>585 on itch.io, about 60 on Game Jolt, the rest from GitHub. Not money, but fresh eyes: twelve unreachable systems, a wrong rating system and music you could not mute.</description>
+  </item>
+
+  <item>
+    <title>Friday Shipped &amp; Scarred #28: My Job Board Profile Said Advanced at Forklifts, Beginner at Software</title>
+    <link>https://pcworkman.dev/blog/friday-shipped-scarred/read-your-own-profile/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/friday-shipped-scarred/read-your-own-profile/</guid>
+    <pubDate>Fri, 09 Oct 2026 12:00:00 GMT</pubDate>
+    <description>Forty applications, no replies. My profile said Advanced at forklifts and Beginner at software, with filters for a job that does not exist. Fixed: five replies in an hour.</description>
+  </item>
+
+  <item>
+    <title>Wednesday Code Autopsy #28: A Tester Said a Blue Background Covered a Third of My Game. There Was No Background.</title>
+    <link>https://pcworkman.dev/blog/wednesday-code-autopsy/padding-on-the-wrong-element/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/wednesday-code-autopsy/padding-on-the-wrong-element/</guid>
+    <pubDate>Wed, 07 Oct 2026 12:00:00 GMT</pubDate>
+    <description>Padding on a scroll view shortens the viewport instead of lengthening the page. At 1920x1080, 319 of 943 pixels were never drawn and the clear colour showed through.</description>
+  </item>
+
+  <item>
+    <title>Monday Grind Blueprint #28: My Worst Post Was My Best One: 148 Views, 24 Followers</title>
+    <link>https://pcworkman.dev/blog/monday-grind-blueprint/followers-per-post/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/monday-grind-blueprint/followers-per-post/</guid>
+    <pubDate>Mon, 05 Oct 2026 12:00:00 GMT</pubDate>
+    <description>A year of my own LinkedIn data: a post with 148 views brought 24 followers, one with 3,706 brought 40. Why I stopped reading the biggest number on screen.</description>
+  </item>
+
+  <item>
+    <title>Friday Shipped &amp; Scarred #27: A Feature in My Game Had Never Worked. Not Once, Since the Day I Wrote It.</title>
+    <link>https://pcworkman.dev/blog/friday-shipped-scarred/a-feature-that-never-worked/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/friday-shipped-scarred/a-feature-that-never-worked/</guid>
+    <pubDate>Fri, 02 Oct 2026 12:00:00 GMT</pubDate>
+    <description>Taking a part out of a server cabinet never worked: the cabinet was drawn before the window said what a click does. 1,624 tests could not catch it. A person did.</description>
+  </item>
+
+  <item>
+    <title>Wednesday Code Autopsy #27: Someone I Have Never Met Paid My Steam Fee This Morning</title>
+    <link>https://pcworkman.dev/blog/wednesday-code-autopsy/someone-paid-my-steam-fee/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/wednesday-code-autopsy/someone-paid-my-steam-fee/</guid>
+    <pubDate>Wed, 30 Sep 2026 12:00:00 GMT</pubDate>
+    <description>My Steam fund sat at $0 of $100 for eleven days, then one stranger paid it all at 6:30 in the morning. Keep receipts public and numbers checkable. Someone is reading.</description>
+  </item>
+
+  <item>
     <title>I did not believe in my own fundraiser. One stranger closed it.</title>
     <link>https://pcworkman.dev/blog/the-fund-i-wrote-off/</link>
     <guid isPermaLink="true">https://pcworkman.dev/blog/the-fund-i-wrote-off/</guid>
@@ -57,11 +273,51 @@
   </item>
 
   <item>
+    <title>Monday Grind Blueprint #27: For Eighteen Months I Undersold My Own Work, and I Found Out by Counting</title>
+    <link>https://pcworkman.dev/blog/monday-grind-blueprint/count-your-own-work/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/monday-grind-blueprint/count-your-own-work/</guid>
+    <pubDate>Mon, 28 Sep 2026 12:00:00 GMT</pubDate>
+    <description>Building after a taxi shift never feels like much, so I guessed my commit count low. The real number was 1,980. Why you should count your own work once.</description>
+  </item>
+
+  <item>
+    <title>Friday Shipped &amp; Scarred #26: Shipped Scaling Laws 0.5.0. Scarred Three Times in the Same Week.</title>
+    <link>https://pcworkman.dev/blog/friday-shipped-scarred/three-scars-in-one-week/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/friday-shipped-scarred/three-scars-in-one-week/</guid>
+    <pubDate>Fri, 25 Sep 2026 12:00:00 GMT</pubDate>
+    <description>A rebuilt economy, a parts warehouse and a model creator. Then three scars: a wrong note about old saves, 0.4.0 in nine places on release day, an invisible skip button.</description>
+  </item>
+
+  <item>
+    <title>Wednesday Code Autopsy #26: Seven Weeks Ago I Put PC Workman on Hold to Build a Game</title>
+    <link>https://pcworkman.dev/blog/wednesday-code-autopsy/the-decision-on-the-table/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/wednesday-code-autopsy/the-decision-on-the-table/</guid>
+    <pubDate>Wed, 23 Sep 2026 12:00:00 GMT</pubDate>
+    <description>Seven weeks produced Scaling Laws: six versions, 483 commits, 1,423 tests, 490 downloads. They cost seven weeks without a PC Workman release. October is for screens.</description>
+  </item>
+
+  <item>
+    <title>Monday Grind Blueprint #26: Eighteen Months From a Warehouse to a Game Going to Steam</title>
+    <link>https://pcworkman.dev/blog/monday-grind-blueprint/steam-supporter-pack/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/monday-grind-blueprint/steam-supporter-pack/</guid>
+    <pubDate>Mon, 21 Sep 2026 12:00:00 GMT</pubDate>
+    <description>Scaling Laws 0.5.0 got 70 downloads on day one. Five versions, 474 commits, 1,418 tests, 70 zł earned, and a 30-day supporter pack for the $100 Steam fee.</description>
+  </item>
+
+  <item>
     <title>Forty-eight days, a taxi, and a game. Everything I have built has earned 70 zł.</title>
     <link>https://pcworkman.dev/blog/forty-eight-days/</link>
     <guid isPermaLink="true">https://pcworkman.dev/blog/forty-eight-days/</guid>
     <pubDate>Sun, 20 Sep 2026 12:00:00 GMT</pubDate>
     <description>474 commits in 48 days of evenings after taxi shifts. What building a game alone actually cost, in hours, money and people, and what happens next.</description>
+  </item>
+
+  <item>
+    <title>Friday Shipped &amp; Scarred #25: The Founder Moved Into a Bigger Office and Lost Their Name</title>
+    <link>https://pcworkman.dev/blog/friday-shipped-scarred/the-founder-lost-their-name/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/friday-shipped-scarred/the-founder-lost-their-name/</guid>
+    <pubDate>Fri, 18 Sep 2026 12:00:00 GMT</pubDate>
+    <description>In Scaling Laws, renting a bigger floor hides the starting house, and the founder's name tag counted as part of it. Plus server cards you can finally place by hand.</description>
   </item>
 
   <item>
@@ -321,11 +577,11 @@
   </item>
 
   <item>
-    <title>Friday Shipped &amp; Scarred #16: The Optimizer Could Freeze the Desktop. Then a Stranger Sent Me 50 PLN</title>
+    <title>Friday Shipped &amp; Scarred #16: One Guard for Every Process. Then a Stranger Sent Me 50 PLN</title>
     <link>https://pcworkman.dev/blog/friday-shipped-scarred/freeze-protection-and-a-stranger-with-a-4090/</link>
     <guid isPermaLink="true">https://pcworkman.dev/blog/friday-shipped-scarred/freeze-protection-and-a-stranger-with-a-4090/</guid>
     <pubDate>Fri, 10 Jul 2026 12:00:00 GMT</pubDate>
-    <description>On Monday my optimizer could freeze the Windows desktop. By Thursday a stranger with a 7950X3D and a flashed RTX 4090 had paid me and offered his PC as a test bench.</description>
+    <description>On Monday one guard started protecting every Windows process. By Thursday a stranger with a 7950X3D and a flashed RTX 4090 had paid me and offered his PC as a test bench.</description>
   </item>
 
   <item>
@@ -333,7 +589,7 @@
     <link>https://pcworkman.dev/blog/wednesday-code-autopsy/the-list-it-must-never-touch/</link>
     <guid isPermaLink="true">https://pcworkman.dev/blog/wednesday-code-autopsy/the-list-it-must-never-touch/</guid>
     <pubDate>Wed, 08 Jul 2026 12:00:00 GMT</pubDate>
-    <description>The scariest bug I caught all year, and I caught it on myself, on purpose. sleep_app was perfectly happy to freeze dwm.exe, explorer.exe, and PC Workman itself.</description>
+    <description>The most important list in an optimizer is what it must never touch. A stress test showed mine was missing Windows' own processes, so one guard now protects them for every action.</description>
   </item>
 
   <item>
@@ -341,7 +597,7 @@
     <link>https://pcworkman.dev/blog/monday-grind-blueprint/i-broke-my-own-app-on-purpose/</link>
     <guid isPermaLink="true">https://pcworkman.dev/blog/monday-grind-blueprint/i-broke-my-own-app-on-purpose/</guid>
     <pubDate>Mon, 06 Jul 2026 12:00:00 GMT</pubDate>
-    <description>100% CPU, 100% RAM, thermal throttling. It broke and froze my entire computer. Good. Better me than you. v1.8.2 ships the guard that makes it impossible.</description>
+    <description>100% CPU, 100% RAM, thermal throttling, hours-long sessions. The test found a few processes the optimizer should leave alone. v1.8.2 ships the guard that protects them.</description>
   </item>
 
   <item>

@@ -579,7 +579,7 @@ a:hover { text-decoration: underline; }
 .tg-tile h4 { font-size: .72rem; font-weight: 700; color: #e6eef6; line-height: 1.25; }
 .tg-tile .tg-go { font-family: var(--font-mono); font-size: .58rem; color: var(--text-dim); }
 .tg-tile.soon { opacity: .5; pointer-events: none; }
-@media (max-width: 560px) { .tg-tile { width: 30%; min-height: 100px; } .top-guides { gap: 1rem; } }
+@media (max-width: 560px) { .tg-tile { width: 30%; min-height: 100px; } .top-guides { gap: 1rem; } .tg-tiles { flex-wrap: wrap; } }
 
 /* ── The Receipt ─────────────────────────────────────────────
    One standout link to the silent-failures essay. Shaped like a
