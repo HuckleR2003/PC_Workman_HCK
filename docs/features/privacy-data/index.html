@@ -16,7 +16,7 @@
     <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/features/privacy-data/index_pl">
     <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/features/privacy-data/">
     <meta property="og:title" content="Your profile and data: what PC Workman keeps, sends, and how to turn it off">
-    <meta property="og:description" content="Data on your disk, a fixed telemetry list, no IP stored, one switch to turn it off. Open source, GPL-3.0.">
+    <meta property="og:description" content="Data on your disk, a fixed list of hardware fields sent at most once a day, no usage, no IP stored, one switch to turn it off. Open source, GPL-3.0.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://pcworkman.dev/features/privacy-data/">
     <meta property="og:locale" content="en_US">
@@ -46,7 +46,7 @@
   "description": "What PC Workman stores on the PC, what the profile shows and exports, the exact list of fields anonymous telemetry may send, and how to switch telemetry or all network use off.",
   "url": "https://pcworkman.dev/features/privacy-data/",
   "datePublished": "2026-11-21T00:00:00+01:00",
-  "dateModified": "2026-11-21T00:00:00+01:00",
+  "dateModified": "2026-12-09T00:00:00+01:00",
   "inLanguage": "en",
   "isAccessibleForFree": true,
   "image": "https://pcworkman.dev/assets/images/features/privacy-data/privacy-data-en-1095.webp",
@@ -72,7 +72,7 @@
       "History, norms, chats and receipts stored on the PC",
       "Profile with hours, games, recordings and cleanups",
       "Export my data and Delete my data",
-      "Anonymous telemetry with a fixed list of 16 fields, no IP stored",
+      "Anonymous hardware telemetry with a fixed list of 13 fields, at most once a day, no usage data, no IP stored",
       "Switches for telemetry and for all network use"
     ]
   },
@@ -126,7 +126,7 @@
       "name": "Does PC Workman collect my data?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Your data stays on your disk. Only anonymous telemetry may leave the PC: a fixed list of hardware models, Windows version, app version and session length, without your IP address. You can turn it off."
+        "text": "Your data stays on your disk. Only anonymous telemetry may leave the PC: a fixed list of hardware models, Windows version and app version, at most once a day, without usage data or your IP address. You can turn it off."
       }
     },
     {
@@ -178,7 +178,7 @@
     <section class="hero">
         <span class="day-badge">Feature &middot; Your profile and data</span>
         <h1>Your data stays on your PC, and you can see exactly what leaves it</h1>
-        <p class="tagline">History, learned norms, chats and cleanups live on your own disk. Your profile shows what PC Workman knows and exports it. Anonymous telemetry sends a short fixed list of hardware facts and session length, never your IP address or files, and one switch turns it off.</p>
+        <p class="tagline">History, learned norms, chats and cleanups live on your own disk. Your profile shows what PC Workman knows and exports it. Anonymous telemetry sends a short fixed list of hardware facts at most once a day, nothing about how you use the PC, never your IP address or files, and one switch turns it off.</p>
     </section>
 
     <main class="article">
@@ -188,7 +188,7 @@
 
         <div class="ft-facts">
             <div class="ft-fact"><b>0</b><span>accounts or sign-ins</span></div>
-            <div class="ft-fact"><b>16</b><span>telemetry fields, fixed list</span></div>
+            <div class="ft-fact"><b>13</b><span>telemetry fields, hardware only</span></div>
             <div class="ft-fact"><b>0</b><span>IP addresses stored</span></div>
             <div class="ft-fact"><b>1</b><span>switch to turn it off</span></div>
         </div>
@@ -221,6 +221,7 @@
         <p><b>Export my data</b> on the profile page writes it out, so you can keep it or move it. <b>Delete my data</b> removes it from the PC, after a confirmation that says how many files go.</p>
 
         <h2 id="sent">What anonymous telemetry may send</h2>
+        <div class="pcw-choice" role="note" style="margin:.9rem 0;padding:.6rem .9rem;border-left:3px solid #10b981;background:#0b2a22;border-radius:6px;color:#cdeee0;font-size:.86rem;line-height:1.55"><b style="color:#34d399">Your choice.</b> An anonymous, encrypted snapshot of hardware models such as CPU, GPU and motherboard helps improve PC Workman. One click turns it off in the welcome window (2.0.0) or in Settings, and Network Access off makes it fully offline. <a href="/guides/pc-workman-fully-offline/" style="color:#6ee7b7">How it works &rarr;</a></div>
         <p>
             Telemetry is anonymous, and the server keeps <b>only</b> these fields and drops anything else:
         </p>
@@ -228,14 +229,14 @@
             <table>
                 <thead><tr><th>Field</th><th>What it is</th></tr></thead>
                 <tbody>
-                    <tr><td>install id, session id</td><td>Random identifiers, not linked to you</td></tr>
-                    <tr><td>app version, time, kind</td><td>Which version, when, which event</td></tr>
-                    <tr><td>session length</td><td>Minutes PC Workman ran</td></tr>
-                    <tr><td>OS, country</td><td>Windows version and the country of the request</td></tr>
+                    <tr><td>install id</td><td>A one-way hash of a random number made on your PC; the number itself never leaves it</td></tr>
+                    <tr><td>schema, app version</td><td>Which list of fields, which version of PC Workman</td></tr>
+                    <tr><td>OS, country</td><td>Windows version, and the region from the Windows setting (never from your IP address)</td></tr>
                     <tr><td>CPU, cores, GPU, RAM size and speed, disks, motherboard, screens</td><td>Hardware models, to know what to support</td></tr>
                 </tbody>
             </table>
         </div>
+        <p>From version 2.0.0 the app sends this at most once a day, a few seconds after it starts (on the first start of a new version, after you close the welcome window), and nothing while it runs or when it closes. It never holds load, temperatures, usage time or which features you open: it describes the machine, so a fault on one processor or graphics card model can be found and upgrade suggestions checked against real PCs. Since 9 December 2026 the server drops the session fields that versions 1.8.7 to 1.9.8 still send.</p>
         <p>No IP address is stored, no file names, no process lists, no chats. The server code is
         <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/cloudflare/telemetry-worker.js" target="_blank" rel="noopener">open to read</a>.</p>
 
@@ -249,7 +250,7 @@
         <div class="ft-faq">
             <details open>
                 <summary>Does PC Workman collect my data?</summary>
-                <p>Your data stays on your disk. Only anonymous telemetry may leave the PC: a fixed list of hardware models, Windows version, app version and session length, without your IP address. You can turn it off.</p>
+                <p>Your data stays on your disk. Only anonymous telemetry may leave the PC: a fixed list of hardware models, Windows version and app version, at most once a day, without usage data or your IP address. You can turn it off.</p>
             </details>
             <details>
                 <summary>Do I need an account?</summary>

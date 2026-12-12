@@ -16,7 +16,7 @@
     <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/features/privacy-data/index_pl">
     <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/features/privacy-data/">
     <meta property="og:title" content="Twój profil i dane: co PC Workman trzyma, wysyła i jak to wyłączyć">
-    <meta property="og:description" content="Dane na Twoim dysku, stała lista telemetrii, IP nie jest zapisywane, jeden przełącznik do wyłączenia. Otwarty kod, GPL-3.0.">
+    <meta property="og:description" content="Dane na Twoim dysku, stała lista pól o sprzęcie wysyłana najwyżej raz dziennie, bez sposobu używania, IP nie jest zapisywane, jeden przełącznik do wyłączenia. Otwarty kod, GPL-3.0.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://pcworkman.dev/features/privacy-data/index_pl">
     <meta property="og:locale" content="pl_PL">
@@ -46,7 +46,7 @@
   "description": "Co PC Workman przechowuje na komputerze, co pokazuje i eksportuje profil, dokładna lista pól, które może wysłać anonimowa telemetria, i jak wyłączyć telemetrię albo całą sieć.",
   "url": "https://pcworkman.dev/features/privacy-data/index_pl",
   "datePublished": "2026-11-21T00:00:00+01:00",
-  "dateModified": "2026-11-21T00:00:00+01:00",
+  "dateModified": "2026-12-09T00:00:00+01:00",
   "inLanguage": "pl",
   "isAccessibleForFree": true,
   "image": "https://pcworkman.dev/assets/images/features/privacy-data/privacy-data-pl-1095.webp",
@@ -72,7 +72,7 @@
       "Historia, normy, rozmowy i paragony przechowywane na komputerze",
       "Profil z godzinami, grami, nagraniami i czyszczeniami",
       "Eksport i usuwanie moich danych",
-      "Anonimowa telemetria ze stałą listą 16 pól, bez zapisu IP",
+      "Anonimowa telemetria sprzętu ze stałą listą 13 pól, najwyżej raz dziennie, bez danych o używaniu, bez zapisu IP",
       "Przełączniki telemetrii i całej sieci"
     ]
   },
@@ -126,7 +126,7 @@
       "name": "Czy PC Workman zbiera moje dane?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Twoje dane zostają na Twoim dysku. Z komputera może wyjść tylko anonimowa telemetria: stała lista modeli sprzętu, wersja Windows, wersja programu i długość sesji, bez Twojego adresu IP. Możesz ją wyłączyć."
+        "text": "Twoje dane zostają na Twoim dysku. Z komputera może wyjść tylko anonimowa telemetria: stała lista modeli sprzętu, wersja Windows i wersja programu, najwyżej raz dziennie, bez danych o używaniu i bez Twojego adresu IP. Możesz ją wyłączyć."
       }
     },
     {
@@ -178,7 +178,7 @@
     <section class="hero">
         <span class="day-badge">Funkcja &middot; Twój profil i dane</span>
         <h1>Twoje dane zostają na komputerze, a Ty widzisz dokładnie, co z niego wychodzi</h1>
-        <p class="tagline">Historia, wyuczone normy, rozmowy i czyszczenia leżą na Twoim dysku. Profil pokazuje, co wie PC Workman, i to eksportuje. Anonimowa telemetria wysyła krótką stałą listę danych o sprzęcie i długość sesji, nigdy Twojego adresu IP ani plików, a jeden przełącznik ją wyłącza.</p>
+        <p class="tagline">Historia, wyuczone normy, rozmowy i czyszczenia leżą na Twoim dysku. Profil pokazuje, co wie PC Workman, i to eksportuje. Anonimowa telemetria wysyła najwyżej raz dziennie krótką stałą listę danych o sprzęcie, nic o tym, jak używasz komputera, nigdy Twojego adresu IP ani plików, a jeden przełącznik ją wyłącza.</p>
     </section>
 
     <main class="article">
@@ -188,7 +188,7 @@
 
         <div class="ft-facts">
             <div class="ft-fact"><b>0</b><span>kont i logowania</span></div>
-            <div class="ft-fact"><b>16</b><span>pól telemetrii, stała lista</span></div>
+            <div class="ft-fact"><b>13</b><span>pól telemetrii, tylko sprzęt</span></div>
             <div class="ft-fact"><b>0</b><span>zapisanych adresów IP</span></div>
             <div class="ft-fact"><b>1</b><span>przełącznik do wyłączenia</span></div>
         </div>
@@ -221,6 +221,7 @@
         <p><b>Eksportuj moje dane</b> na stronie profilu zapisuje je do pliku, żebyś mógł je zachować albo przenieść. <b>Usuń moje dane</b> kasuje je z komputera, po potwierdzeniu, które mówi, ile plików zniknie.</p>
 
         <h2 id="sent">Co może wysłać anonimowa telemetria</h2>
+        <div class="pcw-choice" role="note" style="margin:.9rem 0;padding:.6rem .9rem;border-left:3px solid #10b981;background:#0b2a22;border-radius:6px;color:#cdeee0;font-size:.86rem;line-height:1.55"><b style="color:#34d399">Twój wybór.</b> Anonimowa, szyfrowana migawka modeli sprzętu, np. procesora, karty graficznej i płyty głównej, pomaga ulepszać PC Workmana. Wyłączysz ją jednym kliknięciem w oknie powitania (2.0.0) albo w Ustawieniach, a wyłączony Dostęp do sieci daje pełny offline. <a href="/guides/pc-workman-fully-offline/index_pl.html" style="color:#6ee7b7">Jak to działa &rarr;</a></div>
         <p>
             Telemetria jest anonimowa, a serwer zachowuje <b>tylko</b> te pola i odrzuca wszystko inne:
         </p>
@@ -228,14 +229,14 @@
             <table>
                 <thead><tr><th>Pole</th><th>Co to jest</th></tr></thead>
                 <tbody>
-                    <tr><td>identyfikator instalacji, identyfikator sesji</td><td>Losowe identyfikatory, niepowiązane z Tobą</td></tr>
-                    <tr><td>wersja programu, czas, rodzaj</td><td>Która wersja, kiedy, jakie zdarzenie</td></tr>
-                    <tr><td>długość sesji</td><td>Minuty działania PC Workman</td></tr>
-                    <tr><td>system, kraj</td><td>Wersja Windows i kraj zapytania</td></tr>
+                    <tr><td>identyfikator instalacji</td><td>Jednokierunkowy skrót losowej liczby utworzonej na Twoim komputerze; sama liczba nigdy go nie opuszcza</td></tr>
+                    <tr><td>schemat, wersja programu</td><td>Która lista pól, która wersja PC Workmana</td></tr>
+                    <tr><td>system, kraj</td><td>Wersja Windows i region z ustawień Windows (nigdy z Twojego adresu IP)</td></tr>
                     <tr><td>procesor, rdzenie, karta, ilość i prędkość RAM, dyski, płyta, ekrany</td><td>Modele sprzętu, żeby wiedzieć, co wspierać</td></tr>
                 </tbody>
             </table>
         </div>
+        <p>Od wersji 2.0.0 program wysyła to najwyżej raz dziennie, kilka sekund po starcie (przy pierwszym starcie nowej wersji dopiero po zamknięciu okna powitania), i nic w trakcie pracy ani przy zamknięciu. Nigdy nie zawiera obciążenia, temperatur, czasu używania ani tego, które funkcje otwierasz: opisuje maszynę, żeby dało się znaleźć błąd na jednym modelu procesora albo karty graficznej i sprawdzić propozycje ulepszeń na prawdziwych komputerach. Od 9 grudnia 2026 serwer odrzuca pola sesji, które wersje od 1.8.7 do 1.9.8 wciąż wysyłają.</p>
         <p>Adres IP nie jest zapisywany, podobnie nazwy plików, listy procesów i rozmowy. Kod serwera jest
         <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/cloudflare/telemetry-worker.js" target="_blank" rel="noopener">otwarty do przeczytania</a>.</p>
 
@@ -249,7 +250,7 @@
         <div class="ft-faq">
             <details open>
                 <summary>Czy PC Workman zbiera moje dane?</summary>
-                <p>Twoje dane zostają na Twoim dysku. Z komputera może wyjść tylko anonimowa telemetria: stała lista modeli sprzętu, wersja Windows, wersja programu i długość sesji, bez Twojego adresu IP. Możesz ją wyłączyć.</p>
+                <p>Twoje dane zostają na Twoim dysku. Z komputera może wyjść tylko anonimowa telemetria: stała lista modeli sprzętu, wersja Windows i wersja programu, najwyżej raz dziennie, bez danych o używaniu i bez Twojego adresu IP. Możesz ją wyłączyć.</p>
             </details>
             <details>
                 <summary>Czy potrzebuję konta?</summary>
