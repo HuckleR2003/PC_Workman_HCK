@@ -1,21 +1,17 @@
 """
 core/protected_processes.py - the ONE authoritative "never touch" list.
 
-A tester got kicked from League while PC Workman was running and suspected our
-optimizer had frozen Riot Vanguard. Suspending, idle-prioritising or trimming
-the memory of an anti-cheat process can crash the game or trip the anti-cheat
-into thinking the system is being tampered with - a possible ban. So this is a
-hard safety rule, not a preference.
+A hard safety rule, not a preference: anti-cheat engines, Windows-critical
+processes, Windows Security and PC Workman itself are never suspended,
+idle-prioritised, memory-trimmed or ended by us. Anti-cheat software expects to
+run untouched, and Windows needs its own processes awake.
 
-Before this module the protection lists were scattered (TURBO had its own,
-hibernation had none, RAM Flush had a user list only). Now every mutation
-primitive - hibernation_manager.sleep_app, turbo_manager suspension,
-optimization RAM-flush EmptyWorkingSet, the overlay kill/suspend - calls
+Every mutation primitive - hibernation_manager.sleep_app, turbo_manager
+suspension, the RAM Flush EmptyWorkingSet, the overlay kill/suspend - calls
 `is_protected()` and refuses. Defense in depth: guarded at the lowest level so
 no caller can bypass it.
 
-Covers anti-cheat engines + their kernel/service components. System-critical and
-security processes keep their existing guards elsewhere; this list is additive.
+Games themselves are not on the list; they may still be optimized.
 """
 
 # Exact process names (lowercase, with and without .exe where relevant).
@@ -50,13 +46,9 @@ PROTECTED_KEYWORDS = (
 )
 
 # ── OS-critical processes ─────────────────────────────────────────────────────
-# Suspending or idle-prioritising any of these freezes the machine: freeze
-# dwm.exe or explorer.exe and you get a white screen and an eternal lag until
-# Explorer is force-restarted. This was a real crash: App Hibernation's
-# sleep_app only guarded anti-cheat, so a critical process (or PC Workman
-# itself) could be frozen. These must never be suspended / killed / memory-
-# trimmed by us. (RAM-flush trimming them is benign but we skip them anyway for
-# one consistent rule.)
+# Windows needs these awake for sign-in, the desktop, the screen, sound, printing
+# and services, so they must never be suspended / killed / memory-trimmed by us.
+# (RAM-flush trimming them is benign, but one consistent rule is easier to keep.)
 SYSTEM_CRITICAL = frozenset({
     "system", "registry", "idle", "memory compression",
     "smss.exe", "csrss.exe", "wininit.exe", "winlogon.exe", "services.exe",
