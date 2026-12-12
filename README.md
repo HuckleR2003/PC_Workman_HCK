@@ -8,6 +8,10 @@
 ![Python](https://img.shields.io/badge/Python-3.9+-3b82f6?style=flat-square)
 ![License](https://img.shields.io/badge/License-GPL--3.0-64748b?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2B-0ea5e9?style=flat-square)
+[![Sigstore signed](https://img.shields.io/badge/Sigstore-signed-2a1e71?style=flat-square)](https://github.com/HuckleR2003/PC_Workman_HCK/releases/tag/v1.9.8)
+[![VirusTotal 0/65](https://img.shields.io/badge/VirusTotal-0%2F65%20(v1.9.8)-16a34a?style=flat-square)](https://www.virustotal.com/gui/file/ad07dffc38590966a7703aafe3d410fd85d6ceec99cebd4bdd9b6290c0b5c40f)
+[![CodeQL](https://github.com/HuckleR2003/PC_Workman_HCK/actions/workflows/codeql.yml/badge.svg)](https://github.com/HuckleR2003/PC_Workman_HCK/actions/workflows/codeql.yml)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/11812/badge)](https://www.bestpractices.dev/projects/11812)
 
 ### After 12 months of work: on the Microsoft Store. Just click **Install**.
 
@@ -121,7 +125,7 @@ Full setup guide: **[GETTING_STARTED.md](./GETTING_STARTED.md)**
 - One status line in the top bar: active · data points · health · load spikes (never red: a spike is not a fault)
 
 ### Minimal mode *(redesigned in 1.9.8)*
-- One small screen in the corner: CPU, RAM and GPU cards with the last minute, the measured temperature or "--" (never one made up from the load), what takes the most (programs / system), and shortcuts that open the full window on the right page
+- One small screen in the corner: CPU, RAM and GPU cards with the last minute, the measured temperature or "--" (never an estimate), what takes the most (programs / system), and shortcuts that open the full window on the right page
 
 ### Monitoring & Alerts *(significantly extended in 1.7.8)*
 
@@ -243,7 +247,7 @@ PC_Workman/
 
 ### 1.9.8
 - **Monitoring & Learning, rebuilt**: everything PC Workman learned about this PC in one panel with views (Learning centre, Your day, Games, Stability, Programs, Everything), the normal range of each workload in the middle of its learning bar, three 24-hour charts, a "Most played" games ranking, and a calm status line in the top bar.
-- **Minimal mode, redesigned**: one screen in the look of the full window. The old one had a page with temperatures made up from the load and buttons that did nothing; they are gone.
+- **Minimal mode, redesigned**: one screen in the look of the full window. Every value is measured, or shows "--".
 - **hck_GPT reads what PC Workman learned**: "what GPU temperature is normal for me" (the learned ranges), "what holds back my games" (each game and its limit), "more RAM or a new graphics card?" (decided by the games, not by one 100% peak), "did my PC shut down" (the Windows log, to the minute), and "why?" after any of them. English now matches Polish for startup decisions and program names. [Fourteen real answers](https://pcworkman.dev/features/hck-gpt/).
 
 ### 1.9.7 · Know Your PC
@@ -332,7 +336,7 @@ A stability release, from a full audit on Windows 11, from the logs the app wrot
 
 ### Optimization that does not get in the way
 - Process Guard suspended any idle process, system services included. It now touches only 12 known applications and never the one in front.
-- Nothing stays frozen after a crash: suspended programs are woken on the next start. Turbo Power Plan returns to your previous plan after a crash too.
+- Paused programs always wake up: after an unexpected exit, the next start does it. Turbo Power Plan returns to your previous plan after a crash too.
 - Auto RAM Flush trimmed every process about once a minute while RAM stayed high. It now waits 5 to 30 minutes between flushes.
 
 ### Remembers what you set
@@ -516,6 +520,29 @@ python startup.py
 
 Click any process to see more details.
 -
+## Security & Verification
+
+PC Workman reads hardware sensors and, when you ask, changes startup entries, services and power plans. You should not have to take that on trust, so every release can be checked independently:
+
+- **Signed releases.** From v1.9.8 every GitHub release carries a Sigstore signature file (`*.zip.sigstore.json`), recorded in Sigstore's public transparency log. Signing identity: `firmuga.marcin.s@gmail.com` via `https://accounts.google.com`.
+- **VirusTotal.** The exact release ZIP is scanned and the report is linked in the release notes. v1.9.8: [0/65](https://www.virustotal.com/gui/file/ad07dffc38590966a7703aafe3d410fd85d6ceec99cebd4bdd9b6290c0b5c40f).
+- **CodeQL.** GitHub's security analysis runs every week and on every pull request to `main`.
+- **Tests.** 1,000+ automated test functions in [`tests/`](tests/).
+- **Microsoft Store.** The Store version also passes Microsoft's certification.
+- **Reporting.** Private vulnerability reporting on GitHub, or the contact in [security.txt](https://pcworkman.dev/.well-known/security.txt).
+
+Verify a download:
+
+```bash
+pip install sigstore
+sigstore verify identity PC_Workman_HCK_<version>.zip \
+  --bundle PC_Workman_HCK_<version>.zip.sigstore.json \
+  --cert-identity firmuga.marcin.s@gmail.com \
+  --cert-oidc-issuer https://accounts.google.com
+```
+
+Full policy: [SECURITY.md](SECURITY.md) · Evidence in one place: [pcworkman.dev/trust](https://pcworkman.dev/trust/)
+
 ## Data & Privacy
 
 ### What's Collected

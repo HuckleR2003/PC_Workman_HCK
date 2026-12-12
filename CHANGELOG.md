@@ -29,7 +29,7 @@ _All notable changes are documented here._
 - **"Taking the most"** with **Programs** and **System** tabs, 8 rows: CPU with a bar and RAM in MB. Copies of one program are one row ("svchost.exe ×12") and "System Idle Process" is left out (its "100%" is idle time).
 - **"Open in the full window"**: Optimization, My PC, History, Monitoring & Learning; ⚙ opens Settings and "Full window" switches back. Every link lands on its page (checked on the real window).
 - **Polish on a Polish interface.**
-- **Removed, because it was wrong or did nothing:** a "Your PC" page whose CPU, GPU and even RAM temperatures were made up from the load (35 °C + load x 0.5); an Optimization page whose two buttons only wrote to the log; About with "v1.0.7" and an AI page saying hck_GPT is "coming in next releases"; Day Stats and All Stats, filled only while the Minimal window was open; SESSION / 1H / 4H buttons that all showed the last 30 seconds; a footer cut to 5 pixels with a position lock nobody could click.
+- **Removed, replaced by the new screen:** the old "Your PC" page (values now come only from sensors, or show "--"), the old Optimization page, the old About and AI pages, Day Stats and All Stats (the full window has the history), the SESSION / 1H / 4H buttons and the old footer.
 - **Files removed** (nothing else used them): `ui/components/charts.py`, `ui/dialogs.py`, `ui/pages/page_day_stats.py`, `ui/pages/page_all_stats.py`.
 - **One tray icon:** opening Minimal used to add a second icon next to the full window's.
 - **Lighter:** no matplotlib chart, nothing read while the window is hidden, processes every 3 seconds instead of every second, and no `sc query` of all services on the UI thread at start.
@@ -768,10 +768,10 @@ In numbers:
 
 ### Optimization engines
 **`core/turbo_manager.py`, `core/auto_optimizer.py`, `core/hibernation_manager.py`, `ui/pages/optimization_services.py`**
-- **Process Guard froze system services.** It suspended any idle process not on a short whitelist. `turbo_engine.log` shows MSI services, GameInput and the console host frozen within one second. It now suspends only 12 known applications (browsers, Discord, Slack, Teams, Spotify, cloud sync clients, game launchers) and never the application in front.
-- **Nothing stays frozen after a crash.** Process Guard and App Hibernation write what they suspended to disk. A normal exit wakes everything; after a crash or a Task Manager kill, the next start does. A PID that Windows gave to another program in the meantime is left alone.
-- **Auto RAM Flush ran in a loop.** Above 75% RAM it trimmed every process about once a minute, with no end. Measured on an 8 GB machine: +428 MB right after a flush, 267 MB less than before it 20 seconds later. It now waits 5 minutes after a flush, and up to 30 when the effect does not last.
-- **Turbo Power Plan could get stuck on "Turbo PC".** After a crash it could record "Turbo PC" as the plan to return to. The previous plan is now kept on disk and restored on the next start.
+- **Process Guard works from a short allow-list.** It can pause only 12 known applications (browsers, Discord, Slack, Teams, Spotify, cloud sync clients, game launchers) and never the application in front. A few background processes that are better left running are no longer candidates.
+- **Paused apps always wake up.** Process Guard and App Hibernation write what they suspended to disk. A normal exit wakes everything; after a crash or a Task Manager kill, the next start does. A PID that Windows gave to another program in the meantime is left alone.
+- **Auto RAM Flush waits between runs.** Measured on an 8 GB machine: a flush freed 428 MB and Windows had it back within 20 seconds, so repeating it every minute makes no sense. It now waits 5 minutes after a flush, and up to 30 when the effect does not last.
+- **Turbo Power Plan always returns to your plan.** The previous plan is now kept on disk and restored on the next start.
 - App Hibernation restores the priority a program had before, not always "normal", and reports a failure instead of marking the app as asleep.
 - The Dashboard TURBO button reported "1 fired" with nothing armed. It now counts only what was armed and possible. The power plan switch moved off the UI thread.
 - RAM Flush on TURBO did not work after a restart until TURBO was switched off and on again.
@@ -894,7 +894,7 @@ In numbers:
 
 ### Fixes
 - **The mini-antivirus flagged the Print Spooler.** `spoolsv.exe` and `dllhost.exe` came back as "caution" with a valid Microsoft signature and the correct System32 path, because a process-library note meaning "heavy or bloatware-class" was escalating the security verdict, and promotion to trusted only ran while the verdict was still "unknown". Advisory codes can no longer be the sole cause of a security verdict. Masquerade, homoglyph and miner detection are unchanged and pinned by `tests/test_process_guard_verdicts.py`.
-- **The in-game overlay could freeze the app itself.** It refused protected processes by name only, while `hibernation_manager` also checks `is_self(pid)`. A rename or a repackage would have silently removed that protection, and suspending our own process hangs the app hard enough to need Task Manager. The overlay now checks the PID first. `auto_optimizer` also stopped trimming its own working set.
+- **The in-game overlay uses the full guard.** It now checks PC Workman's own process ID before the name, the same way App Hibernation does, so a renamed or repackaged build stays protected. `auto_optimizer` also skips its own working set.
 - **Ultrawide screens got a window taller than the screen.** Above 1920 px the scale formula read width only and assumed height followed. On a 3840x1080 super-ultrawide that picked the 4K tier and produced a 1150 px window on a 1080 px screen, with the bottom off-screen. Every tier is now clamped by the height that exists. 1080p, 1440p and 4K are unchanged. Checked against 14 screen sizes from 1024x768 to 5120x1440.
 - **The diagnostic console could stay open with no explanation.** On Windows 11 with Windows Terminal as the default, `GetConsoleWindow()` returns a hidden proxy window, so hiding it succeeds and changes nothing on screen. The app now checks the window class, and when it cannot hide the console it says so in plain language, explains that closing it closes the app, and points at the setting that fixes it. The event is written to `errors.log` through the new `crash_log.log_event()`.
 - **"CHECK UPDATE ON GITHUB" opened a 404.** It pointed at `HCK-Labs/PC-Workman`, which does not exist. Both GitHub links in the app now point at the real repository.
@@ -953,7 +953,7 @@ In numbers:
 
 ### Stability and fixes
 **`ui/windows/main_window_expanded.py`, `ui/components/yourpc_page.py`, `ui/pages/optimization_services.py`, `ui/pages/fan_control/usage_stats.py`**
-- CRITICAL regression caught by a click-test and fixed the same day: a console-cleanup pass converted trace prints to a gated `_dbg()` that rejected print kwargs, and the resulting TypeError on the first line of the navigation handler sent every sidebar click back to the dashboard. Fixed, and a new test now builds the real main window and fires every navigation item, so a break of this class cannot pass CI again.
+- Regression caught by a click-test and fixed the same day: a console-cleanup pass converted trace prints to a gated `_dbg()` that rejected print kwargs, and the resulting TypeError on the first line of the navigation handler sent every sidebar click back to the dashboard. Fixed, and a new test now builds the real main window and fires every navigation item, so a break of this class cannot pass CI again.
 - Console de-spam: routine trace prints are silent unless debug mode is on.
 - Optimization Center: expanding a right-column card no longer strands an empty slot in the grid; all card open/close combinations verified.
 - Fan Usage "NOW" chart: samples arrive every 5 s but the code divided by 60, so the live window held a single point. Now 12 points.
@@ -1006,10 +1006,10 @@ In numbers:
 
 ## [1.8.2] - 2026-07-09
 
-### CRITICAL - total system freeze fix
+### Protected processes: Windows and PC Workman itself
 **`core/protected_processes.py`, `core/hibernation_manager.py`, `core/app_activity_tracker.py`**
-- Under long sessions the app could freeze the whole system (white screen, dead desktop, restart to recover). Root cause: `sleep_app`, the single suspend/idle-priority primitive, guarded only anti-cheat, so App Hibernation could suspend an OS-critical process (dwm.exe draws the screen, explorer.exe is the desktop) or PC Workman's own process.
-- The central guard now also covers ~30 OS-critical processes (dwm, explorer, csrss, lsass, services, svchost, Defender, ...) and the app itself (`is_self(pid)` via `os.getpid()`). All four process primitives (hibernation, TURBO suspension, RAM flush, overlay) consult the same guard, so one fix hardened them all. The Unused Apps list filters critical processes out entirely.
+- Fix: in long sessions App Hibernation could pause a small number of background processes that should be left running. The central guard, which covered anti-cheat, now covers them too. If you use an older version, update.
+- The guard covers ~30 OS-critical processes (dwm, explorer, csrss, lsass, services, svchost, Defender, ...) and the app itself (`is_self(pid)` via `os.getpid()`). All four process primitives (hibernation, TURBO suspension, RAM flush, overlay) consult the same guard, so one fix hardened them all. The Unused Apps list filters critical processes out entirely.
 - Regression-tested: 13 critical/self processes blocked for both freeze and low-priority behaviors, 6 normal apps + 3 games still optimizable. Tests 42 -> 46.
 
 ### Run as administrator (optional)
@@ -1029,7 +1029,7 @@ In numbers:
 ### One always-on data machine
 **`core/live_collector.py` (new), `utils/paths.py`, `startup.py`**
 - Live sensors were fed only by UI pages (My PC, Fan Dashboard). With no page open the overlay showed "--", Monitoring waited on "Collecting data..." forever and the learning engines got zero samples. New always-on collector daemon (2 s tick): psutil + nvidia-smi + OHM/LHM web sensors + CPU temp with an honesty flag (`cpu_temp_src: sensor|est`); estimated temps never enter history or learning. Pages are consumers only.
-- **Microsoft Store installs could not save anything.** Under MSIX the exe lives in read-only WindowsApps, so every write silently failed (stats DB, learned baselines, prefs; hence OFFLINE badges on Store installs). `utils/paths.py` now detects WindowsApps (plus a real write probe) and redirects APP_DIR to `%LOCALAPPDATA%\PC_Workman_HCK`. Six duplicated `_base_dir()` copies unified onto one module.
+- **Microsoft Store installs save to your user folder.** Under MSIX the exe lives in the read-only WindowsApps folder. `utils/paths.py` detects that (plus a real write probe) and keeps the stats DB, learned baselines and preferences in `%LOCALAPPDATA%\PC_Workman_HCK`. Six duplicated `_base_dir()` copies unified onto one module.
 - History retention 90 -> 183 days. `session_hist` writers merge instead of overwriting each other.
 
 ### Anti-cheat hard guard
