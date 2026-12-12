@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<!-- HCK_Labs -> PC_Workman · Poradnik (PL) · Security series · Co naprawdę zmienia każdy przycisk PC Workmana i jak to cofnąć -->
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Co zmienia w Windows każdy przycisk PC Workmana i jak to cofnąć</title>
+    <meta name="description" content="RAM Flush, TURBO, Czyszczenie, Autostart, Usługi, sterowniki: co każdy przycisk PC Workmana zmienia w Windows, czego nie rusza, jak to cofnąć, kiedy nie pomaga i w którym pliku jest jego kod.">
+    <meta name="keywords" content="co robi PC Workman, czy TURBO zwiększa FPS, czy RAM flush działa, cofnąć zmiany optymalizatora, przejrzysty optymalizator, open source optymalizator Windows, lista chronionych procesów">
+    <meta name="author" content="Marcin Firmuga">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="canonical" href="https://pcworkman.dev/guides/what-every-button-does/index_pl">
+    <link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/what-every-button-does/">
+    <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/what-every-button-does/index_pl">
+    <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/what-every-button-does/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="og:title" content="Co naprawdę zmienia każdy przycisk PC Workmana">
+    <meta property="og:description" content="Jedna tabela: każdy przycisk, co zmienia, co zostawia w spokoju, jak to cofnąć i jaki kod za nim stoi. Także wtedy, gdy nie pomaga.">
+    <meta property="og:url" content="https://pcworkman.dev/guides/what-every-button-does/index_pl">
+    <meta property="og:locale" content="pl_PL">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/features/turbo/turbo-pl-1200.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+    <meta property="article:published_time" content="2026-12-12T12:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-12T12:00:00+01:00">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../blog/series.css">
+    <link rel="stylesheet" href="/assets/css/topnav.css">
+    <style>
+        .tw { overflow-x:auto; }
+        .quick { border:1px solid #2f2558; border-left:3px solid #a78bfa; background:#0f0c1c; border-radius:10px; padding:1rem 1.2rem; margin:1.2rem 0 1.6rem; }
+        .quick b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#c4b5fd; margin-bottom:.4rem; }
+        .quick ol, .quick ul { margin:.5rem 0 0 1.2rem; }
+        .status { border:2px solid #facc15; border-left:8px solid #facc15; background:#2a2306; color:#fef9c3; border-radius:10px; padding:1rem 1.25rem; margin:1.4rem 0; }
+        .status b.h { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.76rem; letter-spacing:2px; text-transform:uppercase; color:#1a1400; background:#facc15; border-radius:5px; padding:.25rem .65rem; margin-bottom:.6rem; }
+        .status a { color:#fde047; }
+        .proof { border:1px solid #1f3b2c; border-left:3px solid #34d399; background:#07150f; border-radius:10px; padding:.9rem 1.2rem; margin:1.2rem 0; }
+        .proof b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#6ee7b7; margin-bottom:.4rem; }
+        .honest { border:1px solid #4c1d1d; border-left:3px solid #f87171; background:#170909; border-radius:10px; padding:.9rem 1.2rem; margin:1.2rem 0; }
+        .honest b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#fca5a5; margin-bottom:.4rem; }
+        .check { border:1px solid #26262f; border-radius:12px; padding:1rem 1.2rem .6rem; margin:1.4rem 0; background:#0c0c12; }
+        .check h3 { margin-top:0; }
+        .check .grid { display:grid; grid-template-columns:1fr; gap:.55rem; margin:.6rem 0; }
+        .check .grid > div { background:#111119; border:1px solid #22222c; border-left:3px solid #444; border-radius:8px; padding:.6rem .9rem; font-size:.95rem; min-width:0; }
+        .check .grid > div > p { margin:.3rem 0; }
+        .check .grid b.lbl { display:block; font-family:'JetBrains Mono',monospace; font-size:.68rem; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:.2rem; }
+        .check .g-do { border-left-color:#a78bfa !important; } .check .g-you { border-left-color:#34d399 !important; } .check .g-not { border-left-color:#f87171 !important; } .check .g-dev { border-left-color:#60a5fa !important; }
+        .check .g-do b.lbl { color:#c4b5fd; } .check .g-you b.lbl { color:#6ee7b7; } .check .g-not b.lbl { color:#fca5a5; } .check .g-dev b.lbl { color:#93c5fd; }
+        figure.shot { margin:1.4rem 0; }
+        figure.shot img { width:100%; height:auto; border:1px solid #26262f; border-radius:10px; display:block; }
+        figure.shot figcaption { font-size:.86rem; color:#9ca3af; margin-top:.45rem; line-height:1.5; }
+        pre.cmd { background:#0b0b10; border:1px solid #26262f; border-radius:8px; padding:.7rem .9rem; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:.84rem; line-height:1.5; white-space:pre; }
+        pre.prompt { background:#0f0c1c; border:1px solid #2f2558; border-radius:8px; padding:.8rem 1rem; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:.82rem; line-height:1.55; white-space:pre-wrap; }
+        table.t { width:100%; border-collapse:collapse; font-size:.92rem; margin:1rem 0; }
+        table.t th, table.t td { border:1px solid #26262f; padding:.5rem .6rem; text-align:left; vertical-align:top; }
+        table.t th { background:#14141c; color:#c4b5fd; font-weight:600; }
+        .sources { font-size:.9rem; color:#9ca3af; }
+        .sources a { color:#c4b5fd; }
+        .sources li { margin-bottom:.35rem; }
+        .uc { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.66rem; letter-spacing:1px; text-transform:uppercase; color:#1a1400; background:#facc15; border-radius:4px; padding:.05rem .4rem; margin-right:.3rem; vertical-align:1px; }
+        .ok { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.66rem; letter-spacing:1px; text-transform:uppercase; color:#04210f; background:#34d399; border-radius:4px; padding:.05rem .4rem; margin-right:.3rem; vertical-align:1px; }
+        .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:1rem; margin:1.2rem 0 1.6rem; }
+        .card { display:block; background:#0f0f16; border:1px solid #26262f; border-radius:12px; overflow:hidden; text-decoration:none; color:inherit; transition:border-color .15s; }
+        .card:hover { border-color:#7c3aed; }
+        .card img { width:100%; height:auto; display:block; border-bottom:1px solid #26262f; }
+        .card .in { padding:.9rem 1rem 1rem; }
+        .card .k { font-family:'JetBrains Mono',monospace; font-size:.68rem; letter-spacing:1.5px; text-transform:uppercase; color:#a78bfa; }
+        .card h3 { margin:.35rem 0 .45rem; font-size:1.08rem; line-height:1.35; color:#f3f4f6; }
+        .card p { margin:0; font-size:.92rem; color:#9ca3af; }
+        .card.medium { border-style:dashed; }
+        .card h3 a { color:#f3f4f6; text-decoration:none; } .card h3 a:hover { color:#c4b5fd; }
+        .card .chg { margin-top:.6rem; font-size:.86rem; color:#d1d5db; border-top:1px solid #22222c; padding-top:.55rem; }
+        .reads h3 { margin-top:1.4rem; }
+        .reads ul { list-style:none; padding:0; margin:.4rem 0; }
+        .reads li { padding:.5rem 0; border-bottom:1px solid #1c1c24; font-size:.93rem; }
+        .reads li a { font-weight:600; }
+        .reads li span { display:block; color:#9ca3af; font-size:.88rem; margin-top:.15rem; }
+        .pln { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.66rem; letter-spacing:1px; text-transform:uppercase; color:#04122b; background:#60a5fa; border-radius:4px; padding:.05rem .4rem; margin-right:.3rem; vertical-align:1px; text-decoration:none; }
+        .series-nav { display:flex; flex-wrap:wrap; gap:.5rem; margin:1rem 0 1.4rem; }
+        .series-nav a { font-family:'JetBrains Mono',monospace; font-size:.74rem; letter-spacing:1px; border:1px solid #2f2558; border-radius:999px; padding:.3rem .8rem; color:#c4b5fd; text-decoration:none; }
+        .series-nav a.on { background:#2e1f5e; color:#ede9fe; }
+    </style>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "headline": "Co naprawdę zmienia każdy przycisk PC Workmana i jak to cofnąć",
+          "description": "RAM Flush, TURBO, Czyszczenie, Autostart, Usługi, sterowniki: co każdy przycisk PC Workmana zmienia w Windows, czego nie rusza, jak to cofnąć, kiedy nie pomaga i w którym pliku jest jego kod.",
+          "url": "https://pcworkman.dev/guides/what-every-button-does/index_pl",
+          "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://pcworkman.dev/guides/what-every-button-does/index_pl"
+          },
+          "datePublished": "2026-12-12T12:00:00+01:00",
+          "dateModified": "2026-12-12T12:00:00+01:00",
+          "inLanguage": "pl",
+          "isAccessibleForFree": true,
+          "keywords": "co robi PC Workman, czy TURBO zwiększa FPS, czy RAM flush działa, cofnąć zmiany optymalizatora, przejrzysty optymalizator, open source optymalizator Windows, lista chronionych procesów",
+          "author": {
+            "@type": "Person",
+            "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+            "name": "Marcin Firmuga",
+            "url": "https://pcworkman.dev/hck-labs/",
+            "sameAs": [
+              "https://github.com/HuckleR2003",
+              "https://linkedin.com/in/marcinfirmuga",
+              "https://x.com/hck_lab",
+              "https://orcid.org/0009-0005-4138-587X"
+            ]
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "HCK Labs",
+            "url": "https://pcworkman.dev/"
+          },
+          "image": "https://pcworkman.dev/assets/images/features/turbo/turbo-pl-1200.webp",
+          "citation": [
+            "https://github.com/HuckleR2003/PC_Workman_HCK",
+            "https://learn.microsoft.com/en-us/windows/win32/api/psapi/nf-psapi-emptyworkingset",
+            "https://support.microsoft.com/en-us/windows/configure-startup-applications-in-windows-115a420a-0bff-4a6f-90e0-1934c844e473",
+            "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/sc-config",
+            "https://learn.microsoft.com/en-us/windows/win32/procthread/scheduling-priorities",
+            "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/clean-up-the-winsxs-folder"
+          ],
+          "about": [
+            {
+              "@type": "SoftwareApplication",
+              "name": "PC Workman",
+              "operatingSystem": "Windows 10, Windows 11",
+              "applicationCategory": "UtilitiesApplication",
+              "url": "https://pcworkman.dev/"
+            }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Czy TURBO zwiększa FPS?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Może pomóc najniższym wartościom, gdy programy w tle zajmują procesor lub pamięć. Jeśli karta graficzna pracuje już blisko 100%, TURBO tego nie zmieni i paragon to pokaże. PC Workman nie obiecuje żadnej liczby FPS."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Których działań PC Workmana nie da się cofnąć?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Dwóch. Pliki tymczasowe usunięte przez Czyszczenie znikają na stałe, tak jak w Oczyszczaniu dysku z Windows, bo Windows i programy tworzą je od nowa. Program zakończony z nakładki trzeba otworzyć ponownie. Ostateczne jest też usunięcie danych samego PC Workmana, więc najpierw o to pyta."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Czy PC Workman zmienia obroty wentylatorów?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Nie. Panel wentylatorów pokazuje zmierzone obroty i zapisuje Twoją krzywą w PC Workmanie. Nie steruje jeszcze wentylatorami i mówi o tym okno po kliknięciu Zastosuj."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Gdzie jest lista procesów, których PC Workman nigdy nie rusza?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "W pliku core/protected_processes.py na GitHubie i jako otwarty plik JSON pod adresem pcworkman.dev/assets/data/protected-processes.json. Test automatyczny nie przejdzie, jeśli się różnią."
+              }
+            }
+          ]
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "PC Workman",
+              "item": "https://pcworkman.dev/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Poradniki",
+              "item": "https://pcworkman.dev/guides/index_pl.html"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Bezpieczeństwo",
+              "item": "https://pcworkman.dev/guides/security/index_pl"
+            },
+            {
+              "@type": "ListItem",
+              "position": 4,
+              "name": "Co naprawdę zmienia każdy przycisk PC Workmana i jak to cofnąć",
+              "item": "https://pcworkman.dev/guides/what-every-button-does/index_pl"
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body class="page-friday">
+
+    <nav class="global-topnav" id="globalTopnav" aria-label="Nawigacja główna">
+        <a class="gt-brand" href="/">PC<span>_</span>Workman <span>/ poradniki</span></a>
+        <a class="gt-link gt-blog" href="/blog/index_pl.html">Blog</a>
+        <a class="gt-link gt-white" href="/SECURITY_report_pl.html">Bezpieczeństwo</a>
+        <a class="gt-link gt-white" href="/download/index_pl.html">Pobierz</a>
+        <a class="gt-link" href="/features/index_pl.html">Funkcje</a>
+        <a class="gt-link gt-central" href="/central/index_pl.html">Central</a>
+        <a class="gt-link" href="/guides/index_pl.html">Artykuły / Poradniki</a>
+        <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
+        <a class="gt-link gt-me" href="/blog/profile_pl.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">O mnie</a>
+        <span class="gt-sep"></span>
+        <span class="gt-spacer"></span>
+        <span class="gt-lang">
+            <a href="/guides/what-every-button-does/index_pl.html" class="active" data-lang="pl" lang="pl" aria-current="page">PL</a>
+            <span class="gt-slash">/</span>
+            <a href="/guides/what-every-button-does/" data-lang="en" lang="en">EN</a>
+        </span>
+    </nav>
+
+    <section class="hero">
+        <span class="day-badge day-friday">Bezpieczeństwo i prywatność &middot; Dla użytkowników</span>
+        <h1>Co naprawdę zmienia każdy przycisk PC Workmana i jak to cofnąć</h1>
+        <p class="tagline">Większość optymalizatorów pokazuje duży przycisk i jeszcze większą obietnicę. Ta strona robi odwrotnie: każdy przycisk, co zmienia w Windows, jak to cofnąć i kiedy nie warto go naciskać.</p>
+    </section>
+
+    <main class="article">
+        <div class="meta">
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-12-12</span><span>&middot;</span><span>4 min czytania</span>
+        </div>
+
+        <div class="quick">
+            <b class="h">Krótka odpowiedź</b>
+            <p><b>Każdy przycisk PC Workmana, który coś zmienia w Windows, jest w tabeli niżej:</b> co zmienia, co zostawia w spokoju, jak to cofnąć i w którym pliku można to przeczytać.</p>
+            <ul>
+                <li><b>Większość programu niczego nie zmienia.</b> Monitoring, historia, raporty zdrowia i odpowiedzi hck_GPT tylko odczytują.</li>
+                <li><b>Dwóch rzeczy nie da się cofnąć</b> i obie mówią o tym wcześniej: usuniętych plików tymczasowych i programu, który sam zakończysz.</li>
+                <li><b>Żaden przycisk nie obiecuje FPS-ów.</b> TURBO zwalnia czas procesora i pamięć. Jeśli ogranicza Cię karta graficzna, żaden optymalizator tego nie zmieni.</li>
+            </ul>
+            <p>Opisuje PC Workmana 2.0.0. Centrum sterowników jest w nim nowe; reszta działa tak samo w 1.9.8, chyba że wiersz mówi inaczej.</p>
+        </div>
+
+        <nav class="series-nav" aria-label="Seria o bezpieczeństwie">
+            <a href="/guides/security/index_pl.html">Seria o bezpieczeństwie</a>
+            <a href="/guides/verify-a-windows-app-before-you-run-it/index_pl.html">Sprawdź aplikację</a>
+            <a class="on" href="/guides/what-every-button-does/index_pl.html">Co robi każdy przycisk</a>
+            <a href="/guides/pc-workman-fully-offline/index_pl.html">W pełni offline</a>
+            <a href="/guides/monitor-school-office-pcs-without-spying/index_pl.html">Central: monitoring bez szpiegowania</a>
+        </nav>
+
+        <div class="toc">
+            <b>W tym poradniku</b>
+            <ol>
+                <li><a href="#table">Każdy przycisk w jednej tabeli</a></li>
+                <li><a href="#turbo">TURBO dokładniej: co wstrzymuje i na jak długo</a></li>
+                <li><a href="#small">Kiedy przycisk pomaga mało albo wcale</a></li>
+                <li><a href="#list">Lista chronionych jako otwarty plik</a></li>
+                <li><a href="#ask">O co zapytać każdy optymalizator</a></li>
+            </ol>
+        </div>
+
+        <h2 id="table">Każdy przycisk w jednej tabeli</h2>
+        <div class="tw"><table class="t">
+            <thead><tr><th>Przycisk</th><th>Co zmienia w Windows</th><th>Co zostawia w spokoju</th><th>Cofnięcie</th><th>Kod</th></tr></thead>
+            <tbody>
+                <tr><td><b>RAM Flush</b></td><td>Prosi Windows o przycięcie pamięci działających programów i pamięci podręcznej plików</td><td>Chronione procesy i Twoje własne wykluczenia</td><td>Niepotrzebne: Windows oddaje pamięć, gdy program o nią poprosi</td><td><a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/auto_optimizer.py" title="core/auto_optimizer.py" aria-label="core/auto_optimizer.py" rel="noopener" target="_blank">kod</a></td></tr>
+                <tr><td><b>TURBO</b></td><td>Zatrzymuje krótką listę usług w tle, włącza plan zasilania „Turbo PC” (nie na baterii) i może wstrzymać do 12 znanych bezczynnych aplikacji</td><td>Gry, aplikację na pierwszym planie, chronione procesy, ponad 30 podstawowych usług</td><td>Wyłącz TURBO. Po niespodziewanym zamknięciu przywraca to następny start</td><td><a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/turbo_manager.py" title="core/turbo_manager.py" aria-label="core/turbo_manager.py" rel="noopener" target="_blank">kod</a></td></tr>
+                <tr><td><b>Hibernacja aplikacji</b></td><td>Obniża priorytet aplikacji, której nie używasz, albo wstrzymuje ją całkiem, jeśli tak dla niej wybierzesz</td><td>Chronione procesy</td><td>Przycisk budzenia. Zamknięcie PC Workmana budzi wszystko</td><td><a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/hibernation_manager.py" title="core/hibernation_manager.py" aria-label="core/hibernation_manager.py" rel="noopener" target="_blank">kod</a></td></tr>
+                <tr><td><b>Czyszczenie</b></td><td>Usuwa zaznaczone przez Ciebie pliki, w 28 znanych miejscach</td><td>Pliki młodsze niż 24 godziny lub używane, hasła, historię, ciasteczka, rejestr</td><td>Pliki tymczasowe: brak, Windows i programy tworzą je od nowa. Twoje duże pliki trafiają do Kosza</td><td><a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/cleanup.py" title="core/cleanup.py" aria-label="core/cleanup.py" rel="noopener" target="_blank">kod</a></td></tr>
+                <tr><td><b>Autostart: wyłącz</b></td><td>Ustawia tę samą flagę, którą ustawia Menedżer zadań</td><td>Sam program i jego pliki</td><td>Włącz, tutaj albo w Menedżerze zadań</td><td><a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/ui/pages/startup_manager.py" title="ui/pages/startup_manager.py" aria-label="ui/pages/startup_manager.py" rel="noopener" target="_blank">kod</a></td></tr>
+                <tr><td><b>Usługi: start / stop</b></td><td>Uruchamia lub zatrzymuje wybrane usługi, po potwierdzeniu</td><td>Typ uruchomienia: usługę automatyczną Windows uruchomi znowu po restarcie</td><td>Uruchom ją ponownie albo zrestartuj komputer</td><td><a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/ui/pages/services_manager.py" title="ui/pages/services_manager.py" aria-label="ui/pages/services_manager.py" rel="noopener" target="_blank">kod</a></td></tr>
+                <tr><td><b>hck_GPT: „tak, zrób to”</b></td><td>Wyłącza jeden wpis autostartu, ustawia jedną usługę na ręczną albo zmienia plan zasilania. Jedna zmiana na jedno „tak”</td><td>Całą resztę. hck_GPT nigdy nie kończy procesu</td><td>COFNIJ w historii zmian, która trzyma każdą decyzję</td><td><a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/gpt_actions.py" title="core/gpt_actions.py" aria-label="core/gpt_actions.py" rel="noopener" target="_blank">kod</a></td></tr>
+                <tr><td><b>Centrum sterowników: AKTUALIZUJ</b></td><td>Tworzy punkt przywracania, potem instaluje zaznaczone przez Ciebie sterowniki z Windows Update</td><td>Niezaznaczone sterowniki. Nic nie pochodzi z obcych stron</td><td>Punkt przywracania albo „Przywróć sterownik” w Menedżerze urządzeń</td><td>publiczny z 2.0.0</td></tr>
+                <tr><td><b>Nakładka: wstrzymaj / zakończ</b></td><td>Od razu wstrzymuje albo kończy program z tego wiersza</td><td>Chronione procesy: wiersz mignie i nic się nie dzieje</td><td>Wstrzymanie: naciśnij ponownie. Zakończenie: otwórz program od nowa</td><td><a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/ui/overlay_mini_monitor.py" title="ui/overlay_mini_monitor.py" aria-label="ui/overlay_mini_monitor.py" rel="noopener" target="_blank">kod</a></td></tr>
+                <tr><td><b>Panel wentylatorów: Zastosuj</b></td><td>Nic w Windows. Zapisuje Twoją krzywą w PC Workmanie</td><td>Obroty wentylatorów: PC Workman jeszcze nimi nie steruje</td><td>Przywróć albo Resetuj</td><td><a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/ui/components/fan_dashboard.py" title="ui/components/fan_dashboard.py" aria-label="ui/components/fan_dashboard.py" rel="noopener" target="_blank">kod</a></td></tr>
+                <tr><td><b>Usuń moje dane</b></td><td>Przy następnym starcie usuwa historię, wyuczone normy, notatki i ustawienia PC Workmana</td><td>Windows i Twoje pliki</td><td>Brak, dlatego najpierw pyta. Wcześniej wyeksportuj dane</td><td><a href="/features/privacy-data/index_pl.html">Prywatność i dane</a></td></tr>
+            </tbody>
+        </table></div>
+
+        <h2 id="turbo">TURBO dokładniej: co wstrzymuje i na jak długo</h2>
+        <p>TURBO to największy przycisk w programie, więc dostaje najdłuższą odpowiedź. Wszystko trwa tylko wtedy, gdy TURBO jest włączone.</p>
+        <ul>
+            <li><b>Usługi.</b> Profil Gaming zatrzymuje 16, między innymi indeksowanie wyszukiwania, SysMain, drukowanie, usługi Xbox i diagnostykę Windows. Jeśli podczas gry drukujesz albo używasz aplikacji Xbox, zdejmij je z listy: każdy profil da się edytować.</li>
+            <li><b>Aplikacje.</b> Wstrzymane mogą być tylko te i tylko bezczynne: Chrome, Edge, Firefox, Discord, Slack, Teams, Spotify, OneDrive, Dropbox, Dysk Google, launcher Epic Games i Steam. Każda budzi się najpóźniej po 30 minutach.</li>
+            <li><b>Plan zasilania.</b> „Turbo PC” to kopia planu wysokiej wydajności z Windows. Twój plan jest najpierw zapisany na dysku i wraca, gdy TURBO się kończy.</li>
+            <li><b>Paragon.</b> Procesor, pamięć i czas przed i po. Jeśli nic się nie zmieniło, paragon to pokazuje.</li>
+        </ul>
+        <p>Więcej na <a href="/features/turbo/index_pl.html">stronie TURBO</a>.</p>
+
+        <h2 id="small">Kiedy przycisk pomaga mało albo wcale</h2>
+        <p>Optymalizator, w którym każdy przycisk czyni cuda, coś sprzedaje. Oto kiedy nasze robią niewiele:</p>
+        <ul>
+            <li><b>RAM Flush na komputerze, który po prostu używa pamięci.</b> Na komputerze z 8 GB zmierzyliśmy 428 MB zwolnione i odzyskane przez Windows w 20 sekund. Dlatego tryb automatyczny czeka 5 minut po każdym uruchomieniu, a do 30, gdy efekt znika. Lepszym pierwszym krokiem bywa zamknięcie kilku kart w przeglądarce. <a href="/guides/make-your-ram-last-2027/index_pl.html">Jak sprawić, żeby 8 lub 16 GB starczyło</a>.</li>
+            <li><b>TURBO, gdy ogranicza Cię karta graficzna.</b> Jeśli karta pracuje blisko 100%, zwolnienie procesora nic w grze nie zmieni.</li>
+            <li><b>Czyszczenie dla szybkości.</b> Daje miejsce, nie szybkość, chyba że dysk systemowy był prawie pełny.</li>
+            <li><b>Nowe sterowniki na komputerze, który działa.</b> Warto je instalować przy usterce albo dla nowej gry, nie dla samej aktualizacji.</li>
+        </ul>
+
+        <h2 id="list">Lista chronionych jako otwarty plik</h2>
+        <p>Każdy proces, którego PC Workman nie ruszy, jest opublikowany w jednym pliku do odczytu maszynowego: <a href="/assets/data/protected-processes.json">protected-processes.json</a>. Zawiera 33 pliki i sterowniki anti-cheat, 13 wzorców nazw, 30 procesów krytycznych dla Windows, 5 procesów Zabezpieczeń Windows i własne nazwy PC Workmana.</p>
+        <p>Plik powstaje z <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/protected_processes.py" rel="noopener" target="_blank"><code>core/protected_processes.py</code></a>, a test automatyczny nie przejdzie, jeśli kiedyś zaczną się różnić. Jeśli brakuje Twojego anti-cheata albo programu ochronnego, <a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues" rel="noopener" target="_blank">zgłoś to na GitHubie</a> z nazwą pliku. Jak działa strażnik, opisują <a href="/guides/how-pc-workman-keeps-optimization-safe/index_pl.html#protection">Metody ochrony i wykluczenia</a>.</p>
+
+        <h2 id="ask">O co zapytać każdy optymalizator</h2>
+        <p>PC Workmana też. Na te pięć pytań powinna być odpowiedź, zanim klikniesz:</p>
+        <ol class="steps">
+            <li>Co dokładnie ten przycisk zmienia w Windows?</li>
+            <li>Czego nie wolno mu ruszać i gdzie jest ta lista?</li>
+            <li>Jak to cofnąć i co się stanie, gdy program zamknie się w połowie?</li>
+            <li>Kiedy to nie pomaga?</li>
+            <li>Czy ktoś inny niż autor może sprawdzić te odpowiedzi?</li>
+        </ol>
+        <p>Dłuższa wersja: <a href="/guides/are-pc-cleaners-safe/index_pl.html">10 zasad bezpiecznego optymalizatora</a>.</p>
+
+        <h2 id="faq">Krótkie odpowiedzi</h2>
+        <h3>Czy TURBO zwiększa FPS?</h3>
+        <p>Może pomóc najniższym wartościom, gdy programy w tle zajmują procesor lub pamięć. Jeśli karta graficzna pracuje już blisko 100%, TURBO tego nie zmieni i paragon to pokaże. PC Workman nie obiecuje żadnej liczby FPS.</p>
+        <h3>Których działań PC Workmana nie da się cofnąć?</h3>
+        <p>Dwóch. Pliki tymczasowe usunięte przez Czyszczenie znikają na stałe, tak jak w Oczyszczaniu dysku z Windows, bo Windows i programy tworzą je od nowa. Program zakończony z nakładki trzeba otworzyć ponownie. Ostateczne jest też usunięcie danych samego PC Workmana, więc najpierw o to pyta.</p>
+        <h3>Czy PC Workman zmienia obroty wentylatorów?</h3>
+        <p>Nie. Panel wentylatorów pokazuje zmierzone obroty i zapisuje Twoją krzywą w PC Workmanie. Nie steruje jeszcze wentylatorami i mówi o tym okno po kliknięciu Zastosuj.</p>
+        <h3>Gdzie jest lista procesów, których PC Workman nigdy nie rusza?</h3>
+        <p>W pliku core/protected_processes.py na GitHubie i jako otwarty plik JSON pod adresem pcworkman.dev/assets/data/protected-processes.json. Test automatyczny nie przejdzie, jeśli się różnią.</p>
+
+        <h2 id="sources">Źródła</h2>
+        <ul class="sources">
+            <li>PC Workman: <a href="https://github.com/HuckleR2003/PC_Workman_HCK" rel="noopener" target="_blank">kod źródłowy (GPL-3.0)</a>, <a href="/assets/data/protected-processes.json">lista chronionych w JSON</a>, <a href="/features/turbo/index_pl.html">TURBO</a>, <a href="/features/cleanup/index_pl.html">Czyszczenie</a></li>
+            <li>Microsoft Learn, <a href="https://learn.microsoft.com/en-us/windows/win32/api/psapi/nf-psapi-emptyworkingset" rel="noopener" target="_blank">EmptyWorkingSet: co znaczy przycięcie pamięci</a></li>
+            <li>Pomoc Microsoft, <a href="https://support.microsoft.com/en-us/windows/configure-startup-applications-in-windows-115a420a-0bff-4a6f-90e0-1934c844e473" rel="noopener" target="_blank">Konfigurowanie aplikacji startowych w Windows</a></li>
+            <li>Microsoft Learn, <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/sc-config" rel="noopener" target="_blank">sc config: typy uruchomienia usług</a></li>
+            <li>Microsoft Learn, <a href="https://learn.microsoft.com/en-us/windows/win32/procthread/scheduling-priorities" rel="noopener" target="_blank">Priorytety procesów</a></li>
+            <li>Microsoft Learn, <a href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/clean-up-the-winsxs-folder" rel="noopener" target="_blank">Czyszczenie folderu WinSxS</a></li>
+        </ul>
+        <nav class="guide-related" aria-label="Czytaj dalej">
+            <h2>Czytaj dalej</h2>
+            <ul>
+                <li><a href="/guides/security/index_pl.html">Seria o bezpieczeństwie: wszystkie artykuły i co czytamy</a></li>
+                <li><a href="/guides/pc-workman-fully-offline/index_pl.html">PC Workman w pełni lokalnie: każde połączenie i przełączniki</a></li>
+                <li><a href="/guides/monitor-school-office-pcs-without-spying/index_pl.html">Monitoring komputerów w szkole i biurze bez szpiegowania: projekt PC Workman Central</a></li>
+                <li><a href="/guides/how-pc-workman-keeps-optimization-safe/index_pl.html">Jak PC Workman dba o bezpieczne czyszczenie i optymalizację</a></li>
+                <li><a href="/guides/are-pc-cleaners-safe/index_pl.html">Czy programy do czyszczenia PC są bezpieczne? 10 zasad</a></li>
+                <li><a href="/SECURITY_report_pl.html">Centrum bezpieczeństwa: źródła, podpisy, raporty</a></li>
+            </ul>
+        </nav>
+
+        <div class="guide-cta">
+            <b>Przeczytaj przycisk, zanim go naciśniesz.</b> PC Workman jest darmowy, otwarty i nie wymaga konta. <a href="/download/index_pl.html">Pobierz PC Workman na Windows</a>.
+        </div>
+
+        <div class="author-card">
+            <a class="avatar-link" href="/blog/profile_pl.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="/blog/profile_pl.html">Marcin Firmuga</a></h4>
+                <div class="role">Twórca PC Workmana &middot; HCK_Labs</div>
+                <p>Wolę Ci powiedzieć, kiedy przycisk nic Ci nie da, niż żebyś naciskał go codziennie i się zastanawiał.</p>
+                <div class="author-links">
+                    <a href="/hck-labs/">HCK Labs</a>
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="/guides/security/index_pl.html">Seria o bezpieczeństwie</a> &middot; <a href="/guides/index_pl.html">Poradniki</a> &middot; <a href="/">PC Workman</a> &middot; <a href="/download/index_pl.html">Pobierz</a></p>
+    </footer>
+    <script src="/assets/js/topnav.js"></script>
+</body>
+</html>

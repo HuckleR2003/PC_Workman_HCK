@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<!-- HCK_Labs -> PC_Workman · Guide (EN) · Security series · Verify, don&#x27;t trust: 11 security checks for a Windows app, and how PC Workman does each one -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify, don&#x27;t trust: 11 security checks for a Windows app | PC Workman</title>
+    <meta name="description" content="How to check a Windows app before you run it: SHA-256, Sigstore, VirusTotal, Store signature, network, privileges. Real output, the Windows Sigstore error and its fix, an AI audit prompt, and a free-to-paid checklist for developers.">
+    <meta name="keywords" content="verify Windows app, check download safe, SHA-256 Get-FileHash, Sigstore verify Windows, Failed to refresh TUF metadata, WinError 1314, VirusTotal PyInstaller false positive, Microsoft Store SignatureKind, code signing open source, security.txt, PC Workman security">
+    <meta name="author" content="Marcin Firmuga">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="canonical" href="https://pcworkman.dev/guides/verify-a-windows-app-before-you-run-it/">
+    <link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/verify-a-windows-app-before-you-run-it/">
+    <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/verify-a-windows-app-before-you-run-it/index_pl">
+    <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/verify-a-windows-app-before-you-run-it/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="og:title" content="Verify, don&#x27;t trust: 11 security checks for a Windows app">
+    <meta property="og:description" content="Real commands and real output for every check, the Sigstore error almost everyone hits on Windows, an AI audit prompt, and the order developers should set it all up in.">
+    <meta property="og:url" content="https://pcworkman.dev/guides/verify-a-windows-app-before-you-run-it/">
+    <meta property="og:locale" content="en_GB">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/security/articles/verify-chain-en.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+    <meta property="article:published_time" content="2026-12-11T12:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-11T12:00:00+01:00">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../blog/series.css">
+    <link rel="stylesheet" href="/assets/css/topnav.css">
+    <style>
+        .tw { overflow-x:auto; }
+        .quick { border:1px solid #2f2558; border-left:3px solid #a78bfa; background:#0f0c1c; border-radius:10px; padding:1rem 1.2rem; margin:1.2rem 0 1.6rem; }
+        .quick b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#c4b5fd; margin-bottom:.4rem; }
+        .quick ol, .quick ul { margin:.5rem 0 0 1.2rem; }
+        .status { border:2px solid #facc15; border-left:8px solid #facc15; background:#2a2306; color:#fef9c3; border-radius:10px; padding:1rem 1.25rem; margin:1.4rem 0; }
+        .status b.h { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.76rem; letter-spacing:2px; text-transform:uppercase; color:#1a1400; background:#facc15; border-radius:5px; padding:.25rem .65rem; margin-bottom:.6rem; }
+        .status a { color:#fde047; }
+        .proof { border:1px solid #1f3b2c; border-left:3px solid #34d399; background:#07150f; border-radius:10px; padding:.9rem 1.2rem; margin:1.2rem 0; }
+        .proof b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#6ee7b7; margin-bottom:.4rem; }
+        .honest { border:1px solid #4c1d1d; border-left:3px solid #f87171; background:#170909; border-radius:10px; padding:.9rem 1.2rem; margin:1.2rem 0; }
+        .honest b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#fca5a5; margin-bottom:.4rem; }
+        .check { border:1px solid #26262f; border-radius:12px; padding:1rem 1.2rem .6rem; margin:1.4rem 0; background:#0c0c12; }
+        .check h3 { margin-top:0; }
+        .check .grid { display:grid; grid-template-columns:1fr; gap:.55rem; margin:.6rem 0; }
+        .check .grid > div { background:#111119; border:1px solid #22222c; border-left:3px solid #444; border-radius:8px; padding:.6rem .9rem; font-size:.95rem; min-width:0; }
+        .check .grid > div > p { margin:.3rem 0; }
+        .check .grid b.lbl { display:block; font-family:'JetBrains Mono',monospace; font-size:.68rem; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:.2rem; }
+        .check .g-do { border-left-color:#a78bfa !important; } .check .g-you { border-left-color:#34d399 !important; } .check .g-not { border-left-color:#f87171 !important; } .check .g-dev { border-left-color:#60a5fa !important; }
+        .check .g-do b.lbl { color:#c4b5fd; } .check .g-you b.lbl { color:#6ee7b7; } .check .g-not b.lbl { color:#fca5a5; } .check .g-dev b.lbl { color:#93c5fd; }
+        figure.shot { margin:1.4rem 0; }
+        figure.shot img { width:100%; height:auto; border:1px solid #26262f; border-radius:10px; display:block; }
+        figure.shot figcaption { font-size:.86rem; color:#9ca3af; margin-top:.45rem; line-height:1.5; }
+        pre.cmd { background:#0b0b10; border:1px solid #26262f; border-radius:8px; padding:.7rem .9rem; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:.84rem; line-height:1.5; white-space:pre; }
+        pre.prompt { background:#0f0c1c; border:1px solid #2f2558; border-radius:8px; padding:.8rem 1rem; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:.82rem; line-height:1.55; white-space:pre-wrap; }
+        table.t { width:100%; border-collapse:collapse; font-size:.92rem; margin:1rem 0; }
+        table.t th, table.t td { border:1px solid #26262f; padding:.5rem .6rem; text-align:left; vertical-align:top; }
+        table.t th { background:#14141c; color:#c4b5fd; font-weight:600; }
+        .sources { font-size:.9rem; color:#9ca3af; }
+        .sources a { color:#c4b5fd; }
+        .sources li { margin-bottom:.35rem; }
+        .uc { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.66rem; letter-spacing:1px; text-transform:uppercase; color:#1a1400; background:#facc15; border-radius:4px; padding:.05rem .4rem; margin-right:.3rem; vertical-align:1px; }
+        .ok { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.66rem; letter-spacing:1px; text-transform:uppercase; color:#04210f; background:#34d399; border-radius:4px; padding:.05rem .4rem; margin-right:.3rem; vertical-align:1px; }
+        .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:1rem; margin:1.2rem 0 1.6rem; }
+        .card { display:block; background:#0f0f16; border:1px solid #26262f; border-radius:12px; overflow:hidden; text-decoration:none; color:inherit; transition:border-color .15s; }
+        .card:hover { border-color:#7c3aed; }
+        .card img { width:100%; height:auto; display:block; border-bottom:1px solid #26262f; }
+        .card .in { padding:.9rem 1rem 1rem; }
+        .card .k { font-family:'JetBrains Mono',monospace; font-size:.68rem; letter-spacing:1.5px; text-transform:uppercase; color:#a78bfa; }
+        .card h3 { margin:.35rem 0 .45rem; font-size:1.08rem; line-height:1.35; color:#f3f4f6; }
+        .card p { margin:0; font-size:.92rem; color:#9ca3af; }
+        .card.medium { border-style:dashed; }
+        .card h3 a { color:#f3f4f6; text-decoration:none; } .card h3 a:hover { color:#c4b5fd; }
+        .card .chg { margin-top:.6rem; font-size:.86rem; color:#d1d5db; border-top:1px solid #22222c; padding-top:.55rem; }
+        .reads h3 { margin-top:1.4rem; }
+        .reads ul { list-style:none; padding:0; margin:.4rem 0; }
+        .reads li { padding:.5rem 0; border-bottom:1px solid #1c1c24; font-size:.93rem; }
+        .reads li a { font-weight:600; }
+        .reads li span { display:block; color:#9ca3af; font-size:.88rem; margin-top:.15rem; }
+        .pln { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.66rem; letter-spacing:1px; text-transform:uppercase; color:#04122b; background:#60a5fa; border-radius:4px; padding:.05rem .4rem; margin-right:.3rem; vertical-align:1px; text-decoration:none; }
+        .series-nav { display:flex; flex-wrap:wrap; gap:.5rem; margin:1rem 0 1.4rem; }
+        .series-nav a { font-family:'JetBrains Mono',monospace; font-size:.74rem; letter-spacing:1px; border:1px solid #2f2558; border-radius:999px; padding:.3rem .8rem; color:#c4b5fd; text-decoration:none; }
+        .series-nav a.on { background:#2e1f5e; color:#ede9fe; }
+    </style>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "headline": "Verify, don't trust: 11 security checks for a Windows app, and how PC Workman does each one",
+          "description": "How to check a Windows app before you run it: SHA-256, Sigstore, VirusTotal, Store signature, network, privileges. Real output, the Windows Sigstore error and its fix, an AI audit prompt, and a free-to-paid checklist for developers.",
+          "url": "https://pcworkman.dev/guides/verify-a-windows-app-before-you-run-it/",
+          "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://pcworkman.dev/guides/verify-a-windows-app-before-you-run-it/"
+          },
+          "datePublished": "2026-12-11T12:00:00+01:00",
+          "dateModified": "2026-12-11T12:00:00+01:00",
+          "inLanguage": "en",
+          "isAccessibleForFree": true,
+          "keywords": "verify Windows app, check download safe, SHA-256 Get-FileHash, Sigstore verify Windows, Failed to refresh TUF metadata, WinError 1314, VirusTotal PyInstaller false positive, Microsoft Store SignatureKind, code signing open source, security.txt, PC Workman security",
+          "author": {
+            "@type": "Person",
+            "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+            "name": "Marcin Firmuga",
+            "url": "https://pcworkman.dev/hck-labs/",
+            "sameAs": [
+              "https://github.com/HuckleR2003",
+              "https://linkedin.com/in/marcinfirmuga",
+              "https://x.com/hck_lab",
+              "https://orcid.org/0009-0005-4138-587X"
+            ]
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "HCK Labs",
+            "url": "https://pcworkman.dev/"
+          },
+          "image": "https://pcworkman.dev/assets/images/security/articles/verify-chain-en.webp",
+          "citation": [
+            "https://github.com/HuckleR2003/PC_Workman_HCK",
+            "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash",
+            "https://learn.microsoft.com/en-us/powershell/module/appx/get-appxpackage",
+            "https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation",
+            "https://learn.microsoft.com/en-us/azure/trusted-signing/faq",
+            "https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection",
+            "https://learn.microsoft.com/en-us/windows/win32/sbscs/application-manifests",
+            "https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns",
+            "https://www.microsoft.com/wdsi/filesubmission",
+            "https://docs.sigstore.dev/",
+            "https://github.com/sigstore/sigstore-python",
+            "https://docs.sigstore.dev/cosign/verifying/verify/",
+            "https://github.com/theupdateframework/python-tuf/pull/2851",
+            "https://pyinstaller.org/en/stable/bootloader-building.html",
+            "https://docs.github.com/en/actions/concepts/security/artifact-attestations",
+            "https://docs.github.com/en/code-security/code-scanning/introduction-to-code-scanning/about-code-scanning-with-codeql",
+            "https://github.com/ossf/scorecard/blob/main/docs/checks.md",
+            "https://www.bestpractices.dev/projects/11812",
+            "https://www.rfc-editor.org/rfc/rfc9116",
+            "https://reproducible-builds.org/docs/source-date-epoch/",
+            "https://cyclonedx-bom-tool.readthedocs.io/en/latest/usage.html",
+            "https://github.com/pypa/pip-audit",
+            "https://shop.certum.eu/open-source-code-signing-on-simplysign.html"
+          ],
+          "about": [
+            {
+              "@type": "SoftwareApplication",
+              "name": "PC Workman",
+              "operatingSystem": "Windows 10, Windows 11",
+              "applicationCategory": "UtilitiesApplication",
+              "url": "https://pcworkman.dev/"
+            }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "How do I check that PC Workman is safe before I install it?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Install it from the Microsoft Store, where Microsoft checks and signs every version, or for the ZIP from GitHub: compare its SHA-256 with the release notes using Get-FileHash, verify the Sigstore signature, and look the hash up on VirusTotal. Each takes under a minute, or an AI assistant like Claude Code can run all three."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Why does sigstore verify fail on Windows with \"Failed to refresh TUF metadata\"?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "sigstore-python downloads Sigstore's trust root with python-tuf, which creates a symbolic link, and Windows allows that only to administrators or with Developer Mode on (WinError 1314). Add --offline to verify with the trust root shipped in your installed sigstore package, after updating it with pip install -U sigstore."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Is the Microsoft Store version safer than the ZIP?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "It is the same program. The Store version is certified and signed by Microsoft (SignatureKind: Store) and updates itself, so you do not need the manual checks. The ZIP is signed with Sigstore and can be checked by hash and on VirusTotal."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Why do some antivirus engines flag Python programs?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Many Python programs, PC Workman included, are packed with PyInstaller, and malware authors use the same packer, so a few smaller engines sometimes flag it with generic labels. Read the engine names on VirusTotal: a generic machine-learning label from one small engine is different from Microsoft Defender naming a specific family."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can an AI assistant verify a download for me?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes, if it can run commands on your PC, like Claude Code or Codex: it can compute the hash, verify the Sigstore signature and read the VirusTotal report, and explain each result. Read each command before you allow it. A chat-only assistant can compare a hash you paste in."
+              }
+            }
+          ]
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "PC Workman",
+              "item": "https://pcworkman.dev/index_en.html"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Guides",
+              "item": "https://pcworkman.dev/guides/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Security",
+              "item": "https://pcworkman.dev/guides/security/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 4,
+              "name": "Verify, don't trust: 11 security checks for a Windows app, and how PC Workman does each one",
+              "item": "https://pcworkman.dev/guides/verify-a-windows-app-before-you-run-it/"
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body class="page-friday">
+
+    <nav class="global-topnav" id="globalTopnav" aria-label="Primary navigation">
+        <a class="gt-brand" href="/index_en.html">PC<span>_</span>Workman <span>/ guides</span></a>
+        <a class="gt-link gt-blog" href="/blog/">Blog</a>
+        <a class="gt-link gt-white" href="/SECURITY_report.html">Security</a>
+        <a class="gt-link gt-white" href="/download/">Download</a>
+        <a class="gt-link" href="/features/">Features</a>
+        <a class="gt-link gt-central" href="/central/">Central</a>
+        <a class="gt-link" href="/guides/">Articles / Guides</a>
+        <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
+        <a class="gt-link gt-me" href="/blog/profile.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">About me</a>
+        <span class="gt-sep"></span>
+        <span class="gt-spacer"></span>
+        <span class="gt-lang">
+            <a href="/guides/verify-a-windows-app-before-you-run-it/index_pl.html" data-lang="pl" lang="pl">PL</a>
+            <span class="gt-slash">/</span>
+            <a href="/guides/verify-a-windows-app-before-you-run-it/" class="active" data-lang="en" lang="en" aria-current="page">EN</a>
+        </span>
+    </nav>
+
+    <section class="hero">
+        <span class="day-badge day-friday">Security &amp; privacy &middot; For users and developers</span>
+        <h1>Verify, don&#x27;t trust: 11 security checks for a Windows app, and how PC Workman does each one</h1>
+        <p class="tagline">Most security pages ask you to trust them. This one gives you the commands, the real output from my PC and an AI prompt that runs the checks for you. Then it shows developers how to set up each check for their own app, from free to paid.</p>
+    </section>
+
+    <main class="article">
+        <div class="meta">
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-12-11</span><span>&middot;</span><span>14 min read</span>
+        </div>
+
+        <div class="quick">
+            <b class="h">Short answer</b>
+            <p><b>A Windows app is worth trusting when you can check it without trusting its author.</b> For PC Workman that takes about two minutes, and you can do it by hand or let an AI assistant do it for you:</p>
+            <ul>
+                <li><b>By hand:</b> compare the SHA-256 with the release notes, verify the Sigstore signature, look the hash up on VirusTotal. Or install from the Microsoft Store, where Microsoft checks and signs every version.</li>
+                <li><b>Automatically:</b> paste <a href="#ai">one prompt</a> into Claude Code, Codex or a similar assistant that can run commands. It does the same checks and explains each result.</li>
+                <li><b>If you build apps:</b> every check below ends with how to set it up for your own program, and <a href="#dev">the order to do it in</a>, from free to paid.</li>
+            </ul>
+            <p>All terminal output on this page is real, from my PC on 11 December 2026, including the error you will probably hit on Windows.</p>
+        </div>
+
+        <nav class="series-nav" aria-label="Security series">
+            <a href="/guides/security/">Security series</a>
+            <a class="on" href="/guides/verify-a-windows-app-before-you-run-it/">Verify an app</a>
+            <a href="/guides/what-every-button-does/">What every button does</a>
+            <a href="/guides/pc-workman-fully-offline/">Fully offline</a>
+            <a href="/guides/monitor-school-office-pcs-without-spying/">Central: monitoring without spying</a>
+        </nav>
+
+        <div class="toc">
+            <b>In this guide</b>
+            <ol>
+                <li><a href="#why">Where this came from</a></li>
+                <li><a href="#chain">One download, five independent checks</a></li>
+                <li><a href="#checks">The 11 checks, one by one</a></li>
+                <li><a href="#ai">Manual or automatic: the AI audit prompt</a></li>
+                <li><a href="#dev">For developers: the order to do it in</a></li>
+                <li><a href="#limits">What all of this does not prove</a></li>
+                <li><a href="#faq">Short answers</a></li>
+                <li><a href="#sources">Sources</a></li>
+            </ol>
+        </div>
+
+        <h2 id="why">Where this came from</h2>
+        <p>In January 2026 I wrote two posts on Medium: how I check PC Workman before every release, and how Sigstore proves a file really comes from me. They are <a href="/guides/security/#origins">the start of this series</a>. Eleven months later a lot has changed. The Sigstore command is different, PC Workman is in the Microsoft Store, the licence is GPL-3.0, and the release process has more steps. This is the updated version.</p>
+        <p>The rule I write by: <b>a claim you cannot check is marketing.</b> "Safe", "clean" and "trusted" on a download page cost nothing to write. So every check below has four parts: what I do, how you check it yourself, what it does not prove, and how a developer sets up the same thing for their own app.</p>
+        <p>One more honest thing. Almost nobody will type <code>sigstore verify</code> into PowerShell, and I do not expect you to. That is why there is a second way: an AI assistant can run every check for you and explain it. Manual or automatic, your choice.</p>
+
+        <h2 id="chain">One download, five independent checks</h2>
+        <p>The first five checks are about the file you downloaded. What matters is who does each one: Microsoft, a hash function, Sigstore's public log, 65 antivirus companies. None of them is me, so none of them depends on believing me.</p>
+
+            <figure class="shot">
+                <img src="/assets/images/security/articles/verify-chain-en.webp" width="2000" height="820" loading="lazy" alt="Diagram: official source, SHA-256, Sigstore signature, public log, VirusTotal. If any check fails, do not run the file. The Store version is signed by Microsoft.">
+                <figcaption>The chain for the ZIP from GitHub or SourceForge. The Store version is checked and signed by Microsoft instead.</figcaption>
+            </figure>
+
+        <h2 id="checks">The 11 checks, one by one</h2>
+
+        <section class="check" id="c1">
+            <h3>1. It comes from an official source</h3>
+            <div class="grid">
+                <div class="g-do"><b class="lbl">What I do</b><p>PC Workman is published in three places: the <a href="https://apps.microsoft.com/detail/9PGW6WS2N50V" rel="noopener" target="_blank">Microsoft Store</a>, <a href="https://github.com/HuckleR2003/PC_Workman_HCK/releases" rel="noopener" target="_blank">GitHub Releases</a> and <a href="https://sourceforge.net/projects/pc-workman-hck/" rel="noopener" target="_blank">SourceForge</a>. The <a href="/download/">download page</a> lists them. A copy from any other download site is not from me.</p></div>
+                <div class="g-you"><b class="lbl">How you check</b><p>Look at the address you downloaded from. It should start with <code>apps.microsoft.com/detail/9PGW6WS2N50V</code>, <code>github.com/HuckleR2003/PC_Workman_HCK</code> or <code>sourceforge.net/projects/pc-workman-hck</code>.</p></div>
+                <div class="g-not"><b class="lbl">What it does not prove</b><p>An official account can be broken into. That is why the next checks do not depend on any website, mine included.</p></div>
+                <div class="g-dev"><b class="lbl">For your own app</b><p>One page that lists every official source, linked from your README and your site. If you know of sites that repackage your app, name them as not official.</p></div>
+            </div>
+        </section>
+
+        <section class="check" id="c2">
+            <h3>2. The file is exactly the one I released (SHA-256)</h3>
+            <div class="grid">
+                <div class="g-do"><b class="lbl">What I do</b><p>Every GitHub release lists the SHA-256 of the ZIP, and the <a href="/SECURITY_report.html#verify">Security Center</a> repeats it. Two places I control, so a fake would have to change both.</p></div>
+                <div class="g-you"><b class="lbl">How you check</b><p>In PowerShell, in the folder with the ZIP:</p><pre class="cmd">Get-FileHash .\PC_Workman_HCK_1.9.8.zip -Algorithm SHA256</pre><p>The result must match the release notes character by character (upper or lower case does not matter).</p></div>
+                <div class="g-not"><b class="lbl">What it does not prove</b><p>Only that your file is the same as the one in the notes. Someone who controls the release page could change the file and the hash together. Check 3 closes that gap.</p></div>
+                <div class="g-dev"><b class="lbl">For your own app</b><p>Compute it in your release script (<code>Get-FileHash</code> or <code>sha256sum</code>), paste it into the release notes, and publish it in a second place you control.</p></div>
+            </div>
+            <figure class="shot">
+                <img src="/assets/images/security/articles/term-hash-1.9.8.webp" width="1900" height="340" loading="lazy" alt="PowerShell: Get-FileHash on PC_Workman_HCK_1.9.8.zip returns AD07DFFC...C40F">
+                <figcaption>Real output, 11 December 2026. The hash matches the v1.9.8 release notes and the Security Center.</figcaption>
+            </figure>
+        </section>
+
+        <section class="check" id="c3">
+            <h3>3. I signed it, and the world can see when (Sigstore)</h3>
+            <div class="grid">
+                <div class="g-do"><b class="lbl">What I do</b><p>The v1.9.8 ZIP has a Sigstore bundle, <code>PC_Workman_HCK_1.9.8.zip.sigstore.json</code>. Sigstore is keyless: I log in with my Google account, Sigstore issues a certificate for that identity that is valid for minutes, and the signature is written into Rekor, a public log nobody can edit afterwards. Not every 2026 release had a bundle: 1.9.0 and 1.9.3 did not. For those, use checks 2 and 4.</p></div>
+                <div class="g-you"><b class="lbl">How you check</b><p>Download the ZIP and its <code>.sigstore.json</code> from the same release, then:</p><pre class="cmd">py -m pip install sigstore
+py -m sigstore verify identity PC_Workman_HCK_1.9.8.zip `
+  --bundle PC_Workman_HCK_1.9.8.zip.sigstore.json `
+  --cert-identity firmuga.marcin.s@gmail.com `
+  --cert-oidc-issuer https://accounts.google.com</pre><p>The last line must be <b>OK</b>. Then open <a href="https://search.sigstore.dev/?logIndex=4287585754" rel="noopener" target="_blank">log entry 4287585754</a>. Anyone can also search the log for my e-mail and see every file ever signed with it, so a fake signed in my name would be public too.</p></div>
+                <div class="g-not"><b class="lbl">What it does not prove</b><p>That the code is safe. It proves who signed and that nothing changed since. The identity is a personal Google account, not a company certificate, so the signature is only as strong as that account's security.</p></div>
+                <div class="g-dev"><b class="lbl">For your own app</b><p><code>py -m sigstore sign yourapp.zip</code> opens a browser login and writes <code>yourapp.zip.sigstore.json</code>; upload both. Better still, sign in GitHub Actions, so the identity is your release workflow rather than your inbox. PC Workman still signs on my PC; moving that into CI is not done yet.</p></div>
+            </div>
+            <figure class="shot">
+                <img src="/assets/images/security/articles/term-sigstore-1.9.8.webp" width="1900" height="802" loading="lazy" alt="PowerShell: sigstore verify fails with Failed to refresh TUF metadata, then succeeds with --offline and prints OK: PC_Workman_HCK_1.9.8.zip">
+                <figcaption>Real output, 11 December 2026. First try: the Windows error almost everyone gets. Second try with --offline: OK.</figcaption>
+            </figure>
+            <div class="honest">
+                <b class="h">The Windows gotcha, explained</b>
+                <p><b>"Failed to refresh TUF metadata"</b> does not mean the file is bad. Before verifying, sigstore-python downloads Sigstore's current trust root with a library called python-tuf, and that library creates a symbolic link. Windows lets only administrators, or PCs with Developer Mode on, create symbolic links, so the step fails (with <code>--verbose</code> you see <code>WinError 1314</code>). The python-tuf maintainers describe the same problem in <a href="https://github.com/theupdateframework/python-tuf/pull/2851" rel="noopener" target="_blank">pull request 2851</a>.</p>
+                <p><b>The fix:</b> add <code>--offline</code>. The check then uses the trust root that came with your installed sigstore package instead of downloading the newest one. The math is the same; what you skip is news from after your package was released, such as a key change. So run <code>py -m pip install -U sigstore</code> first. The other way is Sigstore's own tool, cosign: <a href="https://docs.sigstore.dev/cosign/verifying/verify/" rel="noopener" target="_blank"><code>cosign verify-blob</code></a> with the same identity and issuer. I have not tested cosign on Windows for this article.</p>
+            </div>
+            <figure class="shot">
+                <a href="https://search.sigstore.dev/?logIndex=4287585754" rel="noopener" target="_blank"><img src="/assets/images/security/sigstore-rekor-1.9.8.webp" width="1000" height="356" loading="lazy" alt="Sigstore Rekor public log entry 4287585754 with the SHA-256 of the v1.9.8 ZIP"></a>
+                <figcaption>Rekor entry 4287585754: the SHA-256 of the v1.9.8 ZIP and the time it was signed. Click to open the live entry.</figcaption>
+            </figure>
+        </section>
+
+        <section class="check" id="c4">
+            <h3>4. 65 antivirus engines agree (VirusTotal)</h3>
+            <div class="grid">
+                <div class="g-do"><b class="lbl">What I do</b><p>Every release ZIP goes to VirusTotal. For v1.9.8: 0 of 65 engines flagged it (7 December 2026).</p></div>
+                <div class="g-you"><b class="lbl">How you check</b><p>You do not even need to upload anything: open <a href="https://www.virustotal.com/gui/file/ad07dffc38590966a7703aafe3d410fd85d6ceec99cebd4bdd9b6290c0b5c40f" rel="noopener" target="_blank">the report by hash</a>, or paste the SHA-256 from check 2 into the search on virustotal.com.</p></div>
+                <div class="g-not"><b class="lbl">What it does not prove</b><p>0 detections means no engine recognised known malware, not that a file is harmless; a brand-new threat can also score 0. The reverse happens too: programs built with PyInstaller, like PC Workman, sometimes get one or two hits from smaller engines, because malware authors use the same packer. Read the names. A generic machine-learning label from one small engine is not the same as Microsoft Defender naming a specific family.</p></div>
+                <div class="g-dev"><b class="lbl">For your own app</b><p>Link the report in every release note. For false positives, submit the file to Microsoft as a developer at <a href="https://www.microsoft.com/wdsi/filesubmission" rel="noopener" target="_blank">microsoft.com/wdsi/filesubmission</a> and to the vendor that flagged it. With PyInstaller, <a href="https://pyinstaller.org/en/stable/bootloader-building.html" rel="noopener" target="_blank">building the bootloader yourself</a> is the most common advice, because your exe stops sharing bytes with every other PyInstaller file.</p></div>
+            </div>
+            <figure class="shot">
+                <a href="https://www.virustotal.com/gui/file/ad07dffc38590966a7703aafe3d410fd85d6ceec99cebd4bdd9b6290c0b5c40f" rel="noopener" target="_blank"><img src="/assets/images/security/virustotal-1.9.8.webp" width="1000" height="517" loading="lazy" alt="VirusTotal report for PC_Workman_HCK_1.9.8.zip: 0 of 65 security vendors flagged the file"></a>
+                <figcaption>VirusTotal, 7 December 2026: 0 of 65 for the exact v1.9.8 ZIP. Click to open the live report.</figcaption>
+            </figure>
+        </section>
+
+        <section class="check" id="c5">
+            <h3>5. Microsoft signed the Store version</h3>
+            <div class="grid">
+                <div class="g-do"><b class="lbl">What I do</b><p>The Store version is the same program packaged as MSIX. Microsoft certifies every submission and signs the package with its own certificate. Microsoft's documentation says Store apps are never subject to SmartScreen download warnings.</p></div>
+                <div class="g-you"><b class="lbl">How you check</b><p>With the Store version installed, in PowerShell:</p><pre class="cmd">Get-AppxPackage -Name MarcinHCKFirmuga.PCWorkman |
+  Select-Object Name, Version, SignatureKind, Publisher | Format-List</pre><p><code>SignatureKind : Store</code> means the package carries the Microsoft Store signature. A package you sideload yourself would say <code>Developer</code> instead.</p></div>
+                <div class="g-not"><b class="lbl">What it does not prove</b><p>Store certification is automated testing and a policy review, not a reading of every line of code.</p></div>
+                <div class="g-dev"><b class="lbl">For your own app</b><p>The Store signs your MSIX for you, so this channel needs no certificate of your own. Outside the Store, an unsigned file starts from zero SmartScreen reputation with every new version.</p></div>
+            </div>
+            <figure class="shot">
+                <img src="/assets/images/security/articles/term-store-signature.webp" width="1900" height="424" loading="lazy" alt="PowerShell: Get-AppxPackage shows Name MarcinHCKFirmuga.PCWorkman, Version 1.9.8.0, SignatureKind Store">
+                <figcaption>Real output, 11 December 2026, from a PC with the Store version installed.</figcaption>
+            </figure>
+        </section>
+
+        <section class="check" id="c6">
+            <h3>6. You can read every line (GPL-3.0)</h3>
+            <div class="grid">
+                <div class="g-do"><b class="lbl">What I do</b><p>All of PC Workman's code is on <a href="https://github.com/HuckleR2003/PC_Workman_HCK" rel="noopener" target="_blank">GitHub</a> under GPL-3.0. The files that answer the usual worries are short: <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/network.py" rel="noopener" target="_blank">core/network.py</a> (every connection), <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/telemetry.py" rel="noopener" target="_blank">core/telemetry.py</a> (what is sent), <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/protected_processes.py" rel="noopener" target="_blank">core/protected_processes.py</a> (what is never touched).</p></div>
+                <div class="g-you"><b class="lbl">How you check</b><p>Open the files above. You do not need to be a programmer: paste one into an AI assistant and ask what it sends and where.</p></div>
+                <div class="g-not"><b class="lbl">What it does not prove</b><p>The ZIP is built on my PC with PyInstaller, and the builds are not reproducible yet. So nobody can prove byte for byte that the exe came from a given commit. If that matters to you, run it from the source code instead; the README explains how.</p></div>
+                <div class="g-dev"><b class="lbl">For your own app</b><p>Build releases in CI and attach <a href="https://docs.github.com/en/actions/concepts/security/artifact-attestations" rel="noopener" target="_blank">artifact attestations</a>, which link each file to the workflow and commit that built it (<code>gh attestation verify</code>). Set <a href="https://reproducible-builds.org/docs/source-date-epoch/" rel="noopener" target="_blank">SOURCE_DATE_EPOCH</a> so two builds of one commit can match.</p></div>
+            </div>
+        </section>
+
+        <section class="check" id="c7">
+            <h3>7. Machines check the code on every change</h3>
+            <div class="grid">
+                <div class="g-do"><b class="lbl">What I do</b><p>Two GitHub Actions workflows anyone can open: <b>Automated Tests</b> runs more than 1,000 tests on Windows with Python 3.9 to 3.14 on every push to main, and <b>CodeQL</b> scans the code for known security patterns.</p></div>
+                <div class="g-you"><b class="lbl">How you check</b><p>The <a href="https://github.com/HuckleR2003/PC_Workman_HCK/actions" rel="noopener" target="_blank">Actions tab</a> shows every run and its result. The workflow files are in <code>.github/workflows</code>.</p></div>
+                <div class="g-not"><b class="lbl">What it does not prove</b><p>Tests check what I thought to test, and CodeQL finds known patterns, not logic mistakes. Two items are honestly open: the <a href="https://www.bestpractices.dev/projects/11812" rel="noopener" target="_blank">OpenSSF Best Practices badge</a> has stood at 25% since January, and OpenSSF Scorecard has never run on the repository.</p></div>
+                <div class="g-dev"><b class="lbl">For your own app</b><p>For a public repository, CodeQL, Dependabot alerts and secret scanning with push protection are switches in Settings, under Code security. Add the <a href="https://github.com/ossf/scorecard/blob/main/docs/checks.md" rel="noopener" target="_blank">OpenSSF Scorecard</a> action and fill in the Best Practices questionnaire; both show users your weak spots before an attacker finds them.</p></div>
+            </div>
+            <figure class="shot">
+                <a href="https://www.bestpractices.dev/projects/11812" rel="noopener" target="_blank"><img src="/assets/images/security/openssf-best-practices.webp" width="1000" height="280" loading="lazy" alt="OpenSSF Best Practices page for PC_Workman_HCK, in progress at 25 percent"></a>
+                <figcaption>The OpenSSF Best Practices badge: in progress, 25%. Shown here on purpose: an open item you can see beats a badge you cannot check.</figcaption>
+            </figure>
+        </section>
+
+        <section class="check" id="c8">
+            <h3>8. You can see every connection it makes</h3>
+            <div class="grid">
+                <div class="g-do"><b class="lbl">What I do</b><p>PC Workman listens on no network port, so nothing on your network can connect to it. Outgoing connections: the update check to GitHub, the anonymous hardware snapshot described field by field in the <a href="/privacy_en.html">privacy policy</a>, and the internet test of hck_GPT when you ask for it. Two connections never leave your PC: the sensor reader and the optional local AI, both on 127.0.0.1. One switch, Network Access in Settings, stops everything outgoing.</p></div>
+                <div class="g-you"><b class="lbl">How you check</b><p>Without trusting me: open Resource Monitor (<code>resmon</code>), Network tab, tick <code>PC Workman HCK.exe</code>. Or in PowerShell:</p><pre class="cmd">$p = (Get-Process -Name "PC Workman HCK").Id
+Get-NetTCPConnection -OwningProcess $p
+Get-NetTCPConnection -OwningProcess $p -State Listen</pre><p>The last command should return nothing: no listening port.</p></div>
+                <div class="g-not"><b class="lbl">What it does not prove</b><p>You see where it connects, not what it sends, because the traffic is encrypted. For the content, read <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/telemetry.py" rel="noopener" target="_blank">core/telemetry.py</a> and the server code that receives it, <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/cloudflare/telemetry-worker.js" rel="noopener" target="_blank">cloudflare/telemetry-worker.js</a>, which stores no IP address.</p></div>
+                <div class="g-dev"><b class="lbl">For your own app</b><p>Send every outgoing request through one function that checks your switch, then search your code for <code>urllib</code>, <code>requests</code> and <code>socket</code> to prove nothing goes around it. Publish the list of fields you send.</p></div>
+            </div>
+            <div class="pcw-choice" role="note" style="margin:.9rem 0;padding:.6rem .9rem;border-left:3px solid #10b981;background:#0b2a22;border-radius:6px;color:#cdeee0;font-size:.86rem;line-height:1.55"><b style="color:#34d399">Your choice.</b> An anonymous, encrypted snapshot of hardware models such as CPU, GPU and motherboard helps improve PC Workman. One click turns it off in the welcome window (2.0.0) or in Settings, and Network Access off makes it fully offline. <a href="/guides/pc-workman-fully-offline/" style="color:#6ee7b7">How it works &rarr;</a></div>
+        </section>
+
+        <section class="check" id="c9">
+            <h3>9. It runs without administrator rights</h3>
+            <div class="grid">
+                <div class="g-do"><b class="lbl">What I do</b><p>PC Workman runs as a normal user. It asks for administrator rights only if you turn on <b>Settings, General, Run as administrator</b>, which is off by default and does not apply to the Store version. Without it, a few readings are limited, and the app says so instead of guessing.</p></div>
+                <div class="g-you"><b class="lbl">How you check</b><p>Task Manager, Details tab, right-click a column header, Select columns, tick <b>Elevated</b>. For <code>PC Workman HCK.exe</code> it should say <b>No</b>.</p></div>
+                <div class="g-not"><b class="lbl">What it does not prove</b><p>A normal-user program can still read and change your own files. What it may change is a separate set of rules: <a href="/guides/how-pc-workman-keeps-optimization-safe/">how PC Workman keeps optimization safe</a>.</p></div>
+                <div class="g-dev"><b class="lbl">For your own app</b><p>Ship with <a href="https://learn.microsoft.com/en-us/windows/win32/sbscs/application-manifests" rel="noopener" target="_blank"><code>requestedExecutionLevel</code></a> set to <code>asInvoker</code>, and ask for elevation only for the one action that needs it.</p></div>
+            </div>
+        </section>
+
+        <section class="check" id="c10">
+            <h3>10. Its start with Windows is in plain sight</h3>
+            <div class="grid">
+                <div class="g-do"><b class="lbl">What I do</b><p>Start with Windows is one visible entry: a value named <code>PC_Workman_HCK</code> in your user's Run key, the same list Task Manager shows. The Store version uses the startup task that Windows manages. No service, no hidden scheduled task.</p></div>
+                <div class="g-you"><b class="lbl">How you check</b><p>Task Manager, Startup apps. Or <code>Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run</code>. To see every autostart place on your PC at once, Microsoft's free <a href="https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns" rel="noopener" target="_blank">Autoruns</a>.</p></div>
+                <div class="g-not"><b class="lbl">What it does not prove</b><p>That it is the only program starting with your PC; that is what the tools on the left are for.</p></div>
+                <div class="g-dev"><b class="lbl">For your own app</b><p>Use the places users can see and switch off: the Run key or, in MSIX, a StartupTask. Never a hidden service or scheduled task.</p></div>
+            </div>
+        </section>
+
+        <section class="check" id="c11">
+            <h3>11. There is a way to report a problem privately</h3>
+            <div class="grid">
+                <div class="g-do"><b class="lbl">What I do</b><p><a href="https://pcworkman.dev/.well-known/security.txt" rel="noopener" target="_blank">security.txt</a> in the standard place (<a href="https://www.rfc-editor.org/rfc/rfc9116" rel="noopener" target="_blank">RFC 9116</a>), a <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/SECURITY.md" rel="noopener" target="_blank">SECURITY.md</a> with supported versions, and GitHub private vulnerability reporting.</p></div>
+                <div class="g-you"><b class="lbl">How you check</b><p>Open the links on the left, or the <a href="https://github.com/HuckleR2003/PC_Workman_HCK/security" rel="noopener" target="_blank">Security tab</a> on GitHub, which has the <b>Report a vulnerability</b> button.</p></div>
+                <div class="g-not"><b class="lbl">What it does not prove</b><p>How fast I fix things; that is a promise, and the CHANGELOG is the record.</p></div>
+                <div class="g-dev"><b class="lbl">For your own app</b><p>security.txt takes five minutes: only <code>Contact</code> and <code>Expires</code> are required. Turn on private vulnerability reporting in the repository settings.</p></div>
+            </div>
+        </section>
+
+        <h2 id="ai">Manual or automatic: the AI audit prompt</h2>
+        <p>If you use an AI assistant that can run commands on your PC, such as Claude Code or OpenAI's Codex, paste this. It runs checks 2 to 4 and explains every result. The terminal screenshots above come from exactly this kind of run with Claude Code on my PC.</p>
+        <pre class="prompt">I downloaded PC_Workman_HCK_1.9.8.zip from https://github.com/HuckleR2003/PC_Workman_HCK/releases/tag/v1.9.8
+into my Downloads folder. Please audit it step by step and explain every result in plain words.
+Do not unpack or run the program. Ask me before you install anything.
+
+1. Compute the SHA-256 of the ZIP and compare it with the hash in the v1.9.8 release notes.
+2. Download PC_Workman_HCK_1.9.8.zip.sigstore.json from the same release and verify the ZIP with
+   sigstore-python: identity firmuga.marcin.s@gmail.com, issuer https://accounts.google.com.
+   If it fails on Windows with "Failed to refresh TUF metadata", retry with --offline and tell me
+   what offline mode skips.
+3. Open the Sigstore public log (Rekor) entry for this signature and tell me when it was signed.
+4. Look up the SHA-256 on VirusTotal and summarise the result.
+5. Tell me what these checks do NOT prove.</pre>
+        <p>Two rules. Read each command before you allow it; a good assistant asks before installing sigstore. And an assistant without access to your PC can still help: run <code>Get-FileHash</code> yourself, paste the output, and ask it to compare it with the release notes.</p>
+
+        <h2 id="dev">For developers: the order to do it in</h2>
+        <p>You do not need money to start. Most of this list is free, and the first half takes one evening.</p>
+        <div class="tw"><table class="t">
+            <tr><th>Step</th><th>Cost</th><th>What your users get</th><th>PC Workman</th></tr>
+            <tr><td>Official sources page, SHA-256 in release notes</td><td>Free</td><td>Check 1 and 2</td><td>Done</td></tr>
+            <tr><td>security.txt, SECURITY.md, private vulnerability reporting</td><td>Free</td><td>A safe way to report</td><td>Done</td></tr>
+            <tr><td>Sigstore signature with every release</td><td>Free</td><td>Proof of who signed, public log</td><td>Done (v1.9.8)</td></tr>
+            <tr><td>CodeQL, Dependabot, secret scanning, tests in CI</td><td>Free for public repositories</td><td>Machines checking each change</td><td>CodeQL and tests</td></tr>
+            <tr><td>VirusTotal link in each release</td><td>Free</td><td>Check 4 in one click</td><td>Done</td></tr>
+            <tr><td>One network switch, published field list</td><td>Your time</td><td>Check 8</td><td>Done</td></tr>
+            <tr><td>Microsoft Store (MSIX)</td><td>Store account</td><td>Microsoft signature, no SmartScreen warnings</td><td>Done</td></tr>
+            <tr><td>Code-signing certificate for the ZIP</td><td>Paid</td><td>Your name in Windows prompts, reputation that carries over</td><td>Not yet</td></tr>
+            <tr><td>CI builds with attestations, SBOM, pip-audit, Scorecard</td><td>Free</td><td>Proof the file came from the code</td><td>Not yet</td></tr>
+        </table></div>
+        <p>On certificates, two things I learned in research. Microsoft's own service, Azure Artifact Signing (formerly Trusted Signing), accepts individual developers only from the US and Canada, according to its <a href="https://learn.microsoft.com/en-us/azure/trusted-signing/faq" rel="noopener" target="_blank">FAQ</a>. And according to Microsoft's <a href="https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation" rel="noopener" target="_blank">SmartScreen documentation</a>, an expensive EV certificate no longer skips SmartScreen; reputation grows with clean downloads either way. For an open source developer in Europe, <a href="https://shop.certum.eu/open-source-code-signing-on-simplysign.html" rel="noopener" target="_blank">Certum's Open Source Code Signing</a> is the option I am looking at. For the SBOM and dependency steps: <a href="https://cyclonedx-bom-tool.readthedocs.io/en/latest/usage.html" rel="noopener" target="_blank">cyclonedx-py</a> and <a href="https://github.com/pypa/pip-audit" rel="noopener" target="_blank">pip-audit</a>.</p>
+
+        <h2 id="limits">What all of this does not prove</h2>
+        <ul>
+            <li><b>That there are no bugs.</b> Checks prove where a file came from, not that its code is perfect. The CHANGELOG lists the bugs I found and fixed, including security ones.</li>
+            <li><b>That my accounts can never be stolen.</b> The signature is tied to my Google account, the releases to my GitHub account. The public log makes misuse visible; it does not make it impossible.</li>
+            <li><b>That the exe equals the source.</b> Not until the builds are reproducible.</li>
+        </ul>
+        <p>What it does prove: if any check fails, something is wrong, and you know it before the program runs. If that happens, do not run the file, and tell me where you got it: <a href="/SECURITY_report.html#report">how to report</a>.</p>
+
+        <h2 id="faq">Short answers</h2>
+        <h3>How do I check that PC Workman is safe before I install it?</h3>
+        <p>Install it from the Microsoft Store, where Microsoft checks and signs every version, or for the ZIP from GitHub: compare its SHA-256 with the release notes using Get-FileHash, verify the Sigstore signature, and look the hash up on VirusTotal. Each takes under a minute, or an AI assistant like Claude Code can run all three.</p>
+        <h3>Why does sigstore verify fail on Windows with &quot;Failed to refresh TUF metadata&quot;?</h3>
+        <p>sigstore-python downloads Sigstore's trust root with python-tuf, which creates a symbolic link, and Windows allows that only to administrators or with Developer Mode on (WinError 1314). Add --offline to verify with the trust root shipped in your installed sigstore package, after updating it with pip install -U sigstore.</p>
+        <h3>Is the Microsoft Store version safer than the ZIP?</h3>
+        <p>It is the same program. The Store version is certified and signed by Microsoft (SignatureKind: Store) and updates itself, so you do not need the manual checks. The ZIP is signed with Sigstore and can be checked by hash and on VirusTotal.</p>
+        <h3>Why do some antivirus engines flag Python programs?</h3>
+        <p>Many Python programs, PC Workman included, are packed with PyInstaller, and malware authors use the same packer, so a few smaller engines sometimes flag it with generic labels. Read the engine names on VirusTotal: a generic machine-learning label from one small engine is different from Microsoft Defender naming a specific family.</p>
+        <h3>Can an AI assistant verify a download for me?</h3>
+        <p>Yes, if it can run commands on your PC, like Claude Code or Codex: it can compute the hash, verify the Sigstore signature and read the VirusTotal report, and explain each result. Read each command before you allow it. A chat-only assistant can compare a hash you paste in.</p>
+
+        <h2 id="sources">Sources</h2>
+        <ul class="sources">
+            <li>PC Workman: <a href="https://github.com/HuckleR2003/PC_Workman_HCK" rel="noopener" target="_blank">source code (GPL-3.0)</a>, <a href="https://github.com/HuckleR2003/PC_Workman_HCK/releases/tag/v1.9.8" rel="noopener" target="_blank">release v1.9.8</a>, <a href="/SECURITY_report.html">Security Center</a>, <a href="/privacy_en.html">privacy policy</a></li>
+            <li>Microsoft Learn, <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash" rel="noopener" target="_blank">Get-FileHash</a></li>
+            <li>Microsoft Learn, <a href="https://learn.microsoft.com/en-us/powershell/module/appx/get-appxpackage" rel="noopener" target="_blank">Get-AppxPackage (SignatureKind)</a></li>
+            <li>Microsoft Learn, <a href="https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation" rel="noopener" target="_blank">SmartScreen reputation for Windows app developers</a></li>
+            <li>Microsoft Learn, <a href="https://learn.microsoft.com/en-us/azure/trusted-signing/faq" rel="noopener" target="_blank">Artifact Signing (Trusted Signing) FAQ</a></li>
+            <li>Microsoft Learn, <a href="https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection" rel="noopener" target="_blank">Get-NetTCPConnection</a></li>
+            <li>Microsoft Learn, <a href="https://learn.microsoft.com/en-us/windows/win32/sbscs/application-manifests" rel="noopener" target="_blank">Application manifests (requestedExecutionLevel)</a></li>
+            <li>Microsoft Sysinternals, <a href="https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns" rel="noopener" target="_blank">Autoruns</a></li>
+            <li>Microsoft, <a href="https://www.microsoft.com/wdsi/filesubmission" rel="noopener" target="_blank">Submit a file for malware analysis</a></li>
+            <li>Sigstore, <a href="https://docs.sigstore.dev/" rel="noopener" target="_blank">Sigstore documentation</a></li>
+            <li>Sigstore, <a href="https://github.com/sigstore/sigstore-python" rel="noopener" target="_blank">sigstore-python</a></li>
+            <li>Sigstore, <a href="https://docs.sigstore.dev/cosign/verifying/verify/" rel="noopener" target="_blank">Verifying signatures with cosign</a></li>
+            <li>python-tuf, <a href="https://github.com/theupdateframework/python-tuf/pull/2851" rel="noopener" target="_blank">pull request 2851 (symlink on Windows)</a></li>
+            <li>PyInstaller, <a href="https://pyinstaller.org/en/stable/bootloader-building.html" rel="noopener" target="_blank">Building the bootloader</a></li>
+            <li>GitHub Docs, <a href="https://docs.github.com/en/actions/concepts/security/artifact-attestations" rel="noopener" target="_blank">Artifact attestations</a></li>
+            <li>GitHub Docs, <a href="https://docs.github.com/en/code-security/code-scanning/introduction-to-code-scanning/about-code-scanning-with-codeql" rel="noopener" target="_blank">About code scanning with CodeQL</a></li>
+            <li>OpenSSF, <a href="https://github.com/ossf/scorecard/blob/main/docs/checks.md" rel="noopener" target="_blank">Scorecard checks</a></li>
+            <li>OpenSSF, <a href="https://www.bestpractices.dev/projects/11812" rel="noopener" target="_blank">Best Practices badge, PC_Workman_HCK</a></li>
+            <li>IETF, <a href="https://www.rfc-editor.org/rfc/rfc9116" rel="noopener" target="_blank">RFC 9116, security.txt</a></li>
+            <li>Reproducible Builds, <a href="https://reproducible-builds.org/docs/source-date-epoch/" rel="noopener" target="_blank">SOURCE_DATE_EPOCH</a></li>
+            <li>CycloneDX, <a href="https://cyclonedx-bom-tool.readthedocs.io/en/latest/usage.html" rel="noopener" target="_blank">cyclonedx-py</a></li>
+            <li>PyPA, <a href="https://github.com/pypa/pip-audit" rel="noopener" target="_blank">pip-audit</a></li>
+            <li>Certum, <a href="https://shop.certum.eu/open-source-code-signing-on-simplysign.html" rel="noopener" target="_blank">Open Source Code Signing in the cloud</a></li>
+        </ul>
+        <nav class="guide-related" aria-label="Keep reading">
+            <h2>Keep reading</h2>
+            <ul>
+                <li><a href="/guides/security/">The security series: all articles and what we read</a></li>
+                <li><a href="/guides/what-every-button-does/">What every PC Workman button really changes, and how to undo it</a></li>
+                <li><a href="/guides/pc-workman-fully-offline/">PC Workman, fully local: every connection and the switches that stop it</a></li>
+                <li><a href="/guides/monitor-school-office-pcs-without-spying/">Monitoring school and office PCs without spying: the PC Workman Central design</a></li>
+                <li><a href="/guides/how-pc-workman-keeps-optimization-safe/">How PC Workman keeps cleanup and optimization safe</a></li>
+                <li><a href="/guides/are-pc-cleaners-safe/">Are PC cleaners and optimizers safe? 10 rules a safe one follows</a></li>
+                <li><a href="/SECURITY_report.html">Security Center: sources, signatures, reports</a></li>
+            </ul>
+        </nav>
+
+        <div class="guide-cta">
+            <b>Check it, then decide.</b> PC Workman is free and open source: the Microsoft Store version is signed by Microsoft, the ZIP by Sigstore. <a href="/download/">Download PC Workman for Windows</a>, or start with the <a href="/SECURITY_report.html">Security Center</a>.
+        </div>
+
+        <div class="author-card">
+            <a class="avatar-link" href="/blog/profile.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="/blog/profile.html">Marcin Firmuga</a></h4>
+                <div class="role">Developer of PC Workman &middot; HCK_Labs</div>
+                <p>A download page that says "safe" costs nothing. A page that hands you the commands, my real output and the one error you will hit costs an afternoon, and it is the only kind I would trust myself.</p>
+                <div class="author-links">
+                    <a href="/hck-labs/">HCK Labs</a>
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="/guides/security/">Security series</a> &middot; <a href="/guides/">Guides</a> &middot; <a href="/index_en.html">PC Workman</a> &middot; <a href="/download/">Download</a></p>
+    </footer>
+    <script src="/assets/js/topnav.js"></script>
+</body>
+</html>
