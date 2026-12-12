@@ -11,10 +11,10 @@
     <meta property="og:url" content="https://pcworkman.dev/privacy_en">
     <meta property="og:type" content="website">
     <meta property="og:title" content="PC Workman - Privacy Policy">
-    <meta property="og:description" content="Local-first, no account, no cloud. One anonymous hardware snapshot can be sent, its exact contents are listed here, and one switch turns it off.">
+    <meta property="og:description" content="Local-first, no account, no cloud. One anonymous hardware snapshot, at most once a day: part models and versions, never usage. Its exact contents are listed here, and one switch turns it off.">
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <meta name="description" content="PC Workman privacy policy in plain words: what stays on your PC, the one anonymous snapshot that can be sent, what the app changes on your PC, and your rights.">
+    <meta name="description" content="PC Workman privacy policy in plain words: what stays on your PC, the one anonymous hardware snapshot (no usage, at most once a day), what the app changes on your PC, and your rights.">
     <meta name="author" content="Marcin Firmuga, HCK_Labs">
     <title>Privacy Policy - PC Workman</title>
 
@@ -44,6 +44,8 @@
         .article td { overflow-wrap: anywhere; }
         @media (max-width: 600px) { .pv-glance { grid-template-columns: 1fr; } }
         .article .back { font-family: var(--font-mono); font-size: .74rem; color: var(--text-secondary); display: inline-block; margin-top: 2rem; }
+        .pv-faq dt { font-weight: 600; color: #fff; margin-top: .8rem; }
+        .pv-faq dd { margin: .2rem 0 0; color: var(--text-secondary, #aab4c3); }
     </style>
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
     <meta property="og:site_name" content="PC Workman">
@@ -55,10 +57,51 @@
       "name": "PC Workman privacy policy",
       "description": "What PC Workman keeps on your PC, the one anonymous snapshot it can send, what it changes on your PC and only with your consent, how long data is kept, and your rights.",
       "inLanguage": "en",
-      "dateModified": "2026-12-07T18:00:00+01:00",
+      "dateModified": "2026-12-09T18:00:00+01:00",
       "isPartOf": { "@type": "WebSite", "name": "PC Workman", "url": "https://pcworkman.dev/" },
       "publisher": { "@id": "https://pcworkman.dev/hck-labs/#organization" },
       "author": { "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga" }
+    }
+    </script>
+    <script type="application/ld+json">
+{
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "inLanguage": "en",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does PC Workman collect personal data?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It can send one anonymous report about the hardware: part models, screens, Windows and app version, and a two-letter region from the Windows setting. No name, account, email, IP address, files or usage."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does PC Workman track how I use my PC?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Load, temperatures, history and hck_GPT conversations stay on your PC. The report describes the machine, not what you do on it, and goes out at most once a day."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does PC Workman send anything at all?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "To find faults that show up only on specific hardware, such as one processor or graphics card model, and to check compatibility and upgrade suggestions against real PCs before they are offered."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I turn PC Workman telemetry off?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Settings, then switch Access to Internet off. PC Workman then makes no outbound connections at all, which any firewall will confirm."
+          }
+        }
+      ]
     }
     </script>
 </head>
@@ -91,13 +134,13 @@
     <main class="article">
         <p class="kicker">Privacy Policy</p>
         <h1>Your PC, your data</h1>
-        <p class="updated">Last updated 7 December 2026 &middot; version 2.0 &middot; applies to PC Workman v1.8.0 and later</p>
+        <p class="updated">Last updated 9 December 2026 &middot; version 2.1 &middot; applies to PC Workman v1.8.0 and later</p>
 
         <p class="lead">PC Workman reads your sensors, learns what is normal for your hardware and answers your questions, all on your own PC. This page explains, in plain words, the one small thing that can leave your computer, what the program changes on your PC and only when you ask, and how you stay in control. There is no fine print below: everything is here.</p>
 
         <div class="pv-glance">
             <div class="ok"><b>Stays on your PC</b><span>Monitoring data, history, learned baselines and every hck_GPT conversation. No account, no cloud sync.</span></div>
-            <div class="ok"><b>One anonymous snapshot</b><span>Hardware models and app version, so bugs on hardware the author does not own can be fixed. Never your name, files or IP address.</span></div>
+            <div class="ok"><b>One small hardware snapshot</b><span>Part models, Windows and app version, at most once a day, so faults on hardware the author does not own can be found. Never your name, files, usage or IP address.</span></div>
             <div class="ok"><b>Off with one switch</b><span>Turn off Access to Internet in Settings and PC Workman makes zero outbound connections.</span></div>
             <div class="ok"><b>Nothing without your click</b><span>The program changes startup entries, power plans or files only after you choose to, and shows what will happen first.</span></div>
         </div>
@@ -127,16 +170,16 @@
         <p>This data lives in the program's folder and in <code>%LOCALAPPDATA%\PC_Workman_HCK</code>, and it is yours alone.</p>
 
         <h2 id="snapshot">2. The anonymous snapshot</h2>
-        <p><b>Why it exists.</b> PC Workman is built by one person, and most bugs appear on hardware the author does not own. Knowing which processors, graphics cards, drives and screens people really use is how those bugs get reproduced and fixed. That is the purpose, together with the anonymous totals in <a href="#numbers">section 7</a>. The data is never sold, never used for advertising and never used to build a profile of you.</p>
-        <p><b>When it is sent.</b> Once when the program starts, once an hour while it stays open, and once when it closes normally. It is on by default since v1.8.0, and Settings shows the exact snapshot, word for word, next to the switch that turns it off.</p>
+        <div class="pcw-choice" role="note" style="margin:.9rem 0;padding:.6rem .9rem;border-left:3px solid #10b981;background:#0b2a22;border-radius:6px;color:#cdeee0;font-size:.86rem;line-height:1.55"><b style="color:#34d399">Your choice.</b> An anonymous, encrypted snapshot of hardware models such as CPU, GPU and motherboard helps improve PC Workman. One click turns it off in the welcome window (2.0.0) or in Settings, and Network Access off makes it fully offline. <a href="/guides/pc-workman-fully-offline/" style="color:#6ee7b7">How it works &rarr;</a></div>
+        <p><b>Why it exists.</b> PC Workman is built by one person, and most bugs appear on hardware the author does not own. Knowing which processors, graphics cards, motherboards, drives and screens people really use is how a fault that shows up on one model only, say one AMD processor, gets found and fixed, and how compatibility and upgrade suggestions for new parts get checked against real machines before they are offered. That is the purpose, together with the anonymous totals in <a href="#numbers">section 7</a>. The data is never sold, never used for advertising and never used to build a profile of you.</p>
+        <p><b>When it is sent.</b> From version 2.0.0, at most once a day, a few seconds after the program starts (on the first start of a new version, after you close the welcome window). Nothing is sent while it runs and nothing when it closes. Versions 1.8.7 to 1.9.8 also send an hourly report and how many minutes the program has been open; since 9 December 2026 the server no longer keeps those fields, from any version. It is on by default since v1.8.0, and Settings shows the exact snapshot, word for word, next to the switch that turns it off.</p>
         <p><b>The complete contents.</b> The table below is the entire payload. The receiving server keeps only these fields and drops anything else.</p>
         <table>
             <thead><tr><th>Field</th><th>What it is</th><th>Example</th></tr></thead>
             <tbody>
-                <tr><td>install_id</td><td>A random identifier created once on your PC. Not linked to your name or any account.</td><td>a1b2c3&hellip;</td></tr>
-                <tr><td>session_id</td><td>A random identifier for this run of the program, so its start, hourly and end reports belong together.</td><td>9f8e&hellip;</td></tr>
-                <tr><td>kind, ts</td><td>Which report it is (start, hourly or end) and when it was made.</td><td>start, 1796659200</td></tr>
-                <tr><td>app_version</td><td>Which version of PC Workman you run.</td><td>1.9.8</td></tr>
+                <tr><td>schema</td><td>The version of this list, so the server knows which fields to expect.</td><td>2</td></tr>
+                <tr><td>install_id</td><td>A one-way SHA-256 hash of a random number created once on your PC. The number itself never leaves your PC, and the hash cannot be turned back into it or linked to your name or any account.</td><td>3f9c1e&hellip;</td></tr>
+                <tr><td>app_version</td><td>Which version of PC Workman you run.</td><td>2.0.0</td></tr>
                 <tr><td>os</td><td>Your Windows version and build.</td><td>Windows 11 (build 26200)</td></tr>
                 <tr><td>country</td><td>A two-letter region from your Windows language setting, never from your IP address.</td><td>PL</td></tr>
                 <tr><td>cpu, cpu_cores</td><td>Processor model and number of physical cores.</td><td>Intel Core i5-12400F, 6</td></tr>
@@ -145,9 +188,20 @@
                 <tr><td>motherboard</td><td>Motherboard maker and model.</td><td>ASUS PRIME B450M</td></tr>
                 <tr><td>disks</td><td>Up to four drives: model, size and type (SSD or HDD).</td><td>Samsung SSD 870 EVO, 466 GB, SSD</td></tr>
                 <tr><td>screens</td><td>Up to four monitors: resolution, refresh rate, Windows scaling and which is the main one. Never monitor names or serial numbers.</td><td>1920&times;1080, 144 Hz, 125%</td></tr>
-                <tr><td>session_min</td><td>How many minutes the program has been open in this run.</td><td>42</td></tr>
             </tbody>
         </table>
+        <p><b>What it describes.</b> The machine, never what you do on it. It holds no load, temperatures, averages or uptime, nothing about how long or how often you use PC Workman or which features you open, and no crash dumps. Many programs collect usage analytics of exactly that kind: which buttons you press, how long you stay, what you click next. PC Workman collects none of it.</p>
+        <h3 id="short">Short answers</h3>
+        <dl class="pv-faq">
+            <dt>Does PC Workman collect personal data?</dt>
+            <dd>No. It can send one anonymous report about the hardware: part models, screens, Windows and app version, and a two-letter region from the Windows setting. No name, account, email, IP address, files or usage.</dd>
+            <dt>Does PC Workman track how I use my PC?</dt>
+            <dd>No. Load, temperatures, history and hck_GPT conversations stay on your PC. The report describes the machine, not what you do on it, and goes out at most once a day.</dd>
+            <dt>Why does PC Workman send anything at all?</dt>
+            <dd>To find faults that show up only on specific hardware, such as one processor or graphics card model, and to check compatibility and upgrade suggestions against real PCs before they are offered.</dd>
+            <dt>How do I turn PC Workman telemetry off?</dt>
+            <dd>Settings, then switch Access to Internet off. PC Workman then makes no outbound connections at all, which any firewall will confirm.</dd>
+        </dl>
 
         <h2 id="never">3. What is never collected</h2>
         <ul>
@@ -156,6 +210,7 @@
             <li>Your IP address: the server does not store it.</li>
             <li>File names, file paths or file contents.</li>
             <li>The names of the programs and processes you run.</li>
+            <li>How you use your PC or PC Workman: load, temperatures, averages, uptime, session length or which features you open.</li>
             <li>Keystrokes, screen contents, the clipboard or browsing activity.</li>
         </ul>
         <p>There are no advertising networks, no third-party analytics, no tracking pixels and no fingerprinting beyond the hardware models listed above.</p>
@@ -182,12 +237,12 @@
             <li><b>See what is stored locally.</b> <b>Data viewer</b> in the same place opens the raw local data, each item with its own file, and <b>Export usage data</b> saves your session logs as CSV.</li>
             <li><b>New random ID.</b> Delete <code>settings/network.json</code>. A fresh identifier is made next time, or none at all if the switch stays off.</li>
             <li><b>Delete everything local.</b> Your profile has <b>Delete my data</b>: history, learned normals, notes, settings and what hck_GPT learned are removed at the next start, after a confirmation. The program itself stays.</li>
-            <li><b>Delete what was sent.</b> Send your <code>install_id</code> (shown in Settings) and every report tied to it will be deleted.</li>
+            <li><b>Delete what was sent.</b> Send the <code>install_id</code> shown in Settings and every report tied to it will be deleted. For reports from before 2.0.0, the raw number in <code>settings/network.json</code> works too.</li>
         </ul>
 
         <h2 id="where">6. Where it goes and how long it is kept</h2>
         <p>The snapshot goes to a private Cloudflare Worker and storage that only the developer can access. Cloudflare, Inc. operates that infrastructure for us as a processor; like any internet connection, the request passes through its network, but the Worker stores no IP address and no request headers, only the fields listed in section 2.</p>
-        <p>Each report is deleted automatically after about 13 months (400 days). Results are used only as totals, for example how many PCs run a given graphics card. No profile of a person is ever built, because there is no identity to attach one to.</p>
+        <p>Each report is deleted automatically after one year (365 days); reports received before 9 December 2026 were stored for about 13 months and expire on that schedule. Results are used only as totals, for example how many PCs run a given graphics card. No profile of a person is ever built, because there is no identity to attach one to.</p>
 
         <!-- TRUST-NUMBERS:START -->
         <h2 id="numbers">7. How the public numbers on this site are counted</h2>
@@ -200,7 +255,7 @@
         <!-- TRUST-NUMBERS:END -->
 
         <h2 id="rights">8. Your rights (GDPR)</h2>
-        <p>The controller of this data is <b>Marcin Firmuga</b> (HCK Labs), Poland, reachable at the contact below. The snapshot is processed on the basis of legitimate interest (Article 6(1)(f) GDPR): keeping a free program working on real hardware. Because the data is tied only to a random ID, it does not identify you, but you still have every right the GDPR gives you:</p>
+        <p>The controller of this data is <b>Marcin Firmuga</b> (HCK Labs), Poland, reachable at the contact below. The snapshot is processed on the basis of legitimate interest (Article 6(1)(f) GDPR): keeping a free program working on real hardware. Because the data is tied only to a hashed random number, it does not identify you, but you still have every right the GDPR gives you:</p>
         <ul>
             <li>to know what is held about your <code>install_id</code> and to receive a copy;</li>
             <li>to have it deleted;</li>
@@ -211,6 +266,7 @@
 
         <h2 id="contact">9. Changes and contact</h2>
         <p>If this policy changes, the new version is published here with a new date and version, and material changes are noted in the release notes.</p>
+        <p><b>Version 2.1, 9 December 2026:</b> hardware only. From 2.0.0 the app sends at most one report a day, with a hashed ID; the hourly and closing reports and the session fields (session_id, session_min, kind, ts) are gone, and the server stops keeping them from every version. Retention shortened to one year.</p>
         <p><b>Version 2.0, 7 December 2026:</b> rewritten for clarity; added the full field list (session_id, kind, ts), what the program changes on your PC, the 13-month retention, how public numbers are counted, and your GDPR rights.</p>
         <p>Contact: GitHub <a href="https://github.com/HuckleR2003">@HuckleR2003</a> (an issue or a discussion), or email firmuga.marcin.s@gmail.com. English and Polish are both fine.</p>
         <p>You do not have to take any of this on trust: PC Workman is open source under GPL-3.0, and the code that builds and sends the snapshot is in <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/telemetry.py">core/telemetry.py</a> and <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/network.py">core/network.py</a>, and the server side in <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/cloudflare/telemetry-worker.js">cloudflare/telemetry-worker.js</a>. More evidence is on <a href="/trust/">Trust and transparency</a>.</p>

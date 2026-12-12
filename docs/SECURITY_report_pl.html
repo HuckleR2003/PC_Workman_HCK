@@ -34,7 +34,7 @@
       "name": "Centrum bezpieczeństwa PC Workmana",
       "description": "Skąd bezpiecznie pobrać PC Workmana, jak wydania są podpisywane Sigstore i skanowane w VirusTotal, zasady bezpieczeństwa i prywatności, wspierane wersje i jak zgłosić lukę.",
       "inLanguage": "pl",
-      "dateModified": "2026-12-07T18:00:00+01:00",
+      "dateModified": "2026-12-11T12:00:00+01:00",
       "primaryImageOfPage": "https://pcworkman.dev/assets/images/security/virustotal-1.9.8.webp",
       "isPartOf": { "@type": "WebSite", "name": "PC Workman", "url": "https://pcworkman.dev/" },
       "publisher": { "@id": "https://pcworkman.dev/hck-labs/#organization" },
@@ -127,6 +127,7 @@
 
         <h2 id="policies">Zasady i dokumenty</h2>
         <p class="sh-sub">Każda zasada, która cię dotyczy, jedno kliknięcie dalej.</p>
+        <div class="pcw-choice" role="note" style="margin:.9rem 0;padding:.6rem .9rem;border-left:3px solid #10b981;background:#0b2a22;border-radius:6px;color:#cdeee0;font-size:.86rem;line-height:1.55"><b style="color:#34d399">Twój wybór.</b> Anonimowa, szyfrowana migawka modeli sprzętu, np. procesora, karty graficznej i płyty głównej, pomaga ulepszać PC Workmana. Wyłączysz ją jednym kliknięciem w oknie powitania (2.0.0) albo w Ustawieniach, a wyłączony Dostęp do sieci daje pełny offline. <a href="/guides/pc-workman-fully-offline/index_pl.html" style="color:#6ee7b7">Jak to działa &rarr;</a></div>
         <div class="sh-grid">
             <a class="sh-tile" href="/privacy.html">
                 <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
@@ -203,11 +204,12 @@
             <div class="sh-step">
                 <h3>Sprawdź podpis</h3>
                 <p>Pobierz ZIP i jego <code>.sigstore.json</code> z tego samego wydania na GitHubie. Wynik musi kończyć się na <b>OK</b>.</p>
-<pre><code>pip install sigstore
-sigstore verify identity PC_Workman_HCK_1.9.8.zip \
-  --bundle PC_Workman_HCK_1.9.8.zip.sigstore.json \
-  --cert-identity firmuga.marcin.s@gmail.com \
+<pre><code>py -m pip install -U sigstore
+py -m sigstore verify identity PC_Workman_HCK_1.9.8.zip `
+  --bundle PC_Workman_HCK_1.9.8.zip.sigstore.json `
+  --cert-identity firmuga.marcin.s@gmail.com `
   --cert-oidc-issuer https://accounts.google.com</code></pre>
+                <p><small>Na Windows możesz zobaczyć <b>Failed to refresh TUF metadata</b>. To nie dotyczy pliku: dodaj <code>--offline</code> po <code>identity</code>. <a href="/guides/verify-a-windows-app-before-you-run-it/index_pl.html#c3">Dlaczego, z prawdziwym wynikiem</a>.</small></p>
             </div>
             <div class="sh-step">
                 <h3>Porównaj sumę</h3>
@@ -256,6 +258,7 @@ ad07dffc38590966a7703aafe3d410fd
                     <p>Seria o bezpieczeństwie na Medium (po angielsku)</p>
                     <a href="https://medium.com/@MarcinFirmuga/how-i-verify-pc-workman-security-before-every-release-cd1a36d94c1c">Część 1: How I verify PC Workman security before every release &#8599;</a>
                     <a href="https://medium.com/@MarcinFirmuga/sigstore-made-easy-how-i-prove-pc-workman-is-actually-from-me-1e110ba856e6">Część 2: Sigstore made easy: how I prove PC Workman is actually from me &#8599;</a>
+                    <a href="/guides/security/index_pl.html">Seria trwa na tej stronie: artykuły o bezpieczeństwie i prywatności &rarr;</a>
                     <small>Napisane w styczniu 2026. Powody są nadal aktualne, niektóre szczegóły się zmieniły (wydania to teraz pliki ZIP podpisane pod publicznym adresem e-mail, a CodeQL działa co tydzień i przy pull requestach). Aktualny stan jest na tej stronie.</small>
                 </div>
             </div>

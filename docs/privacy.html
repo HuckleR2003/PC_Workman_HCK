@@ -11,10 +11,10 @@
     <meta property="og:url" content="https://pcworkman.dev/privacy">
     <meta property="og:type" content="website">
     <meta property="og:title" content="PC Workman - Polityka Prywatności">
-    <meta property="og:description" content="Wszystko lokalnie, bez konta, bez chmury. Wysłana może zostać jedna anonimowa migawka sprzętu: tu jest jej pełna zawartość i jeden przełącznik, który ją wyłącza.">
+    <meta property="og:description" content="Wszystko lokalnie, bez konta, bez chmury. Najwyżej raz dziennie jedna anonimowa migawka sprzętu: modele części i wersje, nigdy sposób używania. Tu jest jej pełna zawartość i jeden przełącznik, który ją wyłącza.">
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <meta name="description" content="Polityka prywatności PC Workmana prostymi słowami: co zostaje na twoim komputerze, jedyna anonimowa migawka, która może zostać wysłana, co program zmienia w systemie i jakie masz prawa.">
+    <meta name="description" content="Polityka prywatności PC Workmana prostymi słowami: co zostaje na twoim komputerze, jedyna anonimowa migawka sprzętu (bez sposobu używania, najwyżej raz dziennie), co program zmienia w systemie i jakie masz prawa.">
     <meta name="author" content="Marcin Firmuga, HCK_Labs">
     <title>Polityka Prywatności - PC Workman</title>
 
@@ -44,6 +44,8 @@
         .article td { overflow-wrap: anywhere; }
         @media (max-width: 600px) { .pv-glance { grid-template-columns: 1fr; } }
         .article .back { font-family: var(--font-mono); font-size: .74rem; color: var(--text-secondary); display: inline-block; margin-top: 2rem; }
+        .pv-faq dt { font-weight: 600; color: #fff; margin-top: .8rem; }
+        .pv-faq dd { margin: .2rem 0 0; color: var(--text-secondary, #aab4c3); }
     </style>
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
     <meta property="og:site_name" content="PC Workman">
@@ -55,10 +57,51 @@
       "name": "Polityka prywatności PC Workman",
       "description": "Co PC Workman trzyma na twoim komputerze, jedyna anonimowa migawka, którą może wysłać, co zmienia w systemie i tylko za twoją zgodą, jak długo dane są przechowywane i jakie masz prawa.",
       "inLanguage": "pl",
-      "dateModified": "2026-12-07T18:00:00+01:00",
+      "dateModified": "2026-12-09T18:00:00+01:00",
       "isPartOf": { "@type": "WebSite", "name": "PC Workman", "url": "https://pcworkman.dev/" },
       "publisher": { "@id": "https://pcworkman.dev/hck-labs/#organization" },
       "author": { "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga" }
+    }
+    </script>
+    <script type="application/ld+json">
+{
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "inLanguage": "pl",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Czy PC Workman zbiera dane osobowe?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nie. Może wysłać jeden anonimowy raport o sprzęcie: modele podzespołów, ekrany, wersję Windows i programu oraz dwuliterowy region z ustawień Windows. Bez imienia, konta, e-maila, adresu IP, plików i sposobu używania."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Czy PC Workman śledzi, jak używam komputera?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nie. Obciążenie, temperatury, historia i rozmowy z hck_GPT zostają na twoim komputerze. Raport opisuje maszynę, nie to, co na niej robisz, i wychodzi najwyżej raz dziennie."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Po co PC Workman w ogóle coś wysyła?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Żeby znaleźć błędy, które pojawiają się tylko na konkretnym sprzęcie, na przykład na jednym modelu procesora albo karty graficznej, i żeby sprawdzić propozycje zgodności i ulepszeń na prawdziwych komputerach, zanim zostaną pokazane."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Jak wyłączyć telemetrię PC Workmana?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ustawienia, a potem wyłącz Dostęp do Internetu. PC Workman nie nawiązuje wtedy żadnego połączenia wychodzącego, co potwierdzi każdy firewall."
+          }
+        }
+      ]
     }
     </script>
 </head>
@@ -91,13 +134,13 @@
     <main class="article">
         <p class="kicker">Polityka Prywatności</p>
         <h1>Twój komputer, twoje dane</h1>
-        <p class="updated">Ostatnia aktualizacja 7 grudnia 2026 &middot; wersja 2.0 &middot; dotyczy PC Workmana v1.8.0 i nowszych</p>
+        <p class="updated">Ostatnia aktualizacja 9 grudnia 2026 &middot; wersja 2.1 &middot; dotyczy PC Workmana v1.8.0 i nowszych</p>
 
         <p class="lead">PC Workman odczytuje czujniki, uczy się, co jest normalne dla twojego sprzętu, i odpowiada na pytania, a wszystko to na twoim komputerze. Ta strona wyjaśnia prostymi słowami jedyną małą rzecz, która może opuścić komputer, co program zmienia w systemie i tylko wtedy, gdy o to poprosisz, oraz jak zachowujesz nad tym kontrolę. Nie ma tu drobnego druku: wszystko jest poniżej.</p>
 
         <div class="pv-glance">
             <div class="ok"><b>Zostaje na twoim PC</b><span>Dane monitoringu, historia, wyuczone normy i każda rozmowa z hck_GPT. Bez konta, bez synchronizacji w chmurze.</span></div>
-            <div class="ok"><b>Jedna anonimowa migawka</b><span>Modele podzespołów i wersja programu, żeby dało się naprawiać błędy na sprzęcie, którego autor nie ma. Nigdy imię, pliki ani adres IP.</span></div>
+            <div class="ok"><b>Jedna mała migawka sprzętu</b><span>Modele podzespołów, wersja Windows i programu, najwyżej raz dziennie, żeby dało się znaleźć błędy na sprzęcie, którego autor nie ma. Nigdy imię, pliki, sposób używania ani adres IP.</span></div>
             <div class="ok"><b>Wyłączasz jednym przełącznikiem</b><span>Wyłącz Dostęp do Internetu w Ustawieniach, a PC Workman nie nawiąże żadnego połączenia wychodzącego.</span></div>
             <div class="ok"><b>Nic bez twojego kliknięcia</b><span>Program zmienia autostart, plany zasilania albo pliki dopiero wtedy, gdy to wybierzesz, i najpierw pokazuje, co się stanie.</span></div>
         </div>
@@ -127,16 +170,16 @@
         <p>Te dane leżą w folderze programu i w <code>%LOCALAPPDATA%\PC_Workman_HCK</code> i należą wyłącznie do ciebie.</p>
 
         <h2 id="snapshot">2. Anonimowa migawka</h2>
-        <p><b>Po co istnieje.</b> PC Workmana tworzy jedna osoba, a większość błędów pojawia się na sprzęcie, którego autor nie ma. Wiedza o tym, jakich procesorów, kart graficznych, dysków i ekranów ludzie naprawdę używają, pozwala te błędy odtworzyć i naprawić. To jest cel, razem z anonimowymi sumami opisanymi w <a href="#numbers">części 7</a>. Dane nigdy nie są sprzedawane, nie służą do reklam i nie służą do budowania twojego profilu.</p>
-        <p><b>Kiedy jest wysyłana.</b> Raz przy starcie programu, raz na godzinę, dopóki jest otwarty, i raz przy normalnym zamknięciu. Od v1.8.0 jest domyślnie włączona, a Ustawienia pokazują dokładną migawkę, słowo w słowo, obok przełącznika, który ją wyłącza.</p>
+        <div class="pcw-choice" role="note" style="margin:.9rem 0;padding:.6rem .9rem;border-left:3px solid #10b981;background:#0b2a22;border-radius:6px;color:#cdeee0;font-size:.86rem;line-height:1.55"><b style="color:#34d399">Twój wybór.</b> Anonimowa, szyfrowana migawka modeli sprzętu, np. procesora, karty graficznej i płyty głównej, pomaga ulepszać PC Workmana. Wyłączysz ją jednym kliknięciem w oknie powitania (2.0.0) albo w Ustawieniach, a wyłączony Dostęp do sieci daje pełny offline. <a href="/guides/pc-workman-fully-offline/index_pl.html" style="color:#6ee7b7">Jak to działa &rarr;</a></div>
+        <p><b>Po co istnieje.</b> PC Workmana tworzy jedna osoba, a większość błędów pojawia się na sprzęcie, którego autor nie ma. Wiedza o tym, jakich procesorów, kart graficznych, płyt głównych, dysków i ekranów ludzie naprawdę używają, pozwala znaleźć i naprawić błąd, który pojawia się tylko na jednym modelu, na przykład na jednym procesorze AMD, i sprawdzić propozycje zgodności i ulepszeń o nowe części na prawdziwych komputerach, zanim zostaną pokazane. To jest cel, razem z anonimowymi sumami opisanymi w <a href="#numbers">części 7</a>. Dane nigdy nie są sprzedawane, nie służą do reklam i nie służą do budowania twojego profilu.</p>
+        <p><b>Kiedy jest wysyłana.</b> Od wersji 2.0.0 najwyżej raz dziennie, kilka sekund po starcie programu (przy pierwszym starcie nowej wersji dopiero po zamknięciu okna powitania). Nic nie jest wysyłane w trakcie pracy ani przy zamknięciu. Wersje od 1.8.7 do 1.9.8 wysyłają też raport co godzinę i liczbę minut pracy programu; od 9 grudnia 2026 serwer nie zapisuje już tych pól z żadnej wersji. Od v1.8.0 jest domyślnie włączona, a Ustawienia pokazują dokładną migawkę, słowo w słowo, obok przełącznika, który ją wyłącza.</p>
         <p><b>Pełna zawartość.</b> Tabela poniżej to cała przesyłka. Serwer, który ją odbiera, zapisuje tylko te pola, a wszystko inne odrzuca.</p>
         <table>
             <thead><tr><th>Pole</th><th>Co to jest</th><th>Przykład</th></tr></thead>
             <tbody>
-                <tr><td>install_id</td><td>Losowy identyfikator tworzony raz na twoim komputerze. Niepowiązany z imieniem ani żadnym kontem.</td><td>a1b2c3&hellip;</td></tr>
-                <tr><td>session_id</td><td>Losowy identyfikator tego uruchomienia programu, żeby raport startowy, godzinne i końcowy należały do siebie.</td><td>9f8e&hellip;</td></tr>
-                <tr><td>kind, ts</td><td>Rodzaj raportu (start, godzinny albo koniec) i kiedy powstał.</td><td>start, 1796659200</td></tr>
-                <tr><td>app_version</td><td>Której wersji PC Workmana używasz.</td><td>1.9.8</td></tr>
+                <tr><td>schema</td><td>Wersja tej listy, żeby serwer wiedział, jakich pól się spodziewać.</td><td>2</td></tr>
+                <tr><td>install_id</td><td>Jednokierunkowy skrót SHA-256 losowej liczby utworzonej raz na twoim komputerze. Sama liczba nigdy go nie opuszcza, a skrótu nie da się z powrotem zamienić w nią ani powiązać z imieniem czy kontem.</td><td>3f9c1e&hellip;</td></tr>
+                <tr><td>app_version</td><td>Której wersji PC Workmana używasz.</td><td>2.0.0</td></tr>
                 <tr><td>os</td><td>Wersja i build Windowsa.</td><td>Windows 11 (build 26200)</td></tr>
                 <tr><td>country</td><td>Dwuliterowy region z ustawienia języka Windows, nigdy z adresu IP.</td><td>PL</td></tr>
                 <tr><td>cpu, cpu_cores</td><td>Model procesora i liczba rdzeni fizycznych.</td><td>Intel Core i5-12400F, 6</td></tr>
@@ -145,9 +188,20 @@
                 <tr><td>motherboard</td><td>Producent i model płyty głównej.</td><td>ASUS PRIME B450M</td></tr>
                 <tr><td>disks</td><td>Do czterech dysków: model, rozmiar i typ (SSD albo HDD).</td><td>Samsung SSD 870 EVO, 466 GB, SSD</td></tr>
                 <tr><td>screens</td><td>Do czterech monitorów: rozdzielczość, odświeżanie, skalowanie Windows i który jest główny. Nigdy nazwy monitorów ani numery seryjne.</td><td>1920&times;1080, 144 Hz, 125%</td></tr>
-                <tr><td>session_min</td><td>Ile minut program jest otwarty w tym uruchomieniu.</td><td>42</td></tr>
             </tbody>
         </table>
+        <p><b>Co opisuje.</b> Maszynę, nigdy to, co na niej robisz. Nie ma w niej obciążenia, temperatur, średnich ani czasu pracy komputera, niczego o tym, jak długo i jak często używasz PC Workmana ani które funkcje otwierasz, i żadnych zrzutów awarii. Wiele programów zbiera właśnie takie dane o używaniu: które przyciski naciskasz, ile czasu zostajesz, co klikasz dalej. PC Workman nie zbiera żadnej z nich.</p>
+        <h3 id="short">Krótkie odpowiedzi</h3>
+        <dl class="pv-faq">
+            <dt>Czy PC Workman zbiera dane osobowe?</dt>
+            <dd>Nie. Może wysłać jeden anonimowy raport o sprzęcie: modele podzespołów, ekrany, wersję Windows i programu oraz dwuliterowy region z ustawień Windows. Bez imienia, konta, e-maila, adresu IP, plików i sposobu używania.</dd>
+            <dt>Czy PC Workman śledzi, jak używam komputera?</dt>
+            <dd>Nie. Obciążenie, temperatury, historia i rozmowy z hck_GPT zostają na twoim komputerze. Raport opisuje maszynę, nie to, co na niej robisz, i wychodzi najwyżej raz dziennie.</dd>
+            <dt>Po co PC Workman w ogóle coś wysyła?</dt>
+            <dd>Żeby znaleźć błędy, które pojawiają się tylko na konkretnym sprzęcie, na przykład na jednym modelu procesora albo karty graficznej, i żeby sprawdzić propozycje zgodności i ulepszeń na prawdziwych komputerach, zanim zostaną pokazane.</dd>
+            <dt>Jak wyłączyć telemetrię PC Workmana?</dt>
+            <dd>Ustawienia, a potem wyłącz Dostęp do Internetu. PC Workman nie nawiązuje wtedy żadnego połączenia wychodzącego, co potwierdzi każdy firewall.</dd>
+        </dl>
 
         <h2 id="never">3. Czego nigdy nie zbieramy</h2>
         <ul>
@@ -156,6 +210,7 @@
             <li>Adresu IP: serwer go nie zapisuje.</li>
             <li>Nazw plików, ścieżek ani zawartości plików.</li>
             <li>Nazw programów i procesów, które uruchamiasz.</li>
+            <li>Tego, jak używasz komputera albo PC Workmana: obciążenia, temperatur, średnich, czasu pracy, długości sesji ani tego, które funkcje otwierasz.</li>
             <li>Naciśnięć klawiszy, zawartości ekranu, schowka ani aktywności w przeglądarce.</li>
         </ul>
         <p>Nie ma sieci reklamowych, zewnętrznych analityk, pikseli śledzących ani odcisku urządzenia poza wymienionymi wyżej modelami sprzętu.</p>
@@ -182,12 +237,12 @@
             <li><b>Zobacz, co leży lokalnie.</b> <b>Podgląd danych</b> w tym samym miejscu otwiera surowe dane lokalne, każde ze swoim plikiem, a <b>Eksportuj dane użytkowania</b> zapisuje logi sesji do CSV.</li>
             <li><b>Nowy losowy identyfikator.</b> Usuń <code>settings/network.json</code>. Następnym razem powstanie nowy identyfikator albo żaden, jeśli przełącznik zostanie wyłączony.</li>
             <li><b>Usuń wszystko lokalnie.</b> W profilu jest <b>Usuń moje dane</b>: historia, wyuczone normy, notatki, ustawienia i to, czego nauczył się hck_GPT, znikają przy następnym starcie, po potwierdzeniu. Sam program zostaje.</li>
-            <li><b>Usuń to, co wysłano.</b> Wyślij swój <code>install_id</code> (widać go w Ustawieniach), a każdy powiązany z nim raport zostanie usunięty.</li>
+            <li><b>Usuń to, co wysłano.</b> Wyślij <code>install_id</code> widoczny w Ustawieniach, a każdy powiązany z nim raport zostanie usunięty. Dla raportów sprzed wersji 2.0.0 zadziała też surowa liczba z <code>settings/network.json</code>.</li>
         </ul>
 
         <h2 id="where">6. Dokąd trafia i jak długo jest przechowywana</h2>
         <p>Migawka trafia do prywatnego Cloudflare Workera i magazynu, do których dostęp ma tylko deweloper. Cloudflare, Inc. obsługuje tę infrastrukturę dla nas jako podmiot przetwarzający; jak każde połączenie internetowe, zapytanie przechodzi przez jego sieć, ale Worker nie zapisuje adresu IP ani nagłówków zapytania, tylko pola wymienione w części 2.</p>
-        <p>Każdy raport jest usuwany automatycznie po około 13 miesiącach (400 dniach). Wyniki są używane tylko jako sumy, na przykład ile komputerów ma daną kartę graficzną. Nigdy nie powstaje profil osoby, bo nie ma tożsamości, do której można by go przypiąć.</p>
+        <p>Każdy raport jest usuwany automatycznie po roku (365 dniach); raporty otrzymane przed 9 grudnia 2026 były zapisywane na około 13 miesięcy i wygasają według tamtego terminu. Wyniki są używane tylko jako sumy, na przykład ile komputerów ma daną kartę graficzną. Nigdy nie powstaje profil osoby, bo nie ma tożsamości, do której można by go przypiąć.</p>
 
         <!-- TRUST-NUMBERS:START -->
         <h2 id="numbers">7. Jak liczymy liczby publikowane na tej stronie</h2>
@@ -211,6 +266,7 @@
 
         <h2 id="contact">9. Zmiany i kontakt</h2>
         <p>Jeśli ta polityka się zmieni, nowa wersja pojawi się tutaj z nową datą i numerem wersji, a istotne zmiany zostaną opisane w notatkach wydania.</p>
+        <p><b>Wersja 2.1, 9 grudnia 2026:</b> tylko sprzęt. Od 2.0.0 program wysyła najwyżej jeden raport dziennie, z identyfikatorem w postaci skrótu; raporty co godzinę i przy zamknięciu oraz pola sesji (session_id, session_min, kind, ts) zniknęły, a serwer przestaje je zapisywać z każdej wersji. Przechowywanie skrócone do roku.</p>
         <p><b>Wersja 2.0, 7 grudnia 2026:</b> przepisana dla przejrzystości; dodana pełna lista pól (session_id, kind, ts), co program zmienia na komputerze, okres przechowywania 13 miesięcy, sposób liczenia publicznych liczb i twoje prawa z RODO.</p>
         <p>Kontakt: GitHub <a href="https://github.com/HuckleR2003">@HuckleR2003</a> (zgłoszenie albo dyskusja) lub e-mail firmuga.marcin.s@gmail.com. Można pisać po polsku i po angielsku.</p>
         <p>Nie musisz wierzyć na słowo: PC Workman jest open source na licencji GPL-3.0, a kod, który buduje i wysyła migawkę, jest w <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/telemetry.py">core/telemetry.py</a> i <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/network.py">core/network.py</a>, a strona serwera w <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/cloudflare/telemetry-worker.js">cloudflare/telemetry-worker.js</a>. Więcej dowodów jest na stronie <a href="/trust/index_pl.html">Zaufanie i przejrzystość</a>.</p>

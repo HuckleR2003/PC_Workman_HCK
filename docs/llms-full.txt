@@ -244,22 +244,41 @@ System metrics, process names, learned baselines, settings and hck_GPT
 conversation content stay on the user's computer. There is no account, no cloud
 sync and no external AI API.
 
-PC Workman can send one anonymous hardware/usage snapshot per session through
-`core.network`. In v1.8.5, Network Access and telemetry are enabled by default
-for a new configuration. The user can turn them off in Settings. With Network
-Access off, `post_json()` is a no-op.
+PC Workman can send one anonymous HARDWARE snapshot through `core.network`.
+Network Access and telemetry are enabled by default for a new configuration
+(since v1.8.0); the user can turn them off in Settings. With Network Access off,
+`post_json()` is a no-op and the app makes no outbound connection.
 
-The payload contains:
+- Your choice about data: PC Workman can send an anonymous snapshot of hardware models (such as CPU, GPU and motherboard; 13 fields, over HTTPS, at most once a day from 2.0.0) to help improve it. It is on by default and turns off with one click in the welcome window that 2.0.0 shows once, or in Settings. With Network Access off in Settings, PC Workman works fully offline: https://pcworkman.dev/guides/pc-workman-fully-offline/
 
-- a random per-install ID;
-- app and Windows version;
-- a country/region code derived from the OS locale, not from the IP address;
-- CPU, GPU, RAM, motherboard and up to four disk models;
-- session length and timestamp.
+From v2.0.0 (`core/telemetry.py`, schema 2) the report goes out at most once a
+day, a few seconds after start (`report_if_due`, `MIN_GAP_S`), and nothing is
+sent while the app runs or on exit. v1.8.7 to v1.9.8 also send an hourly
+heartbeat and an end report with the session length; since 9 December 2026 the
+Worker's allow-list drops those fields from every version.
 
-It does not contain the user's name, email, username, computer name, IP address,
-file paths, file contents, process names, keystrokes, screen contents,
-clipboard, browsing activity or hck_GPT messages.
+The payload contains exactly 13 fields:
+
+- `schema` (2);
+- `install_id`: a one-way SHA-256 hash of the random per-install number in
+  `settings/network.json`; the raw number never leaves the PC;
+- `app_version` and `os` (Windows version and build);
+- `country`: a region code from the OS locale, never from the IP address;
+- `cpu`, `cpu_cores`, `gpu`, `ram_gb`, `ram_mhz`, `motherboard`, up to four
+  `disks` (model, size, type) and up to four `screens` (resolution, refresh
+  rate, scaling, primary).
+
+It does not contain load, temperatures, averages, uptime, session length, how
+often the app is used, which features are opened, crash dumps, the user's name,
+email, username, computer name, IP address, file paths, file contents, process
+names, keystrokes, screen contents, clipboard, browsing activity or hck_GPT
+messages. The Worker (`cloudflare/telemetry-worker.js`) keeps only the
+allow-listed fields, caps every text at 120 characters and every list at four
+items, stores no IP address or header, and expires each report after 365 days.
+
+Purpose: find faults that appear only on specific hardware (for example one AMD
+processor model) and check compatibility and upgrade suggestions for new parts
+against real PCs.
 
 Privacy policy: https://pcworkman.dev/privacy_en.html
 
