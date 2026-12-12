@@ -1,0 +1,193 @@
+<!-- Marcin HCK Firmuga -->
+<!-- HCK_Labs -> PC_Workman blog post -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="description" content="Windows uptime sat in the middle of PC Workman&#x27;s My PC page. Now it answers what people ask: what do you know about my PC, why is it slow, and is it healthy?">
+    <meta name="keywords" content="Wednesday Code Autopsy, Windows, UX, PCMonitoring">
+    <meta name="author" content="Marcin Firmuga">
+    <link rel="canonical" href="https://pcworkman.dev/blog/wednesday-code-autopsy/uptime-nobody-needed/">
+    <meta property="og:title" content="For Months the Main Page of My App Showed a Number Nobody Needed">
+    <meta property="og:description" content="Windows uptime sat in the middle of PC Workman&#x27;s My PC page. Now it answers what people ask: what do you know about my PC, why is it slow, and is it healthy?">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://pcworkman.dev/blog/wednesday-code-autopsy/uptime-nobody-needed/">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/og-wednesday.png">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="article:published_time" content="2026-11-25T00:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-09T12:00:00+01:00">
+    <meta property="article:author" content="Marcin Firmuga">
+    <meta property="article:section" content="Wednesday Code Autopsy">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+
+    <title>Redesigning a PC Monitor Around the Questions People Ask</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../series.css">
+    <link rel="stylesheet" href="/assets/css/topnav.css">
+    <link rel="alternate" type="application/rss+xml" title="PC Workman Blog" href="../../feed.xml">
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "For Months the Main Page of My App Showed a Number Nobody Needed",
+  "alternativeHeadline": "Redesigning a PC Monitor Around the Questions People Ask",
+  "description": "Windows uptime sat in the middle of PC Workman's My PC page. Now it answers what people ask: what do you know about my PC, why is it slow, and is it healthy?",
+  "url": "https://pcworkman.dev/blog/wednesday-code-autopsy/uptime-nobody-needed/",
+  "mainEntityOfPage": "https://pcworkman.dev/blog/wednesday-code-autopsy/uptime-nobody-needed/",
+  "datePublished": "2026-11-25T00:00:00+01:00",
+  "dateModified": "2026-12-09T12:00:00+01:00",
+  "inLanguage": "en",
+  "image": "https://pcworkman.dev/assets/images/og-wednesday.png",
+  "articleSection": "Wednesday Code Autopsy",
+  "keywords": "Wednesday Code Autopsy, Windows, UX, PCMonitoring",
+  "wordCount": 208,
+  "about": {"@type": "SoftwareApplication", "name": "PC Workman", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Windows 10, Windows 11", "url": "https://pcworkman.dev/", "sameAs": ["https://apps.microsoft.com/detail/9PGW6WS2N50V", "https://github.com/HuckleR2003/PC_Workman_HCK"]},
+  "author": {
+    "@type": "Person",
+    "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+    "name": "Marcin Firmuga",
+    "alternateName": "Marcin HCK Firmuga",
+    "url": "https://pcworkman.dev/hck-labs/",
+    "jobTitle": "Software developer",
+    "sameAs": [
+      "https://github.com/HuckleR2003",
+      "https://x.com/hck_lab",
+      "https://linkedin.com/in/marcinfirmuga",
+      "https://dev.to/huckler",
+      "https://hackernoon.com/u/huckler",
+      "https://medium.com/@MarcinFirmuga",
+      "https://linktr.ee/marcin_firmuga"
+    ]
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://pcworkman.dev/hck-labs/#organization",
+    "name": "HCK Labs",
+    "alternateName": "HCK_Labs",
+    "url": "https://pcworkman.dev/hck-labs/",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://pcworkman.dev/assets/images/hck-labs-logo.png",
+      "width": 600,
+      "height": 600
+    },
+    "founder": {
+      "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga"
+    }
+  },
+  "isPartOf": { "@type": "Blog", "name": "Wednesday Code Autopsy", "url": "https://pcworkman.dev/blog/wednesday-code-autopsy/" }
+}
+</script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "PC Workman", "item": "https://pcworkman.dev/" },
+    { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://pcworkman.dev/blog/" },
+    { "@type": "ListItem", "position": 3, "name": "Wednesday Code Autopsy", "item": "https://pcworkman.dev/blog/wednesday-code-autopsy/" },
+    { "@type": "ListItem", "position": 4, "name": "#35", "item": "https://pcworkman.dev/blog/wednesday-code-autopsy/uptime-nobody-needed/" }
+  ]
+}
+</script>
+</head>
+<body class="page-wednesday">
+
+    <nav class="global-topnav" id="globalTopnav" aria-label="Primary navigation">
+        <a class="gt-brand" href="/index_en.html">PC<span>_</span>Workman <span>/ blog</span></a>
+        <a class="gt-link gt-blog" href="/blog/">Blog</a>
+        <a class="gt-link gt-white" href="/SECURITY_report.html">Security</a>
+        <a class="gt-link gt-white" href="/download/">Download</a>
+        <a class="gt-link" href="/features/">Features</a>
+        <a class="gt-link gt-central" href="/central/">Central</a>
+        <a class="gt-link" href="/guides/">Articles / Guides</a>
+        <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
+        <a class="gt-link gt-me" href="/blog/profile.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">About me</a>
+        <span class="gt-sep"></span>
+        <span class="gt-series">
+            <span class="gt-series-label">SERIES:</span>
+            <a class="gt-link gt-mon" href="/blog/monday-grind-blueprint/">// Monday</a>
+            <a class="gt-link gt-wed" href="/blog/wednesday-code-autopsy/">// Wednesday</a>
+            <a class="gt-link gt-fri" href="/blog/friday-shipped-scarred/">// Friday</a>
+        </span>
+        <span class="gt-spacer"></span>
+        <span class="gt-lang">
+            <a href="/blog/wednesday-code-autopsy/index_pl.html" data-lang="pl">PL</a>
+            <span class="gt-slash">/</span>
+            <a href="/index_en.html" class="active" data-lang="en">EN</a>
+        </span>
+    </nav>
+
+    <section class="hero">
+        <span class="day-badge day-wednesday">Wednesday Code Autopsy &middot; #35</span>
+        <h1>For Months the Main Page of My App Showed a Number Nobody Needed</h1>
+        <p class="tagline">It was true. It answered a question nobody asks.</p>
+    </section>
+
+    <main class="article">
+        <div class="meta">
+            <span>By Marcin Firmuga</span><span>&middot;</span><span><time datetime="2026-11-25">2026-11-25</time></span><span>&middot;</span><span>2 min read</span><span>&middot;</span><span>Wednesday Code Autopsy #35</span>
+        </div>
+
+<p class="lead">For months, the main page of my app showed a number nobody needed: how long Windows had been running.</p>
+
+<p>PC Workman is a free Windows system monitor.</p>
+
+<p>Its "My PC" page is the first thing people open, and that number sat in the middle of it. It was true. It answered a question nobody asks.</p>
+
+<p>So I went through the page asking what people do ask.</p>
+
+<p>"What do you know about my PC?" Where the uptime was, there is now a ring with the hours <a href="/download/">PC Workman</a> has watched this computer, and one fact from its history every few seconds, like the game you play most.</p>
+
+<p>"Why is it slow?" The Performance tab now opens with what slows this PC down: the bottleneck, and every finding on record, from RAM against its use to drivers that are years old.</p>
+
+<p>"Is it healthy?" The Health tab gives a score from 0 to 100, built from six parts, each with its reason. A part with no data is left out instead of being counted as fine.</p>
+
+<p>Along the way I found that the clock it showed for my own CPU was the base clock, 2500 MHz, with a warning that it was low. The CPU was running near 4 GHz.</p>
+
+        <div class="post-tags"><span class="tag">Windows</span><span class="tag">UX</span><span class="tag">PCMonitoring</span></div>
+
+        <div class="read-next"><b>Read next</b><ul><li><a href="../../../download/">Download PC Workman</a></li><li><a href="../../../features/">What PC Workman does</a></li></ul></div>
+
+        <div class="guide-cta">
+            <b>This is the project behind the post.</b> PC Workman is a free Windows system monitor
+            with an offline AI assistant, on the <a href="https://apps.microsoft.com/detail/9PGW6WS2N50V" target="_blank" rel="noopener">Microsoft Store</a>.
+            <a href="../../../download/">Download it</a> or <a href="https://github.com/HuckleR2003/PC_Workman_HCK" target="_blank" rel="noopener">read the source</a>.
+        </div>
+
+        <div class="post-nav"><a class="pn-prev" href="../pc-workman-1-9-0-should-i-buy-a-new-pc/"><span class="pn-dir">&larr; #34</span><span class="pn-title">PC Workman 1.9.0: Should I Buy a New PC, Answered Locally</span></a><a class="pn-next" href="../61-countries/"><span class="pn-dir">#36 &rarr;</span><span class="pn-title">PC Workman in 61 Countries: 2,711 Downloads, Zero Ads</span></a></div>
+
+        <div class="author-card">
+            <a class="avatar-link" href="../../profile.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="../../profile.html">Marcin Firmuga</a></h4>
+                <div class="role">Developer &middot; HCK_Labs &middot; building PC Workman and Scaling Laws in public</div>
+                <p>Every edition is written from that week's real work. It premiered on LinkedIn on 2026-11-25; the archive lives here.
+                   More about me: <a href="../../profile.html">profile and timeline</a>.</p>
+                <div class="author-links">
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                    <a href="https://dev.to/huckler" target="_blank" rel="me noopener">dev.to</a>
+                    <a class="support" href="https://buycoffee.to/hcklabs" target="_blank" rel="noopener">Buy me a coffee &#9749;</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="../">Wednesday Code Autopsy</a> &middot; <a href="../../../index_en.html">PC Workman</a> &middot; <a href="../../feed.xml">RSS</a></p>
+    </footer>
+
+    <script src="/assets/js/topnav.js"></script>
+</body>
+</html>

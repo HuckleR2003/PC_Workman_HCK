@@ -8,12 +8,12 @@
     <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
     <meta name="robots" content="index,follow,max-image-preview:large">
     <meta name="theme-color" content="#0a0a0a">
-    <meta name="description" content="100% CPU, 100% RAM, thermal throttling. It broke and froze my entire computer. Good. Better me than you. v1.8.2 ships the guard that makes it impossible.">
-    <meta name="keywords" content="Monday Grind Blueprint, stress testing, freeze, dwm.exe, PC Workman v1.8.2, Microsoft Store">
+    <meta name="description" content="100% CPU, 100% RAM, thermal throttling, hours-long sessions. The test found a few processes the optimizer should leave alone. v1.8.2 ships the guard that protects them.">
+    <meta name="keywords" content="Monday Grind Blueprint, stress testing, process guard, PC Workman v1.8.2, Microsoft Store">
     <meta name="author" content="Marcin Firmuga">
     <link rel="canonical" href="https://pcworkman.dev/blog/monday-grind-blueprint/i-broke-my-own-app-on-purpose/">
     <meta property="og:title" content="I Spent the Weekend Trying to Break My Own App on Purpose">
-    <meta property="og:description" content="100% CPU, 100% RAM, thermal throttling. It broke and froze my entire computer. Good. Better me than you. v1.8.2 ships the guard that makes it impossible.">
+    <meta property="og:description" content="100% CPU, 100% RAM, thermal throttling, hours-long sessions. The test found a few processes the optimizer should leave alone. v1.8.2 ships the guard that protects them.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://pcworkman.dev/blog/monday-grind-blueprint/i-broke-my-own-app-on-purpose/">
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-monday.png">
@@ -38,7 +38,7 @@
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   "headline": "I Spent the Weekend Trying to Break My Own App on Purpose",
-  "description": "100% CPU, 100% RAM, thermal throttling. It broke and froze my entire computer. Good. Better me than you. v1.8.2 ships the guard that makes it impossible.",
+  "description": "100% CPU, 100% RAM, thermal throttling, hours-long sessions. The test found a few processes the optimizer should leave alone. v1.8.2 ships the guard that protects them.",
   "url": "https://pcworkman.dev/blog/monday-grind-blueprint/i-broke-my-own-app-on-purpose/",
   "datePublished": "2026-07-06T00:00:00+02:00",
   "dateModified": "2026-07-06T00:00:00+02:00",
@@ -124,7 +124,7 @@
     <section class="hero">
         <span class="day-badge day-monday">Monday Grind Blueprint &middot; #15</span>
         <h1>I Spent the Weekend Trying to Break My Own App on Purpose</h1>
-        <p class="tagline">It broke, and froze my entire computer. Good. Better me than you.</p>
+        <p class="tagline">It found something before any user could. Good. Better me than you.</p>
     </section>
 
     <main class="article">
@@ -136,24 +136,24 @@
 
 <p>Before pushing a new build to the Store, I do not just click around and call it tested. This weekend I ran PC Workman through the scenarios that actually hurt a machine: CPU pinned at 100%, RAM under real pressure, a throttling laptop, hours-long sessions, and switching pages as fast as I could.</p>
 
-<p>One of them caught something serious on my own machine: after a while under load, a total freeze. White screen, dead desktop, restart to recover. <span class="hl">Nobody reported it. I found it myself before it ever reached a user</span>, which is exactly the point of testing this way.</p>
+<p>One of them caught something on my own machine: after a while under load, App Hibernation could put a few Windows background processes to sleep that it should leave alone. <span class="hl">Nobody reported it. I found it myself before it ever reached a user</span>, which is exactly the point of testing this way.</p>
 
 <div class="callout warn">
-The cause was one missing guard. My optimizer would suspend idle processes to save resources, but nothing stopped it from suspending <span class="hl-red">dwm.exe</span>, the process that literally draws your screen, or PC Workman freezing its own process. It never checked.
+The cause was one missing guard. The optimizer suspends idle processes to save resources, and its never-touch list covered anti-cheat, but not yet Windows' own processes or PC Workman itself.
 </div>
 
 <p>Now it does, at the lowest level, so every optimization path is safe at once. Full autopsy on Wednesday.</p>
 
 <h2>What v1.8.2 ships</h2>
 <ul>
-<li>The freeze fix: one guard that protects the OS and the app from itself.</li>
+<li>One guard that protects Windows processes and the app itself.</li>
 <li>Learning that works on every machine, not just ones running extra sensors.</li>
 <li>Store installs that can finally remember (writable-path fix).</li>
 <li>Optional "Run as administrator" at startup.</li>
 <li>Scaling fixes for small screens and 125% laptops.</li>
 </ul>
 
-<p><span class="hl-green">A monitor that can freeze the computer it is monitoring is not a monitor. As of today, it does not.</span></p>
+<p><span class="hl-green">An optimizer's most important list is what it must never touch. As of today, Windows is on it.</span></p>
 
         <div class="post-tags"><span class="tag">BuildInPublic</span><span class="tag">Python</span><span class="tag">AI</span><span class="tag">OpenSource</span></div>
 

@@ -1,0 +1,210 @@
+<!-- Marcin HCK Firmuga -->
+<!-- HCK_Labs -> PC_Workman blog post -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="description" content="I wrote 0.08em in a Unity stylesheet. It reads only pixels and percentages, so the whole file failed and every screen fell back to defaults. 1,772 fast tests passed.">
+    <meta name="keywords" content="Wednesday Code Autopsy, Unity, USS, Testing">
+    <meta name="author" content="Marcin Firmuga">
+    <link rel="canonical" href="https://pcworkman.dev/blog/wednesday-code-autopsy/two-letters-in-a-stylesheet/">
+    <meta property="og:title" content="Two Letters in a Stylesheet Deleted My Entire Interface">
+    <meta property="og:description" content="I wrote 0.08em in a Unity stylesheet. It reads only pixels and percentages, so the whole file failed and every screen fell back to defaults. 1,772 fast tests passed.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://pcworkman.dev/blog/wednesday-code-autopsy/two-letters-in-a-stylesheet/">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/og-wednesday.png">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="article:published_time" content="2026-11-04T00:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-09T12:00:00+01:00">
+    <meta property="article:author" content="Marcin Firmuga">
+    <meta property="article:section" content="Wednesday Code Autopsy">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+
+    <title>Unity USS Does Not Read em: One Unit Broke Every Screen</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../series.css">
+    <link rel="stylesheet" href="/assets/css/topnav.css">
+    <link rel="alternate" type="application/rss+xml" title="PC Workman Blog" href="../../feed.xml">
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Two Letters in a Stylesheet Deleted My Entire Interface",
+  "alternativeHeadline": "Unity USS Does Not Read em: One Unit Broke Every Screen",
+  "description": "I wrote 0.08em in a Unity stylesheet. It reads only pixels and percentages, so the whole file failed and every screen fell back to defaults. 1,772 fast tests passed.",
+  "url": "https://pcworkman.dev/blog/wednesday-code-autopsy/two-letters-in-a-stylesheet/",
+  "mainEntityOfPage": "https://pcworkman.dev/blog/wednesday-code-autopsy/two-letters-in-a-stylesheet/",
+  "datePublished": "2026-11-04T00:00:00+01:00",
+  "dateModified": "2026-12-09T12:00:00+01:00",
+  "inLanguage": "en",
+  "image": "https://pcworkman.dev/assets/images/og-wednesday.png",
+  "articleSection": "Wednesday Code Autopsy",
+  "keywords": "Wednesday Code Autopsy, Unity, USS, Testing",
+  "wordCount": 293,
+  "about": {"@type": "VideoGame", "name": "Scaling Laws", "url": "https://pcworkman.dev/hck-labs/scaling-laws/", "gamePlatform": ["Windows", "macOS", "Linux"], "sameAs": ["https://hcklab.itch.io/scaling-laws"]},
+  "author": {
+    "@type": "Person",
+    "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+    "name": "Marcin Firmuga",
+    "alternateName": "Marcin HCK Firmuga",
+    "url": "https://pcworkman.dev/hck-labs/",
+    "jobTitle": "Software developer",
+    "sameAs": [
+      "https://github.com/HuckleR2003",
+      "https://x.com/hck_lab",
+      "https://linkedin.com/in/marcinfirmuga",
+      "https://dev.to/huckler",
+      "https://hackernoon.com/u/huckler",
+      "https://medium.com/@MarcinFirmuga",
+      "https://linktr.ee/marcin_firmuga"
+    ]
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://pcworkman.dev/hck-labs/#organization",
+    "name": "HCK Labs",
+    "alternateName": "HCK_Labs",
+    "url": "https://pcworkman.dev/hck-labs/",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://pcworkman.dev/assets/images/hck-labs-logo.png",
+      "width": 600,
+      "height": 600
+    },
+    "founder": {
+      "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga"
+    }
+  },
+  "isPartOf": { "@type": "Blog", "name": "Wednesday Code Autopsy", "url": "https://pcworkman.dev/blog/wednesday-code-autopsy/" }
+}
+</script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "PC Workman", "item": "https://pcworkman.dev/" },
+    { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://pcworkman.dev/blog/" },
+    { "@type": "ListItem", "position": 3, "name": "Wednesday Code Autopsy", "item": "https://pcworkman.dev/blog/wednesday-code-autopsy/" },
+    { "@type": "ListItem", "position": 4, "name": "#32", "item": "https://pcworkman.dev/blog/wednesday-code-autopsy/two-letters-in-a-stylesheet/" }
+  ]
+}
+</script>
+</head>
+<body class="page-wednesday">
+
+    <nav class="global-topnav" id="globalTopnav" aria-label="Primary navigation">
+        <a class="gt-brand" href="/index_en.html">PC<span>_</span>Workman <span>/ blog</span></a>
+        <a class="gt-link gt-blog" href="/blog/">Blog</a>
+        <a class="gt-link gt-white" href="/SECURITY_report.html">Security</a>
+        <a class="gt-link gt-white" href="/download/">Download</a>
+        <a class="gt-link" href="/features/">Features</a>
+        <a class="gt-link gt-central" href="/central/">Central</a>
+        <a class="gt-link" href="/guides/">Articles / Guides</a>
+        <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
+        <a class="gt-link gt-me" href="/blog/profile.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">About me</a>
+        <span class="gt-sep"></span>
+        <span class="gt-series">
+            <span class="gt-series-label">SERIES:</span>
+            <a class="gt-link gt-mon" href="/blog/monday-grind-blueprint/">// Monday</a>
+            <a class="gt-link gt-wed" href="/blog/wednesday-code-autopsy/">// Wednesday</a>
+            <a class="gt-link gt-fri" href="/blog/friday-shipped-scarred/">// Friday</a>
+        </span>
+        <span class="gt-spacer"></span>
+        <span class="gt-lang">
+            <a href="/blog/wednesday-code-autopsy/index_pl.html" data-lang="pl">PL</a>
+            <span class="gt-slash">/</span>
+            <a href="/index_en.html" class="active" data-lang="en">EN</a>
+        </span>
+    </nav>
+
+    <section class="hero">
+        <span class="day-badge day-wednesday">Wednesday Code Autopsy &middot; #32</span>
+        <h1>Two Letters in a Stylesheet Deleted My Entire Interface</h1>
+        <p class="tagline">When something gets through, close the class of thing that got through.</p>
+    </section>
+
+    <main class="article">
+        <div class="meta">
+            <span>By Marcin Firmuga</span><span>&middot;</span><span><time datetime="2026-11-04">2026-11-04</time></span><span>&middot;</span><span>2 min read</span><span>&middot;</span><span>Wednesday Code Autopsy #32</span>
+        </div>
+
+<p class="lead">Two letters in a stylesheet deleted my entire interface, and my fast test suite said everything was fine.</p>
+
+<p>I added a caption to one dropdown. Eleven words.</p>
+
+<p>In the styling I wrote 0.08em, the way you would in a browser.</p>
+
+<p>The styling language I use reads pixels and percentages.</p>
+
+<p>It does not read em. An unreadable unit is not a broken line, it is a broken file, and a broken stylesheet means every screen in the game falls back to defaults. The bar across the bottom folds into a column.</p>
+
+<p>Sliders lose their handles.</p>
+
+<p>It looks exactly like somebody deleted the interface.</p>
+
+<p>1,772 tests ran in under three minutes and every one of them passed. They check the simulation, and the simulation was perfect.</p>
+
+<p>Twelve slower tests caught it. They load a real scene and read what the screen actually resolved to, rather than checking that the right words exist somewhere.</p>
+
+<p>They take seven and a half minutes, which is exactly long enough that you skip them when the change is a caption.</p>
+
+<p>I nearly did. The change was a caption. So the fix is not the two letters.</p>
+
+<p>The fix is a new test that refuses every unit the language cannot read, which costs milliseconds instead of seven minutes. The slow suite is still right and I still want it. I just do not want to depend on remembering to run it.</p>
+
+<p>I work with an AI assistant and say so openly.</p>
+
+<p>It wrote that caption with me and neither of us caught it.</p>
+
+<p>That is the part I would want a team to know about me. Not that I write tests.</p>
+
+<p>That when something gets through, I go and ask what class of thing just got through, and I close that.</p>
+
+        <div class="post-tags"><span class="tag">Unity</span><span class="tag">USS</span><span class="tag">Testing</span></div>
+
+        <div class="read-next"><b>Read next</b><ul><li><a href="https://hcklab.itch.io/scaling-laws" target="_blank" rel="noopener">Scaling Laws, free on itch.io</a></li><li><a href="/hck-labs/scaling-laws/development/">How Scaling Laws works</a></li></ul></div>
+
+        <div class="guide-cta">
+            <b>This is the game behind the post.</b> Scaling Laws is a free AI company tycoon for Windows, macOS and Linux:
+            January 2022, twelve million dollars, no product. <a href="/hck-labs/scaling-laws/">See the game</a>,
+            <a href="https://hcklab.itch.io/scaling-laws" target="_blank" rel="noopener">download it on itch.io</a>
+            or read <a href="/hck-labs/scaling-laws/development/">how it works</a>.
+        </div>
+
+        <div class="post-nav"><a class="pn-prev" href="../a-method-with-no-caller/"><span class="pn-dir">&larr; #31</span><span class="pn-title">Finding Unreachable Features: a Method With No Caller in the UI</span></a><a class="pn-next" href="../built-but-never-shown/"><span class="pn-dir">#33 &rarr;</span><span class="pn-title">The Last 10 Percent: Data a Game Stored but Never Showed</span></a></div>
+
+        <div class="author-card">
+            <a class="avatar-link" href="../../profile.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="../../profile.html">Marcin Firmuga</a></h4>
+                <div class="role">Developer &middot; HCK_Labs &middot; building PC Workman and Scaling Laws in public</div>
+                <p>Every edition is written from that week's real work. It premiered on LinkedIn on 2026-11-04; the archive lives here.
+                   More about me: <a href="../../profile.html">profile and timeline</a>.</p>
+                <div class="author-links">
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                    <a href="https://dev.to/huckler" target="_blank" rel="me noopener">dev.to</a>
+                    <a class="support" href="https://buycoffee.to/hcklabs" target="_blank" rel="noopener">Buy me a coffee &#9749;</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="../">Wednesday Code Autopsy</a> &middot; <a href="../../../index_en.html">PC Workman</a> &middot; <a href="../../feed.xml">RSS</a></p>
+    </footer>
+
+    <script src="/assets/js/topnav.js"></script>
+</body>
+</html>

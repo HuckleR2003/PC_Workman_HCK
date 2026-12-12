@@ -1,0 +1,216 @@
+<!-- Marcin HCK Firmuga -->
+<!-- HCK_Labs -> PC_Workman blog post -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="description" content="My Steam fund sat at $0 of $100 for eleven days, then one stranger paid it all at 6:30 in the morning. Keep receipts public and numbers checkable. Someone is reading.">
+    <meta name="keywords" content="Wednesday Code Autopsy, IndieDev, Steam, BuildInPublic">
+    <meta name="author" content="Marcin Firmuga">
+    <link rel="canonical" href="https://pcworkman.dev/blog/wednesday-code-autopsy/someone-paid-my-steam-fee/">
+    <meta property="og:title" content="Someone I Have Never Met Paid My Steam Fee This Morning">
+    <meta property="og:description" content="My Steam fund sat at $0 of $100 for eleven days, then one stranger paid it all at 6:30 in the morning. Keep receipts public and numbers checkable. Someone is reading.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://pcworkman.dev/blog/wednesday-code-autopsy/someone-paid-my-steam-fee/">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/og-wednesday.png">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="article:published_time" content="2026-09-30T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-09T12:00:00+01:00">
+    <meta property="article:author" content="Marcin Firmuga">
+    <meta property="article:section" content="Wednesday Code Autopsy">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+
+    <title>A Stranger Paid the $100 Steam Fee in One Payment</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../series.css">
+    <link rel="stylesheet" href="/assets/css/topnav.css">
+    <link rel="alternate" type="application/rss+xml" title="PC Workman Blog" href="../../feed.xml">
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Someone I Have Never Met Paid My Steam Fee This Morning",
+  "alternativeHeadline": "A Stranger Paid the $100 Steam Fee in One Payment",
+  "description": "My Steam fund sat at $0 of $100 for eleven days, then one stranger paid it all at 6:30 in the morning. Keep receipts public and numbers checkable. Someone is reading.",
+  "url": "https://pcworkman.dev/blog/wednesday-code-autopsy/someone-paid-my-steam-fee/",
+  "mainEntityOfPage": "https://pcworkman.dev/blog/wednesday-code-autopsy/someone-paid-my-steam-fee/",
+  "datePublished": "2026-09-30T00:00:00+02:00",
+  "dateModified": "2026-12-09T12:00:00+01:00",
+  "inLanguage": "en",
+  "image": "https://pcworkman.dev/assets/images/og-wednesday.png",
+  "articleSection": "Wednesday Code Autopsy",
+  "keywords": "Wednesday Code Autopsy, IndieDev, Steam, BuildInPublic",
+  "wordCount": 291,
+  "about": {"@type": "VideoGame", "name": "Scaling Laws", "url": "https://pcworkman.dev/hck-labs/scaling-laws/", "gamePlatform": ["Windows", "macOS", "Linux"], "sameAs": ["https://hcklab.itch.io/scaling-laws"]},
+  "author": {
+    "@type": "Person",
+    "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+    "name": "Marcin Firmuga",
+    "alternateName": "Marcin HCK Firmuga",
+    "url": "https://pcworkman.dev/hck-labs/",
+    "jobTitle": "Software developer",
+    "sameAs": [
+      "https://github.com/HuckleR2003",
+      "https://x.com/hck_lab",
+      "https://linkedin.com/in/marcinfirmuga",
+      "https://dev.to/huckler",
+      "https://hackernoon.com/u/huckler",
+      "https://medium.com/@MarcinFirmuga",
+      "https://linktr.ee/marcin_firmuga"
+    ]
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://pcworkman.dev/hck-labs/#organization",
+    "name": "HCK Labs",
+    "alternateName": "HCK_Labs",
+    "url": "https://pcworkman.dev/hck-labs/",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://pcworkman.dev/assets/images/hck-labs-logo.png",
+      "width": 600,
+      "height": 600
+    },
+    "founder": {
+      "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga"
+    }
+  },
+  "isPartOf": { "@type": "Blog", "name": "Wednesday Code Autopsy", "url": "https://pcworkman.dev/blog/wednesday-code-autopsy/" }
+}
+</script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "PC Workman", "item": "https://pcworkman.dev/" },
+    { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://pcworkman.dev/blog/" },
+    { "@type": "ListItem", "position": 3, "name": "Wednesday Code Autopsy", "item": "https://pcworkman.dev/blog/wednesday-code-autopsy/" },
+    { "@type": "ListItem", "position": 4, "name": "#27", "item": "https://pcworkman.dev/blog/wednesday-code-autopsy/someone-paid-my-steam-fee/" }
+  ]
+}
+</script>
+</head>
+<body class="page-wednesday">
+
+    <nav class="global-topnav" id="globalTopnav" aria-label="Primary navigation">
+        <a class="gt-brand" href="/index_en.html">PC<span>_</span>Workman <span>/ blog</span></a>
+        <a class="gt-link gt-blog" href="/blog/">Blog</a>
+        <a class="gt-link gt-white" href="/SECURITY_report.html">Security</a>
+        <a class="gt-link gt-white" href="/download/">Download</a>
+        <a class="gt-link" href="/features/">Features</a>
+        <a class="gt-link gt-central" href="/central/">Central</a>
+        <a class="gt-link" href="/guides/">Articles / Guides</a>
+        <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
+        <a class="gt-link gt-me" href="/blog/profile.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">About me</a>
+        <span class="gt-sep"></span>
+        <span class="gt-series">
+            <span class="gt-series-label">SERIES:</span>
+            <a class="gt-link gt-mon" href="/blog/monday-grind-blueprint/">// Monday</a>
+            <a class="gt-link gt-wed" href="/blog/wednesday-code-autopsy/">// Wednesday</a>
+            <a class="gt-link gt-fri" href="/blog/friday-shipped-scarred/">// Friday</a>
+        </span>
+        <span class="gt-spacer"></span>
+        <span class="gt-lang">
+            <a href="/blog/wednesday-code-autopsy/index_pl.html" data-lang="pl">PL</a>
+            <span class="gt-slash">/</span>
+            <a href="/index_en.html" class="active" data-lang="en">EN</a>
+        </span>
+    </nav>
+
+    <section class="hero">
+        <span class="day-badge day-wednesday">Wednesday Code Autopsy &middot; #27</span>
+        <h1>Someone I Have Never Met Paid My Steam Fee This Morning</h1>
+        <p class="tagline">Someone is reading.</p>
+    </section>
+
+    <main class="article">
+        <div class="meta">
+            <span>By Marcin Firmuga</span><span>&middot;</span><span><time datetime="2026-09-30">2026-09-30</time></span><span>&middot;</span><span>2 min read</span><span>&middot;</span><span>Wednesday Code Autopsy #27</span>
+        </div>
+
+<p class="lead">Someone I have never met paid my Steam fee this morning.</p>
+
+<p>I did not think it would work. I told my partner the fund would do nothing, and I had already decided I was paying that hundred dollars myself, out of taxi money, in October.</p>
+
+<p>I was completely ready for that.</p>
+
+<p>Steam charges $100, once, to let you publish a game.</p>
+
+<p>At 6:30 this morning one person covered the whole thing in a single payment.</p>
+
+<p>I launched the fund on 19 September and then left it alone.</p>
+
+<p>Asking people for money for something I do at night, after driving a taxi all day, never sat right with me.</p>
+
+<p>It sat at $0 of $100 and I stopped looking at it. Eleven days.</p>
+
+<p>That is how long it took me to write off my own fundraiser.</p>
+
+<p>I still have not managed to thank him.</p>
+
+<p>His GitHub profile has no email, no bio and no links, so I spent about an hour digging an address out of commit metadata of his own project. It does not exist.</p>
+
+<p>Licence files in his repositories still say &lt;year&gt; &lt;name of author&gt;, unfilled.</p>
+
+<p>I have never been more certain that a person is real, or less able to reach him.</p>
+
+<p>What I know is that a stranger read enough of this to decide it was worth a hundred dollars of his own money, at half past six in the morning, to a Polish taxi driver he has never spoken to.</p>
+
+<p>The money goes to Steam and nowhere else.</p>
+
+<p>The game is free to download until it is on there.</p>
+
+<p><a href="/download/">PC Workman</a> has always been free and stays that way.</p>
+
+<p>If you are building something alone and nobody has noticed yet: keep receipts public, and keep numbers checkable.</p>
+
+<p>Someone is reading.</p>
+
+        <div class="post-tags"><span class="tag">IndieDev</span><span class="tag">Steam</span><span class="tag">BuildInPublic</span></div>
+
+        <div class="read-next"><b>Read next</b><ul><li><a href="https://hcklab.itch.io/scaling-laws" target="_blank" rel="noopener">Scaling Laws, free on itch.io</a></li><li><a href="/hck-labs/scaling-laws/development/">How Scaling Laws works</a></li></ul></div>
+
+        <div class="guide-cta">
+            <b>This is the game behind the post.</b> Scaling Laws is a free AI company tycoon for Windows, macOS and Linux:
+            January 2022, twelve million dollars, no product. <a href="/hck-labs/scaling-laws/">See the game</a>,
+            <a href="https://hcklab.itch.io/scaling-laws" target="_blank" rel="noopener">download it on itch.io</a>
+            or read <a href="/hck-labs/scaling-laws/development/">how it works</a>.
+        </div>
+
+        <div class="post-nav"><a class="pn-prev" href="../the-decision-on-the-table/"><span class="pn-dir">&larr; #26</span><span class="pn-title">Pausing a Microsoft Store App for a Game: the Trade-off</span></a><a class="pn-next" href="../padding-on-the-wrong-element/"><span class="pn-dir">#28 &rarr;</span><span class="pn-title">Unity ScrollView Padding Hid a Third of Every Page</span></a></div>
+
+        <div class="author-card">
+            <a class="avatar-link" href="../../profile.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="../../profile.html">Marcin Firmuga</a></h4>
+                <div class="role">Developer &middot; HCK_Labs &middot; building PC Workman and Scaling Laws in public</div>
+                <p>Every edition is written from that week's real work. It premiered on LinkedIn on 2026-09-30; the archive lives here.
+                   More about me: <a href="../../profile.html">profile and timeline</a>.</p>
+                <div class="author-links">
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                    <a href="https://dev.to/huckler" target="_blank" rel="me noopener">dev.to</a>
+                    <a class="support" href="https://buycoffee.to/hcklabs" target="_blank" rel="noopener">Buy me a coffee &#9749;</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="../">Wednesday Code Autopsy</a> &middot; <a href="../../../index_en.html">PC Workman</a> &middot; <a href="../../feed.xml">RSS</a></p>
+    </footer>
+
+    <script src="/assets/js/topnav.js"></script>
+</body>
+</html>

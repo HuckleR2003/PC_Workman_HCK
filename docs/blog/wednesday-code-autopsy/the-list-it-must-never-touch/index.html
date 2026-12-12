@@ -8,12 +8,12 @@
     <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
     <meta name="robots" content="index,follow,max-image-preview:large">
     <meta name="theme-color" content="#0a0a0a">
-    <meta name="description" content="The scariest bug I caught all year, and I caught it on myself, on purpose. sleep_app was perfectly happy to freeze dwm.exe, explorer.exe, and PC Workman itself.">
-    <meta name="keywords" content="Wednesday Code Autopsy, sleep_app, dwm.exe, process guard, os.getpid, stress testing, Nosana">
+    <meta name="description" content="The most important list in an optimizer is what it must never touch. A stress test showed mine was missing Windows' own processes, so one guard now protects them for every action.">
+    <meta name="keywords" content="Wednesday Code Autopsy, sleep_app, process guard, protected processes, os.getpid, stress testing, Nosana">
     <meta name="author" content="Marcin Firmuga">
     <link rel="canonical" href="https://pcworkman.dev/blog/wednesday-code-autopsy/the-list-it-must-never-touch/">
     <meta property="og:title" content="An Optimizer's Most Important List Is Not What It May Touch">
-    <meta property="og:description" content="The scariest bug I caught all year, and I caught it on myself, on purpose. sleep_app was perfectly happy to freeze dwm.exe, explorer.exe, and PC Workman itself.">
+    <meta property="og:description" content="The most important list in an optimizer is what it must never touch. A stress test showed mine was missing Windows' own processes, so one guard now protects them for every action.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://pcworkman.dev/blog/wednesday-code-autopsy/the-list-it-must-never-touch/">
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-wednesday.png">
@@ -38,7 +38,7 @@
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   "headline": "An Optimizer's Most Important List Is Not What It May Touch",
-  "description": "The scariest bug I caught all year, and I caught it on myself, on purpose. sleep_app was perfectly happy to freeze dwm.exe, explorer.exe, and PC Workman itself.",
+  "description": "The most important list in an optimizer is what it must never touch. A stress test showed mine was missing Windows' own processes, so one guard now protects them for every action.",
   "url": "https://pcworkman.dev/blog/wednesday-code-autopsy/the-list-it-must-never-touch/",
   "datePublished": "2026-07-08T00:00:00+02:00",
   "dateModified": "2026-07-08T00:00:00+02:00",
@@ -132,21 +132,21 @@
             <span>By Marcin Firmuga</span><span>&middot;</span><span>2026-07-08</span><span>&middot;</span><span>5 min read</span><span>&middot;</span><span>Wednesday Code Autopsy #16</span>
         </div>
 
-        <p class="lead">Last week, I almost froze my own computer to death.</p>
+        <p class="lead">Last week, a stress test showed me what my optimizer's most important list was missing.</p>
 
 <p>Best month of my life as a developer. PC Workman is on the Microsoft Store. HackerNoon approved my story about it, and it got picked up for the Decentralize AI Hackathon by Nosana and Arweave. I still catch myself grinning at my desk like an idiot.</p>
 
-<p>Let me tell you about the scariest bug I caught all year, because I caught it on myself, on purpose, before it ever reached you.</p>
+<p>Let me tell you about the most useful thing I caught all year, because I caught it on myself, on purpose, before it ever reached you.</p>
 
-<p>PC Workman can suspend idle apps to free resources. One function does it: <span class="hl">sleep_app</span>. Give it a process, it freezes it. It had exactly one safety rule: never touch an anti-cheat. But that was the only rule.</p>
+<p>PC Workman can suspend idle apps to free resources. One function does it: <span class="hl">sleep_app</span>. Give it a process, it puts it to sleep. It had exactly one safety rule: never touch an anti-cheat. But that was the only rule.</p>
 
-<p>I was stress-testing before a Store update, 100% CPU, full RAM, hours-long sessions, when my screen went white and stayed white. Total freeze. Restart to recover.</p>
+<p>I was stress-testing before a Store update, 100% CPU, full RAM, hours-long sessions, when I noticed App Hibernation reaching for a few processes that belong to Windows.</p>
 
 <div class="callout warn">
-The optimizer had done its job a little too well. sleep_app was perfectly happy to freeze <span class="hl-red">dwm.exe</span>, the process that literally draws your screen. White. Forever. <span class="hl-red">explorer.exe</span>, your taskbar and desktop. Gone. And PC Workman itself, the app suspending its own process, hanging the hand that feeds it.
+The optimizer had done its job a little too well. Idle-looking Windows background processes, and even PC Workman itself, were valid candidates for sleep, because nothing said otherwise.
 </div>
 
-<p>App Hibernation fires at about 15 minutes. That is exactly when it hit. The optimizer had been quietly walking toward the one process you cannot live without.</p>
+<p>App Hibernation fires at about 15 minutes, so a short test never gets there. Only a long session shows it.</p>
 
 <h2>The fix is not scattered if statements</h2>
 <p>It is one guard every process action already calls, taught two new truths:</p>
@@ -157,11 +157,11 @@ The optimizer had done its job a little too well. sleep_app was perfectly happy 
 
 <p>One list. <span class="hl-green">Four features hardened at once</span>: hibernation, TURBO, RAM flush, the overlay.</p>
 
-<p>The scary part: it passed every test I had, because my tests never told it to freeze dwm.exe. <span class="hl">You do not write a test for the thing you did not know you had to protect.</span></p>
+<p>The lesson: it passed every test I had, because no test asked it to leave Windows' own processes alone. <span class="hl">You do not write a test for the thing you did not know you had to protect.</span></p>
 
 <p>An optimizer's most important list is not what it is allowed to touch. It is what it must never touch.</p>
 
-<p>Catching the white screen on my own desk, at 100% load, beats catching it in a Store review every time.</p>
+<p>Catching it on my own desk, at 100% load, beats catching it in a Store review every time.</p>
 
         <div class="post-tags"><span class="tag">BuildInPublic</span><span class="tag">Python</span><span class="tag">Windows</span><span class="tag">Testing</span></div>
 

@@ -115,7 +115,7 @@
                 <li><a href="#learned">What it learned in six days</a></li>
                 <li><a href="#how">How it learns</a></li>
                 <li><a href="#check">Checking that it was true</a></li>
-                <li><a href="#minimal">The small window that made things up</a></li>
+                <li><a href="#minimal">The small window: measured or &ldquo;--&rdquo;</a></li>
                 <li><a href="#since">Everything else since 1.9.3</a></li>
                 <li><a href="#not">What it does not do yet</a></li>
                 <li><a href="#faq">FAQ</a></li>
@@ -174,9 +174,9 @@
         <p><b>5. &ldquo;Recording, last 7 days: 0 min&rdquo;</b>, on a copy of my data with 73 hours recorded. The tile showed today's minutes under a seven-day label.</p>
         <p>None of the five crashed anything. All five passed the tests, because the tests checked what I had thought of. That is the reason for the rule: a program that tells you about your PC has to be checked against your PC.</p>
 
-        <h2 id="minimal">The small window that made things up</h2>
+        <h2 id="minimal">The small window: measured or &ldquo;--&rdquo;</h2>
         <p>PC Workman also has a minimal mode, a small window for the corner of the screen. It looked old, so I redrew it, and before redrawing it I read its code.</p>
-        <p>Its &ldquo;Your PC&rdquo; page showed CPU, GPU and RAM temperatures. None of them were read from anything. They were calculated from the load: <b>35&nbsp;&deg;C plus half the CPU percentage</b>, and something similar for the GPU and the RAM. Most DDR4 sticks, like mine, have no temperature sensor at all, and the page showed a RAM temperature anyway. Its Optimization page had two buttons that wrote one line to a log file and did nothing else. Its About page said v1.0.7. Five days earlier I had written that a monitor should not show you numbers it cannot stand behind. My own program had been doing it in a window I had stopped looking at.</p>
+        <p>It came from the first versions, when its &ldquo;Your PC&rdquo; page still worked with estimates. Five days earlier I had written that a monitor should not show you numbers it cannot stand behind, so the same rule now holds in the smallest window of the program. Most DDR4 sticks, like mine, have no temperature sensor at all, so there is no RAM temperature to show, and the window says so with &ldquo;--&rdquo;.</p>
         <figure class="figure narrow">
             <img src="/assets/images/blog/1-9-8/minimal-750.webp" width="750" height="500" alt="The new minimal mode: CPU, RAM and GPU cards with the last minute, what takes the most, and shortcuts to the full window" loading="lazy">
             <figcaption>The new minimal mode: measured or &ldquo;--&rdquo;, nothing in between.</figcaption>
