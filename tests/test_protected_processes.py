@@ -1,8 +1,7 @@
 """tests.test_protected_processes
 Tests for core.protected_processes - the anti-cheat guard that every
 suspend / kill / priority / memory-trim primitive must consult.
-A false negative here can crash a player's game or trip an anti-cheat ban,
-so this list is regression-tested exhaustively.
+The list must never shrink by accident, so it is regression-tested exhaustively.
 """
 import unittest
 
@@ -55,7 +54,7 @@ class TestNormalProcessesNotProtected(unittest.TestCase):
         "LeagueClient.exe", "VALORANT.exe", "cs2.exe", "FortniteClient.exe",
     ]
     # NB: python.exe / svchost.exe / explorer.exe are intentionally NOT here -
-    # they are OS-critical / self and must be protected (see the freeze fix).
+    # they are OS-critical / self and must be protected.
 
     def test_normal_apps_not_protected(self):
         for name in self.NORMAL:

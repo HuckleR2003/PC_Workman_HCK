@@ -1,11 +1,9 @@
 """tests.test_audit_2026_11
 Guards for what the November 2026 audit found.
 
-1. Process suspension froze system services. The scan suspended every idle
-   process that was not on a short whitelist; turbo_engine.log (2026-07-06)
-   shows MSI services, GameInput and the console host frozen in one second.
-   It is an allow-list now, the foreground app's whole family is off limits,
-   and frozen PIDs are written to disk so a crash cannot leave them frozen.
+1. Process suspension works from an allow-list of known apps, the foreground
+   app's whole family is off limits, and paused PIDs are written to disk so
+   the next start can always wake them.
 2. "Background" scans that ran on the UI thread (Services, Startup).
 3. CIM dates in the "/Date(ms)/" shape shown raw as the GPU driver date.
 """
@@ -31,7 +29,7 @@ class TestSuspenderIsAnAllowList(unittest.TestCase):
         self.S = tm.TurboProcessSuspender
 
     def test_services_and_unknown_processes_are_never_candidates(self):
-        # every name below was frozen on 2026-07-06
+        # services and tools that must never be candidates
         for name in ("MSI_Central_Service.exe", "GameInputRedistService.exe",
                      "gamingservicesnet.exe", "OpenConsole.exe",
                      "LightKeeperService.exe", "RvControlSvc.exe",
