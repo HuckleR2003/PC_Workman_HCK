@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<!-- HCK_Labs -> PC_Workman · Guide (EN) · Security series · PC Workman, fully local: every connection it can make, and the switches that stop them -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PC Workman, fully local: every connection and the switches that stop it</title>
+    <meta name="description" content="Can PC Workman run fully offline? Yes. What stays on your PC, the four features that can go online and what each sends, the welcome window and Settings switches, how to check it yourself, and how developers can build an app that can be fully offline.">
+    <meta name="keywords" content="PC Workman offline, run fully offline, Windows app privacy, telemetry off, anonymous hardware snapshot, Network Access switch, Get-NetTCPConnection, block app firewall outbound, privacy by design developer, local first app">
+    <meta name="author" content="Marcin Firmuga">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="canonical" href="https://pcworkman.dev/guides/pc-workman-fully-offline/">
+    <link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/pc-workman-fully-offline/">
+    <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/pc-workman-fully-offline/index_pl">
+    <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/pc-workman-fully-offline/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="og:title" content="PC Workman, fully local, by your choice">
+    <meta property="og:description" content="Every connection PC Workman 2.0.0 can make, the switch in front of each one, and the commands to check it yourself.">
+    <meta property="og:url" content="https://pcworkman.dev/guides/pc-workman-fully-offline/">
+    <meta property="og:locale" content="en_GB">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/security/articles/offline-connections-en.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+    <meta property="article:published_time" content="2026-12-11T12:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-11T12:00:00+01:00">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../blog/series.css">
+    <link rel="stylesheet" href="/assets/css/topnav.css">
+    <style>
+        .tw { overflow-x:auto; }
+        .quick { border:1px solid #2f2558; border-left:3px solid #a78bfa; background:#0f0c1c; border-radius:10px; padding:1rem 1.2rem; margin:1.2rem 0 1.6rem; }
+        .quick b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#c4b5fd; margin-bottom:.4rem; }
+        .quick ol, .quick ul { margin:.5rem 0 0 1.2rem; }
+        .status { border:2px solid #facc15; border-left:8px solid #facc15; background:#2a2306; color:#fef9c3; border-radius:10px; padding:1rem 1.25rem; margin:1.4rem 0; }
+        .status b.h { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.76rem; letter-spacing:2px; text-transform:uppercase; color:#1a1400; background:#facc15; border-radius:5px; padding:.25rem .65rem; margin-bottom:.6rem; }
+        .status a { color:#fde047; }
+        .proof { border:1px solid #1f3b2c; border-left:3px solid #34d399; background:#07150f; border-radius:10px; padding:.9rem 1.2rem; margin:1.2rem 0; }
+        .proof b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#6ee7b7; margin-bottom:.4rem; }
+        .honest { border:1px solid #4c1d1d; border-left:3px solid #f87171; background:#170909; border-radius:10px; padding:.9rem 1.2rem; margin:1.2rem 0; }
+        .honest b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#fca5a5; margin-bottom:.4rem; }
+        .check { border:1px solid #26262f; border-radius:12px; padding:1rem 1.2rem .6rem; margin:1.4rem 0; background:#0c0c12; }
+        .check h3 { margin-top:0; }
+        .check .grid { display:grid; grid-template-columns:1fr; gap:.55rem; margin:.6rem 0; }
+        .check .grid > div { background:#111119; border:1px solid #22222c; border-left:3px solid #444; border-radius:8px; padding:.6rem .9rem; font-size:.95rem; min-width:0; }
+        .check .grid > div > p { margin:.3rem 0; }
+        .check .grid b.lbl { display:block; font-family:'JetBrains Mono',monospace; font-size:.68rem; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:.2rem; }
+        .check .g-do { border-left-color:#a78bfa !important; } .check .g-you { border-left-color:#34d399 !important; } .check .g-not { border-left-color:#f87171 !important; } .check .g-dev { border-left-color:#60a5fa !important; }
+        .check .g-do b.lbl { color:#c4b5fd; } .check .g-you b.lbl { color:#6ee7b7; } .check .g-not b.lbl { color:#fca5a5; } .check .g-dev b.lbl { color:#93c5fd; }
+        figure.shot { margin:1.4rem 0; }
+        figure.shot img { width:100%; height:auto; border:1px solid #26262f; border-radius:10px; display:block; }
+        figure.shot figcaption { font-size:.86rem; color:#9ca3af; margin-top:.45rem; line-height:1.5; }
+        pre.cmd { background:#0b0b10; border:1px solid #26262f; border-radius:8px; padding:.7rem .9rem; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:.84rem; line-height:1.5; white-space:pre; }
+        pre.prompt { background:#0f0c1c; border:1px solid #2f2558; border-radius:8px; padding:.8rem 1rem; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:.82rem; line-height:1.55; white-space:pre-wrap; }
+        table.t { width:100%; border-collapse:collapse; font-size:.92rem; margin:1rem 0; }
+        table.t th, table.t td { border:1px solid #26262f; padding:.5rem .6rem; text-align:left; vertical-align:top; }
+        table.t th { background:#14141c; color:#c4b5fd; font-weight:600; }
+        .sources { font-size:.9rem; color:#9ca3af; }
+        .sources a { color:#c4b5fd; }
+        .sources li { margin-bottom:.35rem; }
+        .uc { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.66rem; letter-spacing:1px; text-transform:uppercase; color:#1a1400; background:#facc15; border-radius:4px; padding:.05rem .4rem; margin-right:.3rem; vertical-align:1px; }
+        .ok { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.66rem; letter-spacing:1px; text-transform:uppercase; color:#04210f; background:#34d399; border-radius:4px; padding:.05rem .4rem; margin-right:.3rem; vertical-align:1px; }
+        .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:1rem; margin:1.2rem 0 1.6rem; }
+        .card { display:block; background:#0f0f16; border:1px solid #26262f; border-radius:12px; overflow:hidden; text-decoration:none; color:inherit; transition:border-color .15s; }
+        .card:hover { border-color:#7c3aed; }
+        .card img { width:100%; height:auto; display:block; border-bottom:1px solid #26262f; }
+        .card .in { padding:.9rem 1rem 1rem; }
+        .card .k { font-family:'JetBrains Mono',monospace; font-size:.68rem; letter-spacing:1.5px; text-transform:uppercase; color:#a78bfa; }
+        .card h3 { margin:.35rem 0 .45rem; font-size:1.08rem; line-height:1.35; color:#f3f4f6; }
+        .card p { margin:0; font-size:.92rem; color:#9ca3af; }
+        .card.medium { border-style:dashed; }
+        .card h3 a { color:#f3f4f6; text-decoration:none; } .card h3 a:hover { color:#c4b5fd; }
+        .card .chg { margin-top:.6rem; font-size:.86rem; color:#d1d5db; border-top:1px solid #22222c; padding-top:.55rem; }
+        .reads h3 { margin-top:1.4rem; }
+        .reads ul { list-style:none; padding:0; margin:.4rem 0; }
+        .reads li { padding:.5rem 0; border-bottom:1px solid #1c1c24; font-size:.93rem; }
+        .reads li a { font-weight:600; }
+        .reads li span { display:block; color:#9ca3af; font-size:.88rem; margin-top:.15rem; }
+        .pln { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.66rem; letter-spacing:1px; text-transform:uppercase; color:#04122b; background:#60a5fa; border-radius:4px; padding:.05rem .4rem; margin-right:.3rem; vertical-align:1px; text-decoration:none; }
+        .series-nav { display:flex; flex-wrap:wrap; gap:.5rem; margin:1rem 0 1.4rem; }
+        .series-nav a { font-family:'JetBrains Mono',monospace; font-size:.74rem; letter-spacing:1px; border:1px solid #2f2558; border-radius:999px; padding:.3rem .8rem; color:#c4b5fd; text-decoration:none; }
+        .series-nav a.on { background:#2e1f5e; color:#ede9fe; }
+    </style>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "headline": "PC Workman, fully local: every connection it can make, and the switches that stop them",
+          "description": "Can PC Workman run fully offline? Yes. What stays on your PC, the four features that can go online and what each sends, the welcome window and Settings switches, how to check it yourself, and how developers can build an app that can be fully offline.",
+          "url": "https://pcworkman.dev/guides/pc-workman-fully-offline/",
+          "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://pcworkman.dev/guides/pc-workman-fully-offline/"
+          },
+          "datePublished": "2026-12-11T12:00:00+01:00",
+          "dateModified": "2026-12-11T12:00:00+01:00",
+          "inLanguage": "en",
+          "isAccessibleForFree": true,
+          "keywords": "PC Workman offline, run fully offline, Windows app privacy, telemetry off, anonymous hardware snapshot, Network Access switch, Get-NetTCPConnection, block app firewall outbound, privacy by design developer, local first app",
+          "author": {
+            "@type": "Person",
+            "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+            "name": "Marcin Firmuga",
+            "url": "https://pcworkman.dev/hck-labs/",
+            "sameAs": [
+              "https://github.com/HuckleR2003",
+              "https://linkedin.com/in/marcinfirmuga",
+              "https://x.com/hck_lab",
+              "https://orcid.org/0009-0005-4138-587X"
+            ]
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "HCK Labs",
+            "url": "https://pcworkman.dev/"
+          },
+          "image": "https://pcworkman.dev/assets/images/security/articles/offline-connections-en.webp",
+          "citation": [
+            "https://github.com/HuckleR2003/PC_Workman_HCK",
+            "https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection",
+            "https://learn.microsoft.com/en-us/powershell/module/netsecurity/new-netfirewallrule",
+            "https://learn.microsoft.com/en-us/powershell/module/netsecurity/remove-netfirewallrule",
+            "https://docs.python.org/3/library/unittest.mock.html",
+            "https://docs.ollama.com/faq",
+            "https://github.com/LibreHardwareMonitor/LibreHardwareMonitor",
+            "https://developers.cloudflare.com/kv/api/write-key-value-pairs/"
+          ],
+          "about": [
+            {
+              "@type": "SoftwareApplication",
+              "name": "PC Workman",
+              "operatingSystem": "Windows 10, Windows 11",
+              "applicationCategory": "UtilitiesApplication",
+              "url": "https://pcworkman.dev/"
+            }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Can PC Workman run fully offline?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Turn Network Access off in Settings. The hardware snapshot, the update check, the Driver Center and hck_GPT's internet test stop, and monitoring, history, hck_GPT, reports and cleanup keep working, because they run on your PC."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Is the anonymous hardware snapshot on by default?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. It is on by default and turns off with one click in the welcome window that PC Workman 2.0.0 shows once, or in Settings at any time. Both write the same setting."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What is in the hardware snapshot?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "13 fields: the report format version, a one-way hashed install number, the PC Workman and Windows version, the country from the Windows region setting, processor model and cores, graphics card, amount and speed of RAM, up to four drives, motherboard and screens. It goes over HTTPS at most once a day, and the server stores no IP address."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does hck_GPT send my questions to the internet?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. hck_GPT answers on your PC. The optional local AI runs through Ollama on 127.0.0.1, which is your own computer."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How can I check what PC Workman connects to?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Open Resource Monitor, Network tab, and tick PC Workman HCK.exe, or run Get-NetTCPConnection for its process in PowerShell. For the strongest test, block its outgoing traffic with a Windows Firewall rule and keep using it."
+              }
+            }
+          ]
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "PC Workman",
+              "item": "https://pcworkman.dev/index_en.html"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Guides",
+              "item": "https://pcworkman.dev/guides/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Security",
+              "item": "https://pcworkman.dev/guides/security/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 4,
+              "name": "PC Workman, fully local: every connection it can make, and the switches that stop them",
+              "item": "https://pcworkman.dev/guides/pc-workman-fully-offline/"
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body class="page-friday">
+
+    <nav class="global-topnav" id="globalTopnav" aria-label="Primary navigation">
+        <a class="gt-brand" href="/index_en.html">PC<span>_</span>Workman <span>/ guides</span></a>
+        <a class="gt-link gt-blog" href="/blog/">Blog</a>
+        <a class="gt-link gt-white" href="/SECURITY_report.html">Security</a>
+        <a class="gt-link gt-white" href="/download/">Download</a>
+        <a class="gt-link" href="/features/">Features</a>
+        <a class="gt-link gt-central" href="/central/">Central</a>
+        <a class="gt-link" href="/guides/">Articles / Guides</a>
+        <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
+        <a class="gt-link gt-me" href="/blog/profile.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">About me</a>
+        <span class="gt-sep"></span>
+        <span class="gt-spacer"></span>
+        <span class="gt-lang">
+            <a href="/guides/pc-workman-fully-offline/index_pl.html" data-lang="pl" lang="pl">PL</a>
+            <span class="gt-slash">/</span>
+            <a href="/guides/pc-workman-fully-offline/" class="active" data-lang="en" lang="en" aria-current="page">EN</a>
+        </span>
+    </nav>
+
+    <section class="hero">
+        <span class="day-badge day-friday">Security &amp; privacy &middot; For users and developers</span>
+        <h1>PC Workman, fully local: every connection it can make, and the switches that stop them</h1>
+        <p class="tagline">A program that watches your hardware should not need the internet to do it. This page lists every connection PC Workman can make, the switch in front of each, and how to check it without trusting me.</p>
+    </section>
+
+    <main class="article">
+        <div class="meta">
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-12-11</span><span>&middot;</span><span>6 min read</span>
+        </div>
+
+        <div class="quick">
+            <b class="h">Short answer</b>
+            <p><b>Yes, PC Workman can run fully offline, and it is your choice.</b> Monitoring, the learned history, hck_GPT, reports and cleanup work on your PC and never needed the internet. Four features can go online, each for one reason:</p>
+            <ul>
+                <li><b>The anonymous hardware snapshot</b> is on by default. One click turns it off in the welcome window or in Settings.</li>
+                <li><b>The update check, the Driver Center and hck_GPT's internet test</b> go online only after you click or ask.</li>
+                <li><b>Network Access</b> in Settings is the master switch: off means none of the four goes out.</li>
+            </ul>
+            <p>Written for PC Workman 2.0.0, where the welcome window, the update check and the Driver Center are new.</p>
+        </div>
+        <div class="pcw-choice" role="note" style="margin:.9rem 0;padding:.6rem .9rem;border-left:3px solid #10b981;background:#0b2a22;border-radius:6px;color:#cdeee0;font-size:.86rem;line-height:1.55"><b style="color:#34d399">Your choice.</b> An anonymous, encrypted snapshot of hardware models such as CPU, GPU and motherboard helps improve PC Workman. One click turns it off in the welcome window (2.0.0) or in Settings, and Network Access off makes it fully offline. <a href="/guides/pc-workman-fully-offline/" style="color:#6ee7b7">How it works &rarr;</a></div>
+
+        <nav class="series-nav" aria-label="Security series">
+            <a href="/guides/security/">Security series</a>
+            <a href="/guides/verify-a-windows-app-before-you-run-it/">Verify an app</a>
+            <a href="/guides/what-every-button-does/">What every button does</a>
+            <a class="on" href="/guides/pc-workman-fully-offline/">Fully offline</a>
+            <a href="/guides/monitor-school-office-pcs-without-spying/">Central: monitoring without spying</a>
+        </nav>
+
+        <div class="toc">
+            <b>In this guide</b>
+            <ol>
+                <li><a href="#local">What stays on your PC</a></li>
+                <li><a href="#connections">Every connection, in one table</a></li>
+                <li><a href="#switches">Four switches, from the smallest to the master</a></li>
+                <li><a href="#check">Check it yourself: by hand or automatically</a></li>
+                <li><a href="#dev">For developers: building an app that can be fully offline</a></li>
+            </ol>
+        </div>
+
+        <h2 id="local">What stays on your PC</h2>
+        <p>PC Workman is a local program first. What it measures and what it learns is stored on your disk and read from there:</p>
+        <ul>
+            <li><b>History and learned normals.</b> Every reading, the baseline it learns for your hardware and the conclusions hck_GPT draws from it.</li>
+            <li><b>hck_GPT.</b> The assistant answers on your PC. Your questions are not sent to any AI service.</li>
+            <li><b>Reports, notes and settings.</b> Files in PC Workman's own folders. <b>Delete my data</b> on the Profile page removes the history, the learned normals, notes, settings and hck_GPT's knowledge from the PC; the program stays.</li>
+            <li><b>Two local readers that never leave your PC.</b> The sensor reader talks to LibreHardwareMonitor on 127.0.0.1, and the optional local AI talks to Ollama on 127.0.0.1. Both addresses point back to your own computer.</li>
+        </ul>
+        <p>PC Workman also listens on no network port, so nothing on your network can connect to it.</p>
+
+        <figure class="shot">
+            <img src="/assets/images/security/articles/offline-connections-en.webp" width="2000" height="1060" loading="lazy" alt="Map of PC Workman 2.0.0: what stays on the PC, and four outgoing connections, each with its own switch plus Network Access">
+            <figcaption>Everything PC Workman 2.0.0 can send, and the two switches in front of each connection.</figcaption>
+        </figure>
+
+        <h2 id="connections">Every connection, in one table</h2>
+        <div class="tw"><table class="t">
+            <thead><tr><th>Feature</th><th>Where to</th><th>When</th><th>What is sent</th><th>Stopped by</th></tr></thead>
+            <tbody>
+                <tr><td>Hardware snapshot</td><td>PC Workman's own small server on Cloudflare</td><td>At most once a day, while it is on</td><td>13 fields: hardware models, Windows and PC Workman version, country from the Windows region setting, a one-way hashed install number. Over HTTPS. <a href="/features/privacy-data/">The full list</a></td><td>Its switch in the welcome window or Settings, or Network Access</td></tr>
+                <tr><td>Update check</td><td>api.github.com</td><td>Only after you click "Check online" and say yes</td><td>One request for the newest release number. Nothing about your PC</td><td>Saying no, or Network Access</td></tr>
+                <tr><td>Driver Center</td><td>Windows Update, and NVIDIA's driver lookup for GeForce cards</td><td>Only after PLAY and your yes to "check online"</td><td>To NVIDIA: the card model and Windows 10 or 11, 64-bit. Windows Update runs its own search</td><td>"Checking online: turn off" in the Driver Center, or Network Access</td></tr>
+                <tr><td>hck_GPT internet test</td><td>google.com and 1.1.1.1; on your yes, a test file from Cloudflare's speed test</td><td>Only when you ask, for example "my internet is slow"</td><td>Nothing about you: a name lookup, a connection test, a download</td><td>Not asking, or Network Access</td></tr>
+            </tbody>
+        </table></div>
+        <p>The server that receives the snapshot is public code: <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/cloudflare/telemetry-worker.js" rel="noopener" target="_blank">cloudflare/telemetry-worker.js</a>. It keeps only an allow-list of fields, stores no IP address, rejects anything larger than 8 KB and lets each entry expire after 365 days. What the snapshot is for is explained in the <a href="/privacy_en.html">privacy policy</a>.</p>
+
+        <h2 id="switches">Four switches, from the smallest to the master</h2>
+        <ol>
+            <li><b>Your click.</b> The update check, the Driver Center and the internet test do nothing until you ask. The update check and the Driver Center also ask before their first trip online.</li>
+            <li><b>The snapshot switch in the welcome window.</b> PC Workman 2.0.0 opens one short welcome window once, on a new install and after the update. The snapshot has its own switch there, next to a fold with the full list of fields, and the first report waits until you close the window, so you decide before anything is sent.</li>
+            <li><b>Settings.</b> The same snapshot switch, at any time. Both places write the same setting, so they never disagree.</li>
+            <li><b>Network Access, the master switch.</b> Settings, Network Access off. The snapshot, the update check, the Driver Center and the internet test all stop, and the ones you start yourself say why instead of failing silently. Monitoring, history, hck_GPT, reports and cleanup keep working.</li>
+        </ol>
+        <p>Your choice is kept in <code>settings/network.json</code>, a plain text file you can open: <code>network_allowed</code> is the master switch and <code>telemetry_enabled</code> is the snapshot.</p>
+
+        <h2 id="check">Check it yourself: by hand or automatically</h2>
+        <h3>By hand, in two minutes</h3>
+        <p>Open Resource Monitor (<code>resmon</code>), the Network tab, and tick <code>PC Workman HCK.exe</code>: you see every address it talks to, live. Or in PowerShell, while PC Workman runs:</p>
+        <pre class="cmd">$p = (Get-Process -Name "PC Workman HCK").Id
+Get-NetTCPConnection -OwningProcess $p
+Get-NetTCPConnection -OwningProcess $p -State Listen</pre>
+        <p>The last command should return nothing: no listening port. With Network Access off, the first one should show no connections to the internet.</p>
+        <h3>The strongest proof: block it yourself</h3>
+        <p>For the ZIP version you can make Windows Firewall block PC Workman's outgoing traffic, then use it as usual. In PowerShell as administrator, with your own path to the program:</p>
+        <pre class="cmd">New-NetFirewallRule -DisplayName "PC Workman offline test" -Direction Outbound -Action Block `
+  -Program "C:\Programs\PC_Workman_HCK\PC Workman HCK.exe"</pre>
+        <p>Monitoring, history and hck_GPT do not need the internet, so they keep working; the online features report that they could not connect. Remove the rule when you are done:</p>
+        <pre class="cmd">Remove-NetFirewallRule -DisplayName "PC Workman offline test"</pre>
+        <p>What it does not prove: the firewall blocks PC Workman's own connections. Windows Update's search runs in Windows' own service, which is why the Driver Center has its own switch as well.</p>
+        <h3>Automatically</h3>
+        <p>Paste this into Claude Code, Codex or another assistant that can run commands on your PC:</p>
+        <pre class="prompt">PC Workman is running on this PC. Please check its network behaviour and explain every result in plain words.
+Do not change any setting and do not install anything without asking me.
+
+1. Find the process "PC Workman HCK" and list its TCP connections every 10 seconds for 2 minutes
+   (Get-NetTCPConnection -OwningProcess <id>). Tell me which remote addresses it talked to.
+2. Check that it has no listening port (Get-NetTCPConnection -OwningProcess <id> -State Listen).
+3. Read settings/network.json in the PC Workman folder and tell me what network_allowed and
+   telemetry_enabled are set to.
+4. Tell me what these checks do NOT prove.</pre>
+
+        <h2 id="dev">For developers: building an app that can be fully offline</h2>
+        <p>Being able to say "fully offline" is a design decision, not a sentence on a website. What we do in PC Workman, in the order I would do it again:</p>
+        <ol>
+            <li><b>One master switch that wins over everything.</b> Every feature that goes online checks it first, before a name lookup, because a DNS query already leaves the PC.</li>
+            <li><b>A separate yes for each feature.</b> The update check and the Driver Center ask before their first trip online, and the master switch still wins over that yes.</li>
+            <li><b>A test per connection.</b> With the switch off, mock the network call and assert it was never made. PC Workman has one for the internet test, the Driver Center and the snapshot.</li>
+            <li><b>Search your own code.</b> Look for <code>urllib</code>, <code>requests</code>, <code>socket</code> and child processes that fetch, and make sure each hit is behind the switch.</li>
+            <li><b>Local services on 127.0.0.1.</b> Not <code>0.0.0.0</code>, so nothing on the network can reach them, and not <code>localhost</code> on Windows, where a closed port can cost seconds while it tries IPv6 first.</li>
+            <li><b>Show the list from the code that sends it.</b> PC Workman's welcome window shows the snapshot fields, and a test checks that list against the function that builds the report, so the two cannot drift apart.</li>
+            <li><b>A server that cannot keep what it should not.</b> Allow-list fields, no IP address, a size limit, an expiry date, and publish its code.</li>
+            <li><b>Say it once, at the start, with the switch next to it.</b> A welcome window that explains the choice beats a paragraph in a policy nobody opens.</li>
+        </ol>
+
+        <h2 id="faq">Short answers</h2>
+        <h3>Can PC Workman run fully offline?</h3>
+        <p>Yes. Turn Network Access off in Settings. The hardware snapshot, the update check, the Driver Center and hck_GPT's internet test stop, and monitoring, history, hck_GPT, reports and cleanup keep working, because they run on your PC.</p>
+        <h3>Is the anonymous hardware snapshot on by default?</h3>
+        <p>Yes. It is on by default and turns off with one click in the welcome window that PC Workman 2.0.0 shows once, or in Settings at any time. Both write the same setting.</p>
+        <h3>What is in the hardware snapshot?</h3>
+        <p>13 fields: the report format version, a one-way hashed install number, the PC Workman and Windows version, the country from the Windows region setting, processor model and cores, graphics card, amount and speed of RAM, up to four drives, motherboard and screens. It goes over HTTPS at most once a day, and the server stores no IP address.</p>
+        <h3>Does hck_GPT send my questions to the internet?</h3>
+        <p>No. hck_GPT answers on your PC. The optional local AI runs through Ollama on 127.0.0.1, which is your own computer.</p>
+        <h3>How can I check what PC Workman connects to?</h3>
+        <p>Open Resource Monitor, Network tab, and tick PC Workman HCK.exe, or run Get-NetTCPConnection for its process in PowerShell. For the strongest test, block its outgoing traffic with a Windows Firewall rule and keep using it.</p>
+
+        <h2 id="sources">Sources</h2>
+        <ul class="sources">
+            <li>PC Workman: <a href="https://github.com/HuckleR2003/PC_Workman_HCK" rel="noopener" target="_blank">source code (GPL-3.0)</a>, <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/cloudflare/telemetry-worker.js" rel="noopener" target="_blank">the snapshot server code</a>, <a href="/privacy_en.html">privacy policy</a>, <a href="/features/privacy-data/">the data PC Workman keeps and sends</a></li>
+            <li>Microsoft Learn, <a href="https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection" rel="noopener" target="_blank">Get-NetTCPConnection</a></li>
+            <li>Microsoft Learn, <a href="https://learn.microsoft.com/en-us/powershell/module/netsecurity/new-netfirewallrule" rel="noopener" target="_blank">New-NetFirewallRule</a></li>
+            <li>Microsoft Learn, <a href="https://learn.microsoft.com/en-us/powershell/module/netsecurity/remove-netfirewallrule" rel="noopener" target="_blank">Remove-NetFirewallRule</a></li>
+            <li>Python documentation, <a href="https://docs.python.org/3/library/unittest.mock.html" rel="noopener" target="_blank">unittest.mock: asserting a call was never made</a></li>
+            <li>Ollama, <a href="https://docs.ollama.com/faq" rel="noopener" target="_blank">FAQ: Ollama binds 127.0.0.1 port 11434 by default</a></li>
+            <li>LibreHardwareMonitor, <a href="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor" rel="noopener" target="_blank">LibreHardwareMonitor (local web server for sensor readings)</a></li>
+            <li>Cloudflare, <a href="https://developers.cloudflare.com/kv/api/write-key-value-pairs/" rel="noopener" target="_blank">Workers KV: writing entries with an expiry</a></li>
+        </ul>
+        <nav class="guide-related" aria-label="Keep reading">
+            <h2>Keep reading</h2>
+            <ul>
+                <li><a href="/guides/security/">The security series: all articles and what we read</a></li>
+                <li><a href="/guides/what-every-button-does/">What every PC Workman button really changes, and how to undo it</a></li>
+                <li><a href="/guides/monitor-school-office-pcs-without-spying/">Monitoring school and office PCs without spying: the PC Workman Central design</a></li>
+                <li><a href="/guides/how-pc-workman-keeps-optimization-safe/">How PC Workman keeps cleanup and optimization safe</a></li>
+                <li><a href="/guides/are-pc-cleaners-safe/">Are PC cleaners and optimizers safe? 10 rules a safe one follows</a></li>
+                <li><a href="/SECURITY_report.html">Security Center: sources, signatures, reports</a></li>
+            </ul>
+        </nav>
+
+        <div class="guide-cta">
+            <b>Local first, online only if you want.</b> PC Workman is free and open source. <a href="/download/">Download PC Workman for Windows</a>, or read <a href="/guides/verify-a-windows-app-before-you-run-it/">how to verify it before you run it</a>.
+        </div>
+
+        <div class="author-card">
+            <a class="avatar-link" href="/blog/profile.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="/blog/profile.html">Marcin Firmuga</a></h4>
+                <div class="role">Developer of PC Workman &middot; HCK_Labs</div>
+                <p>"Offline mode" is easy to write on a website. I wanted a switch that wins over every feature, a test behind each connection, and a page that tells you how to catch me if I am wrong.</p>
+                <div class="author-links">
+                    <a href="/hck-labs/">HCK Labs</a>
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="/guides/security/">Security series</a> &middot; <a href="/guides/">Guides</a> &middot; <a href="/index_en.html">PC Workman</a> &middot; <a href="/download/">Download</a></p>
+    </footer>
+    <script src="/assets/js/topnav.js"></script>
+</body>
+</html>

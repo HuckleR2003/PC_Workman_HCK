@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<!-- HCK_Labs -> PC_Workman · Poradnik (PL) · Security series · PC Workman w pełni lokalnie: każde połączenie, jakie może nawiązać, i przełączniki, które je zatrzymują -->
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PC Workman w pełni lokalnie: każde połączenie i przełączniki</title>
+    <meta name="description" content="Czy PC Workman może działać w pełni offline? Tak. Co zostaje na komputerze, cztery funkcje, które mogą wyjść do sieci, i co każda wysyła, przełączniki w oknie powitania i w Ustawieniach, jak to sprawdzić samemu i jak developer może zbudować program, który działa w pełni offline.">
+    <meta name="keywords" content="PC Workman offline, program w pełni offline, prywatność aplikacji Windows, wyłączyć telemetrię, anonimowa migawka sprzętu, Dostęp do sieci, Get-NetTCPConnection, zablokować program w zaporze, prywatność w fazie projektowania, aplikacja lokalna">
+    <meta name="author" content="Marcin Firmuga">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="canonical" href="https://pcworkman.dev/guides/pc-workman-fully-offline/index_pl">
+    <link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/pc-workman-fully-offline/">
+    <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/pc-workman-fully-offline/index_pl">
+    <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/pc-workman-fully-offline/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="og:title" content="PC Workman w pełni lokalnie, z Twojego wyboru">
+    <meta property="og:description" content="Każde połączenie, jakie może nawiązać PC Workman 2.0.0, przełącznik przed każdym z nich i polecenia, żeby to sprawdzić.">
+    <meta property="og:url" content="https://pcworkman.dev/guides/pc-workman-fully-offline/index_pl">
+    <meta property="og:locale" content="pl_PL">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/security/articles/offline-connections-pl.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+    <meta property="article:published_time" content="2026-12-11T12:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-11T12:00:00+01:00">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../blog/series.css">
+    <link rel="stylesheet" href="/assets/css/topnav.css">
+    <style>
+        .tw { overflow-x:auto; }
+        .quick { border:1px solid #2f2558; border-left:3px solid #a78bfa; background:#0f0c1c; border-radius:10px; padding:1rem 1.2rem; margin:1.2rem 0 1.6rem; }
+        .quick b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#c4b5fd; margin-bottom:.4rem; }
+        .quick ol, .quick ul { margin:.5rem 0 0 1.2rem; }
+        .status { border:2px solid #facc15; border-left:8px solid #facc15; background:#2a2306; color:#fef9c3; border-radius:10px; padding:1rem 1.25rem; margin:1.4rem 0; }
+        .status b.h { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.76rem; letter-spacing:2px; text-transform:uppercase; color:#1a1400; background:#facc15; border-radius:5px; padding:.25rem .65rem; margin-bottom:.6rem; }
+        .status a { color:#fde047; }
+        .proof { border:1px solid #1f3b2c; border-left:3px solid #34d399; background:#07150f; border-radius:10px; padding:.9rem 1.2rem; margin:1.2rem 0; }
+        .proof b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#6ee7b7; margin-bottom:.4rem; }
+        .honest { border:1px solid #4c1d1d; border-left:3px solid #f87171; background:#170909; border-radius:10px; padding:.9rem 1.2rem; margin:1.2rem 0; }
+        .honest b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#fca5a5; margin-bottom:.4rem; }
+        .check { border:1px solid #26262f; border-radius:12px; padding:1rem 1.2rem .6rem; margin:1.4rem 0; background:#0c0c12; }
+        .check h3 { margin-top:0; }
+        .check .grid { display:grid; grid-template-columns:1fr; gap:.55rem; margin:.6rem 0; }
+        .check .grid > div { background:#111119; border:1px solid #22222c; border-left:3px solid #444; border-radius:8px; padding:.6rem .9rem; font-size:.95rem; min-width:0; }
+        .check .grid > div > p { margin:.3rem 0; }
+        .check .grid b.lbl { display:block; font-family:'JetBrains Mono',monospace; font-size:.68rem; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:.2rem; }
+        .check .g-do { border-left-color:#a78bfa !important; } .check .g-you { border-left-color:#34d399 !important; } .check .g-not { border-left-color:#f87171 !important; } .check .g-dev { border-left-color:#60a5fa !important; }
+        .check .g-do b.lbl { color:#c4b5fd; } .check .g-you b.lbl { color:#6ee7b7; } .check .g-not b.lbl { color:#fca5a5; } .check .g-dev b.lbl { color:#93c5fd; }
+        figure.shot { margin:1.4rem 0; }
+        figure.shot img { width:100%; height:auto; border:1px solid #26262f; border-radius:10px; display:block; }
+        figure.shot figcaption { font-size:.86rem; color:#9ca3af; margin-top:.45rem; line-height:1.5; }
+        pre.cmd { background:#0b0b10; border:1px solid #26262f; border-radius:8px; padding:.7rem .9rem; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:.84rem; line-height:1.5; white-space:pre; }
+        pre.prompt { background:#0f0c1c; border:1px solid #2f2558; border-radius:8px; padding:.8rem 1rem; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:.82rem; line-height:1.55; white-space:pre-wrap; }
+        table.t { width:100%; border-collapse:collapse; font-size:.92rem; margin:1rem 0; }
+        table.t th, table.t td { border:1px solid #26262f; padding:.5rem .6rem; text-align:left; vertical-align:top; }
+        table.t th { background:#14141c; color:#c4b5fd; font-weight:600; }
+        .sources { font-size:.9rem; color:#9ca3af; }
+        .sources a { color:#c4b5fd; }
+        .sources li { margin-bottom:.35rem; }
+        .uc { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.66rem; letter-spacing:1px; text-transform:uppercase; color:#1a1400; background:#facc15; border-radius:4px; padding:.05rem .4rem; margin-right:.3rem; vertical-align:1px; }
+        .ok { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.66rem; letter-spacing:1px; text-transform:uppercase; color:#04210f; background:#34d399; border-radius:4px; padding:.05rem .4rem; margin-right:.3rem; vertical-align:1px; }
+        .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:1rem; margin:1.2rem 0 1.6rem; }
+        .card { display:block; background:#0f0f16; border:1px solid #26262f; border-radius:12px; overflow:hidden; text-decoration:none; color:inherit; transition:border-color .15s; }
+        .card:hover { border-color:#7c3aed; }
+        .card img { width:100%; height:auto; display:block; border-bottom:1px solid #26262f; }
+        .card .in { padding:.9rem 1rem 1rem; }
+        .card .k { font-family:'JetBrains Mono',monospace; font-size:.68rem; letter-spacing:1.5px; text-transform:uppercase; color:#a78bfa; }
+        .card h3 { margin:.35rem 0 .45rem; font-size:1.08rem; line-height:1.35; color:#f3f4f6; }
+        .card p { margin:0; font-size:.92rem; color:#9ca3af; }
+        .card.medium { border-style:dashed; }
+        .card h3 a { color:#f3f4f6; text-decoration:none; } .card h3 a:hover { color:#c4b5fd; }
+        .card .chg { margin-top:.6rem; font-size:.86rem; color:#d1d5db; border-top:1px solid #22222c; padding-top:.55rem; }
+        .reads h3 { margin-top:1.4rem; }
+        .reads ul { list-style:none; padding:0; margin:.4rem 0; }
+        .reads li { padding:.5rem 0; border-bottom:1px solid #1c1c24; font-size:.93rem; }
+        .reads li a { font-weight:600; }
+        .reads li span { display:block; color:#9ca3af; font-size:.88rem; margin-top:.15rem; }
+        .pln { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.66rem; letter-spacing:1px; text-transform:uppercase; color:#04122b; background:#60a5fa; border-radius:4px; padding:.05rem .4rem; margin-right:.3rem; vertical-align:1px; text-decoration:none; }
+        .series-nav { display:flex; flex-wrap:wrap; gap:.5rem; margin:1rem 0 1.4rem; }
+        .series-nav a { font-family:'JetBrains Mono',monospace; font-size:.74rem; letter-spacing:1px; border:1px solid #2f2558; border-radius:999px; padding:.3rem .8rem; color:#c4b5fd; text-decoration:none; }
+        .series-nav a.on { background:#2e1f5e; color:#ede9fe; }
+    </style>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "headline": "PC Workman w pełni lokalnie: każde połączenie, jakie może nawiązać, i przełączniki, które je zatrzymują",
+          "description": "Czy PC Workman może działać w pełni offline? Tak. Co zostaje na komputerze, cztery funkcje, które mogą wyjść do sieci, i co każda wysyła, przełączniki w oknie powitania i w Ustawieniach, jak to sprawdzić samemu i jak developer może zbudować program, który działa w pełni offline.",
+          "url": "https://pcworkman.dev/guides/pc-workman-fully-offline/index_pl",
+          "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://pcworkman.dev/guides/pc-workman-fully-offline/index_pl"
+          },
+          "datePublished": "2026-12-11T12:00:00+01:00",
+          "dateModified": "2026-12-11T12:00:00+01:00",
+          "inLanguage": "pl",
+          "isAccessibleForFree": true,
+          "keywords": "PC Workman offline, program w pełni offline, prywatność aplikacji Windows, wyłączyć telemetrię, anonimowa migawka sprzętu, Dostęp do sieci, Get-NetTCPConnection, zablokować program w zaporze, prywatność w fazie projektowania, aplikacja lokalna",
+          "author": {
+            "@type": "Person",
+            "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+            "name": "Marcin Firmuga",
+            "url": "https://pcworkman.dev/hck-labs/",
+            "sameAs": [
+              "https://github.com/HuckleR2003",
+              "https://linkedin.com/in/marcinfirmuga",
+              "https://x.com/hck_lab",
+              "https://orcid.org/0009-0005-4138-587X"
+            ]
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "HCK Labs",
+            "url": "https://pcworkman.dev/"
+          },
+          "image": "https://pcworkman.dev/assets/images/security/articles/offline-connections-pl.webp",
+          "citation": [
+            "https://github.com/HuckleR2003/PC_Workman_HCK",
+            "https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection",
+            "https://learn.microsoft.com/en-us/powershell/module/netsecurity/new-netfirewallrule",
+            "https://learn.microsoft.com/en-us/powershell/module/netsecurity/remove-netfirewallrule",
+            "https://docs.python.org/3/library/unittest.mock.html",
+            "https://docs.ollama.com/faq",
+            "https://github.com/LibreHardwareMonitor/LibreHardwareMonitor",
+            "https://developers.cloudflare.com/kv/api/write-key-value-pairs/"
+          ],
+          "about": [
+            {
+              "@type": "SoftwareApplication",
+              "name": "PC Workman",
+              "operatingSystem": "Windows 10, Windows 11",
+              "applicationCategory": "UtilitiesApplication",
+              "url": "https://pcworkman.dev/"
+            }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Czy PC Workman może działać w pełni offline?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Tak. Wyłącz Dostęp do sieci w Ustawieniach. Migawka sprzętu, sprawdzanie aktualizacji, Centrum sterowników i test internetu w hck_GPT stają, a monitoring, historia, hck_GPT, raporty i czyszczenie działają dalej, bo działają na Twoim komputerze."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Czy anonimowa migawka sprzętu jest domyślnie włączona?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Tak. Jest domyślnie włączona i wyłączysz ją jednym kliknięciem w oknie powitania, które PC Workman 2.0.0 pokazuje raz, albo w dowolnej chwili w Ustawieniach. Oba miejsca zapisują to samo ustawienie."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Co jest w migawce sprzętu?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "13 pól: wersja formatu raportu, jednokierunkowy skrót numeru instalacji, wersja PC Workmana i Windowsa, kraj z ustawień regionu Windows, model i liczba rdzeni procesora, karta graficzna, ilość i szybkość RAM, do czterech dysków, płyta główna i ekrany. Idzie przez HTTPS najwyżej raz dziennie, a serwer nie zapisuje adresu IP."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Czy hck_GPT wysyła moje pytania do internetu?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Nie. hck_GPT odpowiada na Twoim komputerze. Opcjonalne lokalne AI działa przez Ollamę na 127.0.0.1, czyli na Twoim własnym komputerze."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Jak sprawdzić, z czym łączy się PC Workman?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Otwórz Monitor zasobów, zakładkę Sieć, i zaznacz PC Workman HCK.exe, albo uruchom w PowerShellu Get-NetTCPConnection dla jego procesu. Najmocniejszy test: zablokuj jego ruch wychodzący regułą Zapory Windows i używaj go dalej."
+              }
+            }
+          ]
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "PC Workman",
+              "item": "https://pcworkman.dev/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Poradniki",
+              "item": "https://pcworkman.dev/guides/index_pl.html"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Bezpieczeństwo",
+              "item": "https://pcworkman.dev/guides/security/index_pl"
+            },
+            {
+              "@type": "ListItem",
+              "position": 4,
+              "name": "PC Workman w pełni lokalnie: każde połączenie, jakie może nawiązać, i przełączniki, które je zatrzymują",
+              "item": "https://pcworkman.dev/guides/pc-workman-fully-offline/index_pl"
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body class="page-friday">
+
+    <nav class="global-topnav" id="globalTopnav" aria-label="Nawigacja główna">
+        <a class="gt-brand" href="/">PC<span>_</span>Workman <span>/ poradniki</span></a>
+        <a class="gt-link gt-blog" href="/blog/index_pl.html">Blog</a>
+        <a class="gt-link gt-white" href="/SECURITY_report_pl.html">Bezpieczeństwo</a>
+        <a class="gt-link gt-white" href="/download/index_pl.html">Pobierz</a>
+        <a class="gt-link" href="/features/index_pl.html">Funkcje</a>
+        <a class="gt-link gt-central" href="/central/index_pl.html">Central</a>
+        <a class="gt-link" href="/guides/index_pl.html">Artykuły / Poradniki</a>
+        <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
+        <a class="gt-link gt-me" href="/blog/profile_pl.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">O mnie</a>
+        <span class="gt-sep"></span>
+        <span class="gt-spacer"></span>
+        <span class="gt-lang">
+            <a href="/guides/pc-workman-fully-offline/index_pl.html" class="active" data-lang="pl" lang="pl" aria-current="page">PL</a>
+            <span class="gt-slash">/</span>
+            <a href="/guides/pc-workman-fully-offline/" data-lang="en" lang="en">EN</a>
+        </span>
+    </nav>
+
+    <section class="hero">
+        <span class="day-badge day-friday">Bezpieczeństwo i prywatność &middot; Dla użytkowników i developerów</span>
+        <h1>PC Workman w pełni lokalnie: każde połączenie, jakie może nawiązać, i przełączniki, które je zatrzymują</h1>
+        <p class="tagline">Program, który pilnuje Twojego sprzętu, nie powinien do tego potrzebować internetu. Ta strona wymienia każde połączenie, jakie PC Workman może nawiązać, przełącznik przed każdym i jak to sprawdzić bez ufania mi.</p>
+    </section>
+
+    <main class="article">
+        <div class="meta">
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-12-11</span><span>&middot;</span><span>6 min czytania</span>
+        </div>
+
+        <div class="quick">
+            <b class="h">Krótka odpowiedź</b>
+            <p><b>Tak, PC Workman może działać w pełni offline i to jest Twój wybór.</b> Monitoring, wyuczona historia, hck_GPT, raporty i czyszczenie działają na Twoim komputerze i nigdy nie potrzebowały internetu. Do sieci mogą wyjść cztery funkcje, każda z jednego powodu:</p>
+            <ul>
+                <li><b>Anonimowa migawka sprzętu</b> jest domyślnie włączona. Jednym kliknięciem wyłączysz ją w oknie powitania albo w Ustawieniach.</li>
+                <li><b>Sprawdzanie aktualizacji, Centrum sterowników i test internetu w hck_GPT</b> wychodzą do sieci dopiero po Twoim kliknięciu albo prośbie.</li>
+                <li><b>Dostęp do sieci</b> w Ustawieniach to główny przełącznik: wyłączony oznacza, że żadna z czterech nie wychodzi.</li>
+            </ul>
+            <p>Opisuje PC Workmana 2.0.0, w którym okno powitania, sprawdzanie aktualizacji i Centrum sterowników są nowe.</p>
+        </div>
+        <div class="pcw-choice" role="note" style="margin:.9rem 0;padding:.6rem .9rem;border-left:3px solid #10b981;background:#0b2a22;border-radius:6px;color:#cdeee0;font-size:.86rem;line-height:1.55"><b style="color:#34d399">Twój wybór.</b> Anonimowa, szyfrowana migawka modeli sprzętu, np. procesora, karty graficznej i płyty głównej, pomaga ulepszać PC Workmana. Wyłączysz ją jednym kliknięciem w oknie powitania (2.0.0) albo w Ustawieniach, a wyłączony Dostęp do sieci daje pełny offline. <a href="/guides/pc-workman-fully-offline/index_pl.html" style="color:#6ee7b7">Jak to działa &rarr;</a></div>
+
+        <nav class="series-nav" aria-label="Seria o bezpieczeństwie">
+            <a href="/guides/security/index_pl.html">Seria o bezpieczeństwie</a>
+            <a href="/guides/verify-a-windows-app-before-you-run-it/index_pl.html">Sprawdź aplikację</a>
+            <a href="/guides/what-every-button-does/index_pl.html">Co robi każdy przycisk</a>
+            <a class="on" href="/guides/pc-workman-fully-offline/index_pl.html">W pełni offline</a>
+            <a href="/guides/monitor-school-office-pcs-without-spying/index_pl.html">Central: monitoring bez szpiegowania</a>
+        </nav>
+
+        <div class="toc">
+            <b>W tym poradniku</b>
+            <ol>
+                <li><a href="#local">Co zostaje na Twoim komputerze</a></li>
+                <li><a href="#connections">Każde połączenie w jednej tabeli</a></li>
+                <li><a href="#switches">Cztery przełączniki, od najmniejszego do głównego</a></li>
+                <li><a href="#check">Sprawdź sam: ręcznie albo automatycznie</a></li>
+                <li><a href="#dev">Dla developerów: program, który może działać w pełni offline</a></li>
+            </ol>
+        </div>
+
+        <h2 id="local">Co zostaje na Twoim komputerze</h2>
+        <p>PC Workman to przede wszystkim program lokalny. To, co mierzy i czego się uczy, zapisuje na Twoim dysku i stamtąd czyta:</p>
+        <ul>
+            <li><b>Historia i wyuczone normy.</b> Każdy odczyt, punkt odniesienia, którego uczy się dla Twojego sprzętu, i wnioski, które wyciąga z tego hck_GPT.</li>
+            <li><b>hck_GPT.</b> Asystent odpowiada na Twoim komputerze. Twoje pytania nie trafiają do żadnej usługi AI.</li>
+            <li><b>Raporty, notatki i ustawienia.</b> Pliki we własnych folderach PC Workmana. <b>Usuń moje dane</b> na stronie Profilu kasuje z komputera historię, wyuczone normy, notatki, ustawienia i wiedzę hck_GPT; program zostaje.</li>
+            <li><b>Dwa lokalne odczyty, które nigdy nie opuszczają komputera.</b> Odczyt czujników łączy się z LibreHardwareMonitorem na 127.0.0.1, a opcjonalne lokalne AI z Ollamą na 127.0.0.1. Oba adresy wskazują z powrotem na Twój własny komputer.</li>
+        </ul>
+        <p>PC Workman nie nasłuchuje też na żadnym porcie sieciowym, więc nic w Twojej sieci nie może się z nim połączyć.</p>
+
+        <figure class="shot">
+            <img src="/assets/images/security/articles/offline-connections-pl.webp" width="2000" height="1060" loading="lazy" alt="Mapa PC Workmana 2.0.0: co zostaje na komputerze i cztery połączenia wychodzące, każde z własnym przełącznikiem i Dostępem do sieci">
+            <figcaption>Wszystko, co PC Workman 2.0.0 może wysłać, i dwa przełączniki przed każdym połączeniem.</figcaption>
+        </figure>
+
+        <h2 id="connections">Każde połączenie w jednej tabeli</h2>
+        <div class="tw"><table class="t">
+            <thead><tr><th>Funkcja</th><th>Dokąd</th><th>Kiedy</th><th>Co jest wysyłane</th><th>Co ją zatrzymuje</th></tr></thead>
+            <tbody>
+                <tr><td>Migawka sprzętu</td><td>Własny mały serwer PC Workmana na Cloudflare</td><td>Najwyżej raz dziennie, gdy jest włączona</td><td>13 pól: modele sprzętu, wersja Windowsa i PC Workmana, kraj z ustawień regionu Windows, jednokierunkowy skrót numeru instalacji. Przez HTTPS. <a href="/features/privacy-data/index_pl.html">Pełna lista</a></td><td>Jej przełącznik w oknie powitania albo w Ustawieniach, albo Dostęp do sieci</td></tr>
+                <tr><td>Sprawdzanie aktualizacji</td><td>api.github.com</td><td>Tylko po kliknięciu „Sprawdź online” i Twoim „tak”</td><td>Jedno zapytanie o numer najnowszego wydania. Nic o Twoim komputerze</td><td>Twoje „nie” albo Dostęp do sieci</td></tr>
+                <tr><td>Centrum sterowników</td><td>Windows Update oraz wyszukiwarka sterowników NVIDII dla kart GeForce</td><td>Tylko po PLAY i Twoim „tak” na sprawdzanie online</td><td>Do NVIDII: model karty i Windows 10 lub 11, 64-bit. Windows Update prowadzi własne wyszukiwanie</td><td>„Sprawdzanie online: wyłącz” w Centrum sterowników albo Dostęp do sieci</td></tr>
+                <tr><td>Test internetu w hck_GPT</td><td>google.com i 1.1.1.1; po Twoim „tak” plik testowy z testu prędkości Cloudflare</td><td>Tylko gdy poprosisz, np. „wolny internet”</td><td>Nic o Tobie: zapytanie o nazwę, test połączenia, pobranie pliku</td><td>Brak prośby albo Dostęp do sieci</td></tr>
+            </tbody>
+        </table></div>
+        <p>Serwer, który odbiera migawkę, to publiczny kod: <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/cloudflare/telemetry-worker.js" rel="noopener" target="_blank">cloudflare/telemetry-worker.js</a>. Zapisuje tylko pola z listy dozwolonych, nie zapisuje adresu IP, odrzuca wszystko większe niż 8 KB, a każdy wpis wygasa po 365 dniach. Po co jest migawka, wyjaśnia <a href="/privacy.html">polityka prywatności</a>.</p>
+
+        <h2 id="switches">Cztery przełączniki, od najmniejszego do głównego</h2>
+        <ol>
+            <li><b>Twoje kliknięcie.</b> Sprawdzanie aktualizacji, Centrum sterowników i test internetu nic nie robią, dopóki nie poprosisz. Sprawdzanie aktualizacji i Centrum sterowników pytają też przed pierwszym wyjściem do sieci.</li>
+            <li><b>Przełącznik migawki w oknie powitania.</b> PC Workman 2.0.0 raz otwiera jedno krótkie okno powitania: przy nowej instalacji i po aktualizacji. Migawka ma tam własny przełącznik obok rozwijanej pełnej listy pól, a pierwszy raport czeka, aż zamkniesz okno, więc decydujesz, zanim cokolwiek wyjdzie.</li>
+            <li><b>Ustawienia.</b> Ten sam przełącznik migawki, w dowolnej chwili. Oba miejsca zapisują to samo ustawienie, więc nigdy się nie rozjadą.</li>
+            <li><b>Dostęp do sieci, główny przełącznik.</b> Ustawienia, Dostęp do sieci wyłączony. Migawka, sprawdzanie aktualizacji, Centrum sterowników i test internetu stają, a te, które uruchamiasz sam, mówią dlaczego, zamiast po cichu nie działać. Monitoring, historia, hck_GPT, raporty i czyszczenie działają dalej.</li>
+        </ol>
+        <p>Twój wybór jest zapisany w <code>settings/network.json</code>, zwykłym pliku tekstowym, który otworzysz: <code>network_allowed</code> to główny przełącznik, a <code>telemetry_enabled</code> to migawka.</p>
+
+        <h2 id="check">Sprawdź sam: ręcznie albo automatycznie</h2>
+        <h3>Ręcznie, w dwie minuty</h3>
+        <p>Otwórz Monitor zasobów (<code>resmon</code>), zakładkę Sieć, i zaznacz <code>PC Workman HCK.exe</code>: zobaczysz na żywo każdy adres, z którym się łączy. Albo w PowerShellu, gdy PC Workman działa:</p>
+        <pre class="cmd">$p = (Get-Process -Name "PC Workman HCK").Id
+Get-NetTCPConnection -OwningProcess $p
+Get-NetTCPConnection -OwningProcess $p -State Listen</pre>
+        <p>Ostatnie polecenie nie powinno zwrócić nic: żadnego nasłuchującego portu. Przy wyłączonym Dostępie do sieci pierwsze nie powinno pokazać żadnych połączeń z internetem.</p>
+        <h3>Najmocniejszy dowód: zablokuj go sam</h3>
+        <p>W wersji ZIP możesz kazać Zaporze Windows blokować ruch wychodzący PC Workmana, a potem używać go jak zwykle. W PowerShellu jako administrator, z własną ścieżką do programu:</p>
+        <pre class="cmd">New-NetFirewallRule -DisplayName "PC Workman offline test" -Direction Outbound -Action Block `
+  -Program "C:\Programs\PC_Workman_HCK\PC Workman HCK.exe"</pre>
+        <p>Monitoring, historia i hck_GPT nie potrzebują internetu, więc działają dalej; funkcje online zgłaszają, że nie mogły się połączyć. Po teście usuń regułę:</p>
+        <pre class="cmd">Remove-NetFirewallRule -DisplayName "PC Workman offline test"</pre>
+        <p>Czego to nie dowodzi: zapora blokuje połączenia samego PC Workmana. Wyszukiwanie w Windows Update działa we własnej usłudze Windowsa, dlatego Centrum sterowników ma też własny przełącznik.</p>
+        <h3>Automatycznie</h3>
+        <p>Wklej to do Claude Code, Codexa albo innego asystenta, który potrafi uruchamiać polecenia na Twoim komputerze:</p>
+        <pre class="prompt">PC Workman działa na tym komputerze. Sprawdź, jak korzysta z sieci, i wyjaśnij każdy wynik prostymi słowami.
+Nie zmieniaj żadnych ustawień i niczego nie instaluj bez pytania.
+
+1. Znajdź proces "PC Workman HCK" i przez 2 minuty co 10 sekund wypisuj jego połączenia TCP
+   (Get-NetTCPConnection -OwningProcess <id>). Powiedz, z jakimi adresami się łączył.
+2. Sprawdź, czy nie ma nasłuchującego portu (Get-NetTCPConnection -OwningProcess <id> -State Listen).
+3. Przeczytaj settings/network.json w folderze PC Workmana i powiedz, jak ustawione są
+   network_allowed i telemetry_enabled.
+4. Powiedz, czego te sprawdzenia NIE dowodzą.</pre>
+
+        <h2 id="dev">Dla developerów: program, który może działać w pełni offline</h2>
+        <p>Móc napisać „w pełni offline” to decyzja projektowa, nie zdanie na stronie. Co robimy w PC Workmanie, w kolejności, w jakiej zrobiłbym to jeszcze raz:</p>
+        <ol>
+            <li><b>Jeden główny przełącznik, który wygrywa ze wszystkim.</b> Każda funkcja, która wychodzi do sieci, sprawdza go najpierw, jeszcze przed zapytaniem o nazwę, bo zapytanie DNS już opuszcza komputer.</li>
+            <li><b>Osobne „tak” dla każdej funkcji.</b> Sprawdzanie aktualizacji i Centrum sterowników pytają przed pierwszym wyjściem do sieci, a główny przełącznik i tak wygrywa z tym „tak”.</li>
+            <li><b>Test dla każdego połączenia.</b> Przy wyłączonym przełączniku podmień wywołanie sieciowe i sprawdź, że nie padło. PC Workman ma taki test dla testu internetu, Centrum sterowników i migawki.</li>
+            <li><b>Przeszukaj własny kod.</b> Szukaj <code>urllib</code>, <code>requests</code>, <code>socket</code> i procesów potomnych, które coś pobierają, i upewnij się, że każde trafienie stoi za przełącznikiem.</li>
+            <li><b>Lokalne usługi na 127.0.0.1.</b> Nie <code>0.0.0.0</code>, żeby nic w sieci nie mogło się z nimi połączyć, i nie <code>localhost</code> na Windows, gdzie zamknięty port potrafi kosztować sekundy, bo system najpierw próbuje IPv6.</li>
+            <li><b>Pokazuj listę z kodu, który wysyła.</b> Okno powitania PC Workmana pokazuje pola migawki, a test porównuje tę listę z funkcją, która buduje raport, więc nie mogą się rozjechać.</li>
+            <li><b>Serwer, który nie może zatrzymać tego, czego nie powinien.</b> Lista dozwolonych pól, bez adresu IP, limit rozmiaru, data wygaśnięcia, i opublikowany kod.</li>
+            <li><b>Powiedz to raz, na starcie, z przełącznikiem obok.</b> Okno powitania, które wyjaśnia wybór, działa lepiej niż akapit w polityce, której nikt nie otwiera.</li>
+        </ol>
+
+        <h2 id="faq">Krótkie odpowiedzi</h2>
+        <h3>Czy PC Workman może działać w pełni offline?</h3>
+        <p>Tak. Wyłącz Dostęp do sieci w Ustawieniach. Migawka sprzętu, sprawdzanie aktualizacji, Centrum sterowników i test internetu w hck_GPT stają, a monitoring, historia, hck_GPT, raporty i czyszczenie działają dalej, bo działają na Twoim komputerze.</p>
+        <h3>Czy anonimowa migawka sprzętu jest domyślnie włączona?</h3>
+        <p>Tak. Jest domyślnie włączona i wyłączysz ją jednym kliknięciem w oknie powitania, które PC Workman 2.0.0 pokazuje raz, albo w dowolnej chwili w Ustawieniach. Oba miejsca zapisują to samo ustawienie.</p>
+        <h3>Co jest w migawce sprzętu?</h3>
+        <p>13 pól: wersja formatu raportu, jednokierunkowy skrót numeru instalacji, wersja PC Workmana i Windowsa, kraj z ustawień regionu Windows, model i liczba rdzeni procesora, karta graficzna, ilość i szybkość RAM, do czterech dysków, płyta główna i ekrany. Idzie przez HTTPS najwyżej raz dziennie, a serwer nie zapisuje adresu IP.</p>
+        <h3>Czy hck_GPT wysyła moje pytania do internetu?</h3>
+        <p>Nie. hck_GPT odpowiada na Twoim komputerze. Opcjonalne lokalne AI działa przez Ollamę na 127.0.0.1, czyli na Twoim własnym komputerze.</p>
+        <h3>Jak sprawdzić, z czym łączy się PC Workman?</h3>
+        <p>Otwórz Monitor zasobów, zakładkę Sieć, i zaznacz PC Workman HCK.exe, albo uruchom w PowerShellu Get-NetTCPConnection dla jego procesu. Najmocniejszy test: zablokuj jego ruch wychodzący regułą Zapory Windows i używaj go dalej.</p>
+
+        <h2 id="sources">Źródła</h2>
+        <ul class="sources">
+            <li>PC Workman: <a href="https://github.com/HuckleR2003/PC_Workman_HCK" rel="noopener" target="_blank">kod źródłowy (GPL-3.0)</a>, <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/cloudflare/telemetry-worker.js" rel="noopener" target="_blank">kod serwera migawki</a>, <a href="/privacy.html">polityka prywatności</a>, <a href="/features/privacy-data/index_pl.html">dane, które PC Workman trzyma i wysyła</a></li>
+            <li>Microsoft Learn, <a href="https://learn.microsoft.com/pl-pl/powershell/module/nettcpip/get-nettcpconnection" rel="noopener" target="_blank">Get-NetTCPConnection</a></li>
+            <li>Microsoft Learn, <a href="https://learn.microsoft.com/pl-pl/powershell/module/netsecurity/new-netfirewallrule" rel="noopener" target="_blank">New-NetFirewallRule</a></li>
+            <li>Microsoft Learn, <a href="https://learn.microsoft.com/pl-pl/powershell/module/netsecurity/remove-netfirewallrule" rel="noopener" target="_blank">Remove-NetFirewallRule</a></li>
+            <li>Dokumentacja Pythona, <a href="https://docs.python.org/3/library/unittest.mock.html" rel="noopener" target="_blank">unittest.mock: sprawdzenie, że wywołanie nie padło</a></li>
+            <li>Ollama, <a href="https://docs.ollama.com/faq" rel="noopener" target="_blank">FAQ: Ollama domyślnie nasłuchuje na 127.0.0.1, port 11434</a></li>
+            <li>LibreHardwareMonitor, <a href="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor" rel="noopener" target="_blank">LibreHardwareMonitor (lokalny serwer z odczytami czujników)</a></li>
+            <li>Cloudflare, <a href="https://developers.cloudflare.com/kv/api/write-key-value-pairs/" rel="noopener" target="_blank">Workers KV: zapisy z datą wygaśnięcia</a></li>
+        </ul>
+        <nav class="guide-related" aria-label="Czytaj dalej">
+            <h2>Czytaj dalej</h2>
+            <ul>
+                <li><a href="/guides/security/index_pl.html">Seria o bezpieczeństwie: wszystkie artykuły i co czytamy</a></li>
+                <li><a href="/guides/what-every-button-does/index_pl.html">Co naprawdę zmienia każdy przycisk PC Workmana i jak to cofnąć</a></li>
+                <li><a href="/guides/monitor-school-office-pcs-without-spying/index_pl.html">Monitoring komputerów w szkole i biurze bez szpiegowania: projekt PC Workman Central</a></li>
+                <li><a href="/guides/how-pc-workman-keeps-optimization-safe/index_pl.html">Jak PC Workman dba o bezpieczne czyszczenie i optymalizację</a></li>
+                <li><a href="/guides/are-pc-cleaners-safe/index_pl.html">Czy programy do czyszczenia PC są bezpieczne? 10 zasad</a></li>
+                <li><a href="/SECURITY_report_pl.html">Centrum bezpieczeństwa: źródła, podpisy, raporty</a></li>
+            </ul>
+        </nav>
+
+        <div class="guide-cta">
+            <b>Najpierw lokalnie, online tylko jeśli chcesz.</b> PC Workman jest darmowy i otwarty. <a href="/download/index_pl.html">Pobierz PC Workman na Windows</a> albo przeczytaj, <a href="/guides/verify-a-windows-app-before-you-run-it/index_pl.html">jak go sprawdzić przed uruchomieniem</a>.
+        </div>
+
+        <div class="author-card">
+            <a class="avatar-link" href="/blog/profile_pl.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="/blog/profile_pl.html">Marcin Firmuga</a></h4>
+                <div class="role">Twórca PC Workmana &middot; HCK_Labs</div>
+                <p>„Tryb offline” łatwo napisać na stronie. Chciałem przełącznika, który wygrywa z każdą funkcją, testu za każdym połączeniem i strony, która mówi, jak mnie złapać, jeśli się mylę.</p>
+                <div class="author-links">
+                    <a href="/hck-labs/">HCK Labs</a>
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="/guides/security/index_pl.html">Seria o bezpieczeństwie</a> &middot; <a href="/guides/index_pl.html">Poradniki</a> &middot; <a href="/">PC Workman</a> &middot; <a href="/download/index_pl.html">Pobierz</a></p>
+    </footer>
+    <script src="/assets/js/topnav.js"></script>
+</body>
+</html>

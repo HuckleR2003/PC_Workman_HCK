@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<!-- HCK_Labs -> PC_Workman · Guide (EN) · Security series · Security &amp; privacy: verify, don&#x27;t trust -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security &amp; privacy articles: verify, don&#x27;t trust | PC Workman</title>
+    <meta name="description" content="A series about software you can check instead of trust: how to verify a Windows app before you run it, how PC Workman works fully offline by your choice, how PC Workman Central is designed to monitor PCs without spying, the Medium articles where it started, and every source we read.">
+    <meta name="keywords" content="software security articles, verify Windows app, Sigstore tutorial, app privacy by design, developer security checklist, PC Workman security, PC Workman Central privacy">
+    <meta name="author" content="Marcin Firmuga">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="canonical" href="https://pcworkman.dev/guides/security/">
+    <link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/security/">
+    <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/security/index_pl">
+    <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/security/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="og:title" content="Security &amp; privacy: verify, don&#x27;t trust">
+    <meta property="og:description" content="Articles for people who download apps and developers who make them: real commands, real output, honest limits, and the sources behind every decision.">
+    <meta property="og:url" content="https://pcworkman.dev/guides/security/">
+    <meta property="og:locale" content="en_GB">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/security/articles/verify-chain-en.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+    <meta property="article:published_time" content="2026-12-11T12:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-11T12:00:00+01:00">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../blog/series.css">
+    <link rel="stylesheet" href="/assets/css/topnav.css">
+    <style>
+        .tw { overflow-x:auto; }
+        .quick { border:1px solid #2f2558; border-left:3px solid #a78bfa; background:#0f0c1c; border-radius:10px; padding:1rem 1.2rem; margin:1.2rem 0 1.6rem; }
+        .quick b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#c4b5fd; margin-bottom:.4rem; }
+        .quick ol, .quick ul { margin:.5rem 0 0 1.2rem; }
+        .status { border:2px solid #facc15; border-left:8px solid #facc15; background:#2a2306; color:#fef9c3; border-radius:10px; padding:1rem 1.25rem; margin:1.4rem 0; }
+        .status b.h { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.76rem; letter-spacing:2px; text-transform:uppercase; color:#1a1400; background:#facc15; border-radius:5px; padding:.25rem .65rem; margin-bottom:.6rem; }
+        .status a { color:#fde047; }
+        .proof { border:1px solid #1f3b2c; border-left:3px solid #34d399; background:#07150f; border-radius:10px; padding:.9rem 1.2rem; margin:1.2rem 0; }
+        .proof b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#6ee7b7; margin-bottom:.4rem; }
+        .honest { border:1px solid #4c1d1d; border-left:3px solid #f87171; background:#170909; border-radius:10px; padding:.9rem 1.2rem; margin:1.2rem 0; }
+        .honest b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#fca5a5; margin-bottom:.4rem; }
+        .check { border:1px solid #26262f; border-radius:12px; padding:1rem 1.2rem .6rem; margin:1.4rem 0; background:#0c0c12; }
+        .check h3 { margin-top:0; }
+        .check .grid { display:grid; grid-template-columns:1fr; gap:.55rem; margin:.6rem 0; }
+        .check .grid > div { background:#111119; border:1px solid #22222c; border-left:3px solid #444; border-radius:8px; padding:.6rem .9rem; font-size:.95rem; min-width:0; }
+        .check .grid > div > p { margin:.3rem 0; }
+        .check .grid b.lbl { display:block; font-family:'JetBrains Mono',monospace; font-size:.68rem; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:.2rem; }
+        .check .g-do { border-left-color:#a78bfa !important; } .check .g-you { border-left-color:#34d399 !important; } .check .g-not { border-left-color:#f87171 !important; } .check .g-dev { border-left-color:#60a5fa !important; }
+        .check .g-do b.lbl { color:#c4b5fd; } .check .g-you b.lbl { color:#6ee7b7; } .check .g-not b.lbl { color:#fca5a5; } .check .g-dev b.lbl { color:#93c5fd; }
+        figure.shot { margin:1.4rem 0; }
+        figure.shot img { width:100%; height:auto; border:1px solid #26262f; border-radius:10px; display:block; }
+        figure.shot figcaption { font-size:.86rem; color:#9ca3af; margin-top:.45rem; line-height:1.5; }
+        pre.cmd { background:#0b0b10; border:1px solid #26262f; border-radius:8px; padding:.7rem .9rem; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:.84rem; line-height:1.5; white-space:pre; }
+        pre.prompt { background:#0f0c1c; border:1px solid #2f2558; border-radius:8px; padding:.8rem 1rem; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:.82rem; line-height:1.55; white-space:pre-wrap; }
+        table.t { width:100%; border-collapse:collapse; font-size:.92rem; margin:1rem 0; }
+        table.t th, table.t td { border:1px solid #26262f; padding:.5rem .6rem; text-align:left; vertical-align:top; }
+        table.t th { background:#14141c; color:#c4b5fd; font-weight:600; }
+        .sources { font-size:.9rem; color:#9ca3af; }
+        .sources a { color:#c4b5fd; }
+        .sources li { margin-bottom:.35rem; }
+        .uc { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.66rem; letter-spacing:1px; text-transform:uppercase; color:#1a1400; background:#facc15; border-radius:4px; padding:.05rem .4rem; margin-right:.3rem; vertical-align:1px; }
+        .ok { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.66rem; letter-spacing:1px; text-transform:uppercase; color:#04210f; background:#34d399; border-radius:4px; padding:.05rem .4rem; margin-right:.3rem; vertical-align:1px; }
+        .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:1rem; margin:1.2rem 0 1.6rem; }
+        .card { display:block; background:#0f0f16; border:1px solid #26262f; border-radius:12px; overflow:hidden; text-decoration:none; color:inherit; transition:border-color .15s; }
+        .card:hover { border-color:#7c3aed; }
+        .card img { width:100%; height:auto; display:block; border-bottom:1px solid #26262f; }
+        .card .in { padding:.9rem 1rem 1rem; }
+        .card .k { font-family:'JetBrains Mono',monospace; font-size:.68rem; letter-spacing:1.5px; text-transform:uppercase; color:#a78bfa; }
+        .card h3 { margin:.35rem 0 .45rem; font-size:1.08rem; line-height:1.35; color:#f3f4f6; }
+        .card p { margin:0; font-size:.92rem; color:#9ca3af; }
+        .card.medium { border-style:dashed; }
+        .card h3 a { color:#f3f4f6; text-decoration:none; } .card h3 a:hover { color:#c4b5fd; }
+        .card .chg { margin-top:.6rem; font-size:.86rem; color:#d1d5db; border-top:1px solid #22222c; padding-top:.55rem; }
+        .reads h3 { margin-top:1.4rem; }
+        .reads ul { list-style:none; padding:0; margin:.4rem 0; }
+        .reads li { padding:.5rem 0; border-bottom:1px solid #1c1c24; font-size:.93rem; }
+        .reads li a { font-weight:600; }
+        .reads li span { display:block; color:#9ca3af; font-size:.88rem; margin-top:.15rem; }
+        .pln { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.66rem; letter-spacing:1px; text-transform:uppercase; color:#04122b; background:#60a5fa; border-radius:4px; padding:.05rem .4rem; margin-right:.3rem; vertical-align:1px; text-decoration:none; }
+        .series-nav { display:flex; flex-wrap:wrap; gap:.5rem; margin:1rem 0 1.4rem; }
+        .series-nav a { font-family:'JetBrains Mono',monospace; font-size:.74rem; letter-spacing:1px; border:1px solid #2f2558; border-radius:999px; padding:.3rem .8rem; color:#c4b5fd; text-decoration:none; }
+        .series-nav a.on { background:#2e1f5e; color:#ede9fe; }
+    </style>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "CollectionPage",
+          "name": "Security & privacy: verify, don't trust",
+          "description": "A series about software you can check instead of trust: how to verify a Windows app before you run it, how PC Workman works fully offline by your choice, how PC Workman Central is designed to monitor PCs without spying, the Medium articles where it started, and every source we read.",
+          "url": "https://pcworkman.dev/guides/security/",
+          "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://pcworkman.dev/guides/security/"
+          },
+          "datePublished": "2026-12-11T12:00:00+01:00",
+          "dateModified": "2026-12-11T12:00:00+01:00",
+          "inLanguage": "en",
+          "isAccessibleForFree": true,
+          "keywords": "software security articles, verify Windows app, Sigstore tutorial, app privacy by design, developer security checklist, PC Workman security, PC Workman Central privacy",
+          "author": {
+            "@type": "Person",
+            "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+            "name": "Marcin Firmuga",
+            "url": "https://pcworkman.dev/hck-labs/",
+            "sameAs": [
+              "https://github.com/HuckleR2003",
+              "https://linkedin.com/in/marcinfirmuga",
+              "https://x.com/hck_lab",
+              "https://orcid.org/0009-0005-4138-587X"
+            ]
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "HCK Labs",
+            "url": "https://pcworkman.dev/"
+          },
+          "image": "https://pcworkman.dev/assets/images/security/articles/verify-chain-en.webp",
+          "citation": [
+            "https://docs.sigstore.dev/",
+            "https://github.com/sigstore/sigstore-python",
+            "https://github.com/theupdateframework/python-tuf/pull/2851",
+            "https://slsa.dev/",
+            "https://docs.github.com/en/actions/concepts/security/artifact-attestations",
+            "https://github.com/ossf/scorecard/blob/main/docs/checks.md",
+            "https://www.bestpractices.dev/projects/11812",
+            "https://reproducible-builds.org/docs/source-date-epoch/",
+            "https://github.com/pypa/pip-audit",
+            "https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation",
+            "https://learn.microsoft.com/en-us/azure/trusted-signing/faq",
+            "https://learn.microsoft.com/en-us/windows/win32/sbscs/application-manifests",
+            "https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns",
+            "https://www.microsoft.com/wdsi/filesubmission",
+            "https://pyinstaller.org/en/stable/bootloader-building.html",
+            "https://www.rfc-editor.org/rfc/rfc9382.html",
+            "https://www.rfc-editor.org/rfc/rfc9116",
+            "https://www.zabbix.com/documentation/8.0/en/manual/security/using_pre_shared_keys",
+            "https://learn.netdata.cloud/docs/streaming/streaming-configuration-reference",
+            "https://docs.veyon.io/en/latest/admin/reference.html",
+            "https://techcommunity.microsoft.com/blog/intunecustomersuccess/support-tip-troubleshooting-msi-app-deployments-in-microsoft-intune/359125",
+            "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+            "https://czasopismo.legeartis.org/2026/11/monitoring-szkole-niepublicznej-narusza-rodo-nalozenie-kary-prawo-oswiatowe-decyzja-puodo/",
+            "https://uodo.gov.pl/pl/file/1547",
+            "https://www.gov.pl/web/cyfryzacja/nowelizacja-ustawy-o-krajowym-systemie-cyberbezpieczenstwa-ksc---kogo-obejmuje",
+            "https://www.portaloswiatowy.pl/zmiany-w-prawie-oswiatowym/nowa-ustawa-o-krajowym-systemie-cyberbezpieczenstwa-czy-obejmuje-szkoly-27494.html"
+          ],
+          "mainEntity": {
+            "@type": "ItemList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "url": "https://pcworkman.dev/guides/verify-a-windows-app-before-you-run-it/",
+                "name": "Verify, don't trust: 11 security checks for a Windows app"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "url": "https://pcworkman.dev/guides/what-every-button-does/",
+                "name": "What every PC Workman button really changes, and how to undo it"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "url": "https://pcworkman.dev/guides/pc-workman-fully-offline/",
+                "name": "PC Workman, fully local: every connection and the switches that stop it"
+              },
+              {
+                "@type": "ListItem",
+                "position": 4,
+                "url": "https://pcworkman.dev/guides/monitor-school-office-pcs-without-spying/",
+                "name": "Monitoring school and office PCs without spying"
+              },
+              {
+                "@type": "ListItem",
+                "position": 5,
+                "url": "https://medium.com/@MarcinFirmuga/how-i-verify-pc-workman-security-before-every-release-cd1a36d94c1c",
+                "name": "How I verify PC Workman security before every release (Medium, Part 1)"
+              },
+              {
+                "@type": "ListItem",
+                "position": 6,
+                "url": "https://medium.com/@MarcinFirmuga/sigstore-made-easy-how-i-prove-pc-workman-is-actually-from-me-1e110ba856e6",
+                "name": "Sigstore made easy: how I prove PC Workman is actually from me (Medium, Part 2)"
+              }
+            ]
+          }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "PC Workman",
+              "item": "https://pcworkman.dev/index_en.html"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Guides",
+              "item": "https://pcworkman.dev/guides/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Security & privacy: verify, don't trust",
+              "item": "https://pcworkman.dev/guides/security/"
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body class="page-friday">
+
+    <nav class="global-topnav" id="globalTopnav" aria-label="Primary navigation">
+        <a class="gt-brand" href="/index_en.html">PC<span>_</span>Workman <span>/ guides</span></a>
+        <a class="gt-link gt-blog" href="/blog/">Blog</a>
+        <a class="gt-link gt-white" href="/SECURITY_report.html">Security</a>
+        <a class="gt-link gt-white" href="/download/">Download</a>
+        <a class="gt-link" href="/features/">Features</a>
+        <a class="gt-link gt-central" href="/central/">Central</a>
+        <a class="gt-link" href="/guides/">Articles / Guides</a>
+        <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
+        <a class="gt-link gt-me" href="/blog/profile.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">About me</a>
+        <span class="gt-sep"></span>
+        <span class="gt-spacer"></span>
+        <span class="gt-lang">
+            <a href="/guides/security/index_pl.html" data-lang="pl" lang="pl">PL</a>
+            <span class="gt-slash">/</span>
+            <a href="/guides/security/" class="active" data-lang="en" lang="en" aria-current="page">EN</a>
+        </span>
+    </nav>
+
+    <section class="hero">
+        <span class="day-badge day-friday">Articles &middot; Security &amp; privacy</span>
+        <h1>Security &amp; privacy: verify, don&#x27;t trust</h1>
+        <p class="tagline">For people who download apps and for developers who make them. Real commands, real output, honest limits, and the sources behind every decision.</p>
+    </section>
+
+    <main class="article">
+        <div class="meta">
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-12-11</span><span>&middot;</span><span>5 min read</span>
+        </div>
+
+        <div class="quick">
+            <b class="h">What this series is</b>
+            <p><b>Software you can check instead of trust.</b> Every article here does two jobs at once:</p>
+            <ul>
+                <li>it shows exactly what PC Workman does, with real commands and real output, so you can verify it yourself or let an AI assistant do it;</li>
+                <li>it gives developers the steps to do the same for their own app, in order, from free to paid.</li>
+            </ul>
+            <p>No "military-grade" anything. If a claim cannot be checked, it is not here.</p>
+        </div>
+        <nav class="series-nav" aria-label="Security series">
+            <a class="on" href="/guides/security/">Security series</a>
+            <a href="/guides/verify-a-windows-app-before-you-run-it/">Verify an app</a>
+            <a href="/guides/what-every-button-does/">What every button does</a>
+            <a href="/guides/pc-workman-fully-offline/">Fully offline</a>
+            <a href="/guides/monitor-school-office-pcs-without-spying/">Central: monitoring without spying</a>
+        </nav>
+        <h2 id="articles">The articles</h2>
+        <div class="cards">
+            <a class="card" href="/guides/verify-a-windows-app-before-you-run-it/">
+                <img src="/assets/images/security/articles/verify-chain-en.webp" width="2000" height="820" loading="lazy" alt="One download, five independent checks: official source, SHA-256, Sigstore, public log, VirusTotal">
+                <div class="in"><span class="k">For users and developers &middot; 14 min</span>
+                <h3>Verify, don't trust: 11 security checks for a Windows app, and how PC Workman does each one</h3>
+                <p>SHA-256, Sigstore (and the Windows error almost everyone hits), VirusTotal, the Store signature, network, privileges, autostart. With an AI audit prompt and a free-to-paid checklist for developers.</p></div>
+            </a>
+            <a class="card" href="/guides/monitor-school-office-pcs-without-spying/">
+                <img src="/assets/images/security/articles/central-data-flow-en.webp" width="2000" height="1060" loading="lazy" alt="PC Workman Central data flow: agents connect to Central inside your network; one licence check a month">
+                <div class="in"><span class="k">Schools and offices &middot; In preparation &middot; 10 min</span>
+                <h3>Monitoring school and office PCs without spying: the security and privacy design of PC Workman Central</h3>
+                <p>No listening ports, pairing with a one-time code, view-only first, an access log, and the GDPR and KSC documents a school needs. Published before the code.</p></div>
+            </a>
+            <a class="card" href="/guides/what-every-button-does/">
+                <img src="/assets/images/features/turbo/turbo-en-1200.webp" width="1200" height="628" loading="lazy" alt="PC Workman Optimization Center: TURBO, RAM and power actions, each with a before-and-after receipt">
+                <div class="in"><span class="k">For users &middot; 5 min</span>
+                <h3>What every PC Workman button really changes, and how to undo it</h3>
+                <p>One table: what each button changes in Windows, what it never touches, how to undo it, the code behind it, and when it does not help. With the protected list as an open file.</p></div>
+            </a>
+            <a class="card" href="/guides/pc-workman-fully-offline/">
+                <img src="/assets/images/security/articles/offline-connections-en.webp" width="2000" height="1060" loading="lazy" alt="Every connection PC Workman 2.0.0 can make, each with its own switch plus Network Access">
+                <div class="in"><span class="k">For users and developers &middot; 6 min</span>
+                <h3>PC Workman, fully local: every connection it can make, and the switches that stop them</h3>
+                <p>What stays on your PC, the four features that can go online and what each sends, the switches in the welcome window and Settings, and a firewall test you can run yourself.</p></div>
+            </a>
+        </div>
+        <h2 id="origins">Where this series started: January 2026</h2>
+        <p>Before pcworkman.dev existed, I wrote two posts on Medium about how I secure PC Workman. I was building it after warehouse shifts, on an old laptop, with no budget for a certificate. Those two posts are where this category comes from. They stay on Medium as they were written; the articles above are the current versions.</p>
+        <div class="cards">
+            <div class="card medium">
+                <div class="in"><span class="k">Part 1 &middot; Medium &middot; January 2026</span>
+                <h3><a href="https://medium.com/@MarcinFirmuga/how-i-verify-pc-workman-security-before-every-release-cd1a36d94c1c" rel="noopener" target="_blank">How I verify PC Workman security before every release &#8599;</a></h3>
+                <p>GitHub's security features, CodeQL, VirusTotal reports, the documentation and the release checklist.</p>
+                <div class="chg"><b>What changed since:</b> PC Workman is in the Microsoft Store (1 July 2026), the licence is GPL-3.0, and v1.9.8 scores 0 of 65 on VirusTotal. The current version is <a href="/guides/verify-a-windows-app-before-you-run-it/">Verify, don't trust</a>.</div></div>
+            </div>
+            <div class="card medium">
+                <div class="in"><span class="k">Part 2 &middot; Medium &middot; January 2026</span>
+                <h3><a href="https://medium.com/@MarcinFirmuga/sigstore-made-easy-how-i-prove-pc-workman-is-actually-from-me-1e110ba856e6" rel="noopener" target="_blank">Sigstore made easy: how I prove PC Workman is actually from me &#8599;</a></h3>
+                <p>Keyless signing, the public log, ORCID, the OpenSSF badge and plans for a classic certificate.</p>
+                <div class="chg"><b>What changed since:</b> releases are ZIP files signed under a public e-mail identity, so the verify command is different, and on Windows it needs <code>--offline</code>. The OpenSSF badge is still at 25%. The current commands are in <a href="/guides/verify-a-windows-app-before-you-run-it/#c3">check 3</a>.</div></div>
+            </div>
+        </div>
+        <h2 id="reading">What we read</h2>
+        <p>The articles stand on sources, not on opinion. These are the ones that changed a decision, with what we took from each. Every one is linked so you can read it yourself.</p>
+
+        <div class="reads">
+            <h3>Signing and the software supply chain</h3>
+            <ul>
+                <li><a href="https://docs.sigstore.dev/" rel="noopener" target="_blank">Sigstore documentation</a><span>Keyless signing and the public Rekor log: how a one-person project can sign without buying a certificate.</span></li>
+                <li><a href="https://github.com/sigstore/sigstore-python" rel="noopener" target="_blank">sigstore-python</a><span>The tool behind every verify command in this series, and the flags that matter (identity, issuer, offline).</span></li>
+                <li><a href="https://github.com/theupdateframework/python-tuf/pull/2851" rel="noopener" target="_blank">python-tuf, pull request 2851</a><span>Why verification fails on Windows without admin rights: a symbolic link. The reason --offline is in our instructions.</span></li>
+                <li><a href="https://slsa.dev/" rel="noopener" target="_blank">SLSA</a><span>A ladder for build integrity. Where PC Workman stands on it, honestly: not yet on the CI build steps.</span></li>
+                <li><a href="https://docs.github.com/en/actions/concepts/security/artifact-attestations" rel="noopener" target="_blank">GitHub artifact attestations</a><span>How to tie a release file to the workflow and commit that built it. Our next step for the ZIP.</span></li>
+                <li><a href="https://github.com/ossf/scorecard/blob/main/docs/checks.md" rel="noopener" target="_blank">OpenSSF Scorecard checks</a><span>An automated list of repository weak spots. Not run on PC Workman yet, and we say so.</span></li>
+                <li><a href="https://www.bestpractices.dev/projects/11812" rel="noopener" target="_blank">OpenSSF Best Practices badge</a><span>Our own entry, at 25%. Kept public on purpose.</span></li>
+                <li><a href="https://reproducible-builds.org/docs/source-date-epoch/" rel="noopener" target="_blank">Reproducible Builds: SOURCE_DATE_EPOCH</a><span>Why two builds of one commit differ, and the first fix.</span></li>
+                <li><a href="https://github.com/pypa/pip-audit" rel="noopener" target="_blank">cyclonedx-py and pip-audit</a><span>A list of what is inside the app (SBOM) and a check of every dependency against known vulnerabilities.</span></li>
+            </ul>
+            <h3>Windows itself</h3>
+            <ul>
+                <li><a href="https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation" rel="noopener" target="_blank">SmartScreen reputation for app developers (Microsoft Learn)</a><span>Store apps never get SmartScreen download warnings; unsigned files start from zero with every version; EV no longer skips SmartScreen.</span></li>
+                <li><a href="https://learn.microsoft.com/en-us/azure/trusted-signing/faq" rel="noopener" target="_blank">Artifact Signing FAQ (Microsoft Learn)</a><span>Microsoft's own signing service and who can use it. For individuals: US and Canada only.</span></li>
+                <li><a href="https://learn.microsoft.com/en-us/windows/win32/sbscs/application-manifests" rel="noopener" target="_blank">Application manifests (Microsoft Learn)</a><span>requestedExecutionLevel: why PC Workman runs as a normal user.</span></li>
+                <li><a href="https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns" rel="noopener" target="_blank">Autoruns (Sysinternals)</a><span>Every place a program can start from. We use only the visible one.</span></li>
+                <li><a href="https://www.microsoft.com/wdsi/filesubmission" rel="noopener" target="_blank">Microsoft Security Intelligence file submission</a><span>Where developers report false positives to Microsoft Defender.</span></li>
+                <li><a href="https://pyinstaller.org/en/stable/bootloader-building.html" rel="noopener" target="_blank">PyInstaller: building the bootloader</a><span>The most common advice against antivirus false positives for Python apps.</span></li>
+            </ul>
+            <h3>Networks and protocols</h3>
+            <ul>
+                <li><a href="https://www.rfc-editor.org/rfc/rfc9382.html" rel="noopener" target="_blank">RFC 9382: SPAKE2</a><span>How two devices agree on a strong key from a short code without sending it. The basis of Central's pairing design.</span></li>
+                <li><a href="https://www.rfc-editor.org/rfc/rfc9116" rel="noopener" target="_blank">RFC 9116: security.txt</a><span>The five-minute file that tells researchers where to report a problem.</span></li>
+                <li><a href="https://www.zabbix.com/documentation/8.0/en/manual/security/using_pre_shared_keys" rel="noopener" target="_blank">Zabbix: using pre-shared keys</a><span>The identity part of a PSK travels unencrypted. Lesson: nothing that names a person or a PC before encryption.</span></li>
+                <li><a href="https://learn.netdata.cloud/docs/streaming/streaming-configuration-reference" rel="noopener" target="_blank">Netdata: streaming configuration</a><span>Self-signed certificates lead to "skip certificate verification". Lesson: Central has no such switch.</span></li>
+                <li><a href="https://docs.veyon.io/en/latest/admin/reference.html" rel="noopener" target="_blank">Veyon: configuration reference</a><span>Classroom tools listen on every client (Veyon: port 11100). Lesson: Central's agents listen on nothing.</span></li>
+                <li><a href="https://techcommunity.microsoft.com/blog/intunecustomersuccess/support-tip-troubleshooting-msi-app-deployments-in-microsoft-intune/359125" rel="noopener" target="_blank">Intune: troubleshooting MSI deployments</a><span>Any user interaction makes an MSI deployment fail. Central's installer has to be silent.</span></li>
+            </ul>
+            <h3>Privacy and law</h3>
+            <ul>
+                <li><a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj" rel="noopener" target="_blank">GDPR, Regulation (EU) 2016/679</a><span>Articles 5 and 25, minimisation and data protection by default, decide what Central collects.</span></li>
+                <li><a href="https://czasopismo.legeartis.org/2026/11/monitoring-szkole-niepublicznej-narusza-rodo-nalozenie-kary-prawo-oswiatowe-decyzja-puodo/" rel="noopener" target="_blank">LegeArtis on the 2026 UODO school decision</a><span>Missing processing agreement, record and risk analysis. Why documents are part of Central's design.</span></li>
+                <li><a href="https://uodo.gov.pl/pl/file/1547" rel="noopener" target="_blank">UODO: monitoring in the workplace</a><span>A company computer is not consent to monitoring.</span></li>
+                <li><a href="https://www.gov.pl/web/cyfryzacja/nowelizacja-ustawy-o-krajowym-systemie-cyberbezpieczenstwa-ksc---kogo-obejmuje" rel="noopener" target="_blank">gov.pl: the amended KSC act</a><span>Who the Polish NIS2 implementation covers.</span></li>
+                <li><a href="https://www.portaloswiatowy.pl/zmiany-w-prawie-oswiatowym/nowa-ustawa-o-krajowym-systemie-cyberbezpieczenstwa-czy-obejmuje-szkoly-27494.html" rel="noopener" target="_blank">Portal Oświatowy: does the new KSC cover schools</a><span>Schools as important entities, ICT inventory by April 2027.</span></li>
+            </ul>
+        </div>
+        <h2 id="proof">Proof pages on this site</h2>
+        <ul>
+            <li><a href="/SECURITY_report.html">Security Center</a>: official sources, signatures, VirusTotal, how to report a vulnerability.</li>
+            <li><a href="/trust/">Trust</a>: who builds PC Workman, the numbers, the rules for schools and companies.</li>
+            <li><a href="/privacy_en.html">Privacy policy</a>: every field that is sent, and how to switch it off.</li>
+            <li><a href="/central/plan/">Central design notes</a>: decisions with dates and open questions.</li>
+            <li><a href="/.well-known/security.txt">security.txt</a> and <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/SECURITY.md" rel="noopener" target="_blank">SECURITY.md</a>.</li>
+        </ul>
+
+        <nav class="guide-related" aria-label="Keep reading">
+            <h2>Keep reading</h2>
+            <ul>
+                <li><a href="/guides/how-pc-workman-keeps-optimization-safe/">How PC Workman keeps cleanup and optimization safe</a></li>
+                <li><a href="/guides/are-pc-cleaners-safe/">Are PC cleaners and optimizers safe? 10 rules a safe one follows</a></li>
+                <li><a href="/guides/">All articles and guides</a></li>
+            </ul>
+        </nav>
+
+        <div class="guide-cta">
+            <b>Start with the proof.</b> The <a href="/SECURITY_report.html">Security Center</a> has every official source and signature for the current release. Or <a href="/download/">download PC Workman</a>, free and open source.
+        </div>
+
+        <div class="author-card">
+            <a class="avatar-link" href="/blog/profile.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="/blog/profile.html">Marcin Firmuga</a></h4>
+                <div class="role">Developer of PC Workman &middot; HCK_Labs</div>
+                <p>I started writing about security when I had no Store listing, no company and no certificate, only a ZIP from a stranger. Proof was the one thing I could afford. It still is the thing I trust most.</p>
+                <div class="author-links">
+                    <a href="/hck-labs/">HCK Labs</a>
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="/guides/security/">Security series</a> &middot; <a href="/guides/">Guides</a> &middot; <a href="/index_en.html">PC Workman</a> &middot; <a href="/download/">Download</a></p>
+    </footer>
+    <script src="/assets/js/topnav.js"></script>
+</body>
+</html>
