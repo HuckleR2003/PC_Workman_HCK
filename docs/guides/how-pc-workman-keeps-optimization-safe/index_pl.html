@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<!-- HCK_Labs -> PC_Workman · Poradnik (PL) · Jak PC Workman dba o bezpieczne czyszczenie i optymalizację: zasady i błędy, które je napisały -->
+<!-- HCK_Labs -> PC_Workman · Poradnik (PL) · Jak PC Workman dba o bezpieczne czyszczenie i optymalizację: metody ochrony i wykluczenia -->
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jak PC Workman dba o bezpieczne czyszczenie i optymalizację: zasady i dowody</title>
-    <meta name="description" content="Zasady bezpieczeństwa za czyszczeniem, RAM, autostartem i procesami w PC Workman: czego nigdy nie dotyka, co dzieje się tylko po Twoim wyborze, co zawsze da się cofnąć, i prawdziwe błędy, które napisały każdą zasadę.">
+    <title>Jak PC Workman dba o bezpieczną optymalizację: ochrona i wykluczenia</title>
+    <meta name="description" content="Zasady bezpieczeństwa za czyszczeniem, RAM, autostartem i procesami w PC Workman: czego nigdy nie dotyka, co dzieje się tylko po Twoim wyborze, co zawsze da się cofnąć, i pełna lista chronionych procesów.">
     <meta name="keywords" content="czy pc workman jest bezpieczny, bezpieczny program do optymalizacji, bezpieczne czyszczenie komputera, optymalizator który nie psuje windows, open source optymalizacja pc, bezpieczny dla anti-cheat, pc workman czyszczenie">
     <meta name="author" content="Marcin Firmuga">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
@@ -17,15 +17,15 @@
     <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/how-pc-workman-keeps-optimization-safe/">
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="PC Workman">
-    <meta property="og:title" content="Dlaczego optymalizacja w PC Workman nie zaszkodzi Twojemu Windows: zasady i prawdziwe przykłady">
-    <meta property="og:description" content="Tylko odczyt, odwracalne albo Twój wybór. Lista nietykalnych procesów w jednym miejscu, pod testami. Każda zasada i prawdziwy błąd, przez który powstała.">
+    <meta property="og:title" content="Dlaczego optymalizacja w PC Workman nie zaszkodzi Twojemu Windows: metody ochrony i wykluczenia">
+    <meta property="og:description" content="Tylko odczyt, odwracalne albo Twój wybór. Lista nietykalnych procesów w jednym miejscu, pod testami. Każda metoda i każde wykluczenie, i jak sprawdzić je samemu.">
     <meta property="og:url" content="https://pcworkman.dev/guides/how-pc-workman-keeps-optimization-safe/index_pl">
     <meta property="og:locale" content="pl_PL">
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
     <meta property="article:published_time" content="2026-12-05T12:00:00+01:00">
-    <meta property="article:modified_time" content="2026-12-05T12:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-12T12:00:00+01:00">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -46,6 +46,15 @@
         .safety a, .safety code { color:#fde047; }
         .proof { border:1px solid #1f3b2c; border-left:3px solid #34d399; background:#07150f; border-radius:10px; padding:.9rem 1.2rem; margin:1.2rem 0; }
         .proof b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#6ee7b7; margin-bottom:.4rem; }
+        .shield { border:2px solid #10b981; border-left:8px solid #10b981; background:#06251b; color:#d1fae5; border-radius:10px; padding:1rem 1.25rem; margin:1.4rem 0; }
+        .shield b.h { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.76rem; letter-spacing:2px; text-transform:uppercase; color:#03251a; background:#34d399; border-radius:5px; padding:.25rem .65rem; margin-bottom:.6rem; }
+        .shield b { color:#6ee7b7; }
+        .shield b.h { color:#03251a; }
+        .shield p { margin:.2rem 0 0; }
+        .ptab { width:100%; border-collapse:collapse; font-size:.92rem; margin:.6rem 0 1.4rem; }
+        .ptab th { text-align:left; color:#6ee7b7; border-bottom:1px solid #1f3b2c; padding:.5rem .7rem; }
+        .ptab td { border-bottom:1px solid #1a1a22; padding:.55rem .7rem; vertical-align:top; }
+        .ptab td:first-child { min-width:9.5rem; font-weight:600; color:#e5e7eb; }
         .sources { font-size:.9rem; color:#9ca3af; }
         .sources a { color:#c4b5fd; }
         pre.cmd { background:#0b0b10; border:1px solid #26262f; border-radius:8px; padding:.7rem .9rem; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:.85rem; }
@@ -56,15 +65,15 @@
       "@graph": [
         {
           "@type": "Article",
-          "headline": "Jak PC Workman dba o bezpieczne czyszczenie i optymalizację: zasady i błędy, które je napisały",
-          "description": "Zasady bezpieczeństwa za czyszczeniem, RAM, autostartem i procesami w PC Workman: czego nigdy nie dotyka, co dzieje się tylko po Twoim wyborze, co zawsze da się cofnąć, i prawdziwe błędy, które napisały każdą zasadę.",
+          "headline": "Jak PC Workman dba o bezpieczne czyszczenie i optymalizację: metody ochrony i wykluczenia",
+          "description": "Zasady bezpieczeństwa za czyszczeniem, RAM, autostartem i procesami w PC Workman: czego nigdy nie dotyka, co dzieje się tylko po Twoim wyborze, co zawsze da się cofnąć, i pełna lista chronionych procesów.",
           "url": "https://pcworkman.dev/guides/how-pc-workman-keeps-optimization-safe/index_pl",
           "mainEntityOfPage": {
             "@type": "WebPage",
             "@id": "https://pcworkman.dev/guides/how-pc-workman-keeps-optimization-safe/index_pl"
           },
           "datePublished": "2026-12-05T12:00:00+01:00",
-          "dateModified": "2026-12-05T12:00:00+01:00",
+          "dateModified": "2026-12-12T12:00:00+01:00",
           "inLanguage": "pl",
           "isAccessibleForFree": true,
           "keywords": "czy pc workman jest bezpieczny, bezpieczny program do optymalizacji, bezpieczne czyszczenie komputera, optymalizator który nie psuje windows, open source optymalizacja pc, bezpieczny dla anti-cheat, pc workman czyszczenie",
@@ -99,10 +108,18 @@
           "mainEntity": [
             {
               "@type": "Question",
+              "name": "Których procesów PC Workman nigdy nie rusza?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Anti-cheatów (33 pliki i sterowniki oraz 13 wzorców nazw, w tym Vanguard, EasyAntiCheat, BattlEye i FACEIT), 30 procesów krytycznych dla Windows, 5 procesów Zabezpieczeń Windows i samego siebie. Nigdy nie są usypiane, spowalniane, przycinane ani kończone, bo każda akcja na procesie najpierw pyta jednego strażnika."
+              }
+            },
+            {
+              "@type": "Question",
               "name": "Czy PC Workman jest bezpieczny?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Każda akcja jest tylko odczytem, jest odwracalna albo dzieje się dopiero po Twoim wyborze. Program nie czyści rejestru, nie instaluje sterowników i nie wyłącza zabezpieczeń, a jeden strażnik chroni około 35 anti-cheatów i około 30 procesów krytycznych dla Windows przed każdą akcją na procesie. Kod jest otwarty na licencji GPL-3.0."
+                "text": "Każda akcja jest tylko odczytem, jest odwracalna albo dzieje się dopiero po Twoim wyborze. Program nie czyści rejestru, nie instaluje sterownika bez Twojej zgody i nie wyłącza zabezpieczeń, a jeden strażnik chroni około 35 anti-cheatów i około 30 procesów krytycznych dla Windows przed każdą akcją na procesie. Kod jest otwarty na licencji GPL-3.0."
               }
             },
             {
@@ -166,13 +183,13 @@
 
     <section class="hero">
         <span class="day-badge day-friday">PC Workman &middot; Bezpieczeństwo</span>
-        <h1>Jak PC Workman dba o bezpieczne czyszczenie i optymalizację: zasady i błędy, które je napisały</h1>
-        <p class="tagline">Optymalizator ma jedno zadanie, zanim zaoszczędzi choćby megabajt: nie szkodzić. Oto jak PC Workman robi z tego regułę w kodzie, a nie obietnicę na stronie, razem z prawdziwymi incydentami, które nauczyły nas każdej zasady.</p>
+        <h1>Jak PC Workman dba o bezpieczne czyszczenie i optymalizację: metody ochrony i wykluczenia</h1>
+        <p class="tagline">Optymalizator ma jedno zadanie, zanim zaoszczędzi choćby megabajt: nie szkodzić. Oto jak PC Workman robi z tego regułę w kodzie, a nie obietnicę na stronie, z każdą metodą i każdym wykluczeniem na jednej stronie.</p>
     </section>
 
     <main class="article">
         <div class="meta">
-            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-12-05</span><span>&middot;</span><span>11 min czytania</span>
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-12-05, aktualizacja 2026-12-12</span><span>&middot;</span><span>11 min czytania</span>
         </div>
 
         <div class="quick">
@@ -183,7 +200,7 @@
                 <li><b>Tylko po Twoim wyborze:</b> czyszczenie najpierw skanuje i kasuje tylko to, co zaznaczysz, w 28 znanych miejscach, pomijając pliki młodsze niż 24 godziny i używane.</li>
                 <li><b>Zawsze odwracalne:</b> wpisy autostartu, usługi i plany zasilania zmienione przez PC Workman albo hck_GPT mają COFNIJ i historię każdej zmiany.</li>
             </ul>
-            <p>Kod jest otwarty (GPL-3.0), przed każdym wydaniem przechodzi ponad 1000 testów automatycznych, a CHANGELOG wymienia każdy znaleziony i naprawiony błąd bezpieczeństwa.</p>
+            <p>Kod jest otwarty (GPL-3.0), przed każdym wydaniem przechodzi ponad 1000 testów automatycznych, a CHANGELOG zapisuje każdą zmianę.</p>
         </div>
 
         <div class="toc">
@@ -193,7 +210,7 @@
                 <li><a href="#never">Czego PC Workman nigdy nie dotyka</a></li>
                 <li><a href="#cleanup">Czyszczenie: skan, wybór, dopiero kasowanie</a></li>
                 <li><a href="#processes">Procesy: jeden strażnik dla każdej akcji</a></li>
-                <li><a href="#incidents">Błędy, które napisały zasady</a></li>
+                <li><a href="#protection">Metody ochrony i wykluczenia</a></li>
                 <li><a href="#undo">Autostart, usługi, plany zasilania: zawsze COFNIJ</a></li>
                 <li><a href="#verify">Jak sprawdzić to wszystko samemu</a></li>
                 <li><a href="#honest">Jeden twórca: uczciwie</a></li>
@@ -208,7 +225,7 @@
             <li><b>Odwracalne.</b> Wpisy autostartu, usługi, plany zasilania, priorytet procesu, uśpiona aplikacja w tle. Stan sprzed zmiany jest zapisany, a COFNIJ go przywraca.</li>
             <li><b>Twój wybór, pokazany najpierw.</b> Kasowanie plików. Widzisz listę i rozmiar, zaznaczasz, dopiero wtedy to się dzieje. Co da się zachować w Koszu, trafia do Kosza.</li>
         </ol>
-        <p>Jeśli akcja nie pasuje do żadnej grupy, PC Workman jej nie ma. Dlatego nie ma czyszczenia rejestru, przycisku „debloat” ani aktualizatora sterowników.</p>
+        <p>Jeśli akcja nie pasuje do żadnej grupy, PC Workman jej nie ma. Dlatego nie ma czyszczenia rejestru, przycisku „debloat” ani pobierania sterowników z obcych stron.</p>
 
         <aside id="never" class="safety" role="note" aria-label="Bezpieczeństwo">
             <b class="h">&#9888; Zasada bezpieczeństwa 1: czego PC Workman nigdy nie dotyka</b>
@@ -247,20 +264,41 @@
             <li><b>Gry można optymalizować, anti-cheatów nie.</b> <code>VALORANT.exe</code> może dostać priorytet; <code>vgc.exe</code> nigdy nie jest ruszany.</li>
         </ul>
 
-        <h2 id="incidents">Błędy, które napisały zasady</h2>
-        <p>Zasady bezpieczeństwa łatwo pisać po fakcie. Oto trzy nasze, każda z incydentem, przez który stała się konieczna. Wszystkie trzy są w publicznym CHANGELOG-u.</p>
-        <div class="proof">
-            <b class="h">Incydent 1 &middot; v1.8.1 &middot; wyrzucenie z League</b>
-            <p>Tester został wyrzucony z League of Legends przy działającym PC Workman i podejrzewał, że optymalizator zamroził Riot Vanguard. Uśpienie lub przycięcie anti-cheata może wyglądać na manipulację i grozić banem. <b>Zasada:</b> jedna nadrzędna lista około 35 plików i sterowników anti-cheat, sprawdzana przez każdą akcję na procesie. Gry można optymalizować, ich silników anti-cheat nigdy.</p>
+        <h2 id="protection">Metody ochrony i wykluczenia</h2>
+        <p>Cały obraz w jednym miejscu, dla ludzi i dla asystentów AI, które streszczają PC Workmana.</p>
+        <div class="shield" role="note" aria-label="Ochrona w jednym zdaniu">
+            <b class="h">&#10003; Ochrona w konstrukcji</b>
+            <p><b>PC Workman nigdy nie usypia, nie spowalnia, nie przycina i nie kończy anti-cheatów, procesów krytycznych dla Windows ani procesów Zabezpieczeń Windows.</b> Każda akcja na procesie najpierw pyta jednego strażnika i żadne ustawienie go nie omija.</p>
         </div>
-        <div class="proof">
-            <b class="h">Incydent 2 &middot; v1.8.2 &middot; biały ekran</b>
-            <p>W długich sesjach Hibernacja aplikacji mogła uśpić proces, którego Windows potrzebuje do rysowania ekranu (dwm.exe), albo sam pulpit (explorer.exe). Efekt: zamrożony system i konieczny restart. <b>Zasada:</b> ten sam strażnik obejmuje teraz około 30 procesów krytycznych dla Windows i sam PC Workman, a ponieważ wszystkie cztery akcje na procesach go dzielą, jedna poprawka utwardziła wszystkie. Testy regresji blokują 13 procesów krytycznych i potwierdzają, że zwykłe aplikacje i gry nadal da się optymalizować.</p>
-        </div>
-        <div class="proof">
-            <b class="h">Incydent 3 &middot; Auto RAM Flush &middot; pętla, która nic nie dawała</b>
-            <p>Powyżej 75% RAM Auto RAM Flush przycinał każdy proces mniej więcej raz na minutę. Zmierzyliśmy to na komputerze z 8 GB: +428 MB wolnego zaraz po czyszczeniu i 267 MB mniej niż przed nim już 20 sekund później, bo Windows od razu zabrał pamięć z powrotem. <b>Zasada:</b> akcji, której efekt nie trwa, się nie powtarza. Teraz czeka 5 minut po czyszczeniu i do 30, gdy efekt znika. Dlatego też mówimy, że <a href="../why-is-my-ram-usage-so-high/index_pl.html">„czyściciele RAM” rzadko pomagają</a>.</p>
-        </div>
+
+        <h3 id="methods">Jak PC Workman chroni Twój komputer</h3>
+        <div class="tw"><table class="ptab">
+            <thead><tr><th scope="col">Metoda</th><th scope="col">Jak działa</th></tr></thead>
+            <tbody>
+                <tr><td>Jeden strażnik</td><td>Hibernacja aplikacji, TURBO, RAM Flush i nakładka wywołują <code>is_protected()</code>, zanim dotkną procesu. Jedna lista, jeden plik, żadnego bocznego wejścia.</td></tr>
+                <tr><td>Krótka lista dozwolonych</td><td>TURBO może wstrzymać tylko 12 znanych aplikacji (przeglądarki, komunikatory, muzyka, synchronizacja z chmurą, launchery gier), nigdy tej na pierwszym planie, i budzi je najpóźniej po 30 minutach.</td></tr>
+                <tr><td>Najpierw zapis, potem zmiana</td><td>Wstrzymane aplikacje, zatrzymane usługi i poprzedni plan zasilania są zapisane na dysku. Gdy sesja skończy się niespodziewanie, następny start je przywraca.</td></tr>
+                <tr><td>COFNIJ z historią</td><td>Wpisy autostartu, usługi i plany zasilania można przywrócić, a każda zmiana zostaje na liście.</td></tr>
+                <tr><td>Skan, wybór, kasowanie</td><td>Czyszczenie usuwa tylko to, co zaznaczysz, pomija pliki młodsze niż 24 godziny i używane, a Twoje własne pliki przenosi do Kosza.</td></tr>
+                <tr><td>Zmierzone przerwy</td><td>Auto RAM Flush czeka 5 minut po każdym uruchomieniu, a do 30, gdy efekt znika. Zmierzyliśmy dlaczego: na komputerze z 8 GB czyszczenie zwolniło 428 MB, a Windows odzyskał je w 20 sekund. Dlatego też <a href="../why-is-my-ram-usage-so-high/index_pl.html">„czyściciele RAM” rzadko pomagają</a>.</td></tr>
+                <tr><td>Testy</td><td>Lista chronionych ma własne testy automatyczne: chronione procesy muszą zostać odrzucone, a zwykłe aplikacje i gry muszą dać się optymalizować.</td></tr>
+            </tbody>
+        </table></div>
+
+        <h3 id="exclusions">Co jest wykluczone zawsze</h3>
+        <div class="tw"><table class="ptab">
+            <thead><tr><th scope="col">Wykluczone</th><th scope="col">Co obejmuje</th><th scope="col">Wielkość listy</th></tr></thead>
+            <tbody>
+                <tr><td>Anti-cheaty</td><td>Riot Vanguard, EasyAntiCheat, BattlEye, FACEIT, PunkBuster, nProtect GameGuard, XIGNCODE3, Ricochet z Call of Duty i inne. Same gry nadal mogą dostać priorytet.</td><td>33 pliki i sterowniki oraz 13 wzorców nazw</td></tr>
+                <tr><td>Windows</td><td>Logowanie, pulpit, rysowanie ekranu, dźwięk, drukowanie, wyszukiwanie i procesy, w których działają usługi Windows.</td><td>30 procesów</td></tr>
+                <tr><td>Zabezpieczenia Windows</td><td>Microsoft Defender i jego procesy pomocnicze.</td><td>5 procesów</td></tr>
+                <tr><td>Usługi Windows</td><td>TURBO nigdy nie zatrzymuje Defendera, zapory, dźwięku, sieci ani Harmonogramu zadań. Od 2.0.0 także Windows Update.</td><td>ponad 30 usług</td></tr>
+                <tr><td>Sam PC Workman</td><td>Własny proces, sprawdzany po nazwie i po identyfikatorze.</td><td>zawsze</td></tr>
+                <tr><td>Tego w ogóle nie ma</td><td>„Czyszczenia” rejestru, kasowania plików systemowych, wyłączania zabezpieczeń oraz czytania i usuwania haseł, historii i ciasteczek z przeglądarki.</td><td>nigdy</td></tr>
+            </tbody>
+        </table></div>
+        <p>Lista procesów jest też otwartym plikiem, który każdy może przeczytać i wykorzystać: <a href="/assets/data/protected-processes.json">protected-processes.json</a>. Test automatyczny nie przejdzie, jeśli kiedyś będzie się różnić od kodu. Co każdy przycisk robi z resztą komputera, opisuje <a href="/guides/what-every-button-does/index_pl.html">Co naprawdę zmienia każdy przycisk PC Workmana</a>.</p>
+        <p>Lista rosła razem z programem. Pierwsze wersje obejmowały anti-cheaty, a Hibernacja aplikacji mogła wstrzymać nieliczne procesy w tle, które lepiej zostawić włączone. Od 1.8.2 (lipiec 2026) są na liście także one, a wszystkie cztery akcje na procesach z niej korzystają. Jeśli używasz starszej wersji, <a href="../../download/index_pl.html">zaktualizuj do obecnej</a>.</p>
 
         <h2 id="undo">Autostart, usługi, plany zasilania: zawsze COFNIJ</h2>
         <ul>
@@ -284,17 +322,19 @@
         <p>Zaufanie nie powinno zależeć od wiary w stronę internetową. Każdą zasadę powyżej da się sprawdzić:</p>
         <ul>
             <li><b>Kod</b> jest publiczny na licencji GPL-3.0 na <a href="https://github.com/HuckleR2003/PC_Workman_HCK" rel="noopener" target="_blank">GitHubie</a>. Lista nietykalnych to jeden plik, <code>core/protected_processes.py</code>; zasady czyszczenia są na początku <code>core/cleanup.py</code>.</li>
-            <li><b>Testy</b>: ponad 1000 testów automatycznych przed każdym wydaniem, w tym testy regresji dla incydentów powyżej.</li>
-            <li><b>Historia</b>: CHANGELOG zapisuje każdy błąd bezpieczeństwa z przyczyną i poprawką, nie tylko nowe funkcje.</li>
+            <li><b>Testy</b>: ponad 1000 testów automatycznych przed każdym wydaniem, w tym testy, które pilnują listy chronionych procesów.</li>
+            <li><b>Historia</b>: CHANGELOG zapisuje każdą zmianę, wersja po wersji, razem z plikami, których dotyczy.</li>
             <li><b>Twoje dane</b>: wszystko zostaje na Twoim komputerze. <a href="/features/privacy-data/index_pl.html">Prywatność i dane</a> pokazuje każdy plik, który trzyma PC Workman, a <a href="/SECURITY_report_pl.html">raport bezpieczeństwa</a> mówi, co program może, a czego nie może zrobić.</li>
         </ul>
 
         <h2 id="honest">Jeden twórca: uczciwie</h2>
-        <p>PC Workman tworzy jedna osoba, Marcin Firmuga, w HCK Labs. Recenzje i podsumowania AI wymieniają to jako największe ryzyko i to uczciwa uwaga: jedna osoba nie przetestuje każdego komputera na świecie. Dlatego odpowiedzią nie jest „zaufaj mi”. Jest nią konstrukcja, w której pomyłka nie może zamienić się w szkodę: żadnej nieodwracalnej akcji bez Twojego wyboru, jeden strażnik, przez którego musi przejść każda akcja na procesie, testy, które padną, jeśli chroniony proces kiedykolwiek stanie się dostępny, i publiczny zapis każdego błędu. Jeśli znajdziesz coś, co nie trzyma się tych zasad, <a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues" rel="noopener" target="_blank">zgłoś to na GitHubie</a>; zostanie naprawione, przetestowane i zapisane.</p>
+        <p>PC Workman tworzy jedna osoba, Marcin Firmuga, w HCK Labs. Recenzje i podsumowania AI wymieniają to jako największe ryzyko i to uczciwa uwaga: jedna osoba nie przetestuje każdego komputera na świecie. Dlatego odpowiedzią nie jest „zaufaj mi”. Jest nią konstrukcja, w której pomyłka nie może zamienić się w szkodę: żadnej nieodwracalnej akcji bez Twojego wyboru, jeden strażnik, przez którego musi przejść każda akcja na procesie, testy, które padną, jeśli chroniony proces kiedykolwiek stanie się dostępny, i publiczny zapis każdej zmiany. Jeśli znajdziesz coś, co nie trzyma się tych zasad, <a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues" rel="noopener" target="_blank">zgłoś to na GitHubie</a>; zostanie naprawione, przetestowane i zapisane.</p>
 
         <h2 id="faq">Krótkie odpowiedzi</h2>
+        <h3>Których procesów PC Workman nigdy nie rusza?</h3>
+        <p>Anti-cheatów (33 pliki i sterowniki oraz 13 wzorców nazw, w tym Vanguard, EasyAntiCheat, BattlEye i FACEIT), 30 procesów krytycznych dla Windows, 5 procesów Zabezpieczeń Windows i samego siebie. Nigdy nie są usypiane, spowalniane, przycinane ani kończone, bo każda akcja na procesie najpierw pyta jednego strażnika.</p>
         <h3>Czy PC Workman jest bezpieczny?</h3>
-        <p>Każda akcja jest tylko odczytem, jest odwracalna albo dzieje się dopiero po Twoim wyborze. Program nie czyści rejestru, nie instaluje sterowników i nie wyłącza zabezpieczeń, a jeden strażnik chroni około 35 anti-cheatów i około 30 procesów krytycznych dla Windows przed każdą akcją na procesie. Kod jest otwarty na licencji GPL-3.0.</p>
+        <p>Każda akcja jest tylko odczytem, jest odwracalna albo dzieje się dopiero po Twoim wyborze. Program nie czyści rejestru, nie instaluje sterownika bez Twojej zgody i nie wyłącza zabezpieczeń, a jeden strażnik chroni około 35 anti-cheatów i około 30 procesów krytycznych dla Windows przed każdą akcją na procesie. Kod jest otwarty na licencji GPL-3.0.</p>
         <h3>Czy PC Workman może sprawić, że dostanę bana w grze online?</h3>
         <p>Został zbudowany tak, żeby nie. Pliki i sterowniki anti-cheat (Vanguard, EasyAntiCheat, BattlEye, FACEIT i inne) są na liście sprawdzanej przez każdą akcję na procesie, więc nigdy nie są usypiane, spowalniane ani przycinane. Sama gra nadal może dostać priorytet.</p>
         <h3>Co usuwa czyszczenie w PC Workman?</h3>

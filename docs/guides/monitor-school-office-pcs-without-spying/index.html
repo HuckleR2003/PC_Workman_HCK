@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<!-- HCK_Labs -> PC_Workman · Guide (EN) · Security series · Monitoring school and office PCs without spying: the security and privacy design of PC Workman Central -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitoring school and office PCs without spying: the PC Workman Central design</title>
+    <meta name="description" content="How to monitor a school lab or an office without watching people: no listening ports, pairing with a one-time code, view-only first, an access log, data that stays in your network, and the GDPR and KSC documents schools need. The PC Workman Central design, in preparation.">
+    <meta name="keywords" content="monitor school computers GDPR, classroom PC monitoring privacy, monitoring without spying, fleet monitoring security design, agent no listening port, PAKE pairing, mutual TLS, UODO school fine, KSC NIS2 schools, PC Workman Central">
+    <meta name="author" content="Marcin Firmuga">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="canonical" href="https://pcworkman.dev/guides/monitor-school-office-pcs-without-spying/">
+    <link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/monitor-school-office-pcs-without-spying/">
+    <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/monitor-school-office-pcs-without-spying/index_pl">
+    <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/monitor-school-office-pcs-without-spying/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="og:title" content="Monitoring school and office PCs without spying">
+    <meta property="og:description" content="Seven rules for monitoring a lab or an office safely, and how PC Workman Central is designed around them: no open ports, code pairing, view-only, an access log, and the documents a data protection officer needs.">
+    <meta property="og:url" content="https://pcworkman.dev/guides/monitor-school-office-pcs-without-spying/">
+    <meta property="og:locale" content="en_GB">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/security/articles/central-data-flow-en.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+    <meta property="article:published_time" content="2026-12-11T12:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-11T12:00:00+01:00">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../blog/series.css">
+    <link rel="stylesheet" href="/assets/css/topnav.css">
+    <style>
+        .tw { overflow-x:auto; }
+        .quick { border:1px solid #2f2558; border-left:3px solid #a78bfa; background:#0f0c1c; border-radius:10px; padding:1rem 1.2rem; margin:1.2rem 0 1.6rem; }
+        .quick b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#c4b5fd; margin-bottom:.4rem; }
+        .quick ol, .quick ul { margin:.5rem 0 0 1.2rem; }
+        .status { border:2px solid #facc15; border-left:8px solid #facc15; background:#2a2306; color:#fef9c3; border-radius:10px; padding:1rem 1.25rem; margin:1.4rem 0; }
+        .status b.h { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.76rem; letter-spacing:2px; text-transform:uppercase; color:#1a1400; background:#facc15; border-radius:5px; padding:.25rem .65rem; margin-bottom:.6rem; }
+        .status a { color:#fde047; }
+        .proof { border:1px solid #1f3b2c; border-left:3px solid #34d399; background:#07150f; border-radius:10px; padding:.9rem 1.2rem; margin:1.2rem 0; }
+        .proof b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#6ee7b7; margin-bottom:.4rem; }
+        .honest { border:1px solid #4c1d1d; border-left:3px solid #f87171; background:#170909; border-radius:10px; padding:.9rem 1.2rem; margin:1.2rem 0; }
+        .honest b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#fca5a5; margin-bottom:.4rem; }
+        .check { border:1px solid #26262f; border-radius:12px; padding:1rem 1.2rem .6rem; margin:1.4rem 0; background:#0c0c12; }
+        .check h3 { margin-top:0; }
+        .check .grid { display:grid; grid-template-columns:1fr; gap:.55rem; margin:.6rem 0; }
+        .check .grid > div { background:#111119; border:1px solid #22222c; border-left:3px solid #444; border-radius:8px; padding:.6rem .9rem; font-size:.95rem; min-width:0; }
+        .check .grid > div > p { margin:.3rem 0; }
+        .check .grid b.lbl { display:block; font-family:'JetBrains Mono',monospace; font-size:.68rem; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:.2rem; }
+        .check .g-do { border-left-color:#a78bfa !important; } .check .g-you { border-left-color:#34d399 !important; } .check .g-not { border-left-color:#f87171 !important; } .check .g-dev { border-left-color:#60a5fa !important; }
+        .check .g-do b.lbl { color:#c4b5fd; } .check .g-you b.lbl { color:#6ee7b7; } .check .g-not b.lbl { color:#fca5a5; } .check .g-dev b.lbl { color:#93c5fd; }
+        figure.shot { margin:1.4rem 0; }
+        figure.shot img { width:100%; height:auto; border:1px solid #26262f; border-radius:10px; display:block; }
+        figure.shot figcaption { font-size:.86rem; color:#9ca3af; margin-top:.45rem; line-height:1.5; }
+        pre.cmd { background:#0b0b10; border:1px solid #26262f; border-radius:8px; padding:.7rem .9rem; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:.84rem; line-height:1.5; white-space:pre; }
+        pre.prompt { background:#0f0c1c; border:1px solid #2f2558; border-radius:8px; padding:.8rem 1rem; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:.82rem; line-height:1.55; white-space:pre-wrap; }
+        table.t { width:100%; border-collapse:collapse; font-size:.92rem; margin:1rem 0; }
+        table.t th, table.t td { border:1px solid #26262f; padding:.5rem .6rem; text-align:left; vertical-align:top; }
+        table.t th { background:#14141c; color:#c4b5fd; font-weight:600; }
+        .sources { font-size:.9rem; color:#9ca3af; }
+        .sources a { color:#c4b5fd; }
+        .sources li { margin-bottom:.35rem; }
+        .uc { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.66rem; letter-spacing:1px; text-transform:uppercase; color:#1a1400; background:#facc15; border-radius:4px; padding:.05rem .4rem; margin-right:.3rem; vertical-align:1px; }
+        .ok { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.66rem; letter-spacing:1px; text-transform:uppercase; color:#04210f; background:#34d399; border-radius:4px; padding:.05rem .4rem; margin-right:.3rem; vertical-align:1px; }
+        .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:1rem; margin:1.2rem 0 1.6rem; }
+        .card { display:block; background:#0f0f16; border:1px solid #26262f; border-radius:12px; overflow:hidden; text-decoration:none; color:inherit; transition:border-color .15s; }
+        .card:hover { border-color:#7c3aed; }
+        .card img { width:100%; height:auto; display:block; border-bottom:1px solid #26262f; }
+        .card .in { padding:.9rem 1rem 1rem; }
+        .card .k { font-family:'JetBrains Mono',monospace; font-size:.68rem; letter-spacing:1.5px; text-transform:uppercase; color:#a78bfa; }
+        .card h3 { margin:.35rem 0 .45rem; font-size:1.08rem; line-height:1.35; color:#f3f4f6; }
+        .card p { margin:0; font-size:.92rem; color:#9ca3af; }
+        .card.medium { border-style:dashed; }
+        .card h3 a { color:#f3f4f6; text-decoration:none; } .card h3 a:hover { color:#c4b5fd; }
+        .card .chg { margin-top:.6rem; font-size:.86rem; color:#d1d5db; border-top:1px solid #22222c; padding-top:.55rem; }
+        .reads h3 { margin-top:1.4rem; }
+        .reads ul { list-style:none; padding:0; margin:.4rem 0; }
+        .reads li { padding:.5rem 0; border-bottom:1px solid #1c1c24; font-size:.93rem; }
+        .reads li a { font-weight:600; }
+        .reads li span { display:block; color:#9ca3af; font-size:.88rem; margin-top:.15rem; }
+        .pln { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.66rem; letter-spacing:1px; text-transform:uppercase; color:#04122b; background:#60a5fa; border-radius:4px; padding:.05rem .4rem; margin-right:.3rem; vertical-align:1px; text-decoration:none; }
+        .series-nav { display:flex; flex-wrap:wrap; gap:.5rem; margin:1rem 0 1.4rem; }
+        .series-nav a { font-family:'JetBrains Mono',monospace; font-size:.74rem; letter-spacing:1px; border:1px solid #2f2558; border-radius:999px; padding:.3rem .8rem; color:#c4b5fd; text-decoration:none; }
+        .series-nav a.on { background:#2e1f5e; color:#ede9fe; }
+    </style>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "headline": "Monitoring school and office PCs without spying: the security and privacy design of PC Workman Central",
+          "description": "How to monitor a school lab or an office without watching people: no listening ports, pairing with a one-time code, view-only first, an access log, data that stays in your network, and the GDPR and KSC documents schools need. The PC Workman Central design, in preparation.",
+          "url": "https://pcworkman.dev/guides/monitor-school-office-pcs-without-spying/",
+          "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://pcworkman.dev/guides/monitor-school-office-pcs-without-spying/"
+          },
+          "datePublished": "2026-12-11T12:00:00+01:00",
+          "dateModified": "2026-12-11T12:00:00+01:00",
+          "inLanguage": "en",
+          "isAccessibleForFree": true,
+          "keywords": "monitor school computers GDPR, classroom PC monitoring privacy, monitoring without spying, fleet monitoring security design, agent no listening port, PAKE pairing, mutual TLS, UODO school fine, KSC NIS2 schools, PC Workman Central",
+          "author": {
+            "@type": "Person",
+            "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+            "name": "Marcin Firmuga",
+            "url": "https://pcworkman.dev/hck-labs/",
+            "sameAs": [
+              "https://github.com/HuckleR2003",
+              "https://linkedin.com/in/marcinfirmuga",
+              "https://x.com/hck_lab",
+              "https://orcid.org/0009-0005-4138-587X"
+            ]
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "HCK Labs",
+            "url": "https://pcworkman.dev/"
+          },
+          "image": "https://pcworkman.dev/assets/images/security/articles/central-data-flow-en.webp",
+          "citation": [
+            "https://www.prawo.pl/szkoly-i-uczelnie/uodo-szkola-ukarana-za-monitoring-w-salach-lekcyjnych,1557823.html",
+            "https://czasopismo.legeartis.org/2026/11/monitoring-szkole-niepublicznej-narusza-rodo-nalozenie-kary-prawo-oswiatowe-decyzja-puodo/",
+            "https://www.portaloswiatowy.pl/komunikaty-men-i-cke/prezes-uodo-apeluje-o-analize-monitoringu-w-szkolach-26580.html",
+            "https://uodo.gov.pl/pl/file/1547",
+            "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+            "https://www.gov.pl/web/cyfryzacja/nowelizacja-ustawy-o-krajowym-systemie-cyberbezpieczenstwa-zaczyna-obowiazywac",
+            "https://www.gov.pl/web/cyfryzacja/nowelizacja-ustawy-o-krajowym-systemie-cyberbezpieczenstwa-ksc---kogo-obejmuje",
+            "https://www.portaloswiatowy.pl/zmiany-w-prawie-oswiatowym/nowa-ustawa-o-krajowym-systemie-cyberbezpieczenstwa-czy-obejmuje-szkoly-27494.html",
+            "https://www.rfc-editor.org/rfc/rfc9382.html",
+            "https://www.zabbix.com/documentation/8.0/en/manual/security/using_pre_shared_keys",
+            "https://learn.netdata.cloud/docs/streaming/streaming-configuration-reference",
+            "https://docs.veyon.io/en/latest/admin/reference.html",
+            "https://docs.veyon.io/pl/latest/admin/troubleshooting.html",
+            "https://techcommunity.microsoft.com/blog/intunecustomersuccess/support-tip-troubleshooting-msi-app-deployments-in-microsoft-intune/359125",
+            "https://pcworkman.dev/central/plan/"
+          ],
+          "about": [
+            {
+              "@type": "SoftwareApplication",
+              "name": "PC Workman Central",
+              "operatingSystem": "Windows 10, Windows 11",
+              "applicationCategory": "UtilitiesApplication",
+              "url": "https://pcworkman.dev/central/"
+            }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Can PC Workman Central see pupils' or employees' screens?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. Central is designed to collect hardware health only: temperatures, load, drives, drivers, crashes and programs as names with average use, shown as groups in school mode. It never collects screens, keystrokes, websites, file names or contents, or Windows user names."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does PC Workman Central send data to the cloud?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. Agents report to Central inside your own network. The only outside connection is Central checking its licence once a month, and it carries nothing about your computers."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Is monitoring school computers legal under GDPR?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "It can be, with a legal basis, minimal data and the right documents. In 2026 UODO fined a school 52,511 PLN for classroom cameras, also citing a missing processing agreement, record of processing and risk analysis. Central is designed to collect hardware data only and to come with a pack for the data protection officer, but the school stays the controller and decides on the legal basis."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Why do the agents not listen on a network port?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "An agent that listens on a port is a door anyone on the network can knock on. Central's agents only report, so they connect out to Central and accept no incoming connections."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "When will PC Workman Central be available?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "It is in preparation and grows in stages of 10, 20, 40 and 60 PCs, each released only after a seven-day stability test. There is no release date; pilot places are free."
+              }
+            }
+          ]
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "PC Workman",
+              "item": "https://pcworkman.dev/index_en.html"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Guides",
+              "item": "https://pcworkman.dev/guides/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Security",
+              "item": "https://pcworkman.dev/guides/security/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 4,
+              "name": "Monitoring school and office PCs without spying: the security and privacy design of PC Workman Central",
+              "item": "https://pcworkman.dev/guides/monitor-school-office-pcs-without-spying/"
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body class="page-friday">
+
+    <nav class="global-topnav" id="globalTopnav" aria-label="Primary navigation">
+        <a class="gt-brand" href="/index_en.html">PC<span>_</span>Workman <span>/ guides</span></a>
+        <a class="gt-link gt-blog" href="/blog/">Blog</a>
+        <a class="gt-link gt-white" href="/SECURITY_report.html">Security</a>
+        <a class="gt-link gt-white" href="/download/">Download</a>
+        <a class="gt-link" href="/features/">Features</a>
+        <a class="gt-link gt-central" href="/central/">Central</a>
+        <a class="gt-link" href="/guides/">Articles / Guides</a>
+        <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
+        <a class="gt-link gt-me" href="/blog/profile.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">About me</a>
+        <span class="gt-sep"></span>
+        <span class="gt-spacer"></span>
+        <span class="gt-lang">
+            <a href="/guides/monitor-school-office-pcs-without-spying/index_pl.html" data-lang="pl" lang="pl">PL</a>
+            <span class="gt-slash">/</span>
+            <a href="/guides/monitor-school-office-pcs-without-spying/" class="active" data-lang="en" lang="en" aria-current="page">EN</a>
+        </span>
+    </nav>
+
+    <section class="hero">
+        <span class="day-badge day-friday">Security &amp; privacy &middot; PC Workman Central &middot; In preparation</span>
+        <h1>Monitoring school and office PCs without spying: the security and privacy design of PC Workman Central</h1>
+        <p class="tagline">A tool on forty PCs is trusted with the whole building. This is how PC Workman Central is designed to deserve it: what it collects and never collects, how the PCs pair, why the first version only looks, and what a school's data protection officer gets. Published before the code, so you can check it later.</p>
+    </section>
+
+    <main class="article">
+        <div class="meta">
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-12-11</span><span>&middot;</span><span>10 min read</span>
+        </div>
+
+        <div class="status">
+            <b class="h">In preparation</b>
+            <p>PC Workman Central is not released yet. This is its security and privacy design, published before the code so you can hold me to it. Every rule marked <span class="ok">decided</span> is on the public <a href="/central/plan/">design notes</a> with a date. Items marked <span class="pln">planned</span> are on the public <a href="/roadmap/#vCentral">roadmap</a>. Anything marked <span class="uc">under consideration</span> is a proposal that may still change.</p>
+        </div>
+
+        <div class="quick">
+            <b class="h">Short answer</b>
+            <p><b>Watch the hardware, not the people.</b> Safe monitoring of a school lab or an office comes down to seven things:</p>
+            <ol>
+                <li>health data, never screens, keystrokes or websites;</li>
+                <li>data that stays in your building;</li>
+                <li>watched PCs that accept no incoming connections;</li>
+                <li>pairing that a stranger on the network cannot fake;</li>
+                <li>a first version that can only look;</li>
+                <li>a log of every look;</li>
+                <li>the documents a data protection officer needs, before installation instead of after a complaint.</li>
+            </ol>
+            <p>PC Workman Central is designed around these seven. Below: how each one works, what it stops, how you will be able to check it, and what is still open.</p>
+        </div>
+
+        <nav class="series-nav" aria-label="Security series">
+            <a href="/guides/security/">Security series</a>
+            <a href="/guides/verify-a-windows-app-before-you-run-it/">Verify an app</a>
+            <a href="/guides/what-every-button-does/">What every button does</a>
+            <a href="/guides/pc-workman-fully-offline/">Fully offline</a>
+            <a class="on" href="/guides/monitor-school-office-pcs-without-spying/">Central: monitoring without spying</a>
+        </nav>
+
+        <div class="toc">
+            <b>In this guide</b>
+            <ol>
+                <li><a href="#why">Why publish the design before the product</a></li>
+                <li><a href="#rules">Seven rules and what each one stops</a></li>
+                <li><a href="#data">What is collected, and the honest part</a></li>
+                <li><a href="#ports">No open door on the watched PCs</a></li>
+                <li><a href="#pairing">Pairing that a stranger cannot fake</a></li>
+                <li><a href="#look">Version 1 only looks, and every look is logged</a></li>
+                <li><a href="#install">Installed the way admins install things</a></li>
+                <li><a href="#law">For Polish schools: GDPR and the new KSC</a></li>
+                <li><a href="#scale">Stable is secure: the stages</a></li>
+                <li><a href="#verify">What you will be able to check</a></li>
+                <li><a href="#dev">Checklist for developers of fleet tools</a></li>
+                <li><a href="#open">Open questions</a></li>
+            </ol>
+        </div>
+
+        <h2 id="why">Why publish the design before the product</h2>
+        <p>Central started with a question, not a plan. While PC Workman was being built, three companies asked, independently, whether it could watch a whole room of computers. A program on forty PCs of a school or a company is trusted with the whole building, so that trust has to be earned before the first line of code, not after.</p>
+        <p>There is also a recent, concrete warning. In 2026 the Polish data protection authority (UODO) fined a school <a href="https://www.prawo.pl/szkoly-i-uczelnie/uodo-szkola-ukarana-za-monitoring-w-salach-lekcyjnych,1557823.html" rel="noopener" target="_blank">52,511 PLN</a> for cameras in classrooms. The missing legal basis was only part of it. According to <a href="https://czasopismo.legeartis.org/2026/11/monitoring-szkole-niepublicznej-narusza-rodo-nalozenie-kary-prawo-oswiatowe-decyzja-puodo/" rel="noopener" target="_blank">an analysis of the decision in LegeArtis</a>, the authority also found:</p>
+        <ul>
+            <li>no data processing agreement with the IT company that ran the system (GDPR article 28);</li>
+            <li>no record of processing activities (article 30);</li>
+            <li>no risk analysis (article 32).</li>
+        </ul>
+        <p><b>None of those three is about the cameras. All three are about documents.</b> That is why the documents are part of Central's design, next to the code.</p>
+
+        <h2 id="rules">Seven rules and what each one stops</h2>
+
+            <figure class="shot">
+                <img src="/assets/images/security/articles/central-data-flow-en.webp" width="2000" height="1060" loading="lazy" alt="Diagram: agents on every PC in your network connect out to Central, paired by a one-time code and encrypted; agents listen on no port. Central checks its licence once a month and nothing else. Never collected: screens, keystrokes, websites, file names, Windows user names.">
+                <figcaption>The whole design on one picture. Agents report to Central inside your network; Central alone talks to the outside, once a month, about the licence.</figcaption>
+            </figure>
+        <div class="tw"><table class="t">
+            <tr><th>Rule</th><th>What it stops</th><th>Status</th></tr>
+            <tr><td>Hardware, not people: never screens, keystrokes, websites, file names or Windows user names</td><td>The tool turning into surveillance</td><td><span class="ok">decided</span> 22 Nov 2026</td></tr>
+            <tr><td>Everything runs inside the network you choose; no cloud stores the data</td><td>A breach at a vendor leaking your fleet</td><td><span class="ok">decided</span></td></tr>
+            <tr><td>Watched PCs listen on no port; the agent connects to Central</td><td>Anyone on the network connecting to a pupil's PC</td><td><span class="ok">decided</span> 22 Nov 2026</td></tr>
+            <tr><td>Pairing with a one-time code; encrypted with a key from the pairing</td><td>A fake Central or a fake agent joining</td><td><span class="ok">decided</span></td></tr>
+            <tr><td>Version 1 only looks: no remote kills, restarts or installs</td><td>A mistake or a stolen admin account breaking 40 PCs during a test</td><td><span class="ok">decided</span> 22 Nov 2026</td></tr>
+            <tr><td>An access log: who looked at which PC, and when</td><td>Quiet curiosity</td><td><span class="ok">decided</span></td></tr>
+            <tr><td>One outside connection: the licence check, once a month, from Central only</td><td>Data leaving the building</td><td><span class="ok">decided</span> 5 Dec 2026</td></tr>
+        </table></div>
+
+        <h2 id="data">What is collected, and the honest part</h2>
+        <div class="tw"><table class="t">
+            <tr><th>Collected</th><th>Never collected</th></tr>
+            <tr><td>Temperatures, load, clocks</td><td>Screens or screenshots</td></tr>
+            <tr><td>Drives: free space, health</td><td>Keystrokes</td></tr>
+            <tr><td>Drivers and their age</td><td>Websites and browsing history</td></tr>
+            <tr><td>Programs as names, with average use</td><td>Document contents and file names</td></tr>
+            <tr><td>Crashes, unexpected restarts, uptime</td><td>Windows user names</td></tr>
+        </table></div>
+        <p><b>Is this personal data?</b> Hardware readings on their own describe a machine. Once a PC is linked to a person ("PC-12 is Ms Kowalska's desk"), what that PC did can describe that person. The parts that do it most are when it was in use and which programs ran. GDPR (article 4) counts anything that relates to an identifiable person, so Central is designed as if this is personal data:</p>
+        <ul>
+            <li><b>minimisation</b> (article 5): collect only what the purpose needs;</li>
+            <li><b>data protection by design and by default</b> (article 25): the private choice is the default one.</li>
+        </ul>
+        <p>In practice, already on the <a href="/central/#not">Central page</a>:</p>
+        <ul>
+            <li><b>School mode:</b> programs are shown as groups (browsers, games, office), not as a full list. The data then cannot say what one pupil was doing.</li>
+            <li><b>A visible agent:</b> every PC says it is part of a lab managed by PC Workman Central. There is no hidden mode.</li>
+            <li><b>A default retention period</b> that the school can shorten.</li>
+        </ul>
+        <p><span class="uc">under consideration</span> For offices: uptime shown per day rather than per minute by default, so a health report cannot be read as a timesheet.</p>
+        <p><b>For employers in Poland</b>, article 22³ § 4 of the Labour Code puts other forms of monitoring under the same rules as e-mail monitoring:</p>
+        <ul>
+            <li>the purpose, scope and method go into the work regulations;</li>
+            <li>employees are told in writing before the monitoring starts.</li>
+        </ul>
+        <p><a href="https://uodo.gov.pl/pl/file/1547" rel="noopener" target="_blank">UODO adds</a> that a company computer is not consent to monitoring. Central will not make that decision for you; the pack below has a notice template for it.</p>
+
+        <h2 id="ports">No open door on the watched PCs</h2>
+        <p>There are two ways to build an agent. In the first, the agent waits for Central to call it, so every PC has a listening port. In the second, the agent calls Central, so the PC accepts nothing from outside. Classroom tools often use the first, because they need to reach a pupil's screen. Veyon's service, for example, listens on <a href="https://docs.veyon.io/en/latest/admin/reference.html" rel="noopener" target="_blank">port 11100</a> on every client. That is reasonable for showing screens, but every listening service is a door that has to stay locked.</p>
+        <p>Central only needs reports, so its agents use the second way <span class="ok">decided</span>. A pupil's PC has nothing for anyone on the network to connect to, whether a classmate's laptop or malware on another machine.</p>
+
+        <h2 id="pairing">Pairing that a stranger cannot fake</h2>
+
+            <figure class="shot">
+                <img src="/assets/images/security/articles/central-pairing-en.webp" width="2000" height="760" loading="lazy" alt="Diagram: 1 one-time code shown on the agent and typed into Central, 2 both prove they know it without sending it (PAKE, RFC 9382), 3 keys swapped and pinned, 4 mutual TLS only; removing a PC revokes its key.">
+                <figcaption>Steps 1 and 4 are decided. How steps 2 and 3 work is the current design.</figcaption>
+            </figure>
+        <p>Most monitoring tools in a LAN prove who is who with a secret shared in advance:</p>
+        <ul>
+            <li><b>Zabbix</b> uses a pre-shared key whose identity part travels unencrypted, and <a href="https://www.zabbix.com/documentation/8.0/en/manual/security/using_pre_shared_keys" rel="noopener" target="_blank">its documentation</a> warns not to put anything sensitive in it.</li>
+            <li><b>Netdata</b> streaming uses a shared API key. With self-signed certificates, <a href="https://learn.netdata.cloud/docs/streaming/streaming-configuration-reference" rel="noopener" target="_blank">its documentation</a> tells you to turn on <code>ssl skip certificate verification</code>.</li>
+        </ul>
+        <p>That switch is exactly what someone in the middle of your network hopes for.</p>
+        <p>Central's pairing <span class="ok">decided</span> uses a one-time code: the agent shows it, the admin types it into Central, like pairing a Bluetooth device. The connection is then encrypted with a key from that pairing. How we intend to do it <span class="uc">under consideration</span>:</p>
+        <ul>
+            <li><b>Never send the code.</b> Agent and Central run a PAKE, a password-authenticated key exchange such as <a href="https://www.rfc-editor.org/rfc/rfc9382.html" rel="noopener" target="_blank">SPAKE2 (RFC 9382)</a>, the same idea magic-wormhole uses. Each side proves it knows the code without sending it, so recording the traffic does not help, and the code cannot be guessed offline.</li>
+            <li><b>Limit the tries.</b> A few wrong attempts and the code is dead.</li>
+            <li><b>Pin, then mutual TLS.</b> Central signs the agent's certificate and both sides pin each other. From then on there is only mutual TLS 1.3, where even the client certificate travels encrypted, so no computer or user name is visible on the wire. There is no "skip verification" switch at all.</li>
+            <li><b>Removal is revocation.</b> Delete a PC in Central and its key stops working.</li>
+        </ul>
+
+        <h2 id="look">Version 1 only looks, and every look is logged</h2>
+        <p>Restarting forty PCs in the middle of a test is damage no UNDO can reverse. So version 1 cannot kill a process, restart a machine or install anything <span class="ok">decided</span>. If an admin account is stolen, the worst it can do is read temperatures. Remote actions come later, beyond 60 PCs, and only behind permissions, with a log of who did what and when, and undo.</p>
+        <p>The access log <span class="ok">decided</span> records who looked at which PC, and when. A data protection officer asks for exactly this: not "can someone see it", but "who did, and why".</p>
+
+        <h2 id="install">Installed the way admins install things</h2>
+        <p>A signed installer with parameters, ready for Group Policy or Intune <span class="ok">decided</span>, as a silent MSI <a class="pln" href="/roadmap/#vCentral">planned</a>. Silence is not a nicety here: <a href="https://techcommunity.microsoft.com/blog/intunecustomersuccess/support-tip-troubleshooting-msi-app-deployments-in-microsoft-intune/359125" rel="noopener" target="_blank">Microsoft's Intune team</a> notes that an MSI needing any user interaction fails to deploy. The signature matters as much: classroom tools often clash with antivirus, and <a href="https://docs.veyon.io/pl/latest/admin/troubleshooting.html" rel="noopener" target="_blank">Veyon's troubleshooting guide</a> covers exactly that.</p>
+        <p>The agent runs as a Windows service with the least rights it needs, and a pupil without administrator rights cannot stop it. The honest limit: a local administrator always can, and Central will not pretend otherwise. Two questions are still open:</p>
+        <ul>
+            <li>Some temperatures need administrator rights to read. How does the agent get them safely on locked school PCs?</li>
+            <li><span class="uc">under consideration</span> Should agent updates in version 1 go only through Group Policy or Intune? An update pushed from Central is already a remote action.</li>
+        </ul>
+
+        <h2 id="law">For Polish schools: GDPR and the new KSC</h2>
+        <p><b>The pack for the head and the data protection officer</b> <span class="ok">decided</span>, as listed on the <a href="/central/#not">Central page</a>:</p>
+        <ul>
+            <li>the list of collected data;</li>
+            <li>an information notice template for pupils, parents and staff;</li>
+            <li>a template for the data protection impact assessment (GDPR article 35);</li>
+            <li>a default retention period.</li>
+        </ul>
+        <p>Two more, because they were exactly the gaps in the fine above:</p>
+        <ul>
+            <li><a class="pln" href="/roadmap/#vCentral">planned</a> the register entry and the risk analysis (articles 30 and 32);</li>
+            <li><span class="uc">under consideration</span> a template processing agreement for the IT company that runs Central for a school (article 28).</li>
+        </ul>
+        <p><b>Who is who.</b> Central runs on the school's own PC, and the author never receives the data: the licence check carries the licence and nothing else. So the author is most likely not a processor. An IT company that runs Central for the school is one, and needs that agreement. This is our reading, not legal advice; the school's data protection officer decides.</p>
+        <p><b>The new KSC.</b> The amended Polish cybersecurity act (KSC, implementing NIS2) has been <a href="https://www.gov.pl/web/cyfryzacja/nowelizacja-ustawy-o-krajowym-systemie-cyberbezpieczenstwa-zaczyna-obowiazywac" rel="noopener" target="_blank">in force since April 2026</a>. According to <a href="https://www.portaloswiatowy.pl/zmiany-w-prawie-oswiatowym/nowa-ustawa-o-krajowym-systemie-cyberbezpieczenstwa-czy-obejmuje-szkoly-27494.html" rel="noopener" target="_blank">Portal Oświatowy</a>, schools count as important entities:</p>
+        <ul>
+            <li>by 3 April 2027, an information security management system with at least 18 measures, among them an inventory of ICT assets;</li>
+            <li>from 1 January 2028, fines that can reach the head personally.</li>
+        </ul>
+        <p>Central's room view is, among other things, a live inventory of every PC's hardware. <a class="pln" href="/roadmap/#vCentral">planned</a> A hardware and software inventory report for the room, ready for that documentation.</p>
+
+        <h2 id="scale">Stable is secure: the stages</h2>
+        <p>A monitoring tool that freezes a lab during an exam is a security incident too. So Central grows in stages <span class="ok">decided</span>: 10, 20, 40, then 60 PCs on one ordinary admin PC. A stage starts only after the previous one passes seven days without a freeze. The budget: the room view refreshes within 2 seconds, Central stays under 5% CPU, each agent under 1% on the weakest PC, and after a network outage the history fills itself in. Details are in the <a href="/central/plan/#scale">design notes</a>.</p>
+
+        <h2 id="verify">What you will be able to check</h2>
+        <p>The same rule as in <a href="/guides/verify-a-windows-app-before-you-run-it/">the first article of this series</a>: a claim you cannot check is marketing. When Central ships, pilot schools and companies will be able to check every rule above without trusting me:</p>
+        <ul>
+            <li><b>The installer is signed:</b> file properties, Digital Signatures tab, or <code>Get-AuthenticodeSignature</code> in PowerShell.</li>
+            <li><b>Agents listen on no port:</b> <code>Get-NetTCPConnection -State Listen</code> on any watched PC shows nothing from the agent.</li>
+            <li><b>Agents talk only to Central:</b> allow the agent out only to Central's address in Windows Firewall, and everything keeps working.</li>
+            <li><b>One outside connection a month:</b> Resource Monitor on the Central PC shows the single licence check.</li>
+            <li><b>What is collected:</b> compare the published field list with what the agent stores, and read the access log.</li>
+        </ul>
+
+        <h2 id="dev">Checklist for developers of fleet tools</h2>
+        <p>If you build anything that runs on many machines, this is what I took from the research:</p>
+        <ol>
+            <li>Endpoints call out; nothing listens on them.</li>
+            <li>Pair with a PAKE, so a short code is never sent and cannot be guessed offline.</li>
+            <li>Mutual TLS with pinned certificates, and no "skip verification" option, not even hidden.</li>
+            <li>Nothing that names a person or a machine before encryption starts.</li>
+            <li>Read-only first. Actions later, behind permissions, with a log and undo.</li>
+            <li>An access log from day one.</li>
+            <li>A silent MSI with parameters; anything interactive fails in Intune.</li>
+            <li>A least-privilege service, signed binaries, a visible agent.</li>
+            <li>Publish the field list and the one outside connection.</li>
+            <li>Ship the documents the buyer's data protection officer needs.</li>
+        </ol>
+
+        <h2 id="open">Open questions</h2>
+        <p>Written down in public, like the decisions:</p>
+        <ul>
+            <li>Administrator rights for some temperatures on locked school PCs.</li>
+            <li>Clock drift between PCs: Central corrects timestamps, but how often.</li>
+            <li>One admin or several, when a teacher and an administrator share a room.</li>
+            <li>Pricing is not set; pilot places are free.</li>
+            <li>Updates in version 1: only through Group Policy or Intune, or staged from Central.</li>
+        </ul>
+        <p>Decisions so far: 21 Nov 2026, Central announced with a pilot list. 22 Nov 2026: hardware only, view only in version 1, no listening ports, a GDPR pack for schools. 5 Dec 2026: scale stages, fleet comparison, scheduled reports, one licence check a month. The full list is in the <a href="/central/plan/#decisions">design notes</a>. If your school or company wants to help shape this, <a href="/central/#pilot">the pilot list is open</a>.</p>
+
+        <h2 id="faq">Short answers</h2>
+        <h3>Can PC Workman Central see pupils&#x27; or employees&#x27; screens?</h3>
+        <p>No. Central is designed to collect hardware health only: temperatures, load, drives, drivers, crashes and programs as names with average use, shown as groups in school mode. It never collects screens, keystrokes, websites, file names or contents, or Windows user names.</p>
+        <h3>Does PC Workman Central send data to the cloud?</h3>
+        <p>No. Agents report to Central inside your own network. The only outside connection is Central checking its licence once a month, and it carries nothing about your computers.</p>
+        <h3>Is monitoring school computers legal under GDPR?</h3>
+        <p>It can be, with a legal basis, minimal data and the right documents. In 2026 UODO fined a school 52,511 PLN for classroom cameras, also citing a missing processing agreement, record of processing and risk analysis. Central is designed to collect hardware data only and to come with a pack for the data protection officer, but the school stays the controller and decides on the legal basis.</p>
+        <h3>Why do the agents not listen on a network port?</h3>
+        <p>An agent that listens on a port is a door anyone on the network can knock on. Central's agents only report, so they connect out to Central and accept no incoming connections.</p>
+        <h3>When will PC Workman Central be available?</h3>
+        <p>It is in preparation and grows in stages of 10, 20, 40 and 60 PCs, each released only after a seven-day stability test. There is no release date; pilot places are free.</p>
+
+        <h2 id="sources">Sources</h2>
+        <ul class="sources">
+            <li>PC Workman Central: <a href="/central/plan/">design notes</a>, <a href="/central/">what Central is</a>, <a href="/trust/#organisations">rules for schools and companies</a></li>
+            <li>Prawo.pl, <a href="https://www.prawo.pl/szkoly-i-uczelnie/uodo-szkola-ukarana-za-monitoring-w-salach-lekcyjnych,1557823.html" rel="noopener" target="_blank">UODO fine for classroom monitoring</a></li>
+            <li>LegeArtis, 11.2026, <a href="https://czasopismo.legeartis.org/2026/11/monitoring-szkole-niepublicznej-narusza-rodo-nalozenie-kary-prawo-oswiatowe-decyzja-puodo/" rel="noopener" target="_blank">analysis of the UODO decision</a></li>
+            <li>Portal Oświatowy, <a href="https://www.portaloswiatowy.pl/komunikaty-men-i-cke/prezes-uodo-apeluje-o-analize-monitoringu-w-szkolach-26580.html" rel="noopener" target="_blank">UODO appeal on monitoring in schools</a></li>
+            <li>UODO, <a href="https://uodo.gov.pl/pl/file/1547" rel="noopener" target="_blank">Monitoring in the workplace</a></li>
+            <li>EUR-Lex, <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj" rel="noopener" target="_blank">GDPR, Regulation (EU) 2016/679</a></li>
+            <li>gov.pl, <a href="https://www.gov.pl/web/cyfryzacja/nowelizacja-ustawy-o-krajowym-systemie-cyberbezpieczenstwa-zaczyna-obowiazywac" rel="noopener" target="_blank">the amended KSC act is in force</a></li>
+            <li>gov.pl, <a href="https://www.gov.pl/web/cyfryzacja/nowelizacja-ustawy-o-krajowym-systemie-cyberbezpieczenstwa-ksc---kogo-obejmuje" rel="noopener" target="_blank">who the amended KSC covers</a></li>
+            <li>Portal Oświatowy, <a href="https://www.portaloswiatowy.pl/zmiany-w-prawie-oswiatowym/nowa-ustawa-o-krajowym-systemie-cyberbezpieczenstwa-czy-obejmuje-szkoly-27494.html" rel="noopener" target="_blank">does the new KSC cover schools</a></li>
+            <li>IETF, <a href="https://www.rfc-editor.org/rfc/rfc9382.html" rel="noopener" target="_blank">RFC 9382, SPAKE2</a></li>
+            <li>Zabbix, <a href="https://www.zabbix.com/documentation/8.0/en/manual/security/using_pre_shared_keys" rel="noopener" target="_blank">Using pre-shared keys</a></li>
+            <li>Netdata, <a href="https://learn.netdata.cloud/docs/streaming/streaming-configuration-reference" rel="noopener" target="_blank">Streaming configuration reference</a></li>
+            <li>Veyon, <a href="https://docs.veyon.io/en/latest/admin/reference.html" rel="noopener" target="_blank">Administrator manual, configuration reference</a></li>
+            <li>Veyon, <a href="https://docs.veyon.io/pl/latest/admin/troubleshooting.html" rel="noopener" target="_blank">Troubleshooting</a></li>
+            <li>Microsoft Tech Community, <a href="https://techcommunity.microsoft.com/blog/intunecustomersuccess/support-tip-troubleshooting-msi-app-deployments-in-microsoft-intune/359125" rel="noopener" target="_blank">Troubleshooting MSI app deployments in Intune</a></li>
+        </ul>
+        <nav class="guide-related" aria-label="Keep reading">
+            <h2>Keep reading</h2>
+            <ul>
+                <li><a href="/guides/security/">The security series: all articles and what we read</a></li>
+                <li><a href="/guides/verify-a-windows-app-before-you-run-it/">Verify, don't trust: 11 security checks for a Windows app</a></li>
+                <li><a href="/central/">PC Workman Central: what it is</a></li>
+                <li><a href="/central/plan/">How PC Workman Central is being built: design notes</a></li>
+                <li><a href="/trust/">Trust: who builds PC Workman and how</a></li>
+            </ul>
+        </nav>
+
+        <div class="guide-cta">
+            <b>Help shape it.</b> Central is in preparation and pilot places for schools and companies are free. <a href="/central/#pilot">Join the pilot</a>, or read <a href="/central/plan/">how Central is being built</a>.
+        </div>
+
+        <div class="author-card">
+            <a class="avatar-link" href="/blog/profile.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="/blog/profile.html">Marcin Firmuga</a></h4>
+                <div class="role">Developer of PC Workman &middot; HCK_Labs</div>
+                <p>One screenshot of a pupil in the data and Central has no right to exist in a school. So the list of what it never collects is a design rule, written down before the code.</p>
+                <div class="author-links">
+                    <a href="/hck-labs/">HCK Labs</a>
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="/guides/security/">Security series</a> &middot; <a href="/guides/">Guides</a> &middot; <a href="/index_en.html">PC Workman</a> &middot; <a href="/download/">Download</a></p>
+    </footer>
+    <script src="/assets/js/topnav.js"></script>
+</body>
+</html>
