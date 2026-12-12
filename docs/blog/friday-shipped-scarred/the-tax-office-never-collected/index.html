@@ -1,0 +1,202 @@
+<!-- Marcin HCK Firmuga -->
+<!-- HCK_Labs -> PC_Workman blog post -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="description" content="Unpaid taxes and fines in Scaling Laws rolled over forever. A test player that presses every button was the first to pay, and went bankrupt in year twelve.">
+    <meta name="keywords" content="Friday Shipped &amp; Scarred, GameDesign, Simulation, Testing">
+    <meta name="author" content="Marcin Firmuga">
+    <link rel="canonical" href="https://pcworkman.dev/blog/friday-shipped-scarred/the-tax-office-never-collected/">
+    <meta property="og:title" content="My Game Had a Tax Office for Months. It Never Collected From Anyone Who Ignored It.">
+    <meta property="og:description" content="Unpaid taxes and fines in Scaling Laws rolled over forever. A test player that presses every button was the first to pay, and went bankrupt in year twelve.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://pcworkman.dev/blog/friday-shipped-scarred/the-tax-office-never-collected/">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/og-friday.png">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="article:published_time" content="2026-11-06T00:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-09T12:00:00+01:00">
+    <meta property="article:author" content="Marcin Firmuga">
+    <meta property="article:section" content="Friday Shipped &amp; Scarred">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+
+    <title>A Test Player That Opens the Mail Found a Tax Bug</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../series.css">
+    <link rel="stylesheet" href="/assets/css/topnav.css">
+    <link rel="alternate" type="application/rss+xml" title="PC Workman Blog" href="../../feed.xml">
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "My Game Had a Tax Office for Months. It Never Collected From Anyone Who Ignored It.",
+  "alternativeHeadline": "A Test Player That Opens the Mail Found a Tax Bug",
+  "description": "Unpaid taxes and fines in Scaling Laws rolled over forever. A test player that presses every button was the first to pay, and went bankrupt in year twelve.",
+  "url": "https://pcworkman.dev/blog/friday-shipped-scarred/the-tax-office-never-collected/",
+  "mainEntityOfPage": "https://pcworkman.dev/blog/friday-shipped-scarred/the-tax-office-never-collected/",
+  "datePublished": "2026-11-06T00:00:00+01:00",
+  "dateModified": "2026-12-09T12:00:00+01:00",
+  "inLanguage": "en",
+  "image": "https://pcworkman.dev/assets/images/og-friday.png",
+  "articleSection": "Friday Shipped & Scarred",
+  "keywords": "Friday Shipped & Scarred, GameDesign, Simulation, Testing",
+  "wordCount": 260,
+  "about": {"@type": "VideoGame", "name": "Scaling Laws", "url": "https://pcworkman.dev/hck-labs/scaling-laws/", "gamePlatform": ["Windows", "macOS", "Linux"], "sameAs": ["https://hcklab.itch.io/scaling-laws"]},
+  "author": {
+    "@type": "Person",
+    "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+    "name": "Marcin Firmuga",
+    "alternateName": "Marcin HCK Firmuga",
+    "url": "https://pcworkman.dev/hck-labs/",
+    "jobTitle": "Software developer",
+    "sameAs": [
+      "https://github.com/HuckleR2003",
+      "https://x.com/hck_lab",
+      "https://linkedin.com/in/marcinfirmuga",
+      "https://dev.to/huckler",
+      "https://hackernoon.com/u/huckler",
+      "https://medium.com/@MarcinFirmuga",
+      "https://linktr.ee/marcin_firmuga"
+    ]
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://pcworkman.dev/hck-labs/#organization",
+    "name": "HCK Labs",
+    "alternateName": "HCK_Labs",
+    "url": "https://pcworkman.dev/hck-labs/",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://pcworkman.dev/assets/images/hck-labs-logo.png",
+      "width": 600,
+      "height": 600
+    },
+    "founder": {
+      "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga"
+    }
+  },
+  "isPartOf": { "@type": "Blog", "name": "Friday Shipped & Scarred", "url": "https://pcworkman.dev/blog/friday-shipped-scarred/" }
+}
+</script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "PC Workman", "item": "https://pcworkman.dev/" },
+    { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://pcworkman.dev/blog/" },
+    { "@type": "ListItem", "position": 3, "name": "Friday Shipped & Scarred", "item": "https://pcworkman.dev/blog/friday-shipped-scarred/" },
+    { "@type": "ListItem", "position": 4, "name": "#32", "item": "https://pcworkman.dev/blog/friday-shipped-scarred/the-tax-office-never-collected/" }
+  ]
+}
+</script>
+</head>
+<body class="page-friday">
+
+    <nav class="global-topnav" id="globalTopnav" aria-label="Primary navigation">
+        <a class="gt-brand" href="/index_en.html">PC<span>_</span>Workman <span>/ blog</span></a>
+        <a class="gt-link gt-blog" href="/blog/">Blog</a>
+        <a class="gt-link gt-white" href="/SECURITY_report.html">Security</a>
+        <a class="gt-link gt-white" href="/download/">Download</a>
+        <a class="gt-link" href="/features/">Features</a>
+        <a class="gt-link gt-central" href="/central/">Central</a>
+        <a class="gt-link" href="/guides/">Articles / Guides</a>
+        <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
+        <a class="gt-link gt-me" href="/blog/profile.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">About me</a>
+        <span class="gt-sep"></span>
+        <span class="gt-series">
+            <span class="gt-series-label">SERIES:</span>
+            <a class="gt-link gt-mon" href="/blog/monday-grind-blueprint/">// Monday</a>
+            <a class="gt-link gt-wed" href="/blog/wednesday-code-autopsy/">// Wednesday</a>
+            <a class="gt-link gt-fri" href="/blog/friday-shipped-scarred/">// Friday</a>
+        </span>
+        <span class="gt-spacer"></span>
+        <span class="gt-lang">
+            <a href="/blog/friday-shipped-scarred/index_pl.html" data-lang="pl">PL</a>
+            <span class="gt-slash">/</span>
+            <a href="/index_en.html" class="active" data-lang="en">EN</a>
+        </span>
+    </nav>
+
+    <section class="hero">
+        <span class="day-badge day-friday">Friday Shipped &amp; Scarred &middot; #32</span>
+        <h1>My Game Had a Tax Office for Months. It Never Collected From Anyone Who Ignored It.</h1>
+        <p class="tagline">The people worth working with check their own instruments.</p>
+    </section>
+
+    <main class="article">
+        <div class="meta">
+            <span>By Marcin Firmuga</span><span>&middot;</span><span><time datetime="2026-11-06">2026-11-06</time></span><span>&middot;</span><span>2 min read</span><span>&middot;</span><span>Friday Shipped &amp; Scarred #32</span>
+        </div>
+
+<p class="lead">My game has had a tax office for months. Yesterday I found out it had never collected from anyone who simply ignored it.</p>
+
+<p>The game is a business simulation.</p>
+
+<p>Every January a letter arrives with the tax bill.</p>
+
+<p>If you did not answer, the bill rolled into next year with a small surcharge. Then the same thing happened the year after, and the year after that.</p>
+
+<p>Regulators' fines were worse: they grew on paper and nobody ever came for the money.</p>
+
+<p>I did not find this by reading the code. I had built a test player that presses every button in the game, including the one that opens the mail. It was the first of my automated players that had ever paid a tax bill.</p>
+
+<p>It went bankrupt in year twelve.</p>
+
+<p>The one that never opened its inbox was fine for all fourteen.</p>
+
+<p>So every balance figure I have published about this game came from a company that paid no tax. Nothing caught it, because every check I owned was run by a player who never read his post.</p>
+
+<p>It is fixed now. Ignore the letter three years running and the money is taken, with a penalty. Then I ran everything again.</p>
+
+<p>Five of my eight test players go bankrupt, and I am measuring the game from the start, because I no longer know which of the old numbers were true.</p>
+
+<p>In every job I have had, the people worth working with were not the ones who were right most often. They were the ones who checked their own instruments.</p>
+
+        <div class="post-tags"><span class="tag">GameDesign</span><span class="tag">Simulation</span><span class="tag">Testing</span></div>
+
+        <div class="read-next"><b>Read next</b><ul><li><a href="https://hcklab.itch.io/scaling-laws" target="_blank" rel="noopener">Scaling Laws, free on itch.io</a></li><li><a href="/hck-labs/scaling-laws/development/">How Scaling Laws works</a></li></ul></div>
+
+        <div class="guide-cta">
+            <b>This is the game behind the post.</b> Scaling Laws is a free AI company tycoon for Windows, macOS and Linux:
+            January 2022, twelve million dollars, no product. <a href="/hck-labs/scaling-laws/">See the game</a>,
+            <a href="https://hcklab.itch.io/scaling-laws" target="_blank" rel="noopener">download it on itch.io</a>
+            or read <a href="/hck-labs/scaling-laws/development/">how it works</a>.
+        </div>
+
+        <div class="post-nav"><a class="pn-prev" href="../mac-and-linux-builds/"><span class="pn-dir">&larr; #31</span><span class="pn-title">Unity Mac and Linux Builds: It Was Never a Port</span></a><a class="pn-next" href="../802-installs-61-countries/"><span class="pn-dir">#33 &rarr;</span><span class="pn-title">802 Installs in 61 Countries, No Ads: What 1,133 Reports Showed</span></a></div>
+
+        <div class="author-card">
+            <a class="avatar-link" href="../../profile.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="../../profile.html">Marcin Firmuga</a></h4>
+                <div class="role">Developer &middot; HCK_Labs &middot; building PC Workman and Scaling Laws in public</div>
+                <p>Every edition is written from that week's real work. It premiered on LinkedIn on 2026-11-06; the archive lives here.
+                   More about me: <a href="../../profile.html">profile and timeline</a>.</p>
+                <div class="author-links">
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                    <a href="https://dev.to/huckler" target="_blank" rel="me noopener">dev.to</a>
+                    <a class="support" href="https://buycoffee.to/hcklabs" target="_blank" rel="noopener">Buy me a coffee &#9749;</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="../">Friday Shipped &amp; Scarred</a> &middot; <a href="../../../index_en.html">PC Workman</a> &middot; <a href="../../feed.xml">RSS</a></p>
+    </footer>
+
+    <script src="/assets/js/topnav.js"></script>
+</body>
+</html>

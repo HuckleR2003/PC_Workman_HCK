@@ -8,12 +8,12 @@
     <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
     <meta name="robots" content="index,follow,max-image-preview:large">
     <meta name="theme-color" content="#0a0a0a">
-    <meta name="description" content="On Monday my optimizer could freeze the Windows desktop. By Thursday a stranger with a flashed RTX 4090 had paid me and offered his PC.">
-    <meta name="keywords" content="Friday Shipped and Scarred, freeze guard, dwm.exe, MSIX writable path, PC Workman v1.8.2, tester">
+    <meta name="description" content="On Monday one guard started protecting every Windows process. By Thursday a stranger with a flashed RTX 4090 had paid me and offered his PC.">
+    <meta name="keywords" content="Friday Shipped and Scarred, process guard, protected processes, MSIX writable path, PC Workman v1.8.2, tester">
     <meta name="author" content="Marcin Firmuga">
     <link rel="canonical" href="https://pcworkman.dev/blog/friday-shipped-scarred/freeze-protection-and-a-stranger-with-a-4090/">
-    <meta property="og:title" content="The Optimizer Could Freeze the Desktop. Then a Stranger Sent Me 50 PLN">
-    <meta property="og:description" content="On Monday my optimizer could freeze the Windows desktop. By Thursday a stranger with a 7950X3D and a flashed RTX 4090 had paid me and offered his PC as a test bench.">
+    <meta property="og:title" content="One Guard for Every Process. Then a Stranger Sent Me 50 PLN">
+    <meta property="og:description" content="On Monday one guard started protecting every Windows process. By Thursday a stranger with a 7950X3D and a flashed RTX 4090 had paid me and offered his PC as a test bench.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://pcworkman.dev/blog/friday-shipped-scarred/freeze-protection-and-a-stranger-with-a-4090/">
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-friday.png">
@@ -24,7 +24,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
 
-    <title>The Optimizer Could Freeze the Desktop</title>
+    <title>One Guard for Every Process</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,8 +37,8 @@
 {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
-  "headline": "The Optimizer Could Freeze the Desktop. Then a Stranger Sent Me 50 PLN",
-  "description": "On Monday my optimizer could freeze the Windows desktop. By Thursday a stranger with a 7950X3D and a flashed RTX 4090 had paid me and offered his PC as a test bench.",
+  "headline": "One Guard for Every Process. Then a Stranger Sent Me 50 PLN",
+  "description": "On Monday one guard started protecting every Windows process. By Thursday a stranger with a 7950X3D and a flashed RTX 4090 had paid me and offered his PC as a test bench.",
   "url": "https://pcworkman.dev/blog/friday-shipped-scarred/freeze-protection-and-a-stranger-with-a-4090/",
   "datePublished": "2026-07-10T00:00:00+02:00",
   "dateModified": "2026-07-10T00:00:00+02:00",
@@ -123,7 +123,7 @@
 
     <section class="hero">
         <span class="day-badge day-friday">Friday Shipped & Scarred &middot; #16</span>
-        <h1>The Optimizer Could Freeze the Desktop. Then a Stranger Sent Me 50 PLN</h1>
+        <h1>One Guard for Every Process. Then a Stranger Sent Me 50 PLN</h1>
         <p class="tagline">That might be the strangest week PC Workman has ever had.</p>
     </section>
 
@@ -132,14 +132,14 @@
             <span>By Marcin Firmuga</span><span>&middot;</span><span>2026-07-10</span><span>&middot;</span><span>5 min read</span><span>&middot;</span><span>Friday Shipped & Scarred #16</span>
         </div>
 
-        <p class="lead">On Monday, my optimizer could freeze the Windows desktop. By Thursday, a stranger with a Ryzen 9 7950X3D and a flashed 750W RTX 4090 had sent me 50 PLN and offered his PC as a test bench.</p>
+        <p class="lead">On Monday, one guard started protecting every Windows process. By Thursday, a stranger with a Ryzen 9 7950X3D and a flashed 750W RTX 4090 had sent me 50 PLN and offered his PC as a test bench.</p>
 
-<p>This week was about proving v1.8.2 would never repeat the white-screen freeze I found under stress.</p>
+<p>This week was about proving the v1.8.2 guard holds under stress.</p>
 
 <h2>Shipped this week</h2>
 <ul>
-<li><span class="hl-green">The freeze protection works.</span> One low-level guard now blocks OS-critical processes and PC Workman's own PID. dwm.exe, explorer.exe, csrss.exe, Defender, critical services, and the app itself are no longer valid optimization targets. Because every process action uses the same guard, Hibernation, TURBO, RAM Flush and overlay actions were hardened at once. Repeated stress runs. No white screen.</li>
-<li><span class="hl-green">Microsoft Store installs can finally remember.</span> Microsoft approved the app into a folder the app itself could not write to. Learning data, preferences and history silently failed under MSIX. Now they live in a safe user directory, and the idle / light / medium / heavy / gaming baselines survive restarts. This week users started sending me screenshots of PC Workman learning their machines. That felt unreal.</li>
+<li><span class="hl-green">The process guard works.</span> One low-level guard now blocks OS-critical processes and PC Workman's own PID. dwm.exe, explorer.exe, csrss.exe, Defender, critical services, and the app itself are no longer valid optimization targets. Because every process action uses the same guard, Hibernation, TURBO, RAM Flush and overlay actions were hardened at once. Repeated stress runs, all clean.</li>
+<li><span class="hl-green">Microsoft Store installs can finally remember.</span> Store apps run from a read-only folder, so learning data, preferences and history now live in a safe user directory, and the idle / light / medium / heavy / gaming baselines survive restarts. This week users started sending me screenshots of PC Workman learning their machines. That felt unreal.</li>
 <li>Small-screen and 125% scaling are fixed.</li>
 </ul>
 
