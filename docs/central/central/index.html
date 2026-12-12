@@ -1,0 +1,445 @@
+<!-- Marcin HCK Firmuga -->
+<!-- HCK_Labs -> PC Workman Central (in preparation) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="description" content="PC Workman Central shows the hardware health of a whole computer lab or office on one screen and says in plain words which PC needs attention and why.">
+    <meta name="keywords" content="computer lab monitoring software, school computer lab hardware health, monitor temperatures of many PCs, fleet PC health monitoring, RMM alternative for schools, GDPR school computer monitoring, Veyon alternative hardware">
+    <meta name="author" content="Marcin Firmuga">
+    <link rel="canonical" href="https://pcworkman.dev/central/">
+    <link rel="alternate" hreflang="en" href="https://pcworkman.dev/central/">
+    <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/central/index_pl">
+    <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/central/">
+    <meta property="og:title" content="PC Workman Central: the hardware health of a whole computer lab on one screen">
+    <meta property="og:description" content="Temperatures, drives and drivers of every PC in a lab or an office, each judged against its own normal, explained in plain words. Local network, no cloud, no screens or keystrokes. Pilot open.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://pcworkman.dev/central/">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="pl_PL">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/og-central-en.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="PC Workman Central: a computer room of 32 PCs on one screen, each tile coloured by its hardware health">
+    <meta property="og:site_name" content="PC Workman">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+    <meta name="twitter:image" content="https://pcworkman.dev/assets/images/og-central-en.png">
+
+    <title>PC Workman Central: Hardware Health of a Whole Computer Lab</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/blog/series.css">
+    <link rel="stylesheet" href="/assets/css/topnav.css">
+    <link rel="stylesheet" href="/assets/css/feature.css">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "@id": "https://pcworkman.dev/central/#software",
+      "name": "PC Workman Central",
+      "applicationCategory": "UtilitiesApplication",
+      "applicationSubCategory": "Computer lab and fleet hardware monitoring",
+      "operatingSystem": "Windows 10, Windows 11",
+      "url": "https://pcworkman.dev/central/",
+      "description": "Shows the hardware health of every PC in a computer lab or an office on one screen: temperatures against each machine's own normal, drives, drivers and warnings in plain words. Works on the local network without a cloud account and collects hardware data only, never screens, keystrokes, websites, file names or user names.",
+      "releaseNotes": "In preparation. Pilot for schools and small businesses.",
+      "image": "https://pcworkman.dev/assets/images/og-central-en.png",
+      "isBasedOn": { "@id": "https://pcworkman.dev/#software" },
+      "author": { "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga" },
+      "publisher": { "@id": "https://pcworkman.dev/hck-labs/#organization" },
+      "featureList": [
+        "One tile per PC with its state, CPU temperature, memory and drive",
+        "Each PC judged against its own learned normal, not a fixed threshold",
+        "Warnings in plain words: full drive, hotter than its twins, repeated crashes",
+        "Lab averages, the five worst PCs, the PC that differs from identical models",
+        "History of the whole lab for more than six months",
+        "A report for the head or the owner: what to replace first and what to service",
+        "Local network only, pairing code and encrypted connection, no cloud account",
+        "Collects hardware data only: no screens, keystrokes, websites, file names or user names",
+        "School mode: programs shown as groups, not a list per pupil",
+        "Version 1 is view only: no remote actions"
+      ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "PC Workman", "item": "https://pcworkman.dev/" },
+        { "@type": "ListItem", "position": 2, "name": "PC Workman Central", "item": "https://pcworkman.dev/central/" }
+      ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does PC Workman Central watch what pupils or employees do?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. It collects the state of the hardware: temperatures, load, drives, drivers, and programs as names with average use. It never collects screens, keystrokes, websites, document contents, file names or Windows user names. In school mode programs are shown as groups such as browsers, games and office, so the data does not show what a particular pupil was doing." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it compatible with GDPR in a school?",
+          "acceptedAnswer": { "@type": "Answer", "text": "It is designed for it: hardware data only, kept on the school's own network, a visible agent on every PC, and a pack for the head and the data protection officer with the list of collected data, an information notice template, a data protection impact assessment template and a retention period that can be shortened. The school stays the controller and decides on the legal basis." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it need the internet or a cloud account?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Not for the data. Version 1 works on the local network or your own secured network. Each PC is paired with a code and the connection is encrypted, and the data does not leave the building. The only outside connection is Central checking its licence once a month, from the admin PC only; agents never connect outside." }
+        },
+        {
+          "@type": "Question",
+          "name": "Can it restart or fix PCs remotely?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Not in version 1, on purpose. A remote action on forty PCs is the biggest risk for a lab. Version 1 shows and explains; remote actions may come later, behind permissions and with a log." }
+        },
+        {
+          "@type": "Question",
+          "name": "How much will it cost?",
+          "acceptedAnswer": { "@type": "Answer", "text": "The price is not set yet. The plan is free for a few PCs at home or in a small firm and a yearly licence per lab above that, with an education licence for public schools, well below the price of remote management tools for businesses. Pilot places are free." }
+        },
+        {
+          "@type": "Question",
+          "name": "When will it be available?",
+          "acceptedAnswer": { "@type": "Answer", "text": "It is in preparation. The first step is a pilot in one school lab or one small office. Write to join the pilot list." }
+        }
+      ]
+    }
+    </script>
+    <style>
+    .ct-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: .5rem; margin: 1.2rem 0 .6rem; }
+    .ct-tile { background: #111; border: 1px solid var(--border); border-left: 3px solid #34d399; border-radius: 8px; padding: .5rem .6rem; font-family: var(--font-mono); }
+    .ct-tile b { display: block; font-size: .8rem; color: var(--text-primary); }
+    .ct-tile span { display: block; font-size: .68rem; color: var(--text-dim); line-height: 1.5; }
+    .ct-tile.warn { border-left-color: #fbbf24; }
+    .ct-tile.bad { border-left-color: #f87171; }
+    .ct-note { font-size: .74rem; color: var(--text-dim); margin-top: .2rem; }
+    .ct-msg { font-family: var(--font-mono); font-size: .8rem; background: #0e1116; border: 1px solid #232a33; border-left: 3px solid #a78bfa; border-radius: 6px; padding: .55rem .8rem; margin: .45rem 0; color: #e6eef6; }
+    .ct-msg b { color: #fbbf24; }
+    .ct-steps { counter-reset: s; list-style: none; margin-left: 0 !important; }
+    .ct-steps li { counter-increment: s; position: relative; padding-left: 2.1rem; margin-bottom: .7rem; }
+    .ct-steps li::before { content: counter(s); position: absolute; left: 0; top: .1rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #2a2244; color: #fff; font-size: .78rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    </style>
+</head>
+<body class="page-feature">
+    <nav class="global-topnav" id="globalTopnav" aria-label="Primary navigation">
+        <a class="gt-brand" href="/index_en.html">PC<span>_</span>Workman <span>/ central</span></a>
+        <a class="gt-link gt-blog" href="/blog/">Blog</a>
+        <a class="gt-link gt-white" href="/SECURITY_report.html">Security</a>
+        <a class="gt-link gt-white" href="/download/">Download</a>
+        <a class="gt-link" href="/features/">Features</a>
+        <a class="gt-link gt-central" href="/central/">Central</a>
+        <a class="gt-link" href="/guides/">Articles / Guides</a>
+        <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
+        <a class="gt-link gt-me" href="/blog/profile.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">About me</a>
+        <span class="gt-sep"></span>
+        <span class="gt-series">
+            <span class="gt-series-label">SERIES:</span>
+            <a class="gt-link gt-mon" href="/blog/monday-grind-blueprint/">// Monday</a>
+            <a class="gt-link gt-wed" href="/blog/wednesday-code-autopsy/">// Wednesday</a>
+            <a class="gt-link gt-fri" href="/blog/friday-shipped-scarred/">// Friday</a>
+        </span>
+        <span class="gt-spacer"></span>
+        <span class="gt-lang">
+            <a href="/central/index_pl.html" data-lang="pl" lang="pl">PL</a>
+            <span class="gt-slash">/</span>
+            <a href="/central/" class="active" data-lang="en" lang="en" aria-current="page">EN</a>
+        </span>
+    </nav>
+
+    <section class="hero">
+        <span class="day-badge">In preparation &middot; Pilot open</span>
+        <h1>PC Workman Central: the hardware health of a whole lab on one screen</h1>
+        <p class="tagline">PC Workman Central shows the state of every PC in a computer lab or an office on one screen and says in plain words which one needs attention and why. On your own network, without a cloud account, and without watching people.</p>
+    </section>
+
+    <main class="article">
+        <div class="ft-facts">
+            <div class="ft-fact"><b>1</b><span>screen for the whole lab</span></div>
+            <div class="ft-fact"><b>0</b><span>screens, keystrokes or websites collected</span></div>
+            <div class="ft-fact"><b>LAN</b><span>only, no cloud account</span></div>
+            <div class="ft-fact"><b>6+ months</b><span>of lab history</span></div>
+        </div>
+
+        <div class="ct-tiles" aria-label="Example of the lab view">
+            <div class="ct-tile"><b>PC-01</b><span>CPU 41 °C</span><span>RAM 38% &middot; C: 61%</span></div>
+            <div class="ct-tile"><b>PC-02</b><span>CPU 44 °C</span><span>RAM 42% &middot; C: 58%</span></div>
+            <div class="ct-tile warn"><b>PC-07</b><span>CPU 71 °C</span><span>+15 °C vs its norm</span></div>
+            <div class="ct-tile"><b>PC-08</b><span>CPU 43 °C</span><span>RAM 35% &middot; C: 64%</span></div>
+            <div class="ct-tile bad"><b>PC-14</b><span>C: 4% free</span><span>updates will fail</span></div>
+            <div class="ct-tile"><b>PC-15</b><span>CPU 40 °C</span><span>RAM 31% &middot; C: 70%</span></div>
+            <div class="ct-tile warn"><b>PC-22</b><span>3 crashes</span><span>in 7 days</span></div>
+            <div class="ct-tile"><b>PC-23</b><span>CPU 42 °C</span><span>RAM 40% &middot; C: 55%</span></div>
+        </div>
+        <p class="ct-note">An example of the lab view, drawn for this page. Green: fine. Amber: worth a look. Red: needs action.</p>
+
+        <div class="toc">
+            <b>On this page</b>
+            <ol>
+                <li><a href="#who">Who it is for</a></li>
+                <li><a href="#sees">What the admin sees</a></li>
+                <li><a href="#not">What it never collects</a></li>
+                <li><a href="#how">How it works</a></li>
+                <li><a href="#why">Why it is worth building</a></li>
+                <li><a href="#already">What already exists in PC Workman</a></li>
+                <li><a href="#first">Stability first</a></li>
+                <li><a href="#plan">The plan, step by step</a></li>
+                <li><a href="/central/plan/">Design notes: scale, comparison, reports, security, licence &rarr;</a></li>
+                <li><a href="#rules">Technical rules</a></li>
+                <li><a href="#risks">Risks</a></li>
+                <li><a href="#compare">Central, Veyon, NetSupport School, NinjaOne</a></li>
+                <li><a href="#faq">Questions</a></li>
+                <li><a href="#pilot">Join the pilot</a></li>
+            </ol>
+        </div>
+
+        <h2 id="who">Who it is for</h2>
+        <ul>
+            <li><b>School computer labs.</b> Twenty to forty PCs, one IT teacher, no time to walk from desk to desk with a thermometer.</li>
+            <li><b>Small offices.</b> Ten to fifty PCs and nobody whose job is to notice that one of them is about to run out of disk.</li>
+            <li><b>Internet cafés and gaming rooms.</b> Machines under load all day, where a clogged cooler shows up as a customer complaint.</li>
+            <li><b>Computer repair shops.</b> A quick, honest health picture of every machine that comes in.</li>
+        </ul>
+
+        <h2 id="sees">What the admin sees</h2>
+        <p>
+            <b>A tile for every PC</b> with its state colour, its name and three numbers: CPU temperature,
+            memory, and the system drive. Click a tile and the full PC Workman of that machine opens, read only:
+            My PC, its history, its processes.
+        </p>
+        <p><b>Warnings in plain words</b>, written by hck_GPT for the admin, for example:</p>
+        <div class="ct-msg"><b>PC-14:</b> drive C: has 4% free, Windows updates will not fit.</div>
+        <div class="ct-msg"><b>PC-07:</b> CPU 15 °C hotter than its own normal under the same load. Check for dust.</div>
+        <div class="ct-msg"><b>PC-22:</b> three restarts without a shutdown in a week.</div>
+        <p>
+            Each PC is judged against <span class="hl">its own learned normal</span>, the same way
+            <a href="/features/deepmonitor/">DeepMonitor</a> does it on a single PC, so a lab of different
+            machines does not drown in false alarms from one fixed threshold.
+        </p>
+        <ul>
+            <li><b>Comparisons:</b> lab averages, the five worst PCs, the one that runs hotter than its identical twins, the age of drivers across the lab.</li>
+            <li><b>History of the whole lab</b> for more than six months, with the busy hours (lessons, shifts) visible.</li>
+            <li><b>A report for the head or the owner:</b> the state of the hardware, what to replace first, which PCs go to service.</li>
+        </ul>
+
+        <h2 id="not">What it never collects</h2>
+        <p>
+            Classroom tools mostly watch people: screens, websites, what a pupil types. That is where the
+            trouble starts. In Poland the data protection authority fined a school
+            <b>52,511 PLN</b> for cameras in classrooms without a legal basis and ordered them off within 14 days
+            (<a href="https://www.prawo.pl/szkoly-i-uczelnie/uodo-szkola-ukarana-za-monitoring-w-salach-lekcyjnych,1557823.html" target="_blank" rel="noopener">Prawo.pl</a>).
+            Central watches hardware, not people.
+        </p>
+        <div class="ft-table-wrap">
+            <table>
+                <thead><tr><th>Collected</th><th>Never collected</th></tr></thead>
+                <tbody>
+                    <tr><td>Temperatures, load, clocks</td><td class="n">Screens or screenshots</td></tr>
+                    <tr><td>Drives: free space, health</td><td class="n">Keystrokes</td></tr>
+                    <tr><td>Drivers and their age</td><td class="n">Websites and browsing history</td></tr>
+                    <tr><td>Programs as names, with average use</td><td class="n">Document contents and file names</td></tr>
+                    <tr><td>Crashes and unexpected restarts</td><td class="n">Windows user names</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <ul>
+            <li><b>School mode:</b> programs are shown as groups (browsers, games, office) instead of a full list, so the data cannot tell what one pupil was doing.</li>
+            <li><b>A visible agent:</b> every PC says it is part of a lab managed by PC Workman Central. There is no hidden mode.</li>
+            <li><b>A pack for the head and the data protection officer:</b> the list of collected data, an information notice template for pupils, parents and staff, a template of the data protection impact assessment (GDPR art. 35), and a default retention period that can be shortened.</li>
+        </ul>
+
+        <h2 id="how">How it works</h2>
+        <ol class="ct-steps">
+            <li><b>The agent</b> is PC Workman running without a window on every PC. It collects locally all the time, learns that machine's normal and keeps its history, even when Central is off.</li>
+            <li><b>Central</b> runs on the admin's PC and only reads from the agents.</li>
+            <li><b>Pairing with a code</b>, like Bluetooth: a code on the agent, typed into Central. The connection is encrypted with a key from the pairing, so nobody else on the network can read another PC.</li>
+            <li><b>Local network only</b> in version 1, or your own secured network for sites at a distance. No cloud stores the data, and it does not leave the building. The one account is the licence on Central, checked once a month. <a href="/central/plan/#licence">How the licence check works</a>.</li>
+            <li><b>Version 1 is view only.</b> No remote killing of processes, restarts or installs: a remote action on forty PCs is the biggest risk a lab can take. Remote actions may come later, behind permissions and with a log.</li>
+            <li><b>Quiet install for admins:</b> an installer with parameters (silent install, pairing code), so forty PCs are not a day of clicking.</li>
+        </ol>
+
+        <h2 id="why">Why it is worth building</h2>
+        <p>
+            In a computer lab you learn about a broken PC during the lesson: a student raises a hand because the
+            machine hangs, and its drive has been full for a week. An office is the same, only the hand goes up
+            on Monday at eight. Every one of those computers knew about the problem earlier. Nobody asked it.
+        </p>
+        <ul>
+            <li><b>A gap in the market.</b> Classroom tools watch people (screens, websites, locks). Remote management tools watch patches and scripts, live in the cloud and are written for IT departments. None of them says in plain words which computer in the room is about to fail, and why.</li>
+            <li><b>The foundation already works.</b> On one PC, PC Workman collects in the background, learns the normal for every workload, keeps the history and explains readings through hck_GPT. Central is the same work on every seat, plus what one PC cannot do: compare itself with its twins.</li>
+            <li><b>Twins are an edge a single PC does not have.</b> A lab usually has twenty identical computers. If one of them runs 12 °C hotter than the rest during the same lesson, that is not a hot day, it is dust or dried paste. That signal is close to certain and needs no fixed threshold.</li>
+            <li><b>Privacy as an argument, not an obstacle.</b> Schools fear monitoring because monitoring usually watches people. Central watches only hardware from day one, so a head teacher can deploy it without fearing the next data protection decision.</li>
+        </ul>
+
+        <h2 id="already">What already exists in PC Workman</h2>
+        <p>Central does not start from zero. Every lab tile is a feature that works on one PC today:</p>
+        <div class="ft-table-wrap">
+            <table>
+                <thead><tr><th>In Central</th><th>Today in PC Workman</th></tr></thead>
+                <tbody>
+                    <tr><td>Judged against each PC's own normal</td><td><a href="/features/deepmonitor/">DeepMonitor</a> and <a href="/features/learning/">Monitoring &amp; Learning</a>: a normal learned per workload, false sensors rejected</td></tr>
+                    <tr><td>Lab history over half a year</td><td><a href="/features/time-travel/">Activity Memory</a>: one PC's history with charts</td></tr>
+                    <tr><td>Warnings in plain words</td><td><a href="/features/hck-gpt/">hck_GPT</a>: a local assistant that explains readings</td></tr>
+                    <tr><td>Driver age across the room</td><td><a href="/features/drivers/">Setup &amp; Drivers</a>: age rated per device class</td></tr>
+                    <tr><td>A full drive before it blocks updates</td><td><a href="/features/cleanup/">Cleanup</a>: free space history with a forecast</td></tr>
+                    <tr><td>A report for the head or the owner</td><td><a href="/features/health-report/">Health report</a>: one PC's state on one page</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2 id="first">Stability first</h2>
+        <p>
+            An agent on forty computers that freezes the system once a week means forty tickets a week and the end
+            of a school's trust. That is why stability is the foundation of Central, not a separate topic. Before the
+            first lab screen exists, PC Workman goes through an audit:
+        </p>
+        <ul>
+            <li>no query to the system (graphics card, WMI, sensors) runs on the interface thread, and every one has a time limit;</li>
+            <li>nothing that stops or ends processes runs in the version 1 agent;</li>
+            <li>the agent has a budget: the target is under 1% of the CPU and a few dozen MB of memory, measured on the weakest PC in the room, not the strongest;</li>
+            <li>an error in the agent ends with a log entry and an agent restart, never with a window in front of a student.</li>
+        </ul>
+
+        <h2 id="plan">The plan, step by step</h2>
+        <p>Every step ends with something that works and can be shown. Scale grows in four stages, <b>10, 20, 40 and 60 PCs</b> on one admin machine, each one only after the previous passes a seven-day test. <a href="/central/plan/#scale">The stages and their criteria &rarr;</a></p>
+        <ol class="ct-steps">
+            <li><b>PC Workman stability.</b> The freeze audit, time limits, a console only when something is wrong, and support for many resolutions. The same things every PC in a lab needs.</li>
+            <li><b>A windowless agent.</b> PC Workman running as a quiet agent: collects, learns, keeps history, exposes reading only. Pairing by code and encryption.</li>
+            <li><b>The room view.</b> Tiles with a status colour, a click opens that PC's PC Workman read-only, hck_GPT warnings for the admin.</li>
+            <li><b>Comparisons and history.</b> Room averages, the worst five, the PC that stands out from its twins, more than half a year of history with lesson hours.</li>
+            <li><b>Report and pilot.</b> A report for the head, the GDPR pack, the first school lab and the first office. Pricing only after the pilot.</li>
+            <li><b>Later, behind permissions.</b> Remote actions with a log (who, what, when, with undo), many rooms and buildings, export to inventory systems.</li>
+        </ol>
+
+        <h2 id="rules">Technical rules, written down up front</h2>
+        <p>Things that are easy to skip at the start and cost the most later:</p>
+        <ul>
+            <li><b>The agent connects to Central.</b> Student PCs listen on no port. One firewall rule on the admin's PC instead of forty, and nothing to attack on the seats.</li>
+            <li><b>The agent works without Central.</b> When the admin's PC is off or the network is down, the agent keeps collecting and fills in the history when it is back. A gap in the chart must never read as a failure.</li>
+            <li><b>A room plan, not a list of names.</b> Tiles laid out like the seats in the room (row, seat), not as DESKTOP-7F3K2. A teacher looks for "third in the second row", not a Windows name.</li>
+            <li><b>History that fits.</b> One-minute samples for 7 days, then hourly averages. Estimate for 40 PCs and half a year: around 100-150 MB, which any admin PC can hold.</li>
+            <li><b>One clock.</b> Lab PCs have drifting clocks. Central corrects the agents' timestamps, or a comparison "during the same lesson" lies.</li>
+            <li><b>Agent versions.</b> Central reads agents at least one version older, and updates roll out in stages: one PC first, then the rest of the room.</li>
+            <li><b>Deployment the way schools do it.</b> A signed installer with parameters (silent install, pairing code), to push through Group Policy or Intune. Schools block unsigned programs, and they are right to.</li>
+            <li><b>Roles.</b> A teacher sees their room, the head sees the report, the admin pairs computers and sets the retention period. In version 1 every role only reads.</li>
+            <li><b>An access log.</b> Central records who looked at which PC and when. With hardware data that is a formality, but the data protection officer will ask for it first.</li>
+            <li><b>Quiet at the seat.</b> The agent shows no balloons or windows to the student and does nothing heavy during a lesson. The student only sees a note that the PC belongs to a lab with Central.</li>
+            <li><b>Inventory on the side.</b> Model, CPU, memory, drive and age of every seat in one table. Schools do this today in a spreadsheet, by hand, once a year.</li>
+            <li><b>Energy.</b> An idea to test in the pilot: how many hours the PCs run outside lessons, and what that costs in electricity. A head understands that argument at once, because it is about the budget.</li>
+        </ul>
+
+        <h2 id="risks">Risks we keep in mind</h2>
+        <ul>
+            <li><b>Privacy.</b> One screenshot of a student in the data and the product has no right to exist in a school. The "never collects" list is a principle, not a setting.</li>
+            <li><b>Remote actions.</b> Restarting forty PCs in the middle of a test is damage no UNDO can reverse. That is why version 1 only looks.</li>
+            <li><b>Scope.</b> Central is built by one person after hours. Version 1 has to be small and solid: the room view, comparisons, the report. The rest waits for the pilot.</li>
+            <li><b>Free competition.</b> Veyon is free and open. Central does not compete with it at running a lesson; it does what Veyon does not do at all, and can run next to it.</li>
+        </ul>
+
+        <h2 id="compare">Central, Veyon, NetSupport School, NinjaOne</h2>
+        <div class="ft-table-wrap">
+            <table>
+                <thead>
+                    <tr><th></th><th>PC Workman Central</th><th>Veyon</th><th>NetSupport School</th><th>NinjaOne (RMM)</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Main job</td><td>Hardware health</td><td>Screens and class control</td><td>Screens and class control</td><td>Patches, scripts, remote desktop</td></tr>
+                    <tr><td>Temperatures against each PC's normal</td><td class="y">Yes</td><td class="n">No</td><td class="n">No</td><td class="p">Basic hardware alerts</td></tr>
+                    <tr><td>Explains in plain words</td><td class="y">Yes, hck_GPT</td><td class="n">No</td><td class="n">No</td><td class="n">No</td></tr>
+                    <tr><td>Watches screens</td><td class="y">Never</td><td class="n">Yes</td><td class="n">Yes</td><td class="n">Remote desktop</td></tr>
+                    <tr><td>Cloud account</td><td class="y">Not needed</td><td class="y">Not needed</td><td class="p">Depends on edition</td><td class="n">Cloud</td></tr>
+                    <tr><td>Price</td><td class="p">Pilot free, then per lab</td><td class="y">Free, open source</td><td class="p">Paid</td><td class="p">From about 1.50 USD per PC per month</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>
+            <b>Fair to say:</b> Veyon and NetSupport School run a lesson: they show and lock screens, and Central
+            never will. NinjaOne and other remote management tools patch and fix machines remotely. Central does
+            one thing they leave out: it tells you, before a lesson breaks, which PC is about to fail and why.
+            Many schools will run Central next to a classroom tool, not instead of it.
+        </p>
+
+        <h2 id="faq">Questions</h2>
+        <div class="ft-faq">
+            <details open>
+                <summary>Does it watch what pupils or employees do?</summary>
+                <p>No. Hardware state only: temperatures, load, drives, drivers, and programs as names with average use. Never screens, keystrokes, websites, file contents or names, or Windows user names. In school mode programs are shown as groups.</p>
+            </details>
+            <details>
+                <summary>Is it compatible with GDPR in a school?</summary>
+                <p>It is built for it: hardware data only, on the school's own network, a visible agent, and a pack for the head and the data protection officer. The school stays the controller and decides on the legal basis.</p>
+            </details>
+            <details>
+                <summary>Does it need the internet or a cloud account?</summary>
+                <p>Not for the data. Local network or your own secured network, pairing with a code, encrypted connection; the data does not leave the building. Central alone checks its licence once a month. <a href="/central/plan/#licence">Details</a>.</p>
+            </details>
+            <details>
+                <summary>Can it restart or fix PCs remotely?</summary>
+                <p>Not in version 1, on purpose. It shows and explains. Remote actions may come later, behind permissions and with a log.</p>
+            </details>
+            <details>
+                <summary>How much will it cost?</summary>
+                <p>Not set yet. The plan: free for a few PCs, a yearly licence per lab above that, an education licence for public schools, well below business remote management tools. Pilot places are free.</p>
+            </details>
+            <details>
+                <summary>When will it be available?</summary>
+                <p>It is in preparation. The first step is a pilot in one school lab or one small office.</p>
+            </details>
+        </div>
+
+        <h2 id="pilot">Join the pilot</h2>
+        <p>
+            Looking for one school lab and one small office to run the first version with. Write how many PCs
+            you have and what kind of place it is. No data about pupils or staff needed.
+        </p>
+        <div class="ft-open">
+            <a class="btn" href="mailto:firmuga.marcin.s@gmail.com?subject=PC%20Workman%20Central%20pilot">Write to join the pilot</a>
+            <a class="btn ghost" href="/download/">Try PC Workman on one PC</a>
+            <span class="path">Central is built on PC Workman: what it learns on one PC, it learns on every PC in the lab.</span>
+        </div>
+
+        <nav class="guide-related" aria-label="Keep reading">
+            <h2>Related</h2>
+            <ul>
+                <li><a href="/features/">All PC Workman features</a></li>
+                <li><a href="/features/deepmonitor/">DeepMonitor: the normal of one PC, learned per workload</a></li>
+                <li><a href="/features/cleanup/">Cleanup: free disk space without the risky parts</a></li>
+            </ul>
+        </nav>
+
+        <div class="author-card">
+            <a class="avatar-link" href="/blog/profile.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="/blog/profile.html">Marcin Firmuga</a></h4>
+                <div class="role">Developer of PC Workman &middot; HCK_Labs</div>
+                <p>Central started with one question: could one PC Workman look after a room of twenty PCs? Building PC Workman in public since 2025 says yes, if it watches the hardware and leaves the people alone.</p>
+                <div class="author-links">
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                    <a class="support" href="https://linktr.ee/marcin_firmuga" target="_blank" rel="me noopener">Linktree</a>
+                </div>
+            </div>
+        </div>
+
+        <p class="ft-since"><b>In preparation</b> &middot; page updated 2026-11-22 &middot; Windows 10 and 11</p>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="/features/">Features</a> &middot; <a href="/guides/">Guides</a> &middot; <a href="/index_en.html">PC Workman</a> &middot; <a href="/download/">Download</a></p>
+    </footer>
+
+    <script src="/assets/js/topnav.js"></script>
+</body>
+</html>
