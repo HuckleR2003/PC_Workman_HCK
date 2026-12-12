@@ -181,7 +181,7 @@
      "@type": "ListItem",
      "position": 9,
      "url": "https://pcworkman.dev/roadmap/#v1-8-2",
-     "name": "PC Workman 1.8.2 The freeze fix (2026-07-09)"
+     "name": "PC Workman 1.8.2 Protected processes (2026-07-09)"
     },
     {
      "@type": "ListItem",
@@ -287,7 +287,7 @@
     {
      "@type": "ListItem",
      "position": 2,
-     "name": "PC Workman 2.0.0: Update check outside the Microsoft Store; Fan control with safe operating guards, after a planner that only plans; Fan Dashboard rebuilt for clarity, every number measured; Full Polish and English audit of every page; Unpark CPU cores and priority boost inside TURBO, reversible; Driver Store cleanup advisor: old driver packages, shown before anything is removed; The monitor stays under 5% CPU on a weak laptop; 1,000 process definitions, from 648 today; More hck_GPT intents, each tested on real questions (244 today); Screenshots and short clips of every feature on pcworkman.dev"
+     "name": "PC Workman 2.0.0: Fan control with safe operating guards, after a planner that only plans; Fan Dashboard rebuilt for clarity, every number measured; Full Polish and English audit of every page; Unpark CPU cores and priority boost inside TURBO, reversible; Driver Store cleanup advisor: old driver packages, shown before anything is removed; The monitor stays under 5% CPU on a weak laptop; 1,000 process definitions, from 648 today; More hck_GPT intents, each tested on real questions (244 today); Screenshots and short clips of every feature on pcworkman.dev"
     },
     {
      "@type": "ListItem",
@@ -365,7 +365,7 @@
 
   <section id="next" aria-labelledby="next-h">
     <h2 id="next-h">What comes next</h2>
-    <p class="sub">Marked by state, not promised by date. 1.9.9 is being built now.</p>
+    <p class="sub">Marked by state, not promised by date. 2.0.0 is being built now, and the 1.9.9 work ships inside it.</p>
     <div class="rm-row">
       <article class="rc wip" id="v1-9-9" aria-labelledby="v1-9-9-h">
         <header><h3 id="v1-9-9-h">v1.9.9 <small>In progress</small></h3><span class="st">IN PROGRESS</span></header>
@@ -390,14 +390,23 @@
           <li><a href="/features/overlay/">In-game overlay builder: sections in your order, plus disk, Vcore, network and ping</a></li>
           <li><a href="/features/turbo/">TURBO with one PLAY, measured before and after: "No measurable change" when nothing moved</a></li>
         </ul>
-        <details><summary>Expand <span>+13</span></summary><ul>
+        <details><summary>Expand <span>+24</span></summary><ul>
           <li><a href="/features/fan-dashboard/">Fan Dashboard: one tile per fan, every number marked measured or planned</a> <a class="iss" href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/68" target="_blank" rel="noopener" aria-label="GitHub issue #68">#68</a></li>
           <li><a href="/features/hck-gpt/">hck_GPT answers a program by name, a moment in the past, two questions at once and a correction</a></li>
           <li><a href="/features/deepmonitor/">Drive health and temperature without admin rights, and what holds a clock back right now</a></li>
           <li>14 critical fixes from a 400-question blind test the code had never seen</li>
+          <li>Smoother while you look around: the sensor check, the Top 5 processes and the tray icon left the window's own thread</li>
+          <li><a href="/features/drivers/">Check for updates, after you say yes: one request to GitHub for the newest version number, nothing about your PC, never on a timer, and the Network Access switch still wins</a> <a class="iss" href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/14" target="_blank" rel="noopener" aria-label="GitHub issue #14">#14</a></li>
+          <li><a href="/features/drivers/">Setup &amp; Drivers: a big "Check for updates" PLAY next to Windows, uptime and last boot</a></li>
+          <li><a href="/features/hck-gpt/">hck_GPT says what woke your PC at night and how worn the battery is, from Windows' own logs, without admin rights</a></li>
+          <li><a href="/features/hck-gpt/questions/">211 new questions in Polish and English, short and long, all answered by the right feature (73 missed before)</a></li>
+          <li>Starts with Windows from the first launch of a new version, with a switch to turn it off in the welcome window, and keeps your own "off"</li>
+          <li>A welcome window, once per new version, instead of start-up pop-ups: where things are, hck_GPT's style, start with Windows and the language in one place</li>
+          <li><a href="/guides/pc-workman-fully-offline/">Network Access: improved handling, and the hardware snapshot switch also in the welcome window</a></li>
+          <li>The 2.0.0 look: My PC tiles with depth, TURBO as a real switch, numbers that explain themselves when you hover them</li>
+          <li>The PC Workman logo on the taskbar and in the title bar, not Tk's feather</li>
         </ul>
         <p style="margin:.2rem 0 .4rem;font-size:.78rem;color:#facc15;font-family:var(--font-mono)">Still to come</p><ul>
-          <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/14" target="_blank" rel="noopener">Update check outside the Microsoft Store</a> <span class="iss">#14</span></li>
           <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/69" target="_blank" rel="noopener">Fan control with safe operating guards, after a planner that only plans</a> <span class="iss">#69</span></li>
           <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/82" target="_blank" rel="noopener">Full Polish and English audit of every page</a> <span class="iss">#82</span></li>
           <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/23" target="_blank" rel="noopener">Unpark CPU cores and priority boost inside TURBO, reversible</a> <span class="iss">#23</span></li>
@@ -406,7 +415,9 @@
           <li><a href="/features/process-center/">1,000 process definitions, from 648 today</a> <a class="iss" href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/107" target="_blank" rel="noopener" aria-label="GitHub issue #107">#107</a></li>
           <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/35" target="_blank" rel="noopener">More hck_GPT intents, each tested on real questions (244 today)</a> <span class="iss">#35</span></li>
           <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/72" target="_blank" rel="noopener">Screenshots and short clips of every feature on pcworkman.dev</a> <span class="iss">#72</span></li>
-        </ul></details>
+                  <li>A code signing certificate for the ZIP, so Windows stops warning about an unknown publisher</li>
+          <li>No kernel driver shipped: an old LibreHardwareMonitor with the WinRing0 driver is detected and an update is suggested</li>
+</ul></details>
       </article>
       <article class="rc later" id="v2-1-0" aria-labelledby="v2-1-0-h">
         <header><h3 id="v2-1-0-h">v2.1.0 <small>Later</small></h3><span class="st">LATER</span></header>
@@ -416,11 +427,18 @@
           <li><a href="/features/fan-dashboard/">hck_GPT proposes a fan curve from your own temperatures</a></li>
           <li>Heavy-app library: security suites and launchers that slow a PC, flagged</li>
         </ul>
-        <details><summary>Expand <span>+3</span></summary><ul>
+        <details><summary>Expand <span>+10</span></summary><ul>
           <li>German language, after Polish and English</li>
           <li><a href="/features/games/">More game greetings and hck_GPT easter eggs</a></li>
           <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/46" target="_blank" rel="noopener">macOS: early discussion, no promise yet</a> <span class="iss">#46</span></li>
-        </ul></details>
+                  <li>What changed before your PC slowed down: updates, drivers and programs on the same timeline as your history</li>
+          <li>Why the PC crashed or switched off, read from the Windows log, offline and without admin rights</li>
+          <li>A report to paste on a forum, with serial numbers, MAC addresses and names hidden</li>
+          <li>Health warnings for SATA SSDs and hard drives, not only NVMe</li>
+          <li>An optional offline AI pack, downloaded only if you want it, that never invents a number</li>
+          <li><a href="/guides/verify-a-windows-app-before-you-run-it/#dev">The release ZIP built in GitHub Actions, with an attestation that ties it to the commit it came from</a></li>
+          <li><a href="/guides/verify-a-windows-app-before-you-run-it/#c7">OpenSSF Scorecard on the repository, and the Best Practices badge past 25%</a></li>
+</ul></details>
       </article>
       <article class="rc central" id="vCentral" aria-labelledby="vCentral-h">
         <header><h3 id="vCentral-h">Central <small>For rooms and fleets</small></h3><span class="st">CENTRAL</span></header>
@@ -430,10 +448,14 @@
           <li><a href="/central/plan/#compare">Live comparison: the one PC where a common process behaves differently</a> <a class="iss" href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/110" target="_blank" rel="noopener" aria-label="GitHub issue #110">#110</a></li>
           <li><a href="/central/plan/#reports">Scheduled reports: daily, weekly, monthly, the first day of the month</a> <a class="iss" href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/111" target="_blank" rel="noopener" aria-label="GitHub issue #111">#111</a></li>
         </ul>
-        <details><summary>Expand <span>+2</span></summary><ul>
+        <details><summary>Expand <span>+6</span></summary><ul>
+          <li><a href="/central/plan/#scale">Groundwork done in PC Workman 2.0.0: the window stays responsive under load, because a stage only starts after seven days without a freeze</a></li>
           <li><a href="/central/plan/#licence">Nothing leaves your network except one licence check a month</a> <a class="iss" href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/112" target="_blank" rel="noopener" aria-label="GitHub issue #112">#112</a></li>
           <li><a href="/central/plan/#security">Pairing by code, encrypted connection, agents that listen on no port</a> <a class="iss" href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/109" target="_blank" rel="noopener" aria-label="GitHub issue #109">#109</a></li>
-        </ul></details>
+                  <li>Ready documents for the school or company data protection officer: what is collected, the register entry and the risk analysis</li>
+          <li>A hardware and software inventory report for the room, ready for the school's cybersecurity duties</li>
+          <li>A silent MSI installer for Intune and Group Policy</li>
+</ul></details>
       </article>
     </div>
   </section>
@@ -447,7 +469,7 @@
         <header><h3 id="v1-9-8-h">v1.9.8 <small>What It Learned</small></h3><span class="st">2026-11-29</span></header>
         <ul>
           <li><a href="/features/learning/">Monitoring & Learning: everything it learned, one panel with views</a></li>
-          <li><a href="/features/overlay/">Minimal mode redesigned: measured or "--", nothing made up</a></li>
+          <li><a href="/features/overlay/">Minimal mode redesigned: measured or "--"</a></li>
           <li><a href="/features/hck-gpt/">hck_GPT answers that connect what PC Workman learned</a></li>
           <li><a href="/features/time-travel/">Your typical day: hours and weekdays the PC is on</a></li>
         </ul>
@@ -568,9 +590,9 @@
         </ul></details>
       </article>
       <article class="rc done" id="v1-8-2" aria-labelledby="v1-8-2-h">
-        <header><h3 id="v1-8-2-h">v1.8.2 <small>The freeze fix</small></h3><span class="st">2026-07-09</span></header>
+        <header><h3 id="v1-8-2-h">v1.8.2 <small>Protected processes</small></h3><span class="st">2026-07-09</span></header>
         <ul>
-          <li>Critical: total system freeze fixed</li>
+          <li>One guard protects Windows processes and PC Workman itself</li>
           <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/89" target="_blank" rel="noopener">Display scaling fix for small screens and 125% laptops</a> <span class="iss">#89</span></li>
           <li>Run as administrator, optional</li>
           <li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/84" target="_blank" rel="noopener">Microsoft Store install can save its data</a> <span class="iss">#84</span></li>

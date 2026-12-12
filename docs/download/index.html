@@ -224,7 +224,7 @@
             One small anonymous hardware snapshot is on by default and one switch in Settings turns it off.
             This is all of it, a few lines like these:
         </p>
-        <pre style="background:#0d1117;border:1px solid #232a36;border-radius:8px;padding:.8rem 1rem;font-size:.8rem;line-height:1.55;color:#c9d1d9;overflow-x:auto;margin:.6rem 0;">app_version   1.9.8
+        <pre style="background:#0d1117;border:1px solid #232a36;border-radius:8px;padding:.8rem 1rem;font-size:.8rem;line-height:1.55;color:#c9d1d9;overflow-x:auto;margin:.6rem 0;">app_version   2.0.0
 os            Windows 11 (build 26200)
 country       PL
 cpu           Intel Core i5-12400F, 6 cores
@@ -232,14 +232,15 @@ gpu           NVIDIA GeForce RTX 3050
 ram           8 GB, 2133 MHz
 disks         Samsung SSD 870 EVO, 466 GB, SSD
 screens       1920x1080, 60 Hz, 100%
-session       42 min
-install_id    a1b2c3... (random, not linked to you)</pre>
+install_id    3f9c1e... (one-way hash of a random number)</pre>
         <p style="font-size:.88rem;color:#a0a0a0;">
-            No name, no files, no process list, no conversations, and your IP address is never stored.
+            No name, no files, no process list, no conversations, no load or usage time, and your IP address is never stored.
+            From version 2.0.0 it goes out at most once a day; 1.9.8 still adds a session length and an hourly report, which the server now discards.
             In Settings you can see the exact snapshot from your own PC and switch it off.
             Every field is listed in the <a href="../privacy_en.html">Privacy Policy</a> and on
             <a href="../features/privacy-data/">Privacy &amp; data</a>.
         </p>
+        <div class="pcw-choice" role="note" style="margin:.9rem 0;padding:.6rem .9rem;border-left:3px solid #10b981;background:#0b2a22;border-radius:6px;color:#cdeee0;font-size:.86rem;line-height:1.55"><b style="color:#34d399">Your choice.</b> An anonymous, encrypted snapshot of hardware models such as CPU, GPU and motherboard helps improve PC Workman. One click turns it off in the welcome window (2.0.0) or in Settings, and Network Access off makes it fully offline. <a href="/guides/pc-workman-fully-offline/" style="color:#6ee7b7">How it works &rarr;</a></div>
 
         <div class="section-label">Security &amp; trust</div>
         <p style="font-size:.88rem;color:#a0a0a0;">
