@@ -32,7 +32,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/blog/series.css">
-    <link rel="stylesheet" href="/assets/css/topnav.css">
+    <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
     <link rel="stylesheet" href="/assets/css/feature.css">
     <style>
     /* hub thumbnails (inline: feature.css is cached long) */
@@ -83,7 +83,11 @@
           { "@type": "ListItem", "position": 18, "name": "Upgrade Readiness", "url": "https://pcworkman.dev/features/upgrade-readiness/" },
           { "@type": "ListItem", "position": 19, "name": "hck_GPT", "url": "https://pcworkman.dev/features/hck-gpt/" },
           { "@type": "ListItem", "position": 20, "name": "Network test", "url": "https://pcworkman.dev/features/network-test/" },
-          { "@type": "ListItem", "position": 21, "name": "Your profile and data", "url": "https://pcworkman.dev/features/privacy-data/" }
+          { "@type": "ListItem", "position": 21, "name": "Your profile and data", "url": "https://pcworkman.dev/features/privacy-data/" },
+          { "@type": "ListItem", "position": 101, "name": "Why did it turn off (2.0.0)", "url": "https://pcworkman.dev/features/why-it-turned-off/" },
+          { "@type": "ListItem", "position": 102, "name": "What held the game back (2.0.0)", "url": "https://pcworkman.dev/features/game-verdict/" },
+          { "@type": "ListItem", "position": 103, "name": "Can I run it (2.0.0)", "url": "https://pcworkman.dev/features/can-i-run-it/" },
+          { "@type": "ListItem", "position": 104, "name": "The safety net (2.0.0)", "url": "https://pcworkman.dev/features/safety-net/" }
         ]
       }
     }
@@ -101,30 +105,24 @@
     <link rel="stylesheet" href="/assets/css/trust-bar.css?v=20261207b">
 </head>
 <body class="page-feature">
-    <nav class="global-topnav" id="globalTopnav" aria-label="Primary navigation">
-        <a class="gt-brand" href="/index_en.html">PC<span>_</span>Workman <span>/ features</span></a>
-        <a class="gt-link gt-blog" href="/blog/">Blog</a>
-        <a class="gt-link gt-white" href="/SECURITY_report.html">Security</a>
-        <a class="gt-link gt-white" href="/download/">Download</a>
-        <a class="gt-link" href="/features/">Features</a>
-        <a class="gt-link gt-central" href="/central/">Central</a>
-        <a class="gt-link" href="/guides/">Articles / Guides</a>
-        <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
-        <a class="gt-link gt-me" href="/blog/profile.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">About me</a>
-        <span class="gt-sep"></span>
-        <span class="gt-series">
-            <span class="gt-series-label">SERIES:</span>
-            <a class="gt-link gt-mon" href="/blog/monday-grind-blueprint/">// Monday</a>
-            <a class="gt-link gt-wed" href="/blog/wednesday-code-autopsy/">// Wednesday</a>
-            <a class="gt-link gt-fri" href="/blog/friday-shipped-scarred/">// Friday</a>
-        </span>
-        <span class="gt-spacer"></span>
-        <span class="gt-lang">
-            <a href="/features/index_pl.html" data-lang="pl" lang="pl">PL</a>
-            <span class="gt-slash">/</span>
-            <a href="/features/" class="active" data-lang="en" lang="en" aria-current="page">EN</a>
-        </span>
-    </nav>
+    <!-- HEADER:START (written by scripts/site_header.py, do not edit here) -->
+    <header class="hdr" id="siteHeader" data-p="pcw">
+        <div class="hdr__bar">
+            <div class="hdr__brand">
+                <span class="hdr__mark" aria-hidden="true"></span>
+                <div class="hdr__names"><div class="hdr__l1"><a href="/index_en.html" aria-label="HCK Labs / PC Workman, home page">HCK<i class="hdr__us"> </i>Labs<span class="hdr__sl">/</span>PC Workman</a></div><a class="hdr__l2" href="/features/"><b>/</b>features</a></div>
+            </div>
+            <a class="hdr__cta" href="/download/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M12 3v11m-4.6-4.4L12 14.2l4.6-4.6"/><path d="M4 20.2h16"/></svg><span><strong>Download</strong><small>free, no account</small></span></a>
+            <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="hdrMenu" aria-label="Open the menu" data-open="Open the menu" data-close="Close the menu"><span></span></button>
+            <div class="hdr__menu" id="hdrMenu">
+                <nav class="hdr__nav" aria-label="Primary navigation"><div class="hdr__pair"><a href="/features/" aria-current="page">Features</a><a href="/roadmap/">Roadmap</a></div><div class="hdr__pair"><a href="/blog/" data-b="blog">Articles</a><a href="/guides/" data-b="guides">Guides</a></div><div class="hdr__pair"><a href="/SECURITY_report.html">Security</a><a href="/privacy_en.html">Privacy</a></div><div class="hdr__pair"><a href="/blog/profile.html" data-b="me"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="19" height="19" alt="">About me</a><a href="/hck-labs/" data-b="hck">HCK Labs</a></div><div class="hdr__pair is-extra"><a href="/alternatives/" data-b="alternatives">Compare</a><a href="/trust/" data-b="trust">Trust</a></div></nav>
+                <nav class="hdr__apps" aria-label="HCK Labs projects"><a class="hdr__app" href="/index_en.html" aria-current="true"><svg class="i-bar" viewBox="0 0 24 24" aria-hidden="true"><rect class="b1" x="2.5" y="10" width="5" height="11.5" rx="1.6"/><rect class="b2" x="9.5" y="5.5" width="5" height="16" rx="1.6"/><rect class="b3" x="16.5" y="2.5" width="5" height="19" rx="1.6"/></svg><span><strong>PC Workman</strong><small>Free Windows monitor</small></span></a><a class="hdr__app" href="/central/"><svg class="i-room" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="1" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="13.6" width="6.2" height="6.4" rx="1.6"/></svg><span><strong>Central</strong><small>For offices, in the works</small></span></a><a class="hdr__app" href="/hck-labs/scaling-laws/"><svg class="i-law" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5C11 20 16.5 14.5 20.6 4.4"/><circle cx="2.8" cy="20.4" r="2"/><circle cx="13" cy="15.9" r="2"/><circle cx="20.8" cy="4" r="2.5"/></svg><span><strong>Scaling Laws</strong><small>AI lab tycoon game</small></span></a></nav>
+                <div class="hdr__lang" role="group" aria-label="Language"><a href="/features/index_pl.html" data-lang="pl" lang="pl" hreflang="pl">PL</a><a href="/features/" data-lang="en" lang="en" hreflang="en" class="active" aria-current="true">EN</a></div>
+            </div>
+        </div>
+        <nav class="hdr__ctx" aria-label="In this section"><div><a href="/features/pc-workman-2-0/">New in 2.0.0</a><a href="/features/can-i-run-it/">Can I run it</a><a href="/features/hck-gpt/">hck_GPT</a><a href="/features/overlay/">In-game overlay</a><a href="/features/learning/">Learning centre</a><a href="/features/startup-manager/">Startup manager</a><a href="/features/services-manager/">Services</a><a href="/features/turbo/">TURBO</a><a href="/features/health-report/">Health report</a><a href="/features/fan-dashboard/">Fan dashboard</a><a href="/alternatives/">Compare with others</a></div></nav>
+    </header>
+    <!-- HEADER:END -->
 
     <section class="hero">
         <span class="day-badge">PC Workman &middot; Features</span>
@@ -177,6 +175,7 @@
         </div>
 
         <nav class="ft-jump" aria-label="Feature groups">
+            <a href="#g-new">New in 2.0.0</a>
             <a href="#g-monitor">Monitoring</a>
             <a href="#g-optimize">Cleanup and optimization</a>
             <a href="#g-games">Games</a>
@@ -184,6 +183,55 @@
             <a href="#g-assistant">hck_GPT</a>
             <a href="#g-data">Your data</a>
         </nav>
+
+        <!-- V2:START (scripts/feature_v2.py) -->
+        <h2 id="g-new">New in 2.0.0 <span class="ft-chip">COMING SOON</span></h2>
+        <p>The features below work in 1.9.8 today. These six come with 2.0.0, and most of the others grew with it: <a href="/features/pc-workman-2-0/">everything new in 2.0.0</a>.</p>
+        <div class="ft-cards">
+            <article class="ft-card has-page" id="why-it-turned-off">
+                <a class="ft-thumb" href="/features/why-it-turned-off/" tabindex="-1" aria-hidden="true"><img src="/assets/images/features/why-it-turned-off/why-it-turned-off-en-760.webp" alt="" width="760" height="591" loading="lazy"></a>
+                <h3><a href="/features/why-it-turned-off/">Why did it turn off</a></h3>
+                <p>Every sudden shutdown of the last 60 days with a cause, how sure it is, and one thing to do.</p>
+                <p class="ft-vs">Instead of reading Event Viewer</p>
+                <a class="ft-more" href="/features/why-it-turned-off/">Learn more &rarr;</a>
+            </article>
+            <article class="ft-card has-page" id="game-verdict">
+                <a class="ft-thumb" href="/features/game-verdict/" tabindex="-1" aria-hidden="true"><img src="/assets/images/features/game-verdict/what-held-it-back-en-708.webp" alt="" width="708" height="205" loading="lazy"></a>
+                <h3><a href="/features/game-verdict/">What held the game back</a></h3>
+                <p>After a game, one sentence: card, processor, VRAM, RAM, heat or a frame limit, and what will not help.</p>
+                <p class="ft-vs">Instead of bottleneck calculators</p>
+                <a class="ft-more" href="/features/game-verdict/">Learn more &rarr;</a>
+            </article>
+            <article class="ft-card has-page" id="can-i-run-it">
+                <a class="ft-thumb" href="/features/can-i-run-it/" tabindex="-1" aria-hidden="true"><img src="/assets/images/features/can-i-run-it/helldivers-en-1102.webp" alt="" width="1102" height="270" loading="lazy"></a>
+                <h3><a href="/features/can-i-run-it/">Can I run it</a></h3>
+                <p>775 games to check on the page today, 778 in the program, where your PC is already known.</p>
+                <p class="ft-vs">Instead of Can You RUN It</p>
+                <a class="ft-more" href="/features/can-i-run-it/">Learn more &rarr;</a>
+            </article>
+            <article class="ft-card has-page" id="safety-net">
+                <a class="ft-thumb" href="/features/safety-net/" tabindex="-1" aria-hidden="true"><img src="/assets/images/features/safety-net/changed-right-now-en-820.webp" alt="" width="820" height="591" loading="lazy"></a>
+                <h3><a href="/features/safety-net/">The safety net</a></h3>
+                <p>One button takes back everything PC Workman changed, also after a crash or a power cut.</p>
+                <p class="ft-vs">Rare in optimizers</p>
+                <a class="ft-more" href="/features/safety-net/">Learn more &rarr;</a>
+            </article>
+            <article class="ft-card has-page" id="cleanup-v2">
+                <a class="ft-thumb" href="/features/cleanup/#v2" tabindex="-1" aria-hidden="true"><img src="/assets/images/features/cleanup/unused-programs-en-780.webp" alt="" width="780" height="631" loading="lazy"></a>
+                <h3><a href="/features/cleanup/#v2">What can I uninstall</a></h3>
+                <p>Programs and games untouched for three months, with the size measured in their folders and the last day of use.</p>
+                <p class="ft-vs">Instead of guessing from the Windows list</p>
+                <a class="ft-more" href="/features/cleanup/#v2">Learn more &rarr;</a>
+            </article>
+            <article class="ft-card has-page" id="health-report-v2">
+                <a class="ft-thumb" href="/features/health-report/#v2" tabindex="-1" aria-hidden="true"><img src="/assets/images/features/health-report/forum-report-en-720.webp" alt="" width="720" height="631" loading="lazy"></a>
+                <h3><a href="/features/health-report/#v2">A report you can paste on a forum</a></h3>
+                <p>Your PC described for Reddit, Discord or a forum in one click, without your name or serial numbers.</p>
+                <p class="ft-vs">Instead of five screenshots</p>
+                <a class="ft-more" href="/features/health-report/#v2">Learn more &rarr;</a>
+            </article>
+        </div>
+        <!-- V2:END -->
 
         <h2 id="g-monitor">Monitoring that explains itself</h2>
         <div class="ft-cards">
@@ -374,6 +422,6 @@
         <p>&copy; 2026 HCK_Labs &middot; <a href="/features/">Features</a> &middot; <a href="/guides/">Guides</a> &middot; <a href="/index_en.html">PC Workman</a> &middot; <a href="/download/">Download</a></p>
     </footer>
 
-    <script src="/assets/js/topnav.js"></script>
+    <script src="/assets/js/site-header.js?v=20261212" defer></script>
 </body>
 </html>
