@@ -34,7 +34,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=Poppins:wght@700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/styles.css?v=20261122">
+    <link rel="stylesheet" href="assets/css/styles.css?v=20261212">
 
     <script type="application/ld+json">
     {
@@ -111,60 +111,68 @@
     </script>
 
     <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
     {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "How does hck_GPT work and how many intents does it have?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "hck_GPT is a local engine with 110 recognized intents in Polish and English. High-confidence matches go to deterministic handlers that use live hardware data and local history. Open-ended questions can use an optional local Ollama model. It needs no cloud AI or API key."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What is Ghost Driver Detection and how does it work?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Ghost Driver Detection finds driver packages left in Windows registry after you replaced hardware. For example: you swap GT 1030 for RTX 3050. The old GT 1030 driver stays installed silently. PC_Workman detects this by comparing Windows registry entries against pnputil /enum-devices /connected output, which only lists hardware physically present. The gap between those two lists is the ghost. Detected ghosts show in bordeaux with an ISSUE badge and can be removed via pnputil /remove-device with admin confirmation."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What does TURBO mode activate?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "TURBO suite has four independent features: Auto RAM Flush (triggers when RAM stays above threshold for 30s and skips protected processes), Turbo Power Plan (creates a custom High Performance clone called Turbo PC and restores the previous plan on exit), Turbo Service Stop (uses Gaming, Economy or a user-composed Manager profile), and Process Guard (suspends eligible idle background processes). Settings persist across restarts."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "How does PC_Workman learn what 'normal' temperature looks like for my hardware?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "PC Workman classifies each real DeepMonitor snapshot into one of five workload buckets: idle, light, medium, heavy or gaming. It keeps a lifetime Welford accumulator for every bucket instead of a rolling window. A bucket becomes usable after 20 samples and reaches the calibrated level at 200 or more, while continuing to learn for the life of the installation."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "How does voltage anomaly detection work and what is Statistical Process Control?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Voltage SPC in PC_Workman uses Median and MAD (Median Absolute Deviation) instead of the conventional mean+sigma approach. The reason: if a spike shifts the mean toward itself, the 'normal band' widens and future spikes silently pass through. Median is unaffected by outliers. The modified z-score formula is M = 0.6745 × (x − median) / MAD (Iglewicz-Hoaglin 1993). Anomaly when |M| > 3.5, warning at |M| > 2.5. Additionally, four Nelson SPC rules are checked: Rule 1 (single spike), Rule 5 (2-of-3 consecutive beyond warning), Rule 2 (9 consecutive same-side, sustained deviation), Rule 3 (6 consecutive monotonic, trend). 12V rail spikes during GPU load changes >25% are suppressed as expected transients. Events that repeat ≥5 times are considered 'your hardware's normal' and severity is reduced (anomaly decay)."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "How is PC_Workman different from MSI Afterburner and HWMonitor?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "MSI Afterburner is focused on GPU OC and OSD, great at what it does. HWMonitor shows raw sensor data. PC_Workman does neither of those things primarily. It explains what the data means for your specific hardware, automates optimization through the TURBO suite, detects ghost drivers from replaced hardware, runs a local AI assistant (hck_GPT) that answers hardware questions without internet, and tracks long-term anomalies via a SQLite time-series pipeline. Different tool, different goal."
-          }
-        }
-      ]
+      "@type": "Question",
+      "name": "What can I ask hck_GPT?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Anything about this PC, in Polish or English: why it is slow, what is loading the processor, whether a temperature is fine, what to upgrade. It recognises 244 kinds of question and reads the answer from your PC and its history. For open questions you can add a local Ollama model. No cloud and no API key."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What exactly does TURBO do?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Four things, and you choose which: frees memory (with your exclusions), switches to a faster power plan, stops services you do not need (Gaming, Economy or your own list) and calms idle background programs. All of it can be undone, and anti-cheat processes are never suspended or trimmed."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How long does it take to learn my PC?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It starts with the first readings. Each of five kinds of load is useful after 20 samples and fully calibrated at 200. Until then it uses careful general limits. What you rarely do, it learns more slowly."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "I have MSI Afterburner. Do I need this?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "They do different jobs and work together. Afterburner is the one for overclocking. PC Workman does not overclock: it explains what the readings mean on your PC, keeps the history, and looks after the rest, such as startup, services and disk space."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will it run on an old PC?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It was written on a laptop from 2014 with an i7-4710HQ. You need 64-bit Windows 10 or 11 and about 100 MB. Which temperatures, voltages and fan speeds you see depends on the sensors in your PC; the optional LibreHardwareMonitor adds more."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does it need administrator rights?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not for watching load, memory and temperatures. Stopping services, changing the power plan or suspending programs are system operations, so those do. The source code is public, so you can check what happens then."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does it speak Polish?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, the whole program and hck_GPT speak Polish and English. You choose the language in Settings, and hck_GPT recognises it in every message."
+      }
     }
+  ]
+}
     </script>
 
     <script type="application/ld+json">
@@ -586,51 +594,37 @@
             font-weight: 800;
             text-shadow: 0 0 18px rgba(163, 230, 53, 0.45);
         }
-        .global-topnav .gt-link.gt-roadmap {
-            color: #a3e635;
-            text-shadow: 0 0 14px rgba(163, 230, 53, 0.4);
-        }
-        .global-topnav .gt-link.gt-roadmap:hover { color: #c4f25f; }
-        .global-topnav .gt-link.gt-labs {
-            color: #ef7d92; font-weight: 700;
-            background: rgba(255, 255, 255, .085);
-            border: 1px solid rgba(224, 82, 110, .30);
-            padding: .24rem .72rem; border-radius: 999px; margin: 0 .18rem;
-            flex: 0 0 auto;
-        }
-        .global-topnav .gt-link.gt-labs:hover { color: #fff; background: rgba(224, 82, 110, .24); }
     </style>
     <link rel="stylesheet" href="/assets/css/learn-more.css">
     <link rel="stylesheet" href="/assets/css/trust-bar.css?v=20261207b">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap">
+    <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
+    <link rel="preload" as="image" href="/assets/video/tour-dashboard.webp?v=20261212" fetchpriority="high">
+    <link rel="stylesheet" href="/assets/css/tour.css?v=20261212">
+    <link rel="stylesheet" href="/assets/css/site-search.css?v=20261212">
+    <link rel="stylesheet" href="/assets/css/home.css?v=20261212i">
 </head>
 <body class="sidebar-docked">
 
-    <!-- Global top navigation (fixed, auto-hides on scroll down) -->
-    <nav class="global-topnav" id="globalTopnav" aria-label="Primary navigation">
-        <a class="gt-link" href="index_en.html">Home</a>
-        <a class="gt-link gt-blog" href="blog/">Blog</a>
-        <a class="gt-link gt-white" href="SECURITY_report.html">Security</a>
-        <a class="gt-link gt-white" href="download/">Download</a>
-        <a class="gt-link" href="/features/">Features</a>
-        <a class="gt-link gt-central" href="/central/">Central</a>
-        <a class="gt-link" href="guides/">Articles / Guides</a>
-        <a class="gt-link gt-roadmap" href="roadmap/">Roadmap</a>
-        <a class="gt-link gt-labs" href="hck-labs/">HCK Labs</a>
-        <a class="gt-link gt-me" href="/blog/profile.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">About me</a>
-        <span class="gt-sep"></span>
-        <span class="gt-series">
-            <span class="gt-series-label">SERIES:</span>
-            <a class="gt-link gt-mon" href="blog/monday-grind-blueprint/">// Monday</a>
-            <a class="gt-link gt-wed" href="blog/wednesday-code-autopsy/">// Wednesday</a>
-            <a class="gt-link gt-fri" href="blog/friday-shipped-scarred/">// Friday</a>
-        </span>
-        <span class="gt-spacer"></span>
-        <span class="gt-lang">
-            <a href="index.html" data-lang="pl" onclick="localStorage.setItem('pcw_lang','pl')">PL</a>
-            <span class="gt-slash">/</span>
-            <a href="index_en.html" class="active" data-lang="en" onclick="localStorage.setItem('pcw_lang','en')">EN</a>
-        </span>
-    </nav>
+    <!-- HEADER:START (written by scripts/site_header.py, do not edit here) -->
+    <header class="hdr" id="siteHeader" data-p="pcw">
+        <div class="hdr__bar">
+            <div class="hdr__brand">
+                <span class="hdr__mark" aria-hidden="true"></span>
+                <div class="hdr__names"><div class="hdr__l1"><a href="/index_en.html" aria-label="HCK Labs / PC Workman, home page">HCK<i class="hdr__us"> </i>Labs<span class="hdr__sl">/</span>PC Workman</a></div><span class="hdr__l2 is-tag"><b>/</b>free monitor for Windows</span></div>
+            </div>
+            <a class="hdr__cta" href="/download/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M12 3v11m-4.6-4.4L12 14.2l4.6-4.6"/><path d="M4 20.2h16"/></svg><span><strong>Download</strong><small>free, no account</small></span></a>
+            <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="hdrMenu" aria-label="Open the menu" data-open="Open the menu" data-close="Close the menu"><span></span></button>
+            <div class="hdr__menu" id="hdrMenu">
+                <nav class="hdr__nav" aria-label="Primary navigation"><div class="hdr__pair"><a href="/features/">Features</a><a href="/roadmap/">Roadmap</a></div><div class="hdr__pair"><a href="/blog/" data-b="blog">Articles</a><a href="/guides/" data-b="guides">Guides</a></div><div class="hdr__pair"><a href="/SECURITY_report.html">Security</a><a href="/privacy_en.html">Privacy</a></div><div class="hdr__pair"><a href="/blog/profile.html" data-b="me"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="19" height="19" alt="">About me</a><a href="/hck-labs/" data-b="hck">HCK Labs</a></div><div class="hdr__pair is-extra"><a href="/alternatives/" data-b="alternatives">Compare</a><a href="/trust/" data-b="trust">Trust</a></div></nav>
+                <nav class="hdr__apps" aria-label="HCK Labs projects"><a class="hdr__app" href="/index_en.html" aria-current="true"><svg class="i-bar" viewBox="0 0 24 24" aria-hidden="true"><rect class="b1" x="2.5" y="10" width="5" height="11.5" rx="1.6"/><rect class="b2" x="9.5" y="5.5" width="5" height="16" rx="1.6"/><rect class="b3" x="16.5" y="2.5" width="5" height="19" rx="1.6"/></svg><span><strong>PC Workman</strong><small>Free Windows monitor</small></span></a><a class="hdr__app" href="/central/"><svg class="i-room" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="1" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="13.6" width="6.2" height="6.4" rx="1.6"/></svg><span><strong>Central</strong><small>For offices, in the works</small></span></a><a class="hdr__app" href="/hck-labs/scaling-laws/"><svg class="i-law" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5C11 20 16.5 14.5 20.6 4.4"/><circle cx="2.8" cy="20.4" r="2"/><circle cx="13" cy="15.9" r="2"/><circle cx="20.8" cy="4" r="2.5"/></svg><span><strong>Scaling Laws</strong><small>AI lab tycoon game</small></span></a></nav>
+                <div class="hdr__lang" role="group" aria-label="Language"><a href="/" data-lang="pl" lang="pl" hreflang="pl">PL</a><a href="/index_en.html" data-lang="en" lang="en" hreflang="en" class="active" aria-current="true">EN</a></div>
+            </div>
+        </div>
+    </header>
+    <!-- HEADER:END -->
 
     <!-- Left Sticky Sidebar Navigation -->
     <nav class="sidebar mini" id="sidebar">
@@ -644,14 +638,8 @@
                 <span class="nav-icon nav-icon-home"></span>
                 <span class="nav-text">Home</span>
             </a></li>
-            <li><a href="download/" class="nav-special nav-special-dl">
+            <li><a href="/download/" class="nav-special nav-special-dl">
                 <span>⚡ <b>Download</b> v1.9.8<span class="ns-sub">one ZIP · no account</span></span>
-            </a></li>
-            <li><a href="blog/" class="nav-special">
-                <span><b>My Journey</b>, Marcin Firmuga<span class="ns-sub">blog · 3 weekly series</span></span>
-            </a></li>
-            <li><a href="guides/" class="nav-special">
-                <span><b>Articles / Guides</b><span class="ns-sub">Windows performance, no myths</span></span>
             </a></li>
             <li><a href="/features/" class="nav-special nav-special-hub">
                 <span><b>All 21 features</b><span class="ns-sub">one page per feature, with screenshots</span></span>
@@ -661,35 +649,31 @@
             </a></li>
             <li><a href="#modules" class="nav-link" data-section="modules">
                 <span class="nav-icon nav-icon-features"></span>
-                <span class="nav-text">Modules</span>
-            </a></li>
-            <li><a href="#features-deep" class="nav-link" data-section="features-deep">
-                <span class="nav-icon nav-icon-features"></span>
-                <span class="nav-text">Managers</span>
-            </a></li>
-            <li><a href="#respect" class="nav-link" data-section="respect">
-                <span class="nav-icon nav-icon-features"></span>
-                <span class="nav-text">Gamers &amp; Devs</span>
+                <span class="nav-text">Four questions</span>
             </a></li>
             <li><a href="#hckgpt" class="nav-link" data-section="hckgpt">
                 <span class="nav-icon nav-icon-killer"></span>
                 <span class="nav-text">hck_GPT</span>
             </a></li>
-            <li><a href="#killer" class="nav-link" data-section="killer">
-                <span class="nav-icon nav-icon-quiz"></span>
-                <span class="nav-text">Advantage</span>
+            <li><a href="#features-deep" class="nav-link" data-section="features-deep">
+                <span class="nav-icon nav-icon-features"></span>
+                <span class="nav-text">Stories</span>
             </a></li>
             <li><a href="#comparison" class="nav-link" data-section="comparison">
                 <span class="nav-icon nav-icon-comparison"></span>
-                <span class="nav-text">vs Competition</span>
+                <span class="nav-text">Comparison</span>
             </a></li>
             <li><a href="#story" class="nav-link" data-section="story">
                 <span class="nav-icon nav-icon-story"></span>
-                <span class="nav-text">My Journey</span>
+                <span class="nav-text">The author</span>
+            </a></li>
+            <li><a href="#timeline" class="nav-link" data-section="timeline">
+                <span class="nav-icon nav-icon-story"></span>
+                <span class="nav-text">Time travel</span>
             </a></li>
             <li><a href="#blog" class="nav-link" data-section="blog">
                 <span class="nav-icon nav-icon-blog"></span>
-                <span class="nav-text">Blog</span>
+                <span class="nav-text">What is new</span>
             </a></li>
             <li><a href="#faq" class="nav-link" data-section="faq">
                 <span class="nav-icon nav-icon-faq"></span>
@@ -707,31 +691,7 @@
                 <svg class="social-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg>
             </a>
         </div>
-        <div class="sidebar-security-link">
-            <a href="SECURITY_report.html" class="security-report-btn">
-                <span class="security-icon"></span>
-                <span>SECURITY<br>POLICY</span>
-            </a>
-            <a href="privacy_en.html" class="security-report-btn privacy-policy-btn">
-                <span class="security-icon"></span>
-                <span>PRIVACY<br>POLICY</span>
-            </a>
-        </div>
-        <div class="language-toggle">
-            <a href="index.html" class="lang-btn" data-lang="pl" onclick="sessionStorage.setItem('langPreference', 'pl')">PL</a>
-            <span class="lang-separator">/</span>
-            <a href="index_en.html" class="lang-btn active" data-lang="en" onclick="sessionStorage.setItem('langPreference', 'en')">ENG</a>
-        </div>
-        <div class="sidebar-story-cta">
-            <a href="blog/story.html" class="story-button story-button-archive">
-                <div class="story-button-main"><span>Archive</span></div>
-            </a>
-        </div>
     </nav>
-
-    <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
-        <span></span><span></span><span></span>
-    </button>
 
     <main class="main-content">
 
@@ -750,9 +710,7 @@
                         </span>
                     </h1>
                     <p class="hero-subtitle">
-                        hck_GPT with 244 PL/EN intents and no cloud API.
-                        Cleanup, TURBO, Upgrade Readiness, Ghost Driver Detection, DeepMonitor and Fan Dashboard.
-                        Learns <strong>your specific hardware</strong>, not generic thresholds.
+                        Temperatures, games, memory, disk and history in one free program. It learns <strong>your PC</strong>, so it can tell you when something is wrong and what to do about it.
                     </p>
                     <div class="hero-cta">
                         <a href="download/" class="cta-button primary">
@@ -762,46 +720,45 @@
                         <a href="#modules" class="cta-button secondary">
                             Features &darr;
                         </a>
-                        <a href="roadmap/" class="cta-button roadmap-cta">
-                            Roadmap to <span class="rc-ver">v2.1.0</span> &rarr;
+                        <a href="/features/pc-workman-2-0/" class="cta-button roadmap-cta">
+                            Coming soon: <span class="rc-ver">v2.0.0</span> &rarr;
                         </a>
                     </div>
                     <div class="hero-badges">
-                        <span class="badge badge-fire">
-                            <span class="badge-icon badge-icon-fire"></span>
-                            Build in Public
-                        </span>
-                        <span class="badge badge-ai">
-                            <span class="badge-icon badge-icon-ai"></span>
-                            hck_GPT 244 intents
-                        </span>
-                        <span class="badge badge-star">
-                            <span class="badge-icon badge-icon-star"></span>
-                            Open Source GPL-3.0
-                        </span>
+                        <span class="badge badge-star"><span class="badge-icon badge-icon-star"></span>Open source, GPL-3.0</span>
+                        <span class="badge badge-ai"><span class="badge-icon badge-icon-ai"></span>Assistant works offline</span>
+                        <span class="badge badge-fire"><span class="badge-icon badge-icon-fire"></span>No account, no ads</span>
                     </div>
                 </div>
-                <div class="hero-image">
-                    <div class="hero-main-visual">
-                        <img src="assets/images/PCWorkman-dashboard.gif"
-                             alt="PC Workman main dashboard with live system monitoring"
-                             loading="eager">
-                        <div class="image-glow"></div>
+                <!-- TOUR:START (written by scripts/home_page.py) -->
+                <div class="hero-image tour" id="tour" role="group" aria-label="PC Workman in action, six short clips">
+                    <div class="tour__deck">
+                        <div class="tour__win is-on"><div class="tour__bar" aria-hidden="true"><i></i><i></i><i></i><span>PC Workman HCK</span><em>v1.9.8</em></div><video muted playsinline disablepictureinpicture preload="none" width="1296" height="640" poster="/assets/video/tour-dashboard.webp?v=20261212" data-src="/assets/video/tour-dashboard.mp4?v=20261212" aria-label="Dashboard, clip of the program"></video></div>
+                        <div class="tour__win is-next"><div class="tour__bar" aria-hidden="true"><i></i><i></i><i></i><span>PC Workman HCK</span><em>v1.9.8</em></div><video muted playsinline disablepictureinpicture preload="none" width="1296" height="640" poster="/assets/video/tour-health.webp?v=20261212" data-src="/assets/video/tour-health.mp4?v=20261212" aria-label="Health report, clip of the program"></video></div>
+                        <div class="tour__win"><div class="tour__bar" aria-hidden="true"><i></i><i></i><i></i><span>PC Workman HCK</span><em>v1.9.8</em></div><video muted playsinline disablepictureinpicture preload="none" width="1296" height="640" data-poster="/assets/video/tour-process.webp?v=20261212" data-src="/assets/video/tour-process.mp4?v=20261212" aria-label="Processes, clip of the program"></video></div>
+                        <div class="tour__win"><div class="tour__bar" aria-hidden="true"><i></i><i></i><i></i><span>PC Workman HCK</span><em>v1.9.8</em></div><video muted playsinline disablepictureinpicture preload="none" width="1296" height="640" data-poster="/assets/video/tour-overlay.webp?v=20261212" data-src="/assets/video/tour-overlay.mp4?v=20261212" aria-label="Game overlay, clip of the program"></video></div>
+                        <div class="tour__win"><div class="tour__bar" aria-hidden="true"><i></i><i></i><i></i><span>PC Workman HCK</span><em>v1.9.8</em></div><video muted playsinline disablepictureinpicture preload="none" width="1296" height="640" data-poster="/assets/video/tour-learning.webp?v=20261212" data-src="/assets/video/tour-learning.mp4?v=20261212" aria-label="Learning, clip of the program"></video></div>
+                        <div class="tour__win"><div class="tour__bar" aria-hidden="true"><i></i><i></i><i></i><span>PC Workman HCK</span><em>v1.9.8</em></div><video muted playsinline disablepictureinpicture preload="none" width="1296" height="640" data-poster="/assets/video/tour-startup.webp?v=20261212" data-src="/assets/video/tour-startup.mp4?v=20261212" aria-label="Startup, clip of the program"></video></div>
                     </div>
-                    <div class="hero-secondary-visual">
-                        <div class="visual-label">
-                            <span class="label-icon"></span>
-                            <span class="label-text">hck_GPT in action</span>
-                        </div>
-                        <img src="assets/images/new_hckgpt_chat.gif"
-                             alt="hck_GPT – chat with PC assistant, 9-layer logic"
-                             loading="lazy">
-                        <div class="visual-badge">
-                            <span class="badge-icon-ai"></span>
-                            <span>9-layer logic</span>
-                        </div>
+                    <div class="tour__cap">
+                        <div class="is-on"><h2>Everything at a glance</h2><p>CPU, GPU, RAM and the programs using them right now. Point at a name and it tells you what it is. <a href="/features/">See how it works &rarr;</a></p></div>
+                        <div class=""><h2>One score, and what to do first</h2><p>It shows what pulls the score down. One click and hck_GPT walks you through it step by step. <a href="/features/health-report/">See how it works &rarr;</a></p></div>
+                        <div class=""><h2>What is this process?</h2><p>Who signed it, where it lives and whether you can trust it. hck_GPT answers on your PC, without a cloud. <a href="/features/process-center/">See how it works &rarr;</a></p></div>
+                        <div class=""><h2>Your stats in the game</h2><p>Pick a ready layout or build your own. It shows exactly what you choose, in borderless and windowed games. <a href="/features/overlay/">See how it works &rarr;</a></p></div>
+                        <div class=""><h2>It learns what is normal for your PC</h2><p>It remembers your usual temperatures for every kind of load, so a warning means something. <a href="/features/learning/">See how it works &rarr;</a></p></div>
+                        <div class=""><h2>Everything that starts with Windows</h2><p>See each entry and who added it, turn off what you do not need and turn it back on when you change your mind. <a href="/features/startup-manager/">See how it works &rarr;</a></p></div>
+                        <button type="button" class="tour__play" data-play="Play the clips" data-pause="Pause the clips" aria-label="Pause the clips"><svg class="p-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2h3v12h-3zM9.5 2h3v12h-3z"/></svg><svg class="p-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.8v12.4L14 8z"/></svg></button>
+                    </div>
+                    <div class="tour__tabs" role="group" aria-label="Choose a clip">
+                        <button type="button" class="is-on" aria-pressed="true">Dashboard</button>
+                        <button type="button" class="" aria-pressed="false">Health report</button>
+                        <button type="button" class="" aria-pressed="false">Processes</button>
+                        <button type="button" class="" aria-pressed="false">Game overlay</button>
+                        <button type="button" class="" aria-pressed="false">Learning</button>
+                        <button type="button" class="" aria-pressed="false">Startup</button>
                     </div>
                 </div>
+                <!-- TOUR:END -->
             </div>
             <div class="scroll-indicator">
                 <span>Scroll</span>
@@ -838,1274 +795,529 @@
     </section>
     <!-- TRUST-BAR:END -->
 
-
-        <!-- ══════════════════════════════════════════════════════
-             5 MODULES
-        ══════════════════════════════════════════════════════ -->
-        <div class="fresh-wrap">
-            <a class="fresh-eyebrow" href="blog/">Fresh from the blog &rarr;</a>
-            <div class="fresh-strip">
-                <a class="fresh-cell fresh-mon" href="blog/monday-grind-blueprint/">
-                    <span class="fc-top"><span class="fc-dot"></span><span class="fc-day">MON</span><span class="fc-fresh">#13 &middot; 22.06</span></span>
-                    <h4>Every Gaming Tool Picks Your Overlay. Mine Starts Empty.</h4>
-                    <p>Monday Grind Blueprint</p>
-                </a>
-                <a class="fresh-cell fresh-wed" href="blog/wednesday-code-autopsy/">
-                    <span class="fc-top"><span class="fc-dot"></span><span class="fc-day">WED</span><span class="fc-fresh">#14 &middot; 24.06</span></span>
-                    <h4>My AI Had a Brain - It Just Couldn't Reach It</h4>
-                    <p>Wednesday Code Autopsy</p>
-                </a>
-                <a class="fresh-cell fresh-fri" href="blog/friday-shipped-scarred/">
-                    <span class="fc-top"><span class="fc-dot"></span><span class="fc-day">FRI</span><span class="fc-fresh">#14 &middot; 26.06</span></span>
-                    <h4>Microsoft Store Said No - Over a Blurry Icon and the Wrong Link</h4>
-                    <p>Friday Shipped & Scarred</p>
-                </a>
-            </div>
-        </div>
-
+        <!-- HOME:START (written by scripts/home_page.py from scripts/home_sections.py, do not edit here) -->
         <section id="fix-now" class="fixnow-section">
             <div class="container fixnow-wrap">
                 <div class="fixnow-head">
                     <h2 class="fixnow-title">Something wrong with your PC <span>right now</span>?</h2>
-                    <p class="fixnow-sub">Start here, not with the download. 23 guides written from real sensor data, free, no signup. PC Workman exists because people kept asking these exact questions.</p>
+                    <p class="fixnow-sub">Describe it in your own words. More than 60 free guides, no signup, and typos are fine.</p>
                 </div>
-
-                <form class="fixnow-search" action="guides/" method="get" role="search">
-                    <input type="search" name="q" id="fixnowInput" autocomplete="off" spellcheck="false"
-                           placeholder="Describe it: high RAM, loud fans, disk at 100%..."
+                <form class="fixnow-search" action="/guides/" method="get" role="search">
+                    <input type="search" name="q" id="fixnowInput" data-site-search="en" data-into="fixnowResults" autocomplete="off" spellcheck="false"
+                           placeholder="PC is slow, loud fans, svchost.exe, black screen..."
                            aria-label="Describe your PC problem">
-                    <button type="submit">Find the guide &rarr;</button>
+                    <button type="submit">Find the answer &rarr;</button>
                 </form>
-
+                <div id="fixnowResults" class="ssr" aria-live="polite"></div>
                 <div class="fixnow-pills">
-                    <a href="guides/why-is-my-disk-at-100-percent/">Disk stuck at 100%</a>
-                    <a href="guides/why-is-my-ram-usage-so-high/">RAM always full</a>
-                    <a href="guides/why-are-my-pc-fans-so-loud/">Fans too loud</a>
-                    <a href="guides/pc-restarts-while-gaming-kernel-power-41/">Restarts while gaming</a>
-                    <a href="guides/is-my-ssd-dying-drive-health/">Is my SSD dying</a>
-                    <a href="guides/what-is-this-process/">What is this process</a>
-                    <a class="fixnow-all" href="guides/">All 23 guides &rarr;</a>
+                    <a href="/guides/why-is-my-disk-at-100-percent/">Disk stuck at 100%</a>
+                    <a href="/guides/why-is-my-ram-usage-so-high/">RAM always full</a>
+                    <a href="/guides/why-are-my-pc-fans-so-loud/">Fans too loud</a>
+                    <a href="/guides/pc-restarts-while-gaming-kernel-power-41/">Restarts while gaming</a>
+                    <a href="/guides/pc-freezes-for-a-few-seconds/">Freezes for a few seconds</a>
+                    <a href="/guides/what-is-this-process/">What is this process</a>
+                    <a class="fixnow-all" href="/guides/">All guides &rarr;</a>
                 </div>
             </div>
         </section>
 
-        <section id="modules" class="features-section">
+        <section id="modules" class="hp">
             <div class="container">
-                <div class="section-header">
-                    <p class="section-eyebrow">Architecture</p>
-                    <h2 class="section-title">5 Modules, <span class="highlight-green">One Program</span></h2>
-                    <p class="section-subtitle">Each does one thing well. Together they form something HWMonitor and Afterburner will never combine.</p>
-                    <a class="lm-all" href="/features/">All 21 features &rarr;</a>
-                </div>
-
-                <div class="modules-grid">
-
-                    <!-- My PC -->
-                    <div class="module-card lm-host">
-                        <div class="module-accent" style="background: linear-gradient(90deg,#00ffc8,#00a3ff)"></div>
-                        <span class="module-tag tag-live">LIVE</span>
-                        <div class="module-title">My PC</div>
-                        <div class="module-desc">
-                            Navigation hub. Stats &amp; Alerts, Optimization Center,
-                            Startup Manager, Services Manager, First Setup &amp; Drivers,
-                            Stability Tests, Your Account, everything in one place.
+                <header class="hp-head">
+                    <h2>Four questions it <span class="highlight-green">answers for you</span></h2>
+                    <p>Most monitors show numbers. PC Workman says what they mean on your PC.</p>
+                </header>
+                <div class="hp-rows">
+                    <article class="hp-row">
+                        <div class="hp-row__t">
+                            <h3>Is my PC healthy?</h3>
+                            <p>One score from 0 to 100, what pulls it down, and what to do first. This is my own PC: the memory runs slower than it could, and the report says so before I ask.</p>
+                            <a class="hp-more" href="/features/health-report/">How it works &rarr;</a>
                         </div>
-                        <a class="lm-more" href="/features/#g-optimize">Learn more…</a>
-                        <img src="assets/images/mypc-buttons.png"
-                             alt="My PC – navigation buttons to all modules"
-                             class="feature-screenshot-wide" loading="lazy">
-                    </div>
-
-                    <!-- Optimization Center -->
-                    <div class="module-card lm-host">
-                        <div class="module-accent" style="background: linear-gradient(90deg,#ffd24a,#ff9c2b)"></div>
-                        <span class="module-tag tag-live">LIVE</span>
-                        <div class="module-title">Optimization Center</div>
-                        <div class="module-desc">
-                            <strong>TURBO</strong> mode one toggle: Auto RAM Flush (&gt;75%), Turbo Power Plan,
-                            Turbo Service Stop, Process Guard.<br>
-                            Service profiles: Gaming, Economy and your own Manager list.
+                        <a class="hp-shot" href="/features/health-report/" tabindex="-1"><img src="/assets/images/features/health-report/health-report-en-1095.webp" srcset="/assets/images/features/health-report/health-report-en-600.webp 600w, /assets/images/features/health-report/health-report-en-1095.webp 1095w" sizes="(max-width: 900px) 92vw, 600px" width="1095" height="520" alt="Health report with a score, what to do first and all findings" loading="lazy" decoding="async"></a>
+                    </article>
+                    <article class="hp-row is-flip">
+                        <div class="hp-row__t">
+                            <h3>Why is it so slow?</h3>
+                            <p>See what takes your memory, disk and startup time. Before a game, one switch frees memory, changes the power plan and stops services you do not need. Switch it off and everything comes back. You get the numbers from before and after.</p>
+                            <a class="hp-more" href="/features/turbo/">How it works &rarr;</a>
                         </div>
-                        <a class="lm-more" href="/features/turbo/">Learn more…</a>
-                        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:10px">
-                            <span class="pill pill-gaming">Gaming <span class="pill-count">18 candidates</span></span>
-                            <span class="pill pill-eco">Economy <span class="pill-count">21 candidates</span></span>
-                            <span class="pill pill-work">Manager <span class="pill-count">your list</span></span>
+                        <a class="hp-shot" href="/features/turbo/" tabindex="-1"><img src="/assets/images/features/turbo/turbo-en-1200.webp" srcset="/assets/images/features/turbo/turbo-en-600.webp 600w, /assets/images/features/turbo/turbo-en-1200.webp 1200w" sizes="(max-width: 900px) 92vw, 600px" width="1200" height="628" alt="Optimization Center with TURBO and before-and-after receipts" loading="lazy" decoding="async"></a>
+                    </article>
+                    <article class="hp-row">
+                        <div class="hp-row__t">
+                            <h3>Is 82 °C a lot?</h3>
+                            <p>It depends on what the PC is doing. The program learns the usual range separately for idle, light, medium and heavy work and for games. 82 °C can be normal in a game and a warning on an empty desktop.</p>
+                            <a class="hp-more" href="/features/learning/">How it works &rarr;</a>
                         </div>
-                        <img src="assets/images/features/optimization-center/bands-en-600.webp" alt="Optimization Center: Memory, CPU and power, Services and startup, Proof and advice, each on a band of its own colour"
-                             class="feature-screenshot-wide" width="600" height="332" loading="lazy">
-                    </div>
-
-                    <!-- DeepMonitor -->
-                    <div class="module-card lm-host">
-                        <div class="module-accent" style="background: linear-gradient(90deg,#4b9aff,#2780ca)"></div>
-                        <span class="module-tag tag-live">LIVE</span>
-                        <div class="module-title">DeepMonitor</div>
-                        <div class="module-desc">
-                            A hardware monitor that explains its readings: one CPU temperature you
-                            can trust, false sensors marked, and a normal learned per workload. The
-                            data feeds Monitoring &amp; Learning and hck_GPT.
+                        <a class="hp-shot" href="/features/learning/" tabindex="-1"><img src="/assets/images/features/learning/learning-en-1095.webp" srcset="/assets/images/features/learning/learning-en-600.webp 600w, /assets/images/features/learning/learning-en-1095.webp 1095w" sizes="(max-width: 900px) 92vw, 600px" width="1095" height="530" alt="What PC Workman has learned: temperature ranges for every kind of load" loading="lazy" decoding="async"></a>
+                    </article>
+                    <article class="hp-row is-flip">
+                        <div class="hp-row__t">
+                            <h3>Will this part fit?</h3>
+                            <p>Type the part before you buy it. The answer is short: it fits, it needs a BIOS update, or it is the wrong socket. 264 processors and 147 graphics cards, checked without the internet.</p>
+                            <a class="hp-more" href="/features/upgrade-readiness/">How it works &rarr;</a>
                         </div>
-                        <a class="lm-more" href="/features/deepmonitor/">Learn more…</a>
-                        <img src="assets/images/features/deepmonitor/sensors-en-600.webp" alt="DeepMonitor sensor table: motherboard temperatures and rails, Temperature #6 at 127 C marked as a false sensor"
-                             class="feature-screenshot-wide" width="600" height="230" loading="lazy">
-                    </div>
-
-                    <!-- Fan Dashboard -->
-                    <div class="module-card lm-host">
-                        <div class="module-accent" style="background: linear-gradient(90deg,#8b5cf6,#6366f1)"></div>
-                        <span class="module-tag tag-partial">PLANNER</span>
-                        <div class="module-title">Fan Dashboard</div>
-                        <div class="module-desc">
-                            Fan curves with drag-and-drop points, live fan cards and profiles
-                            (Default, Silent, Performance, AI), saved and exportable. A planner today:
-                            your BIOS or the board maker's tool keeps driving the fans.
-                        </div>
-                        <a class="lm-more" href="/features/fan-dashboard/">Learn more…</a>
-                        <img src="assets/images/PCWorkman-fan-dashboard.gif"
-                             alt="Fan Dashboard – fan curve editor, RPM monitoring, profiles"
-                             class="feature-screenshot-wide" loading="lazy">
-                    </div>
-
-                    <!-- GUIDE -->
-                    <div class="module-card">
-                        <div class="module-accent" style="background: linear-gradient(90deg,#00ffc8,#ffd24a)"></div>
-                        <span class="module-tag tag-live">LIVE</span>
-                        <div class="module-title">GUIDE</div>
-                        <div class="module-desc">
-                            Program guide + innovation: <strong>Guide on program LIVE</strong>.
-                            Greets the user on first launch, highlights specific Dashboard elements
-                            and quickly explains what each one does.
-                            Onboarding that doesn't annoy.
-                        </div>
-                        <img src="assets/images/features/guide/guide-live-en-600.webp" alt="Guide on program LIVE: the dashboard dimmed, Session averages lit up, card 3 of 7 explains it"
-                             class="feature-screenshot-wide" width="600" height="421" loading="lazy">
-                    </div>
-
+                        <a class="hp-shot" href="/features/upgrade-readiness/" tabindex="-1"><img src="/assets/images/features/upgrade-readiness/upgrade-readiness-en-1095.webp" srcset="/assets/images/features/upgrade-readiness/upgrade-readiness-en-600.webp 600w, /assets/images/features/upgrade-readiness/upgrade-readiness-en-1095.webp 1095w" sizes="(max-width: 900px) 92vw, 600px" width="1095" height="520" alt="Upgrade Readiness: type a part and see whether it fits" loading="lazy" decoding="async"></a>
+                    </article>
                 </div>
             </div>
         </section>
 
-        <!-- ══════════════════════════════════════════════════════
-             FEATURE SHOWCASE, Startup & Services
-        ══════════════════════════════════════════════════════ -->
-        <section id="features-deep" class="features-section showcase-section">
+        <section id="respect" class="hp hp-tight">
             <div class="container">
-                <div class="section-header">
-                    <p class="section-eyebrow">Inside My PC</p>
-                    <h2 class="section-title">Managers that <span class="highlight-green">actually do the job</span></h2>
-                    <p class="section-subtitle">Not dashboards for aesthetics, each one has a concrete action to perform.</p>
-                    <a class="lm-all" href="/features/#g-optimize">More about it &rarr;</a>
-                </div>
-
-                <div class="showcase-grid">
-
-                    <!-- Startup Manager -->
-                    <div class="showcase-card lm-host">
-                        <img src="assets/images/startup-manager.png"
-                             alt="Startup Manager – managing Windows autostart"
-                             class="showcase-img" loading="lazy">
-                        <div class="showcase-body">
-                            <div class="showcase-eyebrow">My PC - Startup Manager</div>
-                            <h3 class="showcase-title">What launches with Windows, and why it takes so long</h3>
-                            <p class="showcase-desc">
-                                Full list of processes starting with the system. See the boot impact
-                                of each entry, disable unnecessary ones with one click.
-                                No need to dig through msconfig or regedit.
-                                End of "Windows takes 3 minutes to start because Spotify decided it was important".
-                            </p>
-                        <a class="lm-more" href="/features/startup-manager/">Learn more…</a>
-                        </div>
-                    </div>
-
-                    <!-- Services Manager -->
-                    <div class="showcase-card lm-host">
-                        <img src="assets/images/services-manager.png"
-                             alt="Services Manager, Windows services and TURBO profile controls"
-                             class="showcase-img" loading="lazy">
-                        <div class="showcase-body">
-                            <div class="showcase-eyebrow">My PC + Optimization Center - Services Manager</div>
-                            <h3 class="showcase-title">Windows services under control: Gaming, Economy or your own list</h3>
-                            <p class="showcase-desc">
-                                Manual service management + three ready-made modes in Optimization Center:
-                                each stops a different set of non-essential services.
-                                Whitelist protects critical processes, no crashes.
-                                Revert with one click, state saved to JSON.
-                            </p>
-                        <a class="lm-more" href="/features/services-manager/">Learn more…</a>
-                            <div class="showcase-pills">
-                                <span class="pill pill-gaming">Gaming: 18 candidates</span>
-                                <span class="pill pill-eco">Economy: 21 candidates</span>
-                                <span class="pill pill-work">Manager: user-composed</span>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- Ghost Driver Detection -->
-                <div style="margin-top:28px">
-                    <div style="
-                        background:#0d0508;
-                        border:1px solid #3f0a14;
-                        border-radius:12px;
-                        overflow:hidden;
-                        transition:border-color .2s;
-                    ">
-                        <div style="
-                            background:#140308;
-                            border-bottom:1px solid #3f0a14;
-                            padding:12px 20px;
-                            display:flex;
-                            align-items:center;
-                            gap:10px;
-                        ">
-                            <span style="font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#ef4444;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.2);padding:2px 8px;border-radius:4px;">NEW · v1.7.7</span>
-                            <span style="font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#6b7280;">Driver Health</span>
-                        </div>
-                        <div style="padding:20px 24px;display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;" class="ghost-grid">
-                            <div>
-                                <h3 style="font-size:17px;font-weight:700;color:#e6eef6;margin:0 0 10px;letter-spacing:-.02em;">Ghost Driver Detection</h3>
-                                <p style="font-size:12px;color:#91a1ab;line-height:1.65;margin-bottom:14px;">
-                                    You replaced a GPU years ago. The old driver is still in Windows, silently.
-                                    Device Manager hides it by default. Most monitors don't see it at all.
-                                </p>
-                                <p style="font-size:12px;color:#91a1ab;line-height:1.65;margin-bottom:16px;">
-                                    PC_Workman compares Windows registry entries against
-                                    <code style="font-size:11px;color:#ef4444;background:rgba(239,68,68,.08);padding:1px 5px;border-radius:3px;">pnputil /connected</code>,
-                                    which returns only hardware that's physically present.
-                                    The gap is your ghost.
-                                </p>
-                                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                                    <span style="font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px;background:rgba(239,68,68,.10);color:#ef4444;border:1px solid rgba(239,68,68,.2);">GPU · Audio · Network · USB</span>
-                                    <span style="font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px;background:rgba(0,255,200,.08);color:#00ffc8;border:1px solid rgba(0,255,200,.2);">pnputil removal</span>
-                                </div>
-                            </div>
-                            <div>
-                                <div style="background:#0a0010;border:1px solid #2a0810;border-radius:8px;padding:14px 16px;font-family:'Courier New',monospace;font-size:11px;line-height:1.7;">
-                                    <div style="color:#6b7280;margin-bottom:8px;"># registry says:</div>
-                                    <div style="color:#d4a0a0;">NVIDIA GeForce RTX 3050 &nbsp;<span style="color:#00ffc8;">← active</span></div>
-                                    <div style="color:#d4a0a0;">NVIDIA GeForce GT 1030 &nbsp;&nbsp;<span style="color:#ef4444;">← ghost</span></div>
-                                    <div style="color:#6b7280;margin:10px 0 8px;"># pnputil /connected says:</div>
-                                    <div style="color:#00ffc8;">NVIDIA GeForce RTX 3050 &nbsp;<span style="color:#6b7280;">✓ connected</span></div>
-                                    <div style="color:#3f1010;">&lt;GT 1030 not present&gt; &nbsp;&nbsp;&nbsp;<span style="color:#ef4444;">⚠ ghost</span></div>
-                                </div>
-                                <p style="font-size:10px;color:#4b5563;margin-top:8px;font-style:italic;">
-                                    Shown with bordeaux background + ⚠ badge. One click → details + optional removal with admin confirmation.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Thermal Learning + Voltage SPC -->
-                <div style="margin-top:20px">
-                    <div style="background:#080b14;border:1px solid #1a2540;border-radius:12px;overflow:hidden;">
-                        <div style="background:#0a0e1a;border-bottom:1px solid #1a2540;padding:12px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                            <span style="font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#818cf8;background:rgba(129,140,248,.12);border:1px solid rgba(129,140,248,.25);padding:2px 8px;border-radius:4px;">NEW · v1.7.8</span>
-                            <span style="font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#6b7280;">Monitoring &amp; Alerts</span>
-                            <span style="font-size:11px;color:#374151;margin-left:4px;">, adaptive baselines, not static thresholds</span>
-                        </div>
-                        <div style="padding:22px 24px;display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;" class="ghost-grid">
-                            <div>
-                                <h3 style="font-size:16px;font-weight:700;color:#e2e8f0;margin:0 0 10px;letter-spacing:-.02em;">Thermal Baseline Learning</h3>
-                                <p style="font-size:12px;color:#91a1ab;line-height:1.65;margin-bottom:12px;">
-                                    Every monitoring tool uses the same 80°C threshold for every machine.
-                                    72°C gaming on an air-cooled mid-tower is fine.
-                                    The same 72°C during idle on a thin laptop is not.
-                                </p>
-                                <p style="font-size:12px;color:#91a1ab;line-height:1.65;margin-bottom:14px;">
-                                    PC_Workman classifies each snapshot into one of five workload buckets and keeps
-                                    a lifetime Welford mean + σ per bucket. A bucket becomes usable after 20 real
-                                    sensor samples and calibrated after 200. The tooltip shows how far the current
-                                    reading sits from <em>your</em> learned range.
-                                </p>
-                                <div style="background:#060810;border:1px solid #1a2540;border-radius:7px;padding:11px 14px;font-family:'Courier New',monospace;font-size:11px;line-height:1.9;">
-                                    <div style="color:#4a5568;margin-bottom:4px;"># workload buckets (live example)</div>
-                                    <div><span style="color:#818cf8;display:inline-block;width:68px;">idle</span><span style="color:#6b7280;">cpu &lt;15%</span><span style="color:#374151;">  36°C ±2.1</span></div>
-                                    <div><span style="color:#818cf8;display:inline-block;width:68px;">light</span><span style="color:#6b7280;">15–40%</span><span style="color:#374151;">  48°C ±3.4</span></div>
-                                    <div><span style="color:#818cf8;display:inline-block;width:68px;">medium</span><span style="color:#6b7280;">40–70%</span><span style="color:#374151;">  63°C ±4.1</span></div>
-                                    <div><span style="color:#818cf8;display:inline-block;width:68px;">heavy</span><span style="color:#6b7280;">≥70%</span><span style="color:#374151;">   78°C ±5.8</span></div>
-                                    <div><span style="color:#a78bfa;display:inline-block;width:68px;">gaming</span><span style="color:#6b7280;">gpu≥60%</span><span style="color:#374151;">  71°C ±4.2</span></div>
-                                    <div style="color:#4a5568;margin-top:6px;"># tooltip at 77°C while gaming:</div>
-                                    <div style="color:#fbbf24;">"8% above usual  (Gaming: 65–78°C)"</div>
-                                </div>
-                            </div>
-                            <div>
-                                <h3 style="font-size:16px;font-weight:700;color:#e2e8f0;margin:0 0 10px;letter-spacing:-.02em;">Voltage SPC, Median + MAD</h3>
-                                <p style="font-size:12px;color:#91a1ab;line-height:1.65;margin-bottom:12px;">
-                                    Mean + σ breaks on voltage data: one spike shifts the mean, widens the band,
-                                    and the next spike passes silently. Median is immune. MAD inherits that.
-                                </p>
-                                <p style="font-size:12px;color:#91a1ab;line-height:1.65;margin-bottom:14px;">
-                                    Four Nelson SPC rules run on rebuild: isolated spike, 2-of-3 cluster,
-                                    9-point sustained deviation, 6-point monotonic trend.
-                                    12V spikes during GPU load changes are suppressed, they're physically expected.
-                                    Patterns that repeat ≥5× are decayed to "your hardware's normal".
-                                </p>
-                                <div style="background:#06080f;border:1px solid #1a2540;border-radius:7px;padding:11px 14px;font-family:'Courier New',monospace;font-size:11px;line-height:1.9;">
-                                    <div style="color:#4a5568;margin-bottom:4px;"># Iglewicz-Hoaglin 1993</div>
-                                    <div style="color:#a78bfa;">M = 0.6745 × (x − median) / MAD</div>
-                                    <div style="color:#4a5568;margin-top:6px;margin-bottom:2px;"># thresholds</div>
-                                    <div><span style="color:#ef4444;">|M| &gt; 3.5</span><span style="color:#6b7280;">  anomaly</span></div>
-                                    <div><span style="color:#f59e0b;">|M| &gt; 2.5</span><span style="color:#6b7280;">  warning</span></div>
-                                    <div style="color:#4a5568;margin-top:6px;margin-bottom:2px;"># Nelson rules</div>
-                                    <div style="color:#6b7280;">Rule 1  <span style="color:#374151;">isolated spike</span></div>
-                                    <div style="color:#6b7280;">Rule 5  <span style="color:#374151;">2-of-3 beyond warning</span></div>
-                                    <div style="color:#6b7280;">Rule 2  <span style="color:#374151;">9 consecutive same side</span></div>
-                                    <div style="color:#6b7280;">Rule 3  <span style="color:#374151;">6 consecutive monotonic</span></div>
-                                    <div style="color:#374151;margin-top:5px;font-style:italic;font-size:10px;">Requires LibreHardwareMonitor for voltage data</div>
-                                </div>
-                            </div>
-                        </div>
-                        <div style="border-top:1px solid #1a2540;padding:12px 24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                            <span style="font-size:11px;color:#374151;">Also in v1.7.8:</span>
-                            <span style="font-size:10px;font-weight:600;padding:2px 9px;border-radius:20px;background:rgba(129,140,248,.10);color:#818cf8;border:1px solid rgba(129,140,248,.2);">Pan + zoom charts</span>
-                            <span style="font-size:10px;font-weight:600;padding:2px 9px;border-radius:20px;background:rgba(129,140,248,.10);color:#818cf8;border:1px solid rgba(129,140,248,.2);">Click-pin tooltip with baseline deviation</span>
-                            <span style="font-size:10px;font-weight:600;padding:2px 9px;border-radius:20px;background:rgba(129,140,248,.10);color:#818cf8;border:1px solid rgba(129,140,248,.2);">Minimap navigation</span>
-                            <span style="font-size:10px;font-weight:600;padding:2px 9px;border-radius:20px;background:rgba(129,140,248,.10);color:#818cf8;border:1px solid rgba(129,140,248,.2);">Proactive voltage alerts in hck_GPT</span>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
-        <!-- ══════════════════════════════════════════════════════
-             Care for gamers & developers
-        ══════════════════════════════════════════════════════ -->
-        <section id="respect" class="features-section">
-            <div class="container">
-                <div class="section-header">
-                    <p class="section-eyebrow">Gamers &amp; Developers</p>
-                    <h2 class="section-title">Built to respect <span class="highlight-green">what you're doing</span></h2>
-                    <p class="section-subtitle">An optimizer that freezes your anti-cheat mid-match, or your build mid-compile, is worse than no optimizer. So PC Workman knows what it must never touch.</p>
-                </div>
-
-                <div class="modules-grid">
-
-                    <div class="module-card">
-                        <div class="module-accent" style="background: linear-gradient(90deg,#f43f5e,#b91c1c)"></div>
-                        <span class="module-tag tag-live">HARD RULE</span>
-                        <div class="module-title">Anti-cheat, never touched</div>
-                        <div class="module-desc">
-                            Vanguard, EasyAntiCheat, BattlEye and FACEIT are blocked from every
-                            optimization: no suspend, no priority change, no memory trim. One frozen
-                            anti-cheat can crash your game or trip a ban, so this is a safety rule
-                            written into the code, not a setting you have to find.
-                        </div>
-                        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">
-                            <span style="font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:20px;background:rgba(244,63,94,.12);color:#fca5a5;border:1px solid rgba(244,63,94,.35)">Riot Vanguard</span>
-                            <span style="font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:20px;background:rgba(244,63,94,.12);color:#fca5a5;border:1px solid rgba(244,63,94,.35)">EasyAntiCheat</span>
-                            <span style="font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:20px;background:rgba(244,63,94,.12);color:#fca5a5;border:1px solid rgba(244,63,94,.35)">BattlEye</span>
-                            <span style="font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:20px;background:rgba(244,63,94,.12);color:#fca5a5;border:1px solid rgba(244,63,94,.35)">FACEIT</span>
-                            <span style="font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:20px;background:rgba(244,63,94,.12);color:#fca5a5;border:1px solid rgba(244,63,94,.35)">PunkBuster</span>
-                            <span style="font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:20px;background:rgba(244,63,94,.12);color:#fca5a5;border:1px solid rgba(244,63,94,.35)">GameGuard</span>
-                        </div>
-                    </div>
-
-                    <div class="module-card">
-                        <div class="module-accent" style="background: linear-gradient(90deg,#38bdf8,#2563eb)"></div>
-                        <span class="module-tag tag-live">YOUR CALL</span>
-                        <div class="module-title">Your tools stay full-speed</div>
-                        <div class="module-desc">
-                            App Hibernation only ever sleeps apps that are genuinely idle, and only
-                            the ones you opt in. An active build, your editor, or a running AI
-                            assistant keeps every core. Nothing is killed, everything restores in
-                            one click, and you can exclude any process by name.
-                        </div>
-                        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">
-                            <span style="font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:20px;background:rgba(56,189,248,.12);color:#7dd3fc;border:1px solid rgba(56,189,248,.35)">VS Code</span>
-                            <span style="font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:20px;background:rgba(56,189,248,.12);color:#7dd3fc;border:1px solid rgba(56,189,248,.35)">Claude</span>
-                            <span style="font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:20px;background:rgba(56,189,248,.12);color:#7dd3fc;border:1px solid rgba(56,189,248,.35)">Docker</span>
-                            <span style="font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:20px;background:rgba(56,189,248,.12);color:#7dd3fc;border:1px solid rgba(56,189,248,.35)">IntelliJ</span>
-                            <span style="font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:20px;background:rgba(56,189,248,.12);color:#7dd3fc;border:1px solid rgba(56,189,248,.35)">Node / npm</span>
-                            <span style="font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:20px;background:rgba(56,189,248,.12);color:#7dd3fc;border:1px solid rgba(56,189,248,.35)">git</span>
-                        </div>
-                    </div>
-
-                </div>
-
-                <p style="text-align:center;color:#8593a8;font-size:.9rem;margin-top:22px">
-                    Anti-cheat is blocked by rule. Idle apps sleep only if you opt in. Everything is one click to restore.
-                </p>
-            </div>
-        </section>
-
-        <!-- ══════════════════════════════════════════════════════
-             hck_GPT
-        ══════════════════════════════════════════════════════ -->
-        <section id="hckgpt" class="killer-section">
-            <div class="container">
-                <div class="section-header killer-header">
-                    <p class="section-eyebrow">Built-in assistant</p>
-                    <h2 class="section-title killer-title">
-                        hck_GPT: <span class="highlight-neon">9-Layer Logic</span>
-                    </h2>
-                    <p class="section-subtitle">Not an LLM API. Own local decision logic, fast, offline, specific.</p>
-                    <a class="lm-all" href="/features/hck-gpt/">More about it &rarr;</a>
-                </div>
-
-                <div class="two-col">
+                <div class="hp-safe">
                     <div>
-                        <div class="intents-chip">
-                            244 intents <span>- recognized query patterns, PL + EN</span>
-                        </div>
-
-                        <div class="gpt-layers">
-                            <div class="gpt-layer">
-                                <span class="layer-num">01</span>
-                                <span class="layer-name">Intent Recognition</span>
-                                <span class="layer-desc">244 intents: 119 in the trained classifier, the rest by rules → classification (EN + PL)</span>
-                            </div>
-                            <div class="gpt-layer">
-                                <span class="layer-num">02</span>
-                                <span class="layer-name">Context Classification</span>
-                                <span class="layer-desc">gaming / work / idle / thermal / voltage...</span>
-                            </div>
-                            <div class="gpt-layer">
-                                <span class="layer-num">03</span>
-                                <span class="layer-name">Live Hardware Query</span>
-                                <span class="layer-desc">queries real-time data from DeepMonitor</span>
-                            </div>
-                            <div class="gpt-layer">
-                                <span class="layer-num">04</span>
-                                <span class="layer-name">Session History Check</span>
-                                <span class="layer-desc">session min/max, previous anomalies</span>
-                            </div>
-                            <div class="gpt-layer">
-                                <span class="layer-num">05</span>
-                                <span class="layer-name">Stats &amp; Alerts Lookup</span>
-                                <span class="layer-desc">compares against your PC's learned norms</span>
-                            </div>
-                            <div class="gpt-layer">
-                                <span class="layer-num">06</span>
-                                <span class="layer-name">KB Profile Match</span>
-                                <span class="layer-desc">TDP, Tj_Max, hotspot for your CPU/GPU</span>
-                            </div>
-                            <div class="gpt-layer">
-                                <span class="layer-num">07</span>
-                                <span class="layer-name">Response Generation</span>
-                                <span class="layer-desc">answer with numbers, not generics</span>
-                            </div>
-                            <div class="gpt-layer">
-                                <span class="layer-num">08</span>
-                                <span class="layer-name">Action Suggestion</span>
-                                <span class="layer-desc">concrete action if something needs attention</span>
-                            </div>
-                            <div class="gpt-layer">
-                                <span class="layer-num">09</span>
-                                <span class="layer-name">Format &amp; Deliver</span>
-                                <span class="layer-desc">clean output in the chat panel</span>
-                            </div>
-                        </div>
-
-                        <p style="font-size:12px;color:#91a1ab;margin-top:8px;">
-                            Quick aliases in both languages, type "temp", "voltage", "gaming", "weekly", "fans" and you know immediately what's going on. No waiting.
-                        </p>
+                        <h2>What it will never do to your PC</h2>
+                        <ul>
+                        <li><b>Anti-cheat is never touched</b><span>Vanguard, EasyAntiCheat, BattlEye and FACEIT are left out of every optimization. It is a rule in the code, not a setting you have to find.</span></li>
+                        <li><b>You can go back</b><span>Services, startup entries and the power plan return with one click. Before a cleanup you see every file.</span></li>
+                        <li><b>Your conversations stay home</b><span>The assistant works on your PC. No account, no API key, no cloud model.</span></li>
+                        </ul>
                     </div>
-
-                    <div>
-                        <img src="assets/images/new_hckgpt_new inties.gif"
-                             alt="hck_GPT – 244 intents in action, query recognition"
-                             class="feature-screenshot-wide" loading="lazy"
-                             style="border-radius:10px;border:1px solid #1e2530;">
-                        <p style="font-size:11px;color:#91a1ab;margin-top:8px;text-align:center;font-style:italic;">
-                            244 intents, Polish and English, auto-detected per message
-                        </p>
-
-                        <div style="margin-top:24px">
-                            <img src="assets/images/new_hckgpt_chat.gif"
-                                 alt="hck_GPT – sample conversation, contextual answers"
-                                 class="feature-screenshot-wide" loading="lazy"
-                                 style="border-radius:10px;border:1px solid #1e2530;">
-                            <p style="font-size:11px;color:#91a1ab;margin-top:8px;text-align:center;font-style:italic;">
-                                Real conversation, data from your hardware, not the internet
-                            </p>
-                        </div>
+                    <div class="hp-get">
+                        <strong>Check your own PC</strong>
+                        <a href="/download/" class="cta-button primary"><span class="cta-icon-shape"></span>Download v1.9.8, free</a>
+                        <p>Microsoft Store or ZIP. Windows 10 and 11, about 100 MB, no account.</p>
+                        <a class="hp-more" href="/SECURITY_report.html">Is it safe? Check it yourself &rarr;</a>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- ══════════════════════════════════════════════════════
-             NEW IN 1.7.9
-        ══════════════════════════════════════════════════════ -->
-        <section id="v179" class="features-section" style="padding-top:0">
-            <div class="container">
-                <div class="section-header">
-                    <p class="section-eyebrow">Introduced in 1.7.9</p>
-                    <h2 class="section-title">Full-screen <span class="highlight-neon">control center</span></h2>
-                    <p class="section-subtitle">One click (⤢) and the dashboard rebuilds into a symmetric full-screen layout.</p>
-                </div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;">
-                    <div style="background:#0d1220;border:1px solid #1e2530;border-radius:10px;padding:18px;">
-                        <div style="font-size:11px;color:#a78bfa;font-weight:700;letter-spacing:1px;margin-bottom:6px;">MAXIMIZED VIEW MODE</div>
-                        <h3 style="font-size:15px;color:#e2e8f0;margin:0 0 8px;">TOP 8 processes on both sides, chart hub in the center</h3>
-                        <p style="font-size:12.5px;color:#91a1ab;margin:0;">
-                            Hardware cards grow into mini-charts with the component name
-                            ("CPU Intel64…", "RAM 7.9 GB") drawn inside the chart corner.
-                            Turbo Boost and Optimization Center docked at the bottom.
-                        </p>
-                    </div>
-                    <div style="background:#0d1220;border:1px solid #1e2530;border-radius:10px;padding:18px;">
-                        <div style="font-size:11px;color:#34d399;font-weight:700;letter-spacing:1px;margin-bottom:6px;">GAMING-HUD TOOLTIP</div>
-                        <h3 style="font-size:15px;color:#e2e8f0;margin:0 0 8px;">Hover. Pin. Watch the age tick.</h3>
-                        <p style="font-size:12.5px;color:#91a1ab;margin:0;">
-                            A translucent (72%) detail box follows your cursor over the chart.
-                            Click = PIN, styled like the hck_GPT strips: the tooltip docks to its bar,
-                            the sample age refreshes live, and the pin travels with the LIVE buffer.
-                        </p>
-                    </div>
-                    <div style="background:#0d1220;border:1px solid #1e2530;border-radius:10px;padding:18px;">
-                        <div style="font-size:11px;color:#f59e0b;font-weight:700;letter-spacing:1px;margin-bottom:6px;">HCK_GPT EVERYWHERE</div>
-                        <h3 style="font-size:15px;color:#e2e8f0;margin:0 0 8px;">Chat on MY PC and FAN DASHBOARD</h3>
-                        <p style="font-size:12.5px;color:#91a1ab;margin:0;">
-                            The assistant banner no longer disappears when you leave the dashboard,
-                            and the chat is taller in maximized mode (+12%, Maximize mode +35%).
-                            Under the hood: −1326 lines of dead code and a dozen resource leaks gone.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ══════════════════════════════════════════════════════
-             NEW IN 1.8.0, SMART LEARNING
-        ══════════════════════════════════════════════════════ -->
-        <section id="v180" class="features-section" style="padding-top:0">
-            <div class="container">
-                <div class="section-header">
-                    <p class="section-eyebrow">Introduced in 1.8.0</p>
-                    <h2 class="section-title">Smart Learning that <span class="highlight-green">actually accumulates</span></h2>
-                    <p class="section-subtitle">It learns YOUR machine over time, and now you can see exactly what it knows.</p>
-                    <a class="lm-all" href="/features/learning/">More about it &rarr;</a>
-                </div>
-
-                <img class="feature-screenshot-wide" src="assets/images/features/learning/learning-en-1095.webp" alt="Monitoring and Learning centre: active, 2,360 data points, health score 72 with thermal 90, memory 70, load 55, no anomalies. What PC Workman has learned: graphics card temperature per workload, idle 39 to 56 °C calibrated, light 45 to 61 °C calibrated, medium learning, heavy initializing, gaming 59 to 72 °C basic; voltage baselines need LibreHardwareMonitor; 100% learned, 148.2 hours observed." width="1095" height="530" loading="lazy" style="margin:0 0 20px">
-
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;">
-                    <div style="background:#0d1220;border:1px solid #1e2530;border-radius:10px;padding:18px;">
-                        <div style="font-size:11px;color:#34d399;font-weight:700;letter-spacing:1px;margin-bottom:6px;">WORKLOAD-AWARE TEMPS</div>
-                        <h3 style="font-size:15px;color:#e2e8f0;margin:0 0 8px;">82°C: normal while gaming, critical at idle</h3>
-                        <p style="font-size:12.5px;color:#91a1ab;margin:0;">
-                            Same number, opposite verdict. hck_GPT judges temperature against
-                            your learned norm for the current workload (z-score), not a hardcoded
-                            85°C cutoff, so it stops crying wolf during normal gaming.
-                        </p>
-                    </div>
-                    <div style="background:#0d1220;border:1px solid #1e2530;border-radius:10px;padding:18px;">
-                        <div style="font-size:11px;color:#a78bfa;font-weight:700;letter-spacing:1px;margin-bottom:6px;">LEARNING CENTER</div>
-                        <h3 style="font-size:15px;color:#e2e8f0;margin:0 0 8px;">See what it learned, live</h3>
-                        <p style="font-size:12.5px;color:#91a1ab;margin:0;">
-                            Per-workload training progress and learned ranges, voltage SPC baselines,
-                            a live PSU health score, and a ↻ Rebuild self-check that re-thinks from
-                            your data on the spot.
-                        </p>
-                    </div>
-                    <div style="background:#0d1220;border:1px solid #1e2530;border-radius:10px;padding:18px;">
-                        <div style="font-size:11px;color:#f59e0b;font-weight:700;letter-spacing:1px;margin-bottom:6px;">NEVER FORGETS</div>
-                        <h3 style="font-size:15px;color:#e2e8f0;margin:0 0 8px;">Welford accumulator</h3>
-                        <p style="font-size:12.5px;color:#91a1ab;margin:0;">
-                            Learning accumulates for the life of the install and survives 90-day
-                            data pruning, not a 14-day window. The longer it runs, the more it
-                            knows your hardware. <a href="guides/what-your-pc-learned/" style="color:#34d399;">How it works →</a>
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ══════════════════════════════════════════════════════
-             NEW IN 1.8.0, GAMING / IN-GAME OVERLAY
-        ══════════════════════════════════════════════════════ -->
-        <section id="v180-gaming" class="features-section" style="padding-top:0">
-            <div class="container">
-                <div class="section-header">
-                    <p class="section-eyebrow">Introduced in 1.8.0</p>
-                    <h2 class="section-title">An overlay that shows <span class="highlight-green">nothing until you choose</span></h2>
-                    <p class="section-subtitle">Every gaming tool decides what your overlay shows. This one starts empty, you drop in exactly what you want.</p>
-                    <a class="lm-all" href="/features/overlay/">More about it &rarr;</a>
-                </div>
-
-                <img class="feature-screenshot-wide" src="assets/images/features/overlay/overlay-en-700.webp" alt="In-game overlay: CPU 46% 71 °C, GPU 97% 68 °C 5.7 GB of VRAM, RAM 63%, FPS 144 with 1% low 69 and 0.1% low 42 underneath." width="700" height="200" loading="lazy" style="margin:0 0 20px">
-
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:20px;">
-                    <div style="background:#0d1220;border:1px solid #1e2530;border-radius:10px;padding:18px;">
-                        <div style="font-size:11px;color:#a78bfa;font-weight:700;letter-spacing:1px;margin-bottom:6px;">STARTS EMPTY</div>
-                        <h3 style="font-size:15px;color:#e2e8f0;margin:0 0 8px;">You choose what it shows</h3>
-                        <p style="font-size:12.5px;color:#91a1ab;margin:0;">
-                            Temps in one corner, FPS in another, nothing else. A glance when you
-                            want it, invisible when you don't, floating over borderless games
-                            without stealing focus.
-                        </p>
-                    </div>
-                    <div style="background:#0d1220;border:1px solid #1e2530;border-radius:10px;padding:18px;">
-                        <div style="font-size:11px;color:#34d399;font-weight:700;letter-spacing:1px;margin-bottom:6px;">3 READY LAYOUTS</div>
-                        <h3 style="font-size:15px;color:#e2e8f0;margin:0 0 8px;">Default · Compact · Pro</h3>
-                        <p style="font-size:12.5px;color:#91a1ab;margin:0;">
-                            In a hurry? Pick a preset and you're done. Or open Create Custom and
-                            build it row by row, each field a dropdown, no duplicates, with a live
-                            preview that matches the overlay 1:1.
-                        </p>
-                    </div>
-                    <div style="background:#0d1220;border:1px solid #1e2530;border-radius:10px;padding:18px;">
-                        <div style="font-size:11px;color:#f59e0b;font-weight:700;letter-spacing:1px;margin-bottom:6px;">KNOWS YOUR GAME</div>
-                        <h3 style="font-size:15px;color:#e2e8f0;margin:0 0 8px;">A hello when you launch</h3>
-                        <p style="font-size:12.5px;color:#91a1ab;margin:0;">
-                            PC Workman sees the game start and drops a one-second greeting in the
-                            corner, "Good luck at the tournament!" for CS2, "Breeding an albino
-                            today?" for Planet Zoo. 40+ games, two languages.
-                        </p>
-                    </div>
-                </div>
-
-                <img class="feature-screenshot-wide"
-                     src="assets/images/gaming-overlay-pressets.png"
-                     alt="The three PC Workman in-game overlay presets: Default, Compact and Pro"
-                     loading="lazy">
-            </div>
-        </section>
-
-        <!-- ══════════════════════════════════════════════════════
-             STATS & ALERTS + MINIMALISTIC
-        ══════════════════════════════════════════════════════ -->
-        <section id="v187" class="features-section" style="padding-top:0">
-            <div class="container">
-                <div class="section-header">
-                    <p class="section-eyebrow">Introduced in 1.8.5 to 1.8.7</p>
-                    <h2 class="section-title">Three answers other tools <span class="highlight-green">will not give you</span></h2>
-                    <p class="section-subtitle">Not more numbers. Three questions a monitor is usually silent about: will this part fit, what is actually holding my clocks back, and did that optimisation change anything at all.</p>
-                </div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:20px;">
-                    <div style="background:#0d1220;border:1px solid #1e2530;border-radius:10px;padding:18px;">
-                        <div style="font-size:11px;color:#a78bfa;font-weight:700;letter-spacing:1px;margin-bottom:6px;">UPGRADE READINESS</div>
-                        <div style="font-size:15px;color:#e6edf3;font-weight:600;margin-bottom:8px;">Will this CPU fit my board?</div>
-                        <p style="font-size:13px;color:#8b98a5;line-height:1.6;margin:0;">Type a planned purchase and get a verdict: fits, needs a BIOS update, or wrong socket with the full cost of the swap. 471 offline entries: 264 CPUs, 147 GPUs, 60 chipsets, plus 78 motherboards and RAM part numbers. It knows the traps a spec sheet hides, like a B460 board refusing an 11th-gen chip that shares its exact socket. No internet, nothing leaves your machine.</p>
-                    </div>
-                    <div style="background:#0d1220;border:1px solid #1e2530;border-radius:10px;padding:18px;">
-                        <div style="font-size:11px;color:#a78bfa;font-weight:700;letter-spacing:1px;margin-bottom:6px;">OVERCLOCK · HEADROOM LAB</div>
-                        <div style="font-size:15px;color:#e6edf3;font-weight:600;margin-bottom:8px;">A tab that refuses to overclock</div>
-                        <p style="font-size:13px;color:#8b98a5;line-height:1.6;margin:0;">There is no write path to your hardware, on purpose. It measures the headroom you already have and names the one thing the number-vomit tools never do: whether temperature, power, or nothing at all is holding your clocks back.</p>
-                    </div>
-                    <div style="background:#0d1220;border:1px solid #1e2530;border-radius:10px;padding:18px;">
-                        <div style="font-size:11px;color:#a78bfa;font-weight:700;letter-spacing:1px;margin-bottom:6px;">OPTIMIZATION RECEIPTS</div>
-                        <div style="font-size:15px;color:#e6edf3;font-weight:600;margin-bottom:8px;">No receipt, no claim</div>
-                        <p style="font-size:13px;color:#8b98a5;line-height:1.6;margin:0;">Every optimiser on the market says your PC is faster now. This one prints the numbers from both sides of the action: RAM 78 percent before, 61 after, and what it touched to get there. RAM Flush and TURBO both leave a receipt.</p>
-                    </div>
-                </div>
-                <p style="font-size:13px;color:#5b6b78;text-align:center;margin:0;">And since 1.8.7, hck_GPT answers a hard question with your live data, then offers the free guide that explains the whole problem.</p>
-            </div>
-        </section>
-
-        <section id="killer" class="features-section" style="padding-top:0">
-            <div class="container">
-
-                <!-- Stats & Alerts -->
-                <div style="margin-bottom:60px">
-                    <div class="section-header" style="text-align:left;margin-bottom:24px">
-                        <p class="section-eyebrow">Lifetime learning</p>
-                        <h2 class="section-title">Stats &amp; Alerts: <span class="highlight-green">A baseline from the first samples</span></h2>
-                    </div>
-
-                    <div class="two-col">
-                        <div>
-                            <p style="color:#91a1ab;font-size:14px;line-height:1.7;margin-bottom:16px">
-                                Every PC is different. An RTX 4070 in one build runs at 78°C, in another at 84°C,
-                                and both can be normal. PC Workman separates samples into five workload profiles
-                                and learns <em>your norm</em> independently for idle, light, medium, heavy and gaming.
-                            </p>
-                            <p style="color:#91a1ab;font-size:14px;line-height:1.7;margin-bottom:20px">
-                                A profile becomes usable after 20 real samples and reaches the calibrated level at
-                                200 or more. Until then, the app uses conservative fallback thresholds. Its Welford
-                                accumulators retain the learned statistics for the life of the installation, even
-                                after the oldest raw samples are pruned.
-                            </p>
-
-                            <div class="learning-bar">
-                                <div class="learning-bar-label">Example: learning CPU temp norm (i7-12700K)</div>
-                                <div style="font-size:13px;color:#e6eef6;margin:4px 0 8px">
-                                    Normal: 58–74°C &nbsp;·&nbsp; Boost peak: 89°C &nbsp;·&nbsp; Alert >91°C sustained
-                                </div>
-                                <div class="learning-bar-track">
-                                    <div class="learning-bar-fill" style="width:72%"></div>
-                                </div>
-                            </div>
-
-                            <div class="learning-bar">
-                                <div class="learning-bar-label">Example: learning 12V voltage norm</div>
-                                <div style="font-size:13px;color:#e6eef6;margin:4px 0 8px">
-                                    Normal: 11.94–12.06V &nbsp;·&nbsp; Alert at: &lt;11.7V or unnatural spike frequency</div>
-                                <div class="learning-bar-track">
-                                    <div class="learning-bar-fill" style="width:60%;background:linear-gradient(90deg,#ffd24a,#ff9c2b)"></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div>
-                            <div class="killer-grid" style="grid-template-columns:1fr;gap:12px">
-                                <div class="killer-card" style="padding:16px 20px">
-                                    <div class="killer-number" style="font-size:28px">01</div>
-                                    <h3 style="font-size:14px;margin:6px 0">Natural temperature drift</h3>
-                                    <p style="font-size:12px;color:#91a1ab">Steady +3–5°C over several weeks = signal to replace thermal paste. Detected before CPU starts throttling.</p>
-                                </div>
-                                <div class="killer-card" style="padding:16px 20px">
-                                    <div class="killer-number" style="font-size:28px">02</div>
-                                    <h3 style="font-size:14px;margin:6px 0">Unnatural voltage spikes</h3>
-                                    <p style="font-size:12px;color:#91a1ab">Median, MAD and Nelson rules find deviations from the rail's own baseline. A recurring safe pattern can decay into a new normal.</p>
-                                </div>
-                                <div class="killer-card" style="padding:16px 20px">
-                                    <div class="killer-number" style="font-size:28px">03</div>
-                                    <h3 style="font-size:14px;margin:6px 0">Five workload contexts</h3>
-                                    <p style="font-size:12px;color:#91a1ab">A gaming temperature is not judged like an idle temperature. Every context has its own sample count, mean and learned range.</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Minimalistic View Mode -->
+        <section id="hckgpt" class="hp">
+            <div class="container hp-gpt">
                 <div>
-                    <div class="section-header" style="text-align:left;margin-bottom:20px">
-                        <p class="section-eyebrow">Compact mode</p>
-                        <h2 class="section-title">Minimalistic <span class="highlight-red">View Mode</span></h2>
-                    </div>
-
-                    <div class="two-col">
-                        <div>
-                            <img src="assets/images/PCWorkman-minimalistic-view-mode.gif"
-                                 alt="PC_Workman Minimalistic View Mode – compact monitor"
-                                 class="feature-screenshot-wide" loading="lazy">
-                        </div>
-                        <div>
-                            <p style="color:#91a1ab;font-size:14px;line-height:1.7;margin-bottom:16px">
-                                Compact display mode, smaller window, key metrics on top.
-                                Originally considered the main look of PC_Workman, it stepped aside
-                                for the full expanded view with 5 modules and a richer UI.
-                            </p>
-
-                            <div class="minimal-notice">
-                                <div class="minimal-notice-label">// STATUS, stable, lower priority</div>
-                                <p>
-                                    Minimalistic View works reliably, it runs hck_GPT, TURBO suite, and all monitoring features
-                                    in a compact always-on-top window. Not actively extended right now;
-                                    the main development focus is on the expanded view and the current roadmap.
-                                    A fuller rebuild remains planned.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
+                    <p class="hp-eyebrow">hck_GPT</p>
+                    <h2>Ask normally. It answers with <span class="highlight-neon">your numbers</span></h2>
+                    <p>“Should I buy more RAM or a new card?” is a question about your PC, not about the internet. hck_GPT reads your last days of use and answers from them. Ask “why” and it shows where the answer came from.</p>
+                    <details class="hp-details"><summary>How it gets to an answer</summary><ol><li><b>Understands the question.</b> 244 intents in Polish and English: 119 in a trained classifier, the rest by rules.</li><li><b>Checks what the PC is doing.</b> A game, work or idle.</li><li><b>Reads live values.</b> Temperatures, load, memory and processes.</li><li><b>Compares with history.</b> This session, earlier anomalies and the range learned on this PC.</li><li><b>Adds the limits of your parts.</b> The rated power and the maximum temperature of your processor and card.</li><li><b>Answers with numbers.</b> If something needs doing, it proposes one step and waits for your yes.</li></ol></details>
+                    <a class="hp-more" href="/features/hck-gpt/">More real conversations &rarr;</a>
                 </div>
+                <a class="hp-shot" href="/features/hck-gpt/" tabindex="-1"><img src="/assets/images/features/hck-gpt/ans/en-ram-or-gpu.webp" width="996" height="279" alt="hck_GPT answering: more RAM or a new graphics card, from six days of real use" loading="lazy" decoding="async"></a>
             </div>
         </section>
 
-        <!-- ══════════════════════════════════════════════════════
-             COMPARISON
-        ══════════════════════════════════════════════════════ -->
-        <section id="comparison" class="comparison-section">
+        <section id="gems" class="hp">
             <div class="container">
-                <div class="section-header">
-                    <p class="section-eyebrow">Comparison</p>
-                    <h2 class="section-title">PC_Workman <span class="highlight-red">vs</span> Competition</h2>
-                    <p class="section-subtitle">MSI Afterburner, HWMonitor, GPU Tweak, GeForce Experience, HWInfo</p>
-                    <a class="lm-all" href="/alternatives/">Honest comparisons, one per tool &rarr;</a>
-                </div>
-
-                <div class="comparison-table-wrapper">
-                    <table class="comparison-table">
-                        <thead>
-                            <tr>
-                                <th>Feature</th>
-                                <th class="competitor">MSI AB</th>
-                                <th class="competitor">HWMonitor</th>
-                                <th class="competitor">GPU Tweak</th>
-                                <th class="competitor">GFE</th>
-                                <th class="competitor">HWInfo</th>
-                                <th class="winner">PC_Workman</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><strong>AI assistant (local)</strong></td>
-                                <td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td>
-                                <td class="winner-cell">✅ <span class="winner-note">hck_GPT, 244 intents, offline</span></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Ghost Driver Detection</strong></td>
-                                <td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td>
-                                <td class="winner-cell">✅ <span class="winner-note">pnputil /connected, v1.7.7</span></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Learns your PC's norms</strong></td>
-                                <td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td>
-                                <td class="winner-cell">✅ <span class="winner-note">a baseline per workload</span></td>
-                            </tr>
-                            <tr>
-                                <td><strong>TURBO mode (4 functions toggle)</strong></td>
-                                <td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td>
-                                <td class="winner-cell">✅ <span class="winner-note">RAM + Plan + Services + Guard</span></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Explains spike causes</strong></td>
-                                <td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td>
-                                <td class="winner-cell">✅ <span class="winner-note">with AI context</span></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Fan curve control</strong></td>
-                                <td>✅</td><td>❌</td><td>✅</td><td>❌</td><td>❌</td>
-                                <td class="winner-cell">◐ <span class="winner-note">Fan Dashboard, a planner for now</span></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Weekly Report / history</strong></td>
-                                <td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>Partial</td>
-                                <td class="winner-cell">✅ <span class="winner-note">charts, insight cards</span></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Suspicious process detection</strong></td>
-                                <td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td>
-                                <td class="winner-cell">✅ <span class="winner-note">automatic</span></td>
-                            </tr>
-                            <tr>
-                                <td><strong>One-click optimization + revert</strong></td>
-                                <td>❌</td><td>❌</td><td>Limited</td><td>Limited</td><td>❌</td>
-                                <td class="winner-cell">✅ <span class="winner-note">full undo</span></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Requires login</strong></td>
-                                <td>❌</td><td>❌</td><td>❌</td><td>✅ 😒</td><td>❌</td>
-                                <td class="winner-cell">❌ <span class="winner-note">privacy</span></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Open Source</strong></td>
-                                <td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td>
-                                <td class="winner-cell">✅ <span class="winner-note">GitHub GPL-3.0</span></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="comparison-cta">
-                    <p class="comparison-note"><span class="note-highlight"></span> The only alternative with local AI that learns <strong>your</strong> PC</p>
-                    <a href="https://github.com/HuckleR2003/PC_Workman_HCK" class="cta-button primary" target="_blank" rel="noopener">
-                        Check it on GitHub
+                <header class="hp-head">
+                    <h2>Small things you <span class="highlight-green">would not expect</span></h2>
+                    <p>These are the parts I am most fond of.</p>
+                </header>
+                <div class="gm">
+                    <a class="gm-c gm-wide" href="/features/drivers/">
+                        <div class="gm-t"><h3>The card you no longer have is still here</h3>
+                        <p>You changed the graphics card years ago. Its driver stayed in Windows, and Device Manager hides it. PC Workman compares what Windows remembers with what is really plugged in.</p></div>
+                        <div class="gm-term" aria-hidden="true"><i>Windows remembers</i><span>GeForce RTX 3050</span><span>GeForce GT 1030</span><i>plugged in</i><span class="ok">GeForce RTX 3050</span><span class="no">GeForce GT 1030 <b>ghost</b></span></div>
+                    </a>
+                    <a class="gm-c" href="/features/turbo/">
+                        <div class="gm-rec" aria-hidden="true"><b>RECEIPT</b><span><i>RAM before</i><i>78%</i></span><span><i>RAM after</i><i>61%</i></span><em>example</em></div>
+                        <h3>No receipt, no promise</h3>
+                        <p>Every optimizer says the PC is faster now. This one prints the numbers from both sides and lists what it touched.</p>
+                    </a>
+                    <a class="gm-c" href="/features/games/">
+                        <div class="gm-toast" aria-hidden="true"><b>Good luck at the tournament!</b><span>CS2 launched.</span></div>
+                        <h3>It says hello to your game</h3>
+                        <p>313 games, and every one has its own greeting. Planet Zoo asks if you are breeding an albino today.</p>
+                    </a>
+                    <a class="gm-c" href="/features/overclock/">
+                        <div class="gm-zero" aria-hidden="true"><b>0</b><span>settings written, ever</span></div>
+                        <h3>The overclocking tab that refuses to overclock</h3>
+                        <p>It only measures, and then says what holds your clocks: heat, the power limit, or nothing at all.</p>
+                    </a>
+                    <a class="gm-c" href="/features/upgrade-readiness/">
+                        <div class="gm-trap" aria-hidden="true"><span>LGA1200</span><b>=</b><span>LGA1200</span><em>and still no</em></div>
+                        <h3>Same socket, wrong processor</h3>
+                        <p>A B460 board will not take an 11th-generation Intel, although the socket matches. It knows traps like this before you pay.</p>
+                    </a>
+                    <a class="gm-c gm-wide gm-flip" href="/features/time-travel/">
+                        <div class="gm-t"><h3>A gap in the chart also says something</h3>
+                        <p>Most monitors leave an empty space when nothing was recorded. Here you read why: switched off, asleep, or a sudden shutdown you should look into.</p></div>
+                        <div class="gm-gap" aria-hidden="true"><i style="--h:42%"></i><i style="--h:58%"></i><i style="--h:50%"></i><u class="off">off · 14 h</u><i style="--h:38%"></i><i style="--h:62%"></i><i style="--h:70%"></i><u class="cut">sudden shutdown</u><i style="--h:34%"></i><i style="--h:48%"></i><i style="--h:44%"></i></div>
                     </a>
                 </div>
             </div>
         </section>
 
-        <!-- ══════════════════════════════════════════════════════
-             STORY
-        ══════════════════════════════════════════════════════ -->
-        <section id="story" class="story-section">
+        <section id="features-deep" class="hp">
             <div class="container">
-                <div class="section-header">
-                    <p class="section-eyebrow">Build in Public</p>
-                    <h2 class="section-title">My Journey <span class="highlight-neon">Solo Dev</span></h2>
-                    <p class="section-subtitle">Authentic story, no startup glamour</p>
-                </div>
-
-                <div class="story-content">
-                    <div class="story-text">
-                        <h3>From Job Loss to a Developer Contract</h3>
-                        <p>
-                            December 22nd I lost my job in the Netherlands. Came back to Poland with one thing, <strong>determination</strong>
-                            to build something of my own. PC_Workman is being built on a 2014 laptop
-                            that regularly hits <strong>90°C+</strong>. Not waiting for perfect hardware, <strong>building now</strong>.
-                        </p>
-                        <p>
-                            No VC money and no team. Building in public since 2025, late-night refactoring,
-                            and every line of code solving a real problem. From the first dashboard to a
-                            Microsoft Store product, 119 hck_GPT intents, 648 process definitions and 973 tests in the current source suite.
-                        </p>
-                        <p>
-                            Since then: a convenience store, three weeks as an international driver, welding plastics,
-                            and from July 2026 a <strong>taxi in Radom</strong>, ten to twelve hours a day, with everything on this
-                            site built in the evenings around it. On <strong>1 December 2026</strong> I signed my first contract as a
-                            junior developer. The projects continue, in the evenings, as before.
-                            <a href="/blog/from-taxi-to-developer/" style="color:#facc15;font-weight:700;">From a taxi to a developer contract &rarr;</a>
-                        </p>
-                        <blockquote class="story-quote">
-                            "Constraint breeds creativity. The old laptop taught me to optimize every feature.
-                            That's the same experience PC_Workman gives its users."
-                        </blockquote>
-
-                        <div class="story-cta-box">
-                            <h4><span class="newsletter-icon"></span> Release updates</h4>
-                            <p><strong>No pretend newsletter.</strong> New builds and full release notes are published on GitHub.</p>
-                            <a class="newsletter-link" href="https://github.com/HuckleR2003/PC_Workman_HCK/releases"
-                               target="_blank" rel="noopener">Follow GitHub Releases &rarr;</a>
+                <header class="hp-head">
+                    <h2>Sixteen short stories, <span class="highlight-green">one after another</span></h2>
+                    <p>Click the one you like and it opens. Where another program is better, it says so.</p>
+                </header>
+                <div class="st" id="stories" role="group" aria-label="Stories about PC Workman"><script>document.currentScript.parentNode.classList.add("is-js")</script>
+                    <div class="st-stage">
+                        <div class="st-deck">
+                        <article class="st-a is-on" id="story-time-travel">
+                            <div class="st-img"><img src="/assets/images/features/time-travel/time-travel-en-1200.webp" srcset="/assets/images/features/time-travel/time-travel-en-600.webp 600w, /assets/images/features/time-travel/time-travel-en-1200.webp 1200w" sizes="(max-width: 900px) 92vw, 640px" width="1200" height="738" alt="Activity Memory: months of processor, memory and graphics card history" loading="lazy" decoding="async"></div>
+                            <div class="st-t">
+                                <span class="st-k">Feature</span>
+                                <h3>What was my PC doing yesterday at 21:00?</h3>
+                                <p class="st-tease">A PC never slows down while you are watching Task Manager. It does it on Friday, in the middle of a game.</p>
+                                <div class="st-full"><p>PC Workman writes the history down by itself: every minute for the last 7 days, every hour for 90 days and one point a day for good. You go back to the moment it stuttered and see which program did it.</p><p>It also answers the harder question: is this PC really slower than half a year ago, or does it only feel that way?</p><p class="st-vs"><b>And other programs?</b> Performance Monitor can record any Windows counter, once you set it up. Task Manager remembers about a minute. Here the history starts on its own and goes back months.</p>
+                                    <a class="hp-more" href="/features/time-travel/">Everything about this feature &rarr;</a></div>
+                                <button type="button" class="st-open">Read on</button>
+                            </div>
+                        </article>
+                        <article class="st-a" id="story-processes">
+                            <div class="st-img"><img src="/assets/images/features/process-center/process-center-en-1200.webp" srcset="/assets/images/features/process-center/process-center-en-600.webp 600w, /assets/images/features/process-center/process-center-en-1200.webp 1200w" sizes="(max-width: 900px) 92vw, 640px" width="1200" height="738" alt="Process Center: every process with a description and advice" loading="lazy" decoding="async"></div>
+                            <div class="st-t">
+                                <span class="st-k">Feature</span>
+                                <h3>What is svchost.exe, and can I close it?</h3>
+                                <p class="st-tease">239 processes were running on my PC when I took this picture. Not one of them was worth a closer look.</p>
+                                <div class="st-full"><p>648 processes are described in plain words: what it is, who makes it, whether you can close it and what happens if you do. Next to the load right now you see the 7-day average, so a program that was busy once is not blamed for everything.</p><p>It also watches for impostors: a svchost.exe started from the wrong folder, or a name one letter away from a Windows one.</p><p class="st-vs"><b>And other programs?</b> Process Explorer goes deeper than anyone, down to every handle and a VirusTotal check. PC Workman answers the question most people have: what is this, and can it go?</p>
+                                    <a class="hp-more" href="/features/process-center/">Everything about this feature &rarr;</a></div>
+                                <button type="button" class="st-open">Read on</button>
+                            </div>
+                        </article>
+                        <article class="st-a" id="story-cleanup">
+                            <div class="st-img"><img src="/assets/images/features/cleanup/cleanup-window-en-1200.webp" srcset="/assets/images/features/cleanup/cleanup-window-en-600.webp 600w, /assets/images/features/cleanup/cleanup-window-en-1200.webp 1200w" sizes="(max-width: 900px) 92vw, 640px" width="1200" height="738" alt="Cleanup after a scan: every place with its size and files" loading="lazy" decoding="async"></div>
+                            <div class="st-t">
+                                <span class="st-k">Feature</span>
+                                <h3>A cleaner that decides what not to delete</h3>
+                                <p class="st-tease">Most cleaners show you how much they found. This one shows you every file first.</p>
+                                <div class="st-full"><p>It looks into 28 known places and nowhere else. Files from the last 24 hours stay, open programs are skipped, passwords and browsing history are never touched. Downloads and the Recycle Bin are never ticked for you.</p><p>Then it explains the rest of the full drive: the hibernation file, WinSxS, an old Windows, a forgotten game, each with what to do about it. On my PC it went through 1.13 million files in 50 seconds.</p><p class="st-vs"><b>And other programs?</b> CCleaner supports more programs and can clean on a schedule. PC Workman knows fewer places on purpose and has no registry cleaning at all, not even as an option.</p>
+                                    <a class="hp-more" href="/features/cleanup/">Everything about this feature &rarr;</a></div>
+                                <button type="button" class="st-open">Read on</button>
+                            </div>
+                        </article>
+                        <article class="st-a is-life" id="story-the-alarm">
+                            <div class="st-img"><img src="/assets/images/marcin/at-the-desk-hackernoon.webp" width="1200" height="900" alt="Marcin at the desk where PC Workman is made, bumping fists with one of the dogs" loading="lazy" decoding="async"></div>
+                            <div class="st-t">
+                                <span class="st-k">From life</span>
+                                <h3>I built the alarm I never had</h3>
+                                <p class="st-tease">Twelve volts become 11.9, then 11.8. Every reading is still within the norm, so nothing raises an alarm.</p>
+                                <div class="st-full"><p>That is how a power supply ages. It is also how I went out, over almost three years after school. There was no day when something broke. One day I looked at the number and it was simply wrong.</p><p>So PC Workman does not only ask whether the voltage is within the norm. It learns what is usual for your power supply and looks for a slow drift, with simple statistics from 1984. Of all its parts, this one is about me.</p>
+                                    <a class="hp-more" href="/blog/the-man-who-got-himself-back_en.html">The whole article &rarr;</a></div>
+                                <button type="button" class="st-open">Read on</button>
+                            </div>
+                        </article>
+                        <article class="st-a" id="story-startup">
+                            <div class="st-img"><img src="/assets/images/features/startup-manager/startup-en-1200.webp" srcset="/assets/images/features/startup-manager/startup-en-600.webp 600w, /assets/images/features/startup-manager/startup-en-1200.webp 1200w" sizes="(max-width: 900px) 92vw, 640px" width="1200" height="738" alt="Startup Manager: every entry with a recommendation and a reason" loading="lazy" decoding="async"></div>
+                            <div class="st-t">
+                                <span class="st-k">Feature</span>
+                                <h3>Keep it, delay it or switch it off</h3>
+                                <p class="st-tease">“High impact” is not advice. The program you open first every morning can be heavy and still worth keeping.</p>
+                                <div class="st-full"><p>Every entry gets one of three answers, with a reason. Steam does not need to start with Windows, and OneDrive works just as well when it starts later. You also see how many seconds of processor time each one took at the last starts, measured on your PC.</p><p>Nothing is deleted. It is switched off the same way Task Manager does it, and one button brings it back.</p><p class="st-vs"><b>And other programs?</b> Autoruns sees far more and is the right tool for hunting malware. Task Manager does not show programs started by Task Scheduler. PC Workman shows them and says which can go.</p>
+                                    <a class="hp-more" href="/features/startup-manager/">Everything about this feature &rarr;</a></div>
+                                <button type="button" class="st-open">Read on</button>
+                            </div>
+                        </article>
+                        <article class="st-a" id="story-services">
+                            <div class="st-img"><img src="/assets/images/features/services-manager/services-en-1200.webp" srcset="/assets/images/features/services-manager/services-en-600.webp 600w, /assets/images/features/services-manager/services-en-1200.webp 1200w" sizes="(max-width: 900px) 92vw, 640px" width="1200" height="738" alt="Services Manager: groups, questions and locked services" loading="lazy" decoding="async"></div>
+                            <div class="st-t">
+                                <span class="st-k">Feature</span>
+                                <h3>It asks if you have a printer before it stops printing</h3>
+                                <p class="st-tease">Lists on the internet tell everyone to switch off the same services. Also people with a printer.</p>
+                                <div class="st-full"><p>Here you answer six questions first, among them Bluetooth, printing, Xbox and remote desktop. Only then it says what you can stop. The 43 services people really ask about are explained, one sentence each.</p><p>33 services are locked in the code, whatever you click: networking, sound, the firewall, the graphics driver. The state from before is saved, so one click takes you back.</p><p class="st-vs"><b>And other programs?</b> The Windows Services window shows every service with every setting, and gives no advice. PC Workman shows the ones that matter and tells you what each one does.</p>
+                                    <a class="hp-more" href="/features/services-manager/">Everything about this feature &rarr;</a></div>
+                                <button type="button" class="st-open">Read on</button>
+                            </div>
+                        </article>
+                        <article class="st-a" id="story-overlay">
+                            <div class="st-img"><img src="/assets/images/features/overlay/overlay-en-700.webp" width="700" height="200" alt="The overlay with load, temperatures and frames per second (demo values)" loading="lazy" decoding="async"></div>
+                            <div class="st-t">
+                                <span class="st-k">Feature</span>
+                                <h3>Only the numbers you want to see in a game</h3>
+                                <p class="st-tease">Three numbers in a corner, or nine. The overlay never takes the focus away from the game.</p>
+                                <div class="st-full"><p>Load, temperature, clock, memory and frames per second, each part in its own colour. You pick from 11 values or take a ready set. It works on NVIDIA, AMD and Intel.</p><p>When the game ends, load and temperatures do not disappear. They are in the history, so tomorrow you can check how hot that evening was.</p><p class="st-vs"><b>And other programs?</b> RivaTuner works in exclusive full screen and draws a frame time graph; for tuning frame by frame, keep it. This overlay works in windowed and borderless games and reads the frame rate from RivaTuner when it is running.</p>
+                                    <a class="hp-more" href="/features/overlay/">Everything about this feature &rarr;</a></div>
+                                <button type="button" class="st-open">Read on</button>
+                            </div>
+                        </article>
+                        <article class="st-a" id="story-games">
+                            <div class="st-img"><img src="/assets/images/blog/1-9-8/learn-games-1100.webp" srcset="/assets/images/blog/1-9-8/learn-games-600.webp 600w, /assets/images/blog/1-9-8/learn-games-1100.webp 1100w" sizes="(max-width: 900px) 92vw, 640px" width="1100" height="402" alt="What PC Workman learned about the games on this PC, and what limits each one" loading="lazy" decoding="async"></div>
+                            <div class="st-t">
+                                <span class="st-k">Feature</span>
+                                <h3>Which game works your PC the hardest?</h3>
+                                <p class="st-tease">It knows 313 games, whichever launcher you use, and remembers every evening.</p>
+                                <div class="st-full"><p>For every session it keeps how long you played and what the processor and the card were doing, with their temperatures. After a few evenings it can tell you what holds a game back. On my PC 7 Days to Die always stops at the same thing: the memory.</p><p>Minutes spent in a game are learned separately. That is why 82 °C in a game and 82 °C on an empty desktop are two different answers.</p><p class="st-vs"><b>And other programs?</b> Steam counts the hours. PC Workman adds what your PC was going through in that time, also in games from outside Steam.</p>
+                                    <a class="hp-more" href="/features/games/">Everything about this feature &rarr;</a></div>
+                                <button type="button" class="st-open">Read on</button>
+                            </div>
+                        </article>
+                        <article class="st-a is-life" id="story-one-payment">
+                            <div class="st-img"><img src="/assets/images/history/scaling-laws.webp" width="1200" height="675" alt="Scaling Laws, the game made next to PC Workman" loading="lazy" decoding="async"></div>
+                            <div class="st-t">
+                                <span class="st-k">From life</span>
+                                <h3>The fundraiser I had already written off</h3>
+                                <p class="st-tease">Eleven days with a counter at zero. After about the fourth I stopped looking at it.</p>
+                                <div class="st-full"><p>Next to PC Workman I make a game, Scaling Laws, about running an AI lab. Putting a game on Steam costs a hundred dollars. I started a fundraiser and told my girlfriend it would do nothing.</p><p>On 30 September, at half past six in the morning, before a twelve-hour shift, I opened my email. Someone I had never spoken to had covered the whole amount in one payment.</p>
+                                    <a class="hp-more" href="/blog/the-fund-i-wrote-off/">The whole article &rarr;</a></div>
+                                <button type="button" class="st-open">Read on</button>
+                            </div>
+                        </article>
+                        <article class="st-a" id="story-drivers">
+                            <div class="st-img"><img src="/assets/images/features/drivers/drivers-en-1095.webp" srcset="/assets/images/features/drivers/drivers-en-600.webp 600w, /assets/images/features/drivers/drivers-en-1095.webp 1095w" sizes="(max-width: 900px) 92vw, 640px" width="1095" height="588" alt="Setup and Drivers: driver age and devices that are gone" loading="lazy" decoding="async"></div>
+                            <div class="st-t">
+                                <span class="st-k">Feature</span>
+                                <h3>An old driver is not always a problem</h3>
+                                <p class="st-tease">A USB driver from 2017 is fine. A graphics driver from two years ago in a new game is not.</p>
+                                <div class="st-full"><p>So the age is judged separately for each kind of device, instead of shouting “outdated” at everything. The page also finds drivers of devices that are long gone. On my PC there were 14.</p><p>It then sends you to the safe source: Windows Update, NVIDIA or AMD.</p><p class="st-vs"><b>And other programs?</b> Driver updaters install files from their own database, and that is a risk PC Workman does not take. Device Manager shows only the date, and old devices only after you switch on a hidden option.</p>
+                                    <a class="hp-more" href="/features/drivers/">Everything about this feature &rarr;</a></div>
+                                <button type="button" class="st-open">Read on</button>
+                            </div>
+                        </article>
+                        <article class="st-a" id="story-stability">
+                            <div class="st-img"><img src="/assets/images/features/stability-tests/stability-tests-en-1095.webp" srcset="/assets/images/features/stability-tests/stability-tests-en-600.webp 600w, /assets/images/features/stability-tests/stability-tests-en-1095.webp 1095w" sizes="(max-width: 900px) 92vw, 640px" width="1095" height="323" alt="A finished stability test with a verdict in plain words (demo data)" loading="lazy" decoding="async"></div>
+                            <div class="st-t">
+                                <span class="st-k">Feature</span>
+                                <h3>A stress test that ends with a sentence</h3>
+                                <p class="st-tease">“Stable, but 12 °C above this PC's normal for the same load: check the cooler.”</p>
+                                <div class="st-full"><p>This is the kind of result you get. The processor, the memory and the drives work under a steady, realistic load, while temperature and clock are watched every second.</p><p>The result is compared with what is usual for your PC, so it means something for you and not for an average computer.</p><p class="st-vs"><b>And other programs?</b> Prime95 and OCCT push harder and longer; for overclocking, use them. PC Workman answers the everyday question: is this PC fine under the work I give it?</p>
+                                    <a class="hp-more" href="/features/stability-tests/">Everything about this feature &rarr;</a></div>
+                                <button type="button" class="st-open">Read on</button>
+                            </div>
+                        </article>
+                        <article class="st-a" id="story-false-sensors">
+                            <div class="st-img"><img src="/assets/images/features/deepmonitor/sensors-en-600.webp" width="600" height="230" alt="DeepMonitor marking a 127 °C reading as a false sensor (demo data)" loading="lazy" decoding="async"></div>
+                            <div class="st-t">
+                                <span class="st-k">Feature</span>
+                                <h3>127 °C on the motherboard, and nothing is burning</h3>
+                                <p class="st-tease">Many boards report sensors that nothing is connected to. People start pricing a new board because of them.</p>
+                                <div class="st-full"><p>DeepMonitor recognises a reading that cannot be true, marks it, says why, and keeps it out of the alerts and out of what it learns. From several processor temperatures it picks the one to trust, and uses that one everywhere.</p><p>It is the question the big programs leave to you: which of these three hundred numbers should I look at?</p><p class="st-vs"><b>And other programs?</b> HWiNFO reads almost every sensor on almost every board, and for one rare voltage it is the tool to use. PC Workman shows fewer numbers and tells you what they mean.</p>
+                                    <a class="hp-more" href="/blog/the-question-none-of-them-answers/">The whole article &rarr;</a></div>
+                                <button type="button" class="st-open">Read on</button>
+                            </div>
+                        </article>
+                        <article class="st-a" id="story-network">
+                            <div class="st-img"><img src="/assets/images/features/network-test/network-test-en-1095.webp" srcset="/assets/images/features/network-test/network-test-en-600.webp 600w, /assets/images/features/network-test/network-test-en-1095.webp 1095w" sizes="(max-width: 900px) 92vw, 640px" width="1095" height="305" alt="The network test in the hck_GPT chat (demo measurement)" loading="lazy" decoding="async"></div>
+                            <div class="st-t">
+                                <span class="st-k">Feature</span>
+                                <h3>Is it the router or the provider?</h3>
+                                <p class="st-tease">A speed test tells you how fast it is. It does not tell you whom to call.</p>
+                                <div class="st-full"><p>Ask hck_GPT “why is my internet slow” and it checks the road step by step: your router, the DNS, and what is behind them. You get one of ten answers, for example that your network is fine and it is time to call the provider.</p><p>Only at the end it asks whether to measure the speed. If you say no, it does not.</p><p class="st-vs"><b>And other programs?</b> Speedtest picks servers, keeps a history and measures upload in detail; for “how fast is my plan”, use it. PC Workman answers “why does it not work right now”.</p>
+                                    <a class="hp-more" href="/features/network-test/">Everything about this feature &rarr;</a></div>
+                                <button type="button" class="st-open">Read on</button>
+                            </div>
+                        </article>
+                        <article class="st-a" id="story-fans">
+                            <div class="st-img"><img src="/assets/images/features/fan-dashboard/fan-dashboard-en-1200.webp" srcset="/assets/images/features/fan-dashboard/fan-dashboard-en-600.webp 600w, /assets/images/features/fan-dashboard/fan-dashboard-en-1200.webp 1200w" sizes="(max-width: 900px) 92vw, 640px" width="1200" height="738" alt="Fan Dashboard on a PC without fan sensors" loading="lazy" decoding="async"></div>
+                            <div class="st-t">
+                                <span class="st-k">Feature</span>
+                                <h3>No sensor? Then it says: no sensor</h3>
+                                <p class="st-tease">My own PC does not report fan speeds to Windows. It would be easy to draw a number there.</p>
+                                <div class="st-full"><p>Instead the page says so. You can plan a fan curve by dragging its points, save it as a profile and export it, next to the temperature history of your PC.</p><p>It does not drive the fans yet, and that is written on it too.</p><p class="st-vs"><b>And other programs?</b> The program Fan Control drives case fans today, with many kinds of curves; if you need that now, take it. MSI Afterburner does it for the graphics card.</p>
+                                    <a class="hp-more" href="/features/fan-dashboard/">Everything about this feature &rarr;</a></div>
+                                <button type="button" class="st-open">Read on</button>
+                            </div>
+                        </article>
+                        <article class="st-a" id="story-pc-map">
+                            <div class="st-img"><img src="/assets/images/features/pc-map/pc-map-en-1095.webp" srcset="/assets/images/features/pc-map/pc-map-en-600.webp 600w, /assets/images/features/pc-map/pc-map-en-1095.webp 1095w" sizes="(max-width: 900px) 92vw, 640px" width="1095" height="540" alt="PC Map: the parts of a real desktop coloured by temperature" loading="lazy" decoding="async"></div>
+                            <div class="st-t">
+                                <span class="st-k">Feature</span>
+                                <h3>Look inside without a screwdriver</h3>
+                                <p class="st-tease">This is a drawing of my own PC. One stick of memory, because that is how many I have.</p>
+                                <div class="st-full"><p>The map is drawn from what is really inside: the number of memory sticks, the graphics card, the NVMe and SATA drives. The colours show which part is warm now, or which one has been warm for the whole week.</p><p>Click a part and its history opens. On a laptop the program draws a laptop.</p><p class="st-vs"><b>And other programs?</b> HWiNFO lists every component in more detail. The map is for a person who wants to see what they have and which part gets warm.</p>
+                                    <a class="hp-more" href="/features/pc-map/">Everything about this feature &rarr;</a></div>
+                                <button type="button" class="st-open">Read on</button>
+                            </div>
+                        </article>
+                        <article class="st-a is-life" id="story-why-free">
+                            <div class="st-img"><img src="/blog/forty-eight-days/img/selfie-with-the-dogs.webp" width="1400" height="1050" alt="Marcin at home with his two dogs" loading="lazy" decoding="async"></div>
+                            <div class="st-t">
+                                <span class="st-k">From life</span>
+                                <h3>Why PC Workman is free</h3>
+                                <p class="st-tease">In two years all of this brought me about 700 zł. Counted per hour, it is not worth writing down.</p>
+                                <div class="st-full"><p>Before the program there was a shop, and it taught me that I cannot talk people into buying things. I can make a tool that solves something real, give it away and say honestly what it does not do.</p><p>What came back is worth more to me: testers, over two hundred emails, people who cheer every week without being asked. There is no account, there are no ads, and the code is open under GPL-3.0.</p>
+                                    <a class="hp-more" href="/blog/from-taxi-to-developer/">The whole article &rarr;</a></div>
+                                <button type="button" class="st-open">Read on</button>
+                            </div>
+                        </article>
                         </div>
+                        <button type="button" class="st-arrow prev" aria-label="Previous story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
+                        <button type="button" class="st-arrow next" aria-label="Next story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button>
+                        <div class="st-bar"><span class="st-no">1 / 16</span><button type="button" class="st-close">Close</button></div>
                     </div>
-
-                    <div class="story-posts">
-                        <h4>Latest Updates</h4>
-                        <div class="post-embed">
-                            <div class="post-header">
-                                <span class="post-author">CHANGELOG</span>
-                                <span class="post-date">29 November 2026</span>
-                            </div>
-                            <p class="post-content">
-                                v1.9.8 What It Learned: Monitoring &amp; Learning rebuilt as one panel with views (Learning
-                                centre, Your day, Games, Stability, Programs, Everything), each workload's normal in the middle
-                                of its learning bar, three 24-hour charts, a most-played ranking and what holds each game back.
-                                A new minimal mode: measured or "--". Every answer checked before release against real data
-                                and Event Viewer. 1003 tests, all green.
-                                <a href="/blog/pc-workman-1-9-8-what-it-learned/" style="color:#a78bfa;">What it learned &rarr;</a>
-                            </p>
-                        </div>
-                        <div class="post-embed">
-                            <div class="post-header">
-                                <span class="post-author">CHANGELOG</span>
-                                <span class="post-date">28 November 2026</span>
-                            </div>
-                            <p class="post-content">
-                                v1.9.7 Know Your PC: one health score with snapshots to compare, a Turbo Boost page that can turn
-                                on by itself for games, the motherboard, slots and RAM sticks read from part numbers, 264 CPUs and
-                                147 GPUs in the advisor, GPU load on AMD and Intel too, history gaps drawn as banners (off, asleep,
-                                sudden shutdown), 313 games and 648 processes. hck_GPT understands many more questions and knows
-                                22 new subjects. 973 tests, all green.
-                                <a href="/blog/pc-workman-1-9-7-know-your-pc/" style="color:#a78bfa;">What is new in 1.9.7 &rarr;</a>
-                            </p>
-                        </div>
-                        <div class="post-embed">
-                            <div class="post-header">
-                                <span class="post-author">CHANGELOG</span>
-                                <span class="post-date">22 November 2026</span>
-                            </div>
-                            <p class="post-content">
-                                v1.9.3 PC Cleanup Overhaul: Cleanup 2.0 (28 places, disk analysis, free space history,
-                                duplicates to the Recycle Bin), real Stability Tests with a verdict, DeepMonitor that recognises
-                                false sensors, 1% and 0.1% low FPS, game profiles, the startup cost of every entry, and hck_GPT proposing a change and making it after your yes, with UNDO for every decision. 840 tests, all green.
-                                <a href="/features/cleanup/" style="color:#a78bfa;">Cleanup 2.0 &rarr;</a>
-                            </p>
-                        </div>
-                        <div class="post-embed">
-                            <div class="post-header">
-                                <span class="post-author">CHANGELOG</span>
-                                <span class="post-date">21 November 2026</span>
-                            </div>
-                            <p class="post-content">
-                                v1.9.2: Cleanup (known places only, every file shown first, no registry),
-                                Process Center with 7-day averages, a network test in hck_GPT, the rebuilt
-                                PC Map, 228 games recognised and the Health Report. 705 tests, all green.
-                                <a href="/features/" style="color:#a78bfa;">Every feature, one page each &rarr;</a>
-                            </p>
-                        </div>
-                        <div class="post-embed">
-                            <div class="post-header">
-                                <span class="post-author">@hck_lab</span>
-                                <span class="post-date">8 August 2026</span>
-                            </div>
-                            <p class="post-content">
-                                v1.8.7: hck_GPT rebuilt around guided flows and a conversation
-                                director, links to the 23 published guides from inside the chat,
-                                TURBO now prints a before and after receipt, and the process
-                                library grew from 485 to 521 entries. 316 tests, all green.
-                            </p>
-                        </div>
-                        <div class="post-embed">
-                            <div class="post-header">
-                                <span class="post-author">@hck_lab</span>
-                                <span class="post-date">22 July 2026</span>
-                            </div>
-                            <p class="post-content">
-                                v1.8.5: Upgrade Readiness with a 330-part offline compatibility database,
-                                a rebuilt Fan Dashboard, My PC re-entry in 1–17 ms and a test suite
-                                expanded from 21 to 194 tests.
-                            </p>
-                        </div>
-                        <div class="post-embed">
-                            <div class="post-header">
-                                <span class="post-author">@hck_lab</span>
-                                <span class="post-date">6 July 2026</span>
-                            </div>
-                            <p class="post-content">
-                                v1.8.2: fixes for critical freezes, administrator elevation and UI scaling,
-                                plus another hck_GPT expansion.
-                            </p>
-                        </div>
-                        <div class="post-embed">
-                            <div class="post-header">
-                                <span class="post-author">@hck_lab</span>
-                                <span class="post-date">1 July 2026</span>
-                            </div>
-                            <p class="post-content">
-                                PC Workman reached the Microsoft Store. Installation no longer requires
-                                unpacking a ZIP, and updates pass through the Store certification process.
-                            </p>
-                        </div>
+                    <div class="st-tabs">
+                        <button type="button" class="is-on" aria-pressed="true">Yesterday at 21:00</button>
+                        <button type="button" aria-pressed="false">What is this process?</button>
+                        <button type="button" aria-pressed="false">Cleanup you can read</button>
+                        <button type="button" class="is-life" aria-pressed="false">The alarm I never had</button>
+                        <button type="button" aria-pressed="false">What starts with Windows</button>
+                        <button type="button" aria-pressed="false">Six questions first</button>
+                        <button type="button" aria-pressed="false">Numbers in the game</button>
+                        <button type="button" aria-pressed="false">It knows your games</button>
+                        <button type="button" class="is-life" aria-pressed="false">6:30 in the morning</button>
+                        <button type="button" aria-pressed="false">Drivers without panic</button>
+                        <button type="button" aria-pressed="false">A test with an answer</button>
+                        <button type="button" aria-pressed="false">127 °C that is not there</button>
+                        <button type="button" aria-pressed="false">Slow internet</button>
+                        <button type="button" aria-pressed="false">A page that admits it</button>
+                        <button type="button" aria-pressed="false">A map of your PC</button>
+                        <button type="button" class="is-life" aria-pressed="false">Why it is free</button>
                     </div>
+                    <button type="button" class="st-play" data-play="Play" data-pause="Pause">Pause</button>
                 </div>
+                <p class="hp-center"><a class="cta-button secondary" href="/features/">All 21 features &rarr;</a></p>
             </div>
+            <script src="/assets/js/stories.js?v=20261212" defer></script>
+        </section>
 
-            <!-- TIME TRAVEL timeline (2026-12-05) -->
-            <div class="container tt-wrap" id="timeline">
-                <style>
-                    .tt-wrap { margin:3.2rem auto 0; max-width:1040px; }
-                    .tt-head { text-align:center; margin-bottom:1.6rem; }
-                    .tt-head .tt-eyebrow { font-family:'JetBrains Mono',monospace; font-size:.74rem; letter-spacing:2px; text-transform:uppercase; color:#facc15; }
-                    .tt-head h3 { font-size:1.7rem; font-weight:900; color:#fff; margin:.35rem 0 .4rem; }
-                    .tt-head p { color:#9ca3af; margin:0; }
-                    .tt-legend { display:flex; justify-content:center; gap:1.2rem; flex-wrap:wrap; font-size:.82rem; color:#9ca3af; margin:.8rem 0 0; }
-                    .tt-legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:.35rem; vertical-align:middle; }
-                    .tt { position:relative; list-style:none; margin:0; padding:0; }
-                    .tt::before { content:""; position:absolute; left:50%; top:0; bottom:0; width:2px; background:linear-gradient(#f87171,#a3e635 45%,#facc15); transform:translateX(-1px); opacity:.55; }
-                    .tt li { position:relative; width:50%; padding:0 2rem .9rem 0; box-sizing:border-box; text-align:right; }
-                    .tt li:nth-child(even) { margin-left:50%; padding:0 0 .9rem 2rem; text-align:left; }
-                    .tt li::after { content:""; position:absolute; top:.9rem; right:-7px; width:12px; height:12px; border-radius:50%; background:#0a0b0e; border:2px solid var(--tt,#9ca3af); }
-                    .tt li:nth-child(even)::after { right:auto; left:-7px; }
-                    .tt .tt-card { display:inline-block; text-align:left; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.08); border-left:3px solid var(--tt,#9ca3af); border-radius:12px; padding:.7rem .95rem; max-width:440px; }
-                    .tt .tt-when { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:1.2px; text-transform:uppercase; color:var(--tt,#9ca3af); margin-bottom:.2rem; }
-                    .tt .tt-what { display:block; color:#d1d5db; font-size:.93rem; line-height:1.5; }
-                    .tt .life { --tt:#f87171; } .tt .code { --tt:#a3e635; } .tt .sig { --tt:#facc15; }
-                    .tt li.today .tt-card { background:linear-gradient(135deg,rgba(250,204,21,.16),rgba(250,204,21,.04)); border:1px solid rgba(250,204,21,.6); box-shadow:0 0 34px rgba(250,204,21,.18); }
-                    .tt li.today::after { background:#facc15; box-shadow:0 0 14px rgba(250,204,21,.8); }
-                    .tt li.today .tt-what { color:#fff; font-weight:600; }
-                    .tt-cta { text-align:center; margin-top:1.4rem; }
-                    .tt-ph { float:right; width:52px; height:52px; object-fit:cover; border-radius:8px; margin:0 0 .3rem .7rem; border:1px solid rgba(255,255,255,.14); }
-                    .tt li:nth-child(even) .tt-ph { float:left; margin:0 .7rem .3rem 0; }
-                    .tt li.today .tt-ph { width:84px; height:84px; border-color:rgba(250,204,21,.7); }
-                    .tt-cta a + a { margin-left:.6rem; border-color:rgba(255,255,255,.25); color:#fff; }
-                    .tt-cta a img { width:22px; height:22px; border-radius:50%; vertical-align:-6px; margin-right:.45rem; }
-                    .tt-cta a { display:inline-block; padding:.65rem 1.2rem; border-radius:999px; border:1px solid rgba(250,204,21,.6); color:#fde047; font-weight:700; text-decoration:none; }
-                    .tt-cta a:hover { background:rgba(250,204,21,.1); }
-                    @media (max-width:760px) {
-                        .tt::before { left:8px; }
-                        .tt li, .tt li:nth-child(even) { width:100%; margin-left:0; padding:0 0 .9rem 1.8rem; text-align:left; }
-                        .tt li::after, .tt li:nth-child(even)::after { left:2px; right:auto; }
-                    }
-                </style>
-                <div class="tt-head">
-                    <span class="tt-eyebrow">Time travel</span>
-                    <h3>From a school without AI to a signed contract</h3>
-                    <p>Every date can be checked against the changelogs, the commits and my posts.</p>
-                    <div class="tt-legend"><span><i style="background:#f87171"></i>life took the lead</span><span><i style="background:#a3e635"></i>the code did</span><span><i style="background:#facc15"></i>a signal from outside</span></div>
+        <section id="comparison" class="hp">
+            <div class="container">
+                <header class="hp-head">
+                    <h2>Already using something else?</h2>
+                    <p>Start with what the other tool does better. You can also use both.</p>
+                </header>
+                <div class="hp-vss">
+                        <a class="hp-vs" href="/alternatives/hwinfo/"><h3>HWiNFO</h3><p><i>Better at</i> the most sensors on Windows, logging and alerts</p><p class="is-us"><i>PC Workman</i> one temperature to trust, your own normal, months of history</p></a>
+                        <a class="hp-vs" href="/alternatives/msi-afterburner/"><h3>MSI Afterburner</h3><p><i>Better at</i> overclocking, card fan curves and the RTSS overlay</p><p class="is-us"><i>PC Workman</i> the whole PC, and whether heat or power holds your clocks</p></a>
+                        <a class="hp-vs" href="/alternatives/ccleaner/"><h3>CCleaner</h3><p><i>Better at</i> many supported apps and scheduled cleaning</p><p class="is-us"><i>PC Workman</i> every file shown first, no registry, what fills the rest of the disk</p></a>
+                        <a class="hp-vs" href="/alternatives/hwmonitor/"><h3>HWMonitor</h3><p><i>Better at</i> tiny, instant, wide sensor support</p><p class="is-us"><i>PC Workman</i> the same readings with an explanation and history</p></a>
                 </div>
-                <ol class="tt">
-                    <li class="life"><span class="tt-card"><span class="tt-when">Nov 2022 · last year of school</span><span class="tt-what">ChatGPT comes out. School never once says "artificial intelligence". I decide it has already replaced me.</span></span></li>
-                    <li class="life"><span class="tt-card"><span class="tt-when">2023 to 2025</span><span class="tt-what">Almost three years of going out. Adulthood comes too fast.</span></span></li>
-                    <li class="life"><span class="tt-card"><span class="tt-when">Early 2025</span><span class="tt-what">HuckHub, a shop that never launched. Cheap marketing is not for me. I start writing in public.</span></span></li>
-                    <li class="code"><span class="tt-card"><img class="tt-ph" src="/blog/forty-eight-days/img/warehouse-forklift.webp" alt="The warehouse in the Netherlands" width="52" height="52" loading="lazy" decoding="async"><span class="tt-when">June 2025</span><span class="tt-what">First lines of PC Workman, on a 2014 laptop, after warehouse shifts in the Netherlands.</span></span></li>
-                    <li class="code"><span class="tt-card"><span class="tt-when">27 Oct 2025</span><span class="tt-what">PC Workman 1.0.0, the first changelog entry.</span></span></li>
-                    <li class="life"><span class="tt-card"><span class="tt-when">22 Dec 2025</span><span class="tt-what">Let go three days before Christmas, with the apartment. That night: rebuild number four.</span></span></li>
-                    <li class="code"><span class="tt-card"><span class="tt-when">Mar 2026</span><span class="tt-what">Three posts a week begin: Monday, Wednesday, Friday.</span></span></li>
-                    <li class="sig"><span class="tt-card"><span class="tt-when">Jun 2026</span><span class="tt-what">pcworkman.dev goes live. #1 trending on HackerNoon.</span></span></li>
-                    <li class="sig"><span class="tt-card"><span class="tt-when">1 Jul 2026</span><span class="tt-what">PC Workman on the Microsoft Store.</span></span></li>
-                    <li class="life"><span class="tt-card"><img class="tt-ph" src="/blog/eleven-months/img/taxi-337.webp" alt="The taxi in Radom" width="52" height="52" loading="lazy" decoding="async"><span class="tt-when">28 Jul 2026</span><span class="tt-what">Back to the taxi in Radom, ten to twelve hours a day. Code at night.</span></span></li>
-                    <li class="code"><span class="tt-card"><span class="tt-when">2 Aug 2026</span><span class="tt-what">First commit of Scaling Laws, a tycoon game about an AI lab.</span></span></li>
-                    <li class="sig"><span class="tt-card"><span class="tt-when">30 Sep 2026</span><span class="tt-what">A stranger covers the whole Steam fee in one payment.</span></span></li>
-                    <li class="sig"><span class="tt-card"><span class="tt-when">Oct 2026</span><span class="tt-what">A message from someone who had seen my work. I had not applied there.</span></span></li>
-                    <li class="code"><span class="tt-card"><span class="tt-when">Nov 2026</span><span class="tt-what">PC Workman 1.9.x: Cleanup 2.0, a learning centre, 1,003 tests.</span></span></li>
-                    <li class="sig"><span class="tt-card"><span class="tt-when">30 Nov 2026</span><span class="tt-what">"i got a job as a junior developer :)" travels further than anything I had posted.</span></span></li>
-                    <li class="sig today"><span class="tt-card"><img class="tt-ph" src="/assets/images/marcin/warsaw-after-signing-thumb.webp" alt="Marcin in Warsaw after signing" width="52" height="52" loading="lazy" decoding="async"><span class="tt-when">1 Dec 2026</span><span class="tt-what">A train to Warsaw. My first contract as a junior developer, signed.</span></span></li>
-                </ol>
-                <div class="tt-cta"><a href="/blog/from-taxi-to-developer/">The whole story, with every date &rarr;</a><a href="/blog/profile.html#timetravel"><img src="/assets/images/marcin/marcin-avatar.webp" alt="" width="22" height="22">More about me &rarr;</a></div>
+                <p class="hp-center"><a class="hp-more" href="/alternatives/">All eight comparisons &rarr;</a></p>
             </div>
         </section>
 
-        <!-- ══════════════════════════════════════════════════════
-             BLOG
-        ══════════════════════════════════════════════════════ -->
-        <section id="blog" class="blog-section">
-            <style>
-                .bl2-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin-top:28px; }
-                .bl2-card {
-                    display:block; border:1px solid transparent; border-radius:14px; padding:20px;
-                    color:inherit; text-decoration:none; transition:transform .15s, box-shadow .2s;
-                }
-                .bl2-card:hover { transform:translateY(-4px); box-shadow:0 14px 38px rgba(0,0,0,.5); text-decoration:none; }
-                .bl2-mon { background:linear-gradient(#0c1116,#0c1116) padding-box, linear-gradient(150deg, rgba(0,217,255,.45), rgba(30,37,48,.9) 55%) border-box; }
-                .bl2-wed { background:linear-gradient(#12100a,#12100a) padding-box, linear-gradient(150deg, rgba(255,215,0,.45), rgba(30,37,48,.9) 55%) border-box; }
-                .bl2-fri { background:linear-gradient(#0a1310,#0a1310) padding-box, linear-gradient(150deg, rgba(0,255,153,.45), rgba(30,37,48,.9) 55%) border-box; }
-                .bl2-story { background:linear-gradient(#110d14,#110d14) padding-box, linear-gradient(150deg, rgba(167,139,250,.5), rgba(30,37,48,.9) 55%) border-box; }
-                .bl2-day { font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:3px 10px; border-radius:999px; display:inline-block; }
-                .bl2-card h3 { font-size:16px; color:#e6eef6; margin:12px 0 8px; }
-                .bl2-card p { font-size:12.5px; color:#91a1ab; line-height:1.6; margin:0 0 12px; }
-                .bl2-num { font-family:'JetBrains Mono',monospace; font-size:11px; color:#5a6a78; }
-                .bl2-num b { color:#e6eef6; }
-                .bl2-go { font-family:'JetBrains Mono',monospace; font-size:12px; display:inline-block; margin-top:10px; }
-                .bl2-cta {
-                    display:inline-block; margin-top:26px; font-family:'JetBrains Mono',monospace; font-weight:700;
-                    font-size:13px; color:#0a0a0a; padding:12px 28px; border-radius:10px;
-                    background:linear-gradient(135deg,#00FF99,#00D9FF); text-decoration:none;
-                }
-                .bl2-cta:hover { filter:brightness(1.12); text-decoration:none; }
-
-                .land-teaser { max-width:620px; margin:22px auto 0; display:flex; flex-direction:column; gap:10px; }
-                .lt-row { display:flex; align-items:center; gap:14px; background:#0c1018; border:1px solid #1e2530; border-radius:12px; padding:12px 16px; text-decoration:none; transition:border-color .2s, transform .15s; }
-                .lt-row:hover { transform:translateX(3px); text-decoration:none; }
-                .lt-mon:hover{border-color:rgba(0,217,255,.45);} .lt-wed:hover{border-color:rgba(255,215,0,.45);} .lt-fri:hover{border-color:rgba(0,255,153,.45);}
-                .lt-badge { font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; padding:4px 9px; border-radius:999px; white-space:nowrap; }
-                .lt-body { flex:1; min-width:0; }
-                .lt-series { font-family:'JetBrains Mono',monospace; font-size:10px; color:#5a6a78; }
-                .lt-body h4 { font-size:13px; color:#e6eef6; margin:2px 0 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-                .lt-go { font-family:'JetBrains Mono',monospace; font-size:11px; white-space:nowrap; }
-
-                /* The Receipt: one standout link to the silent-failures essay */
-                .receipt-link {
-                    position:relative; display:block; text-decoration:none;
-                    max-width:620px; margin:18px auto 0; padding:18px 22px 26px;
-                    background:linear-gradient(180deg,#150a0c 0%,#0b0708 100%);
-                    border:1px solid rgba(192,24,42,.40); border-left:3px solid #c0182a;
-                    clip-path:polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
-                    transition:border-color .18s ease, transform .18s ease, background .18s ease;
-                }
-                .receipt-link:hover { transform:translateY(-2px); text-decoration:none;
-                    border-color:rgba(163,230,53,.45); border-left-color:#a3e635;
-                    background:linear-gradient(180deg,#181012 0%,#0d0a0b 100%); }
-                .receipt-link .rl-tag { display:block; font-family:'JetBrains Mono',monospace; font-size:10px;
-                    letter-spacing:2px; text-transform:uppercase; color:#e11d2f; margin-bottom:8px; }
-                .receipt-link .rl-tag b { color:#a3e635; font-weight:700; }
-                .receipt-link .rl-title { display:block; font-size:17px; font-weight:700; color:#e6eef6; line-height:1.3; margin-bottom:6px; }
-                .receipt-link .rl-sub { display:block; font-size:12.5px; color:#91a1ab; line-height:1.6; }
-                .receipt-link .rl-go { display:inline-block; margin-top:12px; font-family:'JetBrains Mono',monospace;
-                    font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:#a3e635; }
-                .receipt-link .rl-stamp { position:absolute; top:16px; right:20px; font-family:'JetBrains Mono',monospace;
-                    font-size:9px; letter-spacing:3px; text-transform:uppercase; color:rgba(224,29,47,.9);
-                    border:1px solid rgba(192,24,42,.5); padding:4px 9px; transform:rotate(-6deg);
-                    transition:color .18s ease, border-color .18s ease, transform .18s ease; }
-                .receipt-link:hover .rl-stamp { color:#a3e635; border-color:rgba(163,230,53,.55); transform:rotate(-6deg) scale(1.05); }
-                .receipt-link::after { content:""; position:absolute; left:18px; right:18px; bottom:11px; height:2px;
-                    background:repeating-linear-gradient(90deg, rgba(192,24,42,.55) 0 6px, transparent 6px 12px); }
-                .receipt-link:hover::after { background:repeating-linear-gradient(90deg, rgba(163,230,53,.55) 0 6px, transparent 6px 12px); }
-                @media (max-width:560px) { .receipt-link .rl-stamp { display:none; } .receipt-link .rl-title { font-size:15px; } }
-            </style>
+        <section id="story" class="hp">
             <div class="container">
-                <div class="section-header">
-                    <p class="section-eyebrow">Build in public · MON, WED, FRI, every week</p>
-                    <h2 class="section-title">Blog: <span class="highlight-green">behind the build</span></h2>
-                    <p class="section-subtitle">Real numbers, real bugs, real decisions. Three series, zero sugar-coating.</p>
+                <div class="hp-story">
+                    <a class="hp-photo" href="/blog/from-taxi-to-developer/" tabindex="-1"><img src="/assets/images/marcin/warsaw-after-signing-thumb.webp" alt="Marcin Firmuga in Warsaw after signing the first developer contract" loading="lazy" decoding="async"></a>
+                    <div>
+                        <p class="hp-eyebrow">Who makes it</p>
+                        <h2>One person, <span class="highlight-neon">in the evenings</span></h2>
+                        <p>No team and no investors. There was a laptop from 2014 that reached 94 °C, a warehouse, a shop, a repair shop and a taxi, and one rule: every number is measured, marked as an estimate, or not there at all.</p>
+                        <p>I am Marcin, I am 23. On 1 December 2026 I signed my first contract as a junior developer. PC Workman goes on, in the evenings, as before.</p>
+                        <a class="hp-more" href="/blog/from-taxi-to-developer/">From a taxi to a developer contract &rarr;</a>
+                    </div>
                 </div>
+            </div>
+        </section>
 
-                                                <div class="land-teaser">
-                    <a class="lt-row lt-mon" href="blog/monday-grind-blueprint/">
-                        <span class="lt-badge" style="color:#00D9FF;background:rgba(0,217,255,.1);">Monday</span>
-                        <span class="lt-body"><span class="lt-series">Monday Grind Blueprint &middot; #13</span><h4>Every Gaming Tool Picks Your Overlay. Mine Starts Empty.</h4></span>
-                        <span class="lt-go" style="color:#00D9FF;">Full series &rarr;</span>
-                    </a>
-                    <a class="lt-row lt-wed" href="blog/wednesday-code-autopsy/">
-                        <span class="lt-badge" style="color:#FFD700;background:rgba(255,215,0,.1);">Wednesday</span>
-                        <span class="lt-body"><span class="lt-series">Wednesday Code Autopsy &middot; #14</span><h4>My AI Had a Brain - It Just Couldn't Reach It</h4></span>
-                        <span class="lt-go" style="color:#FFD700;">Full series &rarr;</span>
-                    </a>
-                    <a class="lt-row lt-fri" href="blog/friday-shipped-scarred/">
-                        <span class="lt-badge" style="color:#00FF99;background:rgba(0,255,153,.1);">Friday</span>
-                        <span class="lt-body"><span class="lt-series">Friday Shipped & Scarred &middot; #14</span><h4>Microsoft Store Said No - Over a Blurry Icon and the Wrong Link</h4></span>
-                        <span class="lt-go" style="color:#00FF99;">Full series &rarr;</span>
-                    </a>
+        <section id="timeline" class="hp tv">
+            <div class="container">
+                <header class="hp-head">
+                    <p class="hp-eyebrow">Time travel</p>
+                    <h2>Before the first commit, <span class="highlight-neon">and everything after</span></h2>
+                    <p>PC Workman keeps the history of your computer. This is its own.</p>
+                </header>
+                <div class="vr">
+                    <input type="radio" name="ver" id="ver0" class="vr-r"><input type="radio" name="ver" id="ver1" class="vr-r"><input type="radio" name="ver" id="ver2" class="vr-r"><input type="radio" name="ver" id="ver3" class="vr-r" checked>
+                    <div class="vr-shots">
+                        <figure class="vr-s"><img src="/assets/images/history/pcw-1-5-0.webp" width="977" height="574" alt="PC Workman 1.5.0, 7 December 2025" loading="lazy" decoding="async"><figcaption>Big colourful buttons, the first live bars, and a black hole in the middle where the chart was going to be. It called itself Your PC Masterdude.</figcaption></figure>
+                        <figure class="vr-s"><img src="/assets/images/history/pcw-1-7-1.webp" width="1160" height="574" alt="PC Workman 1.7.1, 10 April 2026" loading="lazy" decoding="async"><figcaption>After 52 days without a release, up to three weeks of them on the road with only a phone. The chart came alive, the menu moved to the left and the red hck_GPT bar appeared at the bottom.</figcaption></figure>
+                        <figure class="vr-s"><img src="/assets/images/history/pcw-1-8-0.webp" width="1160" height="574" alt="PC Workman 1.8.0, 22 June 2026" loading="lazy" decoding="async"><figcaption>It stops judging heat by one fixed limit and compares it with what is normal for your PC. Nine days later it is on the Microsoft Store.</figcaption></figure>
+                        <figure class="vr-s"><img src="/assets/images/history/pcw-1-9-8.webp" width="1296" height="640" alt="PC Workman 1.9.8, 29 November 2026" loading="lazy" decoding="async"><figcaption>The same idea, a different program: 1,003 tests, 313 games, 648 processes explained and an assistant that answers in two languages.</figcaption></figure>
+                    </div>
+                    <div class="vr-stops" role="presentation"><label for="ver0"><b>1.5.0</b><span>7 December 2025</span></label><label for="ver1"><b>1.7.1</b><span>10 April 2026</span></label><label for="ver2"><b>1.8.0</b><span>22 June 2026</span></label><label for="ver3"><b>1.9.8</b><span>29 November 2026</span></label></div>
                 </div>
+                <p class="tv-legend"><span class="life">life was leading</span><span class="code">code was leading</span><span class="sign">a signal from outside</span></p>
+                <div class="tv-acts">
+                    <div class="tv-act">
+                        <div class="tv-side"><div class="tv-pin"><span class="tv-y">2022 - 2025</span><h3>Before there was a program</h3><figure><img src="/assets/images/history/warehouse.webp" width="438" height="664" alt="The warehouse in the Netherlands, 2025" loading="lazy" decoding="async"><figcaption>The warehouse in the Netherlands, 2025</figcaption></figure></div></div>
+                        <ol class="tv-l">
+                            <li class="life"><time>30 November 2022</time><h4>My last class</h4><p>ChatGPT comes out. The websites that took me five hours at school take it fifteen minutes. I decide it has replaced me before I even started.</p></li>
+                            <li class="life"><time>After school</time><h4>Twelve dead projects</h4><p>Almost three years of slowly going out, like a battery. None of them died at the hard start. All of them died at seventy to eighty-five percent, where the thing works on your PC and showing it to anyone feels impossible.</p></li>
+                            <li class="code"><time>Early 2025</time><h4>A shop that never opened</h4><p>HuckHub was going to sell very few things, each one checked first. It taught me that I cannot write adverts, and it left one rule: recommend nothing you have not checked. That rule still runs the parts database in PC Workman.</p></li>
+                            <li class="life"><time>Spring 2025</time><h4>23,847 steps</h4><p>A warehouse in Venlo. Fifteen to twenty kilometres on foot per shift. That number is from one day, from my phone.</p></li>
+                        </ol>
+                    </div>
+                    <div class="tv-act">
+                        <div class="tv-side"><div class="tv-pin"><span class="tv-y">VI - XII 2025</span><h3>The thirteenth project</h3><figure><img src="/assets/images/history/doors.webp" width="700" height="520" alt="Everything I owned, by the door, 22 December 2025" loading="lazy" decoding="async"><figcaption>Everything I owned, by the door, 22 December 2025</figcaption></figure></div></div>
+                        <ol class="tv-l">
+                            <li class="code"><time>June 2025, 11 pm</time><h4>The first lines</h4><p>After a ten-hour shift, on my girlfriend's laptop from 2014. It reaches 77 °C before I open the editor. The idea fits in one sentence: do not tell me the processor is at 87%, tell me that Chrome takes 43 of it.</p></li>
+                            <li class="code"><time>Summer 2025</time><h4>Windows 95 having a panic attack</h4><p>That is how the first version looked. Emoji everywhere, endless scrolling. It worked and I was proud of it for two weeks, until I used it like a normal person.</p></li>
+                            <li class="code"><time>Autumn 2025</time><h4>29 features nobody ever saw</h4><p>Built and thrown away. 39,000 lines became 24,000. One of them drove the fans by itself: one bad curve can damage hardware, so I deleted it all. That is why the Fan Dashboard only plans today.</p></li>
+                            <li class="code"><time>27 October 2025</time><h4>PC Workman 1.0.0</h4><p>The first entry in the changelog. The numbers on the screen were still made up, and the changelog says so.</p></li>
+                            <li class="sign"><time>8 November 2025</time><h4>The repository goes public</h4><p>Five months after the first lines. Almost everything above happened before anyone could see it.</p></li>
+                            <li class="life"><time>22 December 2025</time><h4>Three days before Christmas</h4><p>I lose the job, and the flat with it. That night I open the laptop and start rebuild number four. At two there is toast and an energy drink, at three I am deleting whole parts of the program, at five the new core runs.</p></li>
+                        </ol>
+                    </div>
+                    <div class="tv-act">
+                        <div class="tv-side"><div class="tv-pin"><span class="tv-y">I - VII 2026</span><h3>Out into the world</h3><figure><img src="/assets/images/history/welding.webp" width="520" height="585" alt="Welding plastics by day, June 2026" loading="lazy" decoding="async"><figcaption>Welding plastics by day, June 2026</figcaption></figure></div></div>
+                        <ol class="tv-l">
+                            <li class="code"><time>January 2026</time><h4>The best hours</h4><p>Home, no job. The only month when the program got my best hours instead of the last ones, and the commit log shows it.</p></li>
+                            <li class="sign"><time>April 2026</time><h4>A stranger checks everything</h4><p>Someone downloads the program and, before running it, puts the whole code through a security audit. Then I get the results. Clean. The stranger becomes a tester.</p></li>
+                            <li class="life"><time>June 2026</time><h4>A good weld is boring</h4><p>By day I weld plastics in a repair shop. Nobody remembers a good weld because it looked clever, only because half a year later the part still holds. I know no better description of good code.</p></li>
+                            <li class="sign"><time>1 July 2026</time><h4>Microsoft Store</h4><p>A year earlier this was the last line of a roadmap, written by someone who did not believe it.</p></li>
+                        </ol>
+                    </div>
+                    <div class="tv-act">
+                        <div class="tv-side"><div class="tv-pin"><span class="tv-y">VII - XII 2026</span><h3>Today</h3><figure><img src="/assets/images/history/taxi.webp" width="700" height="640" alt="3:37 in the taxi. The code came after." loading="lazy" decoding="async"><figcaption>3:37 in the taxi. The code came after.</figcaption></figure></div></div>
+                        <ol class="tv-l">
+                            <li class="life"><time>28 July 2026</time><h4>Behind the wheel</h4><p>A taxi in Radom, ten to twelve hours a day. The program gets what is left of the night.</p></li>
+                            <li class="code"><time>2 August 2026</time><h4>A second project</h4><p>The first commit of <a href="/hck-labs/scaling-laws/">Scaling Laws</a>, a game about running an AI lab. In September a stranger covers its whole Steam fee in one payment.</p></li>
+                            <li class="code"><time>November 2026</time><h4>60+ countries</h4><p>Cleanup written from scratch, one panel with everything it has learned, one score for the health of the PC. Six releases in two weeks.</p></li>
+                            <li class="sign"><time>1 December 2026</time><h4>The train to Warsaw</h4><p>My first contract as a junior developer, signed. I come home with a work laptop in my backpack, and in the evenings I sit down to PC Workman, as always.</p></li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="tv-end">
+                    <p>From October 2025 on, you can check every version in the changelog. The earlier dates are from my memory, and I would rather say so.</p>
+                    <p><a class="hp-more" href="/blog/fourteen-months/">Month by month, with the costs &rarr;</a><a class="hp-more" href="/blog/before-the-app/">The shop that is gone &rarr;</a><a class="hp-more" href="/roadmap/">What comes next: 2.0.0 &rarr;</a></p>
+                </div>
+            </div>
+        </section>
 
-                <a class="receipt-link" href="guides/silent-failures-that-pass-every-test/" aria-label="Read the PRO essay: the most dangerous bug does not crash, it succeeds">
-                    <span class="rl-stamp">Receipt</span>
-                    <span class="rl-tag">PRO essay &middot; <b>silent failures</b></span>
-                    <span class="rl-title">The most dangerous bug does not crash. It succeeds.</span>
-                    <span class="rl-sub">Six real failures from fourteen months of shipping alone. Every one of them ran perfectly, passed every test and did nothing. Plus the week I let an assistant write more than I read.</span>
-                    <span class="rl-go">Read the essay &rarr;</span>
+        <section id="blog" class="hp hp-tight">
+            <div class="container">
+                <header class="hp-head">
+                    <h2>What is new</h2>
+                    <p>Three posts a week and every release, with the real numbers.</p>
+                </header>
+                <!-- FRESH:START (written by scripts/home_page.py) -->
+        <div class="fresh-wrap">
+            <a class="fresh-eyebrow" href="/blog/">Fresh from the blog &rarr;</a>
+            <div class="fresh-strip">
+                <a class="fresh-cell fresh-mon" href="/blog/monday-grind-blueprint/90-percent-ram-is-my-normal/">
+                    <span class="fc-top"><span class="fc-dot"></span><span class="fc-day">MON</span><span class="fc-fresh">30.11</span></span>
+                    <h4>My PC Has 8 GB of RAM and Runs at 90% Every Day. My Monitor Does Not Panic.</h4>
+                    <p>Monday Grind Blueprint</p>
                 </a>
-
-                <div style="text-align:center;">
-                    <a class="bl2-cta" href="blog/">Visit the PC Workman blog →</a>
-                </div>
+                <a class="fresh-cell fresh-wed" href="/blog/wednesday-code-autopsy/61-countries/">
+                    <span class="fc-top"><span class="fc-dot"></span><span class="fc-day">WED</span><span class="fc-fresh">02.12</span></span>
+                    <h4>Two Days Into My First Job, I Counted Where My App Has Been: 61 Countries</h4>
+                    <p>Wednesday Code Autopsy</p>
+                </a>
+                <a class="fresh-cell fresh-fri" href="/blog/friday-shipped-scarred/542-questions/">
+                    <span class="fc-top"><span class="fc-dot"></span><span class="fc-day">FRI</span><span class="fc-fresh">04.12</span></span>
+                    <h4>My App Got 542 Questions Written the Way People Type. It Understood 290.</h4>
+                    <p>Friday Shipped &amp; Scarred</p>
+                </a>
+            </div>
+        </div>
+        <!-- FRESH:END -->
+                <ul class="hp-rel"><li><a href="/blog/pc-workman-1-9-8-what-it-learned/"><b>1.9.8</b> What it learned: your day, your games and your normal in one panel</a></li><li><a href="/blog/pc-workman-1-9-7-know-your-pc/"><b>1.9.7</b> Know Your PC: one health score, and parts read from their numbers</a></li><li><a href="/features/cleanup/"><b>1.9.3</b> Cleanup 2.0 and stability tests with a verdict</a></li></ul>
+                <p class="hp-center"><a class="hp-more" href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Every release in the changelog &rarr;</a></p>
             </div>
         </section>
+        <!-- HOME:END -->
 
-        <!-- ══════════════════════════════════════════════════════
-             FAQ
-        ══════════════════════════════════════════════════════ -->
         <section id="faq" class="faq-section">
             <div class="container">
                 <div class="section-header">
-                    <h2 class="section-title"><span class="highlight-red">FAQ</span></h2>
-                    <p class="section-subtitle">Questions worth asking before you download</p>
+                    <h2 class="section-title">Before you download</h2>
                 </div>
 
                 <div class="faq-container">
                     <div class="faq-item">
-                        <button class="faq-question">
-                            <span>How does hck_GPT work: 244 intents, local AI?</span>
-                            <span class="faq-icon">+</span>
-                        </button>
-                        <div class="faq-answer">
-                            <p>hck_GPT runs locally and recognizes 244 intents in Polish and English.
-                            High-confidence matches go to deterministic handlers that read live hardware data and local history.
-                            Open-ended questions can use an optional local Ollama model. No cloud AI or API key is required.</p>
-                        </div>
+                        <button class="faq-question"><span>What can I ask hck_GPT?</span><span class="faq-icon">+</span></button>
+                        <div class="faq-answer"><p>Anything about this PC, in Polish or English: why it is slow, what is loading the processor, whether a temperature is fine, what to upgrade. It recognises 244 kinds of question and reads the answer from your PC and its history. For open questions you can add a local Ollama model. No cloud and no API key.</p></div>
                     </div>
-
                     <div class="faq-item">
-                        <button class="faq-question">
-                            <span>What does TURBO mode activate and which 4 functions?</span>
-                            <span class="faq-icon">+</span>
-                        </button>
-                        <div class="faq-answer">
-                            <p>The TURBO suite combines four tools: <strong>Auto RAM Flush</strong> with exclusions,
-                            <strong>Turbo Power Plan</strong>, <strong>Turbo Service Stop</strong> with
-                            Gaming, Economy and user-composed Manager profiles, and <strong>Process Guard</strong>. Changes are reversible,
-                            settings persist, and anti-cheat processes are protected from suspension and trimming operations.</p>
-                        </div>
+                        <button class="faq-question"><span>What exactly does TURBO do?</span><span class="faq-icon">+</span></button>
+                        <div class="faq-answer"><p>Four things, and you choose which: frees memory (with your exclusions), switches to a faster power plan, stops services you do not need (Gaming, Economy or your own list) and calms idle background programs. All of it can be undone, and anti-cheat processes are never suspended or trimmed.</p></div>
                     </div>
-
                     <div class="faq-item">
-                        <button class="faq-question">
-                            <span>How long does Stats & Alerts take to learn?</span>
-                            <span class="faq-icon">+</span>
-                        </button>
-                        <div class="faq-answer">
-                            <p>Learning starts with the first samples. Each of the five workload profiles becomes usable
-                            after 20 samples and reaches the calibrated level at 200 or more. Conservative fallback thresholds
-                            remain active until then. The statistics accumulate for the life of the installation, so the model
-                            keeps maturing as you use the app.</p>
-                        </div>
+                        <button class="faq-question"><span>How long does it take to learn my PC?</span><span class="faq-icon">+</span></button>
+                        <div class="faq-answer"><p>It starts with the first readings. Each of five kinds of load is useful after 20 samples and fully calibrated at 200. Until then it uses careful general limits. What you rarely do, it learns more slowly.</p></div>
                     </div>
-
                     <div class="faq-item">
-                        <button class="faq-question">
-                            <span>How is PC_Workman different from MSI Afterburner?</span>
-                            <span class="faq-icon">+</span>
-                        </button>
-                        <div class="faq-answer">
-                            <p>MSI Afterburner is great for GPU OC and OSD, shows raw data.
-                            PC_Workman explains what that data means in the context of your specific PC.
-                            There's no single "killer feature" here, it's a different tool with a different goal.
-                            AB: overclocking and monitoring. PC_Workman: an assistant that learns your hardware,
-                            optimizes the system and answers hardware questions locally.</p>
-                        </div>
+                        <button class="faq-question"><span>I have MSI Afterburner. Do I need this?</span><span class="faq-icon">+</span></button>
+                        <div class="faq-answer"><p>They do different jobs and work together. Afterburner is the one for overclocking. PC Workman does not overclock: it explains what the readings mean on your PC, keeps the history, and looks after the rest, such as startup, services and disk space.</p></div>
                     </div>
-
                     <div class="faq-item">
-                        <button class="faq-question">
-                            <span>Does PC_Workman work on old hardware?</span>
-                            <span class="faq-icon">+</span>
-                        </button>
-                        <div class="faq-answer">
-                            <p>PC Workman was started on a 2014 i7-4710HQ laptop and supports 64-bit Windows 10 and 11.
-                            A basic installation needs about 100 MB. Temperature, voltage and fan readings depend on the sensors
-                            exposed by the machine; optional LibreHardwareMonitor adds more readings.</p>
-                        </div>
+                        <button class="faq-question"><span>Will it run on an old PC?</span><span class="faq-icon">+</span></button>
+                        <div class="faq-answer"><p>It was written on a laptop from 2014 with an i7-4710HQ. You need 64-bit Windows 10 or 11 and about 100 MB. Which temperatures, voltages and fan speeds you see depends on the sensors in your PC; the optional LibreHardwareMonitor adds more.</p></div>
                     </div>
-
                     <div class="faq-item">
-                        <button class="faq-question">
-                            <span>Does it require admin privileges?</span>
-                            <span class="faq-icon">+</span>
-                        </button>
-                        <div class="faq-answer">
-                            <p>For basic monitoring (CPU/RAM/GPU usage, temps), no.
-                            For TURBO mode (stopping services, changing power plans, suspending processes), yes,
-                            those are system operations. The program only asks for privileges when needed.
-                            Full source code on GitHub, you can verify every line.</p>
-                        </div>
+                        <button class="faq-question"><span>Does it need administrator rights?</span><span class="faq-icon">+</span></button>
+                        <div class="faq-answer"><p>Not for watching load, memory and temperatures. Stopping services, changing the power plan or suspending programs are system operations, so those do. The source code is public, so you can check what happens then.</p></div>
                     </div>
-
                     <div class="faq-item">
-                        <button class="faq-question">
-                            <span>Does the interface and hck_GPT support Polish?</span>
-                            <span class="faq-icon">+</span>
-                        </button>
-                        <div class="faq-answer">
-                            <p>Yes. The interface and hck_GPT support Polish and English.
-                            The interface language is selected in Settings, while hck_GPT detects the language of each message.</p>
-                        </div>
+                        <button class="faq-question"><span>Does it speak Polish?</span><span class="faq-icon">+</span></button>
+                        <div class="faq-answer"><p>Yes, the whole program and hck_GPT speak Polish and English. You choose the language in Settings, and hck_GPT recognises it in every message.</p></div>
                     </div>
                 </div>
             </div>
@@ -2127,13 +1339,13 @@
 
                 <div class="footer-links">
                     <div class="footer-col">
-                        <h4>Modules</h4>
+                        <h4>Features</h4>
                         <ul>
-                            <li><a href="#modules">My PC</a></li>
-                            <li><a href="#modules">Optimization Center</a></li>
-                            <li><a href="#modules">DeepMonitor</a></li>
-                            <li><a href="#modules">Fan Dashboard</a></li>
-                            <li><a href="#modules">GUIDE</a></li>
+                            <li><a href="/features/health-report/">Health report</a></li>
+                            <li><a href="/features/turbo/">Optimization and TURBO</a></li>
+                            <li><a href="/features/deepmonitor/">DeepMonitor</a></li>
+                            <li><a href="/features/fan-dashboard/">Fan Dashboard</a></li>
+                            <li><a href="/features/optimization-guide/">Optimization guide</a></li>
                         </ul>
                     </div>
                     <div class="footer-col">
@@ -2175,6 +1387,9 @@
         </footer>
     </main>
 
-    <script src="assets/js/script.js"></script>
+    <script src="assets/js/script.js?v=20261212"></script>
+    <script src="/assets/js/site-header.js?v=20261212" defer></script>
+    <script src="/assets/js/site-search.js?v=20261212" defer></script>
+    <script src="/assets/js/tour.js?v=20261212" defer></script>
 </body>
 </html>

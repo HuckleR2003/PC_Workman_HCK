@@ -247,6 +247,26 @@ Full technical reference: https://pcworkman.dev/llms-full.txt
 - Your profile has "Delete my data": history, learned normals, notes, settings and
   hck_GPT's knowledge are removed at the next start, after a confirmation; the program stays.
 
+<!-- STORIES:START (written by scripts/home_page.py from scripts/home_stories.py) -->
+## PC Workman next to other programs, question by question
+
+Where another program is the better choice, it is said first.
+
+- What was my PC doing yesterday at 21:00? Performance Monitor can record any Windows counter, once you set it up. Task Manager remembers about a minute. Here the history starts on its own and goes back months. https://pcworkman.dev/features/time-travel/
+- What is svchost.exe, and can I close it? Process Explorer goes deeper than anyone, down to every handle and a VirusTotal check. PC Workman answers the question most people have: what is this, and can it go? https://pcworkman.dev/features/process-center/
+- A cleaner that decides what not to delete. CCleaner supports more programs and can clean on a schedule. PC Workman knows fewer places on purpose and has no registry cleaning at all, not even as an option. https://pcworkman.dev/features/cleanup/
+- Keep it, delay it or switch it off. Autoruns sees far more and is the right tool for hunting malware. Task Manager does not show programs started by Task Scheduler. PC Workman shows them and says which can go. https://pcworkman.dev/features/startup-manager/
+- It asks if you have a printer before it stops printing. The Windows Services window shows every service with every setting, and gives no advice. PC Workman shows the ones that matter and tells you what each one does. https://pcworkman.dev/features/services-manager/
+- Only the numbers you want to see in a game. RivaTuner works in exclusive full screen and draws a frame time graph; for tuning frame by frame, keep it. This overlay works in windowed and borderless games and reads the frame rate from RivaTuner when it is running. https://pcworkman.dev/features/overlay/
+- Which game works your PC the hardest? Steam counts the hours. PC Workman adds what your PC was going through in that time, also in games from outside Steam. https://pcworkman.dev/features/games/
+- An old driver is not always a problem. Driver updaters install files from their own database, and that is a risk PC Workman does not take. Device Manager shows only the date, and old devices only after you switch on a hidden option. https://pcworkman.dev/features/drivers/
+- A stress test that ends with a sentence. Prime95 and OCCT push harder and longer; for overclocking, use them. PC Workman answers the everyday question: is this PC fine under the work I give it? https://pcworkman.dev/features/stability-tests/
+- 127 °C on the motherboard, and nothing is burning. HWiNFO reads almost every sensor on almost every board, and for one rare voltage it is the tool to use. PC Workman shows fewer numbers and tells you what they mean. https://pcworkman.dev/blog/the-question-none-of-them-answers/
+- Is it the router or the provider? Speedtest picks servers, keeps a history and measures upload in detail; for “how fast is my plan”, use it. PC Workman answers “why does it not work right now”. https://pcworkman.dev/features/network-test/
+- No sensor? Then it says: no sensor. The program Fan Control drives case fans today, with many kinds of curves; if you need that now, take it. MSI Afterburner does it for the graphics card. https://pcworkman.dev/features/fan-dashboard/
+- Look inside without a screwdriver. HWiNFO lists every component in more detail. The map is for a person who wants to see what they have and which part gets warm. https://pcworkman.dev/features/pc-map/
+<!-- STORIES:END -->
+
 ## Privacy
 
 Monitoring data, process names, learned baselines, settings and hck_GPT
@@ -296,6 +316,16 @@ Full policy: https://pcworkman.dev/privacy_en.html
   [Polski](https://pcworkman.dev/download/index_pl.html)
 - Features, one page per feature: [English](https://pcworkman.dev/features/) |
   [Polski](https://pcworkman.dev/features/index_pl)
+- PC Workman 2.0.0, what is new on one page (built and in testing in December 2026; the version to download is 1.9.8 until the release): [English](https://pcworkman.dev/features/pc-workman-2-0/) |
+  [Polski](https://pcworkman.dev/features/pc-workman-2-0/index_pl)
+- Can I run it: an in-browser check of 775 games against a graphics card and RAM, no download; in 2.0.0 the program checks 778 games against the PC it runs on: [English](https://pcworkman.dev/features/can-i-run-it/) |
+  [Polski](https://pcworkman.dev/features/can-i-run-it/index_pl)
+- Why did my PC turn off (2.0.0): nine kinds of sudden shutdown told apart from the Windows log and the last recorded minutes, with how sure each is: [English](https://pcworkman.dev/features/why-it-turned-off/) |
+  [Polski](https://pcworkman.dev/features/why-it-turned-off/index_pl)
+- What held the game back (2.0.0): graphics card, processor thread, VRAM, RAM, heat or a frame limit, after each game, without opening the game's process: [English](https://pcworkman.dev/features/game-verdict/) |
+  [Polski](https://pcworkman.dev/features/game-verdict/index_pl)
+- The safety net (2.0.0): changes written down before they are made, one undo for everything, a guardian for paused apps, safe mode, daily copies of the history: [English](https://pcworkman.dev/features/safety-net/) |
+  [Polski](https://pcworkman.dev/features/safety-net/index_pl)
 - Cleanup (28 known places, disk analysis that explains every big folder, free space
   history with a forecast, no registry cleaning): [English](https://pcworkman.dev/features/cleanup/) |
   [Polski](https://pcworkman.dev/features/cleanup/index_pl)
@@ -459,9 +489,9 @@ Full policy: https://pcworkman.dev/privacy_en.html
   what never to delete; WinRing0 and the vulnerable driver blocklist (KB5020779):
   [English](https://pcworkman.dev/guides/memory-integrity-incompatible-drivers/) |
   [Polski](https://pcworkman.dev/guides/memory-integrity-incompatible-drivers/index_pl)
-- Security & privacy series, hub (11 December 2026): software you can check instead of trust; the four
+- Security & privacy series, hub (11 December 2026): software you can check instead of trust; the five
   articles, the January 2026 Medium originals (Part 1 and Part 2) with what changed since, and a reading
-  list of about 25 sources grouped by signing, Windows, networks and law, each with what was taken from it:
+  list of about 30 sources grouped by failures, signing, Windows, networks and law, each with what was taken from it:
   [English](https://pcworkman.dev/guides/security/) |
   [Polski](https://pcworkman.dev/guides/security/index_pl)
 - Verify, don't trust: 11 security checks for a Windows app, and how PC Workman does each one (11 December 2026):
@@ -473,6 +503,17 @@ Full policy: https://pcworkman.dev/privacy_en.html
   automatic) and a free-to-paid order for developers:
   [English](https://pcworkman.dev/guides/verify-a-windows-app-before-you-run-it/) |
   [Polski](https://pcworkman.dev/guides/verify-a-windows-app-before-you-run-it/index_pl)
+- How a program can reach deep into Windows without breaking it (12 December 2026): 21 rules for a Windows system
+  tool in seven groups (kernel, rights, what it touches, crashes, data, the assistant and updates, tests). Each rule
+  says what goes wrong without it, how careful software does it, and its state in PC Workman: works today or ready
+  in 2.0.0. Works today: no kernel driver, runs as a normal user, one protected list (33 anti-cheat
+  files and drivers, 30 Windows processes, 5 of Windows Security), process start time checked before waking an app,
+  12 known apps at most 30 minutes paused, previous state on disk and restored after a crash, atomic settings files,
+  checked data import, hck_GPT limited to three kinds of change with one yes each and UNDO. Ready in 2.0.0: administrator
+  rights only on request, one journal and a guardian process, EcoQoS before pausing, safe mode after three failed
+  starts, self-repairing history. Running before the release: drills on virtual machines:
+  [English](https://pcworkman.dev/guides/deep-windows-access-safely/) |
+  [Polski](https://pcworkman.dev/guides/deep-windows-access-safely/index_pl)
 - What every PC Workman button really changes, and how to undo it (12 December 2026): one table of every action that
   changes Windows (RAM Flush, TURBO, App Hibernation, Cleanup, Startup, Services, hck_GPT, Driver Center, overlay,
   fans, Delete my data): what it changes, what it never touches, undo, source file, and when it does not help.

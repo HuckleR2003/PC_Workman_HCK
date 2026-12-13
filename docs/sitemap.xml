@@ -65,7 +65,7 @@
 
   <url>
     <loc>https://pcworkman.dev/roadmap/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/roadmap/"/>
@@ -211,6 +211,26 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/cpu-gpu-throttling-thermal-vs-power/"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/cpu-gpu-throttling-thermal-vs-power/index_pl"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/cpu-gpu-throttling-thermal-vs-power/"/>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/guides/deep-windows-access-safely/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/deep-windows-access-safely/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/deep-windows-access-safely/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/deep-windows-access-safely/"/>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/guides/deep-windows-access-safely/index_pl</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/deep-windows-access-safely/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/deep-windows-access-safely/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/deep-windows-access-safely/"/>
   </url>
 
   <url>
@@ -411,106 +431,6 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/how-much-vram-do-i-need/"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/how-much-vram-do-i-need/index_pl"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/how-much-vram-do-i-need/"/>
-  </url>
-
-  <url>
-    <loc>https://pcworkman.dev/guides/security/</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/security/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/security/index_pl"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/security/"/>
-  </url>
-
-  <url>
-    <loc>https://pcworkman.dev/guides/security/index_pl</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/security/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/security/index_pl"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/security/"/>
-  </url>
-
-  <url>
-    <loc>https://pcworkman.dev/guides/verify-a-windows-app-before-you-run-it/</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/verify-a-windows-app-before-you-run-it/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/verify-a-windows-app-before-you-run-it/index_pl"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/verify-a-windows-app-before-you-run-it/"/>
-  </url>
-
-  <url>
-    <loc>https://pcworkman.dev/guides/verify-a-windows-app-before-you-run-it/index_pl</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/verify-a-windows-app-before-you-run-it/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/verify-a-windows-app-before-you-run-it/index_pl"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/verify-a-windows-app-before-you-run-it/"/>
-  </url>
-
-  <url>
-    <loc>https://pcworkman.dev/guides/what-every-button-does/</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/what-every-button-does/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/what-every-button-does/index_pl"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/what-every-button-does/"/>
-  </url>
-
-  <url>
-    <loc>https://pcworkman.dev/guides/what-every-button-does/index_pl</loc>
-    <lastmod>2026-12-12</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/what-every-button-does/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/what-every-button-does/index_pl"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/what-every-button-does/"/>
-  </url>
-
-  <url>
-    <loc>https://pcworkman.dev/guides/pc-workman-fully-offline/</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/pc-workman-fully-offline/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/pc-workman-fully-offline/index_pl"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/pc-workman-fully-offline/"/>
-  </url>
-
-  <url>
-    <loc>https://pcworkman.dev/guides/pc-workman-fully-offline/index_pl</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/pc-workman-fully-offline/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/pc-workman-fully-offline/index_pl"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/pc-workman-fully-offline/"/>
-  </url>
-
-  <url>
-    <loc>https://pcworkman.dev/guides/monitor-school-office-pcs-without-spying/</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/monitor-school-office-pcs-without-spying/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/monitor-school-office-pcs-without-spying/index_pl"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/monitor-school-office-pcs-without-spying/"/>
-  </url>
-
-  <url>
-    <loc>https://pcworkman.dev/guides/monitor-school-office-pcs-without-spying/index_pl</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/monitor-school-office-pcs-without-spying/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/monitor-school-office-pcs-without-spying/index_pl"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/monitor-school-office-pcs-without-spying/"/>
   </url>
 
   <url>
@@ -764,6 +684,26 @@
   </url>
 
   <url>
+    <loc>https://pcworkman.dev/guides/monitor-school-office-pcs-without-spying/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/monitor-school-office-pcs-without-spying/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/monitor-school-office-pcs-without-spying/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/monitor-school-office-pcs-without-spying/"/>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/guides/monitor-school-office-pcs-without-spying/index_pl</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/monitor-school-office-pcs-without-spying/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/monitor-school-office-pcs-without-spying/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/monitor-school-office-pcs-without-spying/"/>
+  </url>
+
+  <url>
     <loc>https://pcworkman.dev/guides/normal-cpu-temperature/</loc>
     <lastmod>2026-07-25</lastmod>
     <changefreq>monthly</changefreq>
@@ -884,6 +824,26 @@
   </url>
 
   <url>
+    <loc>https://pcworkman.dev/guides/pc-workman-fully-offline/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/pc-workman-fully-offline/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/pc-workman-fully-offline/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/pc-workman-fully-offline/"/>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/guides/pc-workman-fully-offline/index_pl</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/pc-workman-fully-offline/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/pc-workman-fully-offline/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/pc-workman-fully-offline/"/>
+  </url>
+
+  <url>
     <loc>https://pcworkman.dev/guides/save-migration-without-breaking-saves/</loc>
     <lastmod>2026-08-29</lastmod>
     <changefreq>monthly</changefreq>
@@ -901,6 +861,26 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/save-migration-without-breaking-saves/"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/save-migration-without-breaking-saves/index_pl"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/save-migration-without-breaking-saves/"/>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/guides/security/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/security/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/security/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/security/"/>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/guides/security/index_pl</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/security/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/security/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/security/"/>
   </url>
 
   <url>
@@ -1084,6 +1064,26 @@
   </url>
 
   <url>
+    <loc>https://pcworkman.dev/guides/verify-a-windows-app-before-you-run-it/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/verify-a-windows-app-before-you-run-it/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/verify-a-windows-app-before-you-run-it/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/verify-a-windows-app-before-you-run-it/"/>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/guides/verify-a-windows-app-before-you-run-it/index_pl</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/verify-a-windows-app-before-you-run-it/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/verify-a-windows-app-before-you-run-it/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/verify-a-windows-app-before-you-run-it/"/>
+  </url>
+
+  <url>
     <loc>https://pcworkman.dev/guides/what-does-tops-mean/</loc>
     <lastmod>2026-09-05</lastmod>
     <changefreq>monthly</changefreq>
@@ -1101,6 +1101,26 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/what-does-tops-mean/"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/what-does-tops-mean/index_pl"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/what-does-tops-mean/"/>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/guides/what-every-button-does/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/what-every-button-does/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/what-every-button-does/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/what-every-button-does/"/>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/guides/what-every-button-does/index_pl</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/what-every-button-does/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/what-every-button-does/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/what-every-button-does/"/>
   </url>
 
   <url>
@@ -1599,8 +1619,36 @@
   </url>
 
   <url>
+    <loc>https://pcworkman.dev/blog/friday-shipped-scarred/47-guides-8-clicks/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
     <loc>https://pcworkman.dev/blog/friday-shipped-scarred/526-tests-passed-on-it/</loc>
     <lastmod>2026-09-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/blog/friday-shipped-scarred/542-questions/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/blog/friday-shipped-scarred/802-installs-61-countries/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/blog/friday-shipped-scarred/a-feature-that-never-worked/</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1618,66 +1666,6 @@
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
-  <url>
-    <loc>https://pcworkman.dev/blog/friday-shipped-scarred/the-founder-lost-their-name/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://pcworkman.dev/blog/friday-shipped-scarred/three-scars-in-one-week/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://pcworkman.dev/blog/friday-shipped-scarred/a-feature-that-never-worked/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://pcworkman.dev/blog/friday-shipped-scarred/read-your-own-profile/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://pcworkman.dev/blog/friday-shipped-scarred/the-last-free-version/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://pcworkman.dev/blog/friday-shipped-scarred/mac-and-linux-builds/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://pcworkman.dev/blog/friday-shipped-scarred/the-tax-office-never-collected/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://pcworkman.dev/blog/friday-shipped-scarred/802-installs-61-countries/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://pcworkman.dev/blog/friday-shipped-scarred/47-guides-8-clicks/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://pcworkman.dev/blog/friday-shipped-scarred/542-questions/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
 
   <url>
     <loc>https://pcworkman.dev/blog/friday-shipped-scarred/freeze-protection-and-a-stranger-with-a-4090/</loc>
@@ -1688,7 +1676,7 @@
 
   <url>
     <loc>https://pcworkman.dev/blog/friday-shipped-scarred/index_pl</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-07-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/blog/friday-shipped-scarred/"/>
@@ -1697,8 +1685,22 @@
   </url>
 
   <url>
+    <loc>https://pcworkman.dev/blog/friday-shipped-scarred/mac-and-linux-builds/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
     <loc>https://pcworkman.dev/blog/friday-shipped-scarred/my-first-one-star-review/</loc>
     <lastmod>2026-07-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/blog/friday-shipped-scarred/read-your-own-profile/</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1720,6 +1722,34 @@
   <url>
     <loc>https://pcworkman.dev/blog/friday-shipped-scarred/tests-green-app-broken/</loc>
     <lastmod>2026-07-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/blog/friday-shipped-scarred/the-founder-lost-their-name/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/blog/friday-shipped-scarred/the-last-free-version/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/blog/friday-shipped-scarred/the-tax-office-never-collected/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/blog/friday-shipped-scarred/three-scars-in-one-week/</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1883,8 +1913,22 @@
   </url>
 
   <url>
+    <loc>https://pcworkman.dev/blog/monday-grind-blueprint/90-percent-ram-is-my-normal/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
     <loc>https://pcworkman.dev/blog/monday-grind-blueprint/a-bridge-not-a-leap/</loc>
     <lastmod>2026-07-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/blog/monday-grind-blueprint/a-comma-broke-temperatures/</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1899,6 +1943,27 @@
   <url>
     <loc>https://pcworkman.dev/blog/monday-grind-blueprint/can-anyone-reach-it/</loc>
     <lastmod>2026-09-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/blog/monday-grind-blueprint/count-your-own-work/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/blog/monday-grind-blueprint/features-nobody-could-click/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/blog/monday-grind-blueprint/followers-per-post/</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1919,7 +1984,7 @@
 
   <url>
     <loc>https://pcworkman.dev/blog/monday-grind-blueprint/index_pl</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-07-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/blog/monday-grind-blueprint/"/>
@@ -1949,73 +2014,42 @@
   </url>
 
   <url>
-    <loc>https://pcworkman.dev/blog/monday-grind-blueprint/seventy-zloty/</loc>
-    <lastmod>2026-09-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://pcworkman.dev/blog/monday-grind-blueprint/steam-supporter-pack/</loc>
+    <loc>https://pcworkman.dev/blog/monday-grind-blueprint/reviewers-not-users/</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
-  <url>
-    <loc>https://pcworkman.dev/blog/monday-grind-blueprint/count-your-own-work/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://pcworkman.dev/blog/monday-grind-blueprint/followers-per-post/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
+
   <url>
     <loc>https://pcworkman.dev/blog/monday-grind-blueprint/seven-hundred-downloads/</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
+
   <url>
-    <loc>https://pcworkman.dev/blog/monday-grind-blueprint/what-it-actually-bought/</loc>
+    <loc>https://pcworkman.dev/blog/monday-grind-blueprint/seventy-zloty/</loc>
+    <lastmod>2026-09-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/blog/monday-grind-blueprint/steam-supporter-pack/</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
-  <url>
-    <loc>https://pcworkman.dev/blog/monday-grind-blueprint/the-stranger-who-paid/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
+
   <url>
     <loc>https://pcworkman.dev/blog/monday-grind-blueprint/the-bug-nobody-could-reproduce/</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
+
   <url>
-    <loc>https://pcworkman.dev/blog/monday-grind-blueprint/reviewers-not-users/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://pcworkman.dev/blog/monday-grind-blueprint/features-nobody-could-click/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://pcworkman.dev/blog/monday-grind-blueprint/a-comma-broke-temperatures/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://pcworkman.dev/blog/monday-grind-blueprint/90-percent-ram-is-my-normal/</loc>
+    <loc>https://pcworkman.dev/blog/monday-grind-blueprint/the-stranger-who-paid/</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -2043,6 +2077,13 @@
   </url>
 
   <url>
+    <loc>https://pcworkman.dev/blog/monday-grind-blueprint/what-it-actually-bought/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
     <loc>https://pcworkman.dev/blog/pc-workman-1-9-7-know-your-pc/</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
@@ -2064,7 +2105,7 @@
 
   <url>
     <loc>https://pcworkman.dev/blog/pc-workman-1-9-8-what-it-learned/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/blog/pc-workman-1-9-8-what-it-learned/"/>
@@ -2074,7 +2115,7 @@
 
   <url>
     <loc>https://pcworkman.dev/blog/pc-workman-1-9-8-what-it-learned/index_pl</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/blog/pc-workman-1-9-8-what-it-learned/"/>
@@ -2331,6 +2372,27 @@
   </url>
 
   <url>
+    <loc>https://pcworkman.dev/blog/wednesday-code-autopsy/61-countries/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/blog/wednesday-code-autopsy/a-method-with-no-caller/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/blog/wednesday-code-autopsy/built-but-never-shown/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
     <loc>https://pcworkman.dev/blog/wednesday-code-autopsy/eleven-days-or-one/</loc>
     <lastmod>2026-09-19</lastmod>
     <changefreq>monthly</changefreq>
@@ -2353,7 +2415,7 @@
 
   <url>
     <loc>https://pcworkman.dev/blog/wednesday-code-autopsy/index_pl</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-07-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/blog/wednesday-code-autopsy/"/>
@@ -2369,8 +2431,36 @@
   </url>
 
   <url>
+    <loc>https://pcworkman.dev/blog/wednesday-code-autopsy/not-a-one-person-project/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/blog/wednesday-code-autopsy/padding-on-the-wrong-element/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/blog/wednesday-code-autopsy/pc-workman-1-9-0-should-i-buy-a-new-pc/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
     <loc>https://pcworkman.dev/blog/wednesday-code-autopsy/seventy-hours-of-taxi/</loc>
     <lastmod>2026-09-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/blog/wednesday-code-autopsy/someone-paid-my-steam-fee/</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2383,6 +2473,13 @@
   </url>
 
   <url>
+    <loc>https://pcworkman.dev/blog/wednesday-code-autopsy/the-decision-on-the-table/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
     <loc>https://pcworkman.dev/blog/wednesday-code-autopsy/the-list-it-must-never-touch/</loc>
     <lastmod>2026-07-08</lastmod>
     <changefreq>monthly</changefreq>
@@ -2390,74 +2487,15 @@
   </url>
 
   <url>
-    <loc>https://pcworkman.dev/blog/wednesday-code-autopsy/the-netherlands-clicks/</loc>
-    <lastmod>2026-09-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://pcworkman.dev/blog/wednesday-code-autopsy/the-decision-on-the-table/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://pcworkman.dev/blog/wednesday-code-autopsy/someone-paid-my-steam-fee/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://pcworkman.dev/blog/wednesday-code-autopsy/padding-on-the-wrong-element/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://pcworkman.dev/blog/wednesday-code-autopsy/not-a-one-person-project/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://pcworkman.dev/blog/wednesday-code-autopsy/the-mechanic-that-made-everyone-richer/</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
+
   <url>
-    <loc>https://pcworkman.dev/blog/wednesday-code-autopsy/a-method-with-no-caller/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://pcworkman.dev/blog/wednesday-code-autopsy/two-letters-in-a-stylesheet/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://pcworkman.dev/blog/wednesday-code-autopsy/built-but-never-shown/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://pcworkman.dev/blog/wednesday-code-autopsy/pc-workman-1-9-0-should-i-buy-a-new-pc/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://pcworkman.dev/blog/wednesday-code-autopsy/uptime-nobody-needed/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://pcworkman.dev/blog/wednesday-code-autopsy/61-countries/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <loc>https://pcworkman.dev/blog/wednesday-code-autopsy/the-netherlands-clicks/</loc>
+    <lastmod>2026-09-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2472,6 +2510,20 @@
   <url>
     <loc>https://pcworkman.dev/blog/wednesday-code-autopsy/the-readme-that-lied/</loc>
     <lastmod>2026-09-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/blog/wednesday-code-autopsy/two-letters-in-a-stylesheet/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/blog/wednesday-code-autopsy/uptime-nobody-needed/</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2757,8 +2809,28 @@
   </url>
 
   <url>
+    <loc>https://pcworkman.dev/features/can-i-run-it/</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/can-i-run-it/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/features/can-i-run-it/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/features/can-i-run-it/"/>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/features/can-i-run-it/index_pl</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/can-i-run-it/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/features/can-i-run-it/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/features/can-i-run-it/"/>
+  </url>
+
+  <url>
     <loc>https://pcworkman.dev/features/cleanup/</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/cleanup/"/>
@@ -2768,7 +2840,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/cleanup/index_pl</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/cleanup/"/>
@@ -2778,7 +2850,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/deepmonitor/</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/deepmonitor/"/>
@@ -2788,7 +2860,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/deepmonitor/index_pl</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/deepmonitor/"/>
@@ -2798,7 +2870,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/drivers/</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/drivers/"/>
@@ -2808,7 +2880,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/drivers/index_pl</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/drivers/"/>
@@ -2818,7 +2890,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/fan-dashboard/</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/fan-dashboard/"/>
@@ -2828,7 +2900,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/fan-dashboard/index_pl</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/fan-dashboard/"/>
@@ -2837,8 +2909,28 @@
   </url>
 
   <url>
+    <loc>https://pcworkman.dev/features/game-verdict/</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/game-verdict/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/features/game-verdict/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/features/game-verdict/"/>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/features/game-verdict/index_pl</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/game-verdict/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/features/game-verdict/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/features/game-verdict/"/>
+  </url>
+
+  <url>
     <loc>https://pcworkman.dev/features/games/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/games/"/>
@@ -2848,7 +2940,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/games/index_pl</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/games/"/>
@@ -2858,7 +2950,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/hck-gpt/</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/hck-gpt/"/>
@@ -2868,7 +2960,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/hck-gpt/index_pl</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/hck-gpt/"/>
@@ -2878,7 +2970,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/hck-gpt/questions/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/hck-gpt/questions/"/>
@@ -2888,7 +2980,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/hck-gpt/questions/index_pl</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/hck-gpt/questions/"/>
@@ -2898,7 +2990,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/health-report/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/health-report/"/>
@@ -2908,7 +3000,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/health-report/index_pl</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/health-report/"/>
@@ -2928,7 +3020,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/learning/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/learning/"/>
@@ -2938,7 +3030,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/learning/index_pl</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/learning/"/>
@@ -2948,7 +3040,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/network-test/</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/network-test/"/>
@@ -2958,7 +3050,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/network-test/index_pl</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/network-test/"/>
@@ -2968,7 +3060,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/optimization-guide/</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/optimization-guide/"/>
@@ -2978,7 +3070,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/optimization-guide/index_pl</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/optimization-guide/"/>
@@ -2988,7 +3080,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/overclock/</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/overclock/"/>
@@ -2998,7 +3090,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/overclock/index_pl</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/overclock/"/>
@@ -3008,7 +3100,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/overlay/</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/overlay/"/>
@@ -3018,7 +3110,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/overlay/index_pl</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/overlay/"/>
@@ -3028,7 +3120,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/pc-map/</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/pc-map/"/>
@@ -3038,7 +3130,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/pc-map/index_pl</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/pc-map/"/>
@@ -3047,8 +3139,28 @@
   </url>
 
   <url>
+    <loc>https://pcworkman.dev/features/pc-workman-2-0/</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/pc-workman-2-0/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/features/pc-workman-2-0/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/features/pc-workman-2-0/"/>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/features/pc-workman-2-0/index_pl</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/pc-workman-2-0/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/features/pc-workman-2-0/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/features/pc-workman-2-0/"/>
+  </url>
+
+  <url>
     <loc>https://pcworkman.dev/features/privacy-data/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/privacy-data/"/>
@@ -3058,7 +3170,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/privacy-data/index_pl</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/privacy-data/"/>
@@ -3068,7 +3180,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/process-center/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/process-center/"/>
@@ -3078,7 +3190,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/process-center/index_pl</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/process-center/"/>
@@ -3087,8 +3199,28 @@
   </url>
 
   <url>
+    <loc>https://pcworkman.dev/features/safety-net/</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/safety-net/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/features/safety-net/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/features/safety-net/"/>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/features/safety-net/index_pl</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/safety-net/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/features/safety-net/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/features/safety-net/"/>
+  </url>
+
+  <url>
     <loc>https://pcworkman.dev/features/services-manager/</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/services-manager/"/>
@@ -3098,7 +3230,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/services-manager/index_pl</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/services-manager/"/>
@@ -3108,7 +3240,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/stability-tests/</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/stability-tests/"/>
@@ -3118,7 +3250,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/stability-tests/index_pl</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/stability-tests/"/>
@@ -3128,7 +3260,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/startup-manager/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/startup-manager/"/>
@@ -3138,7 +3270,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/startup-manager/index_pl</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/startup-manager/"/>
@@ -3148,7 +3280,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/time-travel/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/time-travel/"/>
@@ -3158,7 +3290,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/time-travel/index_pl</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/time-travel/"/>
@@ -3168,7 +3300,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/turbo/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/turbo/"/>
@@ -3178,7 +3310,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/turbo/index_pl</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/turbo/"/>
@@ -3188,7 +3320,7 @@
 
   <url>
     <loc>https://pcworkman.dev/features/upgrade-readiness/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/upgrade-readiness/"/>
@@ -3198,12 +3330,32 @@
 
   <url>
     <loc>https://pcworkman.dev/features/upgrade-readiness/index_pl</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/upgrade-readiness/"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/features/upgrade-readiness/index_pl"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/features/upgrade-readiness/"/>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/features/why-it-turned-off/</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/why-it-turned-off/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/features/why-it-turned-off/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/features/why-it-turned-off/"/>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/features/why-it-turned-off/index_pl</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/why-it-turned-off/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/features/why-it-turned-off/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/features/why-it-turned-off/"/>
   </url>
 
   <url>
@@ -3438,7 +3590,7 @@
 
   <url>
     <loc>https://pcworkman.dev/privacy</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/privacy_en"/>
@@ -3448,7 +3600,7 @@
 
   <url>
     <loc>https://pcworkman.dev/privacy_en</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/privacy_en"/>
@@ -3458,7 +3610,7 @@
 
   <url>
     <loc>https://pcworkman.dev/roadmap/index_pl</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/roadmap/"/>
@@ -3468,20 +3620,22 @@
 
   <url>
     <loc>https://pcworkman.dev/trust/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/trust/"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/trust/index_pl"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/trust/"/>
   </url>
+
   <url>
     <loc>https://pcworkman.dev/trust/index_pl</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/trust/"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/trust/index_pl"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/trust/"/>
   </url>
+
 </urlset>
