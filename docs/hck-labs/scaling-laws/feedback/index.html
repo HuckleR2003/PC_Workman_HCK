@@ -115,37 +115,33 @@
     color: var(--hck-text-faint, #606b7a); }
   .fb-small a { color: var(--hck-text-soft, #8d98a8); }
   </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap">
+    <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
 </head>
 <body class="sl-page">
   <a class="sl-skip-link" href="#main">Skip to content</a>
 
   <div class="hck-shell">
-    <header class="hck-site-header">
-      <nav class="hck-nav" aria-label="Primary navigation">
-        <a class="sl-project-brand" href="../../" aria-label="HCK Labs home">
-          <span class="hck-brand__mark" aria-hidden="true"></span>
-          <span>HCK Labs</span>
-          <span class="sl-project-brand__slash" aria-hidden="true">/</span>
-          <span class="sl-project-brand__name">Scaling Laws</span>
-        </a>
-
-        <button class="hck-nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="fb-nav-links">
-          <span class="hck-visually-hidden">Open navigation</span>
-          <span class="hck-nav__toggle-lines" aria-hidden="true"></span>
-        </button>
-
-        <div class="hck-nav__links" id="fb-nav-links" data-nav-links>
-          <a class="hck-nav__link" href="https://hcklab.itch.io/scaling-laws" rel="noopener">Download</a>
-          <a class="hck-nav__link" href="../">Overview</a>
-          <a class="hck-nav__link" href="../development/">Development</a>
-          <a class="hck-nav__link" href="../roadmap/">Roadmap</a>
-          <a class="hck-nav__link" href="../devlog/">Devlog</a>
-          <a class="hck-nav__link is-active" href="./" aria-current="page">Feedback</a>
-          <a class="hck-nav__link" href="index_pl.html" lang="pl">PL</a>
-          <a class="hck-nav__link" href="https://github.com/HuckleR2003/ScalingLaws-AI">Source</a>
+    <!-- HEADER:START (written by scripts/site_header.py, do not edit here) -->
+    <header class="hdr" id="siteHeader" data-p="sl">
+        <div class="hdr__bar">
+            <div class="hdr__brand">
+                <span class="hdr__mark" aria-hidden="true"></span>
+                <div class="hdr__names"><div class="hdr__l1"><a href="/index_en.html" aria-label="HCK Labs, home page">HCK<i class="hdr__us"> </i>Labs</a><span class="hdr__sl">/</span><a href="/hck-labs/scaling-laws/">Scaling Laws</a></div><a class="hdr__l2" href="/hck-labs/scaling-laws/feedback/"><b>/</b>feedback</a></div>
+            </div>
+            <a class="hdr__cta" href="/hck-labs/scaling-laws/#get"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.2c0-1 1-1.6 1.9-1.1l12 7.1c.9.5.9 1.8 0 2.3l-12 7.1c-.8.5-1.9-.1-1.9-1.1z"/></svg><span><strong>Play now</strong><small>free build 0.8.0</small></span></a>
+            <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="hdrMenu" aria-label="Open the menu" data-open="Open the menu" data-close="Close the menu"><span></span></button>
+            <div class="hdr__menu" id="hdrMenu">
+                <nav class="hdr__nav" aria-label="Primary navigation"><div class="hdr__pair"><a href="/hck-labs/scaling-laws/">The game</a><a href="/hck-labs/scaling-laws/roadmap/">Roadmap</a></div><div class="hdr__pair"><a href="/hck-labs/scaling-laws/development/">How it works</a><a href="/hck-labs/scaling-laws/devlog/" data-b="sl-log">Devlog</a></div><div class="hdr__pair"><a href="/hck-labs/scaling-laws/media/" data-b="sl-media">Media</a><a href="/hck-labs/scaling-laws/feedback/" aria-current="page" data-b="sl-feed">Feedback</a></div><div class="hdr__pair"><a href="/blog/profile.html" data-b="me"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="19" height="19" alt="">About me</a><a href="https://github.com/HuckleR2003/ScalingLaws-AI" target="_blank" rel="noopener">Source code</a></div></nav>
+                <nav class="hdr__apps" aria-label="HCK Labs projects"><a class="hdr__app" href="/index_en.html"><svg class="i-bar" viewBox="0 0 24 24" aria-hidden="true"><rect class="b1" x="2.5" y="10" width="5" height="11.5" rx="1.6"/><rect class="b2" x="9.5" y="5.5" width="5" height="16" rx="1.6"/><rect class="b3" x="16.5" y="2.5" width="5" height="19" rx="1.6"/></svg><span><strong>PC Workman</strong><small>Free Windows monitor</small></span></a><a class="hdr__app" href="/central/"><svg class="i-room" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="1" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="13.6" width="6.2" height="6.4" rx="1.6"/></svg><span><strong>Central</strong><small>For offices, in the works</small></span></a><a class="hdr__app" href="/hck-labs/scaling-laws/" aria-current="true"><svg class="i-law" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5C11 20 16.5 14.5 20.6 4.4"/><circle cx="2.8" cy="20.4" r="2"/><circle cx="13" cy="15.9" r="2"/><circle cx="20.8" cy="4" r="2.5"/></svg><span><strong>Scaling Laws</strong><small>AI lab tycoon game</small></span></a></nav>
+                <div class="hdr__lang" role="group" aria-label="Language"><a href="/hck-labs/scaling-laws/feedback/index_pl.html" data-lang="pl" lang="pl" hreflang="pl">PL</a><a href="/hck-labs/scaling-laws/feedback/" data-lang="en" lang="en" hreflang="en" class="active" aria-current="true">EN</a></div>
+            </div>
         </div>
-      </nav>
+        <nav class="hdr__ctx" aria-label="In this section"><div><a href="/guides/game-balance-tests/">Proving a game is winnable</a><a href="/guides/tycoon-game-economy/">Economy design</a><a href="/guides/godot-to-unity/">Godot or Unity</a><a href="/guides/save-migration-without-breaking-saves/">42 save formats, no broken saves</a><a href="/guides/unity-deterministic-random/">Deterministic random</a><a href="/guides/why-solo-game-projects-die/">Why solo games die</a></div></nav>
     </header>
+    <!-- HEADER:END -->
 
     <main id="main">
       <div class="fb-wrap">
@@ -294,5 +290,6 @@
 })();
 </script>
 
+    <script src="/assets/js/site-header.js?v=20261212" defer></script>
 </body>
 </html>
