@@ -1,0 +1,271 @@
+<!-- Marcin HCK Firmuga -->
+<!-- HCK_Labs -> PC_Workman feature page: safety-net (en), built by scripts/feature_v2.py -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="description" content="PC Workman 2.0.0 writes every temporary change down before making it, wakes paused apps if it disappears, has a safe mode and keeps daily copies of your history.">
+    <meta name="keywords" content="is PC optimizer safe, undo PC optimization, restore Windows services after optimizer, safe system utility Windows, restore point before drivers">
+    <meta name="author" content="Marcin Firmuga">
+    <link rel="canonical" href="https://pcworkman.dev/features/safety-net/">
+    <link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/safety-net/">
+    <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/features/safety-net/index_pl">
+    <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/features/safety-net/">
+    <meta property="og:title" content="Undo everything, even after a crash">
+    <meta property="og:description" content="PC Workman 2.0.0 writes every temporary change down before making it, wakes paused apps if it disappears, has a safe mode and keeps daily copies of your history.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://pcworkman.dev/features/safety-net/">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="pl_PL">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/features/safety-net/changed-right-now-en-820.webp">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="article:published_time" content="2026-12-13T00:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-13T00:00:00+01:00">
+    <meta property="article:author" content="Marcin Firmuga">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+
+    <title>Undo Everything: How PC Workman Takes Changes Back</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/blog/series.css">
+    <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
+    <link rel="stylesheet" href="/assets/css/feature.css?v=20261212">
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Undo everything, even after a crash",
+  "description": "PC Workman 2.0.0 writes every temporary change down before making it, wakes paused apps if it disappears, has a safe mode and keeps daily copies of your history.",
+  "url": "https://pcworkman.dev/features/safety-net/",
+  "datePublished": "2026-12-13T00:00:00+01:00",
+  "dateModified": "2026-12-13T00:00:00+01:00",
+  "inLanguage": "en",
+  "isAccessibleForFree": true,
+  "image": "https://pcworkman.dev/assets/images/features/safety-net/changed-right-now-en-820.webp",
+  "about": {
+    "@type": "SoftwareApplication",
+    "@id": "https://pcworkman.dev/#software",
+    "name": "PC Workman",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Windows 10, Windows 11",
+    "softwareVersion": "1.9.8",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "downloadUrl": "https://pcworkman.dev/download/"
+  },
+  "author": {
+    "@type": "Person",
+    "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+    "name": "Marcin Firmuga",
+    "url": "https://pcworkman.dev/hck-labs/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://pcworkman.dev/hck-labs/#organization",
+    "name": "HCK Labs",
+    "url": "https://pcworkman.dev/hck-labs/"
+  }
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "PC Workman",
+      "item": "https://pcworkman.dev/index_en"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Features",
+      "item": "https://pcworkman.dev/features/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "The safety net",
+      "item": "https://pcworkman.dev/features/safety-net/"
+    }
+  ]
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What happens if the power goes while TURBO is on?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The notes about what was changed are already on the disk. The next start of PC Workman puts the services and the power plan back."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will it stop my antivirus or anti-cheat?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Both are on the list of things PC Workman refuses to touch. The names of anti-cheat and Windows processes are published, and a test checks them."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is the guardian always running?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. It starts together with a paused app and ends with it."
+      }
+    }
+  ]
+}
+    </script>
+</head>
+<body class="page-feature">
+    <!-- HEADER:START (written by scripts/site_header.py, do not edit here) -->
+    <header class="hdr" id="siteHeader" data-p="pcw">
+        <div class="hdr__bar">
+            <div class="hdr__brand">
+                <span class="hdr__mark" aria-hidden="true"></span>
+                <div class="hdr__names"><div class="hdr__l1"><a href="/index_en.html" aria-label="HCK Labs / PC Workman, home page">HCK<i class="hdr__us"> </i>Labs<span class="hdr__sl">/</span>PC Workman</a></div><a class="hdr__l2" href="/features/"><b>/</b>features</a></div>
+            </div>
+            <a class="hdr__cta" href="/download/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M12 3v11m-4.6-4.4L12 14.2l4.6-4.6"/><path d="M4 20.2h16"/></svg><span><strong>Download</strong><small>free, no account</small></span></a>
+            <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="hdrMenu" aria-label="Open the menu" data-open="Open the menu" data-close="Close the menu"><span></span></button>
+            <div class="hdr__menu" id="hdrMenu">
+                <nav class="hdr__nav" aria-label="Primary navigation"><div class="hdr__pair"><a href="/features/" aria-current="page">Features</a><a href="/roadmap/">Roadmap</a></div><div class="hdr__pair"><a href="/blog/" data-b="blog">Articles</a><a href="/guides/" data-b="guides">Guides</a></div><div class="hdr__pair"><a href="/SECURITY_report.html">Security</a><a href="/privacy_en.html">Privacy</a></div><div class="hdr__pair"><a href="/blog/profile.html" data-b="me"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="19" height="19" alt="">About me</a><a href="/hck-labs/" data-b="hck">HCK Labs</a></div><div class="hdr__pair is-extra"><a href="/alternatives/" data-b="alternatives">Compare</a><a href="/trust/" data-b="trust">Trust</a></div></nav>
+                <nav class="hdr__apps" aria-label="HCK Labs projects"><a class="hdr__app" href="/index_en.html" aria-current="true"><svg class="i-bar" viewBox="0 0 24 24" aria-hidden="true"><rect class="b1" x="2.5" y="10" width="5" height="11.5" rx="1.6"/><rect class="b2" x="9.5" y="5.5" width="5" height="16" rx="1.6"/><rect class="b3" x="16.5" y="2.5" width="5" height="19" rx="1.6"/></svg><span><strong>PC Workman</strong><small>Free Windows monitor</small></span></a><a class="hdr__app" href="/central/"><svg class="i-room" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="1" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="13.6" width="6.2" height="6.4" rx="1.6"/></svg><span><strong>Central</strong><small>For offices, in the works</small></span></a><a class="hdr__app" href="/hck-labs/scaling-laws/"><svg class="i-law" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5C11 20 16.5 14.5 20.6 4.4"/><circle cx="2.8" cy="20.4" r="2"/><circle cx="13" cy="15.9" r="2"/><circle cx="20.8" cy="4" r="2.5"/></svg><span><strong>Scaling Laws</strong><small>AI lab tycoon game</small></span></a></nav>
+                <div class="hdr__lang" role="group" aria-label="Language"><a href="/features/safety-net/index_pl.html" data-lang="pl" lang="pl" hreflang="pl">PL</a><a href="/features/safety-net/" data-lang="en" lang="en" hreflang="en" class="active" aria-current="true">EN</a></div>
+            </div>
+        </div>
+        <nav class="hdr__ctx" aria-label="In this section"><div><a href="/features/pc-workman-2-0/">New in 2.0.0</a><a href="/features/can-i-run-it/">Can I run it</a><a href="/features/hck-gpt/">hck_GPT</a><a href="/features/overlay/">In-game overlay</a><a href="/features/learning/">Learning centre</a><a href="/features/startup-manager/">Startup manager</a><a href="/features/services-manager/">Services</a><a href="/features/turbo/">TURBO</a><a href="/features/health-report/">Health report</a><a href="/features/fan-dashboard/">Fan dashboard</a><a href="/alternatives/">Compare with others</a></div></nav>
+    </header>
+    <!-- HEADER:END -->
+
+    <section class="hero">
+        <span class="day-badge">Feature &middot; Safety</span>
+        <h1>Undo everything, even after a crash</h1>
+        <p class="tagline">An optimizer is only as good as its way back. This is ours: one button, one list, and a plan for the moment when the program itself is gone.</p>
+        <p class="ft-get"><a href="/download/">Download 1.9.8 free</a><span>this feature comes with 2.0.0, soon</span></p>
+    </section>
+
+    <main class="article">
+        <div class="meta">
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Updated 2026-12-13</span><span>&middot;</span><span>PC Workman 2.0.0</span>
+        </div>
+
+        <p class="ft-ready"><b>READY IN 2.0.0, COMING SOON</b></p>
+
+        <div class="ft-facts">
+            <div class="ft-fact"><b>1</b><span>button that takes it all back</span></div>
+            <div class="ft-fact"><b>0.3 s</b><span>until a paused app was awake in our test</span></div>
+            <div class="ft-fact"><b>3</b><span>daily copies of your history</span></div>
+            <div class="ft-fact"><b>3</b><span>failed starts switch safe mode on</span></div>
+        </div>
+
+        <figure class="ft-shot"><img src="/assets/images/features/safety-net/changed-right-now-en-820.webp" width="820" height="591" alt="List of changes, tab Changed right now, with a red button Undo everything: Spotify slowed down, Discord paused, OneDrive slowed down, services SysMain and WSearch stopped, power plan Balanced changed by TURBO, each with its time." fetchpriority="high"><figcaption>Everything that is different right now, in one place (demo data).</figcaption></figure>
+
+        <div class="toc">
+            <b>On this page</b>
+            <ol>
+                <li><a href="#first">Written down first, changed second</a></li>
+                <li><a href="#guardian">If PC Workman itself disappears</a></li>
+                <li><a href="#busy">It checks whether you are using it</a></li>
+                <li><a href="#admin">Administrator only when you allow it</a></li>
+                <li><a href="#start">Safe mode and a history that repairs itself</a></li>
+                <li><a href="#limits">What cannot be taken back</a></li>
+                <li><a href="#faq">Questions</a></li>
+            </ol>
+        </div>
+
+        <h2 id="first">Written down first, changed second</h2>
+        <p>Before PC Workman slows an app down, pauses it, stops a service for TURBO or switches the power plan, it saves on the disk what was there before. If that note cannot be saved, nothing is changed. If the power goes in the middle of a game, the next start of PC Workman puts your services and power plan back.</p>
+
+        <h2 id="guardian">If PC Workman itself disappears</h2>
+        <p>A paused app cannot wake itself. So while one is paused, a second tiny process watches PC Workman, and when PC Workman disappears, it wakes the app and ends. In our test on the built program the app was awake 0.3 seconds later. When nothing is paused, the guardian does not exist.</p>
+
+        <h2 id="busy">It checks whether you are using it</h2>
+        <p>An app is left alone, and the card says why, when it</p><ul><li>plays or records sound, so a call is not cut;</li><li>has the microphone or the camera open;</li><li>is moving files;</li><li>has an unsaved document in its window;</li><li>cannot be checked. Not knowing counts as "leave it".</li></ul><p>By default apps are only slowed down, with Windows' own efficiency mode. A full pause is your choice.</p>
+
+        <h2 id="admin">Administrator only when you allow it</h2>
+        <p>PC Workman runs as an ordinary user. Where a function needs more, there is a button, <b>Allow as administrator</b>. Windows asks you, the program opens on the same page and says what works now. The next start is an ordinary one again. The Microsoft Store version does not have the button, because Windows does not allow it there.</p>
+
+        <h2 id="start">Safe mode and a history that repairs itself</h2>
+        <ul><li><b>Safe mode:</b> after three failed starts in a row the next one comes up without TURBO, the overlay and automatic actions, with one button to start normally.</li><li><b>Your history:</b> checked in the background, one copy a day, the last three kept. A damaged file is repaired or replaced, with one sentence about it.</li><li><b>Drivers:</b> the restore point is looked up on Windows' own list and shown with its date. If Windows made none, you hear it before the install. On a laptop with the battery below 40% the program asks for the charger first.</li></ul>
+
+        <h2 id="limits">What cannot be taken back</h2>
+        <p>Deleted temporary files do not come back, which is why Cleanup shows them first and waits for your yes. The full list of what each button changes is in <a href="/guides/what-every-button-does/">What every button changes</a>, and the rules behind all of it are in <a href="/guides/deep-windows-access-safely/">Deep access, safely</a>.</p>
+
+        <h2 id="faq">Questions</h2>
+        <div class="ft-faq">
+            <details open>
+                <summary>What happens if the power goes while TURBO is on?</summary>
+                <p>The notes about what was changed are already on the disk. The next start of PC Workman puts the services and the power plan back.</p>
+            </details>
+            <details>
+                <summary>Will it stop my antivirus or anti-cheat?</summary>
+                <p>Both are on the list of things PC Workman refuses to touch. The names of anti-cheat and Windows processes are published, and a test checks them.</p>
+            </details>
+            <details>
+                <summary>Is the guardian always running?</summary>
+                <p>No. It starts together with a paused app and ends with it.</p>
+            </details>
+        </div>
+
+        <h2 id="open">How to open it</h2>
+        <p>In PC Workman 2.0.0: Optimization, "List of changes", tab "Changed right now".</p>
+        <div class="ft-open">
+            <a class="btn" href="/download/">Download PC Workman</a>
+            <a class="btn ghost" href="/features/">All features</a>
+        </div>
+
+        <nav class="guide-related" aria-label="Keep reading">
+            <h2>Related</h2>
+            <ul>
+                <li><a href="/features/turbo/">TURBO</a></li>
+                <li><a href="/features/optimization-guide/">Optimization Guide</a></li>
+                <li><a href="/features/services-manager/">Services Manager</a></li>
+                <li><a href="/features/pc-workman-2-0/">Everything new in 2.0.0</a></li>
+            </ul>
+        </nav>
+
+        <div class="author-card">
+            <a class="avatar-link" href="/blog/profile.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="/blog/profile.html">Marcin Firmuga</a></h4>
+                <div class="role">Developer of PC Workman &middot; HCK_Labs</div>
+                <p>The way back has to work exactly when everything else did not. So that is when we test it.</p>
+                <div class="author-links">
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                    <a class="support" href="https://linktr.ee/marcin_firmuga" target="_blank" rel="me noopener">Linktree</a>
+                </div>
+            </div>
+        </div>
+
+        <p class="ft-since"><b>Part of PC Workman 2.0.0</b> &middot; page updated 2026-12-13 &middot; Windows 10 and 11</p>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="/features/">Features</a> &middot; <a href="/guides/">Guides</a> &middot; <a href="/index_en.html">PC Workman</a> &middot; <a href="/download/">Download</a></p>
+    </footer>
+
+    <script src="/assets/js/site-header.js?v=20261212" defer></script>
+</body>
+</html>
