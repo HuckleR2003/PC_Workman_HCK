@@ -30,7 +30,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../../blog/series.css">
-    <link rel="stylesheet" href="/assets/css/topnav.css">
+    <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
     <style>
         .tw { overflow-x:auto; }
         .quick { border:1px solid #2f2558; border-left:3px solid #a78bfa; background:#0f0c1c; border-radius:10px; padding:1rem 1.2rem; margin:1.2rem 0 1.6rem; }
@@ -145,24 +145,24 @@
 </head>
 <body class="page-friday">
 
-    <nav class="global-topnav" id="globalTopnav" aria-label="Nawigacja główna">
-        <a class="gt-brand" href="/">PC<span>_</span>Workman <span>/ poradniki</span></a>
-        <a class="gt-link gt-blog" href="/blog/index_pl.html">Blog</a>
-        <a class="gt-link gt-white" href="/SECURITY_report_pl.html">Bezpieczeństwo</a>
-        <a class="gt-link gt-white" href="/download/index_pl.html">Pobierz</a>
-        <a class="gt-link" href="/features/index_pl.html">Funkcje</a>
-        <a class="gt-link gt-central" href="/central/index_pl.html">Central</a>
-        <a class="gt-link" href="/guides/index_pl.html">Artykuły / Poradniki</a>
-        <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
-        <a class="gt-link gt-me" href="/blog/profile_pl.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">O mnie</a>
-        <span class="gt-sep"></span>
-        <span class="gt-spacer"></span>
-        <span class="gt-lang">
-            <a href="/guides/are-pc-cleaners-safe/index_pl.html" class="active" data-lang="pl" lang="pl" aria-current="page">PL</a>
-            <span class="gt-slash">/</span>
-            <a href="/guides/are-pc-cleaners-safe/" data-lang="en" lang="en">EN</a>
-        </span>
-    </nav>
+    <!-- HEADER:START (written by scripts/site_header.py, do not edit here) -->
+    <header class="hdr" id="siteHeader" data-p="pcw">
+        <div class="hdr__bar">
+            <div class="hdr__brand">
+                <span class="hdr__mark" aria-hidden="true"></span>
+                <div class="hdr__names"><div class="hdr__l1"><a href="/" aria-label="HCK Labs / PC Workman, strona główna">HCK<i class="hdr__us"> </i>Labs<span class="hdr__sl">/</span>PC Workman</a></div><a class="hdr__l2" href="/guides/index_pl.html"><b>/</b>poradniki</a></div>
+            </div>
+            <a class="hdr__cta" href="/download/index_pl.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M12 3v11m-4.6-4.4L12 14.2l4.6-4.6"/><path d="M4 20.2h16"/></svg><span><strong>Pobierz</strong><small>za darmo, bez konta</small></span></a>
+            <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="hdrMenu" aria-label="Otwórz menu" data-open="Otwórz menu" data-close="Zamknij menu"><span></span></button>
+            <div class="hdr__menu" id="hdrMenu">
+                <nav class="hdr__nav" aria-label="Nawigacja główna"><div class="hdr__pair"><a href="/features/index_pl.html">Funkcje</a><a href="/roadmap/index_pl.html">Roadmapa</a></div><div class="hdr__pair"><a href="/blog/index_pl.html" data-b="blog">Artykuły</a><a href="/guides/index_pl.html" aria-current="page" data-b="guides">Poradniki</a></div><div class="hdr__pair"><a href="/SECURITY_report_pl.html">Bezpieczeństwo</a><a href="/privacy.html">Prywatność</a></div><div class="hdr__pair"><a href="/blog/profile_pl.html" data-b="me"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="19" height="19" alt="">O mnie</a><a href="/hck-labs/index_pl.html" data-b="hck">HCK Labs</a></div><div class="hdr__pair is-extra"><a href="/alternatives/index_pl.html" data-b="alternatives">Porównaj</a><a href="/trust/index_pl.html" data-b="trust">Zaufanie</a></div></nav>
+                <nav class="hdr__apps" aria-label="Projekty HCK Labs"><a class="hdr__app" href="/" aria-current="true"><svg class="i-bar" viewBox="0 0 24 24" aria-hidden="true"><rect class="b1" x="2.5" y="10" width="5" height="11.5" rx="1.6"/><rect class="b2" x="9.5" y="5.5" width="5" height="16" rx="1.6"/><rect class="b3" x="16.5" y="2.5" width="5" height="19" rx="1.6"/></svg><span><strong>PC Workman</strong><small>Darmowy monitor Windows</small></span></a><a class="hdr__app" href="/central/index_pl.html"><svg class="i-room" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="1" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="13.6" width="6.2" height="6.4" rx="1.6"/></svg><span><strong>Central</strong><small>Dla firm, w budowie</small></span></a><a class="hdr__app" href="/hck-labs/scaling-laws/index_pl.html"><svg class="i-law" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5C11 20 16.5 14.5 20.6 4.4"/><circle cx="2.8" cy="20.4" r="2"/><circle cx="13" cy="15.9" r="2"/><circle cx="20.8" cy="4" r="2.5"/></svg><span><strong>Scaling Laws</strong><small>Gra o laboratorium AI</small></span></a></nav>
+                <div class="hdr__lang" role="group" aria-label="Język"><a href="/guides/are-pc-cleaners-safe/index_pl.html" data-lang="pl" lang="pl" hreflang="pl" class="active" aria-current="true">PL</a><a href="/guides/are-pc-cleaners-safe/" data-lang="en" lang="en" hreflang="en">EN</a></div>
+            </div>
+        </div>
+        <nav class="hdr__ctx" aria-label="W tym dziale"><div><a href="/guides/windows-errors/index_pl.html">Błędy Windows</a><a href="/guides/why-is-my-ram-usage-so-high/index_pl.html">Wysokie użycie RAM</a><a href="/guides/pc-restarts-while-gaming-kernel-power-41/index_pl.html">Kernel-Power 41</a><a href="/guides/what-is-this-process/index_pl.html">Co to za proces?</a><a href="/guides/windows-processes/index_pl.html">Lista 522 procesów</a><a href="/guides/windows-11-slow-after-update/index_pl.html">Wolny po aktualizacji</a><a href="/guides/are-pc-cleaners-safe/index_pl.html" aria-current="page">Czy cleanery są bezpieczne?</a><a href="/guides/security/index_pl.html">Seria o bezpieczeństwie</a></div></nav>
+    </header>
+    <!-- HEADER:END -->
 
     <section class="hero">
         <span class="day-badge day-friday">Windows &middot; Optymalizacja &middot; Bezpieczeństwo</span>
@@ -335,6 +335,6 @@
     <footer class="foot">
         <p>&copy; 2026 HCK_Labs &middot; <a href="../index_pl.html">Poradniki</a> &middot; <a href="../../index.html">PC Workman</a> &middot; <a href="../../download/index_pl.html">Pobierz</a></p>
     </footer>
-    <script src="/assets/js/topnav.js"></script>
+    <script src="/assets/js/site-header.js?v=20261212" defer></script>
 </body>
 </html>

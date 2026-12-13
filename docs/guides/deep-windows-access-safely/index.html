@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<!-- HCK_Labs -> PC_Workman · Guide (EN) · Security series · How a program can reach deep into Windows without breaking it: 21 rules -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deep Windows Access, Safely: Rules for a System Tool | PC Workman</title>
+    <meta name="description" content="No kernel driver, normal user rights, a list of untouchable processes, a way back that survives a crash: how a Windows system tool stays safe, with sources, and which rules PC Workman follows today.">
+    <meta name="keywords" content="safe system utility Windows, is PC optimizer safe, kernel driver risk, least privilege Windows app, administrator protection Windows 11, crash safe undo, AI assistant safety Windows, PC Workman security">
+    <meta name="author" content="Marcin Firmuga">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="canonical" href="https://pcworkman.dev/guides/deep-windows-access-safely/">
+    <link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/deep-windows-access-safely/">
+    <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/deep-windows-access-safely/index_pl">
+    <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/deep-windows-access-safely/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="og:title" content="How a program can reach deep into Windows without breaking it">
+    <meta property="og:description" content="What goes wrong, how careful software does it, and where PC Workman stands: works today or ready in 2.0.0.">
+    <meta property="og:url" content="https://pcworkman.dev/guides/deep-windows-access-safely/">
+    <meta property="og:locale" content="en_GB">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/security/articles/safe-access-en.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+    <meta property="article:published_time" content="2026-12-12T18:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-12T18:00:00+01:00">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../blog/series.css">
+    <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
+    <style>
+        .tw { overflow-x:auto; }
+        .quick { border:1px solid #2f2558; border-left:3px solid #a78bfa; background:#0f0c1c; border-radius:10px; padding:1rem 1.2rem; margin:1.2rem 0 1.6rem; }
+        .quick b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#c4b5fd; margin-bottom:.4rem; }
+        .quick ol, .quick ul { margin:.5rem 0 0 1.2rem; }
+        .status { border:2px solid #facc15; border-left:8px solid #facc15; background:#2a2306; color:#fef9c3; border-radius:10px; padding:1rem 1.25rem; margin:1.4rem 0; }
+        .status b.h { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.76rem; letter-spacing:2px; text-transform:uppercase; color:#1a1400; background:#facc15; border-radius:5px; padding:.25rem .65rem; margin-bottom:.6rem; }
+        .status a { color:#fde047; }
+        .proof { border:1px solid #1f3b2c; border-left:3px solid #34d399; background:#07150f; border-radius:10px; padding:.9rem 1.2rem; margin:1.2rem 0; }
+        .proof b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#6ee7b7; margin-bottom:.4rem; }
+        .honest { border:1px solid #4c1d1d; border-left:3px solid #f87171; background:#170909; border-radius:10px; padding:.9rem 1.2rem; margin:1.2rem 0; }
+        .honest b.h { display:block; font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:#fca5a5; margin-bottom:.4rem; }
+        .check { border:1px solid #26262f; border-radius:12px; padding:1rem 1.2rem .6rem; margin:1.4rem 0; background:#0c0c12; }
+        .check h3 { margin-top:0; }
+        .check .grid { display:grid; grid-template-columns:1fr; gap:.55rem; margin:.6rem 0; }
+        .check .grid > div { background:#111119; border:1px solid #22222c; border-left:3px solid #444; border-radius:8px; padding:.6rem .9rem; font-size:.95rem; min-width:0; }
+        .check .grid > div > p { margin:.3rem 0; }
+        .check .grid b.lbl { display:block; font-family:'JetBrains Mono',monospace; font-size:.68rem; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:.2rem; }
+        .check .g-do { border-left-color:#a78bfa !important; } .check .g-you { border-left-color:#34d399 !important; } .check .g-not { border-left-color:#f87171 !important; } .check .g-dev { border-left-color:#60a5fa !important; }
+        .check .g-do b.lbl { color:#c4b5fd; } .check .g-you b.lbl { color:#6ee7b7; } .check .g-not b.lbl { color:#fca5a5; } .check .g-dev b.lbl { color:#93c5fd; }
+        figure.shot { margin:1.4rem 0; }
+        figure.shot img { width:100%; height:auto; border:1px solid #26262f; border-radius:10px; display:block; }
+        figure.shot figcaption { font-size:.86rem; color:#9ca3af; margin-top:.45rem; line-height:1.5; }
+        pre.cmd { background:#0b0b10; border:1px solid #26262f; border-radius:8px; padding:.7rem .9rem; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:.84rem; line-height:1.5; white-space:pre; }
+        pre.prompt { background:#0f0c1c; border:1px solid #2f2558; border-radius:8px; padding:.8rem 1rem; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:.82rem; line-height:1.55; white-space:pre-wrap; }
+        table.t { width:100%; border-collapse:collapse; font-size:.92rem; margin:1rem 0; }
+        table.t th, table.t td { border:1px solid #26262f; padding:.5rem .6rem; text-align:left; vertical-align:top; }
+        table.t th { background:#14141c; color:#c4b5fd; font-weight:600; }
+        .sources { font-size:.9rem; color:#9ca3af; }
+        .sources a { color:#c4b5fd; }
+        .sources li { margin-bottom:.35rem; }
+        .uc { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.66rem; letter-spacing:1px; text-transform:uppercase; color:#1a1400; background:#facc15; border-radius:4px; padding:.05rem .4rem; margin-right:.3rem; vertical-align:1px; }
+        .ok { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.66rem; letter-spacing:1px; text-transform:uppercase; color:#04210f; background:#34d399; border-radius:4px; padding:.05rem .4rem; margin-right:.3rem; vertical-align:1px; }
+        .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:1rem; margin:1.2rem 0 1.6rem; }
+        .card { display:block; background:#0f0f16; border:1px solid #26262f; border-radius:12px; overflow:hidden; text-decoration:none; color:inherit; transition:border-color .15s; }
+        .card:hover { border-color:#7c3aed; }
+        .card img { width:100%; height:auto; display:block; border-bottom:1px solid #26262f; }
+        .card .in { padding:.9rem 1rem 1rem; }
+        .card .k { font-family:'JetBrains Mono',monospace; font-size:.68rem; letter-spacing:1.5px; text-transform:uppercase; color:#a78bfa; }
+        .card h3 { margin:.35rem 0 .45rem; font-size:1.08rem; line-height:1.35; color:#f3f4f6; }
+        .card p { margin:0; font-size:.92rem; color:#9ca3af; }
+        .card.medium { border-style:dashed; }
+        .card h3 a { color:#f3f4f6; text-decoration:none; } .card h3 a:hover { color:#c4b5fd; }
+        .card .chg { margin-top:.6rem; font-size:.86rem; color:#d1d5db; border-top:1px solid #22222c; padding-top:.55rem; }
+        .reads h3 { margin-top:1.4rem; }
+        .reads ul { list-style:none; padding:0; margin:.4rem 0; }
+        .reads li { padding:.5rem 0; border-bottom:1px solid #1c1c24; font-size:.93rem; }
+        .reads li a { font-weight:600; }
+        .reads li span { display:block; color:#9ca3af; font-size:.88rem; margin-top:.15rem; }
+        .pln { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.66rem; letter-spacing:1px; text-transform:uppercase; color:#04122b; background:#60a5fa; border-radius:4px; padding:.05rem .4rem; margin-right:.3rem; vertical-align:1px; text-decoration:none; }
+        .series-nav { display:flex; flex-wrap:wrap; gap:.5rem; margin:1rem 0 1.4rem; }
+        .series-nav a { font-family:'JetBrains Mono',monospace; font-size:.74rem; letter-spacing:1px; border:1px solid #2f2558; border-radius:999px; padding:.3rem .8rem; color:#c4b5fd; text-decoration:none; }
+        .series-nav a.on { background:#2e1f5e; color:#ede9fe; }
+
+        .sc { display:grid; grid-template-columns:repeat(3,1fr); gap:.7rem; margin:1.2rem 0 .6rem; }
+        .sc button { text-align:left; background:#0f0f16; border:1px solid #26262f; border-top:3px solid var(--c); border-radius:10px; padding:.8rem .9rem; color:#e5e7eb; font-family:inherit; font-size:.92rem; line-height:1.4; cursor:pointer; }
+        .sc button b { display:block; font-size:1.7rem; line-height:1.1; color:var(--c); }
+        .sc button:hover { border-color:var(--c); }
+        .sc button[aria-pressed="true"] { background:#17131f; border-color:var(--c); }
+        .sc button:focus-visible, .sc-all:focus-visible { outline:2px solid #a78bfa; outline-offset:2px; }
+        .sc .c-live, .r-live { --c:#34d399; } .sc .c-built, .r-built { --c:#facc15; } .sc .c-plan, .r-plan { --c:#60a5fa; }
+        .sc-bar { display:flex; gap:3px; height:8px; border-radius:6px; overflow:hidden; margin:.2rem 0 .7rem; }
+        .sc-bar i { display:block; } .sc-bar .b1 { background:#34d399; } .sc-bar .b2 { background:#facc15; } .sc-bar .b3 { background:#60a5fa; }
+        .sc-all { background:none; border:1px solid #2f2558; border-radius:999px; color:#c4b5fd; font-family:inherit; font-size:.88rem; padding:.35rem .9rem; cursor:pointer; }
+        .sc-n { font-size:.9rem; color:#9ca3af; margin:.6rem 0 0; }
+        ol.way { list-style:none; margin:1.2rem 0 1.6rem; padding:0; display:grid; grid-template-columns:repeat(5,1fr); gap:.6rem; counter-reset:w; }
+        ol.way li { counter-increment:w; position:relative; background:#0f0f16; border:1px solid #26262f; border-radius:12px; padding:2.9rem .85rem .9rem; font-size:.9rem; line-height:1.5; color:#b6bac4; margin:0; }
+        ol.way li::before { content:counter(w); position:absolute; top:.75rem; left:.85rem; width:1.6rem; height:1.6rem; border:1px solid #7c3aed; border-radius:50%; display:grid; place-items:center; font-size:.82rem; color:#c4b5fd; }
+        ol.way b { display:block; color:#f3f4f6; margin-bottom:.2rem; }
+        .rule { border:1px solid #26262f; border-left:3px solid var(--c); border-radius:12px; background:#0c0c12; padding:1rem 1.2rem 1.05rem; margin:1rem 0; scroll-margin-top:90px; }
+        .rule h3 { margin:0 0 .7rem; color:#f3f4f6; font-size:1.12rem; line-height:1.4; display:flex; gap:.6rem; align-items:flex-start; justify-content:space-between; }
+        .rule h3 span.t { min-width:0; }
+        .rule .chip { flex:none; font-size:.74rem; font-weight:600; line-height:1.3; color:var(--c); border:1px solid var(--c); border-radius:999px; padding:.18rem .65rem; margin-top:.12rem; white-space:nowrap; }
+        .rule dl { margin:0; display:grid; grid-template-columns:8.6rem 1fr; gap:.45rem 1rem; }
+        .rule dt { color:#9ca3af; font-size:.88rem; line-height:1.65; }
+        .rule dd { margin:0; color:#b9bdc8; font-size:.97rem; line-height:1.65; min-width:0; overflow-wrap:anywhere; }
+        .rule dt.us { color:var(--c); font-weight:600; } .rule dd.us { color:#f3f4f6; }
+        .rule[hidden], .ch[hidden] { display:none; }
+        @media (max-width:860px) { ol.way { grid-template-columns:1fr; gap:.5rem; } ol.way li { padding:.8rem .9rem .8rem 3.2rem; } ol.way li::before { top:.8rem; } }
+        @media (max-width:600px) { .sc { grid-template-columns:1fr; } .sc button { display:flex; gap:.8rem; align-items:center; } .sc button b { min-width:2.2rem; }
+            .rule { padding:.9rem 1rem; } .rule h3 { flex-direction:column; gap:.4rem; } .rule dl { grid-template-columns:1fr; gap:.1rem; } .rule dd { margin-bottom:.55rem; } }
+    </style>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "headline": "How a program can reach deep into Windows without breaking it: 21 rules",
+          "description": "No kernel driver, normal user rights, a list of untouchable processes, a way back that survives a crash: how a Windows system tool stays safe, with sources, and which rules PC Workman follows today.",
+          "url": "https://pcworkman.dev/guides/deep-windows-access-safely/",
+          "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://pcworkman.dev/guides/deep-windows-access-safely/"
+          },
+          "datePublished": "2026-12-12T18:00:00+01:00",
+          "dateModified": "2026-12-12T18:00:00+01:00",
+          "inLanguage": "en",
+          "isAccessibleForFree": true,
+          "keywords": "safe system utility Windows, is PC optimizer safe, kernel driver risk, least privilege Windows app, administrator protection Windows 11, crash safe undo, AI assistant safety Windows, PC Workman security",
+          "author": {
+            "@type": "Person",
+            "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+            "name": "Marcin Firmuga",
+            "url": "https://pcworkman.dev/hck-labs/",
+            "sameAs": [
+              "https://github.com/HuckleR2003",
+              "https://linkedin.com/in/marcinfirmuga",
+              "https://x.com/hck_lab",
+              "https://orcid.org/0009-0005-4138-587X"
+            ]
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "HCK Labs",
+            "url": "https://pcworkman.dev/"
+          },
+          "image": "https://pcworkman.dev/assets/images/security/articles/safe-access-en.webp",
+          "citation": [
+            "https://crowdstrike.com/wp-content/uploads/2024/08/Channel-File-291-Incident-Root-Cause-Analysis-08.06.2024.pdf",
+            "https://blogs.microsoft.com/blog/2024/07/20/helping-our-customers-through-the-crowdstrike-outage/",
+            "https://blogs.windows.com/windowsexperience/2025/06/26/the-windows-resiliency-initiative-building-resilience-for-a-future-ready-enterprise/",
+            "https://blogs.windows.com/windowsdeveloper/2025/05/19/enhance-your-application-security-with-administrator-protection/",
+            "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/administrator-protection/",
+            "https://support.microsoft.com/en-us/windows/security/threat-malware-protection/microsoft-defender-antivirus-alert-vulnerabledriver-winnt-winring0",
+            "https://support.microsoft.com/kb/2563254",
+            "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/clean-up-the-winsxs-folder",
+            "https://devblogs.microsoft.com/oldnewthing/20250411-00/?p=111066",
+            "https://devblogs.microsoft.com/performance-diagnostics/introducing-ecoqos/",
+            "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/checkpoint-computer?view=powershell-5.1",
+            "https://www.sqlite.org/howtocorrupt.html",
+            "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
+            "https://www.darkreading.com/application-security/avast-ccleaner-compromised-amid-rise-in-supply-chain-threats"
+          ],
+          "about": [
+            {
+              "@type": "SoftwareApplication",
+              "name": "PC Workman",
+              "operatingSystem": "Windows 10, Windows 11",
+              "applicationCategory": "UtilitiesApplication",
+              "url": "https://pcworkman.dev/"
+            }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Is it safe to let a program change Windows services and power plans?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "It can be, if four things are true: it shows the change before making it, it has a list of things it refuses to touch, it remembers the previous state even after a crash, and you can undo it. PC Workman does all four for services and power plans it changes."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does PC Workman install a kernel driver?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. It reads what Windows and the graphics driver give to normal programs. A few motherboard readings appear only if you run LibreHardwareMonitor yourself."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does PC Workman need administrator rights?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Not for monitoring, history, health reports, hck_GPT or cleaning your own temporary files. Stopping services, installing drivers and cleaning system folders need them, and the program says so."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What happens if PC Workman crashes while TURBO is on?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "The services it stopped, the apps it paused and your previous power plan are saved on disk. The next start of PC Workman puts them back."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can an AI assistant break my PC?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "It can, if it is allowed to run anything it writes. hck_GPT is not: it can propose three kinds of change, each needs your yes, ordinary code carries it out, and each has UNDO."
+              }
+            }
+          ]
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "PC Workman",
+              "item": "https://pcworkman.dev/index_en.html"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Guides",
+              "item": "https://pcworkman.dev/guides/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Security",
+              "item": "https://pcworkman.dev/guides/security/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 4,
+              "name": "How a program can reach deep into Windows without breaking it: 21 rules",
+              "item": "https://pcworkman.dev/guides/deep-windows-access-safely/"
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body class="page-friday">
+
+    <!-- HEADER:START (written by scripts/site_header.py, do not edit here) -->
+    <header class="hdr" id="siteHeader" data-p="pcw">
+        <div class="hdr__bar">
+            <div class="hdr__brand">
+                <span class="hdr__mark" aria-hidden="true"></span>
+                <div class="hdr__names"><div class="hdr__l1"><a href="/index_en.html" aria-label="HCK Labs / PC Workman, home page">HCK<i class="hdr__us"> </i>Labs<span class="hdr__sl">/</span>PC Workman</a></div><a class="hdr__l2" href="/SECURITY_report.html"><b>/</b>security</a></div>
+            </div>
+            <a class="hdr__cta" href="/download/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M12 3v11m-4.6-4.4L12 14.2l4.6-4.6"/><path d="M4 20.2h16"/></svg><span><strong>Download</strong><small>free, no account</small></span></a>
+            <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="hdrMenu" aria-label="Open the menu" data-open="Open the menu" data-close="Close the menu"><span></span></button>
+            <div class="hdr__menu" id="hdrMenu">
+                <nav class="hdr__nav" aria-label="Primary navigation"><div class="hdr__pair"><a href="/features/">Features</a><a href="/roadmap/">Roadmap</a></div><div class="hdr__pair"><a href="/blog/" data-b="blog">Articles</a><a href="/guides/" data-b="guides">Guides</a></div><div class="hdr__pair"><a href="/SECURITY_report.html" aria-current="page">Security</a><a href="/privacy_en.html">Privacy</a></div><div class="hdr__pair"><a href="/blog/profile.html" data-b="me"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="19" height="19" alt="">About me</a><a href="/hck-labs/" data-b="hck">HCK Labs</a></div><div class="hdr__pair is-extra"><a href="/alternatives/" data-b="alternatives">Compare</a><a href="/trust/" data-b="trust">Trust</a></div></nav>
+                <nav class="hdr__apps" aria-label="HCK Labs projects"><a class="hdr__app" href="/index_en.html" aria-current="true"><svg class="i-bar" viewBox="0 0 24 24" aria-hidden="true"><rect class="b1" x="2.5" y="10" width="5" height="11.5" rx="1.6"/><rect class="b2" x="9.5" y="5.5" width="5" height="16" rx="1.6"/><rect class="b3" x="16.5" y="2.5" width="5" height="19" rx="1.6"/></svg><span><strong>PC Workman</strong><small>Free Windows monitor</small></span></a><a class="hdr__app" href="/central/"><svg class="i-room" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="1" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="13.6" width="6.2" height="6.4" rx="1.6"/></svg><span><strong>Central</strong><small>For offices, in the works</small></span></a><a class="hdr__app" href="/hck-labs/scaling-laws/"><svg class="i-law" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5C11 20 16.5 14.5 20.6 4.4"/><circle cx="2.8" cy="20.4" r="2"/><circle cx="13" cy="15.9" r="2"/><circle cx="20.8" cy="4" r="2.5"/></svg><span><strong>Scaling Laws</strong><small>AI lab tycoon game</small></span></a></nav>
+                <div class="hdr__lang" role="group" aria-label="Language"><a href="/guides/deep-windows-access-safely/index_pl.html" data-lang="pl" lang="pl" hreflang="pl">PL</a><a href="/guides/deep-windows-access-safely/" data-lang="en" lang="en" hreflang="en" class="active" aria-current="true">EN</a></div>
+            </div>
+        </div>
+        <nav class="hdr__ctx" aria-label="In this section"><div><a href="/SECURITY_report.html">Security centre</a><a href="/trust/">Trust and transparency</a><a href="/privacy_en.html">Privacy policy</a><a href="/guides/pc-workman-fully-offline/">Works fully offline</a><a href="/guides/verify-a-windows-app-before-you-run-it/">Verify an app yourself</a><a href="/guides/what-every-button-does/">What every button does</a></div></nav>
+    </header>
+    <!-- HEADER:END -->
+
+    <section class="hero">
+        <span class="day-badge day-friday">Security &amp; privacy &middot; For users and developers</span>
+        <h1>How a program can reach deep into Windows without breaking it: 21 rules</h1>
+        <p class="tagline">The bad days of other programs, what careful ones do about them, and an open list of where PC Workman stands before 2.0.0.</p>
+    </section>
+
+    <main class="article">
+        <div class="meta">
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-12-12</span><span>&middot;</span><span>12 min read</span>
+        </div>
+
+        <div class="quick">
+            <b class="h">Short answer</b>
+            <p><b>A program can reach deep into Windows and still be unable to hurt it,</b> if it follows a few dull rules: stay out of the kernel, run as a normal user, check a list before touching anything, keep the way back on disk, and leave every decision to a person.</p>
+            <p>Below are 21 such rules. Each one says what goes wrong without it, how careful software does it, and where PC Workman stands: 12 work today, 8 are ready in 2.0.0, and 1 is happening now.</p>
+        </div>
+
+        <nav class="series-nav" aria-label="Security series">
+            <a href="/guides/security/">Security series</a>
+            <a class="on" href="/guides/deep-windows-access-safely/">Deep access, safely</a>
+            <a href="/guides/verify-a-windows-app-before-you-run-it/">Verify an app</a>
+            <a href="/guides/what-every-button-does/">What every button does</a>
+            <a href="/guides/pc-workman-fully-offline/">Fully offline</a>
+            <a href="/guides/monitor-school-office-pcs-without-spying/">Central: monitoring without spying</a>
+        </nav>
+
+        <p>PC Workman watches a whole computer and, when you ask, changes parts of it: services, startup, power plans, running programs. That is real power, and "trust me" is not an answer to it.</p>
+        <p>So before 2.0.0 I sat down with the code and with the people who know this better than I do: Microsoft's engineers, the authors of SQLite, OWASP, and the public reports of things that went badly wrong elsewhere. This page is the result. It was also our to-do list, in public, and the list is now almost empty.</p>
+
+        <div class="toc">
+            <b>In this guide</b>
+            <ol>
+                <li><a href="#state">Where we are today</a></li>
+                <li><a href="#way">From your click to Windows</a></li>
+                <li><a href="#kernel">Stay out of the engine room</a></li>
+                <li><a href="#rights">Ask for less power</a></li>
+                <li><a href="#touch">Know what you touch</a></li>
+                <li><a href="#crash">Plan for the moment it all stops</a></li>
+                <li><a href="#data">Treat every file as a stranger</a></li>
+                <li><a href="#mind">Keep decisions with the human</a></li>
+                <li><a href="#proof">Break it yourself first</a></li>
+                <li><a href="#order">For developers: the order I would build it in</a></li>
+                <li><a href="#never">What we will not add</a></li>
+            </ol>
+        </div>
+
+        <h2 id="state">Where we are today</h2>
+        <p>Every rule carries its state, because "ready" and "in the version you can download" are two different things. 2.0.0 is built and being tested; when it comes out, the yellow labels turn green.</p>
+        <div class="sc">
+            <button type="button" class="c-live" data-s="live" aria-pressed="false"><b>12</b><span>Works today, in the public version</span></button>
+            <button type="button" class="c-built" data-s="built" aria-pressed="false"><b>8</b><span>Ready in 2.0.0, built and tested, public with the release</span></button>
+            <button type="button" class="c-plan" data-s="plan" aria-pressed="false"><b>1</b><span>Happening now, the last check before the release</span></button>
+        </div>
+        <div class="sc-bar" aria-hidden="true"><i class="b1" style="flex:12"></i><i class="b2" style="flex:8"></i><i class="b3" style="flex:1"></i></div>
+        <button type="button" class="sc-all" hidden>Show all rules</button>
+        <p class="sc-n" aria-live="polite" data-all="21 rules. Press a number to see only that group." data-some="Showing % of 21.">21 rules. Press a number to see only that group.</p>
+
+        <h2 id="way">From your click to Windows</h2>
+        <p>When PC Workman changes something in Windows, the change passes these stops.</p>
+        <ol class="way">
+            <li><b>You</b>You see what will change and say yes.</li>
+            <li><b>The guard</b>Anti-cheat, Windows and its security are refused.</li>
+            <li><b>Windows' own tool</b>The change goes through Windows, not around it.</li>
+            <li><b>The way back</b>What it was before is kept on disk.</li>
+            <li><b>The receipt</b>What changed, with undo. Also when nothing did.</li>
+        </ol>
+        <p>Deleting temporary files is the exception: there is no way back, so nothing goes unless you confirm it. The full list, button by button, is in <a href="/guides/what-every-button-does/">What every button changes</a>.</p>
+
+        <div class="ch">
+        <h2 id="kernel">Stay out of the engine room</h2>
+        <article class="rule r-live" data-s="live" id="rule-1">
+            <h3><span class="t">1. No kernel driver of our own</span><span class="chip">Works today</span></h3>
+            <dl>
+                <dt>What goes wrong</dt><dd>A mistake in a normal program closes that program. The same mistake in the kernel stops Windows. On 19 July 2024 a security product read a 21st value where its code supplied 20, and by Microsoft's estimate 8.5 million PCs went down.</dd>
+                <dt>The careful way</dt><dd>Move out. Microsoft is building a platform on which <a href="https://blogs.windows.com/windowsexperience/2025/06/26/the-windows-resiliency-initiative-building-resilience-for-a-future-ready-enterprise/" rel="noopener" target="_blank">even antivirus products can run outside the kernel</a>, like any other app.</dd>
+                <dt class="us">PC Workman</dt><dd class="us">Installs no driver. That has a price: some readings, such as motherboard voltages, appear only when you run LibreHardwareMonitor yourself.</dd>
+            </dl>
+        </article>
+        <article class="rule r-live" data-s="live" id="rule-2">
+            <h3><span class="t">2. Never ask for an antivirus exception</span><span class="chip">Works today</span></h3>
+            <dl>
+                <dt>What goes wrong</dt><dd>For years many monitoring tools shared one old driver, WinRing0. It can be abused by malware, so Microsoft Defender now flags it, and <a href="https://support.microsoft.com/en-us/windows/security/threat-malware-protection/microsoft-defender-antivirus-alert-vulnerabledriver-winnt-winring0" rel="noopener" target="_blank">Microsoft says the detection is valid</a>.</dd>
+                <dt>The careful way</dt><dd>Change the program, not the user's protection. Several tools have already replaced that driver.</dd>
+                <dt class="us">PC Workman</dt><dd class="us">Never asks you to add an exclusion or switch Memory Integrity off. If Windows objects to something we ship, that is our work to do.</dd>
+            </dl>
+        </article>
+        </div>
+        <div class="ch">
+        <h2 id="rights">Ask for less power</h2>
+        <article class="rule r-live" data-s="live" id="rule-3">
+            <h3><span class="t">3. Run as a normal user</span><span class="chip">Works today</span></h3>
+            <dl>
+                <dt>What goes wrong</dt><dd>A program that always runs as administrator turns each of its bugs into an administrator's bug.</dd>
+                <dt>The careful way</dt><dd>Microsoft's advice to developers fits in one line: <a href="https://blogs.windows.com/windowsdeveloper/2025/05/19/enhance-your-application-security-with-administrator-protection/" rel="noopener" target="_blank">run your apps with least privilege</a>.</dd>
+                <dt class="us">PC Workman</dt><dd class="us">Starts without administrator rights. Monitoring, history, health reports, hck_GPT and cleanup of your own temporary files all work that way. The few things that need more say so.</dd>
+            </dl>
+        </article>
+        <article class="rule r-built" data-s="built" id="rule-4">
+            <h3><span class="t">4. Borrow administrator rights, then give them back</span><span class="chip">Ready in 2.0.0</span></h3>
+            <dl>
+                <dt>What goes wrong</dt><dd>Windows 11 is getting <a href="https://learn.microsoft.com/en-us/windows/security/application-security/application-control/administrator-protection/" rel="noopener" target="_blank">Administrator protection</a>: an elevated program runs under a separate, hidden profile. A tool raised as a whole would no longer see your settings or your history.</dd>
+                <dt>The careful way</dt><dd>Ask at the moment it is needed, say what for, and do not stay raised afterwards.</dd>
+                <dt class="us">PC Workman</dt><dd class="us">Where a function needs more rights there is a button, Allow as administrator. Windows asks you, PC Workman opens again on the same page and says what works now. Say no and nothing changes. The next start is an ordinary one again. The step after 2.0.0 is a small helper that raises a single action instead of the program.</dd>
+            </dl>
+        </article>
+        </div>
+        <div class="ch">
+        <h2 id="touch">Know what you touch</h2>
+        <article class="rule r-live" data-s="live" id="rule-5">
+            <h3><span class="t">5. A list of things never to touch, checked at the lowest level</span><span class="chip">Works today</span></h3>
+            <dl>
+                <dt>What goes wrong</dt><dd>Freeze the process that draws the desktop and the screen goes white. Touch an anti-cheat during a match and you explain yourself to a game studio.</dd>
+                <dt>The careful way</dt><dd>One guard, one list, called right before the action and not only in the window with the button.</dd>
+                <dt class="us">PC Workman</dt><dd class="us"><a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/protected_processes.py" rel="noopener" target="_blank"><code>core/protected_processes.py</code></a>: 33 anti-cheat files and drivers, 13 name patterns, 30 Windows processes, 5 of Windows Security. Published as <a href="/assets/data/protected-processes.json">an open file</a>; a test fails if the two differ.</dd>
+            </dl>
+        </article>
+        <article class="rule r-live" data-s="live" id="rule-6">
+            <h3><span class="t">6. Check that it is still the same program</span><span class="chip">Works today</span></h3>
+            <dl>
+                <dt>What goes wrong</dt><dd>Windows gives every process a number and reuses the numbers. The app you paused may have closed, and its number may now belong to something else.</dd>
+                <dt>The careful way</dt><dd>Remember the start time together with the number, and compare both before acting.</dd>
+                <dt class="us">PC Workman</dt><dd class="us">Before it wakes a paused app, it compares the name and the start time. If they do not match, the newcomer is left alone. A test with a recycled number guards it.</dd>
+            </dl>
+        </article>
+        <article class="rule r-live" data-s="live" id="rule-7">
+            <h3><span class="t">7. Pause few things, for a short time</span><span class="chip">Works today</span></h3>
+            <dl>
+                <dt>What goes wrong</dt><dd>A paused program may be holding something others wait for. Raymond Chen of Microsoft described <a href="https://devblogs.microsoft.com/oldnewthing/20250411-00/?p=111066" rel="noopener" target="_blank">a window that hung for five hours</a> because of exactly that.</dd>
+                <dt>The careful way</dt><dd>Pause only what is known to take it well, and put a time limit on it.</dd>
+                <dt class="us">PC Workman</dt><dd class="us">TURBO can pause only 12 known apps, only when idle, never the one in front, and wakes each after 30 minutes at the latest.</dd>
+            </dl>
+        </article>
+        <article class="rule r-built" data-s="built" id="rule-8">
+            <h3><span class="t">8. Slow down before you freeze</span><span class="chip">Ready in 2.0.0</span></h3>
+            <dl>
+                <dt>What goes wrong</dt><dd>Nobody forgives an optimizer that cuts off a call.</dd>
+                <dt>The careful way</dt><dd>Windows has a gentler tool: <a href="https://devblogs.microsoft.com/performance-diagnostics/introducing-ecoqos/" rel="noopener" target="_blank">EcoQoS</a>, which lets a background program keep working on less power.</dd>
+                <dt class="us">PC Workman</dt><dd class="us">EcoQoS is the first choice, a full pause happens only where you choose it. An app that plays sound, uses the microphone or the camera, moves files or has an unsaved document is left alone, and the card says why.</dd>
+            </dl>
+        </article>
+        <article class="rule r-live" data-s="live" id="rule-9">
+            <h3><span class="t">9. Use Windows' own tools for Windows' own things</span><span class="chip">Works today</span></h3>
+            <dl>
+                <dt>What goes wrong</dt><dd>Registry cleaners edit something Microsoft <a href="https://support.microsoft.com/kb/2563254" rel="noopener" target="_blank">does not support cleaning</a>. Scripts that delete from system folders by hand break updates months later.</dd>
+                <dt>The careful way</dt><dd>Ask Windows to do it. It knows what depends on what.</dd>
+                <dt class="us">PC Workman</dt><dd class="us">No registry cleaner. Old Windows components go through Microsoft's DISM, never with the option that makes updates impossible to uninstall. Startup entries use the same flag as Task Manager.</dd>
+            </dl>
+        </article>
+        </div>
+        <div class="ch">
+        <h2 id="crash">Plan for the moment it all stops</h2>
+        <article class="rule r-live" data-s="live" id="rule-10">
+            <h3><span class="t">10. Remember what you changed, on disk</span><span class="chip">Works today</span></h3>
+            <dl>
+                <dt>What goes wrong</dt><dd>The power goes out in the middle of a game. The services stay stopped, the power plan stays changed, and nobody remembers what it was before.</dd>
+                <dt>The careful way</dt><dd>Keep the way back somewhere that survives the program.</dd>
+                <dt class="us">PC Workman</dt><dd class="us">Paused apps, stopped services and your previous power plan are kept on disk. After a crash or a power cut, the next start puts back whatever is still changed.</dd>
+            </dl>
+        </article>
+        <article class="rule r-built" data-s="built" id="rule-11">
+            <h3><span class="t">11. One journal, and a guardian that outlives the program</span><span class="chip">Ready in 2.0.0</span></h3>
+            <dl>
+                <dt>What goes wrong</dt><dd>"The next start fixes it" assumes there is a next start.</dd>
+                <dt>The careful way</dt><dd>Databases solved this decades ago: first write down what you are about to do, then do it. Whatever is unfinished is undone.</dd>
+                <dt class="us">PC Workman</dt><dd class="us">One journal for every temporary change: the note is on the disk before the change, and without the note there is no change. One button undoes everything. A tiny guardian exists only while an app is paused and wakes it if PC Workman disappears: 0.3 s in our test on the built program.</dd>
+            </dl>
+        </article>
+        <article class="rule r-built" data-s="built" id="rule-12">
+            <h3><span class="t">12. A safety net you have actually checked</span><span class="chip">Ready in 2.0.0</span></h3>
+            <dl>
+                <dt>What goes wrong</dt><dd>Many tools say "a restore point will be created". The PowerShell command for it <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/checkpoint-computer?view=powershell-5.1" rel="noopener" target="_blank">allows one per day</a>, and where System Protection is off, there is none.</dd>
+                <dt>The careful way</dt><dd>Read the answer. If there is no net, say so before the jump.</dd>
+                <dt class="us">PC Workman</dt><dd class="us">Driver Center asks Windows for a restore point before installing. If Windows refuses, it tells you why and asks whether to go on. Drivers come only from Windows Update or the maker's own page.</dd>
+            </dl>
+        </article>
+        <article class="rule r-built" data-s="built" id="rule-13">
+            <h3><span class="t">13. Safe mode after three failed starts</span><span class="chip">Ready in 2.0.0</span></h3>
+            <dl>
+                <dt>What goes wrong</dt><dd>A program that starts with Windows and crashes every time is a bad way to meet someone in the morning.</dd>
+                <dt>The careful way</dt><dd>Browsers and Windows itself count failed starts and come back with less.</dd>
+                <dt class="us">PC Workman</dt><dd class="us">After three failed starts in a row, PC Workman comes up without TURBO, the overlay and automatic actions, with one button to start normally. A new version counts from zero, because it may be the fix.</dd>
+            </dl>
+        </article>
+        </div>
+        <div class="ch">
+        <h2 id="data">Treat every file as a stranger</h2>
+        <article class="rule r-live" data-s="live" id="rule-14">
+            <h3><span class="t">14. Check a file before you believe it</span><span class="chip">Works today</span></h3>
+            <dl>
+                <dt>What goes wrong</dt><dd>A backup you load can be damaged, come from another program, or carry a path that climbs out of its folder.</dd>
+                <dt>The careful way</dt><dd>Check everything first, change things second, and make it all or nothing.</dd>
+                <dt class="us">PC Workman</dt><dd class="us">Loading your data accepts only PC Workman's own files: known names, no path leaving the folder, readable JSON and SQLite, a sane size. Your current data is copied first, and if one file fails, everything goes back.</dd>
+            </dl>
+        </article>
+        <article class="rule r-live" data-s="live" id="rule-15">
+            <h3><span class="t">15. Settings that survive a power cut</span><span class="chip">Works today</span></h3>
+            <dl>
+                <dt>What goes wrong</dt><dd>The usual way to save a file empties it first and writes it second. Lose power between the two and the settings are gone.</dd>
+                <dt>The careful way</dt><dd>Write a new file beside the old one, then swap them in one step.</dd>
+                <dt class="us">PC Workman</dt><dd class="us">Every settings file is written that way, and the last good version is kept next to it. Read it in <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/utils/prefs_io.py" rel="noopener" target="_blank"><code>utils/prefs_io.py</code></a>: the comment at the top tells the whole story.</dd>
+            </dl>
+        </article>
+        <article class="rule r-built" data-s="built" id="rule-16">
+            <h3><span class="t">16. A history that repairs itself</span><span class="chip">Ready in 2.0.0</span></h3>
+            <dl>
+                <dt>What goes wrong</dt><dd>PC Workman's value is months of history in one file. SQLite is very solid, but <a href="https://www.sqlite.org/howtocorrupt.html" rel="noopener" target="_blank">its authors list</a> how a disk or a power cut can still damage it.</dd>
+                <dt>The careful way</dt><dd>Check at start, copy every day, keep more than one copy.</dd>
+                <dt class="us">PC Workman</dt><dd class="us">A quick check in the background at start, one copy a day, the last three kept. If the file is damaged, the newest good copy takes over and you are told in one sentence.</dd>
+            </dl>
+        </article>
+        </div>
+        <div class="ch">
+        <h2 id="mind">Keep decisions with the human</h2>
+        <article class="rule r-live" data-s="live" id="rule-17">
+            <h3><span class="t">17. The assistant proposes, the code decides</span><span class="chip">Works today</span></h3>
+            <dl>
+                <dt>What goes wrong</dt><dd>OWASP calls it <a href="https://genai.owasp.org/llmrisk/llm062025-excessive-agency/" rel="noopener" target="_blank">excessive agency</a>: a language model with more tools and rights than its job needs.</dd>
+                <dt>The careful way</dt><dd>Few actions, small ones, each approved by a person and checked by ordinary code.</dd>
+                <dt class="us">PC Workman</dt><dd class="us">hck_GPT can change three kinds of things: a startup entry, a service's start type and the power plan. One change per yes, with UNDO. If you connect a local model through Ollama, its answer is only text: it cannot start an action.</dd>
+            </dl>
+        </article>
+        <article class="rule r-built" data-s="built" id="rule-18">
+            <h3><span class="t">18. Updates happen when you say so</span><span class="chip">Ready in 2.0.0</span></h3>
+            <dl>
+                <dt>What goes wrong</dt><dd>In 2017 a build of CCleaner with a backdoor carried the maker's <a href="https://www.darkreading.com/application-security/avast-ccleaner-compromised-amid-rise-in-supply-chain-threats" rel="noopener" target="_blank">valid signature</a> and reached 2.27 million people.</dd>
+                <dt>The careful way</dt><dd>Do not push one file to everyone at once, and give people a way to check it.</dd>
+                <dt class="us">PC Workman</dt><dd class="us">No silent updates. The program asks GitHub for the newest version number only after your click and sends nothing about your PC. The Store version updates through the Store. How to check a download is in <a href="/guides/verify-a-windows-app-before-you-run-it/">11 checks</a>.</dd>
+            </dl>
+        </article>
+        <article class="rule r-built" data-s="built" id="rule-19">
+            <h3><span class="t">19. Measure, and say when nothing changed</span><span class="chip">Ready in 2.0.0</span></h3>
+            <dl>
+                <dt>What goes wrong</dt><dd>A button that always reports success teaches people to press it every day.</dd>
+                <dt>The careful way</dt><dd>Measure before and after, and know how big normal noise is.</dd>
+                <dt class="us">PC Workman</dt><dd class="us">TURBO measures memory, processor and active processes before it starts and 30 seconds later. If nothing moved by more than noise, it says exactly that.</dd>
+            </dl>
+        </article>
+        </div>
+        <div class="ch">
+        <h2 id="proof">Break it yourself first</h2>
+        <article class="rule r-live" data-s="live" id="rule-20">
+            <h3><span class="t">20. Tests that expect the worst</span><span class="chip">Works today</span></h3>
+            <dl>
+                <dt>What goes wrong</dt><dd>Most tests check that a feature works. Few check what it does on a bad day.</dd>
+                <dt>The careful way</dt><dd>Write the bad day down as a test, and keep it forever.</dd>
+                <dt class="us">PC Workman</dt><dd class="us">More than 1,600 automated tests in 2.0.0, among them: a frozen app after a crash, a recycled process number, a damaged settings file, an unsafe ZIP, and every name on the protected list being refused.</dd>
+            </dl>
+        </article>
+        <article class="rule r-plan" data-s="plan" id="rule-21">
+            <h3><span class="t">21. Drills on machines we can afford to break</span><span class="chip">Happening now</span></h3>
+            <dl>
+                <dt>What goes wrong</dt><dd>Some failures cannot be faked in a test: a power cut, a full disk, a Windows update arriving in the middle.</dd>
+                <dt>The careful way</dt><dd>Virtual machines, and one question after each drill: is Windows exactly as it was before?</dd>
+                <dt class="us">PC Workman</dt><dd class="us">Running now, on two Windows 11 machines in Hyper-V, before anyone gets 2.0.0: kill the program halfway through TURBO, cut the power, fill the disk, use a standard account and a user name with Polish letters. Test versions go to a small group first and to everyone later.</dd>
+            </dl>
+        </article>
+        </div>
+
+        <h2 id="order">For developers: the order I would build it in</h2>
+        <p>If you write a tool like this, you do not need all of it on day one. This order protects people earliest for the least work:</p>
+        <ol class="steps">
+            <li><b>An afternoon:</b> run as a normal user, show a change before you make it, and save settings with a temporary file and a swap.</li>
+            <li><b>A day:</b> one list of untouchable processes and services, asked at the lowest level, published, with a test for every name.</li>
+            <li><b>A day:</b> the previous state on disk, restored at the next start. Then kill your own program in the middle and look.</li>
+            <li><b>Later:</b> a small elevated helper, signed releases, test rings. All worth it, none of them first.</li>
+        </ol>
+
+        <h2 id="never">What we will not add</h2>
+        <p>Some features would sell well and make the program less safe. They are not coming:</p>
+        <ul>
+            <li>a registry cleaner;</li>
+            <li>a kernel driver of our own;</li>
+            <li>a button that turns off Microsoft Defender or Windows Update;</li>
+            <li>silent updates of PC Workman;</li>
+            <li>drivers from anywhere except Windows Update and the maker.</li>
+        </ul>
+
+        <div class="honest">
+            <b class="h">The honest part</b>
+            <p>PC Workman is made by one person. No page can promise that a program has no mistakes, and this one does not. What I can promise is smaller and checkable: the code is open, the list is open, and a security report gets an answer within 72 hours. <a href="https://github.com/HuckleR2003/PC_Workman_HCK/security" rel="noopener" target="_blank">Report a problem privately</a>.</p>
+        </div>
+
+        <script>
+        (function () {
+            var bs = [].slice.call(document.querySelectorAll('.sc button')), all = document.querySelector('.sc-all'),
+                n = document.querySelector('.sc-n'), rules = [].slice.call(document.querySelectorAll('.rule')), on = '';
+            function show(s) {
+                on = s; var c = 0;
+                rules.forEach(function (r) { r.hidden = !!s && r.dataset.s !== s; if (!r.hidden) c++; });
+                document.querySelectorAll('.ch').forEach(function (h) { h.hidden = !h.querySelector('.rule:not([hidden])'); });
+                bs.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.s === s ? 'true' : 'false'); });
+                all.hidden = !s; n.textContent = s ? n.dataset.some.replace('%', c) : n.dataset.all;
+            }
+            bs.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.s === on ? '' : b.dataset.s); }); });
+            all.addEventListener('click', function () { show(''); });
+            /* a link to one rule always finds it, whatever the filter says */
+            window.addEventListener('hashchange', function () { if (on) { var t = document.getElementById(location.hash.slice(1)); if (t && t.closest('.ch')) { show(''); t.scrollIntoView(); } } });
+        })();
+        </script>
+        <h2 id="faq">Short answers</h2>
+        <h3>Is it safe to let a program change Windows services and power plans?</h3>
+        <p>It can be, if four things are true: it shows the change before making it, it has a list of things it refuses to touch, it remembers the previous state even after a crash, and you can undo it. PC Workman does all four for services and power plans it changes.</p>
+        <h3>Does PC Workman install a kernel driver?</h3>
+        <p>No. It reads what Windows and the graphics driver give to normal programs. A few motherboard readings appear only if you run LibreHardwareMonitor yourself.</p>
+        <h3>Does PC Workman need administrator rights?</h3>
+        <p>Not for monitoring, history, health reports, hck_GPT or cleaning your own temporary files. Stopping services, installing drivers and cleaning system folders need them, and the program says so.</p>
+        <h3>What happens if PC Workman crashes while TURBO is on?</h3>
+        <p>The services it stopped, the apps it paused and your previous power plan are saved on disk. The next start of PC Workman puts them back.</p>
+        <h3>Can an AI assistant break my PC?</h3>
+        <p>It can, if it is allowed to run anything it writes. hck_GPT is not: it can propose three kinds of change, each needs your yes, ordinary code carries it out, and each has UNDO.</p>
+
+        <h2 id="sources">Sources</h2>
+        <ul class="sources">
+            <li>PC Workman: <a href="https://github.com/HuckleR2003/PC_Workman_HCK" rel="noopener" target="_blank">source code (GPL-3.0)</a>, <a href="/assets/data/protected-processes.json">the protected list as JSON</a>, <a href="/SECURITY_report.html">Security Center</a></li>
+            <li>CrowdStrike, <a href="https://crowdstrike.com/wp-content/uploads/2024/08/Channel-File-291-Incident-Root-Cause-Analysis-08.06.2024.pdf" rel="noopener" target="_blank">Channel File 291: root cause analysis (PDF)</a></li>
+            <li>Microsoft, <a href="https://blogs.microsoft.com/blog/2024/07/20/helping-our-customers-through-the-crowdstrike-outage/" rel="noopener" target="_blank">8.5 million Windows devices: the estimate</a></li>
+            <li>Windows Blog, <a href="https://blogs.windows.com/windowsexperience/2025/06/26/the-windows-resiliency-initiative-building-resilience-for-a-future-ready-enterprise/" rel="noopener" target="_blank">The Windows Resiliency Initiative</a></li>
+            <li>Windows Developer Blog, <a href="https://blogs.windows.com/windowsdeveloper/2025/05/19/enhance-your-application-security-with-administrator-protection/" rel="noopener" target="_blank">Administrator protection: guidance for developers</a></li>
+            <li>Microsoft Learn, <a href="https://learn.microsoft.com/en-us/windows/security/application-security/application-control/administrator-protection/" rel="noopener" target="_blank">Administrator protection</a></li>
+            <li>Microsoft Support, <a href="https://support.microsoft.com/en-us/windows/security/threat-malware-protection/microsoft-defender-antivirus-alert-vulnerabledriver-winnt-winring0" rel="noopener" target="_blank">Defender alert: VulnerableDriver:WinNT/Winring0</a></li>
+            <li>Microsoft Support, <a href="https://support.microsoft.com/kb/2563254" rel="noopener" target="_blank">Registry cleaning utilities: support policy</a></li>
+            <li>Microsoft Learn, <a href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/clean-up-the-winsxs-folder" rel="noopener" target="_blank">Clean up the WinSxS folder</a></li>
+            <li>Raymond Chen, The Old New Thing, <a href="https://devblogs.microsoft.com/oldnewthing/20250411-00/?p=111066" rel="noopener" target="_blank">The suspended thread that hung a window for hours</a></li>
+            <li>Microsoft DevBlogs, <a href="https://devblogs.microsoft.com/performance-diagnostics/introducing-ecoqos/" rel="noopener" target="_blank">Introducing EcoQoS</a></li>
+            <li>Microsoft Learn, <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/checkpoint-computer?view=powershell-5.1" rel="noopener" target="_blank">Checkpoint-Computer: one restore point a day</a></li>
+            <li>SQLite, <a href="https://www.sqlite.org/howtocorrupt.html" rel="noopener" target="_blank">How to corrupt an SQLite database file</a></li>
+            <li>OWASP, <a href="https://genai.owasp.org/llmrisk/llm062025-excessive-agency/" rel="noopener" target="_blank">LLM06:2025 Excessive Agency</a></li>
+            <li>Dark Reading, <a href="https://www.darkreading.com/application-security/avast-ccleaner-compromised-amid-rise-in-supply-chain-threats" rel="noopener" target="_blank">The CCleaner compromise, 2017</a></li>
+        </ul>
+        <nav class="guide-related" aria-label="Keep reading">
+            <h2>Keep reading</h2>
+            <ul>
+                <li><a href="/guides/security/">The security series: all articles and what we read</a></li>
+                <li><a href="/guides/what-every-button-does/">What every PC Workman button really changes, and how to undo it</a></li>
+                <li><a href="/guides/pc-workman-fully-offline/">PC Workman, fully local: every connection and the switches that stop it</a></li>
+                <li><a href="/guides/monitor-school-office-pcs-without-spying/">Monitoring school and office PCs without spying: the PC Workman Central design</a></li>
+                <li><a href="/guides/how-pc-workman-keeps-optimization-safe/">How PC Workman keeps cleanup and optimization safe</a></li>
+                <li><a href="/guides/are-pc-cleaners-safe/">Are PC cleaners and optimizers safe? 10 rules a safe one follows</a></li>
+                <li><a href="/SECURITY_report.html">Security Center: sources, signatures, reports</a></li>
+            </ul>
+        </nav>
+
+        <div class="guide-cta">
+            <b>Powerful and careful at the same time.</b> PC Workman is free and open source, with no account. <a href="/download/">Download PC Workman for Windows</a>.
+        </div>
+
+        <div class="author-card">
+            <a class="avatar-link" href="/blog/profile.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="/blog/profile.html">Marcin Firmuga</a></h4>
+                <div class="role">Developer of PC Workman &middot; HCK_Labs</div>
+                <p>I wrote this list when a third of it was still a plan. Writing it in public was the best way to make sure I finished it.</p>
+                <div class="author-links">
+                    <a href="/hck-labs/">HCK Labs</a>
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="/guides/security/">Security series</a> &middot; <a href="/guides/">Guides</a> &middot; <a href="/index_en.html">PC Workman</a> &middot; <a href="/download/">Download</a></p>
+    </footer>
+    <script src="/assets/js/site-header.js?v=20261212" defer></script>
+</body>
+</html>

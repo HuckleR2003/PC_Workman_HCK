@@ -36,7 +36,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../../blog/series.css">
-    <link rel="stylesheet" href="/assets/css/topnav.css">
+    <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
 
     <style>
         .limits { width:100%; border-collapse:collapse; margin:24px 0; font-size:14.5px; }
@@ -174,30 +174,24 @@
 </head>
 <body class="page-tech">
 
-    <nav class="global-topnav" id="globalTopnav" aria-label="Nawigacja główna">
-        <a class="gt-brand" href="/">PC<span>_</span>Workman <span>/ technologia</span></a>
-        <a class="gt-link gt-blog" href="/blog/index_pl.html">Blog</a>
-        <a class="gt-link gt-white" href="/SECURITY_report.html">Bezpieczeństwo</a>
-        <a class="gt-link gt-white" href="/download/">Pobierz</a>
-        <a class="gt-link" href="/features/index_pl.html">Funkcje</a>
-        <a class="gt-link gt-central" href="/central/index_pl.html">Central</a>
-        <a class="gt-link" href="/guides/index_pl.html">Artykuły / Poradniki</a>
-        <a class="gt-link gt-labs" href="/hck-labs/index_pl.html">HCK Labs</a>
-        <a class="gt-link gt-me" href="/blog/profile_pl.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">O mnie</a>
-        <span class="gt-sep"></span>
-        <span class="gt-series">
-            <span class="gt-series-label">SERIE:</span>
-            <a class="gt-link gt-mon" href="/blog/monday-grind-blueprint/">// Monday</a>
-            <a class="gt-link gt-wed" href="/blog/wednesday-code-autopsy/">// Wednesday</a>
-            <a class="gt-link gt-fri" href="/blog/friday-shipped-scarred/">// Friday</a>
-        </span>
-        <span class="gt-spacer"></span>
-        <span class="gt-lang">
-            <a href="/guides/game-balance-tests/index_pl.html" class="active" data-lang="pl">PL</a>
-            <span class="gt-slash">/</span>
-            <a href="/guides/game-balance-tests/" data-lang="en" lang="en">EN</a>
-        </span>
-    </nav>
+    <!-- HEADER:START (written by scripts/site_header.py, do not edit here) -->
+    <header class="hdr" id="siteHeader" data-p="sl">
+        <div class="hdr__bar">
+            <div class="hdr__brand">
+                <span class="hdr__mark" aria-hidden="true"></span>
+                <div class="hdr__names"><div class="hdr__l1"><a href="/" aria-label="HCK Labs, strona główna">HCK<i class="hdr__us"> </i>Labs</a><span class="hdr__sl">/</span><a href="/hck-labs/scaling-laws/index_pl.html">Scaling Laws</a></div><a class="hdr__l2" href="/hck-labs/scaling-laws/devlog/index_pl.html"><b>/</b>kulisy</a></div>
+            </div>
+            <a class="hdr__cta" href="/hck-labs/scaling-laws/index_pl.html#get"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.2c0-1 1-1.6 1.9-1.1l12 7.1c.9.5.9 1.8 0 2.3l-12 7.1c-.8.5-1.9-.1-1.9-1.1z"/></svg><span><strong>Zagraj</strong><small>darmowa wersja 0.8.0</small></span></a>
+            <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="hdrMenu" aria-label="Otwórz menu" data-open="Otwórz menu" data-close="Zamknij menu"><span></span></button>
+            <div class="hdr__menu" id="hdrMenu">
+                <nav class="hdr__nav" aria-label="Nawigacja główna"><div class="hdr__pair"><a href="/hck-labs/scaling-laws/index_pl.html">O grze</a><a href="/hck-labs/scaling-laws/roadmap/index_pl.html">Roadmapa</a></div><div class="hdr__pair"><a href="/hck-labs/scaling-laws/development/index_pl.html">Jak to działa</a><a href="/hck-labs/scaling-laws/devlog/index_pl.html" data-b="sl-log">Devlog</a></div><div class="hdr__pair"><a href="/hck-labs/scaling-laws/media/index_pl.html" data-b="sl-media">Media</a><a href="/hck-labs/scaling-laws/feedback/index_pl.html" data-b="sl-feed">Opinie</a></div><div class="hdr__pair"><a href="/blog/profile_pl.html" data-b="me"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="19" height="19" alt="">O mnie</a><a href="https://github.com/HuckleR2003/ScalingLaws-AI" target="_blank" rel="noopener">Kod źródłowy</a></div></nav>
+                <nav class="hdr__apps" aria-label="Projekty HCK Labs"><a class="hdr__app" href="/"><svg class="i-bar" viewBox="0 0 24 24" aria-hidden="true"><rect class="b1" x="2.5" y="10" width="5" height="11.5" rx="1.6"/><rect class="b2" x="9.5" y="5.5" width="5" height="16" rx="1.6"/><rect class="b3" x="16.5" y="2.5" width="5" height="19" rx="1.6"/></svg><span><strong>PC Workman</strong><small>Darmowy monitor Windows</small></span></a><a class="hdr__app" href="/central/index_pl.html"><svg class="i-room" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="1" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="13.6" width="6.2" height="6.4" rx="1.6"/></svg><span><strong>Central</strong><small>Dla firm, w budowie</small></span></a><a class="hdr__app" href="/hck-labs/scaling-laws/index_pl.html" aria-current="true"><svg class="i-law" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5C11 20 16.5 14.5 20.6 4.4"/><circle cx="2.8" cy="20.4" r="2"/><circle cx="13" cy="15.9" r="2"/><circle cx="20.8" cy="4" r="2.5"/></svg><span><strong>Scaling Laws</strong><small>Gra o laboratorium AI</small></span></a></nav>
+                <div class="hdr__lang" role="group" aria-label="Język"><a href="/guides/game-balance-tests/index_pl.html" data-lang="pl" lang="pl" hreflang="pl" class="active" aria-current="true">PL</a><a href="/guides/game-balance-tests/" data-lang="en" lang="en" hreflang="en">EN</a></div>
+            </div>
+        </div>
+        <nav class="hdr__ctx" aria-label="W tym dziale"><div><a href="/guides/game-balance-tests/index_pl.html" aria-current="page">Czy grę da się wygrać</a><a href="/guides/tycoon-game-economy/index_pl.html">Projekt ekonomii</a><a href="/guides/godot-to-unity/index_pl.html">Godot czy Unity</a><a href="/guides/save-migration-without-breaking-saves/index_pl.html">42 formaty zapisu</a><a href="/guides/unity-deterministic-random/index_pl.html">Losowość z ziarna</a><a href="/guides/why-solo-game-projects-die/index_pl.html">Dlaczego gry solo umierają</a></div></nav>
+    </header>
+    <!-- HEADER:END -->
 
     <section class="hero">
         <span class="day-badge day-tech">Technologia &middot; Projektowanie gier</span>
@@ -679,6 +673,6 @@ public void ShippingOnceAndDoingNothingElseIsPunished()
         <p>&copy; 2026 HCK_Labs &middot; <a href="../index_pl.html">Poradniki</a> &middot; <a href="../../blog/index_pl.html">Blog</a> &middot; <a href="../../hck-labs/scaling-laws/index_pl.html">Scaling Laws</a></p>
     </footer>
 
-    <script src="/assets/js/topnav.js"></script>
+    <script src="/assets/js/site-header.js?v=20261212" defer></script>
 </body>
 </html>
