@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/features/fan-dashboard/fan-dashboard-en-1200.webp">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-11-21T00:00:00+01:00">
-    <meta property="article:modified_time" content="2026-11-21T00:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-13T00:00:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -35,8 +35,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/blog/series.css">
-    <link rel="stylesheet" href="/assets/css/topnav.css">
-    <link rel="stylesheet" href="/assets/css/feature.css">
+    <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
+    <link rel="stylesheet" href="/assets/css/feature.css?v=20261212">
 
     <script type="application/ld+json">
 {
@@ -46,7 +46,7 @@
   "description": "How PC Workman's Fan Dashboard plans fan curves and profiles, what it shows live, what it does not do yet, and how it compares with Fan Control and MSI Afterburner.",
   "url": "https://pcworkman.dev/features/fan-dashboard/",
   "datePublished": "2026-11-21T00:00:00+01:00",
-  "dateModified": "2026-11-21T00:00:00+01:00",
+  "dateModified": "2026-12-13T00:00:00+01:00",
   "inLanguage": "en",
   "isAccessibleForFree": true,
   "image": "https://pcworkman.dev/assets/images/features/fan-dashboard/fan-dashboard-en-1200.webp",
@@ -149,40 +149,35 @@
     </script>
 </head>
 <body class="page-feature">
-    <nav class="global-topnav" id="globalTopnav" aria-label="Primary navigation">
-        <a class="gt-brand" href="/index_en.html">PC<span>_</span>Workman <span>/ features</span></a>
-        <a class="gt-link gt-blog" href="/blog/">Blog</a>
-        <a class="gt-link gt-white" href="/SECURITY_report.html">Security</a>
-        <a class="gt-link gt-white" href="/download/">Download</a>
-        <a class="gt-link" href="/features/">Features</a>
-        <a class="gt-link gt-central" href="/central/">Central</a>
-        <a class="gt-link" href="/guides/">Articles / Guides</a>
-        <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
-        <a class="gt-link gt-me" href="/blog/profile.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">About me</a>
-        <span class="gt-sep"></span>
-        <span class="gt-series">
-            <span class="gt-series-label">SERIES:</span>
-            <a class="gt-link gt-mon" href="/blog/monday-grind-blueprint/">// Monday</a>
-            <a class="gt-link gt-wed" href="/blog/wednesday-code-autopsy/">// Wednesday</a>
-            <a class="gt-link gt-fri" href="/blog/friday-shipped-scarred/">// Friday</a>
-        </span>
-        <span class="gt-spacer"></span>
-        <span class="gt-lang">
-            <a href="/features/fan-dashboard/index_pl.html" data-lang="pl" lang="pl">PL</a>
-            <span class="gt-slash">/</span>
-            <a href="/features/fan-dashboard/" data-lang="en" lang="en" class="active" aria-current="page">EN</a>
-        </span>
-    </nav>
+    <!-- HEADER:START (written by scripts/site_header.py, do not edit here) -->
+    <header class="hdr" id="siteHeader" data-p="pcw">
+        <div class="hdr__bar">
+            <div class="hdr__brand">
+                <span class="hdr__mark" aria-hidden="true"></span>
+                <div class="hdr__names"><div class="hdr__l1"><a href="/index_en.html" aria-label="HCK Labs / PC Workman, home page">HCK<i class="hdr__us"> </i>Labs<span class="hdr__sl">/</span>PC Workman</a></div><a class="hdr__l2" href="/features/"><b>/</b>features</a></div>
+            </div>
+            <a class="hdr__cta" href="/download/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M12 3v11m-4.6-4.4L12 14.2l4.6-4.6"/><path d="M4 20.2h16"/></svg><span><strong>Download</strong><small>free, no account</small></span></a>
+            <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="hdrMenu" aria-label="Open the menu" data-open="Open the menu" data-close="Close the menu"><span></span></button>
+            <div class="hdr__menu" id="hdrMenu">
+                <nav class="hdr__nav" aria-label="Primary navigation"><div class="hdr__pair"><a href="/features/" aria-current="page">Features</a><a href="/roadmap/">Roadmap</a></div><div class="hdr__pair"><a href="/blog/" data-b="blog">Articles</a><a href="/guides/" data-b="guides">Guides</a></div><div class="hdr__pair"><a href="/SECURITY_report.html">Security</a><a href="/privacy_en.html">Privacy</a></div><div class="hdr__pair"><a href="/blog/profile.html" data-b="me"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="19" height="19" alt="">About me</a><a href="/hck-labs/" data-b="hck">HCK Labs</a></div><div class="hdr__pair is-extra"><a href="/alternatives/" data-b="alternatives">Compare</a><a href="/trust/" data-b="trust">Trust</a></div></nav>
+                <nav class="hdr__apps" aria-label="HCK Labs projects"><a class="hdr__app" href="/index_en.html" aria-current="true"><svg class="i-bar" viewBox="0 0 24 24" aria-hidden="true"><rect class="b1" x="2.5" y="10" width="5" height="11.5" rx="1.6"/><rect class="b2" x="9.5" y="5.5" width="5" height="16" rx="1.6"/><rect class="b3" x="16.5" y="2.5" width="5" height="19" rx="1.6"/></svg><span><strong>PC Workman</strong><small>Free Windows monitor</small></span></a><a class="hdr__app" href="/central/"><svg class="i-room" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="1" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="13.6" width="6.2" height="6.4" rx="1.6"/></svg><span><strong>Central</strong><small>For offices, in the works</small></span></a><a class="hdr__app" href="/hck-labs/scaling-laws/"><svg class="i-law" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5C11 20 16.5 14.5 20.6 4.4"/><circle cx="2.8" cy="20.4" r="2"/><circle cx="13" cy="15.9" r="2"/><circle cx="20.8" cy="4" r="2.5"/></svg><span><strong>Scaling Laws</strong><small>AI lab tycoon game</small></span></a></nav>
+                <div class="hdr__lang" role="group" aria-label="Language"><a href="/features/fan-dashboard/index_pl.html" data-lang="pl" lang="pl" hreflang="pl">PL</a><a href="/features/fan-dashboard/" data-lang="en" lang="en" hreflang="en" class="active" aria-current="true">EN</a></div>
+            </div>
+        </div>
+        <nav class="hdr__ctx" aria-label="In this section"><div><a href="/features/pc-workman-2-0/">New in 2.0.0</a><a href="/features/can-i-run-it/">Can I run it</a><a href="/features/hck-gpt/">hck_GPT</a><a href="/features/overlay/">In-game overlay</a><a href="/features/learning/">Learning centre</a><a href="/features/startup-manager/">Startup manager</a><a href="/features/services-manager/">Services</a><a href="/features/turbo/">TURBO</a><a href="/features/health-report/">Health report</a><a href="/features/fan-dashboard/" aria-current="page">Fan dashboard</a><a href="/alternatives/">Compare with others</a></div></nav>
+    </header>
+    <!-- HEADER:END -->
 
     <section class="hero">
         <span class="day-badge">Feature &middot; Fan Dashboard</span>
         <h1>Plan your fan curves before you touch the BIOS</h1>
         <p class="tagline">Fan Dashboard lets you draw a fan curve with points you drag, keep profiles for quiet work and for games, and see your fans' state live. It is honest about today: it plans and exports curves, while your BIOS or your board's tool keeps driving the fans.</p>
+        <p class="ft-get"><a href="/download/">Download free</a><span>Windows 10 and 11, no account</span></p>
     </section>
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Updated 2026-11-21</span><span>&middot;</span><span>PC Workman 1.9.3</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Updated 2026-12-13</span><span>&middot;</span><span>PC Workman 1.9.3</span>
         </div>
 
         <div class="ft-facts">
@@ -200,7 +195,10 @@
             <figcaption>Fan Dashboard on my PC, which reports no fan sensors to Windows: the page says so instead of drawing fake speeds.</figcaption>
         </figure>
 
-        <aside class="ft-next" style="margin:1.2rem 0;padding:.9rem 1.1rem;border:1px solid rgba(250,204,21,.35);border-left:3px solid #facc15;border-radius:10px;background:rgba(250,204,21,.06)"><b style="color:#facc15;font-family:var(--font-mono);font-size:.78rem;letter-spacing:.04em">BUILT FOR 2.0.0, IN TESTING</b><p style="margin:.35rem 0 .3rem">One tile per fan: the temperature it follows, one big number, a 2-minute chart and a line saying where the number comes from, measured or the curve's target. The graphics card shows what its driver reports, including a fan stopped in 0 dB mode. A guide says how to get real fan speeds on your PC. Nothing on this page controls a fan yet.</p><a href="/roadmap/#v2-0-0">Everything else in 2.0.0 &rarr;</a></aside>
+        <!-- V2:START (scripts/feature_v2.py) -->
+        <aside class="ft-v2"><b class="h">READY IN 2.0.0, COMING SOON</b><p>One tile per fan: the temperature it follows, one big number, a 2-minute chart and a line saying where the number comes from, measured or the curve's target. The graphics card shows what its driver reports, including a fan stopped in 0 dB mode. A guide says how to get real fan speeds on your PC, and an old LibreHardwareMonitor with the unsafe WinRing0 driver gets four steps to the newer version. Nothing on this page controls a fan yet.</p><p class="more"><a href="/features/pc-workman-2-0/">Everything new in 2.0.0 &rarr;</a> <span class="ft-now">The version to download today is 1.9.8.</span></p></aside>
+        <!-- V2:END -->
+
         <div class="toc">
             <b>On this page</b>
             <ol>
@@ -298,13 +296,13 @@
             </div>
         </div>
 
-        <p class="ft-since"><b>Works since PC Workman 1.9.3</b> &middot; page updated 2026-11-21 &middot; Windows 10 and 11</p>
+        <p class="ft-since"><b>Works since PC Workman 1.9.3</b> &middot; page updated 2026-12-13 &middot; Windows 10 and 11</p>
     </main>
 
     <footer class="foot">
         <p>&copy; 2026 HCK_Labs &middot; <a href="/features/">Features</a> &middot; <a href="/guides/">Guides</a> &middot; <a href="/index_en.html">PC Workman</a> &middot; <a href="/download/">Download</a></p>
     </footer>
 
-    <script src="/assets/js/topnav.js"></script>
+    <script src="/assets/js/site-header.js?v=20261212" defer></script>
 </body>
 </html>
