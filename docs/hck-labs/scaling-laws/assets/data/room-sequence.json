@@ -1,6 +1,6 @@
 {
   "intervalMs": 200,
   "frames": [
-    "assets/images/screens/starter-home-1600.webp"
+    "/hck-labs/scaling-laws/assets/images/screens/starter-home-1600.webp"
   ]
 }
