@@ -148,33 +148,32 @@
     ]
   }
   </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap">
+    <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
 </head>
 <body>
   <a class="hl-skip-link" href="#main">Przejdź do treści</a>
 
   <div class="hck-shell">
-    <header class="hck-site-header">
-      <nav class="hck-nav" aria-label="Nawigacja główna">
-        <a class="hck-brand" href="./index_pl.html" aria-label="HCK Labs, strona główna">
-          <span class="hck-brand__mark" aria-hidden="true"></span>
-          <span>HCK Labs</span>
-        </a>
-
-        <button class="hck-nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="hck-nav-links">
-          <span class="hck-visually-hidden">Otwórz nawigację</span>
-          <span class="hck-nav__toggle-lines" aria-hidden="true"></span>
-        </button>
-
-        <div class="hck-nav__links" id="hck-nav-links" data-nav-links>
-          <a class="hck-nav__link" data-nav-link href="./index_pl.html">Start</a>
-          <a class="hck-nav__link" href="#projects">Projekty</a>
-          <a class="hck-nav__link" href="#about">O labie</a>
-          <a class="hck-nav__link" href="scaling-laws/index_pl.html">Scaling Laws</a>
-          <a class="hck-nav__link hck-nav__link--pcw" href="https://pcworkman.dev/">PC Workman</a>
-          <a class="hck-nav__link" href="./index_pl.html" lang="en">EN</a>
+    <!-- HEADER:START (written by scripts/site_header.py, do not edit here) -->
+    <header class="hdr" id="siteHeader" data-p="hck">
+        <div class="hdr__bar">
+            <div class="hdr__brand">
+                <span class="hdr__mark" aria-hidden="true"></span>
+                <div class="hdr__names"><div class="hdr__l1"><a href="/" aria-label="HCK Labs, strona główna">HCK<i class="hdr__us"> </i>Labs</a></div><span class="hdr__l2 is-tag"><b>/</b>programy i gry</span></div>
+            </div>
+            <a class="hdr__cta" href="/blog/from-taxi-to-developer/index_pl.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.6C9.8 4.9 6.9 4.3 3.5 4.5v13.6c3.4-.2 6.3.4 8.5 2.1 2.2-1.7 5.1-2.3 8.5-2.1V4.5c-3.4-.2-6.3.4-8.5 2.1z"/><path d="M12 6.6v13.2"/></svg><span><strong>Moja historia</strong><small>z taksówki do IT</small></span></a>
+            <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="hdrMenu" aria-label="Otwórz menu" data-open="Otwórz menu" data-close="Zamknij menu"><span></span></button>
+            <div class="hdr__menu" id="hdrMenu">
+                <nav class="hdr__nav" aria-label="Nawigacja główna"><div class="hdr__pair"><a href="#projects">Projekty</a><a href="#about">O HCK Labs</a></div><div class="hdr__pair"><a href="/blog/index_pl.html" data-b="blog">Artykuły</a><a href="/guides/index_pl.html" data-b="guides">Poradniki</a></div><div class="hdr__pair"><a href="/blog/profile_pl.html" data-b="me"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="19" height="19" alt="">O mnie</a><a href="/cv/index_pl.html" data-b="cv">CV</a></div><div class="hdr__pair"><a href="https://github.com/HuckleR2003" target="_blank" rel="noopener">GitHub</a><a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="noopener">LinkedIn</a></div></nav>
+                <nav class="hdr__apps" aria-label="Projekty HCK Labs"><a class="hdr__app" href="/"><svg class="i-bar" viewBox="0 0 24 24" aria-hidden="true"><rect class="b1" x="2.5" y="10" width="5" height="11.5" rx="1.6"/><rect class="b2" x="9.5" y="5.5" width="5" height="16" rx="1.6"/><rect class="b3" x="16.5" y="2.5" width="5" height="19" rx="1.6"/></svg><span><strong>PC Workman</strong><small>Darmowy monitor Windows</small></span></a><a class="hdr__app" href="/central/index_pl.html"><svg class="i-room" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="1" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="13.6" width="6.2" height="6.4" rx="1.6"/></svg><span><strong>Central</strong><small>Dla firm, w budowie</small></span></a><a class="hdr__app" href="/hck-labs/scaling-laws/index_pl.html"><svg class="i-law" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5C11 20 16.5 14.5 20.6 4.4"/><circle cx="2.8" cy="20.4" r="2"/><circle cx="13" cy="15.9" r="2"/><circle cx="20.8" cy="4" r="2.5"/></svg><span><strong>Scaling Laws</strong><small>Gra o laboratorium AI</small></span></a></nav>
+                <div class="hdr__lang" role="group" aria-label="Język"><a href="/hck-labs/index_pl.html" data-lang="pl" lang="pl" hreflang="pl" class="active" aria-current="true">PL</a><a href="/hck-labs/" data-lang="en" lang="en" hreflang="en">EN</a></div>
+            </div>
         </div>
-      </nav>
     </header>
+    <!-- HEADER:END -->
 
     <main id="main">
       <section class="hl-hero" aria-labelledby="hero-title">
@@ -350,5 +349,6 @@
       <div class="hl-footer-accent" aria-hidden="true"></div>
     </footer>
   </div>
+    <script src="/assets/js/site-header.js?v=20261212" defer></script>
 </body>
 </html>
