@@ -30,7 +30,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../blog/series.css">
-    <link rel="stylesheet" href="/assets/css/topnav.css">
+    <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
 
     <script type="application/ld+json">
     {
@@ -124,83 +124,47 @@
     }
     </script>
 
-    <style>
-    /* Problem search, using the survival accent from the roadmap. */
-    .find{ max-width: 880px; margin: 1.6rem auto .4rem; padding: 0 1.5rem; }
-    .find-inner{
-        position: relative;
-        background: linear-gradient(180deg, #16090b 0%, #0c0708 100%);
-        border: 1px solid rgba(192,24,42,.38);
-        padding: 1.35rem 1.35rem 1.15rem;
-        clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
-    }
-    .find-label{
-        font-family: var(--font-mono); font-size:.7rem; letter-spacing:2px;
-        text-transform:uppercase; color:#e11d2f; margin-bottom:.65rem;
-    }
-    .find-label b{ color:#a3e635; }
-    #guideSearch{
-        width:100%; font-family: var(--font-mono); font-size:.95rem;
-        background:#050505; color:#fff; border:1px solid rgba(192,24,42,.45);
-        padding:.8rem 1rem; outline:none; border-radius:2px;
-    }
-    #guideSearch:focus{ border-color:#a3e635; box-shadow:0 0 0 2px rgba(163,230,53,.14); }
-    #guideSearch::placeholder{ color:#6b6b6b; }
-    .find-hint{ font-size:.74rem; color:var(--text-dim); margin-top:.6rem; }
-    .find-results{ margin-top:.85rem; display:flex; flex-direction:column; gap:.5rem; }
-    .fr-item{
-        display:flex; align-items:center; gap:.8rem; text-decoration:none;
-        background:#0f0c0d; border:1px solid var(--border); border-left:3px solid #c0182a;
-        padding:.68rem .9rem; transition:.15s ease;
-    }
-    .fr-item:hover{ background:#151011; border-left-color:#a3e635; text-decoration:none; transform:translateX(3px); }
-    .fr-item.soon{ opacity:.52; pointer-events:none; border-left-color:#3a2a2c; }
-    .fr-txt h4{ font-size:.9rem; color:#fff; font-weight:700; line-height:1.25; }
-    .fr-txt p{ font-size:.78rem; color:var(--text-secondary); margin:.15rem 0 0; }
-    .fr-cat{
-        margin-left:auto; flex-shrink:0; font-family:var(--font-mono); font-size:.6rem;
-        letter-spacing:1px; text-transform:uppercase; color:#a3e635;
-        border:1px solid rgba(163,230,53,.3); padding:.2rem .5rem; border-radius:999px;
-    }
-    .fr-item.soon .fr-cat{ color:var(--text-dim); border-color:var(--border); }
-    .fr-empty{ font-size:.82rem; color:var(--text-dim); padding:.35rem 0; }
-    @media (max-width:560px){ .fr-cat{ display:none; } }
-    </style>
+    <link rel="stylesheet" href="/assets/css/site-search.css?v=20261212">
     <style>.tg-err { border-top-color: #f87171; } .tg-err:hover { border-color: rgba(248,113,113,.5); } .tg-err .tg-ic { color: #f87171; }</style>
     <link rel="stylesheet" href="/assets/css/trust-bar.css?v=20261207b">
 </head>
 <body>
 
-    <nav class="global-topnav" id="globalTopnav" aria-label="Primary navigation">
-        <a class="gt-brand" href="/index_en.html">PC<span>_</span>Workman <span>/ guides</span></a>
-        <a class="gt-link gt-blog" href="/blog/">Blog</a>
-        <a class="gt-link gt-white" href="/SECURITY_report.html">Security</a>
-        <a class="gt-link gt-white" href="/download/">Download</a>
-        <a class="gt-link" href="/features/">Features</a>
-        <a class="gt-link gt-central" href="/central/">Central</a>
-        <a class="gt-link" href="/guides/">Articles / Guides</a>
-        <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
-        <a class="gt-link gt-me" href="/blog/profile.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">About me</a>
-        <span class="gt-sep"></span>
-        <span class="gt-series">
-            <span class="gt-series-label">SERIES:</span>
-            <a class="gt-link gt-mon" href="/blog/monday-grind-blueprint/">// Monday</a>
-            <a class="gt-link gt-wed" href="/blog/wednesday-code-autopsy/">// Wednesday</a>
-            <a class="gt-link gt-fri" href="/blog/friday-shipped-scarred/">// Friday</a>
-        </span>
-        <span class="gt-spacer"></span>
-        <span class="gt-lang">
-            <a href="/guides/index_pl.html" data-lang="pl" lang="pl">PL</a>
-            <span class="gt-slash">/</span>
-            <a href="/index_en.html" class="active" data-lang="en">EN</a>
-        </span>
-    </nav>
+    <!-- HEADER:START (written by scripts/site_header.py, do not edit here) -->
+    <header class="hdr" id="siteHeader" data-p="pcw">
+        <div class="hdr__bar">
+            <div class="hdr__brand">
+                <span class="hdr__mark" aria-hidden="true"></span>
+                <div class="hdr__names"><div class="hdr__l1"><a href="/index_en.html" aria-label="HCK Labs / PC Workman, home page">HCK<i class="hdr__us"> </i>Labs<span class="hdr__sl">/</span>PC Workman</a></div><a class="hdr__l2" href="/guides/"><b>/</b>guides</a></div>
+            </div>
+            <a class="hdr__cta" href="/download/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M12 3v11m-4.6-4.4L12 14.2l4.6-4.6"/><path d="M4 20.2h16"/></svg><span><strong>Download</strong><small>free, no account</small></span></a>
+            <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="hdrMenu" aria-label="Open the menu" data-open="Open the menu" data-close="Close the menu"><span></span></button>
+            <div class="hdr__menu" id="hdrMenu">
+                <nav class="hdr__nav" aria-label="Primary navigation"><div class="hdr__pair"><a href="/features/">Features</a><a href="/roadmap/">Roadmap</a></div><div class="hdr__pair"><a href="/blog/" data-b="blog">Articles</a><a href="/guides/" aria-current="page" data-b="guides">Guides</a></div><div class="hdr__pair"><a href="/SECURITY_report.html">Security</a><a href="/privacy_en.html">Privacy</a></div><div class="hdr__pair"><a href="/blog/profile.html" data-b="me"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="19" height="19" alt="">About me</a><a href="/hck-labs/" data-b="hck">HCK Labs</a></div><div class="hdr__pair is-extra"><a href="/alternatives/" data-b="alternatives">Compare</a><a href="/trust/" data-b="trust">Trust</a></div></nav>
+                <nav class="hdr__apps" aria-label="HCK Labs projects"><a class="hdr__app" href="/index_en.html" aria-current="true"><svg class="i-bar" viewBox="0 0 24 24" aria-hidden="true"><rect class="b1" x="2.5" y="10" width="5" height="11.5" rx="1.6"/><rect class="b2" x="9.5" y="5.5" width="5" height="16" rx="1.6"/><rect class="b3" x="16.5" y="2.5" width="5" height="19" rx="1.6"/></svg><span><strong>PC Workman</strong><small>Free Windows monitor</small></span></a><a class="hdr__app" href="/central/"><svg class="i-room" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="1" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="13.6" width="6.2" height="6.4" rx="1.6"/></svg><span><strong>Central</strong><small>For offices, in the works</small></span></a><a class="hdr__app" href="/hck-labs/scaling-laws/"><svg class="i-law" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5C11 20 16.5 14.5 20.6 4.4"/><circle cx="2.8" cy="20.4" r="2"/><circle cx="13" cy="15.9" r="2"/><circle cx="20.8" cy="4" r="2.5"/></svg><span><strong>Scaling Laws</strong><small>AI lab tycoon game</small></span></a></nav>
+                <div class="hdr__lang" role="group" aria-label="Language"><a href="/guides/index_pl.html" data-lang="pl" lang="pl" hreflang="pl">PL</a><a href="/index_en.html" data-lang="en" lang="en" hreflang="en" class="active" aria-current="true">EN</a></div>
+            </div>
+        </div>
+        <nav class="hdr__ctx" aria-label="In this section"><div><a href="/guides/windows-errors/">Windows errors</a><a href="/guides/why-is-my-ram-usage-so-high/">High RAM usage</a><a href="/guides/pc-restarts-while-gaming-kernel-power-41/">Kernel-Power 41</a><a href="/guides/what-is-this-process/">What is this process?</a><a href="/guides/windows-processes/">522 processes, one list</a><a href="/guides/windows-11-slow-after-update/">Slow after an update</a><a href="/guides/are-pc-cleaners-safe/">Are cleaners safe?</a><a href="/guides/security/">Security series</a></div></nav>
+    </header>
+    <!-- HEADER:END -->
 
     <section class="hero compact">
         <span class="day-badge day-wednesday">Articles &amp; guides</span>
         <h1>Windows performance, explained honestly</h1>
         <p class="tagline">Practical articles to read - from real sensor data, not recycled myths.</p>
     </section>
+
+    <!-- SEARCH:START (written by scripts/site_search.py) -->
+    <section class="find" aria-label="Search guides by problem">
+        <div class="find-inner">
+            <label class="find-label" for="guideSearch">Have a problem <b>right now?</b></label>
+            <input id="guideSearch" data-site-search="en" data-into="guideResults" type="search" autocomplete="off" spellcheck="false" placeholder="high RAM, loud fans, unknown process, will this CPU fit...">
+            <div id="guideResults" class="ssr" aria-live="polite"></div>
+            <div class="find-hint">Type a symptom, not a title. Typos are fine. The search runs in your browser, nothing is sent.</div>
+        </div>
+    </section>
+    <!-- SEARCH:END -->
 
     <!-- TRUST-BAR:START (generated by scripts/site_trust_bar.py, edit the numbers there) -->
     <section class="trust-bar" aria-label="PC Workman in numbers, with links to the sources">
@@ -232,52 +196,7 @@
     <!-- TRUST-BAR:END -->
 
 
-    <section class="find" aria-label="Search guides by problem">
-        <div class="find-inner">
-            <div class="find-label">Have a problem <b>right now?</b></div>
-            <input id="guideSearch" type="search" autocomplete="off" spellcheck="false"
-                   placeholder="high RAM, loud fans, unknown process, will this CPU fit..."
-                   aria-label="Describe your problem in a few words">
-            <div id="guideResults" class="find-results" role="list"></div>
-            <div class="find-hint">Type a symptom, not a title. Matched by the problem each guide solves. Press Enter to open the top result.</div>
-        </div>
-    </section>
-
     <main class="wrap">
-
-        <div class="tech-zone">
-            <div class="section-label center">Technology &middot; PRO</div>
-            <p class="tech-sub" style="text-align:center;">Deep-dives on how AI changes what a system monitor can actually do. Long reads, real code, no fluff.</p>
-
-            <a class="receipt-link" href="silent-failures-that-pass-every-test/" aria-label="Read the PRO essay: the most dangerous bug does not crash, it succeeds">
-                <span class="rl-stamp">Receipt</span>
-                <span class="rl-tag">PRO essay &middot; #4 &middot; <b>new</b></span>
-                <span class="rl-title">The most dangerous bug does not crash. It succeeds.</span>
-                <span class="rl-sub">Six real failures from fourteen months of shipping alone: a button that saved nothing, a check that measured nothing, a Store shortcut that opened nothing. All of them ran perfectly. All of them passed every test. Plus the week I let an assistant write more than I read, and one claim in the article that was wrong until I checked it.</span>
-                <span class="rl-go">Read the essay &rarr;</span>
-            </a>
-
-            <div class="tech-grid">
-                <a class="tech-tile" href="ai-pc-monitoring-vs-traditional/">
-                    <span class="tt-badge">PRO &middot; #1</span>
-                    <h3>Stop optimizing the average PC. You don't have one.</h3>
-                    <p>Why thresholds and generic profiles fail your specific hardware - and what a local AI that learns your unit actually does. Afterburner, HWiNFO, CCleaner vs statistical process control.</p>
-                    <span class="tt-go">Read the deep-dive &rarr;</span>
-                </a>
-                <a class="tech-tile" href="what-your-pc-learned/">
-                    <span class="tt-badge">PRO &middot; #2</span>
-                    <h3>What your PC has learned about itself</h3>
-                    <p>Inside the Learning Center and the Welford accumulator that learns your machine for the life of the install - and survives 90-day data pruning. New in v1.8.0.</p>
-                    <span class="tt-go">Read the deep-dive &rarr;</span>
-                </a>
-                <a class="tech-tile" href="breaking-up-the-monolith/">
-                    <span class="tt-badge">PRO &middot; #3</span>
-                    <h3>6,500 lines in one file. The day I admitted that wasn't fine.</h3>
-                    <p>PC Workman hit the Microsoft Store, so I finally split the 6,533-line hck_GPT builder into eight modules behind a facade, and wrote two tests to keep it that way. New in v1.8.5.</p>
-                    <span class="tt-go">Read the deep-dive &rarr;</span>
-                </a>
-            </div>
-        </div>
 
         <div class="section-label center">Top guides</div>
         <div class="top-guides">
@@ -286,6 +205,7 @@
                 <div class="tg-tiles">
                     <a class="tg-tile tg-pcw" href="security/"><span class="tg-ic">&#9919;</span><h4>The security series</h4><span class="tg-go">Open &rarr;</span></a>
                     <a class="tg-tile tg-pcw" href="verify-a-windows-app-before-you-run-it/"><span class="tg-ic">&#10003;</span><h4>Verify an app before you run it</h4><span class="tg-go">Read &rarr;</span></a>
+                    <a class="tg-tile tg-pcw" href="deep-windows-access-safely/"><span class="tg-ic">&#8681;</span><h4>Deep into Windows, safely</h4><span class="tg-go">Read &rarr;</span></a>
                     <a class="tg-tile tg-pcw" href="what-every-button-does/"><span class="tg-ic">&#9776;</span><h4>What every PC Workman button does</h4><span class="tg-go">Read &rarr;</span></a>
                     <a class="tg-tile tg-pcw" href="pc-workman-fully-offline/"><span class="tg-ic">&#9711;</span><h4>PC Workman, fully offline</h4><span class="tg-go">Read &rarr;</span></a>
                     <a class="tg-tile tg-pcw" href="monitor-school-office-pcs-without-spying/"><span class="tg-ic">&#9635;</span><h4>Monitoring PCs without spying</h4><span class="tg-go">Read &rarr;</span></a>
@@ -348,171 +268,8 @@
             </div>
         </div>
 
-        <section class="sl-band" aria-labelledby="sl-band-title">
-          <div class="sl-band__head">
-            <svg class="sl-band__mark" width="46" height="46" viewBox="0 0 46 46" fill="none" aria-hidden="true">
-              <rect x="1" y="1" width="44" height="44" rx="9" fill="#0b0e14" stroke="rgba(178,158,226,.28)"/>
-              <path d="M10 36h26M10 36V10" stroke="rgba(255,255,255,.20)" stroke-width="1.4" stroke-linecap="round"/>
-              <path d="M11 35 35 12" stroke="url(#slband)" stroke-width="3.4" stroke-linecap="round"/>
-              <circle cx="19" cy="27" r="2.5" fill="#eef2f8"/>
-              <circle cx="28" cy="18.5" r="2.5" fill="#eef2f8"/>
-              <defs><linearGradient id="slband" x1="11" y1="35" x2="35" y2="12" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#f3604e"/><stop offset="1" stop-color="#b29ee2"/>
-              </linearGradient></defs>
-            </svg>
-            <div>
-              <h2 class="sl-band__title" id="sl-band-title">Scaling Laws</h2>
-              <p class="sl-band__sub">Behind the game dev scene</p>
-            </div>
-          </div>
-
-          <a class="sl-lead" href="../blog/scaling-laws-first-build/">
-            <span class="sl-lead__kicker">The feature</span>
-            <h3>I sat on a finished build for three weeks because I was afraid of it</h3>
-            <p>Twenty-nine days from the first commit to a public build, written down while it was still uncomfortable. What the fear actually was, what shipping cost, and the first numbers back.</p>
-            <span class="sl-lead__go">Read it -&gt;</span>
-          </a>
-
-          <div class="sl-band__label">Guides from building it</div>
-          <div class="sl-stack">
-            <a class="sl-row" href="../guides/unity-ui-toolkit-uss-limitations/">
-              <div>
-                <h4>What USS cannot do in Unity UI Toolkit</h4>
-                <p>No gradients, no arcs, no masks, no positional selectors. What breaks, and what to use instead.</p>
-              </div>
-              <span class="sl-row__meta">Unity / UI</span>
-            </a>
-            <a class="sl-row" href="../guides/unity-deterministic-random/">
-              <div>
-                <h4>Same seed, different game</h4>
-                <p>UnityEngine.Random can be saved, and that is not the problem. One shared stream, two kinds of randomness, and a method I never called.</p>
-              </div>
-              <span class="sl-row__meta">Unity / simulation</span>
-            </a>
-            <a class="sl-row" href="../guides/game-balance-tests/">
-              <div>
-                <h4>The bot plays it four hundred times</h4>
-                <p>A green suite does not tell you the game is winnable. Assert a band, not a number, and answer the question every red test asks.</p>
-              </div>
-              <span class="sl-row__meta">Balance / testing</span>
-            </a>
-            <a class="sl-row" href="../guides/unity-testable-game-logic/">
-              <div>
-                <h4>1,541 of 1,624 tests never start the game</h4>
-                <p>Testability is not a framework. It is one rule about who may change state. 98 simulation files, zero engine imports.</p>
-              </div>
-              <span class="sl-row__meta">Testing / architecture</span>
-            </a>
-            <a class="sl-row" href="../guides/tycoon-game-economy/">
-              <div>
-                <h4>An economy is a list of laws, not numbers</h4>
-                <p>Nine economic laws written as tests, including the best mechanic I have: a number the player never touches.</p>
-              </div>
-              <span class="sl-row__meta">Economy / design</span>
-            </a>
-            <a class="sl-row" href="../guides/why-solo-game-projects-die/">
-              <div>
-                <h4>Terrain, an AI, an inventory, a weapon. Then nothing.</h4>
-                <p>Every abandoned solo game stops in the same place. I built it at thirteen with my cousin Seba, then twelve more times.</p>
-              </div>
-              <span class="sl-row__meta">Gamedev / from life</span>
-            </a>
-            <a class="sl-row" href="../guides/godot-to-unity/">
-              <div>
-                <h4>I tested Godot and went back to Unity</h4>
-                <p>Three frictions checked against documentation rather than memory, and one conclusion of mine that turned out wrong.</p>
-              </div>
-              <span class="sl-row__meta">Engines / choosing</span>
-            </a>
-            <a class="sl-row" href="../guides/indie-game-release-cadence/">
-              <div>
-                <h4>Ten releases in forty-seven days</h4>
-                <p>Three shipped on the same day, one was never meant for players, and the longest gap changed least underneath.</p>
-              </div>
-              <span class="sl-row__meta">Shipping</span>
-            </a>
-            <a class="sl-row" href="../guides/unity-screenshot-tests/">
-              <div>
-                <h4>Unity screenshot tests</h4>
-                <p>683 tests were green. One test that saved a PNG found four faults in its first run, including a layout bug in every button.</p>
-              </div>
-              <span class="sl-row__meta">Testing</span>
-            </a>
-            <a class="sl-row" href="../guides/bug-reports-that-mean-something/">
-              <div>
-                <h4>Bug reports that mean something</h4>
-                <p>Seven hundred downloads produced thirty reports and six people who kept writing. What changed between those numbers.</p>
-              </div>
-              <span class="sl-row__meta">Testing</span>
-            </a>
-            <a class="sl-row" href="../guides/unreachable-code-in-games/">
-              <div>
-                <h4>The feature that is finished, tested, and impossible to reach</h4>
-                <p>A green test suite proves a function works. It proves nothing about whether anything calls it.</p>
-              </div>
-              <span class="sl-row__meta">Testing</span>
-            </a>
-            <a class="sl-row" href="../guides/save-migration-without-breaking-saves/">
-              <div>
-                <h4>42 save format changes, and not one broken campaign</h4>
-                <p>One step per version, old shapes kept verbatim, and every reconstruction declared rather than hidden.</p>
-              </div>
-              <span class="sl-row__meta">Persistence</span>
-            </a>
-            <a class="sl-row" href="../guides/ai-accelerator-depreciation/">
-              <div>
-                <h4>What an AI accelerator is worth one, two and three years later</h4>
-                <p>Eight generations, launch price against cost per petaflop, and the residual value table.</p>
-              </div>
-              <span class="sl-row__meta">Reference</span>
-            </a>
-          </div>
-
-          <p class="sl-band__foot">
-            Scaling Laws is an AI company tycoon built by Marcin Firmuga under HCK Labs. Version 0.4.0
-            is free for Windows. <a href="../hck-labs/scaling-laws/">The game page</a> has the download,
-            and <a href="../hck-labs/scaling-laws/development/">How Scaling Laws works</a> opens the machinery.
-          </p>
-        </section>
-
         <div class="section-label">Featured guides</div>
         <div class="series-grid">
-            <a class="series-card wednesday" href="do-i-need-a-copilot-pc/">
-                <span class="day-badge day-tech">AI PC</span>
-                <h3>Do you need a Copilot+ PC?</h3>
-                <p>Three hardware requirements, six Windows features, and a longer list of things that work exactly the same without it.</p>
-                <span class="go">Read the guide -&gt;</span>
-            </a>
-            <a class="series-card wednesday" href="does-an-npu-save-battery/">
-                <span class="day-badge day-tech">AI PC</span>
-                <h3>Does an NPU actually save battery?</h3>
-                <p>The published comparisons put a laptop chip next to a desktop graphics card. Here is a measurement you can take on your own machine in twenty minutes.</p>
-                <span class="go">Read the guide -&gt;</span>
-            </a>
-            <a class="series-card wednesday" href="npu-gpu-or-cpu-local-ai/">
-                <span class="day-badge day-tech">AI PC</span>
-                <h3>NPU, GPU or CPU: which runs your model?</h3>
-                <p>Not the chip you bought. A driver version and an on-demand download decide it, and one driver range has a documented ceiling you can update past.</p>
-                <span class="go">Read the guide -&gt;</span>
-            </a>
-            <a class="series-card wednesday" href="how-much-ram-for-local-ai/">
-                <span class="day-badge day-tech">AI PC</span>
-                <h3>How much memory does a local model need?</h3>
-                <p>Two multiplications. One tells you whether the model fits, the other the fastest it could possibly answer, before you download anything.</p>
-                <span class="go">Read the guide -&gt;</span>
-            </a>
-            <a class="series-card wednesday" href="what-does-tops-mean/">
-                <span class="day-badge day-tech">AI PC</span>
-                <h3>TOPS is not a specification</h3>
-                <p>Intel publishes 120, 67 and 48 for the same processor. All three are true, and only one of them decides whether Windows gives you the AI features.</p>
-                <span class="go">Read the guide -&gt;</span>
-            </a>
-            <a class="series-card wednesday" href="is-my-npu-being-used/">
-                <span class="day-badge day-tech">AI PC</span>
-                <h3>Is your NPU doing anything?</h3>
-                <p>Your laptop has a 40 TOPS neural processor and Task Manager shows 0%. Where the activity shows up, what actually uses it, and why zero is usually the correct reading.</p>
-                <span class="go">Read the guide -&gt;</span>
-            </a>
             <a class="series-card friday" href="../blog/fourteen-months/">
                 <span class="day-badge day-friday">The record</span>
                 <h3>Fourteen months, four jobs, and still no job in software</h3>
@@ -663,6 +420,42 @@
                 <p>Decide by what an entry does, not its brand or impact label. Find hidden locations, make reversible changes and measure the result.</p>
                 <span class="go">Read the guide -&gt;</span>
             </a>
+            <a class="series-card wednesday" href="do-i-need-a-copilot-pc/">
+                <span class="day-badge day-tech">AI PC</span>
+                <h3>Do you need a Copilot+ PC?</h3>
+                <p>Three hardware requirements, six Windows features, and a longer list of things that work exactly the same without it.</p>
+                <span class="go">Read the guide -&gt;</span>
+            </a>
+            <a class="series-card wednesday" href="does-an-npu-save-battery/">
+                <span class="day-badge day-tech">AI PC</span>
+                <h3>Does an NPU actually save battery?</h3>
+                <p>The published comparisons put a laptop chip next to a desktop graphics card. Here is a measurement you can take on your own machine in twenty minutes.</p>
+                <span class="go">Read the guide -&gt;</span>
+            </a>
+            <a class="series-card wednesday" href="npu-gpu-or-cpu-local-ai/">
+                <span class="day-badge day-tech">AI PC</span>
+                <h3>NPU, GPU or CPU: which runs your model?</h3>
+                <p>Not the chip you bought. A driver version and an on-demand download decide it, and one driver range has a documented ceiling you can update past.</p>
+                <span class="go">Read the guide -&gt;</span>
+            </a>
+            <a class="series-card wednesday" href="how-much-ram-for-local-ai/">
+                <span class="day-badge day-tech">AI PC</span>
+                <h3>How much memory does a local model need?</h3>
+                <p>Two multiplications. One tells you whether the model fits, the other the fastest it could possibly answer, before you download anything.</p>
+                <span class="go">Read the guide -&gt;</span>
+            </a>
+            <a class="series-card wednesday" href="what-does-tops-mean/">
+                <span class="day-badge day-tech">AI PC</span>
+                <h3>TOPS is not a specification</h3>
+                <p>Intel publishes 120, 67 and 48 for the same processor. All three are true, and only one of them decides whether Windows gives you the AI features.</p>
+                <span class="go">Read the guide -&gt;</span>
+            </a>
+            <a class="series-card wednesday" href="is-my-npu-being-used/">
+                <span class="day-badge day-tech">AI PC</span>
+                <h3>Is your NPU doing anything?</h3>
+                <p>Your laptop has a 40 TOPS neural processor and Task Manager shows 0%. Where the activity shows up, what actually uses it, and why zero is usually the correct reading.</p>
+                <span class="go">Read the guide -&gt;</span>
+            </a>
         </div>
 
         <div class="guide-cta">
@@ -670,6 +463,167 @@
             finds ghost drivers and manages services automatically - free, open source, offline.
             <a href="../download/">Download it here</a>.
         </div>
+
+        <div class="tech-zone">
+            <div class="section-label center">Technology &middot; PRO</div>
+            <p class="tech-sub" style="text-align:center;">Deep-dives on how AI changes what a system monitor can actually do. Long reads, real code, no fluff.</p>
+
+            <a class="receipt-link" href="silent-failures-that-pass-every-test/" aria-label="Read the PRO essay: the most dangerous bug does not crash, it succeeds">
+                <span class="rl-stamp">Receipt</span>
+                <span class="rl-tag">PRO essay &middot; #4 &middot; <b>new</b></span>
+                <span class="rl-title">The most dangerous bug does not crash. It succeeds.</span>
+                <span class="rl-sub">Six real failures from fourteen months of shipping alone: a button that saved nothing, a check that measured nothing, a Store shortcut that opened nothing. All of them ran perfectly. All of them passed every test. Plus the week I let an assistant write more than I read, and one claim in the article that was wrong until I checked it.</span>
+                <span class="rl-go">Read the essay &rarr;</span>
+            </a>
+
+            <div class="tech-grid">
+                <a class="tech-tile" href="ai-pc-monitoring-vs-traditional/">
+                    <span class="tt-badge">PRO &middot; #1</span>
+                    <h3>Stop optimizing the average PC. You don't have one.</h3>
+                    <p>Why thresholds and generic profiles fail your specific hardware - and what a local AI that learns your unit actually does. Afterburner, HWiNFO, CCleaner vs statistical process control.</p>
+                    <span class="tt-go">Read the deep-dive &rarr;</span>
+                </a>
+                <a class="tech-tile" href="what-your-pc-learned/">
+                    <span class="tt-badge">PRO &middot; #2</span>
+                    <h3>What your PC has learned about itself</h3>
+                    <p>Inside the Learning Center and the Welford accumulator that learns your machine for the life of the install - and survives 90-day data pruning. New in v1.8.0.</p>
+                    <span class="tt-go">Read the deep-dive &rarr;</span>
+                </a>
+                <a class="tech-tile" href="breaking-up-the-monolith/">
+                    <span class="tt-badge">PRO &middot; #3</span>
+                    <h3>6,500 lines in one file. The day I admitted that wasn't fine.</h3>
+                    <p>PC Workman hit the Microsoft Store, so I finally split the 6,533-line hck_GPT builder into eight modules behind a facade, and wrote two tests to keep it that way. New in v1.8.5.</p>
+                    <span class="tt-go">Read the deep-dive &rarr;</span>
+                </a>
+            </div>
+        </div>
+
+        <section class="sl-band" aria-labelledby="sl-band-title">
+          <div class="sl-band__head">
+            <svg class="sl-band__mark" width="46" height="46" viewBox="0 0 46 46" fill="none" aria-hidden="true">
+              <rect x="1" y="1" width="44" height="44" rx="9" fill="#0b0e14" stroke="rgba(178,158,226,.28)"/>
+              <path d="M10 36h26M10 36V10" stroke="rgba(255,255,255,.20)" stroke-width="1.4" stroke-linecap="round"/>
+              <path d="M11 35 35 12" stroke="url(#slband)" stroke-width="3.4" stroke-linecap="round"/>
+              <circle cx="19" cy="27" r="2.5" fill="#eef2f8"/>
+              <circle cx="28" cy="18.5" r="2.5" fill="#eef2f8"/>
+              <defs><linearGradient id="slband" x1="11" y1="35" x2="35" y2="12" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#f3604e"/><stop offset="1" stop-color="#b29ee2"/>
+              </linearGradient></defs>
+            </svg>
+            <div>
+              <h2 class="sl-band__title" id="sl-band-title">Scaling Laws</h2>
+              <p class="sl-band__sub">Behind the game dev scene</p>
+            </div>
+          </div>
+
+          <a class="sl-lead" href="../blog/scaling-laws-first-build/">
+            <span class="sl-lead__kicker">The feature</span>
+            <h3>I sat on a finished build for three weeks because I was afraid of it</h3>
+            <p>Twenty-nine days from the first commit to a public build, written down while it was still uncomfortable. What the fear actually was, what shipping cost, and the first numbers back.</p>
+            <span class="sl-lead__go">Read it -&gt;</span>
+          </a>
+
+          <div class="sl-band__label">Guides from building it</div>
+          <div class="sl-stack">
+            <a class="sl-row" href="../guides/unity-ui-toolkit-uss-limitations/">
+              <div>
+                <h4>What USS cannot do in Unity UI Toolkit</h4>
+                <p>No gradients, no arcs, no masks, no positional selectors. What breaks, and what to use instead.</p>
+              </div>
+              <span class="sl-row__meta">Unity / UI</span>
+            </a>
+            <a class="sl-row" href="../guides/unity-deterministic-random/">
+              <div>
+                <h4>Same seed, different game</h4>
+                <p>UnityEngine.Random can be saved, and that is not the problem. One shared stream, two kinds of randomness, and a method I never called.</p>
+              </div>
+              <span class="sl-row__meta">Unity / simulation</span>
+            </a>
+            <a class="sl-row" href="../guides/game-balance-tests/">
+              <div>
+                <h4>The bot plays it four hundred times</h4>
+                <p>A green suite does not tell you the game is winnable. Assert a band, not a number, and answer the question every red test asks.</p>
+              </div>
+              <span class="sl-row__meta">Balance / testing</span>
+            </a>
+            <a class="sl-row" href="../guides/unity-testable-game-logic/">
+              <div>
+                <h4>1,541 of 1,624 tests never start the game</h4>
+                <p>Testability is not a framework. It is one rule about who may change state. 98 simulation files, zero engine imports.</p>
+              </div>
+              <span class="sl-row__meta">Testing / architecture</span>
+            </a>
+            <a class="sl-row" href="../guides/tycoon-game-economy/">
+              <div>
+                <h4>An economy is a list of laws, not numbers</h4>
+                <p>Nine economic laws written as tests, including the best mechanic I have: a number the player never touches.</p>
+              </div>
+              <span class="sl-row__meta">Economy / design</span>
+            </a>
+            <a class="sl-row" href="../guides/why-solo-game-projects-die/">
+              <div>
+                <h4>Terrain, an AI, an inventory, a weapon. Then nothing.</h4>
+                <p>Every abandoned solo game stops in the same place. I built it at thirteen with my cousin Seba, then twelve more times.</p>
+              </div>
+              <span class="sl-row__meta">Gamedev / from life</span>
+            </a>
+            <a class="sl-row" href="../guides/godot-to-unity/">
+              <div>
+                <h4>I tested Godot and went back to Unity</h4>
+                <p>Three frictions checked against documentation rather than memory, and one conclusion of mine that turned out wrong.</p>
+              </div>
+              <span class="sl-row__meta">Engines / choosing</span>
+            </a>
+            <a class="sl-row" href="../guides/indie-game-release-cadence/">
+              <div>
+                <h4>Ten releases in forty-seven days</h4>
+                <p>Three shipped on the same day, one was never meant for players, and the longest gap changed least underneath.</p>
+              </div>
+              <span class="sl-row__meta">Shipping</span>
+            </a>
+            <a class="sl-row" href="../guides/unity-screenshot-tests/">
+              <div>
+                <h4>Unity screenshot tests</h4>
+                <p>683 tests were green. One test that saved a PNG found four faults in its first run, including a layout bug in every button.</p>
+              </div>
+              <span class="sl-row__meta">Testing</span>
+            </a>
+            <a class="sl-row" href="../guides/bug-reports-that-mean-something/">
+              <div>
+                <h4>Bug reports that mean something</h4>
+                <p>Seven hundred downloads produced thirty reports and six people who kept writing. What changed between those numbers.</p>
+              </div>
+              <span class="sl-row__meta">Testing</span>
+            </a>
+            <a class="sl-row" href="../guides/unreachable-code-in-games/">
+              <div>
+                <h4>The feature that is finished, tested, and impossible to reach</h4>
+                <p>A green test suite proves a function works. It proves nothing about whether anything calls it.</p>
+              </div>
+              <span class="sl-row__meta">Testing</span>
+            </a>
+            <a class="sl-row" href="../guides/save-migration-without-breaking-saves/">
+              <div>
+                <h4>42 save format changes, and not one broken campaign</h4>
+                <p>One step per version, old shapes kept verbatim, and every reconstruction declared rather than hidden.</p>
+              </div>
+              <span class="sl-row__meta">Persistence</span>
+            </a>
+            <a class="sl-row" href="../guides/ai-accelerator-depreciation/">
+              <div>
+                <h4>What an AI accelerator is worth one, two and three years later</h4>
+                <p>Eight generations, launch price against cost per petaflop, and the residual value table.</p>
+              </div>
+              <span class="sl-row__meta">Reference</span>
+            </a>
+          </div>
+
+          <p class="sl-band__foot">
+            Scaling Laws is an AI company tycoon built by Marcin Firmuga under HCK Labs. Version 0.8.0
+            runs on Windows. <a href="../hck-labs/scaling-laws/">The game page</a> has the download,
+            and <a href="../hck-labs/scaling-laws/development/">How Scaling Laws works</a> opens the machinery.
+          </p>
+        </section>
 
         <div class="author-card">
             <a class="avatar-link" href="../blog/profile.html"><div class="avatar">MF</div></a>
@@ -693,124 +647,7 @@
         <p>© 2026 HCK_Labs · <a href="../index_en.html">PC Workman</a> · <a href="../blog/">Blog</a> · <a href="../download/">Download</a></p>
     </footer>
 
-    <script src="/assets/js/topnav.js"></script>
-    <script>
-    /* Offline problem-search over the guide library. No backend, no request. */
-    (function(){
-      var IDX = [
-        {t:"Do you need a Copilot+ PC?", u:"do-i-need-a-copilot-pc/", cat:"AI PC", live:1, d:"What the badge gates, what is identical without it, and when to wait.", k:"copilot plus pc worth it requirements 40 tops 16gb 256gb recall studio effects live captions cocreator buy ai laptop or not upgrade wait local model"},
-        {t:"Does an NPU actually save battery?", u:"does-an-npu-save-battery/", cat:"AI PC", live:1, d:"A repeatable way to measure the discharge rate with a task on and off the NPU.", k:"npu battery life measure discharge rate mw powercfg batteryreport energy report laptop power draw watts studio effects copilot plus battery test"},
-        {t:"NPU, GPU or CPU: which one runs your model?", u:"npu-gpu-or-cpu-local-ai/", cat:"AI PC", live:1, d:"Windows ML picks a provider at run time, and driver versions decide which.", k:"windows ml execution provider qnn openvino vitisai migraphx tensorrt directml legacy npu not used driver version amd ryzen ai onnx runtime fallback cpu hot laptop"},
-        {t:"How much memory does a local AI model need?", u:"how-much-ram-for-local-ai/", cat:"AI PC", live:1, d:"Bytes per parameter for capacity, bandwidth divided by model size for speed.", k:"ram for local llm how much memory ai model quantization q4 8b 14b 70b tokens per second bandwidth slow local model ollama vram fits 16gb laptop"},
-        {t:"TOPS is not a specification", u:"what-does-tops-mean/", cat:"AI PC", live:1, d:"Platform, GPU and NPU TOPS are different numbers, and precision moves all of them.", k:"tops meaning npu tops platform tops int8 int4 sparsity 40 tops copilot plus requirement ai pc marketing compare chips specification buying laptop"},
-        {t:"Is your NPU doing anything?", u:"is-my-npu-being-used/", cat:"AI PC", live:1, d:"Where NPU activity shows up, what uses it, and why 0% is usually correct.", k:"npu 0 percent idle not used copilot plus pc task manager npu column engine neural processing unit ai pc tops windows 11 studio effects check monitor"},
-        {t:"42 save format changes, no broken saves", u:"save-migration-without-breaking-saves/", cat:"Persistence", live:1, d:"One migration step per version, and the state that looks derived but is causal.", k:"save migration format version upgrade path serialization backwards compatible broken saves campaign"},
-        {t:"AI accelerator depreciation, year by year", u:"ai-accelerator-depreciation/", cat:"Reference", live:1, d:"Launch price, cost per petaflop, and value after one, two and three years.", k:"gpu depreciation h100 a100 b200 gb300 resale value cost per petaflop residual accelerator price when to buy"},
-        {t:"What USS cannot do in Unity UI Toolkit", u:"unity-ui-toolkit-uss-limitations/", cat:"Unity", live:1, d:"No gradients, arcs, masks or positional selectors, and what to use instead.", k:"unity ui toolkit uss gradient last-child painter2d runtime theme uxml ugui stylesheet game ui not working"},
-        {t:"Same seed, different game", u:"unity-deterministic-random/", cat:"Unity", live:1, d:"Deterministic randomness: one shared stream, and why forking a child generator backfires.", k:"unity random seed deterministic same seed different result unityengine.random global state save random state system.random net version xorshift replay campaign desync simulation flaky test reproducible run initstate unity.mathematics random createfromindex rng"},
-        {t:"Balance tests: is the game winnable", u:"game-balance-tests/", cat:"Testing", live:1, d:"A scripted bot plays four years so you can assert the game is still a game.", k:"game balance testing automated playtest scripted bot is my game too hard too easy difficulty band regression test game design simulation winnable control case nunit unity headless playability soak"},
-        {t:"1,541 tests that never start the game", u:"unity-testable-game-logic/", cat:"Testing", live:1, d:"The one architectural rule that decides whether your game can be tested at all.", k:"unity unit testing test framework editmode playmode assembly definition asmdef headless game logic testable architecture nunit how to test a game without play mode unity 6 testing test game logic separate engine"},
-        {t:"Tycoon economy: laws, not numbers", u:"tycoon-game-economy/", cat:"Design", live:1, d:"Nine one-way economic laws, and the mechanic made of a number nobody touches.", k:"tycoon game economy design balance simulation market share pricing subscription drift idle management game boring after an hour game economy balancing supply demand obsolescence soak test economy design"},
-        {t:"Why solo game projects die", u:"why-solo-game-projects-die/", cat:"Gamedev", live:1, d:"Why you never finish a game: terrain, a follow-AI, an inventory, a weapon.", k:"why i never finish games finish a game solo abandoned project unfinished game scope creep core loop first playable prototype indie gamedev motivation discipline quit giving up terrain inventory enemy ai weapon tutorial"},
-        {t:"I tested Godot and went back to Unity", u:"godot-to-unity/", cat:"Engines", live:1, d:"Three frictions checked against documentation, and one conclusion of mine that was wrong.", k:"godot vs unity 2026 why i left godot godot to unity migration game engine choice tscn merge conflict uid godot asset library size godot 3d limitations occlusion culling lod team collaboration hdrp maintenance mode"},
-        {t:"Ten releases in forty-seven days", u:"indie-game-release-cadence/", cat:"Shipping", live:1, d:"Three on one day, one not for players, and the longest gap changed least.", k:"indie game release cadence how often should i update my game early access update frequency weekly releases solo developer patch release same day save format versioning changelog discipline shipping schedule release intervals"},
-        {t:"Unity screenshot tests: faults no assertion sees", u:"unity-screenshot-tests/", cat:"Testing", live:1, d:"683 green tests, and one saved PNG found four of them in a single run.", k:"unity screenshot test ui toolkit testing visual regression unity render texture to png how to test unity ui layout playmode test screenshot layout bug golden image diffing scrollview padding viewport"},
-        {t:"Bug reports that mean something", u:"bug-reports-that-mean-something/", cat:"Testing", live:1, d:"Seven hundred downloads, thirty reports, six people who stayed.", k:"bug report quality playtesting feedback early access testers how to get better bug reports indie game testing user feedback loop solo developer qa feedback form design not in this build badge what to ask playtesters"},
-        {t:"Finished, tested, and impossible to reach", u:"unreachable-code-in-games/", cat:"Testing", live:1, d:"A green suite proves a function works, not that anything calls it.", k:"unreachable dead code green tests coverage not wired up caller sweep static analysis game testing"},
-        {t:"Verify, don't trust: 11 security checks for a Windows app", u:"verify-a-windows-app-before-you-run-it/", cat:"Security", live:1, d:"Hash, Sigstore, VirusTotal, Store signature, network and privileges, with real output.", k:"is this download safe verify app before install sha256 get-filehash sigstore verify failed to refresh tuf metadata winerror 1314 virustotal false positive pyinstaller code signing smartscreen store signature security.txt developer checklist"},
-        {t:"What every PC Workman button really changes, and how to undo it", u:"what-every-button-does/", cat:"Security", live:1, d:"Every button, what it changes in Windows, how to undo it, and when it does not help.", k:"what does turbo do ram flush work undo optimizer changes services stopped does turbo increase fps protected processes list hibernation cleanup delete safe"},
-        {t:"PC Workman, fully local: every connection and its switch", u:"pc-workman-fully-offline/", cat:"Security", live:1, d:"What stays on your PC, what can go online, and the switches that stop it.", k:"run offline no internet telemetry off disable telemetry privacy anonymous snapshot network access switch firewall block outbound get-nettcpconnection does pc workman send data welcome window"},
-        {t:"Monitoring school and office PCs without spying", u:"monitor-school-office-pcs-without-spying/", cat:"Security", live:1, d:"The PC Workman Central design: no open ports, code pairing, view-only, an access log.", k:"monitor school computers gdpr classroom lab monitoring privacy employee monitoring office pcs fleet agent listening port pairing mtls uodo fine ksc nis2 central"},
-        {t:"Security & privacy series", u:"security/", cat:"Security", live:1, d:"All security articles, the Medium originals and every source we read.", k:"security privacy articles series sigstore medium sources reading list trust verify"},
-        {t:"What is this process in Task Manager?", u:"what-is-this-process/", cat:"Processes", live:1, d:"Real Windows process vs malware: path, signature, parent.", k:"unknown process svchost runtimebroker com surrogate dllhost conhost csrss is this a virus malware task manager suspicious safe"},
-        {t:"Windows process list: 522 processes", u:"windows-processes/", cat:"Processes", live:1, d:"Typical CPU and RAM for every process, so you can tell busy from broken.", k:"process list reference library typical cpu ram usage normal high cpu what is using my cpu memory svchost runtimebroker dllhost conhost csrss wmiprvse msmpeng searchindexer explorer chrome msedge steam discord obs nvcontainer audiodg spoolsv taskhostw sihost ctfmon is this normal how much cpu should"},
-        {t:"What is a normal CPU temperature?", u:"normal-cpu-temperature/", cat:"Thermals", live:1, d:"Per-workload ranges, and when a normal number is a warning.", k:"cpu temperature hot overheating gaming temp idle how hot is too hot throttle heat celsius"},
-        {t:"Ghost drivers in Windows", u:"ghost-drivers-windows/", cat:"Drivers", live:1, d:"Find and remove leftover drivers Device Manager hides.", k:"ghost drivers old nvidia amd leftover device manager hidden pnputil uninstall remove"},
-        {t:"How to speed up a Windows PC", u:"jak-przyspieszyc-komputer/index_en.html", cat:"Speed", live:1, d:"A diagnostic order for startup, load, storage and heat.", k:"slow pc speed up optimization startup lag background storage heat"},
-        {t:"Which Windows services can I disable?", u:"ktore-uslugi-windows-wylaczyc/index_en.html", cat:"Services", live:1, d:"Conditional service changes and a no-touch list.", k:"windows services disable safe sysmain superfetch diagtrack xbox spooler"},
-        {t:"What your PC has learned about itself", u:"what-your-pc-learned/", cat:"PRO", live:1, d:"The Learning Center and the Welford accumulator.", k:"learning baseline welford anomaly self statistical what pc learned"},
-        {t:"Stop optimizing the average PC", u:"ai-pc-monitoring-vs-traditional/", cat:"PRO", live:1, d:"Why generic thresholds fail your specific hardware.", k:"afterburner hwinfo ccleaner statistical process control average thresholds generic"},
-        {t:"6,500 lines in one file", u:"breaking-up-the-monolith/", cat:"PRO", live:1, d:"Splitting the hck_GPT builder into eight modules.", k:"refactor hck_gpt modules facade tests architecture monolith"},
-        {t:"The most dangerous bug does not crash. It succeeds.", u:"silent-failures-that-pass-every-test/", cat:"PRO", live:1, d:"Six silent failures that passed every test and did nothing.", k:"silent failure bug passes tests does nothing except pass python false success no error ai generated code review testing side effects ratchet regression"},
-        {t:"Fourteen months, four jobs, and still no job in software", u:"../blog/fourteen-months/", cat:"PRO", live:1, d:"The complete month by month record of building in public after work.", k:"building in public timeline self taught developer first job in software no commercial experience portfolio career change working two jobs coding microsoft store solo developer poland warehouse taxi how long does it take to build an app alone"},
-        {t:"The Silent Failure Catalogue", u:"silent-failure-catalogue/", cat:"PRO", live:1, d:"Eight classes of silent failure with a runnable detection sweep for each.", k:"silent failure catalogue reference unreachable code dead code detection sweep tests pass but feature does not work why do my tests pass caller audit grep public mutators no caller bare except pep 649 annotations works on my machine ai generated code passes tests unit test does not prove anything calls it ratchet test"},
-        {t:"Is my Windows PC healthy?", u:"is-my-pc-healthy/", cat:"Health", live:1, d:"A 5-minute check without benchmarks or jargon.", k:"is my pc healthy check health slow jargon benchmark five minute"},
-        {t:"Why is my RAM usage so high?", u:"why-is-my-ram-usage-so-high/", cat:"Memory", live:1, d:"Sleep idle background apps without breaking Windows.", k:"high ram usage memory background apps discord chrome eating hibernate sleep windows 11 pressure paging"},
-        {t:"Which startup apps can I disable?", u:"which-startup-apps-can-i-disable/", cat:"Startup", live:1, d:"A safe, reversible decision guide for slow boots.", k:"startup programs slow boot disable safe apps boot time login autostart"},
-        {t:"Why is my disk at 100%?", u:"why-is-my-disk-at-100-percent/", cat:"Storage", live:1, d:"Read active time, response time and the process building the queue.", k:"100 disk usage active time response latency slow hdd sysmain indexing windows 11"},
-        {t:"Is my SSD dying?", u:"is-my-ssd-dying-drive-health/", cat:"Drive health", live:1, d:"Read the SMART and NVMe values that matter.", k:"ssd dying drive health smart nvme percentage used available spare media errors wear backup"},
-        {t:"Why are my PC fans so loud?", u:"why-are-my-pc-fans-so-loud/", cat:"Cooling", live:1, d:"Build a quiet fan curve without hiding heat.", k:"loud fans noisy pc quiet fan curve noise pwm rpm hysteresis fan control"},
-        {t:"Why does my CPU or GPU clock drop under load?", u:"cpu-gpu-throttling-thermal-vs-power/", cat:"Throttle", live:1, d:"Thermal throttling vs power limits, told apart.", k:"throttling cpu gpu downclock clock drop thermal power limit under load"},
-        {t:"Can software tell if your PSU is dying?", u:"is-my-psu-dying-12v-rail/", cat:"Power", live:1, d:"What 12V readings can and cannot prove.", k:"psu power supply dying 12v rail voltage failing random restart shutdown atx"},
-        {t:"Will this CPU work with my motherboard?", u:"will-this-cpu-fit-motherboard/", cat:"Upgrade", live:1, d:"Socket, chipset, BIOS and power explained.", k:"cpu motherboard compatibility socket chipset bios will this cpu fit upgrade lga am4 am5"},
-        {t:"High FPS, but the game still stutters?", u:"game-stutters-high-fps-frame-time/", cat:"Gaming", live:1, d:"Frame time, 1% lows and the fingerprints of each cause.", k:"game stuttering fps high stutter frame time frametime 1% low micro stutter shader compilation asset streaming hitch"},
-        {t:"PC slow, but Task Manager looks normal?", u:"pc-slow-but-task-manager-looks-normal/", cat:"Diagnosis", live:1, d:"Find the bottleneck hidden behind harmless averages.", k:"slow pc low cpu memory disk task manager normal one core hard faults latency dpc isr clock windows lag"},
-        {t:"How much VRAM do I need?", u:"how-much-vram-do-i-need/", cat:"GPU memory", live:1, d:"Games, shared GPU memory and local AI explained.", k:"vram video memory 8gb 12gb 16gb 24gb shared dedicated gpu local ai llm model kv cache textures"},
-        {t:"What should I upgrade first: RAM, SSD, CPU or GPU?", u:"what-should-i-upgrade-first/", cat:"Upgrade", live:1, d:"Match the purchase to measured memory, storage, CPU and GPU evidence.", k:"upgrade first ram ssd cpu gpu bottleneck slow pc computer upgrade priority what part buy"},
-        {t:"PC restarts while gaming with no blue screen?", u:"pc-restarts-while-gaming-kernel-power-41/", cat:"Crash", live:1, d:"Read Kernel-Power 41 fields, dumps and the timeline before the restart.", k:"restart reboot gaming game kernel power 41 event id no blue screen bsod power supply crash dump"},
-        {t:"Screen goes black and the NVIDIA driver resets?", u:"nvlddmkm-display-driver-stopped-responding/", cat:"Crash", live:1, d:"nvlddmkm Event 153 and 4101: a two second GPU timeout, and how to find why.", k:"nvlddmkm 153 4101 display driver stopped responding recovered black screen flicker tdr tdrdelay 0x116 0x117 nvidia gpu crash"},
-        {t:"WHEA-Logger warnings in Event Viewer?", u:"whea-logger-event-17-18-19/", cat:"Crash", live:1, d:"Event 17, 18, 19 and 47: corrected versus fatal hardware errors, and how to find the part.", k:"whea logger 17 18 19 47 corrected hardware error fatal pci express root port cache hierarchy 0x124 whea_uncorrectable_error ryzen fclk intel 13th 14th"},
-        {t:"XMP or EXPO crashes games?", u:"xmp-expo-crashes-ram-stability/", cat:"RAM stability", live:1, d:"Compare default memory with the profile and prove stability outside Windows.", k:"xmp expo crash game unstable ram memory ddr5 memtest whea blue screen profile"}
-      ];
-      var box = document.getElementById('guideSearch');
-      var out = document.getElementById('guideResults');
-      if(!box || !out) return;
-      function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-      function fold(s){
-        return String(s).toLowerCase()
-          .replace(/[ąàáâ]/g,'a').replace(/[ćç]/g,'c').replace(/[ęèéê]/g,'e')
-          .replace(/ł/g,'l').replace(/ń/g,'n').replace(/[óòô]/g,'o')
-          .replace(/ś/g,'s').replace(/[żź]/g,'z').replace(/[üûù]/g,'u').replace(/[íî]/g,'i');
-      }
-      var STOP = {the:1,a:1,an:1,is:1,are:1,am:1,my:1,me:1,i:1,it:1,its:1,to:1,of:1,in:1,on:1,for:1,and:1,or:1,so:1,why:1,what:1,how:1,does:1,do:1,did:1,can:1,could:1,will:1,would:1,should:1,your:1,you:1,this:1,that:1,these:1,those:1,with:1,at:1,be:1,been:1,being:1,as:1,by:1,but:1,if:1,then:1,pc:1,computer:1,komputer:1,windows:1,help:1};
-      function toTerms(q){
-        var raw = fold(q).split(/[^a-z0-9%]+/), t = [];
-        for(var i=0;i<raw.length;i++){ var w = raw[i]; if(w && w.length>=2 && !STOP[w]) t.push(w); }
-        return t;
-      }
-      function score(it, ts){
-        var hay = fold(it.t + ' ' + it.k + ' ' + it.cat), title = fold(it.t), s = 0;
-        for(var i=0;i<ts.length;i++){
-          var w = ts[i];
-          if(title.indexOf(w) >= 0) s += 5;
-          if(hay.indexOf(w) >= 0) s += 2;
-        }
-        return s;
-      }
-      function render(){
-        var ts = toTerms(box.value.trim());
-        if(!ts.length){ out.innerHTML = ''; return; }
-        var hits = [];
-        for(var i=0;i<IDX.length;i++){ var s = score(IDX[i], ts); if(s>0) hits.push([s, IDX[i]]); }
-        hits.sort(function(a,b){ return (b[0] - a[0]) || (b[1].live - a[1].live); });
-        if(!hits.length){
-          out.innerHTML = '<div class="fr-empty">No guide matches that yet. It may be one we are still writing. Try a simpler word: RAM, fans, temperature, process, startup, CPU.</div>';
-          return;
-        }
-        var html = '';
-        for(var j=0;j<Math.min(hits.length,6);j++){
-          var it = hits[j][1];
-          if(it.live){
-            html += '<a class="fr-item" href="'+it.u+'"><div class="fr-txt"><h4>'+esc(it.t)+'</h4><p>'+esc(it.d)+'</p></div><span class="fr-cat">'+esc(it.cat)+'</span></a>';
-          } else {
-            html += '<div class="fr-item soon"><div class="fr-txt"><h4>'+esc(it.t)+'</h4><p>'+esc(it.d)+'</p></div><span class="fr-cat">soon</span></div>';
-          }
-        }
-        out.innerHTML = html;
-      }
-      box.addEventListener('input', render);
-      // hand-off from the landing page: /guides/?q=loud+fans
-      try{
-        var qp = new URLSearchParams(window.location.search).get('q');
-        if(qp){ box.value = qp; render(); box.focus(); }
-      }catch(e){}
-      box.addEventListener('keydown', function(e){
-        if(e.key === 'Enter'){
-          var first = out.querySelector('a.fr-item');
-          if(first){ window.location.href = first.getAttribute('href'); }
-        }
-      });
-    })();
-    </script>
+    <script src="/assets/js/site-header.js?v=20261212" defer></script>
+    <script src="/assets/js/site-search.js?v=20261212" defer></script>
 </body>
 </html>

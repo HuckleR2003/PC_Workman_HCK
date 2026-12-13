@@ -31,7 +31,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../blog/series.css">
-    <link rel="stylesheet" href="/assets/css/topnav.css">
+    <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
 
     <script type="application/ld+json">
     {
@@ -124,39 +124,45 @@
     </script>
     <style>.tg-err { border-top-color: #f87171; } .tg-err:hover { border-color: rgba(248,113,113,.5); } .tg-err .tg-ic { color: #f87171; }</style>
     <link rel="stylesheet" href="/assets/css/trust-bar.css?v=20261207b">
+    <link rel="stylesheet" href="/assets/css/site-search.css?v=20261212">
 </head>
 <body>
 
-    <nav class="global-topnav" id="globalTopnav" aria-label="Primary navigation">
-        <a class="gt-brand" href="/index.html">PC<span>_</span>Workman <span>/ poradniki</span></a>
-        <a class="gt-link gt-blog" href="/blog/index_pl.html">Blog</a>
-        <a class="gt-link gt-white" href="/SECURITY_report_pl.html">Bezpieczeństwo</a>
-        <a class="gt-link gt-white" href="/download/index_pl.html">Pobierz</a>
-        <a class="gt-link" href="/features/index_pl.html">Funkcje</a>
-        <a class="gt-link gt-central" href="/central/index_pl.html">Central</a>
-        <a class="gt-link" href="/guides/index_pl.html">Artykuły / Poradniki</a>
-        <a class="gt-link gt-labs" href="/hck-labs/index_pl.html">HCK Labs</a>
-        <a class="gt-link gt-me" href="/blog/profile_pl.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">O mnie</a>
-        <span class="gt-sep"></span>
-        <span class="gt-series">
-            <span class="gt-series-label">SERIES:</span>
-            <a class="gt-link gt-mon" href="/blog/monday-grind-blueprint/">// Monday</a>
-            <a class="gt-link gt-wed" href="/blog/wednesday-code-autopsy/">// Wednesday</a>
-            <a class="gt-link gt-fri" href="/blog/friday-shipped-scarred/">// Friday</a>
-        </span>
-        <span class="gt-spacer"></span>
-        <span class="gt-lang">
-            <a href="/guides/index_pl.html" class="active" data-lang="pl" lang="pl" aria-current="page">PL</a>
-            <span class="gt-slash">/</span>
-            <a href="/guides/" data-lang="en" lang="en">EN</a>
-        </span>
-    </nav>
+    <!-- HEADER:START (written by scripts/site_header.py, do not edit here) -->
+    <header class="hdr" id="siteHeader" data-p="pcw">
+        <div class="hdr__bar">
+            <div class="hdr__brand">
+                <span class="hdr__mark" aria-hidden="true"></span>
+                <div class="hdr__names"><div class="hdr__l1"><a href="/" aria-label="HCK Labs / PC Workman, strona główna">HCK<i class="hdr__us"> </i>Labs<span class="hdr__sl">/</span>PC Workman</a></div><a class="hdr__l2" href="/guides/index_pl.html"><b>/</b>poradniki</a></div>
+            </div>
+            <a class="hdr__cta" href="/download/index_pl.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M12 3v11m-4.6-4.4L12 14.2l4.6-4.6"/><path d="M4 20.2h16"/></svg><span><strong>Pobierz</strong><small>za darmo, bez konta</small></span></a>
+            <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="hdrMenu" aria-label="Otwórz menu" data-open="Otwórz menu" data-close="Zamknij menu"><span></span></button>
+            <div class="hdr__menu" id="hdrMenu">
+                <nav class="hdr__nav" aria-label="Nawigacja główna"><div class="hdr__pair"><a href="/features/index_pl.html">Funkcje</a><a href="/roadmap/index_pl.html">Roadmapa</a></div><div class="hdr__pair"><a href="/blog/index_pl.html" data-b="blog">Artykuły</a><a href="/guides/index_pl.html" aria-current="page" data-b="guides">Poradniki</a></div><div class="hdr__pair"><a href="/SECURITY_report_pl.html">Bezpieczeństwo</a><a href="/privacy.html">Prywatność</a></div><div class="hdr__pair"><a href="/blog/profile_pl.html" data-b="me"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="19" height="19" alt="">O mnie</a><a href="/hck-labs/index_pl.html" data-b="hck">HCK Labs</a></div><div class="hdr__pair is-extra"><a href="/alternatives/index_pl.html" data-b="alternatives">Porównaj</a><a href="/trust/index_pl.html" data-b="trust">Zaufanie</a></div></nav>
+                <nav class="hdr__apps" aria-label="Projekty HCK Labs"><a class="hdr__app" href="/" aria-current="true"><svg class="i-bar" viewBox="0 0 24 24" aria-hidden="true"><rect class="b1" x="2.5" y="10" width="5" height="11.5" rx="1.6"/><rect class="b2" x="9.5" y="5.5" width="5" height="16" rx="1.6"/><rect class="b3" x="16.5" y="2.5" width="5" height="19" rx="1.6"/></svg><span><strong>PC Workman</strong><small>Darmowy monitor Windows</small></span></a><a class="hdr__app" href="/central/index_pl.html"><svg class="i-room" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="1" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="13.6" width="6.2" height="6.4" rx="1.6"/></svg><span><strong>Central</strong><small>Dla firm, w budowie</small></span></a><a class="hdr__app" href="/hck-labs/scaling-laws/index_pl.html"><svg class="i-law" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5C11 20 16.5 14.5 20.6 4.4"/><circle cx="2.8" cy="20.4" r="2"/><circle cx="13" cy="15.9" r="2"/><circle cx="20.8" cy="4" r="2.5"/></svg><span><strong>Scaling Laws</strong><small>Gra o laboratorium AI</small></span></a></nav>
+                <div class="hdr__lang" role="group" aria-label="Język"><a href="/guides/index_pl.html" data-lang="pl" lang="pl" hreflang="pl" class="active" aria-current="true">PL</a><a href="/guides/" data-lang="en" lang="en" hreflang="en">EN</a></div>
+            </div>
+        </div>
+        <nav class="hdr__ctx" aria-label="W tym dziale"><div><a href="/guides/windows-errors/index_pl.html">Błędy Windows</a><a href="/guides/why-is-my-ram-usage-so-high/index_pl.html">Wysokie użycie RAM</a><a href="/guides/pc-restarts-while-gaming-kernel-power-41/index_pl.html">Kernel-Power 41</a><a href="/guides/what-is-this-process/index_pl.html">Co to za proces?</a><a href="/guides/windows-processes/index_pl.html">Lista 522 procesów</a><a href="/guides/windows-11-slow-after-update/index_pl.html">Wolny po aktualizacji</a><a href="/guides/are-pc-cleaners-safe/index_pl.html">Czy cleanery są bezpieczne?</a><a href="/guides/security/index_pl.html">Seria o bezpieczeństwie</a></div></nav>
+    </header>
+    <!-- HEADER:END -->
 
     <section class="hero compact">
         <span class="day-badge day-wednesday">Artykuły &amp; poradniki</span>
         <h1>Wydajność Windows, wyjaśniona uczciwie</h1>
         <p class="tagline">Praktyczne artykuły do przeczytania - na prawdziwych danych z czujników, bez mitów.</p>
     </section>
+
+    <!-- SEARCH:START (written by scripts/site_search.py) -->
+    <section class="find" aria-label="Szukaj poradnika po problemie">
+        <div class="find-inner">
+            <label class="find-label" for="guideSearch">Masz problem <b>właśnie teraz?</b></label>
+            <input id="guideSearch" data-site-search="pl" data-into="guideResults" type="search" autocomplete="off" spellcheck="false" placeholder="pełny RAM, głośny wentylator, nieznany proces, czy procesor pasuje...">
+            <div id="guideResults" class="ssr" aria-live="polite"></div>
+            <div class="find-hint">Wpisz objaw, nie tytuł. Literówki nie przeszkadzają. Szukanie działa w twojej przeglądarce, niczego nie wysyła.</div>
+        </div>
+    </section>
+    <!-- SEARCH:END -->
 
     <!-- TRUST-BAR:START (generated by scripts/site_trust_bar.py, edit the numbers there) -->
     <section class="trust-bar" aria-label="PC Workman w liczbach, z linkami do źródeł">
@@ -187,42 +193,7 @@
     </section>
     <!-- TRUST-BAR:END -->
 
-
     <main class="wrap">
-
-        <div class="tech-zone">
-            <div class="section-label center">Technologia &middot; PRO</div>
-            <p class="tech-sub" style="text-align:center;">Głębokie analizy, jak AI zmienia możliwości monitora systemu. Długie teksty, prawdziwy kod, zero waty.</p>
-
-            <a class="receipt-link" href="silent-failures-that-pass-every-test/index_pl.html" aria-label="Przeczytaj artykuł PRO: najgroźniejszy błąd nie wywala programu, on kończy się sukcesem">
-                <span class="rl-stamp">Paragon</span>
-                <span class="rl-tag">Artykuł PRO &middot; #4 &middot; <b>nowość</b></span>
-                <span class="rl-title">Najgroźniejszy błąd nie wywala programu. On kończy się sukcesem.</span>
-                <span class="rl-sub">Sześć prawdziwych awarii z czternastu miesięcy pracy w pojedynkę: przycisk, który nic nie zapisał, kontrola, która nic nie mierzyła, skrót ze Store, który nic nie otwierał. Każda działała bez zarzutu. Każda przechodziła wszystkie testy. Do tego tydzień z asystentem piszącym szybciej, niż zdążyłem czytać, i jedno zdanie z artykułu, które było nieprawdziwe, dopóki go nie sprawdziłem.</span>
-                <span class="rl-go">Przeczytaj artykuł &rarr;</span>
-            </a>
-
-            <div class="tech-grid">
-                <a class="tech-tile" href="ai-pc-monitoring-vs-traditional/index_pl.html">
-                    <span class="tt-badge">PRO &middot; #1</span>
-                    <h3>Przestań optymalizować przeciętny komputer. Nie masz przeciętnego.</h3>
-                    <p>Dlaczego progi i ogólne profile zawodzą Twój konkretny sprzęt - i co robi lokalne AI, które uczy się Twojego egzemplarza. Afterburner, HWiNFO, CCleaner kontra kontrola procesu.</p>
-                    <span class="tt-go">Czytaj analizę &rarr;</span>
-                </a>
-                <a class="tech-tile" href="what-your-pc-learned/index_pl.html">
-                    <span class="tt-badge">PRO &middot; #2</span>
-                    <h3>Czego Twój komputer nauczył się o sobie</h3>
-                    <p>Wnętrze Learning Center i akumulator Welforda, który uczy się Twojej maszyny przez całe życie instalacji - i przeżywa przycięcie danych po 90 dniach. Nowość w v1.8.0.</p>
-                    <span class="tt-go">Czytaj analizę &rarr;</span>
-                </a>
-                <a class="tech-tile" href="breaking-up-the-monolith/index_pl.html">
-                    <span class="tt-badge">PRO &middot; #3</span>
-                    <h3>6533 linie w jednym pliku</h3>
-                    <p>Jak builder hck_GPT został podzielony na osiem modułów za fasadą bez zmiany publicznego API, oraz dwa testy pilnujące granic.</p>
-                    <span class="tt-go">Czytaj analizę &rarr;</span>
-                </a>
-            </div>
-        </div>
 
         <div class="section-label center">Najważniejsze poradniki</div>
         <div class="top-guides">
@@ -231,6 +202,7 @@
                 <div class="tg-tiles">
                     <a class="tg-tile tg-pcw" href="security/index_pl.html"><span class="tg-ic">&#9919;</span><h4>Seria o bezpieczeństwie</h4><span class="tg-go">Otwórz &rarr;</span></a>
                     <a class="tg-tile tg-pcw" href="verify-a-windows-app-before-you-run-it/index_pl.html"><span class="tg-ic">&#10003;</span><h4>Sprawdź aplikację przed uruchomieniem</h4><span class="tg-go">Czytaj &rarr;</span></a>
+                    <a class="tg-tile tg-pcw" href="deep-windows-access-safely/index_pl.html"><span class="tg-ic">&#8681;</span><h4>Głęboko w Windows, bezpiecznie</h4><span class="tg-go">Czytaj &rarr;</span></a>
                     <a class="tg-tile tg-pcw" href="what-every-button-does/index_pl.html"><span class="tg-ic">&#9776;</span><h4>Co robi każdy przycisk PC Workmana</h4><span class="tg-go">Czytaj &rarr;</span></a>
                     <a class="tg-tile tg-pcw" href="pc-workman-fully-offline/index_pl.html"><span class="tg-ic">&#9711;</span><h4>PC Workman w pełni offline</h4><span class="tg-go">Czytaj &rarr;</span></a>
                     <a class="tg-tile tg-pcw" href="monitor-school-office-pcs-without-spying/index_pl.html"><span class="tg-ic">&#9635;</span><h4>Monitoring komputerów bez szpiegowania</h4><span class="tg-go">Czytaj &rarr;</span></a>
@@ -293,172 +265,8 @@
             </div>
         </div>
 
-        <section class="sl-band" aria-labelledby="sl-band-title">
-          <div class="sl-band__head">
-            <svg class="sl-band__mark" width="46" height="46" viewBox="0 0 46 46" fill="none" aria-hidden="true">
-              <rect x="1" y="1" width="44" height="44" rx="9" fill="#0b0e14" stroke="rgba(178,158,226,.28)"/>
-              <path d="M10 36h26M10 36V10" stroke="rgba(255,255,255,.20)" stroke-width="1.4" stroke-linecap="round"/>
-              <path d="M11 35 35 12" stroke="url(#slbandpl)" stroke-width="3.4" stroke-linecap="round"/>
-              <circle cx="19" cy="27" r="2.5" fill="#eef2f8"/>
-              <circle cx="28" cy="18.5" r="2.5" fill="#eef2f8"/>
-              <defs><linearGradient id="slbandpl" x1="11" y1="35" x2="35" y2="12" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#f3604e"/><stop offset="1" stop-color="#b29ee2"/>
-              </linearGradient></defs>
-            </svg>
-            <div>
-              <h2 class="sl-band__title" id="sl-band-title">Scaling Laws</h2>
-              <p class="sl-band__sub">Od kuchni, czyli gamedev</p>
-            </div>
-          </div>
-
-          <a class="sl-lead" href="../blog/scaling-laws-first-build/index_pl.html">
-            <span class="sl-lead__kicker">Tekst główny</span>
-            <h3>Siedziałem na skończonym buildzie przez trzy tygodnie, bo się go bałem</h3>
-            <p>Dwadzieścia dziewięć dni od pierwszego commita do publicznego builda, spisane, kiedy jeszcze jest niewygodne. Czym naprawdę był ten strach, ile kosztowało wydanie i pierwsze liczby zwrotne.</p>
-            <span class="sl-lead__go">Przeczytaj -&gt;</span>
-          </a>
-
-          <div class="sl-band__label">Poradniki z budowania gry</div>
-          <div class="sl-stack">
-            <a class="sl-row" href="../guides/unity-ui-toolkit-uss-limitations/index_pl.html">
-              <div>
-                <h4>Czego nie potrafi USS w Unity UI Toolkit</h4>
-                <p>Bez gradientów, łuków, masek i selektorów pozycyjnych. Co się psuje i czego użyć zamiast tego.</p>
-              </div>
-              <span class="sl-row__meta">Unity / UI</span>
-            </a>
-            <a class="sl-row" href="../guides/unity-deterministic-random/index_pl.html">
-              <div>
-                <h4>Ten sam seed, inna gra</h4>
-                <p>UnityEngine.Random da się zapisać i nie w tym tkwi problem. Jeden wspólny strumień, dwa rodzaje losowości i metoda, której nigdy nie wywołałem.</p>
-              </div>
-              <span class="sl-row__meta">Unity / symulacja</span>
-            </a>
-            <a class="sl-row" href="../guides/game-balance-tests/index_pl.html">
-              <div>
-                <h4>Bot gra w to czterysta razy</h4>
-                <p>Zielony zestaw testów nie mówi, czy grę da się wygrać. Przedział zamiast liczby i pytanie: naprawiłeś grę czy douczyłeś bota?</p>
-              </div>
-              <span class="sl-row__meta">Balans / testy</span>
-            </a>
-            <a class="sl-row" href="../guides/unity-testable-game-logic/index_pl.html">
-              <div>
-                <h4>1541 z 1624 testów nie uruchamia gry</h4>
-                <p>Testowalność to nie framework, tylko jedna reguła o tym, kto może zmieniać stan. 98 plików symulacji, zero importu silnika.</p>
-              </div>
-              <span class="sl-row__meta">Testy / architektura</span>
-            </a>
-            <a class="sl-row" href="../guides/tycoon-game-economy/index_pl.html">
-              <div>
-                <h4>Ekonomia to nie arkusz, tylko lista praw</h4>
-                <p>Dziewięć praw ekonomicznych zapisanych jako testy, w tym najlepsza mechanika, jaką mam: liczba, której gracz nigdy nie dotyka.</p>
-              </div>
-              <span class="sl-row__meta">Ekonomia / design</span>
-            </a>
-            <a class="sl-row" href="../guides/why-solo-game-projects-die/index_pl.html">
-              <div>
-                <h4>Teren, AI, ekwipunek, broń. I koniec.</h4>
-                <p>Każda porzucona solowa gra staje w tym samym miejscu. Budowałem to w gimnazjum z kuzynem Sebą, a potem jeszcze dwanaście razy.</p>
-              </div>
-              <span class="sl-row__meta">Gamedev / z życia</span>
-            </a>
-            <a class="sl-row" href="../guides/godot-to-unity/index_pl.html">
-              <div>
-                <h4>Testowałem Godota i wróciłem do Unity</h4>
-                <p>Trzy tarcia sprawdzone wobec dokumentacji, nie wspomnień, i jeden mój własny wniosek, który okazał się błędny.</p>
-              </div>
-              <span class="sl-row__meta">Silniki / wybór</span>
-            </a>
-            <a class="sl-row" href="../guides/indie-game-release-cadence/index_pl.html">
-              <div>
-                <h4>Dziesięć wydań w czterdzieści siedem dni</h4>
-                <p>Trzy wyszły tego samego dnia, jedno nie było dla graczy, a najdłuższa przerwa zmieniła pod spodem najmniej.</p>
-              </div>
-              <span class="sl-row__meta">Wydawanie</span>
-            </a>
-            <a class="sl-row" href="../guides/unity-screenshot-tests/index_pl.html">
-              <div>
-                <h4>Testy zrzutów ekranu w Unity</h4>
-                <p>683 testy były zielone. Jeden test, który zapisał PNG, znalazł cztery błędy w pierwszym przebiegu.</p>
-              </div>
-              <span class="sl-row__meta">Testowanie</span>
-            </a>
-            <a class="sl-row" href="../guides/bug-reports-that-mean-something/index_pl.html">
-              <div>
-                <h4>Zgłoszenia, które coś znaczą</h4>
-                <p>Siedemset pobrań dało trzydzieści zgłoszeń i sześć osób, które piszą dalej. Co się zmieniło między tymi liczbami.</p>
-              </div>
-              <span class="sl-row__meta">Testowanie</span>
-            </a>
-            <a class="sl-row" href="../guides/unreachable-code-in-games/index_pl.html">
-              <div>
-                <h4>Skończone, przetestowane i niemożliwe do osiągnięcia</h4>
-                <p>Zielony zestaw testów dowodzi, że funkcja działa, a nie że cokolwiek ją wywołuje.</p>
-              </div>
-              <span class="sl-row__meta">Testowanie</span>
-            </a>
-            <a class="sl-row" href="../guides/save-migration-without-breaking-saves/index_pl.html">
-              <div>
-                <h4>42 zmiany formatu zapisu i ani jedna zepsuta kampania</h4>
-                <p>Jeden krok na wersję, stare kształty zachowane dosłownie, każda rekonstrukcja zadeklarowana.</p>
-              </div>
-              <span class="sl-row__meta">Trwałość</span>
-            </a>
-            <a class="sl-row" href="../guides/ai-accelerator-depreciation/index_pl.html">
-              <div>
-                <h4>Ile wart jest akcelerator AI rok, dwa i trzy lata później</h4>
-                <p>Osiem generacji, cena startowa przy koszcie za petaflopa i tabela wartości rezydualnej.</p>
-              </div>
-              <span class="sl-row__meta">Materiał źródłowy</span>
-            </a>
-          </div>
-
-          <p class="sl-band__foot">
-            Scaling Laws to tycoon o firmie AI, który buduje Marcin Firmuga pod szyldem HCK Labs.
-            Wersja 0.4.0 jest darmowa na Windowsa.
-            <a href="../hck-labs/scaling-laws/index_pl.html">Strona gry</a> ma pobieranie, a
-            <a href="../hck-labs/scaling-laws/development/index_pl.html">Jak działa Scaling Laws</a> pokazuje mechanizmy od środka.
-          </p>
-        </section>
-
         <div class="section-label">Wyróżnione poradniki</div>
         <div class="series-grid">
-            <a class="series-card wednesday" href="do-i-need-a-copilot-pc/index_pl.html">
-                <span class="day-badge day-tech">AI PC</span>
-                <h3>Czy potrzebujesz Copilot+ PC?</h3>
-                <p>Trzy wymagania sprzętowe, sześć funkcji Windows i dłuższa lista rzeczy, które działają dokładnie tak samo bez tego.</p>
-                <span class="go">Czytaj poradnik -&gt;</span>
-            </a>
-            <a class="series-card wednesday" href="does-an-npu-save-battery/index_pl.html">
-                <span class="day-badge day-tech">AI PC</span>
-                <h3>Czy NPU naprawdę oszczędza baterię?</h3>
-                <p>Publikowane porównania stawiają układ z laptopa obok karty desktopowej. Oto pomiar, który zrobisz na własnej maszynie w dwadzieścia minut.</p>
-                <span class="go">Czytaj poradnik -&gt;</span>
-            </a>
-            <a class="series-card wednesday" href="npu-gpu-or-cpu-local-ai/index_pl.html">
-                <span class="day-badge day-tech">AI PC</span>
-                <h3>NPU, GPU czy CPU: co uruchamia model?</h3>
-                <p>Nie układ, który kupiłeś. Decyduje wersja sterownika i pobranie na żądanie, a jeden zakres ma udokumentowany sufit, powyżej którego da się zaktualizować.</p>
-                <span class="go">Czytaj poradnik -&gt;</span>
-            </a>
-            <a class="series-card wednesday" href="how-much-ram-for-local-ai/index_pl.html">
-                <span class="day-badge day-tech">AI PC</span>
-                <h3>Ile pamięci potrzebuje lokalny model?</h3>
-                <p>Dwa mnożenia. Jedno mówi, czy model się zmieści, drugie jak szybko może w ogóle odpowiedzieć, zanim cokolwiek pobierzesz.</p>
-                <span class="go">Czytaj poradnik -&gt;</span>
-            </a>
-            <a class="series-card wednesday" href="what-does-tops-mean/index_pl.html">
-                <span class="day-badge day-tech">AI PC</span>
-                <h3>TOPS to nie specyfikacja</h3>
-                <p>Intel publikuje 120, 67 i 48 dla tego samego procesora. Wszystkie trzy są prawdziwe, a tylko jedna decyduje, czy Windows da ci funkcje AI.</p>
-                <span class="go">Czytaj poradnik -&gt;</span>
-            </a>
-            <a class="series-card wednesday" href="is-my-npu-being-used/index_pl.html">
-                <span class="day-badge day-tech">AI PC</span>
-                <h3>Czy twoje NPU w ogóle pracuje?</h3>
-                <p>Laptop ma NPU o mocy 40 TOPS, a Menedżer zadań pokazuje 0%. Gdzie widać pracę, co jej naprawdę używa i dlaczego zero to zwykle poprawny odczyt.</p>
-                <span class="go">Czytaj poradnik -&gt;</span>
-            </a>
             <a class="series-card monday" href="what-should-i-upgrade-first/index_pl.html">
                 <span class="day-badge day-monday">Modernizacja</span>
                 <h3>RAM, SSD, procesor czy karta: co wymienić najpierw?</h3>
@@ -603,6 +411,42 @@
                 <p>Osiem klas kodu, który działa, przechodzi każdy test i nic nie daje. Objaw, czemu testy tego nie widzą, skrypt do uruchomienia dziś i przypadek z datą przy każdej.</p>
                 <span class="go">Czytaj katalog -&gt;</span>
             </a>
+            <a class="series-card wednesday" href="do-i-need-a-copilot-pc/index_pl.html">
+                <span class="day-badge day-tech">AI PC</span>
+                <h3>Czy potrzebujesz Copilot+ PC?</h3>
+                <p>Trzy wymagania sprzętowe, sześć funkcji Windows i dłuższa lista rzeczy, które działają dokładnie tak samo bez tego.</p>
+                <span class="go">Czytaj poradnik -&gt;</span>
+            </a>
+            <a class="series-card wednesday" href="does-an-npu-save-battery/index_pl.html">
+                <span class="day-badge day-tech">AI PC</span>
+                <h3>Czy NPU naprawdę oszczędza baterię?</h3>
+                <p>Publikowane porównania stawiają układ z laptopa obok karty desktopowej. Oto pomiar, który zrobisz na własnej maszynie w dwadzieścia minut.</p>
+                <span class="go">Czytaj poradnik -&gt;</span>
+            </a>
+            <a class="series-card wednesday" href="npu-gpu-or-cpu-local-ai/index_pl.html">
+                <span class="day-badge day-tech">AI PC</span>
+                <h3>NPU, GPU czy CPU: co uruchamia model?</h3>
+                <p>Nie układ, który kupiłeś. Decyduje wersja sterownika i pobranie na żądanie, a jeden zakres ma udokumentowany sufit, powyżej którego da się zaktualizować.</p>
+                <span class="go">Czytaj poradnik -&gt;</span>
+            </a>
+            <a class="series-card wednesday" href="how-much-ram-for-local-ai/index_pl.html">
+                <span class="day-badge day-tech">AI PC</span>
+                <h3>Ile pamięci potrzebuje lokalny model?</h3>
+                <p>Dwa mnożenia. Jedno mówi, czy model się zmieści, drugie jak szybko może w ogóle odpowiedzieć, zanim cokolwiek pobierzesz.</p>
+                <span class="go">Czytaj poradnik -&gt;</span>
+            </a>
+            <a class="series-card wednesday" href="what-does-tops-mean/index_pl.html">
+                <span class="day-badge day-tech">AI PC</span>
+                <h3>TOPS to nie specyfikacja</h3>
+                <p>Intel publikuje 120, 67 i 48 dla tego samego procesora. Wszystkie trzy są prawdziwe, a tylko jedna decyduje, czy Windows da ci funkcje AI.</p>
+                <span class="go">Czytaj poradnik -&gt;</span>
+            </a>
+            <a class="series-card wednesday" href="is-my-npu-being-used/index_pl.html">
+                <span class="day-badge day-tech">AI PC</span>
+                <h3>Czy twoje NPU w ogóle pracuje?</h3>
+                <p>Laptop ma NPU o mocy 40 TOPS, a Menedżer zadań pokazuje 0%. Gdzie widać pracę, co jej naprawdę używa i dlaczego zero to zwykle poprawny odczyt.</p>
+                <span class="go">Czytaj poradnik -&gt;</span>
+            </a>
         </div>
 
         <div class="guide-cta">
@@ -611,6 +455,168 @@
             Program jest darmowy i otwartoźródłowy.
             <a href="../download/index_pl.html">Pobierz tutaj</a>.
         </div>
+
+        <div class="tech-zone">
+            <div class="section-label center">Technologia &middot; PRO</div>
+            <p class="tech-sub" style="text-align:center;">Głębokie analizy, jak AI zmienia możliwości monitora systemu. Długie teksty, prawdziwy kod, zero waty.</p>
+
+            <a class="receipt-link" href="silent-failures-that-pass-every-test/index_pl.html" aria-label="Przeczytaj artykuł PRO: najgroźniejszy błąd nie wywala programu, on kończy się sukcesem">
+                <span class="rl-stamp">Paragon</span>
+                <span class="rl-tag">Artykuł PRO &middot; #4 &middot; <b>nowość</b></span>
+                <span class="rl-title">Najgroźniejszy błąd nie wywala programu. On kończy się sukcesem.</span>
+                <span class="rl-sub">Sześć prawdziwych awarii z czternastu miesięcy pracy w pojedynkę: przycisk, który nic nie zapisał, kontrola, która nic nie mierzyła, skrót ze Store, który nic nie otwierał. Każda działała bez zarzutu. Każda przechodziła wszystkie testy. Do tego tydzień z asystentem piszącym szybciej, niż zdążyłem czytać, i jedno zdanie z artykułu, które było nieprawdziwe, dopóki go nie sprawdziłem.</span>
+                <span class="rl-go">Przeczytaj artykuł &rarr;</span>
+            </a>
+
+            <div class="tech-grid">
+                <a class="tech-tile" href="ai-pc-monitoring-vs-traditional/index_pl.html">
+                    <span class="tt-badge">PRO &middot; #1</span>
+                    <h3>Przestań optymalizować przeciętny komputer. Nie masz przeciętnego.</h3>
+                    <p>Dlaczego progi i ogólne profile zawodzą Twój konkretny sprzęt - i co robi lokalne AI, które uczy się Twojego egzemplarza. Afterburner, HWiNFO, CCleaner kontra kontrola procesu.</p>
+                    <span class="tt-go">Czytaj analizę &rarr;</span>
+                </a>
+                <a class="tech-tile" href="what-your-pc-learned/index_pl.html">
+                    <span class="tt-badge">PRO &middot; #2</span>
+                    <h3>Czego Twój komputer nauczył się o sobie</h3>
+                    <p>Wnętrze Learning Center i akumulator Welforda, który uczy się Twojej maszyny przez całe życie instalacji - i przeżywa przycięcie danych po 90 dniach. Nowość w v1.8.0.</p>
+                    <span class="tt-go">Czytaj analizę &rarr;</span>
+                </a>
+                <a class="tech-tile" href="breaking-up-the-monolith/index_pl.html">
+                    <span class="tt-badge">PRO &middot; #3</span>
+                    <h3>6533 linie w jednym pliku</h3>
+                    <p>Jak builder hck_GPT został podzielony na osiem modułów za fasadą bez zmiany publicznego API, oraz dwa testy pilnujące granic.</p>
+                    <span class="tt-go">Czytaj analizę &rarr;</span>
+                </a>
+            </div>
+        </div>
+
+        <section class="sl-band" aria-labelledby="sl-band-title">
+          <div class="sl-band__head">
+            <svg class="sl-band__mark" width="46" height="46" viewBox="0 0 46 46" fill="none" aria-hidden="true">
+              <rect x="1" y="1" width="44" height="44" rx="9" fill="#0b0e14" stroke="rgba(178,158,226,.28)"/>
+              <path d="M10 36h26M10 36V10" stroke="rgba(255,255,255,.20)" stroke-width="1.4" stroke-linecap="round"/>
+              <path d="M11 35 35 12" stroke="url(#slbandpl)" stroke-width="3.4" stroke-linecap="round"/>
+              <circle cx="19" cy="27" r="2.5" fill="#eef2f8"/>
+              <circle cx="28" cy="18.5" r="2.5" fill="#eef2f8"/>
+              <defs><linearGradient id="slbandpl" x1="11" y1="35" x2="35" y2="12" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#f3604e"/><stop offset="1" stop-color="#b29ee2"/>
+              </linearGradient></defs>
+            </svg>
+            <div>
+              <h2 class="sl-band__title" id="sl-band-title">Scaling Laws</h2>
+              <p class="sl-band__sub">Od kuchni, czyli gamedev</p>
+            </div>
+          </div>
+
+          <a class="sl-lead" href="../blog/scaling-laws-first-build/index_pl.html">
+            <span class="sl-lead__kicker">Tekst główny</span>
+            <h3>Siedziałem na skończonym buildzie przez trzy tygodnie, bo się go bałem</h3>
+            <p>Dwadzieścia dziewięć dni od pierwszego commita do publicznego builda, spisane, kiedy jeszcze jest niewygodne. Czym naprawdę był ten strach, ile kosztowało wydanie i pierwsze liczby zwrotne.</p>
+            <span class="sl-lead__go">Przeczytaj -&gt;</span>
+          </a>
+
+          <div class="sl-band__label">Poradniki z budowania gry</div>
+          <div class="sl-stack">
+            <a class="sl-row" href="../guides/unity-ui-toolkit-uss-limitations/index_pl.html">
+              <div>
+                <h4>Czego nie potrafi USS w Unity UI Toolkit</h4>
+                <p>Bez gradientów, łuków, masek i selektorów pozycyjnych. Co się psuje i czego użyć zamiast tego.</p>
+              </div>
+              <span class="sl-row__meta">Unity / UI</span>
+            </a>
+            <a class="sl-row" href="../guides/unity-deterministic-random/index_pl.html">
+              <div>
+                <h4>Ten sam seed, inna gra</h4>
+                <p>UnityEngine.Random da się zapisać i nie w tym tkwi problem. Jeden wspólny strumień, dwa rodzaje losowości i metoda, której nigdy nie wywołałem.</p>
+              </div>
+              <span class="sl-row__meta">Unity / symulacja</span>
+            </a>
+            <a class="sl-row" href="../guides/game-balance-tests/index_pl.html">
+              <div>
+                <h4>Bot gra w to czterysta razy</h4>
+                <p>Zielony zestaw testów nie mówi, czy grę da się wygrać. Przedział zamiast liczby i pytanie: naprawiłeś grę czy douczyłeś bota?</p>
+              </div>
+              <span class="sl-row__meta">Balans / testy</span>
+            </a>
+            <a class="sl-row" href="../guides/unity-testable-game-logic/index_pl.html">
+              <div>
+                <h4>1541 z 1624 testów nie uruchamia gry</h4>
+                <p>Testowalność to nie framework, tylko jedna reguła o tym, kto może zmieniać stan. 98 plików symulacji, zero importu silnika.</p>
+              </div>
+              <span class="sl-row__meta">Testy / architektura</span>
+            </a>
+            <a class="sl-row" href="../guides/tycoon-game-economy/index_pl.html">
+              <div>
+                <h4>Ekonomia to nie arkusz, tylko lista praw</h4>
+                <p>Dziewięć praw ekonomicznych zapisanych jako testy, w tym najlepsza mechanika, jaką mam: liczba, której gracz nigdy nie dotyka.</p>
+              </div>
+              <span class="sl-row__meta">Ekonomia / design</span>
+            </a>
+            <a class="sl-row" href="../guides/why-solo-game-projects-die/index_pl.html">
+              <div>
+                <h4>Teren, AI, ekwipunek, broń. I koniec.</h4>
+                <p>Każda porzucona solowa gra staje w tym samym miejscu. Budowałem to w gimnazjum z kuzynem Sebą, a potem jeszcze dwanaście razy.</p>
+              </div>
+              <span class="sl-row__meta">Gamedev / z życia</span>
+            </a>
+            <a class="sl-row" href="../guides/godot-to-unity/index_pl.html">
+              <div>
+                <h4>Testowałem Godota i wróciłem do Unity</h4>
+                <p>Trzy tarcia sprawdzone wobec dokumentacji, nie wspomnień, i jeden mój własny wniosek, który okazał się błędny.</p>
+              </div>
+              <span class="sl-row__meta">Silniki / wybór</span>
+            </a>
+            <a class="sl-row" href="../guides/indie-game-release-cadence/index_pl.html">
+              <div>
+                <h4>Dziesięć wydań w czterdzieści siedem dni</h4>
+                <p>Trzy wyszły tego samego dnia, jedno nie było dla graczy, a najdłuższa przerwa zmieniła pod spodem najmniej.</p>
+              </div>
+              <span class="sl-row__meta">Wydawanie</span>
+            </a>
+            <a class="sl-row" href="../guides/unity-screenshot-tests/index_pl.html">
+              <div>
+                <h4>Testy zrzutów ekranu w Unity</h4>
+                <p>683 testy były zielone. Jeden test, który zapisał PNG, znalazł cztery błędy w pierwszym przebiegu.</p>
+              </div>
+              <span class="sl-row__meta">Testowanie</span>
+            </a>
+            <a class="sl-row" href="../guides/bug-reports-that-mean-something/index_pl.html">
+              <div>
+                <h4>Zgłoszenia, które coś znaczą</h4>
+                <p>Siedemset pobrań dało trzydzieści zgłoszeń i sześć osób, które piszą dalej. Co się zmieniło między tymi liczbami.</p>
+              </div>
+              <span class="sl-row__meta">Testowanie</span>
+            </a>
+            <a class="sl-row" href="../guides/unreachable-code-in-games/index_pl.html">
+              <div>
+                <h4>Skończone, przetestowane i niemożliwe do osiągnięcia</h4>
+                <p>Zielony zestaw testów dowodzi, że funkcja działa, a nie że cokolwiek ją wywołuje.</p>
+              </div>
+              <span class="sl-row__meta">Testowanie</span>
+            </a>
+            <a class="sl-row" href="../guides/save-migration-without-breaking-saves/index_pl.html">
+              <div>
+                <h4>42 zmiany formatu zapisu i ani jedna zepsuta kampania</h4>
+                <p>Jeden krok na wersję, stare kształty zachowane dosłownie, każda rekonstrukcja zadeklarowana.</p>
+              </div>
+              <span class="sl-row__meta">Trwałość</span>
+            </a>
+            <a class="sl-row" href="../guides/ai-accelerator-depreciation/index_pl.html">
+              <div>
+                <h4>Ile wart jest akcelerator AI rok, dwa i trzy lata później</h4>
+                <p>Osiem generacji, cena startowa przy koszcie za petaflopa i tabela wartości rezydualnej.</p>
+              </div>
+              <span class="sl-row__meta">Materiał źródłowy</span>
+            </a>
+          </div>
+
+          <p class="sl-band__foot">
+            Scaling Laws to tycoon o firmie AI, który buduje Marcin Firmuga pod szyldem HCK Labs.
+            Wersja 0.8.0 działa na Windowsie.
+            <a href="../hck-labs/scaling-laws/index_pl.html">Strona gry</a> ma pobieranie, a
+            <a href="../hck-labs/scaling-laws/development/index_pl.html">Jak działa Scaling Laws</a> pokazuje mechanizmy od środka.
+          </p>
+        </section>
 
         <div class="author-card">
             <a class="avatar-link" href="../blog/profile_pl.html"><div class="avatar">MF</div></a>
@@ -634,6 +640,7 @@
         <p>© 2026 HCK_Labs · <a href="../index.html">PC Workman</a> · <a href="../blog/index_pl.html">Blog</a> · <a href="../download/index_pl.html">Pobierz</a></p>
     </footer>
 
-    <script src="/assets/js/topnav.js"></script>
+    <script src="/assets/js/site-header.js?v=20261212" defer></script>
+    <script src="/assets/js/site-search.js?v=20261212" defer></script>
 </body>
 </html>
