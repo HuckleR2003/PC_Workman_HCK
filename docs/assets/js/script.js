@@ -5,7 +5,6 @@
 
 // === VARIABLES ===
 const sidebar = document.getElementById('sidebar');
-const mobileMenuToggle = document.getElementById('mobileMenuToggle');
 const navLinks = document.querySelectorAll('.nav-link');
 const sections = document.querySelectorAll('section[id]');
 const quizForm = document.getElementById('quizForm');
@@ -15,6 +14,22 @@ const faqItems = document.querySelectorAll('.faq-item');
 // === TYPING ANIMATION ===
 const typingText = document.getElementById('typingText');
 const originalText = typingText ? typingText.textContent : '';
+/* The whole headline is always in the line: typed letters, the cursor, and the letters still to come,
+   invisible. The headline keeps its height, so nothing below it jumps. */
+const typedPart = document.createTextNode(originalText);
+const typingGhost = document.createElement('span');
+typingGhost.style.visibility = 'hidden';
+if (typingText) {
+    const cursor = typingText.parentNode.querySelector('.typing-cursor');
+    typingText.textContent = '';
+    typingText.append(typedPart);
+    if (cursor) typingText.append(cursor);
+    typingText.append(typingGhost);
+}
+function setTyped(n) {
+    typedPart.data = originalText.substring(0, n);
+    typingGhost.textContent = originalText.substring(n);
+}
 let typingIndex = 0;
 let isTyping = true;
 
@@ -23,7 +38,7 @@ function typeText() {
     
     if (isTyping) {
         if (typingIndex < originalText.length) {
-            typingText.textContent = originalText.substring(0, typingIndex + 1);
+            setTyped(typingIndex + 1);
             typingIndex++;
             setTimeout(typeText, 80); // Typing speed
         } else {
@@ -34,7 +49,7 @@ function typeText() {
         // Reset and restart typing
         typingIndex = 0;
         isTyping = true;
-        typingText.textContent = '';
+        setTyped(0);
         setTimeout(typeText, 500);
     }
 }
@@ -51,23 +66,6 @@ if (window.innerWidth > 768 && sidebar) {
     sidebar.classList.add('mini');
     document.body.classList.add('sidebar-docked');
 }
-
-// === MOBILE MENU TOGGLE ===
-mobileMenuToggle.addEventListener('click', () => {
-    sidebar.classList.toggle('active');
-    document.body.style.overflow = sidebar.classList.contains('active') ? 'hidden' : 'auto';
-});
-
-// Close sidebar when clicking outside on mobile
-document.addEventListener('click', (e) => {
-    if (window.innerWidth <= 768 && 
-        !sidebar.contains(e.target) && 
-        !mobileMenuToggle.contains(e.target) &&
-        sidebar.classList.contains('active')) {
-        sidebar.classList.remove('active');
-        document.body.style.overflow = 'auto';
-    }
-});
 
 // === SMOOTH SCROLL & ACTIVE SECTION HIGHLIGHTING ===
 navLinks.forEach(link => {
@@ -87,12 +85,6 @@ navLinks.forEach(link => {
                 top: targetPosition,
                 behavior: 'smooth'
             });
-            
-            // Close mobile menu after click
-            if (window.innerWidth <= 768) {
-                sidebar.classList.remove('active');
-                document.body.style.overflow = 'auto';
-            }
         }
     });
 });
@@ -339,32 +331,3 @@ if (window.location.hostname === 'localhost' || window.location.hostname === '12
 console.log('✅ PC_Workman Landing Page initialized');
 console.log('🤖 All interactive features loaded');
 console.log('🚀 Building in public on 10-year-old laptop!');
-
-// === GLOBAL TOP NAV: hide on scroll down, reveal on scroll up ===
-(function () {
-    const topnav = document.getElementById('globalTopnav');
-    if (!topnav) return;
-    let lastY = window.scrollY;
-    let ticking = false;
-    function onScroll() {
-        const y = window.scrollY;
-        if (y > lastY && y > 90) {
-            topnav.classList.add('gt-hidden');      // scrolling down
-        } else {
-            topnav.classList.remove('gt-hidden');   // scrolling up / near top
-        }
-        lastY = y;
-        ticking = false;
-    }
-    window.addEventListener('scroll', () => {
-        if (!ticking) { window.requestAnimationFrame(onScroll); ticking = true; }
-    }, { passive: true });
-
-    // Remember the language choice (no auto-redirect — SEO-safe)
-    topnav.querySelectorAll('.gt-lang a[data-lang]').forEach(a => {
-        a.addEventListener('click', () => localStorage.setItem('pcw_lang', a.getAttribute('data-lang')));
-    });
-})();
-
-/* Steam counter pill (single source: /assets/js/steam-fund.js + /assets/data/steam-fund.json) */
-(function(){if(document.querySelector('script[data-hck-fund]'))return;var s=document.createElement('script');s.src='/assets/js/steam-fund.js';s.defer=true;s.setAttribute('data-hck-fund','');document.head.appendChild(s);})();

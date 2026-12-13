@@ -1,0 +1,31 @@
+/* Search box of the site: results (.ssr) everywhere, and the frame (.find) on the guides pages. Script: site-search.js */
+.ssr { display: flex; flex-direction: column; gap: 7px; }
+.ssr:not(:empty) { margin: 14px 0 6px; }
+.ssr__n { margin: 0 0 3px; font-size: .86rem; line-height: 1.45; color: #a9b4c6; }
+.ssr__n b { color: #fff; } .ssr__n a { color: #25d0ea; }
+.ssr__i {
+    position: relative; display: flex; align-items: center; gap: 14px; padding: 11px 15px 11px 18px; text-decoration: none; overflow: hidden;
+    background: rgba(255, 255, 255, .035); border: 1px solid rgba(255, 255, 255, .09); border-radius: 10px;
+    transition: background .15s, border-color .15s, transform .15s; animation: ssr-in .22s both;
+}
+.ssr__i::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: #25d0ea; opacity: .55; }
+.ssr__i:first-of-type::before { background: #a3e635; opacity: 1; }
+.ssr__i:hover, .ssr__i:focus-visible { background: rgba(37, 208, 234, .09); border-color: rgba(37, 208, 234, .45); transform: translateX(3px); text-decoration: none; }
+.ssr__t { min-width: 0; flex: 1; text-align: left; }
+.ssr__t b { display: block; color: #fff; font-size: .95rem; font-weight: 700; line-height: 1.3; }
+.ssr__t small { display: block; margin-top: 2px; color: #a9b4c6; font-size: .8rem; line-height: 1.4; }
+.ssr__i em { flex: 0 0 auto; font-style: normal; font-size: .7rem; font-weight: 600; color: #a3e635; border: 1px solid rgba(163, 230, 53, .3); border-radius: 99px; padding: 3px 10px; }
+.ssr__all { align-self: flex-start; margin-top: 3px; font-size: .85rem; font-weight: 600; color: #25d0ea; text-decoration: none; }
+.ssr__all:hover { text-decoration: underline; }
+@keyframes ssr-in { from { transform: translateY(5px); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ssr__i { animation: none; transition: none; } }
+@media (max-width: 560px) { .ssr__i em { display: none; } .ssr__i { padding: 11px 13px 11px 16px; } }
+
+.find { max-width: 880px; margin: 1.6rem auto .4rem; padding: 0 1.5rem; }
+.find-inner { background: linear-gradient(180deg, #16090b 0%, #0c0708 100%); border: 1px solid rgba(192, 24, 42, .38); border-radius: 14px; padding: 1.35rem; }
+.find-label { display: block; font-size: 1.05rem; font-weight: 700; color: #ff6b76; margin-bottom: .65rem; }
+.find-label b { color: #a3e635; }
+#guideSearch { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; background: #050505; color: #fff; border: 1px solid rgba(192, 24, 42, .45); padding: .85rem 1rem; outline: none; border-radius: 8px; }
+#guideSearch:focus { border-color: #a3e635; box-shadow: 0 0 0 2px rgba(163, 230, 53, .14); }
+#guideSearch::placeholder { color: #8b8b8b; }
+.find-hint { font-size: .8rem; color: #9a9a9a; margin-top: .6rem; }

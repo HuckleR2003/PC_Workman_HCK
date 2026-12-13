@@ -163,3 +163,69 @@
 .article .ft-card p { font-size: .86rem; margin-bottom: .5rem; }
 .article .ft-card p.ft-vs { font-size: .74rem; color: var(--text-dim); margin: 0; }
 .ft-more { display: inline-block; margin-top: .6rem; font-size: .82rem; font-weight: 700; color: #a78bfa; }
+
+/* one way to get the program, right under the headline */
+.ft-get { display: flex; align-items: center; justify-content: center; gap: .9rem; flex-wrap: wrap; margin: 1.3rem 0 0; font-size: .88rem; color: #a0a0a0; }
+.ft-get a { background: linear-gradient(135deg, #2fe0b0, #19c3dc); color: #04120f; font-weight: 800; text-decoration: none; padding: .68rem 1.35rem; border-radius: 10px; transition: transform .15s, box-shadow .15s; }
+.ft-get a:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(47, 224, 176, .28); }
+
+/* What 2.0.0 brings (scripts/feature_v2.py) */
+.ft-v2 {
+    margin: 1.2rem 0;
+    padding: .9rem 1.1rem;
+    border: 1px solid rgba(250, 204, 21, .35);
+    border-left: 3px solid #facc15;
+    border-radius: 10px;
+    background: rgba(250, 204, 21, .06);
+}
+.ft-v2 b.h { display: block; color: #facc15; font-family: var(--font-mono); font-size: .78rem; letter-spacing: .04em; }
+.article .ft-v2 p { margin: .35rem 0 .3rem; }
+.article .ft-v2 p.more { font-size: .82rem; margin-bottom: 0; }
+.ft-now { color: var(--text-dim); margin-left: .6rem; }
+.ft-ready b, .ft-chip {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: .74rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: #facc15;
+    border: 1px solid rgba(250, 204, 21, .4);
+    border-radius: 999px;
+    padding: .18rem .7rem;
+    background: rgba(250, 204, 21, .06);
+}
+.article .ft-ready { margin: .9rem 0 .2rem; }
+.ft-chip { font-size: .66rem; padding: .08rem .5rem; vertical-align: middle; margin-left: .35rem; }
+
+/* Can I run it */
+.cir { display: grid; grid-template-columns: 2fr 2fr 1fr; gap: .8rem; margin: 1.2rem 0 .9rem; }
+.cir label span { display: block; font-size: .78rem; color: var(--text-secondary); margin-bottom: .3rem; }
+.cir input, .cir select {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 46px;
+    font: 400 1rem var(--font-main, Inter, sans-serif);
+    color: var(--text-primary);
+    background: #121216;
+    border: 1px solid #34343c;
+    border-radius: 9px;
+    padding: .55rem .75rem;
+}
+.cir input:focus, .cir select:focus { outline: 2px solid #a78bfa; outline-offset: 1px; border-color: #a78bfa; }
+.cir-out { min-height: 11rem; }
+.article .cir-v { font-size: 1.12rem; font-weight: 700; margin: .4rem 0 .7rem; }
+.cir-row {
+    display: grid;
+    grid-template-columns: 4.2rem 1fr;
+    gap: .1rem .8rem;
+    padding: .6rem .85rem;
+    margin-bottom: .45rem;
+    border-left: 3px solid var(--c);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .03);
+}
+.cir-row .m { color: var(--c); }
+.cir-row .n { grid-column: 2; font-size: .82rem; color: var(--text-secondary); }
+.s-rec { --c: #34d399; } .s-min { --c: #facc15; } .s-low { --c: #f87171; }
+.article .cir-v.s-rec, .article .cir-v.s-min, .article .cir-v.s-low { color: var(--c); }
+@media (max-width: 640px) { .cir { grid-template-columns: 1fr; } }
