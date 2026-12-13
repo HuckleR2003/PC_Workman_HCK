@@ -562,10 +562,10 @@ a:hover { text-decoration: underline; }
 .section-label.center { text-align: center; }
 .top-guides { display: flex; justify-content: center; gap: 1.1rem; flex-wrap: wrap; margin: .3rem 0 1.6rem; }
 .tg-cluster .tg-label { font-family: var(--font-mono); font-size: .64rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); text-align: center; margin-bottom: .55rem; }
-.tg-tiles { display: flex; gap: .45rem; justify-content: center; }
+.tg-tiles { display: flex; gap: .45rem; justify-content: center; flex-wrap: wrap; }
 .tg-tile {
     display: flex; flex-direction: column; justify-content: space-between; gap: .35rem;
-    width: 90px; min-height: 116px; padding: .6rem .5rem;
+    width: 114px; min-height: 116px; padding: .6rem .5rem;
     border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border);
     border-top: 3px solid var(--border); text-decoration: none; color: inherit;
     transition: transform .15s, border-color .2s, box-shadow .2s;

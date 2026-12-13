@@ -219,7 +219,7 @@
             width: 280px;
             flex-shrink: 0;
             position: sticky;
-            top: 2rem;
+            top: calc(var(--hdr-row) + 16px);
             height: fit-content;
             background: var(--bg-card);
             border: 1px solid rgba(255, 215, 0, 0.2);
@@ -698,8 +698,9 @@
                 display: none;
             }
 
+            .post-header { flex-wrap: wrap; }
             .timeline-row {
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0, 1fr);
                 gap: 1.5rem;
             }
         }
@@ -720,7 +721,7 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="/assets/css/topnav.css">
+    <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
     <meta property="og:site_name" content="PC Workman">
     <script type="application/ld+json">
@@ -740,31 +741,27 @@
     </script>
 </head>
 <body>
-    <nav class="global-topnav" id="globalTopnav" aria-label="Primary navigation">
-        <a class="gt-brand" href="/index_en.html">PC<span>_</span>Workman <span>/ story</span></a>
-        <a class="gt-link gt-blog" href="/blog/">Blog</a>
-        <a class="gt-link gt-white" href="/SECURITY_report.html">Security</a>
-        <a class="gt-link gt-white" href="/download/">Download</a>
-        <a class="gt-link" href="/features/">Features</a>
-        <a class="gt-link gt-central" href="/central/">Central</a>
-        <a class="gt-link" href="/guides/">Articles / Guides</a>
-        <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
-        <a class="gt-link gt-me" href="/blog/profile.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">About me</a>
-        <span class="gt-spacer"></span>
-        <span class="gt-lang">
-            <a href="/blog/story.html" data-lang="pl" lang="pl">PL</a>
-            <span class="gt-slash">/</span>
-            <a href="/blog/story_en.html" class="active" aria-current="page" data-lang="en" lang="en">EN</a>
-        </span>
-    </nav>
+    <!-- HEADER:START (written by scripts/site_header.py, do not edit here) -->
+    <header class="hdr" id="siteHeader" data-p="pcw">
+        <div class="hdr__bar">
+            <div class="hdr__brand">
+                <span class="hdr__mark" aria-hidden="true"></span>
+                <div class="hdr__names"><div class="hdr__l1"><a href="/index_en.html" aria-label="HCK Labs / PC Workman, home page">HCK<i class="hdr__us"> </i>Labs<span class="hdr__sl">/</span>PC Workman</a></div><a class="hdr__l2" href="/blog/"><b>/</b>blog</a></div>
+            </div>
+            <a class="hdr__cta" href="/download/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M12 3v11m-4.6-4.4L12 14.2l4.6-4.6"/><path d="M4 20.2h16"/></svg><span><strong>Download</strong><small>free, no account</small></span></a>
+            <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="hdrMenu" aria-label="Open the menu" data-open="Open the menu" data-close="Close the menu"><span></span></button>
+            <div class="hdr__menu" id="hdrMenu">
+                <nav class="hdr__nav" aria-label="Primary navigation"><div class="hdr__pair"><a href="/features/">Features</a><a href="/roadmap/">Roadmap</a></div><div class="hdr__pair"><a href="/blog/" aria-current="page" data-b="blog">Articles</a><a href="/guides/" data-b="guides">Guides</a></div><div class="hdr__pair"><a href="/SECURITY_report.html">Security</a><a href="/privacy_en.html">Privacy</a></div><div class="hdr__pair"><a href="/blog/profile.html" data-b="me"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="19" height="19" alt="">About me</a><a href="/hck-labs/" data-b="hck">HCK Labs</a></div><div class="hdr__pair is-extra"><a href="/alternatives/" data-b="alternatives">Compare</a><a href="/trust/" data-b="trust">Trust</a></div></nav>
+                <nav class="hdr__apps" aria-label="HCK Labs projects"><a class="hdr__app" href="/index_en.html" aria-current="true"><svg class="i-bar" viewBox="0 0 24 24" aria-hidden="true"><rect class="b1" x="2.5" y="10" width="5" height="11.5" rx="1.6"/><rect class="b2" x="9.5" y="5.5" width="5" height="16" rx="1.6"/><rect class="b3" x="16.5" y="2.5" width="5" height="19" rx="1.6"/></svg><span><strong>PC Workman</strong><small>Free Windows monitor</small></span></a><a class="hdr__app" href="/central/"><svg class="i-room" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="1" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="13.6" width="6.2" height="6.4" rx="1.6"/></svg><span><strong>Central</strong><small>For offices, in the works</small></span></a><a class="hdr__app" href="/hck-labs/scaling-laws/"><svg class="i-law" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5C11 20 16.5 14.5 20.6 4.4"/><circle cx="2.8" cy="20.4" r="2"/><circle cx="13" cy="15.9" r="2"/><circle cx="20.8" cy="4" r="2.5"/></svg><span><strong>Scaling Laws</strong><small>AI lab tycoon game</small></span></a></nav>
+                <div class="hdr__lang" role="group" aria-label="Language"><a href="/blog/story.html" data-lang="pl" lang="pl" hreflang="pl">PL</a><a href="/blog/story_en.html" data-lang="en" lang="en" hreflang="en" class="active" aria-current="true">EN</a></div>
+            </div>
+        </div>
+        <nav class="hdr__ctx" aria-label="In this section"><div><a class="s-mon" href="/blog/monday-grind-blueprint/">Monday Grind</a><a class="s-wed" href="/blog/wednesday-code-autopsy/">Wednesday Code Autopsy</a><a class="s-fri" href="/blog/friday-shipped-scarred/">Friday Shipped &amp; Scarred</a><a href="/blog/from-taxi-to-developer/">From a taxi to my first contract</a><a href="/blog/fourteen-months/">Fourteen months</a><a href="/blog/pc-workman-1-9-8-what-it-learned/">What 1.9.8 learned</a></div></nav>
+    </header>
+    <!-- HEADER:END -->
 
 
     <!-- Back Button -->
-    <a href="../index.html" class="back-button">
-        <span class="back-arrow">←</span>
-        <span>Back to Home</span>
-    </a>
-
     <!-- Hero Section -->
     <section class="hero">
         <div class="hero-content">
@@ -812,59 +809,7 @@
         <!-- Content Area -->
         <main class="content-area">
 
-            <!-- Featured Posts (Top 6) -->
-            <section class="featured-section fade-in">
-                <div class="section-header">
-                    <h2 class="section-title">Featured Posts</h2>
-                    <p class="section-subtitle">Best moments from my building in public journey</p>
-                </div>
-
-                <div class="featured-grid">
-                    <article class="featured-card">
-                        <span class="featured-platform">X (Twitter)</span>
-                        <h3 class="featured-title">Debugging at 90°C: Old Laptop Chronicles</h3>
-                        <p class="featured-excerpt">Coding PC_Workman on hardware older than some juniors...</p>
-                        <time class="featured-date">2024-12-15</time>
-                    </article>
-
-                    <article class="featured-card">
-                        <span class="featured-platform">LinkedIn</span>
-                        <h3 class="featured-title">From Job Loss to Indie Success</h3>
-                        <p class="featured-excerpt">Lost my job in December. Today PC_Workman has 1000+ stars...</p>
-                        <time class="featured-date">2024-11-30</time>
-                    </article>
-
-                    <article class="featured-card">
-                        <span class="featured-platform">Medium</span>
-                        <h3 class="featured-title">AI That Actually Explains</h3>
-                        <p class="featured-excerpt">How I built AI that speaks human, not just numbers...</p>
-                        <time class="featured-date">2024-11-20</time>
-                    </article>
-
-                    <article class="featured-card">
-                        <span class="featured-platform">GitHub</span>
-                        <h3 class="featured-title">2D Component Map - Deep Dive</h3>
-                        <p class="featured-excerpt">Automatic motherboard detection and PC interior visualization...</p>
-                        <time class="featured-date">2024-11-10</time>
-                    </article>
-
-                    <article class="featured-card">
-                        <span class="featured-platform">Reddit</span>
-                        <h3 class="featured-title">Building in Public: 6 Months Later</h3>
-                        <p class="featured-excerpt">What worked, what didn't, why transparency beats marketing...</p>
-                        <time class="featured-date">2024-10-25</time>
-                    </article>
-
-                    <article class="featured-card">
-                        <span class="featured-platform">Dev.to</span>
-                        <h3 class="featured-title">Detecting Crypto Miners with AI</h3>
-                        <p class="featured-excerpt">Pattern recognition + machine learning for suspicious processes...</p>
-                        <time class="featured-date">2024-10-15</time>
-                    </article>
-                </div>
-            </section>
-
-            <!-- LinkedIn Posts Timeline -->
+<!-- LinkedIn Posts Timeline -->
 <section id="linkedin" class="timeline-section">
     <div class="timeline-header">
         <h2>LinkedIn - More technical, but also personal!</h2>
@@ -4232,6 +4177,7 @@ Click any process → instant details</pre>
     </script>
 
 <script defer src="/assets/js/steam-fund.js" data-hck-fund></script>
+    <script src="/assets/js/site-header.js?v=20261212" defer></script>
 </body>
 
 </html>
