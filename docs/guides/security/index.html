@@ -30,7 +30,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../../blog/series.css">
-    <link rel="stylesheet" href="/assets/css/topnav.css">
+    <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
     <style>
         .tw { overflow-x:auto; }
         .quick { border:1px solid #2f2558; border-left:3px solid #a78bfa; background:#0f0c1c; border-radius:10px; padding:1rem 1.2rem; margin:1.2rem 0 1.6rem; }
@@ -122,6 +122,11 @@
           },
           "image": "https://pcworkman.dev/assets/images/security/articles/verify-chain-en.webp",
           "citation": [
+            "https://crowdstrike.com/wp-content/uploads/2024/08/Channel-File-291-Incident-Root-Cause-Analysis-08.06.2024.pdf",
+            "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/administrator-protection/",
+            "https://devblogs.microsoft.com/oldnewthing/20250411-00/?p=111066",
+            "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
+            "https://www.sqlite.org/howtocorrupt.html",
             "https://docs.sigstore.dev/",
             "https://github.com/sigstore/sigstore-python",
             "https://github.com/theupdateframework/python-tuf/pull/2851",
@@ -161,30 +166,36 @@
               {
                 "@type": "ListItem",
                 "position": 2,
+                "url": "https://pcworkman.dev/guides/deep-windows-access-safely/",
+                "name": "How a program can reach deep into Windows without breaking it"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
                 "url": "https://pcworkman.dev/guides/what-every-button-does/",
                 "name": "What every PC Workman button really changes, and how to undo it"
               },
               {
                 "@type": "ListItem",
-                "position": 3,
+                "position": 4,
                 "url": "https://pcworkman.dev/guides/pc-workman-fully-offline/",
                 "name": "PC Workman, fully local: every connection and the switches that stop it"
               },
               {
                 "@type": "ListItem",
-                "position": 4,
+                "position": 5,
                 "url": "https://pcworkman.dev/guides/monitor-school-office-pcs-without-spying/",
                 "name": "Monitoring school and office PCs without spying"
               },
               {
                 "@type": "ListItem",
-                "position": 5,
+                "position": 6,
                 "url": "https://medium.com/@MarcinFirmuga/how-i-verify-pc-workman-security-before-every-release-cd1a36d94c1c",
                 "name": "How I verify PC Workman security before every release (Medium, Part 1)"
               },
               {
                 "@type": "ListItem",
-                "position": 6,
+                "position": 7,
                 "url": "https://medium.com/@MarcinFirmuga/sigstore-made-easy-how-i-prove-pc-workman-is-actually-from-me-1e110ba856e6",
                 "name": "Sigstore made easy: how I prove PC Workman is actually from me (Medium, Part 2)"
               }
@@ -220,24 +231,24 @@
 </head>
 <body class="page-friday">
 
-    <nav class="global-topnav" id="globalTopnav" aria-label="Primary navigation">
-        <a class="gt-brand" href="/index_en.html">PC<span>_</span>Workman <span>/ guides</span></a>
-        <a class="gt-link gt-blog" href="/blog/">Blog</a>
-        <a class="gt-link gt-white" href="/SECURITY_report.html">Security</a>
-        <a class="gt-link gt-white" href="/download/">Download</a>
-        <a class="gt-link" href="/features/">Features</a>
-        <a class="gt-link gt-central" href="/central/">Central</a>
-        <a class="gt-link" href="/guides/">Articles / Guides</a>
-        <a class="gt-link gt-labs" href="/hck-labs/">HCK Labs</a>
-        <a class="gt-link gt-me" href="/blog/profile.html"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="20" height="20" alt="">About me</a>
-        <span class="gt-sep"></span>
-        <span class="gt-spacer"></span>
-        <span class="gt-lang">
-            <a href="/guides/security/index_pl.html" data-lang="pl" lang="pl">PL</a>
-            <span class="gt-slash">/</span>
-            <a href="/guides/security/" class="active" data-lang="en" lang="en" aria-current="page">EN</a>
-        </span>
-    </nav>
+    <!-- HEADER:START (written by scripts/site_header.py, do not edit here) -->
+    <header class="hdr" id="siteHeader" data-p="pcw">
+        <div class="hdr__bar">
+            <div class="hdr__brand">
+                <span class="hdr__mark" aria-hidden="true"></span>
+                <div class="hdr__names"><div class="hdr__l1"><a href="/index_en.html" aria-label="HCK Labs / PC Workman, home page">HCK<i class="hdr__us"> </i>Labs<span class="hdr__sl">/</span>PC Workman</a></div><a class="hdr__l2" href="/SECURITY_report.html"><b>/</b>security</a></div>
+            </div>
+            <a class="hdr__cta" href="/download/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M12 3v11m-4.6-4.4L12 14.2l4.6-4.6"/><path d="M4 20.2h16"/></svg><span><strong>Download</strong><small>free, no account</small></span></a>
+            <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="hdrMenu" aria-label="Open the menu" data-open="Open the menu" data-close="Close the menu"><span></span></button>
+            <div class="hdr__menu" id="hdrMenu">
+                <nav class="hdr__nav" aria-label="Primary navigation"><div class="hdr__pair"><a href="/features/">Features</a><a href="/roadmap/">Roadmap</a></div><div class="hdr__pair"><a href="/blog/" data-b="blog">Articles</a><a href="/guides/" data-b="guides">Guides</a></div><div class="hdr__pair"><a href="/SECURITY_report.html" aria-current="page">Security</a><a href="/privacy_en.html">Privacy</a></div><div class="hdr__pair"><a href="/blog/profile.html" data-b="me"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="19" height="19" alt="">About me</a><a href="/hck-labs/" data-b="hck">HCK Labs</a></div><div class="hdr__pair is-extra"><a href="/alternatives/" data-b="alternatives">Compare</a><a href="/trust/" data-b="trust">Trust</a></div></nav>
+                <nav class="hdr__apps" aria-label="HCK Labs projects"><a class="hdr__app" href="/index_en.html" aria-current="true"><svg class="i-bar" viewBox="0 0 24 24" aria-hidden="true"><rect class="b1" x="2.5" y="10" width="5" height="11.5" rx="1.6"/><rect class="b2" x="9.5" y="5.5" width="5" height="16" rx="1.6"/><rect class="b3" x="16.5" y="2.5" width="5" height="19" rx="1.6"/></svg><span><strong>PC Workman</strong><small>Free Windows monitor</small></span></a><a class="hdr__app" href="/central/"><svg class="i-room" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="1" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="13.6" width="6.2" height="6.4" rx="1.6"/></svg><span><strong>Central</strong><small>For offices, in the works</small></span></a><a class="hdr__app" href="/hck-labs/scaling-laws/"><svg class="i-law" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5C11 20 16.5 14.5 20.6 4.4"/><circle cx="2.8" cy="20.4" r="2"/><circle cx="13" cy="15.9" r="2"/><circle cx="20.8" cy="4" r="2.5"/></svg><span><strong>Scaling Laws</strong><small>AI lab tycoon game</small></span></a></nav>
+                <div class="hdr__lang" role="group" aria-label="Language"><a href="/guides/security/index_pl.html" data-lang="pl" lang="pl" hreflang="pl">PL</a><a href="/guides/security/" data-lang="en" lang="en" hreflang="en" class="active" aria-current="true">EN</a></div>
+            </div>
+        </div>
+        <nav class="hdr__ctx" aria-label="In this section"><div><a href="/SECURITY_report.html">Security centre</a><a href="/trust/">Trust and transparency</a><a href="/privacy_en.html">Privacy policy</a><a href="/guides/pc-workman-fully-offline/">Works fully offline</a><a href="/guides/verify-a-windows-app-before-you-run-it/">Verify an app yourself</a><a href="/guides/what-every-button-does/">What every button does</a></div></nav>
+    </header>
+    <!-- HEADER:END -->
 
     <section class="hero">
         <span class="day-badge day-friday">Articles &middot; Security &amp; privacy</span>
@@ -247,7 +258,7 @@
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-12-11</span><span>&middot;</span><span>5 min read</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-12-11</span><span>&middot;</span><span>6 min read</span>
         </div>
 
         <div class="quick">
@@ -262,6 +273,7 @@
         <nav class="series-nav" aria-label="Security series">
             <a class="on" href="/guides/security/">Security series</a>
             <a href="/guides/verify-a-windows-app-before-you-run-it/">Verify an app</a>
+            <a href="/guides/deep-windows-access-safely/">Deep access, safely</a>
             <a href="/guides/what-every-button-does/">What every button does</a>
             <a href="/guides/pc-workman-fully-offline/">Fully offline</a>
             <a href="/guides/monitor-school-office-pcs-without-spying/">Central: monitoring without spying</a>
@@ -279,6 +291,12 @@
                 <div class="in"><span class="k">Schools and offices &middot; In preparation &middot; 10 min</span>
                 <h3>Monitoring school and office PCs without spying: the security and privacy design of PC Workman Central</h3>
                 <p>No listening ports, pairing with a one-time code, view-only first, an access log, and the GDPR and KSC documents a school needs. Published before the code.</p></div>
+            </a>
+            <a class="card" href="/guides/deep-windows-access-safely/">
+                <img src="/assets/images/security/articles/safe-access-en.webp" width="2000" height="1050" loading="lazy" alt="Five stops between a click and Windows: you, the guard, the Windows tool, the way back, the receipt">
+                <div class="in"><span class="k">For users and developers &middot; 12 min</span>
+                <h3>How a program can reach deep into Windows without breaking it: 21 rules</h3>
+                <p>The bad days of other programs, what careful ones do about them, and an open list of what PC Workman does today and what is ready in 2.0.0.</p></div>
             </a>
             <a class="card" href="/guides/what-every-button-does/">
                 <img src="/assets/images/features/turbo/turbo-en-1200.webp" width="1200" height="628" loading="lazy" alt="PC Workman Optimization Center: TURBO, RAM and power actions, each with a before-and-after receipt">
@@ -313,6 +331,14 @@
         <p>The articles stand on sources, not on opinion. These are the ones that changed a decision, with what we took from each. Every one is linked so you can read it yourself.</p>
 
         <div class="reads">
+            <h3>Bad days, and what they taught us</h3>
+            <ul>
+                <li><a href="https://crowdstrike.com/wp-content/uploads/2024/08/Channel-File-291-Incident-Root-Cause-Analysis-08.06.2024.pdf" rel="noopener" target="_blank">CrowdStrike: Channel File 291, root cause analysis (PDF)</a><span>One missing value in kernel code, sent to everyone at once. Lesson: no kernel driver, and test versions go to a small group first.</span></li>
+                <li><a href="https://learn.microsoft.com/en-us/windows/security/application-security/application-control/administrator-protection/" rel="noopener" target="_blank">Microsoft Learn: Administrator protection</a><span>An elevated program gets a separate hidden profile. Lesson: raise one action, never the whole program.</span></li>
+                <li><a href="https://devblogs.microsoft.com/oldnewthing/20250411-00/?p=111066" rel="noopener" target="_blank">Raymond Chen: the suspended thread</a><span>A window hung for hours because something paused it at the wrong moment. Lesson: slow down first, pause rarely.</span></li>
+                <li><a href="https://genai.owasp.org/llmrisk/llm062025-excessive-agency/" rel="noopener" target="_blank">OWASP: Excessive Agency</a><span>What happens when a language model has more rights than its job needs. Lesson: hck_GPT proposes, code decides.</span></li>
+                <li><a href="https://www.sqlite.org/howtocorrupt.html" rel="noopener" target="_blank">SQLite: how to corrupt a database file</a><span>Its own authors list every way to break it. Lesson: check at start and keep more than one copy.</span></li>
+            </ul>
             <h3>Signing and the software supply chain</h3>
             <ul>
                 <li><a href="https://docs.sigstore.dev/" rel="noopener" target="_blank">Sigstore documentation</a><span>Keyless signing and the public Rekor log: how a one-person project can sign without buying a certificate.</span></li>
@@ -393,6 +419,6 @@
     <footer class="foot">
         <p>&copy; 2026 HCK_Labs &middot; <a href="/guides/security/">Security series</a> &middot; <a href="/guides/">Guides</a> &middot; <a href="/index_en.html">PC Workman</a> &middot; <a href="/download/">Download</a></p>
     </footer>
-    <script src="/assets/js/topnav.js"></script>
+    <script src="/assets/js/site-header.js?v=20261212" defer></script>
 </body>
 </html>
