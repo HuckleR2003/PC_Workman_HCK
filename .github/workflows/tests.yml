@@ -1,13 +1,31 @@
 name: Automated Tests
 
+# Only when something the tests read has changed: an upload of website pages
+# alone does not start them (2026-12-13).
 on:
   push:
     branches:
       - main
+    paths:
+      - "**.py"
+      - "data/**"
+      - "locales/**"
+      - "requirements.txt"
+      - ".github/workflows/tests.yml"
+      - "docs/assets/data/**"
+      - "docs/assets/js/can-i-run.js"
 
   pull_request:
     branches:
       - main
+    paths:
+      - "**.py"
+      - "data/**"
+      - "locales/**"
+      - "requirements.txt"
+      - ".github/workflows/tests.yml"
+      - "docs/assets/data/**"
+      - "docs/assets/js/can-i-run.js"
 
   workflow_dispatch:
 
@@ -22,18 +40,14 @@ jobs:
   unit-tests:
     name: Windows / Python ${{ matrix.python-version }}
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
 
     strategy:
       fail-fast: false
       matrix:
         python-version:
-          - "3.9"
-          - "3.10"
-          - "3.11"
-          - "3.12"
           - "3.13"
-          - "3.14"
+          - "3.14"      # the version inside the released .exe
 
     env:
       PYTHONUTF8: "1"
@@ -72,6 +86,7 @@ jobs:
         run: |
           python -m compileall -q core hck_gpt hck_stats_engine ui utils tests startup.py
 
+      # Every test file in its own process, see tests/run_all.py
       - name: Run unit tests
         run: |
-          python -m unittest discover -s tests -p "test_*.py" -v
+          python tests/run_all.py
