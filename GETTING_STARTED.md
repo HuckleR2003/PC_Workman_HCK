@@ -60,12 +60,12 @@ Use this if you want to:
 python --version
 ```
 
-Should show: `Python 3.9` or higher
+Should show: `Python 3.13` or higher
 
 **Don't have Python?**
 
 1. Go to [python.org/downloads](https://www.python.org/downloads)
-2. Download "Python 3.12" (latest)
+2. Download "Python 3.14"
 3. **IMPORTANT:** During installation, check "Add Python to PATH"
 4. Click Install
 5. Restart computer

@@ -29,6 +29,7 @@ except ImportError:  # pragma: no cover
     def _t(key, default="", **kw):
         return (default or key).format(**kw) if kw else (default or key)
 
+from ui.components.fit import wrap_to_width
 from ui.pages import monitoring_known as mk
 
 PANEL = "#0c1018"
@@ -260,7 +261,9 @@ def _tile(parent, row, col, title, big, sub="", col_big=TEXT):
     t = tk.Frame(parent, bg=CARD, highlightthickness=1, highlightbackground=EDGE)
     t.grid(row=row, column=col, sticky="nsew", padx=(0 if col == 0 else 4, 0 if col == 1 else 4), pady=(0, 8))
     tk.Label(t, text=title, font=(_MONO, 7, "bold"), bg=CARD, fg=DIM, anchor="w").pack(fill="x", padx=10, pady=(8, 0))
-    tk.Label(t, text=big, font=(_HDR, 15, "bold"), bg=CARD, fg=col_big, anchor="w").pack(fill="x", padx=10)
+    big_l = tk.Label(t, text=big, font=(_HDR, 15, "bold"), bg=CARD, fg=col_big, anchor="w")
+    big_l.pack(fill="x", padx=10)
+    wrap_to_width(big_l, t, pad=24)      # "a short while" on a narrow screen
     if sub:
         lb = tk.Label(t, text=sub, font=(_BODY, 7), bg=CARD, fg=MUTED, anchor="w", justify="left", wraplength=160)
         lb.pack(fill="x", padx=10, pady=(0, 8))

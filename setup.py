@@ -22,5 +22,5 @@ setup(
             'pcworkman=startup:run_demo'
         ]
     },
-    python_requires='>=3.8',
+    python_requires='>=3.13',
 )

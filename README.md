@@ -5,7 +5,7 @@
 [![Get it from the Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-Available-0067b8?style=flat-square&logo=microsoft&logoColor=white)](https://apps.microsoft.com/detail/9PGW6WS2N50V)
 ![Version](https://img.shields.io/badge/Version-1.9.8-7c3aed?style=flat-square)
 ![Status](https://img.shields.io/badge/Status-Active%20Development-10b981?style=flat-square)
-![Python](https://img.shields.io/badge/Python-3.9+-3b82f6?style=flat-square)
+![Python](https://img.shields.io/badge/Python-3.13+-3b82f6?style=flat-square)
 ![License](https://img.shields.io/badge/License-GPL--3.0-64748b?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2B-0ea5e9?style=flat-square)
 [![Sigstore signed](https://img.shields.io/badge/Sigstore-signed-2a1e71?style=flat-square)](https://github.com/HuckleR2003/PC_Workman_HCK/releases/tag/v1.9.8)
@@ -473,7 +473,7 @@ HCK_Labs/PC_Workman_HCK/
 ## Installation
 
 ### Requirements
-- **Python 3.9+** (or use .exe)
+- **Python 3.13+** (or use the .exe, which brings its own)
 - **Windows 10+** (Linux/Mac support coming)
 - **RAM:** 200MB minimum
 - **Disk:** 300MB (if using .exe installer)
@@ -616,13 +616,13 @@ Full policy: [SECURITY.md](SECURITY.md) · Evidence in one place: [pcworkman.dev
 ## System Requirements
 
 **Minimum:**
-- Python 3.9+
+- Python 3.13+
 - Windows 10
 - 200MB RAM
 - 300MB disk space
 
 **Recommended:**
-- Python 3.11+
+- Python 3.14 (the version the .exe is built with)
 - Windows 11
 - 500MB+ RAM
 - SSD storage

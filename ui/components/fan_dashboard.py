@@ -1356,10 +1356,10 @@ class FanDashboardUltimate:
         slider_row = tk.Frame(container, bg="#0a0e27")
         slider_row.pack(fill="x")
         W, H = width, 22
-        track = tk.Canvas(slider_row, bg="#0a0e27", width=W, height=H,
-                          highlightthickness=0)
-        track.pack(side="left", padx=(0, 6))
 
+        # The value box goes first, the track takes what is left (2026-12-13):
+        # on a 1024-1366 px screen three full tracks left the third slider
+        # 8 px wide, so SET FAN SPEED could not be used at all.
         value_box = tk.Frame(slider_row, bg="#161b28", width=66, height=H,
                              highlightbackground="#232b40",
                              highlightthickness=1)
@@ -1368,6 +1368,9 @@ class FanDashboardUltimate:
         value_label = tk.Label(value_box, text="", font=(_MONO, 7, "bold"),
                                bg="#161b28", fg="#ffffff")
         value_label.pack(expand=True)
+        track = tk.Canvas(slider_row, bg="#0a0e27", width=W, height=H,
+                          highlightthickness=0)
+        track.pack(side="left", padx=(0, 6))
 
         self.slider_vals[label] = default
 
@@ -1418,6 +1421,15 @@ class FanDashboardUltimate:
             except Exception:
                 pass
         self._slider_ctl[label] = _set_val
+
+        def _fit(e):
+            nonlocal W
+            room = max(40, min(width, e.width - 66 - 8))
+            if room != W:
+                W = room
+                track.config(width=W)
+                _paint()
+        slider_row.bind("<Configure>", _fit, add="+")
         _paint()
 
     def _build_center_panel(self, parent):
@@ -1463,12 +1475,13 @@ class FanDashboardUltimate:
         # draws the manual override line. All three redraw the graph live.
         srow = tk.Frame(center, bg="#0a0e27")
         srow.pack(fill="x", pady=(6, 0))
-        for lab, mn, mx, dv, unit in (
+        for i, (lab, mn, mx, dv, unit) in enumerate((
                 ("MIN FAN SPEED", 0, 100, 20, "%"),
                 ("MAX FAN SPEED", 600, 3000, 2400, "RPM"),
-                ("SET FAN SPEED", 0, 3000, 0, "RPM")):
+                ("SET FAN SPEED", 0, 3000, 0, "RPM"))):
+            srow.grid_columnconfigure(i, weight=1, uniform="slider")
             col = tk.Frame(srow, bg="#0a0e27")
-            col.pack(side="left", fill="x", expand=True, padx=4)
+            col.grid(row=0, column=i, sticky="ew", padx=4)
             self._create_modern_slider(col, lab, mn, mx, dv, unit, width=132)
 
         # ACTION BUTTONS (directly under graph with exact spacing from screenshot)

@@ -1579,6 +1579,15 @@ def _build_anomaly_calendar(parent):
     # Draw cells
     cells_row = tk.Frame(body, bg=PANEL)
     cells_row.pack(fill="x")
+    cells: list = []
+
+    def _fit_cells(e):
+        # 30 days side by side; on a narrow screen the last ones ran off the edge
+        size = max(14, min(24, e.width // 30 - 6))
+        if cells and cells[0].winfo_reqwidth() != size:
+            for c in cells:
+                c.config(width=size)
+    cells_row.bind("<Configure>", _fit_cells, add="+")
 
     for i in range(30):
         day_date  = midnight - timedelta(days=29 - i)
@@ -1599,6 +1608,7 @@ def _build_anomaly_calendar(parent):
         cell_in  = tk.Frame(cell_out, bg=bg_c, width=24, height=26)
         cell_in.pack(padx=1, pady=1)
         cell_in.pack_propagate(False)
+        cells.append(cell_in)
 
         day_n = str(day_date.day)
         lbl   = tk.Label(cell_in, text=day_n,

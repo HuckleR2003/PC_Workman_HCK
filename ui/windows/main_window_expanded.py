@@ -2539,21 +2539,21 @@ class ExpandedMainWindow:
             font=(_MONO, 9, "bold"), bg=_LEG_BG, fg="#3b82f6",
             width=10, anchor="w",   # "■ CPU 100%": numbers never push the row
         )
-        self.live_cpu_label.pack(side="left", padx=5)
+        self.live_cpu_label.pack(side="left", padx=(5, 0))
 
         self.live_ram_label = tk.Label(
             metrics_frame, text="■ RAM 0%",
             font=(_MONO, 9, "bold"), bg=_LEG_BG, fg="#fbbf24",
             width=10, anchor="w",   # "■ CPU 100%": numbers never push the row
         )
-        self.live_ram_label.pack(side="left", padx=5)
+        self.live_ram_label.pack(side="left", padx=(5, 0))
 
         self.live_gpu_label = tk.Label(
             metrics_frame, text="■ GPU 0%",
             font=(_MONO, 9, "bold"), bg=_LEG_BG, fg="#10b981",
             width=10, anchor="w",   # "■ CPU 100%": numbers never push the row
         )
-        self.live_gpu_label.pack(side="left", padx=5)
+        self.live_gpu_label.pack(side="left", padx=(5, 0))
 
         # The three values and the six range buttons must always be whole.
         # The "CURRENT USAGE:" caption is the one thing that may go: it

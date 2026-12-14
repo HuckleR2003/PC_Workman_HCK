@@ -159,7 +159,10 @@ class TestMonitorSnapshot(unittest.TestCase):
 
         m = self._get_monitor()
         m.start_background_collection(interval=0.05)
-        time.sleep(0.15)
+        # one reading asks nvidia-smi, which can take a second
+        end = time.time() + 10
+        while m._cached_snapshot is None and time.time() < end:
+            time.sleep(0.05)
         m.stop_background_collection()
 
         self.assertIsNotNone(m._cached_snapshot)
