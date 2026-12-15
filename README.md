@@ -27,11 +27,22 @@ Most monitoring tools give you numbers. PC Workman gives you **answers**.
 
 Ask *"why is my PC slow right now?"*, and get a real explanation, not just a percentage.  
 Ask *"is cs2.exe a virus?"*, get an instant process identity check.  
-Ask *"which game pushes my hardware the hardest?"*, get a thermal signature breakdown.
+Ask *"is my GPU fully used in games?"*, get a yes or a no, from the games you played.
 
-**245 answer types, 119 trained intents. The assistant runs 100% on your machine, no API key, no cloud LLM. Just your PC talking to you.**
+**244 answer types, 119 trained intents. The assistant runs 100% on your machine, no API key, no cloud LLM. Just your PC talking to you.**
 
 It learns *your* machine: 82°C is normal while you game but critical at idle, judged against your own history, not a generic 85°C line. Drop an in-game overlay that shows only what you choose, hit ⤢ for a full-screen control center, and watch the Learning Center fill up as it gets to know your hardware. Built by one person, in public, on real hardware.
+
+---
+
+## See it
+
+| | |
+|---|---|
+| <img alt="Dashboard: CPU, GPU, RAM and the programs using them right now" src="docs/assets/images/press/pc-workman-dashboard.webp" width="440"> | <img alt="hck_GPT answering: do I have a bottleneck" src="docs/assets/images/press/pc-workman-assistant.webp" width="440"> |
+| <img alt="Activity Memory: one evening with two games" src="docs/assets/images/press/pc-workman-activity-memory.webp" width="440"> | <img alt="PC Map: temperatures and load where the parts sit" src="docs/assets/images/press/pc-workman-pc-map.webp" width="440"> |
+
+Real screens of 1.9.8, with data from the author's own PC.
 
 ---
 
@@ -90,7 +101,7 @@ Full setup guide: **[GETTING_STARTED.md](./GETTING_STARTED.md)**
 
 ### Upgrade Readiness *(new in 1.8.5)*
 - Type a planned purchase ("i5 11400F", "RTX 4070", "DDR5 6000") and get a clear verdict: fits, fits after a BIOS update, or wrong socket with what a swap costs you (board, RAM, cooler mount)
-- 320-entry offline hardware library: 174 desktop CPUs, 79 GPUs, 58 chipsets with per-generation support - it knows the traps (B460 cannot run 11th gen, LGA1151 v1 vs v2, B550 blocks Ryzen 1000/2000)
+- 471-entry offline hardware library: 264 CPUs, 147 GPUs, 60 chipsets with per-generation support - it knows the traps (B460 cannot run 11th gen, LGA1151 v1 vs v2, B550 blocks Ryzen 1000/2000)
 - Quick-pick suggestions filtered to what YOUR chipset actually runs; entry buttons at each part in My PC > Components
 - Ask it in chat too: "will a 5800X3D work on my board?", "what RAM fits?" - and the Optimization Center's Upgrade Advisor reads your own 14-day load history to say what is worth buying first
 
@@ -102,7 +113,7 @@ Full setup guide: **[GETTING_STARTED.md](./GETTING_STARTED.md)**
 - hck_GPT [AI] button on the chart: a temperature health check from your learned history, then the learned "hck_GPT - AI" profile chat can apply for you
 
 ### Intelligence (hck_GPT)
-- **245 answer types** across hardware, diagnostics, performance, history, optimization, security, gaming, battery, upgrades, privacy and small talk; in 1.9.0 the 63-question library (193 phrasings) and 73 questions from a real session are answered
+- **244 answer types** across hardware, diagnostics, performance, history, optimization, security, gaming, battery, upgrades, privacy and small talk; in 1.9.0 the 63-question library (193 phrasings) and 73 questions from a real session are answered
 - **Optimization guide**: 6 steps with before/after measurements, a CPU/GPU/RAM check and a driver-age check at the end; one click from the chat
 - **Reads the recorded history**: busiest moments, sleep, games played, today vs yesterday, restarts and blue screens from the Windows event log
 - **Hybrid Engine**: rule-based responses for known intents, an optional local Ollama model for open-ended questions, no API key needed (anonymous app telemetry is described in Settings and can be turned off)
