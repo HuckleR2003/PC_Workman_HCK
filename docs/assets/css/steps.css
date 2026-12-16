@@ -1,0 +1,30 @@
+/* Band with the step-by-step lists: home pages and guides index. Written with steps_entry.py. */
+.stp { position: relative; z-index: 2; max-width: 1180px; margin: 1.4rem auto 1.2rem; padding: 0 1.1rem; scroll-margin-top: calc(var(--hdr-h, 80px) + 12px); }
+.stp * { box-sizing: border-box; }
+.stp-in { padding: 1.15rem 1.25rem 1.25rem; border: 1px solid rgba(74, 222, 128, .34); border-radius: 16px; background: linear-gradient(135deg, rgba(10, 34, 24, .92), rgba(12, 17, 27, .92)); box-shadow: 0 10px 40px rgba(0, 0, 0, .28); }
+.stp-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .9rem; margin-bottom: .95rem; }
+.stp .stp-h h2 { margin: 0; padding: 0; border: 0; font-size: 1.35rem; line-height: 1.25; font-weight: 800; color: #fff; text-align: left; letter-spacing: 0; }
+.stp .stp-h h2 span { color: #4ade80; }
+.stp .stp-h p { margin: 0; flex: 1 1 320px; font-size: .9rem; line-height: 1.45; color: #a9b6c6; text-align: left; }
+.stp a { text-decoration: none; }
+.stp-all { font-size: .85rem; font-weight: 600; color: #4ade80; white-space: nowrap; }
+.stp-g { display: grid; grid-template-columns: repeat(5, 1fr); gap: .7rem; }
+.stp-c { --c: #22c55e; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr auto; gap: .25rem .6rem; align-items: center; padding: .85rem .9rem; border: 1px solid rgba(255, 255, 255, .1); border-top: 3px solid var(--c); border-radius: 12px; background: rgba(8, 12, 18, .72); color: #dbe3ee; transition: transform .15s, border-color .15s, background .15s; }
+.stp-c:hover, .stp-c:focus-visible { transform: translateY(-2px); border-color: var(--c); background: rgba(18, 26, 36, .95); }
+.stp-c.is-cpu { --c: #f97316; } .stp-c.is-gpu { --c: #38bdf8; } .stp-c.is-ssd { --c: #a78bfa; } .stp-c.is-new { --c: #facc15; }
+.stp-c svg { width: 26px; height: 26px; color: var(--c); }
+.stp-c b { font-size: 1rem; line-height: 1.2; color: #fff; }
+.stp-c span { grid-column: 1 / -1; align-self: start; font-size: .82rem; line-height: 1.4; color: #a9b6c6; }
+.stp-c em { grid-column: 1 / -1; font-style: normal; font-weight: 700; font-size: .84rem; color: var(--c); }
+@media (max-width: 1040px) { .stp-g { grid-template-columns: repeat(6, 1fr); } .stp-c { grid-column: span 2; } .stp-c:nth-child(n+4) { grid-column: span 3; } }
+@media (max-width: 620px) {
+    .stp { padding: 0 .8rem; } .stp-in { padding: 1rem .85rem; }
+    .stp-g { grid-template-columns: 1fr; gap: .5rem; }
+    .stp-c, .stp-c:nth-child(n+4) { grid-column: auto; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; gap: .1rem .75rem; padding: .7rem .8rem; border-top-width: 1px; border-left: 3px solid var(--c); }
+    .stp-c svg { grid-row: 1 / 3; } .stp-c span { grid-column: 2; grid-row: 2; } .stp-c em { grid-column: 3; grid-row: 1 / 3; white-space: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) { .stp-c { transition: none; } .stp-c:hover { transform: none; } }
+/* side menu on the home page */
+.nav-special-steps { background: linear-gradient(135deg, #06170c 0%, #0c3119 60%, #06170c 100%); border-color: #17552e; border-left-color: #4ade80; color: #d3f8df; }
+.nav-special-steps .ns-sub { color: #62a67c; }
+.nav-special-steps:hover { border-color: #22c55e; border-left-color: #86efac; }
