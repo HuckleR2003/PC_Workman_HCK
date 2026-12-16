@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-09-20T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-09-20T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-16T20:00:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -45,7 +45,8 @@
       "description": "WHEA-Logger zapisuje błędy sprzętu zgłaszane przez Windows Hardware Error Architecture. Zdarzenia 17, 19 i 47 to błędy skorygowane, 18 to błąd krytyczny zwykle po niebieskim ekranie 0x124. Jak czytać pola, liczyć wpisy i bezpiecznie sprawdzać.",
       "url": "https://pcworkman.dev/guides/whea-logger-event-17-18-19/index_pl.html",
       "datePublished": "2026-09-20T00:00:00+02:00",
-      "dateModified": "2026-09-20T00:00:00+02:00",
+      "dateModified": "2026-12-16T20:00:00+01:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/index_pl#guides",
       "inLanguage": "pl",
       "isAccessibleForFree": true,
       "about": [
@@ -181,8 +182,13 @@
 
     <main class="article">
         <div class="meta">
-            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-09-20</span><span>&middot;</span><span>14 min czytania</span>
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-09-20</span><span>&middot;</span><span>Zaktualizowano 2026-12-16</span><span>&middot;</span><span>14 min czytania</span><span>&middot;</span><span><a href="/trust/index_pl.html#guides">Jak sprawdzamy poradniki</a></span>
         </div>
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
+        <div class="callout">
+            <b>Szybka odpowiedź.</b> Zdarzenie 17 to skorygowany błąd, zwykle na łączu PCI Express: kilka to norma, zalew już nie. Zdarzenie 18 to krytyczny błąd sprzętu, zwykle zapisany po niebieskim ekranie WHEA_UNCORRECTABLE_ERROR. Zdarzenie 19 to skorygowany błąd procesora lub magistrali: stały strumień pod obciążeniem znaczy, że ustawienia albo sprzęt są na granicy.
+        </div>
+        <div class="g-notes">
 
         <p>
             Otwierasz Podgląd zdarzeń, bo wyleciała gra albo komputer raz się zrestartował w zeszłym tygodniu, a
@@ -198,6 +204,7 @@
             z licznikiem, a nie jeszcze awaria. Zadanie polega na tym, żeby ustalić, która część to zgłasza, jak
             często i czy liczba rośnie.
         </p>
+        </div><!--/g-notes-->
 
         <div class="triage" aria-label="Trzy rodzaje wpisów WHEA-Logger">
             <article>
@@ -216,6 +223,7 @@
                 <p>Błąd krytyczny sprzętu. Windows zatrzymał się z WHEA_UNCORRECTABLE_ERROR i po restarcie zapisał zdarzenie 18.</p>
             </article>
         </div>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>W tym poradniku</b>
@@ -229,7 +237,7 @@
                 <li><a href="#faq">Krótkie odpowiedzi</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="fields">Najpierw przeczytaj trzy pola</h2>
         <p>
             Otwórz zdarzenie w <strong>Dzienniki systemu Windows → System</strong> i przeczytaj kartę Ogólne. Trzy

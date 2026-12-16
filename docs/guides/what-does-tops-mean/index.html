@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-technology.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-09-05T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-09-05T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-16T20:00:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -45,7 +45,8 @@
       "description": "What TOPS measures, why the same silicon produces several honest numbers, which one the Copilot+ requirement is written against, and the five questions that turn a headline back into a specification.",
       "url": "https://pcworkman.dev/guides/what-does-tops-mean/",
       "datePublished": "2026-09-05T00:00:00+02:00",
-      "dateModified": "2026-09-05T00:00:00+02:00",
+      "dateModified": "2026-12-16T20:00:00+01:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/#guides",
       "inLanguage": "en",
       "isAccessibleForFree": true,
       "citation": [
@@ -154,8 +155,13 @@
     <main class="article">
 
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-09-05</span><span>&middot;</span><span>8 min read</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-09-05</span><span>&middot;</span><span>Updated 2026-12-16</span><span>&middot;</span><span>8 min read</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
         </div>
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
+        <div class="callout">
+            <b>Quick answer.</b> TOPS is trillions of operations per second, a peak arithmetic rate. It is a ceiling the silicon can reach under ideal conditions, not a measured throughput, and it says nothing about how fast memory can feed that arithmetic.
+        </div>
+        <div class="g-notes">
 
         <p>
             Every AI laptop sold since 2024 has a number on it. 40 TOPS, 45, 48, 50, 60, 80, and on some
@@ -172,6 +178,8 @@
             has, what precision does to all of them, which one Microsoft's Copilot+ requirement is written
             against, and the five questions that turn a headline back into a specification.
         </p>
+        </div><!--/g-notes-->
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>In this guide</b>
@@ -184,7 +192,7 @@
                 <li><a href="#ask">Five questions for a spec sheet</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="unit">What the unit measures</h2>
         <p>
             TOPS is trillions of operations per second. It is arrived at the way a factory quotes capacity:

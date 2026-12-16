@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-07-29T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-07-29T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-16T20:00:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -45,7 +45,8 @@
       "description": "Why low overall utilization can coexist with a slow Windows PC, and how to test one saturated core, short stalls, storage latency, hard faults, low clocks and DPC or ISR interference.",
       "url": "https://pcworkman.dev/guides/pc-slow-but-task-manager-looks-normal/",
       "datePublished": "2026-07-29T00:00:00+02:00",
-      "dateModified": "2026-07-29T00:00:00+02:00",
+      "dateModified": "2026-12-16T20:00:00+01:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/#guides",
       "inLanguage": "en",
       "isAccessibleForFree": true,
       "citation": [
@@ -175,8 +176,13 @@
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-07-29</span><span>&middot;</span><span>15 min read</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-07-29</span><span>&middot;</span><span>Updated 2026-12-16</span><span>&middot;</span><span>15 min read</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
         </div>
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
+        <div class="callout">
+            <b>Quick answer.</b> Speed depends on the slowest step of what you are doing now, not on how busy the whole PC is. One CPU thread can be full while overall CPU looks low. The program can also be waiting for the disk, for memory read back from the disk, for a driver, for the network or for a processor running at a low clock.
+        </div>
+        <div class="g-notes">
 
         <p>
             Start takes three seconds to open. File Explorer pauses before showing a folder. A browser tab turns
@@ -190,6 +196,7 @@
             CPU cores can be idle. The disk can move almost no data. Total utilization can look excellent while
             one link holds up the entire chain.
         </p>
+        </div><!--/g-notes-->
 
         <div class="wait-chain" aria-label="A response waits for the slowest required step">
             <div class="wait-title">Your click follows a dependency chain</div>
@@ -207,6 +214,7 @@
             hidden by averages, the normal Windows tools that expose them, and the point where a full performance
             trace is worth the trouble.
         </p>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>In this guide</b>
@@ -218,7 +226,7 @@
                 <li><a href="#workman">What PC Workman adds</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="averages">Why normal percentages can hide a bad wait</h2>
         <p>
             A percentage usually combines work across both time and hardware. That is useful for a quick overview,
@@ -410,6 +418,7 @@
         <nav class="guide-related" aria-label="Keep reading">
             <h2>Keep reading</h2>
             <ul>
+                <li><a href="../why-is-my-ram-usage-so-high/#steps">RAM, step by step: 20 proven fixes to tick off</a></li>
                 <li><a href="../svchost-high-cpu/">svchost.exe high CPU? Find the service behind it</a></li>
                 <li><a href="../windows-11-slow-after-update/">Windows 11 slow after an update?</a></li>
                 <li><a href="../windows-processes/">Windows process list: 522 processes with typical CPU and RAM</a></li>

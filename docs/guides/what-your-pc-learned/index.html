@@ -47,6 +47,7 @@
       "url": "https://pcworkman.dev/guides/what-your-pc-learned/",
       "datePublished": "2026-06-19T00:00:00+02:00",
       "dateModified": "2026-06-19T00:00:00+02:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/#guides",
       "citation": [
         "https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/thermal_baseline.py",
         "https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/tests/test_thermal_baseline.py"
@@ -133,15 +134,16 @@
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>2026-06-19</span><span>&middot;</span><span>7 min read</span><span>&middot;</span><span>Technology</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>2026-06-19</span><span>&middot;</span><span>7 min read</span><span>&middot;</span><span>Technology</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
         </div>
-
+        <!--g-top--><div class="g-top"><div class="g-main">
         <p>Close HWiNFO. Close Afterburner. Open it again tomorrow &mdash; what does it remember about your machine? Nothing. It starts from zero, comparing today's 78&deg;C against the same threshold it shows every PC on Earth. It has no idea your card always holds 71&deg;C in this game, and today it's quietly running 77 under the same load in the same room.</p>
 
         <p class="lead">A monitor with no memory can only ever surprise you after the fact.</p>
 
         <p>So in <span class="hl-green">v1.8.0</span> I gave PC Workman a memory that actually accumulates &mdash; a running, per-workload model of <i>your</i> temperatures and voltages that keeps learning for the entire life of the install. And a place where you can watch it: the <span class="hl-cyan">Learning Center</span>. This is what's under that hood.</p>
-
+        </div><!--/g-main-->
+        </div><!--/g-top-->
         <h2>Why &ldquo;the last 14 days&rdquo; was never enough</h2>
         <p>The first version of the thermal engine looked at a rolling 14-day window. Better than a fixed threshold &mdash; at least it learned <i>something</i> from your data &mdash; but it forgot. Anything older than two weeks fell off the back of the window and was gone. Which means it could never answer the one question that actually matters for hardware:</p>
         <p><span class="hl-cyan">&ldquo;Is my idle running hotter than it did two months ago?&rdquo;</span> A window can't see drift. By design, it only ever knows the recent past. And drift &mdash; paste pumping out, dust building up, capacitors aging &mdash; is exactly the slow problem you want caught early.</p>

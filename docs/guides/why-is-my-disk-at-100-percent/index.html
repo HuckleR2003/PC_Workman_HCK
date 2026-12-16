@@ -46,6 +46,7 @@
       "url": "https://pcworkman.dev/guides/why-is-my-disk-at-100-percent/",
       "datePublished": "2026-07-29T00:00:00+02:00",
       "dateModified": "2026-12-07T23:30:00+01:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/#guides",
       "inLanguage": "en",
       "isAccessibleForFree": true,
       "citation": [
@@ -197,12 +198,13 @@
     <main class="article">
 
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-07-29</span><span>&middot;</span><span>Updated 2026-12-07</span><span>&middot;</span><span>8 min read</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-07-29</span><span>&middot;</span><span>Updated 2026-12-07</span><span>&middot;</span><span>8 min read</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
         </div>
-
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
         <div class="callout">
             <b>Quick answer.</b> 100% in Task Manager is active time, not speed: the disk was busy every moment of the last second, even if it moved only 2 MB/s. On a hard drive, Windows Update, Search indexing, Defender scans and SysMain often do this for several minutes after startup. Open Resource Monitor (resmon), Disk tab, to see which process is reading or writing. If it lasts hours, or response time stays in the hundreds of milliseconds on an SSD, check the drive's health.
         </div>
+        <div class="g-notes">
 
         <p>
             Your machine crawls. You open Task Manager and the Disk column glows red at 100%, while the transfer
@@ -221,6 +223,8 @@
             in order of likelihood, and the fixes worth trying, plus how PC Workman reads disk pressure instead of
             just repeating the scary percentage.
         </p>
+        </div><!--/g-notes-->
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>In this guide</b>
@@ -231,7 +235,7 @@
                 <li><a href="#pressure">How PC Workman reads it</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="number">The number that actually matters</h2>
         <p>
             Forget the percentage for a second and look at <strong>response time</strong> (Windows calls it

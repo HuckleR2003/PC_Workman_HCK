@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-07-29T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-07-29T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-16T20:00:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -45,7 +45,8 @@
       "description": "Dlaczego niskie łączne użycie może iść w parze z wolnym Windows oraz jak sprawdzić pełny wątek CPU, krótkie skoki, opóźnienie dysku, hard faults, niskie taktowanie i przerwania DPC lub ISR.",
       "url": "https://pcworkman.dev/guides/pc-slow-but-task-manager-looks-normal/index_pl.html",
       "datePublished": "2026-07-29T00:00:00+02:00",
-      "dateModified": "2026-07-29T00:00:00+02:00",
+      "dateModified": "2026-12-16T20:00:00+01:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/index_pl#guides",
       "inLanguage": "pl",
       "isAccessibleForFree": true,
       "citation": [
@@ -175,8 +176,13 @@
 
     <main class="article">
         <div class="meta">
-            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-07-29</span><span>&middot;</span><span>15 min czytania</span>
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-07-29</span><span>&middot;</span><span>Zaktualizowano 2026-12-16</span><span>&middot;</span><span>15 min czytania</span><span>&middot;</span><span><a href="/trust/index_pl.html#guides">Jak sprawdzamy poradniki</a></span>
         </div>
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
+        <div class="callout">
+            <b>Szybka odpowiedź.</b> O szybkości decyduje najwolniejszy krok bieżącej czynności, a nie użycie całego komputera. Jeden wątek procesora może być pełny przy niskim łącznym użyciu. Program może też czekać na dysk, na pamięć odczytywaną z dysku, na sterownik, na sieć albo na procesor z niskim taktowaniem.
+        </div>
+        <div class="g-notes">
 
         <p>
             Menu Start otwiera się trzy sekundy. Eksplorator plików zatrzymuje się przed pokazaniem folderu.
@@ -190,6 +196,7 @@
             kroku. Siedem innych rdzeni może odpoczywać. Dysk może przesłać prawie zero danych. Łączne użycie
             wygląda świetnie, a jedno ogniwo zatrzymuje cały łańcuch.
         </p>
+        </div><!--/g-notes-->
 
         <div class="wait-chain" aria-label="Odpowiedź czeka na najwolniejszy wymagany krok">
             <div class="wait-title">Kliknięcie przechodzi przez łańcuch zależności</div>
@@ -207,6 +214,7 @@
             ukrywanych przez średnie, zwykłe narzędzia Windows, które je odsłaniają, oraz moment, w którym pełny
             ślad wydajności naprawdę ma sens.
         </p>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>W tym poradniku</b>
@@ -218,7 +226,7 @@
                 <li><a href="#workman">Co dodaje PC Workman</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="averages">Dlaczego normalne procenty mogą ukryć długie oczekiwanie</h2>
         <p>
             Procent zwykle łączy pracę z pewnego czasu i wielu elementów sprzętu. Świetnie nadaje się do szybkiego
@@ -409,6 +417,7 @@
         <nav class="guide-related" aria-label="Czytaj dalej">
             <h2>Czytaj dalej</h2>
             <ul>
+                <li><a href="../why-is-my-ram-usage-so-high/index_pl.html#steps">RAM krok po kroku: 20 sprawdzonych sposobów do odhaczenia</a></li>
                 <li><a href="../svchost-high-cpu/index_pl.html">svchost.exe: co to jest i czemu działa ich tyle?</a></li>
                 <li><a href="../windows-11-slow-after-update/index_pl.html">Windows 11 wolny po aktualizacji?</a></li>
                 <li><a href="../windows-processes/index_pl.html">Lista procesów Windows: 522 procesy z typowym CPU i RAM</a></li>

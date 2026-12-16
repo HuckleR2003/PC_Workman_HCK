@@ -45,6 +45,7 @@
       "url": "https://pcworkman.dev/guides/what-is-this-process/",
       "datePublished": "2026-07-25T00:00:00+02:00",
       "dateModified": "2026-12-07T23:00:00+01:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/#guides",
       "inLanguage": "en",
       "isAccessibleForFree": true,
       "citation": [
@@ -210,9 +211,9 @@
     <main class="article">
 
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>·</span><span>Published 2026-07-25</span><span>·</span><span>Updated 2026-12-07</span><span>·</span><span>8 min read</span>
+            <span>By Marcin Firmuga</span><span>·</span><span>Published 2026-07-25</span><span>·</span><span>Updated 2026-12-07</span><span>·</span><span>8 min read</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
         </div>
-
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
         <div class="callout">
             <b>Quick answer.</b> Right-click the process in Task Manager and choose <em>Open file location</em>.
             A Windows process such as <code>svchost.exe</code> or <code>csrss.exe</code> lives in
@@ -221,6 +222,7 @@
             <code>svch0st.exe</code>, is a reason to run a full Windows Security scan. Not sure what a name is?
             Search it in the <a href="../windows-processes/">list of 522 Windows processes</a>.
         </div>
+        <div class="g-notes">
 
         <p>
             Open Task Manager, sort by name, and you will likely find half a dozen copies of
@@ -239,6 +241,8 @@
             using tools you already have, then shows how PC Workman collects the same evidence locally so you
             can read it in one place.
         </p>
+        </div><!--/g-notes-->
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>In this guide</b>
@@ -251,7 +255,7 @@
                 <li><a href="#verdict">What a tool should and should not claim</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="name">Why the name is the weakest evidence</h2>
         <p>
             Windows ships with dozens of background processes that have cryptic names. Malware authors know

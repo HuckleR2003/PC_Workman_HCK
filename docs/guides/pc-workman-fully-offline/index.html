@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PC Workman, fully local: every connection and the switches that stop it</title>
-    <meta name="description" content="Can PC Workman run fully offline? Yes. What stays on your PC, the four features that can go online and what each sends, the welcome window and Settings switches, how to check it yourself, and how developers can build an app that can be fully offline.">
+    <meta name="description" content="Can PC Workman run fully offline? Yes. The four features that can go online, what each one sends, how to switch them off and check it yourself.">
     <meta name="keywords" content="PC Workman offline, run fully offline, Windows app privacy, telemetry off, anonymous hardware snapshot, Network Access switch, Get-NetTCPConnection, block app firewall outbound, privacy by design developer, local first app">
     <meta name="author" content="Marcin Firmuga">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
@@ -100,6 +100,7 @@
           },
           "datePublished": "2026-12-11T12:00:00+01:00",
           "dateModified": "2026-12-11T12:00:00+01:00",
+          "publishingPrinciples": "https://pcworkman.dev/trust/#guides",
           "inLanguage": "en",
           "isAccessibleForFree": true,
           "keywords": "PC Workman offline, run fully offline, Windows app privacy, telemetry off, anonymous hardware snapshot, Network Access switch, Get-NetTCPConnection, block app firewall outbound, privacy by design developer, local first app",
@@ -248,9 +249,9 @@
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-12-11</span><span>&middot;</span><span>6 min read</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-12-11</span><span>&middot;</span><span>6 min read</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
         </div>
-
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
         <div class="quick">
             <b class="h">Short answer</b>
             <p><b>Yes, PC Workman can run fully offline, and it is your choice.</b> Monitoring, the learned history, hck_GPT, reports and cleanup work on your PC and never needed the internet. Four features can go online, each for one reason:</p>
@@ -271,6 +272,7 @@
             <a class="on" href="/guides/pc-workman-fully-offline/">Fully offline</a>
             <a href="/guides/monitor-school-office-pcs-without-spying/">Central: monitoring without spying</a>
         </nav>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>In this guide</b>
@@ -282,7 +284,7 @@
                 <li><a href="#dev">For developers: building an app that can be fully offline</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="local">What stays on your PC</h2>
         <p>PC Workman is a local program first. What it measures and what it learns is stored on your disk and read from there:</p>
         <ul>
@@ -339,8 +341,8 @@ Get-NetTCPConnection -OwningProcess $p -State Listen</pre>
 Do not change any setting and do not install anything without asking me.
 
 1. Find the process "PC Workman HCK" and list its TCP connections every 10 seconds for 2 minutes
-   (Get-NetTCPConnection -OwningProcess <id>). Tell me which remote addresses it talked to.
-2. Check that it has no listening port (Get-NetTCPConnection -OwningProcess <id> -State Listen).
+   (Get-NetTCPConnection -OwningProcess &lt;id&gt;). Tell me which remote addresses it talked to.
+2. Check that it has no listening port (Get-NetTCPConnection -OwningProcess &lt;id&gt; -State Listen).
 3. Read settings/network.json in the PC Workman folder and tell me what network_allowed and
    telemetry_enabled are set to.
 4. Tell me what these checks do NOT prove.</pre>

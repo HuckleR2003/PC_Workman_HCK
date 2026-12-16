@@ -49,6 +49,7 @@
       "mainEntityOfPage": { "@type": "WebPage", "@id": "https://pcworkman.dev/guides/silent-failures-that-pass-every-test/" },
       "datePublished": "2026-08-10T00:00:00+02:00",
       "dateModified": "2026-09-06T00:00:00+02:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/#guides",
       "inLanguage": "en",
       "isAccessibleForFree": true,
       "articleSection": "Technology",
@@ -210,10 +211,11 @@
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>2026-08-10</span><span>&middot;</span><span>13 min read</span><span>&middot;</span><span>Technology</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>2026-08-10</span><span>&middot;</span><span>Updated 2026-09-06</span><span>&middot;</span><span>13 min read</span><span>&middot;</span><span>Technology</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
         </div>
-
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
         <p class="lead">A crash is honest. It tells you something went wrong, at a line number, with a stack trace.</p>
+        <div class="g-notes">
 
         <p>Silence is also a claim. It says everything went fine. That claim is far more expensive when it is false, and it is the one we are now producing at scale.</p>
 
@@ -224,6 +226,8 @@
         <p>None of them crashed. Every one of them passed every test I owned.</p>
 
         <p>I have been building a Windows system monitor in public for fourteen months, alone, in the evenings after work. The day job has been a warehouse in the Netherlands, then welding plastic in a repair shop, and now a taxi. Everything is on GitHub from the first commit, so the log of my mistakes is not a memory. It is a record I cannot edit.</p>
+        </div><!--/g-notes-->
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>On this page</b>
@@ -236,7 +240,7 @@
                 <li><a href="#receipt">What the app does about it</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="six">Six real ones, and what each taught me</h2>
         <p>Everything below happened to a real application with real users. Where I look careless, I was.</p>
 

@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-technology.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-09-06T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-09-06T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-16T20:00:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -45,7 +45,8 @@
       "description": "Windows ML wybiera dostawcę wykonania w czasie działania. Jacy dostawcy istnieją, jakiego sprzętu i wersji sterownika wymaga każdy z nich, dlaczego dwóch jest przypiętych do konkretnych buildów i jak sprawdzić, który zadziałał.",
       "url": "https://pcworkman.dev/guides/npu-gpu-or-cpu-local-ai/index_pl.html",
       "datePublished": "2026-09-06T00:00:00+02:00",
-      "dateModified": "2026-09-06T00:00:00+02:00",
+      "dateModified": "2026-12-16T20:00:00+01:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/index_pl#guides",
       "inLanguage": "pl",
       "isAccessibleForFree": true,
       "citation": [
@@ -154,8 +155,13 @@
     <main class="article">
 
         <div class="meta">
-            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-09-06</span><span>&middot;</span><span>9 min czytania</span>
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-09-06</span><span>&middot;</span><span>Zaktualizowano 2026-12-16</span><span>&middot;</span><span>9 min czytania</span><span>&middot;</span><span><a href="/trust/index_pl.html#guides">Jak sprawdzamy poradniki</a></span>
         </div>
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
+        <div class="callout">
+            <b>Szybka odpowiedź.</b> Windows ML odpytuje maszynę o dostępne akceleratory, wybiera najwydajniejszego dostawcę wykonania, jakiego znajdzie, ładuje go i uruchamia model. Jeśli preferowany dostawca zawiedzie albo jest niedostępny, przechodzi na kolejnego, zwykle na kartę graficzną, a potem na procesor. To przejście jest ciche: model dalej zwraca poprawną odpowiedź, tylko na innym sprzęcie i przy innym poborze mocy.
+        </div>
+        <div class="g-notes">
 
         <p>
             Uruchamiasz coś lokalnie. Odpowiada. Nic ci nie mówi, który kawałek krzemu wykonał pracę, a
@@ -170,6 +176,8 @@
             sterownika i pobranie na żądanie</strong>, a nie procesor w maszynie. A u jednego producenta
             wspierany zakres sterowników ma udokumentowaną <em>górną</em> granicę.
         </p>
+        </div><!--/g-notes-->
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>W tym poradniku</b>
@@ -182,7 +190,7 @@
                 <li><a href="#pick">Którego silnika naprawdę chcesz</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="front">Jedne drzwi frontowe, kilka zapleczy</h2>
         <p>
             Do niedawna aplikacja, która chciała twojego GPU albo NPU, musiała wiedzieć, jaką biblioteką mówi

@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PC Workman w pełni lokalnie: każde połączenie i przełączniki</title>
-    <meta name="description" content="Czy PC Workman może działać w pełni offline? Tak. Co zostaje na komputerze, cztery funkcje, które mogą wyjść do sieci, i co każda wysyła, przełączniki w oknie powitania i w Ustawieniach, jak to sprawdzić samemu i jak developer może zbudować program, który działa w pełni offline.">
+    <meta name="description" content="Czy PC Workman działa w pełni offline? Tak. Cztery funkcje, które mogą wyjść do sieci, co wysyłają, jak je wyłączyć i sprawdzić to samemu.">
     <meta name="keywords" content="PC Workman offline, program w pełni offline, prywatność aplikacji Windows, wyłączyć telemetrię, anonimowa migawka sprzętu, Dostęp do sieci, Get-NetTCPConnection, zablokować program w zaporze, prywatność w fazie projektowania, aplikacja lokalna">
     <meta name="author" content="Marcin Firmuga">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
@@ -100,6 +100,7 @@
           },
           "datePublished": "2026-12-11T12:00:00+01:00",
           "dateModified": "2026-12-11T12:00:00+01:00",
+          "publishingPrinciples": "https://pcworkman.dev/trust/index_pl#guides",
           "inLanguage": "pl",
           "isAccessibleForFree": true,
           "keywords": "PC Workman offline, program w pełni offline, prywatność aplikacji Windows, wyłączyć telemetrię, anonimowa migawka sprzętu, Dostęp do sieci, Get-NetTCPConnection, zablokować program w zaporze, prywatność w fazie projektowania, aplikacja lokalna",
@@ -248,9 +249,9 @@
 
     <main class="article">
         <div class="meta">
-            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-12-11</span><span>&middot;</span><span>6 min czytania</span>
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-12-11</span><span>&middot;</span><span>6 min czytania</span><span>&middot;</span><span><a href="/trust/index_pl.html#guides">Jak sprawdzamy poradniki</a></span>
         </div>
-
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
         <div class="quick">
             <b class="h">Krótka odpowiedź</b>
             <p><b>Tak, PC Workman może działać w pełni offline i to jest Twój wybór.</b> Monitoring, wyuczona historia, hck_GPT, raporty i czyszczenie działają na Twoim komputerze i nigdy nie potrzebowały internetu. Do sieci mogą wyjść cztery funkcje, każda z jednego powodu:</p>
@@ -271,6 +272,7 @@
             <a class="on" href="/guides/pc-workman-fully-offline/index_pl.html">W pełni offline</a>
             <a href="/guides/monitor-school-office-pcs-without-spying/index_pl.html">Central: monitoring bez szpiegowania</a>
         </nav>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>W tym poradniku</b>
@@ -282,7 +284,7 @@
                 <li><a href="#dev">Dla developerów: program, który może działać w pełni offline</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="local">Co zostaje na Twoim komputerze</h2>
         <p>PC Workman to przede wszystkim program lokalny. To, co mierzy i czego się uczy, zapisuje na Twoim dysku i stamtąd czyta:</p>
         <ul>
@@ -339,8 +341,8 @@ Get-NetTCPConnection -OwningProcess $p -State Listen</pre>
 Nie zmieniaj żadnych ustawień i niczego nie instaluj bez pytania.
 
 1. Znajdź proces "PC Workman HCK" i przez 2 minuty co 10 sekund wypisuj jego połączenia TCP
-   (Get-NetTCPConnection -OwningProcess <id>). Powiedz, z jakimi adresami się łączył.
-2. Sprawdź, czy nie ma nasłuchującego portu (Get-NetTCPConnection -OwningProcess <id> -State Listen).
+   (Get-NetTCPConnection -OwningProcess &lt;id&gt;). Powiedz, z jakimi adresami się łączył.
+2. Sprawdź, czy nie ma nasłuchującego portu (Get-NetTCPConnection -OwningProcess &lt;id&gt; -State Listen).
 3. Przeczytaj settings/network.json w folderze PC Workmana i powiedz, jak ustawione są
    network_allowed i telemetry_enabled.
 4. Powiedz, czego te sprawdzenia NIE dowodzą.</pre>

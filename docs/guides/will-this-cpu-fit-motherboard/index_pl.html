@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-07-25T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-09-06T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-16T20:00:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -43,7 +43,8 @@
       "description": "Pięć warstw zgodności procesora z płytą główną, typowe pułapki oraz trzy kontrole, które warto wykonać przed zakupem.",
       "url": "https://pcworkman.dev/guides/will-this-cpu-fit-motherboard/index_pl.html",
       "datePublished": "2026-07-25T00:00:00+02:00",
-      "dateModified": "2026-09-06T00:00:00+02:00",
+      "dateModified": "2026-12-16T20:00:00+01:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/index_pl#guides",
       "citation": [
         "https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/hardware_compat.py",
         "https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/hardware_compat_db.py"
@@ -151,8 +152,13 @@
     </section>
     <main class="article">
         <div class="meta">
-            <span>Autor: Marcin Firmuga</span><span>&middot;</span><span>2026-07-25</span><span>&middot;</span><span>9 min czytania</span>
+            <span>Autor: Marcin Firmuga</span><span>&middot;</span><span>2026-07-25</span><span>&middot;</span><span>Zaktualizowano 2026-12-16</span><span>&middot;</span><span>9 min czytania</span><span>&middot;</span><span><a href="/trust/index_pl.html#guides">Jak sprawdzamy poradniki</a></span>
         </div>
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
+        <div class="callout">
+            <b>Szybka odpowiedź.</b> Nie. Zgodny socket jest konieczny, ale nie wystarcza. Chipset musi obsługiwać procesor, płyta potrzebuje odpowiedniej wersji BIOS, a układ zasilania musi poradzić sobie z poborem mocy.
+        </div>
+        <div class="g-notes">
         <p>
             Dopasowałeś socket: AM4 do AM4 albo LGA1700 do LGA1700. Sklep pokazał zielone potwierdzenie,
             procesor został zamontowany, po naciśnięciu przycisku zasilania pojawił się jednak czarny ekran.
@@ -163,6 +169,8 @@
             Socket jest początkiem kontroli zgodności. Procesor i płyta muszą uzgodnić generację, chipset,
             wersję firmware oraz zasilanie. Karta produktu rzadko pokazuje te warunki w jednym miejscu.
         </p>
+        </div><!--/g-notes-->
+        </div><!--/g-main-->
         <div class="toc">
             <b>W tym poradniku</b>
             <ol>
@@ -174,6 +182,7 @@
                 <li><a href="#granica">Uczciwa granica sprawdzenia offline</a></li>
             </ol>
         </div>
+        </div><!--/g-top-->
         <h2 id="socket">Dlaczego zgodny socket nie wystarcza</h2>
         <p>
             Socket jest fizycznym interfejsem i układem styków. Jeżeli nie pasuje, CPU nie da się poprawnie

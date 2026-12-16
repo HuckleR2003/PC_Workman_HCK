@@ -44,7 +44,8 @@
       "description": "A matching socket is necessary but not sufficient. The five layers of CPU-to-motherboard compatibility, the traps a spec sheet flattens into one green check, and how to verify before you buy.",
       "url": "https://pcworkman.dev/guides/will-this-cpu-fit-motherboard/",
       "datePublished": "2026-07-25T00:00:00+02:00",
-      "dateModified": "2026-07-25T00:00:00+02:00",
+      "dateModified": "2026-12-16T20:00:00+01:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/#guides",
       "citation": [
         "https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/hardware_compat.py",
         "https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/hardware_compat_db.py"
@@ -181,8 +182,13 @@
     <main class="article">
 
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>·</span><span>Published 2026-07-25</span><span>·</span><span>9 min read</span>
+            <span>By Marcin Firmuga</span><span>·</span><span>Published 2026-07-25</span><span>&middot;</span><span>Updated 2026-12-16</span><span>·</span><span>9 min read</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
         </div>
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
+        <div class="callout">
+            <b>Quick answer.</b> No. A matching socket is required but not enough on its own. The chipset has to support the CPU, the motherboard needs a BIOS version that recognises it, and the board has to deliver enough power.
+        </div>
+        <div class="g-notes">
 
         <p>
             You matched the socket. AM4 to AM4, or LGA1700 to LGA1700. The listing showed a green tick, you
@@ -197,6 +203,8 @@
             and how to confirm a pairing before you spend money, whether you do it by hand or let PC Workman
             check it against an offline library first.
         </p>
+        </div><!--/g-notes-->
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>In this guide</b>
@@ -209,7 +217,7 @@
                 <li><a href="#verdict">The honest verdict: do not install yet</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="socket">Layer one: the socket, and why it is not enough</h2>
         <p>
             The socket is the physical interface: the pin layout the CPU drops into. AMD's AM4, AMD's newer AM5,

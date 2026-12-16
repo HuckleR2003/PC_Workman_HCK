@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-09-20T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-09-20T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-16T20:00:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -45,7 +45,8 @@
       "description": "WHEA-Logger records hardware errors reported through the Windows Hardware Error Architecture. Events 17, 19 and 47 are corrected errors; Event 18 is a fatal error that usually follows a WHEA_UNCORRECTABLE_ERROR (0x124) stop. How to read Component, Error Source and Error Type, count occurrences and test in a safe order.",
       "url": "https://pcworkman.dev/guides/whea-logger-event-17-18-19/",
       "datePublished": "2026-09-20T00:00:00+02:00",
-      "dateModified": "2026-09-20T00:00:00+02:00",
+      "dateModified": "2026-12-16T20:00:00+01:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/#guides",
       "inLanguage": "en",
       "isAccessibleForFree": true,
       "about": [
@@ -151,8 +152,13 @@
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-09-20</span><span>&middot;</span><span>14 min read</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-09-20</span><span>&middot;</span><span>Updated 2026-12-16</span><span>&middot;</span><span>14 min read</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
         </div>
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
+        <div class="callout">
+            <b>Quick answer.</b> Event 17 is a corrected error, usually on the PCI Express link: a few are normal, a flood is not. Event 18 is a fatal hardware error, normally written after a WHEA_UNCORRECTABLE_ERROR blue screen. Event 19 is a corrected processor or bus error: a steady stream under load means the tuning or the hardware is at its limit.
+        </div>
+        <div class="g-notes">
 
         <p>
             You open Event Viewer because a game crashed, or because the PC restarted once last week, and the
@@ -168,6 +174,7 @@
             That is a warning with a counter attached, not a failure yet. The job is to find out which part is
             reporting it, how often, and whether the number is growing.
         </p>
+        </div><!--/g-notes-->
 
         <div class="triage" aria-label="Three kinds of WHEA-Logger entries">
             <article>
@@ -186,6 +193,7 @@
                 <p>A fatal hardware error. Windows stopped with WHEA_UNCORRECTABLE_ERROR and wrote Event 18 after the restart.</p>
             </article>
         </div>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>In this guide</b>
@@ -199,7 +207,7 @@
                 <li><a href="#faq">Short answers</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="fields">Read three fields before anything else</h2>
         <p>
             Open the event in <strong>Windows Logs → System</strong> and read the General tab. Three lines decide

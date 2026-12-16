@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-07-26T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-09-06T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-16T20:00:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -45,7 +45,8 @@
       "description": "Most fan noise is a curve chasing transient spikes, not sustained heat. How a fan curve works, how to build a quiet one that still cools, and where higher RPM stops lowering temperature.",
       "url": "https://pcworkman.dev/guides/why-are-my-pc-fans-so-loud/",
       "datePublished": "2026-07-26T00:00:00+02:00",
-      "dateModified": "2026-09-06T00:00:00+02:00",
+      "dateModified": "2026-12-16T20:00:00+01:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/#guides",
       "inLanguage": "en",
       "isAccessibleForFree": true,
       "citation": [
@@ -175,8 +176,13 @@
     <main class="article">
 
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-07-26</span><span>&middot;</span><span>8 min read</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-07-26</span><span>&middot;</span><span>Updated 2026-12-16</span><span>&middot;</span><span>8 min read</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
         </div>
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
+        <div class="callout">
+            <b>Quick answer.</b> Usually because the fan curve is reacting to short temperature spikes instead of sustained heat. A background task blips the CPU, the temperature jumps a couple of degrees, and a twitchy curve spins the fans up hard, then down, then up again. Adding hysteresis and a ramp-down delay stops the surging.
+        </div>
+        <div class="g-notes">
 
         <p>
             A loud PC is not always an overheating PC. More often, it is a nervous one. You open a browser tab,
@@ -190,6 +196,8 @@
             a fan curve really works, how to build a quiet one that still cools, and where extra fan speed stops
             buying you anything. Then how PC Workman shows you that exact trade-off on your own hardware.
         </p>
+        </div><!--/g-notes-->
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>In this guide</b>
@@ -201,7 +209,7 @@
                 <li><a href="#dashboard">How PC Workman shows the trade-off</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="why">Why fans get loud in the first place</h2>
         <p>
             A fan follows a sensor. If the curve maps every small temperature rise straight to a big jump in

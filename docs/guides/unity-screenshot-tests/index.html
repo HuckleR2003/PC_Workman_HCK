@@ -23,7 +23,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-technology.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-10-19T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-10-19T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-16T20:00:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta property="article:section" content="Technology">
     <meta name="twitter:card" content="summary_large_image">
@@ -66,7 +66,8 @@
       "url": "https://pcworkman.dev/guides/unity-screenshot-tests/",
       "mainEntityOfPage": { "@type": "WebPage", "@id": "https://pcworkman.dev/guides/unity-screenshot-tests/" },
       "datePublished": "2026-10-19T00:00:00+02:00",
-      "dateModified": "2026-10-19T00:00:00+02:00",
+      "dateModified": "2026-12-16T20:00:00+01:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/#guides",
       "author": { "@type": "Person", "name": "Marcin Firmuga", "url": "https://linktr.ee/marcin_firmuga" },
       "publisher": { "@type": "Organization", "name": "PC Workman", "url": "https://pcworkman.dev/" },
       "inLanguage": "en",
@@ -149,8 +150,13 @@
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>2026-10-19</span><span>&middot;</span><span>9 min read</span><span>&middot;</span><span>Technology</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>2026-10-19</span><span>&middot;</span><span>Updated 2026-12-16</span><span>&middot;</span><span>9 min read</span><span>&middot;</span><span>Technology</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
         </div>
+        <!--g-top--><div class="g-top"><div class="g-main">
+        <div class="callout">
+            <b>Quick answer.</b> An assertion reads one value and a layout fault is a relationship between boxes. A button whose label sits in the top left corner still has the right text, the right size and the right click handler, so every property an assertion can name is correct.
+        </div>
+        <div class="g-notes">
 
         <p>
             On 22 August I added a single PlayMode test to Scaling Laws whose only job was to draw
@@ -162,12 +168,14 @@
             <strong>It found four faults in its first run.</strong> The suite that day was 683 tests
             and all of them were green, and had been green through every one of those four.
         </p>
+        </div><!--/g-notes-->
+        </div><!--/g-main-->
+        </div><!--/g-top-->
 
         <div class="big">
             <b>683 green &rarr; 4 faults</b>
             <span>Not edge cases. Every styled button in the game was drawing its label in the wrong place, and money was printing with a comma for a decimal point.</span>
         </div>
-
         <h2 id="four">The four</h2>
 
         <p>

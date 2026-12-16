@@ -47,6 +47,7 @@
       "url": "https://pcworkman.dev/guides/what-your-pc-learned/index_pl.html",
       "datePublished": "2026-06-19T00:00:00+02:00",
       "dateModified": "2026-06-19T00:00:00+02:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/index_pl#guides",
       "citation": [
         "https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/thermal_baseline.py",
         "https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/tests/test_thermal_baseline.py"
@@ -133,15 +134,16 @@
 
     <main class="article">
         <div class="meta">
-            <span>Autor: Marcin Firmuga</span><span>&middot;</span><span>2026-06-19</span><span>&middot;</span><span>7 min czytania</span><span>&middot;</span><span>Technology</span>
+            <span>Autor: Marcin Firmuga</span><span>&middot;</span><span>2026-06-19</span><span>&middot;</span><span>7 min czytania</span><span>&middot;</span><span>Technology</span><span>&middot;</span><span><a href="/trust/index_pl.html#guides">Jak sprawdzamy poradniki</a></span>
         </div>
-
+        <!--g-top--><div class="g-top"><div class="g-main">
         <p>Zamknij HWiNFO. Zamknij Afterburnera. Otwórz jutro &mdash; co pamięta o Twojej maszynie? Nic. Startuje od zera i porównuje dzisiejsze 78&deg;C do tego samego progu, który pokazuje każdemu komputerowi na świecie. Nie ma pojęcia, że Twoja karta w tej grze zawsze trzyma 71&deg;C, a dziś po cichu robi 77 przy tym samym obciążeniu, w tym samym pokoju.</p>
 
         <p class="lead">Monitor bez pamięci może Cię zaskoczyć dopiero po fakcie.</p>
 
         <p>Więc w <span class="hl-green">v1.8.0</span> dałem PC Workmanowi pamięć, która naprawdę się kumuluje &mdash; żywy model <i>Twoich</i> temperatur i napięć per obciążenie, który uczy się przez całe życie instalacji. I miejsce, w którym możesz to oglądać: <span class="hl-cyan">Learning Center</span>. Oto co siedzi pod maską.</p>
-
+        </div><!--/g-main-->
+        </div><!--/g-top-->
         <h2>Dlaczego &bdquo;ostatnie 14 dni&rdquo; nigdy nie wystarczało</h2>
         <p>Pierwsza wersja silnika termicznego patrzyła na przesuwne okno 14 dni. Lepiej niż sztywny próg &mdash; przynajmniej uczył się <i>czegoś</i> z Twoich danych &mdash; ale zapominał. Cokolwiek starsze niż dwa tygodnie wypadało z tyłu okna i znikało. To znaczy, że nigdy nie odpowiedziałby na jedyne pytanie, które dla sprzętu naprawdę się liczy:</p>
         <p><span class="hl-cyan">&bdquo;Czy mój idle grzeje się bardziej niż dwa miesiące temu?&rdquo;</span> Okno nie widzi dryfu. Z definicji zna tylko niedawną przeszłość. A dryf &mdash; wypompowana pasta, narastający kurz, starzejące się kondensatory &mdash; to dokładnie ten powolny problem, który chcesz złapać wcześnie.</p>

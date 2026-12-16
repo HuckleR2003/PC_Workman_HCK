@@ -46,6 +46,7 @@
       "url": "https://pcworkman.dev/guides/nvlddmkm-display-driver-stopped-responding/index_pl.html",
       "datePublished": "2026-09-20T00:00:00+02:00",
       "dateModified": "2026-12-07T23:30:00+01:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/index_pl#guides",
       "inLanguage": "pl",
       "isAccessibleForFree": true,
       "about": [
@@ -203,12 +204,13 @@
 
     <main class="article">
         <div class="meta">
-            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-09-20</span><span>&middot;</span><span>Zaktualizowano 2026-12-07</span><span>&middot;</span><span>13 min czytania</span>
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-09-20</span><span>&middot;</span><span>Zaktualizowano 2026-12-07</span><span>&middot;</span><span>13 min czytania</span><span>&middot;</span><span><a href="/trust/index_pl.html#guides">Jak sprawdzamy poradniki</a></span>
         </div>
-
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
         <div class="callout">
             <b>Szybka odpowiedź.</b> Zdarzenie 153 ze źródła nvlddmkm to zapis sterownika NVIDIA o karcie, która przestała odpowiadać i została zresetowana; Windows zapisuje ten sam reset jako Display 4101. To nie jest wyrok dla sprzętu. Przywróć ustawienia GPU, CPU i RAM do domyślnych, zainstaluj czysto aktualny sterownik, sprawdź temperatury i kable zasilania karty, a potem zanotuj, czy błąd idzie za jedną grą, czy zdarza się też na pulpicie.
         </div>
+        <div class="g-notes">
 
         <p>
             Gra się zawiesza. Ekran robi się czarny, czasem na sekundę, czasem na tyle długo, że wygląda, jakby
@@ -223,6 +225,7 @@
             robił minutę wcześniej, i w tym, czy reset pojawia się pod obciążeniem, przy wysokiej temperaturze, w
             spoczynku, w jednej grze czy po jednej wersji sterownika.
         </p>
+        </div><!--/g-notes-->
 
         <div class="triage" aria-label="Trzy zapisy jednego resetu sterownika">
             <article>
@@ -241,6 +244,7 @@
                 <p>Za dużo resetów w minutę albo sterownik, którego nie da się zresetować, kończy się niebieskim ekranem zamiast mignięcia.</p>
             </article>
         </div>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>W tym poradniku</b>
@@ -253,7 +257,7 @@
                 <li><a href="#faq">Krótkie odpowiedzi</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="tdr">Co się naprawdę stało: dwusekundowy limit</h2>
         <p>
             Windows ma dla karty graficznej strażnika o nazwie <strong>Timeout Detection and Recovery (TDR)</strong>.

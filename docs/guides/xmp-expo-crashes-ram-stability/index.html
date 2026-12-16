@@ -46,6 +46,7 @@
       "url": "https://pcworkman.dev/guides/xmp-expo-crashes-ram-stability/",
       "datePublished": "2026-07-30T00:00:00+02:00",
       "dateModified": "2026-12-07T23:30:00+01:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/#guides",
       "inLanguage": "en",
       "isAccessibleForFree": true,
       "citation": [
@@ -191,12 +192,13 @@
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-07-30</span><span>&middot;</span><span>Updated 2026-12-07</span><span>&middot;</span><span>16 min read</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-07-30</span><span>&middot;</span><span>Updated 2026-12-07</span><span>&middot;</span><span>16 min read</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
         </div>
-
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
         <div class="callout">
             <b>Quick answer.</b> Yes, XMP and EXPO can cause crashes. They are overclocking profiles: the RAM is rated for them, but your CPU's memory controller and board are not guaranteed to hold them. If games crash or Windows restarts only with the profile on, test it: turn XMP/EXPO off for a week of normal use, then back on and run a memory test. Stable without, unstable with, means a lower speed or a looser profile, not broken RAM.
         </div>
+        <div class="g-notes">
 
         <p>
             You enable XMP or EXPO, Windows starts, the memory speed finally matches the number on the box and
@@ -215,6 +217,7 @@
             default memory settings and repeatedly fails after enabling only XMP or EXPO, the difference has
             earned your attention.
         </p>
+        </div><!--/g-notes-->
 
         <div class="ab-test" aria-label="Default versus memory profile A/B test">
             <div class="ab-side">
@@ -227,6 +230,7 @@
                 <span>Enable only the memory profile. Keep CPU and GPU tuning unchanged. Repeat the same test for the same duration.</span>
             </div>
         </div>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>In this guide</b>
@@ -239,7 +243,7 @@
                 <li><a href="#workman">What PC Workman can and cannot do</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="profile">What XMP and EXPO actually change</h2>
         <p>
             A memory module contains baseline settings intended to give the system a safe first boot. XMP on

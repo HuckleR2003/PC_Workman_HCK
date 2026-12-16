@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Verify, don&#x27;t trust: 11 security checks for a Windows app | PC Workman</title>
-    <meta name="description" content="How to check a Windows app before you run it: SHA-256, Sigstore, VirusTotal, Store signature, network, privileges. Real output, the Windows Sigstore error and its fix, an AI audit prompt, and a free-to-paid checklist for developers.">
+    <meta name="description" content="How to check a Windows app before you run it: SHA-256, Sigstore, VirusTotal, Store signature, network and privileges, with real output.">
     <meta name="keywords" content="verify Windows app, check download safe, SHA-256 Get-FileHash, Sigstore verify Windows, Failed to refresh TUF metadata, WinError 1314, VirusTotal PyInstaller false positive, Microsoft Store SignatureKind, code signing open source, security.txt, PC Workman security">
     <meta name="author" content="Marcin Firmuga">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
@@ -100,6 +100,7 @@
           },
           "datePublished": "2026-12-11T12:00:00+01:00",
           "dateModified": "2026-12-11T12:00:00+01:00",
+          "publishingPrinciples": "https://pcworkman.dev/trust/#guides",
           "inLanguage": "en",
           "isAccessibleForFree": true,
           "keywords": "verify Windows app, check download safe, SHA-256 Get-FileHash, Sigstore verify Windows, Failed to refresh TUF metadata, WinError 1314, VirusTotal PyInstaller false positive, Microsoft Store SignatureKind, code signing open source, security.txt, PC Workman security",
@@ -263,9 +264,9 @@
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-12-11</span><span>&middot;</span><span>14 min read</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-12-11</span><span>&middot;</span><span>14 min read</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
         </div>
-
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
         <div class="quick">
             <b class="h">Short answer</b>
             <p><b>A Windows app is worth trusting when you can check it without trusting its author.</b> For PC Workman that takes about two minutes, and you can do it by hand or let an AI assistant do it for you:</p>
@@ -285,6 +286,7 @@
             <a href="/guides/pc-workman-fully-offline/">Fully offline</a>
             <a href="/guides/monitor-school-office-pcs-without-spying/">Central: monitoring without spying</a>
         </nav>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>In this guide</b>
@@ -299,7 +301,7 @@
                 <li><a href="#sources">Sources</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="why">Where this came from</h2>
         <p>In January 2026 I wrote two posts on Medium: how I check PC Workman before every release, and how Sigstore proves a file really comes from me. They are <a href="/guides/security/#origins">the start of this series</a>. Eleven months later a lot has changed. The Sigstore command is different, PC Workman is in the Microsoft Store, the licence is GPL-3.0, and the release process has more steps. This is the updated version.</p>
         <p>The rule I write by: <b>a claim you cannot check is marketing.</b> "Safe", "clean" and "trusted" on a download page cost nothing to write. So every check below has four parts: what I do, how you check it yourself, what it does not prove, and how a developer sets up the same thing for their own app.</p>

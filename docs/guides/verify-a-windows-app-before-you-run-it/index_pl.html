@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sprawdź, nie ufaj: 11 zabezpieczeń aplikacji na Windows | PC Workman</title>
-    <meta name="description" content="Jak sprawdzić aplikację na Windows przed uruchomieniem: SHA-256, Sigstore, VirusTotal, podpis Sklepu, sieć, uprawnienia. Prawdziwe wyniki, błąd Sigstore na Windows i jego rozwiązanie, prompt do audytu z AI i lista dla developerów.">
+    <meta name="description" content="Jak sprawdzić aplikację na Windows przed uruchomieniem: SHA-256, Sigstore, VirusTotal, podpis Sklepu, sieć i uprawnienia, na przykładach.">
     <meta name="keywords" content="jak sprawdzić aplikację Windows, czy plik jest bezpieczny, SHA-256 Get-FileHash, Sigstore Windows, Failed to refresh TUF metadata, WinError 1314, VirusTotal fałszywy alarm PyInstaller, podpis Sklep Microsoft, podpisywanie kodu open source, security.txt, bezpieczeństwo PC Workman">
     <meta name="author" content="Marcin Firmuga">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
@@ -100,6 +100,7 @@
           },
           "datePublished": "2026-12-11T12:00:00+01:00",
           "dateModified": "2026-12-11T12:00:00+01:00",
+          "publishingPrinciples": "https://pcworkman.dev/trust/index_pl#guides",
           "inLanguage": "pl",
           "isAccessibleForFree": true,
           "keywords": "jak sprawdzić aplikację Windows, czy plik jest bezpieczny, SHA-256 Get-FileHash, Sigstore Windows, Failed to refresh TUF metadata, WinError 1314, VirusTotal fałszywy alarm PyInstaller, podpis Sklep Microsoft, podpisywanie kodu open source, security.txt, bezpieczeństwo PC Workman",
@@ -263,9 +264,9 @@
 
     <main class="article">
         <div class="meta">
-            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-12-11</span><span>&middot;</span><span>12 min czytania</span>
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-12-11</span><span>&middot;</span><span>12 min czytania</span><span>&middot;</span><span><a href="/trust/index_pl.html#guides">Jak sprawdzamy poradniki</a></span>
         </div>
-
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
         <div class="quick">
             <b class="h">Krótka odpowiedź</b>
             <p><b>Aplikacji na Windows warto ufać wtedy, gdy da się ją sprawdzić bez ufania autorowi.</b> W przypadku PC Workmana zajmuje to około dwóch minut i możesz to zrobić ręcznie albo zlecić asystentowi AI:</p>
@@ -285,6 +286,7 @@
             <a href="/guides/pc-workman-fully-offline/index_pl.html">W pełni offline</a>
             <a href="/guides/monitor-school-office-pcs-without-spying/index_pl.html">Central: monitoring bez szpiegowania</a>
         </nav>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>W tym poradniku</b>
@@ -299,7 +301,7 @@
                 <li><a href="#sources">Źródła</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="why">Skąd ten artykuł</h2>
         <p>W styczniu 2026 napisałem na Medium dwa teksty: jak sprawdzam PC Workmana przed każdym wydaniem i jak Sigstore dowodzi, że plik naprawdę pochodzi ode mnie. To <a href="/guides/security/index_pl.html#origins">początek tej serii</a>. Jedenaście miesięcy później sporo się zmieniło. Polecenie Sigstore wygląda inaczej, PC Workman jest w Sklepie Microsoft, licencja to GPL-3.0, a proces wydania ma więcej kroków. To jest wersja aktualna.</p>
         <p>Zasada, której się trzymam: <b>twierdzenie, którego nie da się sprawdzić, to marketing.</b> „Bezpieczny”, „czysty” i „zaufany” na stronie pobierania nic nie kosztują. Dlatego każde sprawdzenie niżej ma cztery części: co robię, jak sprawdzisz to sam, czego to nie dowodzi i jak developer wdroży to samo u siebie.</p>

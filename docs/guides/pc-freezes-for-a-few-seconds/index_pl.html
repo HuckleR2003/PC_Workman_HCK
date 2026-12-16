@@ -50,6 +50,13 @@
           "mainEntityOfPage": { "@type": "WebPage", "@id": "https://pcworkman.dev/guides/pc-freezes-for-a-few-seconds/index_pl" },
           "datePublished": "2026-11-27T21:00:00+01:00",
           "dateModified": "2026-11-27T21:00:00+01:00",
+          "publishingPrinciples": "https://pcworkman.dev/trust/index_pl#guides",
+          "citation": [
+        "https://learn.microsoft.com/en-us/archive/blogs/ntdebugging/interpreting-event-153-errors",
+        "https://learn.microsoft.com/en-us/archive/blogs/ntdebugging/understanding-storage-timeouts-and-event-129-errors",
+        "https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bug-check-0x133-dpc-watchdog-violation",
+        "https://www.resplendence.com/latencymon"
+      ],
           "inLanguage": "pl",
           "isAccessibleForFree": true,
           "author": { "@type": "Person", "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga", "name": "Marcin Firmuga", "url": "https://pcworkman.dev/hck-labs/" },
@@ -97,9 +104,9 @@
 
     <main class="article">
         <div class="meta">
-            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-11-27</span><span>&middot;</span><span>10 min czytania</span>
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-11-27</span><span>&middot;</span><span>10 min czytania</span><span>&middot;</span><span><a href="/trust/index_pl.html#guides">Jak sprawdzamy poradniki</a></span>
         </div>
-
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
         <div class="quick">
             <b class="h">Krótka odpowiedź</b>
             <p><b>Zawieszenie, które samo mija, znaczy, że coś na chwilę zatrzymało cały system.</b> Zwykle jedno z czterech: dysk, który przestał odpowiadać, sterownik zajmujący procesor (wysokie DPC latency), brak pamięci albo zawieszona karta graficzna. Nie zmieniaj jeszcze ustawień. Najpierw złap, które to:</p>
@@ -111,6 +118,7 @@
                 <li>Potem napraw tę jedną przyczynę, na którą wskazują dowody.</li>
             </ol>
         </div>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>W tym poradniku</b>
@@ -126,7 +134,7 @@
                 <li><a href="#sources">Źródła</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="signs">Cztery przyczyny, cztery ślady</h2>
         <div class="tw">
         <table>

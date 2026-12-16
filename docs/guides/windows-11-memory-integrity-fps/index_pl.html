@@ -65,6 +65,7 @@
           },
           "datePublished": "2026-12-05T12:00:00+01:00",
           "dateModified": "2026-12-05T12:00:00+01:00",
+          "publishingPrinciples": "https://pcworkman.dev/trust/index_pl#guides",
           "inLanguage": "pl",
           "isAccessibleForFree": true,
           "keywords": "integralność pamięci windows 11, integralność pamięci fps, izolacja rdzenia fps, hvci gry wydajność, czy wyłączyć integralność pamięci, integralność pamięci sama się włączyła, KB5132061, vbs spadek fps",
@@ -177,9 +178,9 @@
 
     <main class="article">
         <div class="meta">
-            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-12-05</span><span>&middot;</span><span>10 min czytania</span>
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-12-05</span><span>&middot;</span><span>10 min czytania</span><span>&middot;</span><span><a href="/trust/index_pl.html#guides">Jak sprawdzamy poradniki</a></span>
         </div>
-
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
         <div class="quick">
             <b class="h">Krótka odpowiedź</b>
             <p><b>Integralność pamięci (Memory Integrity, HVCI) sprawdza każdy sterownik jądra w chronionej, odizolowanej przez hiperwizor części pamięci, zanim pozwoli mu działać.</b> Blokuje jeden z najczęstszych dziś sposobów przejęcia komputera: załadowanie złośliwego albo starego, dziurawego sterownika. Od listopadowej aktualizacji 2026 (KB5132061) Windows 11 stopniowo włącza ją na komputerach, na których była wyłączona, ale nie wyłączył jej sam użytkownik.</p>
@@ -189,6 +190,7 @@
                 <li><b>Nasza rada:</b> zostaw włączoną, chyba że zmierzyłeś stratę w grze, na której Ci zależy. Nigdy nie wyłączaj jej dlatego, że każe Ci to trainer, cheat albo „FPS booster”.</li>
             </ul>
         </div>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>W tym poradniku</b>
@@ -203,7 +205,7 @@
                 <li><a href="#faq">Krótkie odpowiedzi</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="what">Co właściwie robi integralność pamięci</h2>
         <p>Windows ma dwie połowy: Twoje programy i jądro, czyli część, która rozmawia ze sprzętem. Sterowniki działają w jądrze i mają pełną władzę nad komputerem. Jeśli atakujący załaduje jeden zły sterownik, może od spodu wyłączyć antywirusa, hasła i anti-cheat.</p>
         <p>Integralność pamięci (technicznie Hypervisor-protected Code Integrity, HVCI) wynosi strażnika poza jądro. Windows uruchamia mały hiperwizor i tworzy odizolowany obszar pamięci, <b>Virtualization-based Security (VBS)</b>, do którego nie sięgnie nawet całkowicie przejęte jądro. Tam działa sprawdzanie kodu. Wynikają z tego dwie zasady:</p>

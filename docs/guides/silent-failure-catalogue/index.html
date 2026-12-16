@@ -77,6 +77,7 @@
       "mainEntityOfPage": { "@type": "WebPage", "@id": "https://pcworkman.dev/guides/silent-failure-catalogue/" },
       "datePublished": "2026-08-21T00:00:00+02:00",
       "dateModified": "2026-09-06T00:00:00+02:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/#guides",
       "inLanguage": "en",
       "isAccessibleForFree": true,
       "articleSection": "Technology",
@@ -243,20 +244,23 @@
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>2026-08-21</span><span>&middot;</span><span>Living document</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>2026-08-21</span><span>&middot;</span><span>Updated 2026-09-06</span><span>&middot;</span><span>Living document</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
         </div>
-
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
         <p class="lead">A crash is honest. It interrupts you, it prints a stack trace, it tells you where to look. You fix it because it insists.</p>
+        <div class="g-notes">
 
         <p>This catalogue is about the other kind. Code that runs. Code that returns. Code that satisfies every assertion you thought to write, and hands the person using your software absolutely nothing.</p>
 
         <p>I have shipped this class of bug at least twenty-four times across two projects: a Windows system monitor that is on the Microsoft Store, and a strategy game in development. Both are built solo and in public, so the record of these mistakes is not a memory. It is a commit history I cannot edit.</p>
 
         <p>What follows is the taxonomy I wish someone had handed me fourteen months ago. Eight classes. Every case is real and dated. Every sweep is one I actually run.</p>
+        </div><!--/g-notes-->
 
         <div class="callout">
             <b>The one sentence this whole page is built on.</b> A test proves that a function, when called, does what you expected. It does not prove that anything calls it. Almost every entry below is a variation on that gap.
         </div>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>On this page</b>
@@ -276,7 +280,7 @@
                 <li><a href="#receipt">What the app does about it</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="glance">The eight classes at a glance</h2>
 
         <p>If you only read one thing on this page, read the middle column. Every entry below is a different answer to the same question: what does your test suite think it is proving, and what is it actually proving?</p>

@@ -23,7 +23,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-technology.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-10-19T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-10-19T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-16T20:00:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta property="article:section" content="Technology">
     <meta name="twitter:card" content="summary_large_image">
@@ -66,7 +66,8 @@
       "url": "https://pcworkman.dev/guides/unity-screenshot-tests/index_pl.html",
       "mainEntityOfPage": { "@type": "WebPage", "@id": "https://pcworkman.dev/guides/unity-screenshot-tests/index_pl.html" },
       "datePublished": "2026-10-19T00:00:00+02:00",
-      "dateModified": "2026-10-19T00:00:00+02:00",
+      "dateModified": "2026-12-16T20:00:00+01:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/index_pl#guides",
       "author": { "@type": "Person", "name": "Marcin Firmuga", "url": "https://linktr.ee/marcin_firmuga" },
       "publisher": { "@type": "Organization", "name": "PC Workman", "url": "https://pcworkman.dev/" },
       "inLanguage": "pl",
@@ -149,8 +150,13 @@
 
     <main class="article">
         <div class="meta">
-            <span>Marcin Firmuga</span><span>&middot;</span><span>2026-10-19</span><span>&middot;</span><span>9 min czytania</span><span>&middot;</span><span>Technologia</span>
+            <span>Marcin Firmuga</span><span>&middot;</span><span>2026-10-19</span><span>&middot;</span><span>Zaktualizowano 2026-12-16</span><span>&middot;</span><span>9 min czytania</span><span>&middot;</span><span>Technologia</span><span>&middot;</span><span><a href="/trust/index_pl.html#guides">Jak sprawdzamy poradniki</a></span>
         </div>
+        <!--g-top--><div class="g-top"><div class="g-main">
+        <div class="callout">
+            <b>Szybka odpowiedź.</b> Asercja czyta jedną wartość, a błąd layoutu jest relacją między pudełkami. Przycisk, którego napis siedzi w lewym górnym rogu, ma poprawny tekst, poprawny rozmiar i poprawną obsługę kliknięcia, więc każda właściwość, którą asercja umie nazwać, jest poprawna.
+        </div>
+        <div class="g-notes">
 
         <p>
             22 sierpnia dodałem do Scaling Laws jeden test PlayMode, którego całym zadaniem było
@@ -162,12 +168,14 @@
             <strong>W pierwszym przebiegu znalazł cztery błędy.</strong> Zestaw testów miał wtedy 683
             pozycje, wszystkie zielone, i były zielone przez cały czas trwania każdego z tych czterech.
         </p>
+        </div><!--/g-notes-->
+        </div><!--/g-main-->
+        </div><!--/g-top-->
 
         <div class="big">
             <b>683 zielone &rarr; 4 błędy</b>
             <span>Nie przypadki brzegowe. Każdy stylizowany przycisk w grze rysował swój napis w złym miejscu, a pieniądze drukowały się z przecinkiem zamiast kropki.</span>
         </div>
-
         <h2 id="cztery">Te cztery</h2>
 
         <p>

@@ -46,6 +46,7 @@
       "url": "https://pcworkman.dev/guides/nvlddmkm-display-driver-stopped-responding/",
       "datePublished": "2026-09-20T00:00:00+02:00",
       "dateModified": "2026-12-07T23:30:00+01:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/#guides",
       "inLanguage": "en",
       "isAccessibleForFree": true,
       "about": [
@@ -203,12 +204,13 @@
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-09-20</span><span>&middot;</span><span>Updated 2026-12-07</span><span>&middot;</span><span>13 min read</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-09-20</span><span>&middot;</span><span>Updated 2026-12-07</span><span>&middot;</span><span>13 min read</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
         </div>
-
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
         <div class="callout">
             <b>Quick answer.</b> Event 153 from nvlddmkm is the NVIDIA driver's record of a GPU that stopped responding and was reset; Windows logs the same reset as Display Event 4101. It is not a hardware verdict. Return GPU, CPU and RAM tuning to default, clean-install the current driver, check temperatures and the GPU power cables, then note whether it follows one game or also happens at the desktop.
         </div>
+        <div class="g-notes">
 
         <p>
             The game freezes. The screen goes black, sometimes for a second, sometimes long enough to think the PC
@@ -223,6 +225,7 @@
             that event. The useful facts are elsewhere: what Windows itself recorded, what the machine was doing
             in the minute before, and whether the reset follows load, heat, idle, one game or one driver version.
         </p>
+        </div><!--/g-notes-->
 
         <div class="triage" aria-label="The three records of one driver reset">
             <article>
@@ -241,6 +244,7 @@
                 <p>Too many resets in a minute, or a driver that cannot be reset, becomes a blue screen instead of a flicker.</p>
             </article>
         </div>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>In this guide</b>
@@ -253,7 +257,7 @@
                 <li><a href="#faq">Short answers</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="tdr">What actually happened: a two second timeout</h2>
         <p>
             Windows has a watchdog for the graphics card called <strong>Timeout Detection and Recovery (TDR)</strong>.

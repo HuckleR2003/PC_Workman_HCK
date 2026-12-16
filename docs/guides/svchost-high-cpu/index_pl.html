@@ -51,6 +51,10 @@
           "mainEntityOfPage": { "@type": "WebPage", "@id": "https://pcworkman.dev/guides/svchost-high-cpu/index_pl" },
           "datePublished": "2026-11-28T01:00:00+01:00",
           "dateModified": "2026-11-28T01:00:00+01:00",
+          "publishingPrinciples": "https://pcworkman.dev/trust/index_pl#guides",
+          "citation": [
+        "https://learn.microsoft.com/en-us/windows/application-management/svchost-service-refactoring"
+      ],
           "inLanguage": "pl",
           "isAccessibleForFree": true,
           "author": { "@type": "Person", "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga", "name": "Marcin Firmuga", "url": "https://pcworkman.dev/hck-labs/" },
@@ -98,13 +102,14 @@
 
     <main class="article">
         <div class="meta">
-            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-11-28</span><span>&middot;</span><span>6 min czytania</span>
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-11-28</span><span>&middot;</span><span>6 min czytania</span><span>&middot;</span><span><a href="/trust/index_pl.html#guides">Jak sprawdzamy poradniki</a></span>
         </div>
-
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
         <div class="quick">
             <b class="h">Krótka odpowiedź</b>
             <p><b>svchost.exe to opakowanie, w którym działają usługi Windows.</b> Od Windows 10 w wersji 1703, na komputerach z więcej niż 3,5 GB RAM, prawie każda usługa ma własny svchost, więc kilkadziesiąt kopii jest normalne. Gdy któryś zjada procesor, nie walcz z svchost, tylko sprawdź, która usługa jest w środku: w Menedżerze zadań rozwiń wiersz „Host usług: …”. Prawdziwy plik leży w <code>C:\Windows\System32</code>; kopia gdzie indziej to sygnał ostrzegawczy.</p>
         </div>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>W tym poradniku</b>
@@ -118,7 +123,7 @@
                 <li><a href="#faq">Krótkie odpowiedzi</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="what">Co to jest svchost</h2>
         <p>Windows ma kilkaset usług: aktualizacje, sieć, dźwięk, drukowanie, zaporę, Bluetooth. Większość z nich to nie osobne programy, tylko biblioteki (pliki .dll), które potrzebują procesu, w którym mogą działać. Tym procesem jest <b>svchost.exe</b>, po polsku „Host usług systemu Windows”. Sam niczego nie robi. Pracę wykonuje usługa w jego środku, a svchost tylko podpisuje się pod jej zużyciem procesora i pamięci.</p>
 

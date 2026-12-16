@@ -46,6 +46,7 @@
       "url": "https://pcworkman.dev/guides/pc-restarts-while-gaming-kernel-power-41/",
       "datePublished": "2026-07-30T00:00:00+02:00",
       "dateModified": "2026-12-07T23:00:00+01:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/#guides",
       "inLanguage": "en",
       "isAccessibleForFree": true,
       "citation": [
@@ -202,9 +203,9 @@
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-07-30</span><span>&middot;</span><span>Updated 2026-12-07</span><span>&middot;</span><span>17 min read</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-07-30</span><span>&middot;</span><span>Updated 2026-12-07</span><span>&middot;</span><span>17 min read</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
         </div>
-
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
         <div class="callout">
             <b>Quick answer.</b> Kernel-Power Event ID 41 means Windows did not shut down cleanly last time. It is
             written at the next startup and does not name the cause. Open the event's Details tab: a nonzero
@@ -213,6 +214,7 @@
             and both at zero while gaming most often means power or heat under load. Return any overclock, undervolt
             and XMP/EXPO to default before testing anything else.
         </div>
+        <div class="g-notes">
 
         <p>
             The screen goes black in the middle of a game. The fans stop for a moment, the motherboard logo
@@ -230,6 +232,7 @@
             a hidden Stop error, a hard hang that forced a reset, and a loss of power too abrupt for Windows to
             record the cause.
         </p>
+        </div><!--/g-notes-->
 
         <div class="triage" aria-label="Three Event ID 41 scenarios">
             <article>
@@ -248,6 +251,7 @@
                 <p>Power may have vanished, the system may have hard-hung, or dump creation may have failed.</p>
             </article>
         </div>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>In this guide</b>
@@ -260,7 +264,7 @@
                 <li><a href="#workman">Where PC Workman helps, and where it cannot</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="means">What Kernel-Power 41 actually means</h2>
         <p>
             Event 41 says that Windows restarted without completing the normal shutdown sequence. It can follow

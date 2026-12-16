@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Memory Integrity in Windows 11: Does It Lower FPS? (Nov 2026)</title>
-    <meta name="description" content="Windows 11 now turns Memory Integrity (HVCI) on by itself. What it protects, what it really costs in games, how to check it, and when turning it off is a reasonable choice.">
+    <meta name="description" content="Windows 11 now turns Memory Integrity (HVCI) on by itself. What it protects, what it costs in games, and when turning it off is reasonable.">
     <meta name="keywords" content="memory integrity windows 11, memory integrity fps, hvci gaming performance, core isolation fps, should i turn off memory integrity, memory integrity turned on by itself, KB5132061 memory integrity, vbs gaming performance">
     <meta name="author" content="Marcin Firmuga">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
@@ -65,6 +65,7 @@
           },
           "datePublished": "2026-12-05T12:00:00+01:00",
           "dateModified": "2026-12-05T12:00:00+01:00",
+          "publishingPrinciples": "https://pcworkman.dev/trust/#guides",
           "inLanguage": "en",
           "isAccessibleForFree": true,
           "keywords": "memory integrity windows 11, memory integrity fps, hvci gaming performance, core isolation fps, should i turn off memory integrity, memory integrity turned on by itself, KB5132061 memory integrity, vbs gaming performance",
@@ -177,9 +178,9 @@
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-12-05</span><span>&middot;</span><span>10 min read</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-12-05</span><span>&middot;</span><span>10 min read</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
         </div>
-
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
         <div class="quick">
             <b class="h">Short answer</b>
             <p><b>Memory Integrity (HVCI) checks every kernel driver inside a protected, hypervisor-isolated part of memory before it can run.</b> It blocks one of the most common ways attackers take over a PC today: loading a malicious or old, vulnerable driver. Since the November 2026 update (KB5132061) Windows 11 turns it on gradually for eligible PCs where it was off but never switched off by the user.</p>
@@ -189,6 +190,7 @@
                 <li><b>Our advice:</b> keep it on unless you measured a loss in a game you care about. Never turn it off because a trainer, cheat or "FPS booster" tells you to.</li>
             </ul>
         </div>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>In this guide</b>
@@ -203,7 +205,7 @@
                 <li><a href="#faq">Short answers</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="what">What Memory Integrity actually does</h2>
         <p>Windows has two halves: your apps, and the kernel, the part that talks to hardware. Drivers run inside the kernel with full power over the machine. If an attacker can load one bad driver, antivirus, passwords and anti-cheat can all be switched off from below.</p>
         <p>Memory Integrity (its technical name is Hypervisor-protected Code Integrity, HVCI) moves the guard out of the kernel. Windows starts a small hypervisor and creates an isolated region of memory, <b>Virtualization-based Security (VBS)</b>, that even a fully compromised kernel cannot reach. The code integrity check runs there. Two rules follow:</p>
