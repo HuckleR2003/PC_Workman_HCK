@@ -65,6 +65,7 @@
           },
           "datePublished": "2026-12-05T12:00:00+01:00",
           "dateModified": "2026-12-05T12:00:00+01:00",
+          "publishingPrinciples": "https://pcworkman.dev/trust/index_pl#guides",
           "inLanguage": "pl",
           "isAccessibleForFree": true,
           "keywords": "integralność pamięci niezgodne sterowniki, nie można włączyć integralności pamięci, izolacja rdzenia niezgodny sterownik, usunąć niezgodny sterownik windows 11, pnputil usuń sterownik, wdcsam64.sys, winring0",
@@ -173,9 +174,9 @@
 
     <main class="article">
         <div class="meta">
-            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-12-05</span><span>&middot;</span><span>8 min czytania</span>
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-12-05</span><span>&middot;</span><span>8 min czytania</span><span>&middot;</span><span><a href="/trust/index_pl.html#guides">Jak sprawdzamy poradniki</a></span>
         </div>
-
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
         <div class="quick">
             <b class="h">Krótka odpowiedź</b>
             <p><b>Otwórz Zabezpieczenia Windows &gt; Zabezpieczenia urządzenia &gt; Szczegóły izolacji rdzenia &gt; Przejrzyj niezgodne sterowniki i zapisz „Opublikowaną nazwę” (oemNN.inf) oraz nazwę pliku sterownika.</b> Potem, w tej kolejności:</p>
@@ -186,6 +187,7 @@
             </ol>
             <p>Nigdy nie kasuj ręcznie plików <code>.sys</code> z <code>C:\Windows\System32\drivers</code>.</p>
         </div>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>W tym poradniku</b>
@@ -200,7 +202,7 @@
                 <li><a href="#faq">Krótkie odpowiedzi</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="why">Dlaczego sterownik blokuje integralność pamięci</h2>
         <p>Przy włączonej <a href="../windows-11-memory-integrity-fps/index_pl.html">integralności pamięci</a> pamięć jądra nigdy nie jest jednocześnie zapisywalna i wykonywalna, a każdy sterownik jest sprawdzany przed załadowaniem. Sterownik napisany, zanim te zasady istniały, może je łamać. Gdyby Windows i tak włączył integralność pamięci, taki sterownik by się nie załadował, a urządzenie lub program przestałby działać, czasem komputer by nie wystartował. Dlatego Windows odmawia i zostawia przełącznik wyłączony.</p>
         <p>Winne sterowniki to rzadko te, o których myślisz. Typowe źródła:</p>

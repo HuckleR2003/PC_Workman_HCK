@@ -50,6 +50,13 @@
           "mainEntityOfPage": { "@type": "WebPage", "@id": "https://pcworkman.dev/guides/livekernelevent-141-117/index_pl" },
           "datePublished": "2026-11-27T18:00:00+01:00",
           "dateModified": "2026-11-27T18:00:00+01:00",
+          "publishingPrinciples": "https://pcworkman.dev/trust/index_pl#guides",
+          "citation": [
+        "https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/kernel-live-dump-code-reference",
+        "https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bug-check-0x141---video-engine-timeout-detected",
+        "https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bug-check-0x117---video-tdr-timeout-detected",
+        "https://learn.microsoft.com/en-us/windows-hardware/drivers/display/tdr-registry-keys"
+      ],
           "inLanguage": "pl",
           "isAccessibleForFree": true,
           "author": { "@type": "Person", "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga", "name": "Marcin Firmuga", "url": "https://pcworkman.dev/hck-labs/" },
@@ -108,9 +115,9 @@
 
     <main class="article">
         <div class="meta">
-            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-11-27</span><span>&middot;</span><span>9 min czytania</span>
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-11-27</span><span>&middot;</span><span>9 min czytania</span><span>&middot;</span><span><a href="/trust/index_pl.html#guides">Jak sprawdzamy poradniki</a></span>
         </div>
-
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
         <div class="quick">
             <b class="h">Krótka odpowiedź</b>
             <p><b>LiveKernelEvent 141 i 117 znaczą, że karta graficzna na chwilę przestała odpowiadać, a Windows się podniósł, zamiast się wysypać.</b> Zwykle ekran gaśnie albo gra zamarza, potem wszystko wraca albo gra się zamyka. Jedno zdarzenie po instalacji sterownika to szum. Kilka w tygodniu w grach to wzór, którego warto poszukać.</p>
@@ -122,6 +129,7 @@
                 <li>Dopiero gdy błąd zostaje przy ustawieniach domyślnych i czystym sterowniku, podejrzewaj samą kartę.</li>
             </ol>
         </div>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>W tym poradniku</b>
@@ -136,7 +144,7 @@
                 <li><a href="#sources">Źródła</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="codes">Co znaczy każdy kod</h2>
         <p>LiveKernelEvent to nie jeden błąd. Tak Raportowanie błędów systemu Windows nazywa <b>zrzut jądra na żywo</b>: Windows zauważył problem, zapisał migawkę pamięci do diagnozy i działał dalej. Liczba po nazwie mówi, co poszło nie tak. Spis zrzutów na żywo Microsoftu podaje takie kody grafiki:</p>
         <div class="tw">

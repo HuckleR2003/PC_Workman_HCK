@@ -49,6 +49,12 @@
           "mainEntityOfPage": { "@type": "WebPage", "@id": "https://pcworkman.dev/guides/amd-driver-timeout/index_pl" },
           "datePublished": "2026-11-27T19:00:00+01:00",
           "dateModified": "2026-11-27T19:00:00+01:00",
+          "publishingPrinciples": "https://pcworkman.dev/trust/index_pl#guides",
+          "citation": [
+        "https://learn.microsoft.com/en-us/windows-hardware/drivers/display/timeout-detection-and-recovery",
+        "https://learn.microsoft.com/en-us/windows-hardware/drivers/display/tdr-registry-keys",
+        "https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/kernel-live-dump-code-reference"
+      ],
           "inLanguage": "pl",
           "isAccessibleForFree": true,
           "author": { "@type": "Person", "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga", "name": "Marcin Firmuga", "url": "https://pcworkman.dev/hck-labs/" },
@@ -106,9 +112,9 @@
 
     <main class="article">
         <div class="meta">
-            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-11-27</span><span>&middot;</span><span>8 min czytania</span>
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-11-27</span><span>&middot;</span><span>8 min czytania</span><span>&middot;</span><span><a href="/trust/index_pl.html#guides">Jak sprawdzamy poradniki</a></span>
         </div>
-
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
         <div class="quick">
             <b class="h">Krótka odpowiedź</b>
             <p><b>Komunikat znaczy, że karta graficzna nie odpowiedziała w limicie Windows, domyślnie 2 sekundy, i Windows zresetował sterownik AMD.</b> To ten sam mechanizm co nvlddmkm 153 na kartach NVIDIA. Pojedynczy błąd po aktualizacji sterownika jest częsty. Powtarzające się mają przyczynę, którą znajdziesz w tej kolejności:</p>
@@ -120,6 +126,7 @@
                 <li>Dalej się dzieje przy ustawieniach domyślnych? Sprawdź kartę w innym komputerze.</li>
             </ol>
         </div>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>W tym poradniku</b>
@@ -134,7 +141,7 @@
                 <li><a href="#sources">Źródła</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="what">Co się naprawdę stało</h2>
         <p>Windows oczekuje, że karta graficzna szybko odpowie jego planiście. Gdy karta nie odpowiada w limicie, Windows uruchamia <b>Timeout Detection and Recovery</b> (TDR): resetuje sterownik grafiki, zamiast zamrozić cały komputer. Microsoft ustawia ten limit wartością <code>TdrDelay</code>, domyślnie 2 sekundy.</p>
         <p>Na karcie Radeon program AMD pokazuje wtedy <i>„AMD Software has detected that a driver timeout has occurred on your system”</i> i proponuje wysłanie raportu. To, co widziałeś wcześniej, czarny ekran, zamarznięta gra albo gra, która się zamknęła, było zawieszeniem. Okienko to tylko paragon.</p>

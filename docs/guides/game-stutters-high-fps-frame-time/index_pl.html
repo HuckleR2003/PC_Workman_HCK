@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-07-29T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-07-29T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-16T20:00:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -45,7 +45,8 @@
       "description": "Jak po wzorze skoków czasu klatki odróżnić kompilację shaderów, doczytywanie zasobów, presję VRAM, limit CPU i przerwania w tle.",
       "url": "https://pcworkman.dev/guides/game-stutters-high-fps-frame-time/index_pl.html",
       "datePublished": "2026-07-29T00:00:00+02:00",
-      "dateModified": "2026-07-29T00:00:00+02:00",
+      "dateModified": "2026-12-16T20:00:00+01:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/index_pl#guides",
       "inLanguage": "pl",
       "isAccessibleForFree": true,
       "citation": [
@@ -175,8 +176,13 @@
 
     <main class="article">
         <div class="meta">
-            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-07-29</span><span>&middot;</span><span>14 min czytania</span>
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-07-29</span><span>&middot;</span><span>Zaktualizowano 2026-12-16</span><span>&middot;</span><span>14 min czytania</span><span>&middot;</span><span><a href="/trust/index_pl.html#guides">Jak sprawdzamy poradniki</a></span>
         </div>
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
+        <div class="callout">
+            <b>Szybka odpowiedź.</b> Średni FPS ukrywa, kiedy przyszła każda klatka. Gra może rysować prawie wszystkie klatki szybko, a jedną zatrzymać na 40 lub 80 ms. Powodem bywa kompilacja shaderów, doczytywanie zasobów, zajęty wątek procesora, brak pamięci karty albo przerwania sterownika.
+        </div>
+        <div class="g-notes">
 
         <p>
             Licznik pokazuje 180 FPS. Obracasz kamerę, gra zatrzymuje się na ułamek sekundy, a licznik spokojnie
@@ -194,6 +200,7 @@
             co zacięcie na każdej granicy mapy. Równy puls co kilka sekund ma inną przyczynę niż pogarszanie się
             gry po dwudziestu minutach. W tym poradniku użyjemy tych śladów, zanim zaczniemy przestawiać opcje.
         </p>
+        </div><!--/g-notes-->
 
         <div class="frame-strip" aria-label="Przykładowy wykres czasu klatek z jednym dużym skokiem">
             <div class="frame-head"><span>Czas klatki, nie średni FPS</span><span>jedno widoczne przycięcie</span></div>
@@ -208,6 +215,7 @@
                 <span><b>Średnia:</b> nadal wysoka</span>
             </div>
         </div>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>W tym poradniku</b>
@@ -219,7 +227,7 @@
                 <li><a href="#pc-workman">Gdzie pomaga PC Workman, a gdzie nie</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="numbers">FPS, czas klatki i 1% low to trzy różne odpowiedzi</h2>
         <p>
             FPS opisuje przepustowość. Czas klatki opisuje opóźnienie. Łączy je wzór <code>1000 / FPS</code>,

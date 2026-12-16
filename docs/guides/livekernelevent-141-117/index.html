@@ -50,6 +50,13 @@
           "mainEntityOfPage": { "@type": "WebPage", "@id": "https://pcworkman.dev/guides/livekernelevent-141-117/" },
           "datePublished": "2026-11-27T18:00:00+01:00",
           "dateModified": "2026-11-27T18:00:00+01:00",
+          "publishingPrinciples": "https://pcworkman.dev/trust/#guides",
+          "citation": [
+        "https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/kernel-live-dump-code-reference",
+        "https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bug-check-0x141---video-engine-timeout-detected",
+        "https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bug-check-0x117---video-tdr-timeout-detected",
+        "https://learn.microsoft.com/en-us/windows-hardware/drivers/display/tdr-registry-keys"
+      ],
           "inLanguage": "en",
           "isAccessibleForFree": true,
           "author": { "@type": "Person", "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga", "name": "Marcin Firmuga", "url": "https://pcworkman.dev/hck-labs/" },
@@ -108,9 +115,9 @@
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-11-27</span><span>&middot;</span><span>9 min read</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-11-27</span><span>&middot;</span><span>9 min read</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
         </div>
-
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
         <div class="quick">
             <b class="h">Short answer</b>
             <p><b>LiveKernelEvent 141 and 117 mean the graphics card stopped responding for a moment and Windows recovered instead of crashing.</b> The screen usually goes black or the game freezes, then things come back, or the game closes. One event after a driver install is noise. Several a week during games are a pattern worth finding.</p>
@@ -122,6 +129,7 @@
                 <li>Only if it continues at defaults with a clean driver, suspect the card itself.</li>
             </ol>
         </div>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>In this guide</b>
@@ -136,7 +144,7 @@
                 <li><a href="#sources">Primary sources</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="codes">What each code means</h2>
         <p>LiveKernelEvent is not one error. It is the name Windows Error Reporting gives to a <b>live kernel dump</b>: Windows noticed something wrong, saved a snapshot of memory for diagnosis, and kept running. The number after it tells you what was wrong. Microsoft's live dump reference lists these graphics codes:</p>
         <div class="tw">

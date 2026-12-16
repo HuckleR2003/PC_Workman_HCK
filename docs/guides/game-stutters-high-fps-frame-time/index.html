@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-07-29T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-07-29T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-16T20:00:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -45,7 +45,8 @@
       "description": "How to identify shader compilation, asset streaming, VRAM pressure, CPU limits and background interruptions from the pattern of frame-time spikes.",
       "url": "https://pcworkman.dev/guides/game-stutters-high-fps-frame-time/",
       "datePublished": "2026-07-29T00:00:00+02:00",
-      "dateModified": "2026-07-29T00:00:00+02:00",
+      "dateModified": "2026-12-16T20:00:00+01:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/#guides",
       "inLanguage": "en",
       "isAccessibleForFree": true,
       "citation": [
@@ -175,8 +176,13 @@
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-07-29</span><span>&middot;</span><span>14 min read</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-07-29</span><span>&middot;</span><span>Updated 2026-12-16</span><span>&middot;</span><span>14 min read</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
         </div>
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
+        <div class="callout">
+            <b>Quick answer.</b> Average FPS hides when each frame arrived. A game can draw most frames quickly and still pause for one 40 or 80 millisecond frame. Shader compilation, asset streaming, a full CPU thread, VRAM pressure and driver interruptions can all cause that without making the average look low.
+        </div>
+        <div class="g-notes">
 
         <p>
             The counter says 180 FPS. You turn the camera, the game catches for half a beat, then the counter
@@ -195,6 +201,7 @@
             twenty minutes. This guide uses those fingerprints to narrow the cause before you start changing
             settings.
         </p>
+        </div><!--/g-notes-->
 
         <div class="frame-strip" aria-label="Example frame-time graph with one large spike">
             <div class="frame-head"><span>Frame time, not average FPS</span><span>one visible hitch</span></div>
@@ -209,6 +216,7 @@
                 <span><b>Average:</b> still high</span>
             </div>
         </div>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>In this guide</b>
@@ -220,7 +228,7 @@
                 <li><a href="#pc-workman">Where PC Workman helps, and where it does not</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="numbers">FPS, frame time and 1% lows are three different answers</h2>
         <p>
             FPS is throughput. Frame time is latency. The two are related by <code>1000 / FPS</code>, but an

@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>How PC Workman Keeps Optimization Safe: Protection and Exclusions</title>
-    <meta name="description" content="The safety rules behind PC Workman&#x27;s cleanup, RAM, startup and process tools: what it never touches, what only happens after you choose, what can always be undone, and the full list of protected processes.">
+    <meta name="description" content="What PC Workman never touches, what happens only after you choose, what can always be undone, and the full list of protected processes.">
     <meta name="keywords" content="is pc workman safe, safe pc optimizer, safe pc cleaner, pc cleanup safety, optimizer that does not break windows, open source pc optimizer, anti-cheat safe optimizer, pc workman cleanup">
     <meta name="author" content="Marcin Firmuga">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
@@ -74,6 +74,7 @@
           },
           "datePublished": "2026-12-05T12:00:00+01:00",
           "dateModified": "2026-12-12T12:00:00+01:00",
+          "publishingPrinciples": "https://pcworkman.dev/trust/#guides",
           "inLanguage": "en",
           "isAccessibleForFree": true,
           "keywords": "is pc workman safe, safe pc optimizer, safe pc cleaner, pc cleanup safety, optimizer that does not break windows, open source pc optimizer, anti-cheat safe optimizer, pc workman cleanup",
@@ -189,9 +190,9 @@
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-12-05, updated 2026-12-12</span><span>&middot;</span><span>11 min read</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-12-05, updated 2026-12-12</span><span>&middot;</span><span>11 min read</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
         </div>
-
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
         <div class="quick">
             <b class="h">Short answer</b>
             <p><b>Everything PC Workman does to your PC falls into one of three groups: read-only, reversible, or done only after you choose it.</b> There is no fourth group.</p>
@@ -202,6 +203,7 @@
             </ul>
             <p>The code is open (GPL-3.0), more than 1,000 automated tests run before each release, and the CHANGELOG records every change.</p>
         </div>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>In this guide</b>
@@ -217,7 +219,7 @@
                 <li><a href="#faq">Short answers</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="principle">The principle: three groups, no fourth</h2>
         <p>Most "PC optimizer" horror stories have the same shape: the tool changed something you did not see, and there was no way back. So the rule we build on is about the <b>kind</b> of action, not its size:</p>
         <ol class="steps">

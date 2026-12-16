@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-technology.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-09-05T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-09-05T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-16T20:00:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -45,7 +45,8 @@
       "description": "Two multiplications settle both questions: bytes per parameter for whether it fits, and memory bandwidth divided by model size for the ceiling on tokens per second. Worked on hardware people actually own.",
       "url": "https://pcworkman.dev/guides/how-much-ram-for-local-ai/",
       "datePublished": "2026-09-05T00:00:00+02:00",
-      "dateModified": "2026-09-05T00:00:00+02:00",
+      "dateModified": "2026-12-16T20:00:00+01:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/#guides",
       "inLanguage": "en",
       "isAccessibleForFree": true,
       "citation": [
@@ -153,8 +154,13 @@
     <main class="article">
 
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-09-05</span><span>&middot;</span><span>9 min read</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-09-05</span><span>&middot;</span><span>Updated 2026-12-16</span><span>&middot;</span><span>9 min read</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
         </div>
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
+        <div class="callout">
+            <b>Quick answer.</b> Multiply the parameter count by the bytes per parameter of the format you are using: 2 bytes at FP16, 1 byte at 8-bit, and roughly 0.5 to 0.6 bytes at common 4-bit quantization. An 8 billion parameter model is therefore about 16 GB at FP16 and about 4.5 to 5 GB at 4-bit.
+        </div>
+        <div class="g-notes">
 
         <p>
             Running a language model on your own machine has stopped being exotic. The question that decides
@@ -167,6 +173,8 @@
             Almost every disappointing local-AI experience is one of those two numbers being wrong, and neither of
             them appears in laptop marketing.
         </p>
+        </div><!--/g-notes-->
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>In this guide</b>
@@ -179,7 +187,7 @@
                 <li><a href="#choose">What to run on what you have</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="fit">Multiplication one: does it fit</h2>
         <p>
             A model is a pile of numbers called parameters. How much space it takes is the parameter count times

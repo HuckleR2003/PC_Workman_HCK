@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-06-12T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-09-06T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-16T20:00:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -43,7 +43,8 @@
       "description": "Jak porównać listę urządzeń znanych Windows z listą sprzętu obecnie podłączonego, rozpoznać stare wpisy i usuwać je pojedynczo bez ryzykownego czyszczenia.",
       "url": "https://pcworkman.dev/guides/ghost-drivers-windows/index_pl.html",
       "datePublished": "2026-06-12T00:00:00+02:00",
-      "dateModified": "2026-09-06T00:00:00+02:00",
+      "dateModified": "2026-12-16T20:00:00+01:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/index_pl#guides",
       "citation": [
         "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/pnputil",
         "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/pnputil-command-syntax"
@@ -143,8 +144,13 @@
     </section>
     <main class="article">
         <div class="meta">
-            <span>Autor: Marcin Firmuga</span><span>&middot;</span><span>2026-06-12</span><span>&middot;</span><span>5 min czytania</span>
+            <span>Autor: Marcin Firmuga</span><span>&middot;</span><span>2026-06-12</span><span>&middot;</span><span>Zaktualizowano 2026-12-16</span><span>&middot;</span><span>5 min czytania</span><span>&middot;</span><span><a href="/trust/index_pl.html#guides">Jak sprawdzamy poradniki</a></span>
         </div>
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
+        <div class="callout">
+            <b>Szybka odpowiedź.</b> To pakiety sterowników i wpisy urządzeń pozostawione przez sprzęt, którego już nie masz zainstalowanego. Windows trzyma je w magazynie sterowników i w rejestrze po usunięciu urządzenia, a Menedżer urządzeń domyślnie je ukrywa, więc pozostają niewidoczne, zajmując miejsce na dysku i czasem powodując konflikty z nowszym sprzętem.
+        </div>
+        </div><!--/g-main-->
         <div class="toc">
             <b>W tym poradniku</b>
             <ol>
@@ -155,6 +161,7 @@
                 <li><a href="#automatycznie">Sprawdzenie automatyczne</a></li>
             </ol>
         </div>
+        </div><!--/g-top-->
         <h2 id="czym-sa">Czym jest sterownik widmo</h2>
         <p>
             Każde urządzenie podłączone do komputera zostawia pakiet sterownika i wpis w systemie. Po wymianie

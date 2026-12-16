@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-07-29T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-07-29T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-16T20:00:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -45,7 +45,8 @@
       "description": "How to choose a video-memory capacity from measured workload, Windows budget pressure, game texture streaming and local AI model footprint.",
       "url": "https://pcworkman.dev/guides/how-much-vram-do-i-need/",
       "datePublished": "2026-07-29T00:00:00+02:00",
-      "dateModified": "2026-07-29T00:00:00+02:00",
+      "dateModified": "2026-12-16T20:00:00+01:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/#guides",
       "inLanguage": "en",
       "isAccessibleForFree": true,
       "citation": [
@@ -178,8 +179,13 @@
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-07-29</span><span>&middot;</span><span>16 min read</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-07-29</span><span>&middot;</span><span>Updated 2026-12-16</span><span>&middot;</span><span>16 min read</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
         </div>
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
+        <div class="callout">
+            <b>Quick answer.</b> There is no single number, and a full VRAM bar alone does not prove you need a new card: some games simply keep things cached. A repeatable slowdown, worse textures or growing shared memory in the same scene is the real sign. For a local AI model start with parameters times bits per weight, divided by eight, then add room for the context.
+        </div>
+        <div class="g-notes">
 
         <p>
             Task Manager says <strong>Dedicated GPU memory 7.8/8.0 GB</strong> and
@@ -197,6 +203,7 @@
             budget, with headroom for temporary allocations and the other applications you keep open.</strong>
             Games and local AI build that working set differently, so we will measure them differently.
         </p>
+        </div><!--/g-notes-->
 
         <div class="mem-map" aria-label="Example VRAM working set and headroom">
             <div class="mem-title">An 8 GB card is not an 8 GB application budget</div>
@@ -211,6 +218,7 @@
                 <span><b>Usage:</b> changes with the scene or model</span>
             </div>
         </div>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>In this guide</b>
@@ -223,7 +231,7 @@
                 <li><a href="#measure">The test to run before buying</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="numbers">Dedicated, shared, usage and budget</h2>
         <table>
             <thead><tr><th>Number</th><th>What it means</th><th>What it does not mean</th></tr></thead>

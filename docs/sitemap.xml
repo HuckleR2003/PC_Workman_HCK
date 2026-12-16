@@ -195,7 +195,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/cpu-gpu-throttling-thermal-vs-power/</loc>
-    <lastmod>2026-09-06</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/cpu-gpu-throttling-thermal-vs-power/"/>
@@ -205,7 +205,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/cpu-gpu-throttling-thermal-vs-power/index_pl</loc>
-    <lastmod>2026-09-06</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/cpu-gpu-throttling-thermal-vs-power/"/>
@@ -235,7 +235,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/do-i-need-a-copilot-pc/</loc>
-    <lastmod>2026-09-06</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/do-i-need-a-copilot-pc/"/>
@@ -245,7 +245,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/do-i-need-a-copilot-pc/index_pl</loc>
-    <lastmod>2026-09-06</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/do-i-need-a-copilot-pc/"/>
@@ -255,7 +255,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/does-an-npu-save-battery/</loc>
-    <lastmod>2026-09-06</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/does-an-npu-save-battery/"/>
@@ -265,7 +265,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/does-an-npu-save-battery/index_pl</loc>
-    <lastmod>2026-09-06</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/does-an-npu-save-battery/"/>
@@ -295,7 +295,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/game-stutters-high-fps-frame-time/</loc>
-    <lastmod>2026-07-29</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/game-stutters-high-fps-frame-time/"/>
@@ -305,7 +305,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/game-stutters-high-fps-frame-time/index_pl</loc>
-    <lastmod>2026-07-29</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/game-stutters-high-fps-frame-time/"/>
@@ -315,7 +315,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/ghost-drivers-windows/</loc>
-    <lastmod>2026-06-12</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/ghost-drivers-windows/"/>
@@ -325,7 +325,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/ghost-drivers-windows/index_pl</loc>
-    <lastmod>2026-09-06</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/ghost-drivers-windows/"/>
@@ -355,7 +355,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/gpu-dying-or-driver/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/gpu-dying-or-driver/"/>
@@ -365,12 +365,32 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/gpu-dying-or-driver/index_pl</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/gpu-dying-or-driver/"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/gpu-dying-or-driver/index_pl"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/gpu-dying-or-driver/"/>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/guides/new-pc-first-evening/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/new-pc-first-evening/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/new-pc-first-evening/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/new-pc-first-evening/"/>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/guides/new-pc-first-evening/index_pl</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/new-pc-first-evening/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/new-pc-first-evening/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/new-pc-first-evening/"/>
   </url>
 
   <url>
@@ -395,7 +415,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/how-much-ram-for-local-ai/</loc>
-    <lastmod>2026-09-05</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/how-much-ram-for-local-ai/"/>
@@ -405,7 +425,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/how-much-ram-for-local-ai/index_pl</loc>
-    <lastmod>2026-09-05</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/how-much-ram-for-local-ai/"/>
@@ -415,7 +435,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/how-much-vram-do-i-need/</loc>
-    <lastmod>2026-07-29</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/how-much-vram-do-i-need/"/>
@@ -425,7 +445,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/how-much-vram-do-i-need/index_pl</loc>
-    <lastmod>2026-07-29</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/how-much-vram-do-i-need/"/>
@@ -505,7 +525,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/is-my-pc-healthy/</loc>
-    <lastmod>2026-07-25</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/is-my-pc-healthy/"/>
@@ -515,7 +535,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/is-my-pc-healthy/index_pl</loc>
-    <lastmod>2026-09-06</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/is-my-pc-healthy/"/>
@@ -545,7 +565,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/is-my-ssd-dying-drive-health/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/is-my-ssd-dying-drive-health/"/>
@@ -555,7 +575,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/is-my-ssd-dying-drive-health/index_pl</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/is-my-ssd-dying-drive-health/"/>
@@ -565,7 +585,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/jak-przyspieszyc-komputer/</loc>
-    <lastmod>2026-07-25</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/jak-przyspieszyc-komputer/index_en"/>
@@ -605,7 +625,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/ktore-uslugi-windows-wylaczyc/</loc>
-    <lastmod>2026-06-12</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/ktore-uslugi-windows-wylaczyc/index_en"/>
@@ -705,7 +725,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/normal-cpu-temperature/</loc>
-    <lastmod>2026-07-25</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/normal-cpu-temperature/"/>
@@ -715,7 +735,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/normal-cpu-temperature/index_pl</loc>
-    <lastmod>2026-09-06</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/normal-cpu-temperature/"/>
@@ -725,7 +745,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/npu-gpu-or-cpu-local-ai/</loc>
-    <lastmod>2026-09-06</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/npu-gpu-or-cpu-local-ai/"/>
@@ -735,7 +755,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/npu-gpu-or-cpu-local-ai/index_pl</loc>
-    <lastmod>2026-09-06</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/npu-gpu-or-cpu-local-ai/"/>
@@ -805,7 +825,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/pc-slow-but-task-manager-looks-normal/</loc>
-    <lastmod>2026-07-29</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/pc-slow-but-task-manager-looks-normal/"/>
@@ -815,7 +835,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/pc-slow-but-task-manager-looks-normal/index_pl</loc>
-    <lastmod>2026-07-29</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/pc-slow-but-task-manager-looks-normal/"/>
@@ -985,7 +1005,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/unity-screenshot-tests/</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/unity-screenshot-tests/"/>
@@ -995,7 +1015,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/unity-screenshot-tests/index_pl</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/unity-screenshot-tests/"/>
@@ -1085,7 +1105,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/what-does-tops-mean/</loc>
-    <lastmod>2026-09-05</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/what-does-tops-mean/"/>
@@ -1095,7 +1115,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/what-does-tops-mean/index_pl</loc>
-    <lastmod>2026-09-05</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/what-does-tops-mean/"/>
@@ -1145,7 +1165,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/what-should-i-upgrade-first/</loc>
-    <lastmod>2026-07-30</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/what-should-i-upgrade-first/"/>
@@ -1155,7 +1175,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/what-should-i-upgrade-first/index_pl</loc>
-    <lastmod>2026-07-30</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/what-should-i-upgrade-first/"/>
@@ -1185,7 +1205,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/whea-logger-event-17-18-19/</loc>
-    <lastmod>2026-09-20</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/whea-logger-event-17-18-19/"/>
@@ -1195,7 +1215,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/whea-logger-event-17-18-19/index_pl</loc>
-    <lastmod>2026-09-20</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/whea-logger-event-17-18-19/"/>
@@ -1205,7 +1225,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/which-startup-apps-can-i-disable/</loc>
-    <lastmod>2026-09-06</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/which-startup-apps-can-i-disable/"/>
@@ -1215,7 +1235,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/which-startup-apps-can-i-disable/index_pl</loc>
-    <lastmod>2026-09-06</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/which-startup-apps-can-i-disable/"/>
@@ -1225,7 +1245,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/why-are-my-pc-fans-so-loud/</loc>
-    <lastmod>2026-09-06</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/why-are-my-pc-fans-so-loud/"/>
@@ -1235,7 +1255,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/why-are-my-pc-fans-so-loud/index_pl</loc>
-    <lastmod>2026-09-06</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/why-are-my-pc-fans-so-loud/"/>
@@ -1265,7 +1285,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/why-is-my-ram-usage-so-high/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/why-is-my-ram-usage-so-high/"/>
@@ -1275,7 +1295,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/why-is-my-ram-usage-so-high/index_pl</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/why-is-my-ram-usage-so-high/"/>
@@ -1305,7 +1325,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/will-this-cpu-fit-motherboard/</loc>
-    <lastmod>2026-07-25</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/will-this-cpu-fit-motherboard/"/>
@@ -1315,7 +1335,7 @@
 
   <url>
     <loc>https://pcworkman.dev/guides/will-this-cpu-fit-motherboard/index_pl</loc>
-    <lastmod>2026-09-06</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/will-this-cpu-fit-motherboard/"/>
@@ -3620,7 +3640,7 @@
 
   <url>
     <loc>https://pcworkman.dev/trust/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/trust/"/>
@@ -3630,7 +3650,7 @@
 
   <url>
     <loc>https://pcworkman.dev/trust/index_pl</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/trust/"/>

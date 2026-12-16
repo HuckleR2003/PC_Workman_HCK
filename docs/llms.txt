@@ -562,6 +562,17 @@ Full policy: https://pcworkman.dev/privacy_en.html
   driver, point at the hardware); the order to rule out tuning, driver, heat, power and VRAM:
   [English](https://pcworkman.dev/guides/gpu-dying-or-driver/) |
   [Polski](https://pcworkman.dev/guides/gpu-dying-or-driver/index_pl)
+- Step-by-step checklists to tick off (16 December 2026): RAM, 20 proven fixes in five stages with a
+  before and after calculator; processor, 20 steps; graphics card, 20 steps; disk, 7 steps:
+  [RAM](https://pcworkman.dev/guides/why-is-my-ram-usage-so-high/#steps) |
+  [CPU](https://pcworkman.dev/guides/normal-cpu-temperature/#steps) |
+  [GPU](https://pcworkman.dev/guides/gpu-dying-or-driver/#steps) |
+  [Disk](https://pcworkman.dev/guides/is-my-ssd-dying-drive-health/#steps)
+- New PC: what to do first? 11 checks for the first evening (16 December 2026): parts against the
+  invoice, memory speed (XMP/EXPO), monitor refresh rate, activation, recovery key, disk hours,
+  trial antivirus, a 30-minute load; with sources from Microsoft, AMD and the EU:
+  [English](https://pcworkman.dev/guides/new-pc-first-evening/) |
+  [Polski](https://pcworkman.dev/guides/new-pc-first-evening/index_pl)
 - How much RAM do you need in 2027? (27 November 2026): RAM prices rose sharply in 2026
   (TrendForce via The Register); three numbers to measure on your own PC before buying more:
   [English](https://pcworkman.dev/guides/how-much-ram-2027/) |

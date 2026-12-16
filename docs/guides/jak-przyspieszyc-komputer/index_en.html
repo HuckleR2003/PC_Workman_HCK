@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-06-12T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-09-06T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-16T20:00:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -43,7 +43,8 @@
       "description": "A useful diagnostic order for startup apps, background processes, services, storage, RAM and temperatures, plus the common tweaks that do not help.",
       "url": "https://pcworkman.dev/guides/jak-przyspieszyc-komputer/index_en.html",
       "datePublished": "2026-06-12T00:00:00+02:00",
-      "dateModified": "2026-09-06T00:00:00+02:00",
+      "dateModified": "2026-12-16T20:00:00+01:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/#guides",
       "citation": [
         "https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns",
         "https://learn.microsoft.com/en-us/troubleshoot/windows-server/performance/troubleshoot-performance-problems-in-windows"
@@ -150,8 +151,15 @@
     </section>
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-06-12</span><span>&middot;</span><span>7 min read</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-06-12</span><span>&middot;</span><span>Updated 2026-12-16</span><span>&middot;</span><span>7 min read</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
         </div>
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
+        <div class="callout">
+            <b>Quick answer.</b> Start with a diagnosis, not with changes. See what keeps the processor, memory and disk busy while you do nothing, and look through the startup list. The biggest real gains usually come from switching off needless startup programs, replacing a hard drive with an SSD, and fixing a shortage of memory.
+        </div>
+        </div><!--/g-main-->
+        
+        
         <div class="toc">
             <b>In this guide</b>
             <ol>
@@ -164,6 +172,7 @@
                 <li><a href="#myths">What not to do</a></li>
             </ol>
         </div>
+        </div><!--/g-top-->
         <h2 id="diagnose">Diagnose before cleaning</h2>
         <p>
             Many speed-up lists begin with deleting temporary files. That can recover storage, but temporary

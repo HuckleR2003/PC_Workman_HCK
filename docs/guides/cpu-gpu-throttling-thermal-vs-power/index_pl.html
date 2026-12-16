@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-07-29T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-09-06T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-16T20:00:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -42,7 +42,8 @@
       "description": "Jak odróżnić ograniczenie termiczne, limit mocy i zwykły brak pełnego obciążenia, odczytując razem temperaturę, pobór mocy i wykorzystanie układu.",
       "url": "https://pcworkman.dev/guides/cpu-gpu-throttling-thermal-vs-power/index_pl.html",
       "datePublished": "2026-07-29T00:00:00+02:00",
-      "dateModified": "2026-09-06T00:00:00+02:00",
+      "dateModified": "2026-12-16T20:00:00+01:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/index_pl#guides",
       "inLanguage": "pl",
       "isAccessibleForFree": true,
       "translationOfWork": "https://pcworkman.dev/guides/cpu-gpu-throttling-thermal-vs-power/",
@@ -148,8 +149,13 @@
     </section>
     <main class="article">
         <div class="meta">
-            <span>Autor: Marcin Firmuga</span><span>&middot;</span><span>2026-07-29</span><span>&middot;</span><span>8 min czytania</span>
+            <span>Autor: Marcin Firmuga</span><span>&middot;</span><span>2026-07-29</span><span>&middot;</span><span>Zaktualizowano 2026-12-16</span><span>&middot;</span><span>8 min czytania</span><span>&middot;</span><span><a href="/trust/index_pl.html#guides">Jak sprawdzamy poradniki</a></span>
         </div>
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
+        <div class="callout">
+            <b>Szybka odpowiedź.</b> Spadek taktowania nie zawsze znaczy przegrzanie. Może wynikać z temperatury, limitu mocy, ograniczenia prądowego albo braku pełnego obciążenia. Sprawdź w tej samej chwili temperaturę, pobór mocy i użycie: dopiero temperatura przy samym limicie oznacza spowalnianie przez ciepło.
+        </div>
+        <div class="g-notes">
         <p>
             Jesteś w środku gry, liczba klatek spada i sprawdzasz parametry. Taktowanie GPU właśnie obniżyło się
             z 2600 do 2400 MHz, a temperatura wynosi 78°C. Sprawa zamknięta, karta się przegrzewa. Prawda?
@@ -162,6 +168,8 @@
             nigdy nie było problemem. Poniżej pokazuję, jak rozdzielić przyczyny i jak PC Workman nazywa
             ograniczenie za Ciebie.
         </p>
+        </div><!--/g-notes-->
+        </div><!--/g-main-->
         <div class="toc">
             <b>W tym poradniku</b>
             <ol>
@@ -171,6 +179,7 @@
                 <li><a href="#headroom">Jak PC Workman wskazuje ograniczenie</a></li>
             </ol>
         </div>
+        </div><!--/g-top-->
         <h2 id="limits">Ograniczenia, na które trafia układ</h2>
         <p>
             Procesor nie ma jednej prędkości. Stale podnosi taktowanie tak wysoko, jak pozwalają warunki. Gdy

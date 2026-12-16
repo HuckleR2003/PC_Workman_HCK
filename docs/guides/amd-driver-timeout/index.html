@@ -49,6 +49,12 @@
           "mainEntityOfPage": { "@type": "WebPage", "@id": "https://pcworkman.dev/guides/amd-driver-timeout/" },
           "datePublished": "2026-11-27T19:00:00+01:00",
           "dateModified": "2026-11-27T19:00:00+01:00",
+          "publishingPrinciples": "https://pcworkman.dev/trust/#guides",
+          "citation": [
+        "https://learn.microsoft.com/en-us/windows-hardware/drivers/display/timeout-detection-and-recovery",
+        "https://learn.microsoft.com/en-us/windows-hardware/drivers/display/tdr-registry-keys",
+        "https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/kernel-live-dump-code-reference"
+      ],
           "inLanguage": "en",
           "isAccessibleForFree": true,
           "author": { "@type": "Person", "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga", "name": "Marcin Firmuga", "url": "https://pcworkman.dev/hck-labs/" },
@@ -106,9 +112,9 @@
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-11-27</span><span>&middot;</span><span>8 min read</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-11-27</span><span>&middot;</span><span>8 min read</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
         </div>
-
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
         <div class="quick">
             <b class="h">Short answer</b>
             <p><b>The message means the graphics card stopped responding within Windows' limit, 2 seconds by default, and Windows reset the AMD driver.</b> It is the same mechanism as nvlddmkm Event 153 on NVIDIA cards. A single timeout after a driver update is common. Repeating timeouts have a cause you can find in this order:</p>
@@ -120,6 +126,7 @@
                 <li>Still happening at defaults? Test the card in another PC.</li>
             </ol>
         </div>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>In this guide</b>
@@ -134,7 +141,7 @@
                 <li><a href="#sources">Primary sources</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="what">What actually happened</h2>
         <p>Windows expects the graphics card to answer its scheduler quickly. When the card does not respond within the limit, Windows runs <b>Timeout Detection and Recovery</b> (TDR): it resets the graphics driver instead of freezing the whole PC. Microsoft sets that limit with the <code>TdrDelay</code> value, 2 seconds by default.</p>
         <p>On a Radeon card, the AMD Software then shows <i>"AMD Software has detected that a driver timeout has occurred on your system"</i> and offers to send a bug report. What you saw before it, a black screen, a frozen game, a game that closed, was the hang. The pop-up is the receipt.</p>

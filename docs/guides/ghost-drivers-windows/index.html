@@ -44,7 +44,8 @@
       "description": "Drivers for hardware you removed years ago are still installed and hidden. Finding them with pnputil /enum-devices /connected and removing them safely.",
       "url": "https://pcworkman.dev/guides/ghost-drivers-windows/",
       "datePublished": "2026-06-12T00:00:00+02:00",
-      "dateModified": "2026-06-12T00:00:00+02:00",
+      "dateModified": "2026-12-16T20:00:00+01:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/#guides",
       "inLanguage": "en",
       "isAccessibleForFree": true,
       "citation": [
@@ -154,8 +155,13 @@
     <main class="article">
 
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>·</span><span>Published 2026-06-12</span><span>·</span><span>5 min read</span>
+            <span>By Marcin Firmuga</span><span>·</span><span>Published 2026-06-12</span><span>&middot;</span><span>Updated 2026-12-16</span><span>·</span><span>5 min read</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
         </div>
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
+        <div class="callout">
+            <b>Quick answer.</b> Ghost drivers are driver packages and device entries left behind by hardware you no longer have installed. Windows keeps them in the driver store and the registry after the device is removed, and Device Manager hides them by default, so they stay invisible while still occupying disk space and occasionally causing conflicts with newer hardware.
+        </div>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>In this guide</b>
@@ -167,7 +173,7 @@
                 <li><a href="#auto">The automated way</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="what">What a ghost driver is</h2>
         <p>
             Every device you ever plugged in left a driver package behind. Replace a GT 1030 with an RTX 3050

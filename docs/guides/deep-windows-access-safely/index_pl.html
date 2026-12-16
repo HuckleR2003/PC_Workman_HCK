@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Głęboko w Windows i bezpiecznie: zasady dla narzędzia systemowego</title>
-    <meta name="description" content="Bez sterownika w jądrze, prawa zwykłego użytkownika, lista nietykalnych procesów i droga powrotna, która przetrwa awarię: jak narzędzie systemowe na Windows pozostaje bezpieczne i które zasady PC Workman spełnia już dziś.">
+    <meta name="description" content="Bez sterownika w jądrze, zwykłe uprawnienia, nietykalne procesy i droga powrotna po awarii: jak narzędzie systemowe pozostaje bezpieczne.">
     <meta name="keywords" content="bezpieczny program systemowy Windows, czy optymalizator jest bezpieczny, sterownik jądra ryzyko, najmniejsze uprawnienia Windows, administrator protection Windows 11, cofanie zmian po awarii, bezpieczeństwo asystenta AI, bezpieczeństwo PC Workman">
     <meta name="author" content="Marcin Firmuga">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
@@ -128,6 +128,7 @@
           },
           "datePublished": "2026-12-12T18:00:00+01:00",
           "dateModified": "2026-12-12T18:00:00+01:00",
+          "publishingPrinciples": "https://pcworkman.dev/trust/index_pl#guides",
           "inLanguage": "pl",
           "isAccessibleForFree": true,
           "keywords": "bezpieczny program systemowy Windows, czy optymalizator jest bezpieczny, sterownik jądra ryzyko, najmniejsze uprawnienia Windows, administrator protection Windows 11, cofanie zmian po awarii, bezpieczeństwo asystenta AI, bezpieczeństwo PC Workman",
@@ -282,9 +283,9 @@
 
     <main class="article">
         <div class="meta">
-            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-12-12</span><span>&middot;</span><span>11 min czytania</span>
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-12-12</span><span>&middot;</span><span>11 min czytania</span><span>&middot;</span><span><a href="/trust/index_pl.html#guides">Jak sprawdzamy poradniki</a></span>
         </div>
-
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
         <div class="quick">
             <b class="h">Krótka odpowiedź</b>
             <p><b>Program może sięgać głęboko w Windows i nie móc mu zaszkodzić,</b> jeśli trzyma się kilku nudnych zasad: nie wchodzi do jądra, działa jako zwykły użytkownik, sprawdza listę, zanim czegokolwiek dotknie, trzyma drogę powrotną na dysku i każdą decyzję zostawia człowiekowi.</p>
@@ -299,9 +300,12 @@
             <a href="/guides/pc-workman-fully-offline/index_pl.html">W pełni lokalnie</a>
             <a href="/guides/monitor-school-office-pcs-without-spying/index_pl.html">Central: monitoring bez szpiegowania</a>
         </nav>
+        <div class="g-notes">
 
         <p>PC Workman obserwuje cały komputer, a na Twoją prośbę zmienia jego części: usługi, autostart, plany zasilania, działające programy. To prawdziwa władza i „zaufaj mi” nie jest na nią odpowiedzią.</p>
         <p>Dlatego przed 2.0.0 usiadłem z kodem i z ludźmi, którzy znają się na tym lepiej ode mnie: z tekstami inżynierów Microsoftu, autorów SQLite, OWASP oraz z publicznymi raportami o tym, co gdzie indziej poszło bardzo źle. Ta strona jest wynikiem. Była też naszą publiczną listą rzeczy do zrobienia, a ta lista jest już prawie pusta.</p>
+        </div><!--/g-notes-->
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>W tym poradniku</b>
@@ -319,7 +323,7 @@
                 <li><a href="#never">Czego nie dodamy</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="state">Gdzie jesteśmy dziś</h2>
         <p>Każda zasada ma swój stan, bo „gotowe” i „w wersji do pobrania” to dwie różne rzeczy. 2.0.0 jest zbudowane i trwają jego testy, a w dniu wydania żółte etykiety zmienią się w zielone.</p>
         <div class="sc">

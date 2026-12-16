@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Deep Windows Access, Safely: Rules for a System Tool | PC Workman</title>
-    <meta name="description" content="No kernel driver, normal user rights, a list of untouchable processes, a way back that survives a crash: how a Windows system tool stays safe, with sources, and which rules PC Workman follows today.">
+    <meta name="description" content="No kernel driver, normal user rights, untouchable processes and a way back that survives a crash: how a Windows system tool stays safe.">
     <meta name="keywords" content="safe system utility Windows, is PC optimizer safe, kernel driver risk, least privilege Windows app, administrator protection Windows 11, crash safe undo, AI assistant safety Windows, PC Workman security">
     <meta name="author" content="Marcin Firmuga">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
@@ -128,6 +128,7 @@
           },
           "datePublished": "2026-12-12T18:00:00+01:00",
           "dateModified": "2026-12-12T18:00:00+01:00",
+          "publishingPrinciples": "https://pcworkman.dev/trust/#guides",
           "inLanguage": "en",
           "isAccessibleForFree": true,
           "keywords": "safe system utility Windows, is PC optimizer safe, kernel driver risk, least privilege Windows app, administrator protection Windows 11, crash safe undo, AI assistant safety Windows, PC Workman security",
@@ -282,9 +283,9 @@
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-12-12</span><span>&middot;</span><span>12 min read</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-12-12</span><span>&middot;</span><span>12 min read</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
         </div>
-
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
         <div class="quick">
             <b class="h">Short answer</b>
             <p><b>A program can reach deep into Windows and still be unable to hurt it,</b> if it follows a few dull rules: stay out of the kernel, run as a normal user, check a list before touching anything, keep the way back on disk, and leave every decision to a person.</p>
@@ -299,9 +300,12 @@
             <a href="/guides/pc-workman-fully-offline/">Fully offline</a>
             <a href="/guides/monitor-school-office-pcs-without-spying/">Central: monitoring without spying</a>
         </nav>
+        <div class="g-notes">
 
         <p>PC Workman watches a whole computer and, when you ask, changes parts of it: services, startup, power plans, running programs. That is real power, and "trust me" is not an answer to it.</p>
         <p>So before 2.0.0 I sat down with the code and with the people who know this better than I do: Microsoft's engineers, the authors of SQLite, OWASP, and the public reports of things that went badly wrong elsewhere. This page is the result. It was also our to-do list, in public, and the list is now almost empty.</p>
+        </div><!--/g-notes-->
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>In this guide</b>
@@ -319,7 +323,7 @@
                 <li><a href="#never">What we will not add</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="state">Where we are today</h2>
         <p>Every rule carries its state, because "ready" and "in the version you can download" are two different things. 2.0.0 is built and being tested; when it comes out, the yellow labels turn green.</p>
         <div class="sc">

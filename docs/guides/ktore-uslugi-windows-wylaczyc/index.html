@@ -43,7 +43,8 @@
       "description": "Lista usług Windows, które realnie można zatrzymać, oraz whitelist usług krytycznych, których nie wolno ruszać.",
       "url": "https://pcworkman.dev/guides/ktore-uslugi-windows-wylaczyc/",
       "datePublished": "2026-06-12T00:00:00+02:00",
-      "dateModified": "2026-06-12T00:00:00+02:00",
+      "dateModified": "2026-12-16T20:00:00+01:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/index_pl#guides",
       "inLanguage": "pl",
       "isAccessibleForFree": true,
       "citation": [
@@ -104,18 +105,18 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "Ktore uslugi Windows mozna bezpiecznie wylaczyc?",
+          "name": "Które usługi Windows można bezpiecznie wyłączyć?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Bezpiecznie mozna zatrzymac tylko te uslugi, ktorych funkcji faktycznie nie uzywasz, na przyklad zwiazane z drukowaniem, gdy nie masz drukarki, lub z faksem. Nigdy nie wylaczaj uslug bezpieczenstwa, sieci, dzwieku, aktualizacji ani tych oznaczonych jako krytyczne. Zmieniaj po jednej usludze, restartuj i sprawdzaj efekt, zamiast wylaczac kilkanascie naraz."
+            "text": "Bezpiecznie można zatrzymać tylko te usługi, których funkcji faktycznie nie używasz, na przykład związane z drukowaniem, gdy nie masz drukarki, lub z faksem. Nigdy nie wyłączaj usług bezpieczeństwa, sieci, dźwięku, aktualizacji ani tych oznaczonych jako krytyczne. Zmieniaj po jednej usłudze, restartuj i sprawdzaj efekt, zamiast wyłączać kilkanaście naraz."
           }
         },
         {
           "@type": "Question",
-          "name": "Czy wylaczanie uslug Windows przyspiesza komputer?",
+          "name": "Czy wyłączanie usług Windows przyspiesza komputer?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Zwykle bardzo niewiele. Na komputerze z dyskiem SSD i wystarczajaca ilescia pamieci wiekszosc uslug w stanie bezczynnosci nie zuzywa zauwazalnych zasobow. Realny zysk pojawia sie glownie na starszych maszynach, i to raczej w postaci mniejszego obciazenia dysku przy starcie niz wyzszej wydajnosci w codziennej pracy. Kazda zmiana powinna byc odwracalna."
+            "text": "Zwykle bardzo niewiele. Na komputerze z dyskiem SSD i wystarczającą ilością pamięci większość usług w stanie bezczynności nie zużywa zauważalnych zasobów. Realny zysk pojawia się głównie na starszych maszynach, i to raczej w postaci mniejszego obciążenia dysku przy starcie niż wyższej wydajności w codziennej pracy. Każda zmiana powinna być odwracalna."
           }
         }
       ]
@@ -152,8 +153,13 @@
     <main class="article">
 
         <div class="meta">
-            <span>Autor: Marcin Firmuga</span><span>·</span><span>Publikacja 2026-06-12</span><span>·</span><span>6 min czytania</span>
+            <span>Autor: Marcin Firmuga</span><span>·</span><span>Publikacja 2026-06-12</span><span>&middot;</span><span>Zaktualizowano 2026-12-16</span><span>·</span><span>6 min czytania</span><span>&middot;</span><span><a href="/trust/index_pl.html#guides">Jak sprawdzamy poradniki</a></span>
         </div>
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
+        <div class="callout">
+            <b>Szybka odpowiedź.</b> Bezpiecznie można zatrzymać tylko te usługi, z których nie korzystasz, na przykład drukowanie bez drukarki albo faks. Nigdy nie wyłączaj usług bezpieczeństwa, sieci, dźwięku i aktualizacji. Zmieniaj po jednej, uruchom komputer ponownie i sprawdź efekt.
+        </div>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>W tym poradniku</b>
@@ -165,7 +171,7 @@
                 <li><a href="#jak">Jak wyłączać odwracalnie</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="zasady">Trzy zasady, zanim cokolwiek wyłączysz</h2>
         <ol>
             <li><strong>„Ręczne" zamiast „Wyłączone".</strong> Usługa ustawiona na ręczne uruchamianie wstanie, gdy system jej potrzebuje. Twarde „Wyłączone" potrafi popsuć aktualizacje i drukowanie tygodnie później, gdy już nie pamiętasz, co zmieniłeś.</li>

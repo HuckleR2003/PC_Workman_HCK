@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-technology.png">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-09-05T00:00:00+02:00">
-    <meta property="article:modified_time" content="2026-09-05T00:00:00+02:00">
+    <meta property="article:modified_time" content="2026-12-16T20:00:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -45,7 +45,8 @@
       "description": "Dwa mnożenia rozstrzygają obie sprawy: bajty na parametr decydują, czy model się zmieści, a przepustowość pamięci podzielona przez rozmiar modelu daje sufit tokenów na sekundę.",
       "url": "https://pcworkman.dev/guides/how-much-ram-for-local-ai/index_pl.html",
       "datePublished": "2026-09-05T00:00:00+02:00",
-      "dateModified": "2026-09-05T00:00:00+02:00",
+      "dateModified": "2026-12-16T20:00:00+01:00",
+      "publishingPrinciples": "https://pcworkman.dev/trust/index_pl#guides",
       "inLanguage": "pl",
       "isAccessibleForFree": true,
       "citation": [
@@ -153,8 +154,13 @@
     <main class="article">
 
         <div class="meta">
-            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-09-05</span><span>&middot;</span><span>9 min czytania</span>
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-09-05</span><span>&middot;</span><span>Zaktualizowano 2026-12-16</span><span>&middot;</span><span>9 min czytania</span><span>&middot;</span><span><a href="/trust/index_pl.html#guides">Jak sprawdzamy poradniki</a></span>
         </div>
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
+        <div class="callout">
+            <b>Szybka odpowiedź.</b> Pomnóż liczbę parametrów przez liczbę bajtów na parametr w używanym formacie: 2 bajty przy FP16, 1 bajt przy 8 bitach i mniej więcej 0,5 do 0,6 bajta przy popularnej kwantyzacji 4-bitowej. Model o 8 miliardach parametrów zajmuje więc około 16 GB przy FP16 i około 4,5 do 5 GB przy 4 bitach.
+        </div>
+        <div class="g-notes">
 
         <p>
             Uruchamianie modelu językowego na własnej maszynie przestało być egzotyką. O tym, czy będzie to
@@ -167,6 +173,8 @@
             Prawie każde rozczarowanie lokalnym AI to jedna z tych dwóch liczb dobrana źle, a żadna z nich nie
             pojawia się w marketingu laptopów.
         </p>
+        </div><!--/g-notes-->
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>W tym poradniku</b>
@@ -179,7 +187,7 @@
                 <li><a href="#choose">Co uruchomić na tym, co masz</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="fit">Mnożenie pierwsze: czy się zmieści</h2>
         <p>
             Model to stos liczb zwanych parametrami. Ile zajmuje miejsca, to liczba parametrów razy rozmiar

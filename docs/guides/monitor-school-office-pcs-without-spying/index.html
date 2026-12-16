@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Monitoring school and office PCs without spying: the PC Workman Central design</title>
-    <meta name="description" content="How to monitor a school lab or an office without watching people: no listening ports, pairing with a one-time code, view-only first, an access log, data that stays in your network, and the GDPR and KSC documents schools need. The PC Workman Central design, in preparation.">
+    <meta name="description" content="How to monitor a school lab or office without watching people: no open ports, one-time pairing, an access log, GDPR and KSC documents.">
     <meta name="keywords" content="monitor school computers GDPR, classroom PC monitoring privacy, monitoring without spying, fleet monitoring security design, agent no listening port, PAKE pairing, mutual TLS, UODO school fine, KSC NIS2 schools, PC Workman Central">
     <meta name="author" content="Marcin Firmuga">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
@@ -100,6 +100,7 @@
           },
           "datePublished": "2026-12-11T12:00:00+01:00",
           "dateModified": "2026-12-11T12:00:00+01:00",
+          "publishingPrinciples": "https://pcworkman.dev/trust/#guides",
           "inLanguage": "en",
           "isAccessibleForFree": true,
           "keywords": "monitor school computers GDPR, classroom PC monitoring privacy, monitoring without spying, fleet monitoring security design, agent no listening port, PAKE pairing, mutual TLS, UODO school fine, KSC NIS2 schools, PC Workman Central",
@@ -255,9 +256,9 @@
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-12-11</span><span>&middot;</span><span>10 min read</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-12-11</span><span>&middot;</span><span>10 min read</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
         </div>
-
+        <!--g-top--><div class="g-top g-two"><div class="g-main">
         <div class="status">
             <b class="h">In preparation</b>
             <p>PC Workman Central is not released yet. This is its security and privacy design, published before the code so you can hold me to it. Every rule marked <span class="ok">decided</span> is on the public <a href="/central/plan/">design notes</a> with a date. Items marked <span class="pln">planned</span> are on the public <a href="/roadmap/#vCentral">roadmap</a>. Anything marked <span class="uc">under consideration</span> is a proposal that may still change.</p>
@@ -286,6 +287,7 @@
             <a href="/guides/pc-workman-fully-offline/">Fully offline</a>
             <a class="on" href="/guides/monitor-school-office-pcs-without-spying/">Central: monitoring without spying</a>
         </nav>
+        </div><!--/g-main-->
 
         <div class="toc">
             <b>In this guide</b>
@@ -304,7 +306,7 @@
                 <li><a href="#open">Open questions</a></li>
             </ol>
         </div>
-
+        </div><!--/g-top-->
         <h2 id="why">Why publish the design before the product</h2>
         <p>Central started with a question, not a plan. While PC Workman was being built, three companies asked, independently, whether it could watch a whole room of computers. A program on forty PCs of a school or a company is trusted with the whole building, so that trust has to be earned before the first line of code, not after.</p>
         <p>There is also a recent, concrete warning. In 2026 the Polish data protection authority (UODO) fined a school <a href="https://www.prawo.pl/szkoly-i-uczelnie/uodo-szkola-ukarana-za-monitoring-w-salach-lekcyjnych,1557823.html" rel="noopener" target="_blank">52,511 PLN</a> for cameras in classrooms. The missing legal basis was only part of it. According to <a href="https://czasopismo.legeartis.org/2026/11/monitoring-szkole-niepublicznej-narusza-rodo-nalozenie-kary-prawo-oswiatowe-decyzja-puodo/" rel="noopener" target="_blank">an analysis of the decision in LegeArtis</a>, the authority also found:</p>
