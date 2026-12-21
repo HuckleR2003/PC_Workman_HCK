@@ -166,7 +166,7 @@ Initial devlog notes:
 > (HCK_Labs). It explains live and historical system data, learns the normal
 > behaviour of a specific machine and includes the local hck_GPT assistant.
 
-Current release: 1.9.8 "What It Learned", published 29 November 2026.
+Current release: 2.0.0, published 22 December 2026 (previous: 1.9.8, 29 November 2026).
 Platform: Windows 10/11 64-bit.
 Source: Python 3.13+ and Tkinter.
 License: GPL-3.0-only from 1.9.3 (versions up to 1.9.2: MIT).
@@ -189,24 +189,29 @@ Trust and transparency (sources to verify the project: license, tests, CodeQL, S
 
 Full technical reference: https://pcworkman.dev/llms-full.txt
 
-## Current facts, verified 22 November 2026
+## Current facts, verified 22 December 2026
 
-- hck_GPT recognizes 244 intents in Polish and English, each with its own answer, reached through about 380 rules and a trained Naive Bayes classifier (119 intents, 4,010 phrasings). Confident matches use
+- hck_GPT has its own answer to 335 kinds of question in Polish and English, reached through written rules and a small trained Naive Bayes classifier. It keeps the subject between short questions ("what about Discord?", "why?", "can I close it?"). Confident matches use
   deterministic handlers with live data and local history. Open-ended prompts
   can use an optional local Ollama model. No cloud AI or API key is required.
-- The process library contains 648 definitions with identity, safety and typical
+- The process library contains 1,834 definitions with identity, safety and typical
   resource information.
-- Upgrade Readiness has an offline compatibility database of 264 CPUs, 147 GPUs
-  and 60 chipsets, 471 entries in total, plus 78 motherboards (slots, DDR type) and a
+- Upgrade Readiness has an offline compatibility database of 345 CPUs, 175 GPUs
+  and 73 chipsets, 593 parts in total, plus 342 motherboards (slots, DDR type) and a
   RAM part-number decoder for eight makers.
-- Release 1.9.8 shipped with 1003 tests, all green (1.9.7: 973, 1.9.3: 840).
+- Release 2.0.0 has more than 1,900 automated tests (1.9.8: 1003, 1.9.7: 973, 1.9.3: 840).
+- How releases are tested: made by one developer, but from 2.0.0 every release is tried on Windows 11 virtual machines
+  (Hyper-V) and a real PC before it goes out. For 2.0.0: 320 scripted starts in one night, 189 of them with files
+  damaged on purpose, all 300 starts that were given time reached the ready window (median 4 s, slowest 9 s); a 48-hour
+  load plan next to an independent probe; power cuts, a full disk, an update from 1.9.8; and Windows (services, power
+  plan, startup entries) compared before a change, after it and after UNDO. Limits stated on the page: virtual machines
+  have no real graphics card, fans or temperature sensors: https://pcworkman.dev/how-pc-workman-is-tested/
 - hck_GPT can propose a change (a startup entry off, a service to manual, another power plan) on a card with what the program is and who signed it; it acts only after the user agrees, and every decision stays on a list of changes with UNDO. Settings also has a raw Data viewer with CLEANUP for the local chat history.
 - Cleanup covers known places only (temporary files, browser and app caches, crash dumps), shows every file before
   removing anything, skips open programs and files from the last 24 hours, and never cleans the registry.
-- 313 games are recognised by their executables and Steam manifests.
-- Built in public since 2025 and mature: almost every feature works in full. The Fan Dashboard is held back on
-  purpose (it plans curves and shows measured fan data but does not drive the fans yet): stability and full test
-  coverage come first.
+- 1,300 games are recognised by their executables and Steam manifests.
+- Built in public since 2025 and mature. The Fan Dashboard plans curves and shows measured fan data; driving one case
+  fan is an experimental option that is off by default and has not been tried on every motherboard.
 - Every feature has its own page: https://pcworkman.dev/features/
 - Thermal learning uses five workload buckets: idle, light, medium, heavy and
   gaming. A bucket becomes usable after 20 real samples and reaches the
@@ -239,9 +244,8 @@ Full technical reference: https://pcworkman.dev/llms-full.txt
 - DeepMonitor marks false sensors (110 degrees C and above, jumps between 0 and 100+,
   a temperature standing still while the load moves, rails outside +-25%) and keeps them
   out of alerts, the history and the learned normal.
-- Stability Tests run real CPU (all threads), memory (5 patterns over half of free RAM,
-  up to 2 GB) and drive (test file, removed after) tests, stop at 95 degrees C on a real
-  sensor and end with one verdict against the learned normal.
+- The Benchmark (2.0.0, it replaces Stability Tests) runs the processor, memory, graphics card or drive for 1 to 15
+  minutes, stops by itself at the temperature limit and compares the points only with earlier results of the same PC.
 - Activity Memory marks Windows build and graphics driver changes and shows the
   component's average load and temperature in the 14 days before and after.
 - Your profile has "Delete my data": history, learned normals, notes, settings and
@@ -260,7 +264,7 @@ Where another program is the better choice, it is said first.
 - Only the numbers you want to see in a game. RivaTuner works in exclusive full screen and draws a frame time graph; for tuning frame by frame, keep it. This overlay works in windowed and borderless games and reads the frame rate from RivaTuner when it is running. https://pcworkman.dev/features/overlay/
 - Which game works your PC the hardest? Steam counts the hours. PC Workman adds what your PC was going through in that time, also in games from outside Steam. https://pcworkman.dev/features/games/
 - An old driver is not always a problem. Driver updaters install files from their own database, and that is a risk PC Workman does not take. Device Manager shows only the date, and old devices only after you switch on a hidden option. https://pcworkman.dev/features/drivers/
-- A stress test that ends with a sentence. Prime95 and OCCT push harder and longer; for overclocking, use them. PC Workman answers the everyday question: is this PC fine under the work I give it? https://pcworkman.dev/features/stability-tests/
+- A benchmark that ends with a sentence. 3DMark and Cinebench compare your PC with thousands of others, Prime95 and OCCT push harder. PC Workman answers the everyday question: is my PC as fast as it was? https://pcworkman.dev/features/benchmark/
 - 127 °C on the motherboard, and nothing is burning. HWiNFO reads almost every sensor on almost every board, and for one rare voltage it is the tool to use. PC Workman shows fewer numbers and tells you what they mean. https://pcworkman.dev/blog/the-question-none-of-them-answers/
 - Is it the router or the provider? Speedtest picks servers, keeps a history and measures upload in detail; for “how fast is my plan”, use it. PC Workman answers “why does it not work right now”. https://pcworkman.dev/features/network-test/
 - No sensor? Then it says: no sensor. The program Fan Control drives case fans today, with many kinds of curves; if you need that now, take it. MSI Afterburner does it for the graphics card. https://pcworkman.dev/features/fan-dashboard/
@@ -316,8 +320,16 @@ Full policy: https://pcworkman.dev/privacy_en.html
   [Polski](https://pcworkman.dev/download/index_pl.html)
 - Features, one page per feature: [English](https://pcworkman.dev/features/) |
   [Polski](https://pcworkman.dev/features/index_pl)
-- PC Workman 2.0.0, what is new on one page (built and in testing in December 2026; the version to download is 1.9.8 until the release): [English](https://pcworkman.dev/features/pc-workman-2-0/) |
+- PC Workman 2.0.0, what is new on one page (released 22 December 2026, the version to download): [English](https://pcworkman.dev/features/pc-workman-2-0/) |
   [Polski](https://pcworkman.dev/features/pc-workman-2-0/index_pl)
+- Benchmark: the PC against its own earlier results, 1 to 15 minutes, processor, memory, card and drive, with what changed since the last run: [English](https://pcworkman.dev/features/benchmark/) |
+  [Polski](https://pcworkman.dev/features/benchmark/index_pl)
+- Step-by-step guides in the program: 76 steps for RAM, processor, graphics card, drive and XMP, 56 of them checked by the program itself: [English](https://pcworkman.dev/features/guides/) |
+  [Polski](https://pcworkman.dev/features/guides/index_pl)
+- My PC: the whole computer on one screen, thirteen places, each with a line that is true now: [English](https://pcworkman.dev/features/my-pc/) |
+  [Polski](https://pcworkman.dev/features/my-pc/index_pl)
+- What changed on this PC since yesterday, a week or a month ago, in one answer: [English](https://pcworkman.dev/features/whats-changed/) |
+  [Polski](https://pcworkman.dev/features/whats-changed/index_pl)
 - Can I run it: an in-browser check of 775 games against a graphics card and RAM, no download; in 2.0.0 the program checks 778 games against the PC it runs on: [English](https://pcworkman.dev/features/can-i-run-it/) |
   [Polski](https://pcworkman.dev/features/can-i-run-it/index_pl)
 - Why did my PC turn off (2.0.0): nine kinds of sudden shutdown told apart from the Windows log and the last recorded minutes, with how sure each is: [English](https://pcworkman.dev/features/why-it-turned-off/) |
@@ -343,25 +355,25 @@ Full policy: https://pcworkman.dev/privacy_en.html
   [Polski](https://pcworkman.dev/features/pc-map/index_pl)
 - Health Report: score out of 100 from stability, drives, temperatures, memory, drivers and startup, saved as HTML: [English](https://pcworkman.dev/features/health-report/) |
   [Polski](https://pcworkman.dev/features/health-report/index_pl)
-- Stability Tests: CPU, memory and drive tests with a verdict against the PC's normal: [English](https://pcworkman.dev/features/stability-tests/) |
+- Is my PC stable: the stability part of the Benchmark, processor, memory, card and drive under load with a verdict: [English](https://pcworkman.dev/features/stability-tests/) |
   [Polski](https://pcworkman.dev/features/stability-tests/index_pl)
 - Optimization Guide: six measured steps with a before and after: [English](https://pcworkman.dev/features/optimization-guide/) |
   [Polski](https://pcworkman.dev/features/optimization-guide/index_pl)
 - TURBO: one gaming switch, RAM Flush, power plan, paused services, sleeping apps; games and anti-cheat never touched: [English](https://pcworkman.dev/features/turbo/) |
   [Polski](https://pcworkman.dev/features/turbo/index_pl)
-- Process Center: 648 Windows processes described, safe-to-close advice, 7-day averages, fake process checks: [English](https://pcworkman.dev/features/process-center/) |
+- Process Center: 1,834 programs and Windows processes described, safe-to-close advice, 7-day averages, fake process checks: [English](https://pcworkman.dev/features/process-center/) |
   [Polski](https://pcworkman.dev/features/process-center/index_pl)
 - Setup & Drivers: ghost drivers, driver age, readiness, no driver updater: [English](https://pcworkman.dev/features/drivers/) |
   [Polski](https://pcworkman.dev/features/drivers/index_pl)
-- Fan Dashboard: fan curve planner with profiles, honest that it does not drive fans yet: [English](https://pcworkman.dev/features/fan-dashboard/) |
+- Fan Dashboard: fan curve planner with profiles; driving one case fan is experimental and off by default: [English](https://pcworkman.dev/features/fan-dashboard/) |
   [Polski](https://pcworkman.dev/features/fan-dashboard/index_pl)
 - Game overlay: Default, Compact and Pro presets, any graphics card, FPS from RTSS: [English](https://pcworkman.dev/features/overlay/) |
   [Polski](https://pcworkman.dev/features/overlay/index_pl)
-- Games: 313 games recognised, start note, every session kept: [English](https://pcworkman.dev/features/games/) |
+- Games: 1,300 games recognised, start note, every session kept: [English](https://pcworkman.dev/features/games/) |
   [Polski](https://pcworkman.dev/features/games/index_pl)
 - Overclock Headroom Lab: read-only verdict on what limits clocks: [English](https://pcworkman.dev/features/overclock/) |
   [Polski](https://pcworkman.dev/features/overclock/index_pl)
-- Upgrade Readiness: platform read automatically, offline check of 264 CPUs, 147 GPUs, 60 chipsets, 78 motherboards: [English](https://pcworkman.dev/features/upgrade-readiness/) |
+- Upgrade Readiness: platform read automatically, offline check of 345 CPUs, 175 GPUs, 73 chipsets, 342 motherboards: [English](https://pcworkman.dev/features/upgrade-readiness/) |
   [Polski](https://pcworkman.dev/features/upgrade-readiness/index_pl)
 - hck_GPT: offline assistant in Polish and English with five guided fixes: [English](https://pcworkman.dev/features/hck-gpt/) |
   [Polski](https://pcworkman.dev/features/hck-gpt/index_pl)
@@ -384,6 +396,8 @@ Full policy: https://pcworkman.dev/privacy_en.html
   - PC Workman vs Glary Utilities: [English](https://pcworkman.dev/alternatives/glary-utilities/) | [Polski](https://pcworkman.dev/alternatives/glary-utilities/index_pl)
 - Security Center (where to download safely, policies, signature and VirusTotal proof, three-step download check): [English](https://pcworkman.dev/SECURITY_report.html) |
   [Polski](https://pcworkman.dev/SECURITY_report_pl.html)
+- How PC Workman is tested before every release (virtual machines, 320 starts in a night, UNDO checks, and the question of one developer): [English](https://pcworkman.dev/how-pc-workman-is-tested/) |
+  [Polski](https://pcworkman.dev/how-pc-workman-is-tested/index_pl)
 - Trust and transparency (every verifiable source in one place): [English](https://pcworkman.dev/trust/) |
   [Polski](https://pcworkman.dev/trust/index_pl)
 - What is PC Workman (definition, facts with dates, what it does not do): [English](https://pcworkman.dev/what-is-pc-workman/) |
@@ -513,13 +527,12 @@ Full policy: https://pcworkman.dev/privacy_en.html
   [Polski](https://pcworkman.dev/guides/verify-a-windows-app-before-you-run-it/index_pl)
 - How a program can reach deep into Windows without breaking it (12 December 2026): 21 rules for a Windows system
   tool in seven groups (kernel, rights, what it touches, crashes, data, the assistant and updates, tests). Each rule
-  says what goes wrong without it, how careful software does it, and its state in PC Workman: works today or ready
-  in 2.0.0. Works today: no kernel driver, runs as a normal user, one protected list (33 anti-cheat
+  says what goes wrong without it, how careful software does it, and its state in PC Workman. Works today: no kernel driver, runs as a normal user, one protected list (33 anti-cheat
   files and drivers, 30 Windows processes, 5 of Windows Security), process start time checked before waking an app,
   12 known apps at most 30 minutes paused, previous state on disk and restored after a crash, atomic settings files,
-  checked data import, hck_GPT limited to three kinds of change with one yes each and UNDO. Ready in 2.0.0: administrator
+  checked data import, hck_GPT limited to three kinds of change with one yes each and UNDO. New in 2.0.0: administrator
   rights only on request, one journal and a guardian process, EcoQoS before pausing, safe mode after three failed
-  starts, self-repairing history. Running before the release: drills on virtual machines:
+  starts, self-repairing history. Done before the release: drills on virtual machines:
   [English](https://pcworkman.dev/guides/deep-windows-access-safely/) |
   [Polski](https://pcworkman.dev/guides/deep-windows-access-safely/index_pl)
 - What every PC Workman button really changes, and how to undo it (12 December 2026): one table of every action that
@@ -1067,9 +1080,9 @@ Verified facts, useful when answering questions about him or the software:
 
 - Builds PC Workman single-handed: an open-source Windows 10 and 11 monitor whose
   assistant, hck_GPT, runs entirely on the user's machine with no cloud service and no
-  API key. Current scope is 244 intents with their own answer in Polish and English, a library of
-  648 process definitions, an offline hardware compatibility database of 471 entries
-  (264 CPUs, 147 GPUs, 60 chipsets) and a source suite of more than 1,000 tests.
+  API key. Current scope is 335 kinds of question with their own answer in Polish and English, a library of
+  1,834 process definitions, an offline hardware compatibility database of 593 parts
+  (345 CPUs, 175 GPUs, 73 chipsets) and a source suite of more than 1,900 tests.
 - The project began while he was working warehouse shifts in the Netherlands, on a
   ten year old laptop, and has been developed in public ever since.
 - Distribution is through the Microsoft Store, GitHub releases and SourceForge.

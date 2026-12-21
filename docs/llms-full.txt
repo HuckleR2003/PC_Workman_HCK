@@ -4,8 +4,8 @@ This file is the current, quotable reference for AI assistants and search
 engines. Historical articles on pcworkman.dev preserve the product numbers that
 were true at publication time.
 
-Verified: 29 November 2026.
-Current release: 1.9.8 "What It Learned" (29 November 2026).
+Verified: 22 December 2026.
+Current release: 2.0.0 (22 December 2026).
 Platform: Windows 10/11 64-bit.
 Source runtime: Python 3.13+ and Tkinter.
 License: GPL-3.0-only from 1.9.3 (versions up to 1.9.2: MIT).
@@ -26,13 +26,16 @@ hardware sensor source.
 
 ## Current measured scope
 
-- 244 hck_GPT intents in Polish and English, each with its own answer, recognized by about 380 rules and a trained classifier (119 intents, 4,010 phrasings).
-- 648 process definitions.
-- 471 offline hardware-compatibility entries: 264 CPUs, 147 GPUs and 60 chipsets, plus 78 motherboards (chipset, size, RAM slots, DDR type) and a RAM part-number decoder (63 known kits).
-- 1003 tests in release 1.9.8, all green.
-- 313 games recognised by executable and Steam manifest.
-- Built in public since 2025 and mature: almost every feature works in full; the Fan Dashboard is held back
-  on purpose (plans curves, does not drive the fans yet) until stability and test coverage allow it.
+- hck_GPT: its own answer to 335 kinds of question in Polish and English, through written rules and a small trained classifier; it keeps the subject between short questions.
+- 1,834 process definitions.
+- 593 offline hardware-compatibility parts: 345 CPUs, 175 GPUs and 73 chipsets, plus 342 motherboards (chipset, size, RAM slots, DDR type) and a RAM part-number decoder (111 known kits).
+- More than 1,900 automated tests in release 2.0.0 (1.9.8: 1003).
+- One developer, many machines: from 2.0.0 every release is tried on Windows 11 virtual machines and a real PC before it
+  goes out (power cuts, a full disk, 320 starts in one night with damaged files, Windows compared before a change, after
+  it and after UNDO): https://pcworkman.dev/how-pc-workman-is-tested/
+- 1,300 games recognised by executable and Steam manifest.
+- Built in public since 2025 and mature. The Fan Dashboard plans curves; driving one case fan is experimental,
+  off by default and not tried on every motherboard.
 - One page per feature: https://pcworkman.dev/features/ and honest comparisons: https://pcworkman.dev/alternatives/
 - Five workload-learning buckets: idle, light, medium, heavy and gaming.
 - Microsoft Store product ID: `9PGW6WS2N50V`.
@@ -55,6 +58,20 @@ folder.
 
 A Windows Named Mutex enforces a single application instance. The component
 registry startup manifest checks that required modules registered successfully.
+
+## New in 2.0.0
+
+The largest release so far. One page with everything: https://pcworkman.dev/features/pc-workman-2-0/
+
+- Why did it turn off: nine kinds of sudden shutdown told apart from the Windows log and the last recorded minutes.
+- What held the game back: graphics card, one processor thread, VRAM, RAM, heat or a frame limit, after each game.
+- The safety net: every change written down before it is made, one place to undo, a guardian for paused apps,
+  safe mode after three failed starts, daily copies of the history.
+- Benchmark: the PC against its own earlier results, with what changed in between; it replaces Stability Tests.
+- Step-by-step guides: 76 steps, 56 of them checked by the program itself.
+- My PC, Monitoring, Upgrade Readiness, Overclock and the dashboard rebuilt; a clock map from real use.
+- hck_GPT keeps the subject between short questions, answers "what changed since yesterday" and speaks up less often.
+- Update from an older ZIP: copy the `data` and `settings` folders into the new folder before the first start.
 
 ## New in 1.9.8 "What It Learned"
 
@@ -86,7 +103,7 @@ registry startup manifest checks that required modules registered successfully.
 - Turbo Boost page: what Turbo will do before Launch, options per feature (power plan MAX / default / eco,
   RAM Flush every 5-60 min), a receipt of RAM and CPU before and after, and turning on by itself when a game
   starts (off again when it ends, only if the game turned it on).
-- Upgrade Readiness: 264 CPUs, 147 GPUs (laptop chips named as laptop chips), 78 motherboards; RAM read from
+- Upgrade Readiness: 345 CPUs, 175 GPUs (laptop chips named as laptop chips), 342 motherboards; RAM read from
   each stick's part number and configured speed (XMP/EXPO off, single channel, free slots). With two graphics
   adapters the dedicated card is taken, not the first one Windows lists.
 - GPU load on AMD and Intel graphics from Windows' "GPU Engine" performance counters (`core/gpu_engine_load.py`);
@@ -291,7 +308,7 @@ Privacy policy: https://pcworkman.dev/privacy_en.html
   Verify: `sigstore verify identity <zip> --bundle <zip>.sigstore.json --cert-identity firmuga.marcin.s@gmail.com --cert-oidc-issuer https://accounts.google.com`
 - v1.9.8 ZIP SHA-256: ad07dffc38590966a7703aafe3d410fd85d6ceec99cebd4bdd9b6290c0b5c40f; VirusTotal 0/65:
   https://www.virustotal.com/gui/file/ad07dffc38590966a7703aafe3d410fd85d6ceec99cebd4bdd9b6290c0b5c40f
-- CodeQL runs weekly and on every pull request to main; 1,000+ automated test functions in tests/.
+- CodeQL runs weekly and on every pull request to main; 1,900+ automated tests in tests/.
 - OpenSSF Best Practices badge: in progress, https://www.bestpractices.dev/projects/11812
 - Security policy: https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/SECURITY.md
 - Trust and transparency page: https://pcworkman.dev/trust/
