@@ -23,7 +23,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="blog/series.css">
     <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
-    <link rel="stylesheet" href="/assets/css/security-hub.css?v=20261207">
+    <link rel="stylesheet" href="/assets/css/security-hub.css?v=20261222">
     <meta property="og:image" content="https://pcworkman.dev/assets/images/security/virustotal-1.9.8.webp">
     <meta property="og:site_name" content="PC Workman">
     <script type="application/ld+json">
@@ -34,7 +34,7 @@
       "name": "PC Workman Security Center",
       "description": "Where to download PC Workman safely, how releases are signed with Sigstore and scanned on VirusTotal, the security and privacy policies, supported versions and how to report a vulnerability.",
       "inLanguage": "en",
-      "dateModified": "2026-12-11T12:00:00+01:00",
+      "dateModified": "2026-12-22T00:00:00+01:00",
       "primaryImageOfPage": "https://pcworkman.dev/assets/images/security/virustotal-1.9.8.webp",
       "isPartOf": { "@type": "WebSite", "name": "PC Workman", "url": "https://pcworkman.dev/" },
       "publisher": { "@id": "https://pcworkman.dev/hck-labs/#organization" },
@@ -77,7 +77,7 @@
             <p class="sh-kicker">PC Workman Security Center</p>
             <h1>Safe to download.<br><span>Easy to check.</span></h1>
             <p class="sh-lead">PC Workman reads low-level system data and, when you ask, can change power plans, services and startup entries. Software with that kind of access should not ask for your trust. It should give you proof. Everything on this page links to a source you can open yourself.</p>
-            <p class="sh-updated">Last updated 7 December 2026 &middot; revision 2.0 &middot; latest release v1.9.8</p>
+            <p class="sh-updated">Last updated 22 December 2026 &middot; revision 2.1 &middot; latest release v1.9.8</p>
             <ul class="sh-status">
                 <li><a href="https://apps.microsoft.com/detail/9PGW6WS2N50V">Microsoft Store certified</a></li>
                 <li><a href="https://search.sigstore.dev/?logIndex=4287585754">Signed with Sigstore</a></li>
@@ -221,9 +221,10 @@ ad07dffc38590966a7703aafe3d410fd
         </div>
 
         <h2 id="release">What happens before every release</h2>
-        <p class="sh-sub">The same order every time, from v1.9.8 on.</p>
+        <p class="sh-sub">The same order every time. The trials on virtual machines joined it with 2.0.0.</p>
         <ol class="sh-flow">
-            <li><b>Tests</b>More than 1,000 automated tests, plus walking every page of the real window by hand.</li>
+            <li><b>Tests</b>More than 1,900 automated tests, plus walking every page of the real window by hand.</li>
+            <li><b>Virtual machines</b>Windows 11 machines where the finished program is broken on purpose: power cuts, a full disk, hundreds of starts, and every change taken back. <a href="/how-pc-workman-is-tested/">How it is tested</a>.</li>
             <li><b>Code scanning</b>CodeQL every week and on every pull request to main.</li>
             <li><b>Build and hash</b>One ZIP, one SHA-256, published in the release notes.</li>
             <li><b>Sign</b>Sigstore signature under a public identity, recorded in the public log.</li>
@@ -273,8 +274,9 @@ ad07dffc38590966a7703aafe3d410fd
                 <table>
                     <thead><tr><th>Version</th><th>Security updates</th></tr></thead>
                     <tbody>
-                        <tr><td>1.9.x (latest: 1.9.8)</td><td class="ok">Full, current release line</td></tr>
-                        <tr><td>1.8.x</td><td class="mid">Critical only, please upgrade</td></tr>
+                        <tr><td>2.0.x (latest: 2.0.0)</td><td class="ok">Full, current release line</td></tr>
+                        <tr><td>1.9.x</td><td class="mid">Critical only, please upgrade</td></tr>
+                        <tr><td>1.8.x</td><td class="no">End of life</td></tr>
                         <tr><td>&lt; 1.8</td><td class="no">End of life</td></tr>
                     </tbody>
                 </table>
@@ -289,6 +291,7 @@ ad07dffc38590966a7703aafe3d410fd
                 <tr><td>Microsoft Store</td><td class="ok">Listed since 1 July 2026</td><td><a href="https://apps.microsoft.com/detail/9PGW6WS2N50V">Store listing</a></td></tr>
                 <tr><td>Sigstore signature</td><td class="ok">v1.9.8, public identity, first signature January 2026</td><td><a href="https://search.sigstore.dev/?logIndex=4287585754">Rekor entry</a></td></tr>
                 <tr><td>VirusTotal</td><td class="ok">0/65, v1.9.8, 7 December 2026</td><td><a href="https://www.virustotal.com/gui/file/ad07dffc38590966a7703aafe3d410fd85d6ceec99cebd4bdd9b6290c0b5c40f">Report</a></td></tr>
+                <tr><td>Trials on virtual machines</td><td class="ok">From 2.0.0, before every release</td><td><a href="/how-pc-workman-is-tested/">How it is tested</a></td></tr>
                 <tr><td>CodeQL</td><td class="ok">Weekly and on every pull request</td><td><a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/.github/workflows/codeql.yml">Workflow</a></td></tr>
                 <tr><td>Private vulnerability reporting</td><td class="ok">Enabled on GitHub</td><td><a href="https://github.com/HuckleR2003/PC_Workman_HCK/security">Security tab</a></td></tr>
                 <tr><td>OpenSSF Best Practices</td><td class="mid">In progress (25%)</td><td><a href="https://www.bestpractices.dev/projects/11812">Project 11812</a></td></tr>

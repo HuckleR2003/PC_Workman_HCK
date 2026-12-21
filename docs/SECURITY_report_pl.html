@@ -23,7 +23,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="blog/series.css">
     <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
-    <link rel="stylesheet" href="/assets/css/security-hub.css?v=20261207">
+    <link rel="stylesheet" href="/assets/css/security-hub.css?v=20261222">
     <meta property="og:image" content="https://pcworkman.dev/assets/images/security/virustotal-1.9.8.webp">
     <meta property="og:site_name" content="PC Workman">
     <script type="application/ld+json">
@@ -34,7 +34,7 @@
       "name": "Centrum bezpieczeństwa PC Workmana",
       "description": "Skąd bezpiecznie pobrać PC Workmana, jak wydania są podpisywane Sigstore i skanowane w VirusTotal, zasady bezpieczeństwa i prywatności, wspierane wersje i jak zgłosić lukę.",
       "inLanguage": "pl",
-      "dateModified": "2026-12-11T12:00:00+01:00",
+      "dateModified": "2026-12-22T00:00:00+01:00",
       "primaryImageOfPage": "https://pcworkman.dev/assets/images/security/virustotal-1.9.8.webp",
       "isPartOf": { "@type": "WebSite", "name": "PC Workman", "url": "https://pcworkman.dev/" },
       "publisher": { "@id": "https://pcworkman.dev/hck-labs/#organization" },
@@ -77,7 +77,7 @@
             <p class="sh-kicker">Centrum bezpieczeństwa PC Workmana</p>
             <h1>Bezpieczny do pobrania.<br><span>Łatwy do sprawdzenia.</span></h1>
             <p class="sh-lead">PC Workman odczytuje niskopoziomowe dane systemu, a na twoją prośbę może zmienić plany zasilania, usługi i autostart. Program z takim dostępem nie powinien prosić o zaufanie. Powinien dać dowody. Wszystko na tej stronie prowadzi do źródła, które otworzysz sam.</p>
-            <p class="sh-updated">Ostatnia aktualizacja 7 grudnia 2026 &middot; wersja 2.0 &middot; najnowsze wydanie v1.9.8</p>
+            <p class="sh-updated">Ostatnia aktualizacja 22 grudnia 2026 &middot; wersja 2.1 &middot; najnowsze wydanie v1.9.8</p>
             <ul class="sh-status">
                 <li><a href="https://apps.microsoft.com/detail/9PGW6WS2N50V">Certyfikacja Microsoft Store</a></li>
                 <li><a href="https://search.sigstore.dev/?logIndex=4287585754">Podpis Sigstore</a></li>
@@ -221,9 +221,10 @@ ad07dffc38590966a7703aafe3d410fd
         </div>
 
         <h2 id="release">Co dzieje się przed każdym wydaniem</h2>
-        <p class="sh-sub">Za każdym razem w tej samej kolejności, od v1.9.8.</p>
+        <p class="sh-sub">Za każdym razem w tej samej kolejności. Próby na maszynach wirtualnych doszły z 2.0.0.</p>
         <ol class="sh-flow">
-            <li><b>Testy</b>Ponad 1000 automatycznych testów i przejście ręcznie po każdej stronie prawdziwego okna.</li>
+            <li><b>Testy</b>Ponad 1900 automatycznych testów i przejście ręcznie po każdej stronie prawdziwego okna.</li>
+            <li><b>Maszyny wirtualne</b>Komputery z Windows 11, na których celowo psujemy gotowy program: odcięty prąd, pełny dysk, setki startów i każda zmiana cofnięta. <a href="/how-pc-workman-is-tested/index_pl.html">Jak go testujemy</a>.</li>
             <li><b>Skan kodu</b>CodeQL co tydzień i przy każdym pull requeście do main.</li>
             <li><b>Build i suma</b>Jeden ZIP, jedna suma SHA-256, opublikowana w notatkach wydania.</li>
             <li><b>Podpis</b>Podpis Sigstore pod publiczną tożsamością, zapisany w publicznym rejestrze.</li>
@@ -273,8 +274,9 @@ ad07dffc38590966a7703aafe3d410fd
                 <table>
                     <thead><tr><th>Wersja</th><th>Poprawki bezpieczeństwa</th></tr></thead>
                     <tbody>
-                        <tr><td>1.9.x (najnowsza: 1.9.8)</td><td class="ok">Pełne, aktualna linia</td></tr>
-                        <tr><td>1.8.x</td><td class="mid">Tylko krytyczne, zaktualizuj</td></tr>
+                        <tr><td>2.0.x (najnowsza: 2.0.0)</td><td class="ok">Pełne, aktualna linia</td></tr>
+                        <tr><td>1.9.x</td><td class="mid">Tylko krytyczne, zaktualizuj</td></tr>
+                        <tr><td>1.8.x</td><td class="no">Koniec wsparcia</td></tr>
                         <tr><td>&lt; 1.8</td><td class="no">Koniec wsparcia</td></tr>
                     </tbody>
                 </table>
@@ -289,6 +291,7 @@ ad07dffc38590966a7703aafe3d410fd
                 <tr><td>Microsoft Store</td><td class="ok">W Sklepie od 1 lipca 2026</td><td><a href="https://apps.microsoft.com/detail/9PGW6WS2N50V">Strona w Sklepie</a></td></tr>
                 <tr><td>Podpis Sigstore</td><td class="ok">v1.9.8, publiczna tożsamość, pierwszy podpis w styczniu 2026</td><td><a href="https://search.sigstore.dev/?logIndex=4287585754">Wpis w Rekorze</a></td></tr>
                 <tr><td>VirusTotal</td><td class="ok">0/65, v1.9.8, 7 grudnia 2026</td><td><a href="https://www.virustotal.com/gui/file/ad07dffc38590966a7703aafe3d410fd85d6ceec99cebd4bdd9b6290c0b5c40f">Raport</a></td></tr>
+                <tr><td>Próby na maszynach wirtualnych</td><td class="ok">Od 2.0.0, przed każdym wydaniem</td><td><a href="/how-pc-workman-is-tested/index_pl.html">Jak go testujemy</a></td></tr>
                 <tr><td>CodeQL</td><td class="ok">Co tydzień i przy każdym pull requeście</td><td><a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/.github/workflows/codeql.yml">Workflow</a></td></tr>
                 <tr><td>Prywatne zgłaszanie luk</td><td class="ok">Włączone na GitHubie</td><td><a href="https://github.com/HuckleR2003/PC_Workman_HCK/security">Zakładka Security</a></td></tr>
                 <tr><td>OpenSSF Best Practices</td><td class="mid">W toku (25%)</td><td><a href="https://www.bestpractices.dev/projects/11812">Projekt 11812</a></td></tr>
