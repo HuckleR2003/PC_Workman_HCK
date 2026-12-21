@@ -109,13 +109,11 @@ class FansUsageStatsPage:
     # ── Layout ───────────────────────────────────────────────────────────────
     def _build_page(self):
         header = tk.Frame(self.parent, bg=self.COLORS["bg"])
-        header.pack(fill="x", padx=20, pady=(15, 5))
-        tk.Label(header, text="USAGE STATISTICS", font=(_HDR, 16, "bold"),
-                 bg=self.COLORS["bg"], fg=self.COLORS["text"]).pack(side="left")
+        header.pack(fill="x", padx=20, pady=(6, 0))
         tk.Label(header, text=_t("fan_control.usage_subtitle",
                                  "Measured fan speed over time"),
                  font=(_BODY, 10), bg=self.COLORS["bg"],
-                 fg=self.COLORS["text_muted"]).pack(side="left", padx=(15, 0))
+                 fg=self.COLORS["text_muted"]).pack(side="left")
 
         self._selector_host = tk.Frame(self.parent, bg=self.COLORS["bg"])
         self._selector_host.pack(fill="x")

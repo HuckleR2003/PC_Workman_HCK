@@ -100,14 +100,11 @@ class FansHardwarePage:
     # ── Layout ───────────────────────────────────────────────────────────────
     def _build_page(self):
         header = tk.Frame(self.parent, bg=self.COLORS["bg"])
-        header.pack(fill="x", padx=20, pady=(15, 4))
-        tk.Label(header, text=_t("nav.fan_control_hardware", "FANS - Hardware Info"),
-                 font=(_HDR, 16, "bold"), bg=self.COLORS["bg"],
-                 fg=self.COLORS["text"]).pack(side="left")
+        header.pack(fill="x", padx=20, pady=(6, 0))
         self._subtitle = tk.Label(header, text="", font=(_BODY, 10),
                                   bg=self.COLORS["bg"],
                                   fg=self.COLORS["text_muted"])
-        self._subtitle.pack(side="left", padx=(15, 0))
+        self._subtitle.pack(side="left")
 
         self._body = tk.Frame(self.parent, bg=self.COLORS["bg"])
         self._body.pack(fill="both", expand=True)
@@ -132,6 +129,7 @@ class FansHardwarePage:
             note=_t("fan_control.no_sensor_note",
                     "Until then this page stays empty."),
             accent=self.COLORS["accent_orange"], bg=self.COLORS["bg"])
+        es.pack_configure(expand=False, fill="x", pady=(8, 0))
         tk.Label(es.extra, text=_t("fan_control.measured_now",
                                    "Measured right now").upper(),
                  font=(_BODY, 8, "bold"), bg=es.panel_bg,
@@ -140,6 +138,11 @@ class FansHardwarePage:
         self._temp_row.pack(fill="x", pady=(3, 0))
         self._panel_bg = es.panel_bg
         self._fill_temps()
+        # the steps to a real reading, checked by themselves (2026-12-19: the
+        # page said what is missing and left the rest empty)
+        from ui.components.fan_rpm_guide import build_rpm_guide
+        guide = build_rpm_guide(self._body, large=True)
+        guide.pack(fill="x", padx=20, pady=(8, 0))
 
     def _fill_temps(self):
         row = getattr(self, "_temp_row", None)
