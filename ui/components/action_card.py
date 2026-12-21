@@ -193,15 +193,41 @@ class ActionCard:
 
         self.admin_block = p.get("needs_admin") and not self.ga._backend.is_admin()
         if self.admin_block:
-            tk.Label(self.body, text=_t("Ta zmiana wymaga uruchomienia PC Workman jako administrator (Ustawienia).",
-                                        "This change needs PC Workman running as administrator (Settings)."),
+            tk.Label(self.body, text=_t("Ta zmiana wymaga uruchomienia PC Workman jako administrator.",
+                                        "This change needs PC Workman running as administrator."),
+                     font=(_BODY, 8), bg=BG, fg=AMBER, wraplength=self.W - 40, justify="left").pack(fill="x", padx=16, pady=(6, 0))
+            from ui.components import admin_button
+            ab = admin_button.add(self.body, "services_manager" if p.get("kind") == "service" else "startup_manager")
+            if ab is not None:
+                ab.pack(anchor="w", padx=16, pady=(6, 0))
+
+        # The Store version cannot change a registry startup entry: Windows keeps
+        # the package's registry writes private. Say so, and open Windows' own
+        # switch instead of an "I agree" that would change nothing (2026-11-30).
+        store_block = bool(p.get("store_blocked"))
+        if store_block:
+            tk.Label(self.body, text=_t(
+                "W wersji ze Sklepu Windows nie pozwala aplikacji zmienić tego wpisu autostartu. "
+                "Wyłączysz go jednym kliknięciem w Menedżerze zadań, na karcie Aplikacje autostartu.",
+                "In the Store version Windows does not let an app change this startup entry. "
+                "You turn it off with one click in Task Manager, on the Startup apps tab."),
                      font=(_BODY, 8), bg=BG, fg=AMBER, wraplength=self.W - 40, justify="left").pack(fill="x", padx=16, pady=(6, 0))
 
         btns = tk.Frame(self.body, bg=BG)
         btns.pack(fill="x", padx=16, pady=10)
-        can = p.get("enabled", True) and not self.admin_block
-        self._btn(btns, _t("Zgadzam się", "I agree"), GREEN if can else "#374151", "#06210f" if can else MUTED,
-                  self._agree if can else None).pack(side="left")
+        can = p.get("enabled", True) and not self.admin_block and not store_block
+        if store_block:
+            def _open_tm():
+                try:
+                    from utils.install_kind import open_task_manager_startup
+                    open_task_manager_startup()
+                except Exception:
+                    pass
+            self._btn(btns, _t("Otwórz autostart Windows", "Open Windows startup apps"), GREEN, "#06210f",
+                      _open_tm).pack(side="left")
+        else:
+            self._btn(btns, _t("Zgadzam się", "I agree"), GREEN if can else "#374151", "#06210f" if can else MUTED,
+                      self._agree if can else None).pack(side="left")
         self._btn(btns, _t("Nie teraz", "Not now"), "#1f2937", TEXT, self._close).pack(side="left", padx=6)
         if self.on_more:
             self._btn(btns, _t("Opowiedz więcej", "Tell me more"), "#1f2937", VIOLET, self._more).pack(side="left")
@@ -273,7 +299,12 @@ class ActionCard:
         else:
             msg = _t("Windows nie pozwolił na zmianę. Uruchom PC Workman jako administrator i spróbuj ponownie.",
                      "Windows did not allow the change. Run PC Workman as administrator and try again.") \
-                if rec.get("error") == "admin" else _t("Zmiana się nie zapisała. Nic nie zostało zmienione.",
+                if rec.get("error") == "admin" else _t(
+                    "W wersji ze Sklepu Windows nie pozwala aplikacji zmienić tego wpisu. Nic nie zostało zmienione: "
+                    "wyłącz go w Menedżerze zadań, na karcie Aplikacje autostartu.",
+                    "In the Store version Windows does not let an app change this entry. Nothing was changed: "
+                    "turn it off in Task Manager, on the Startup apps tab.") \
+                if rec.get("error") == "store" else _t("Zmiana się nie zapisała. Nic nie zostało zmienione.",
                                                        "The change was not saved. Nothing was changed.")
         tk.Label(self.body, text=msg, font=(_BODY, 9), bg=BG, fg=TEXT, wraplength=self.W - 40,
                  justify="left").pack(fill="x", padx=16)

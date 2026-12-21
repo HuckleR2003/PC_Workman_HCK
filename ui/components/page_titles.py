@@ -3,8 +3,7 @@
 The test build showed the older pages with English headers under a Polish
 interface ("Startup Manager", "SERVICES MANAGER", "FAN DASHBOARD",
 "FIRST SETUP & DRIVERS"...), next to the new pages with Polish banners. The
-names follow the sidebar: Menedżer Autostartu, Menedżer Usług, Kontrola
-wentylatorów, Konfiguracja i sterowniki. OVERCLOCK and Upgrade Readiness
+names follow the sidebar: Wentylatory, Sterowniki i start (2026-12-18). OVERCLOCK and Upgrade Readiness
 stay feature names in both languages, as in the sidebar and hck_GPT.
 
     title(key) -> (title, subtitle)      text(key) -> one string
@@ -17,9 +16,9 @@ _TITLES = {
     "services_manager": {"pl": ("MENEDŻER USŁUG", "Usługi Windows i profile TURBO"),
                          "en": ("SERVICES MANAGER", "Windows services & TURBO profiles")},
     "services_inner":   {"pl": ("Menedżer Usług", ""), "en": ("Services Manager", "")},
-    "fan_control":      {"pl": ("KONTROLA WENTYLATORÓW", "Centrum chłodzenia i profile"),
+    "fan_control":      {"pl": ("WENTYLATORY", "Centrum chłodzenia i profile"),
                          "en": ("FAN DASHBOARD", "Cooling control center & profiles")},
-    "fan_overlay":      {"pl": ("KONTROLA WENTYLATORÓW", "Profile chłodzenia i krzywe temperatur"),
+    "fan_overlay":      {"pl": ("WENTYLATORY", "Profile chłodzenia i krzywe temperatur"),
                          "en": ("FAN CONTROL", "Cooling profiles & temperature curves")},
     "fans_hw_usage":    {"pl": ("WENTYLATORY: SPRZĘT I UŻYCIE", "Czujniki, wentylatory i ich praca w czasie"),
                          "en": ("FANS - HARDWARE & USAGE", "Sensors, fan monitoring & intensity over time")},
@@ -27,11 +26,17 @@ _TITLES = {
                          "en": ("FANS - HARDWARE", "Real-time fan monitoring")},
     "fans_usage_stats": {"pl": ("STATYSTYKI WENTYLATORÓW", "Praca wentylatorów w czasie"),
                          "en": ("FAN STATISTICS", "Fan intensity over time")},
-    "overclock":        {"pl": ("OVERCLOCK", "Headroom Lab: co ogranicza Twoje zegary"),
-                         "en": ("OVERCLOCK", "Headroom Lab - what limits your clocks")},
+    "overclock":        {"pl": ("OVERCLOCK", "Co trzyma Twoje zegary i co możesz z tym zrobić"),
+                         "en": ("OVERCLOCK", "What holds your clocks and what you can do about it")},
+    "benchmark":        {"pl": ("BENCHMARK", "Ten komputer na tle samego siebie"),
+                         "en": ("BENCHMARK", "This PC against itself")},
+    "debug_center":     {"pl": ("CENTRUM DEBUGOWANIA", "Wymyślone kłopoty, prawdziwe zasady programu"),
+                         "en": ("DEBUG CENTRE", "Made-up trouble, the real rules of the program")},
     "upgrade_readiness": {"pl": ("UPGRADE READINESS", "Czy ta część pasuje do tego komputera? Sprawdzenie offline"),
                           "en": ("UPGRADE READINESS", "Will that part fit this PC? Offline compatibility check")},
-    "first_setup":      {"pl": ("KONFIGURACJA I STEROWNIKI", "gotowość systemu  ·  stan sterowników  ·  autostart"),
+    "driver_center":    {"pl": ("CENTRUM STEROWNIKÓW", "Windows Update  ·  karta graficzna  ·  płyta główna"),
+                         "en": ("DRIVER CENTER", "Windows Update  ·  graphics card  ·  motherboard")},
+    "first_setup":      {"pl": ("STEROWNIKI I START", "gotowość systemu  ·  stan sterowników  ·  autostart"),
                          "en": ("FIRST SETUP & DRIVERS", "system readiness  ·  driver health  ·  startup control")},
     "sensors":          {"pl": ("MONITORING & LEARNING", "Temperatury · Nauka · Alerty"),
                          "en": ("MONITORING & LEARNING", "Temperatures · Learning · Alerts")},

@@ -1,9 +1,12 @@
 """
 List of changes  -  what was changed on this PC, with a way back (2026-11-22)
 
-Two tabs:
+Three tabs:
   * hck_GPT suggestions: every decision taken on hck_GPT's card, newest
     first, with the date and a big red UNDO while it is in effect;
+  * Right now: everything PC Workman changed for a while (paused and slowed
+    apps, services stopped by TURBO, the power plan), with one button that
+    puts all of it back (core/change_journal.py);
   * Disabled at startup: every startup entry that is off, however it was
     switched off (hck_GPT, PC Workman's Startup Manager, Task Manager or
     Windows Settings), with "Turn back on".
@@ -17,6 +20,7 @@ import time
 import tkinter as tk
 
 from utils.fonts import UI as _BODY, HDR as _HDR, MONO as _MONO
+from utils.win_tools import win_tool
 
 BG = "#0a0e14"
 PANEL = "#111722"
@@ -80,7 +84,8 @@ class ChangesWindow:
         tabs = tk.Frame(self.w, bg=BG)
         tabs.pack(fill="x", padx=14)
         self.tab_btn = {}
-        for key, text in (("gpt", _t("Sugestie hck_GPT", "hck_GPT suggestions")),
+        for key, text in (("now", _t("Teraz zmienione", "Changed right now")),
+                          ("gpt", _t("Sugestie hck_GPT", "hck_GPT suggestions")),
                           ("startup", _t("Wyłączone w autostarcie", "Disabled at startup"))):
             b = tk.Label(tabs, text=text, font=(_BODY, 9, "bold"), padx=12, pady=5, cursor="hand2")
             b.pack(side="left", padx=(0, 4))
@@ -92,7 +97,8 @@ class ChangesWindow:
         mid = tk.Frame(self.w, bg=BG)
         mid.pack(fill="both", expand=True, padx=14, pady=(0, 12))
         self.cv = tk.Canvas(mid, bg=BG, highlightthickness=0)
-        sb = tk.Scrollbar(mid, orient="vertical", command=self.cv.yview)
+        from ui.components.slim_scroll import SlimScroll
+        sb = SlimScroll(mid, self.cv.yview, bg=self.cv.cget("bg"))
         self.body = tk.Frame(self.cv, bg=BG)
         win = self.cv.create_window((0, 0), window=self.body, anchor="nw")
         self.cv.bind("<Configure>", lambda e=None: self.cv.itemconfigure(
@@ -113,6 +119,8 @@ class ChangesWindow:
             c.destroy()
         if tab == "gpt":
             self._gpt()
+        elif tab == "now":
+            self._now()
         else:
             tk.Label(self.body, text=self._t("Czytam autostart…", "Reading startup…"), font=(_BODY, 9),
                      bg=BG, fg=MUTED).pack(anchor="w")
@@ -183,6 +191,71 @@ class ChangesWindow:
                 "Could not undo. Run PC Workman as administrator and try again."), parent=self.w)
         self.show("gpt")
 
+    # ── changed for a while ───────────────────────────────────────────────────
+    def _now(self):
+        from core import undo_all
+        _t = self._t
+        items = undo_all.open_changes()
+        self.note.config(text=_t(
+            "To, co PC Workman zmienił na chwilę i sam przywróci: wstrzymane i spowolnione programy, usługi "
+            "zatrzymane przez TURBO, plan zasilania. Możesz cofnąć wszystko od razu, TURBO też się wtedy wyłączy.",
+            "What PC Workman changed for a while and puts back by itself: paused and slowed apps, services TURBO "
+            "stopped, the power plan. You can undo all of it at once; TURBO goes off too."))
+        if not items:
+            tk.Label(self.body, text=_t("Nic. Windows jest dokładnie taki, jak go ustawiono.",
+                                        "Nothing. Windows is exactly as it was set."),
+                     font=(_BODY, 9), bg=BG, fg=MUTED).pack(anchor="w", pady=10)
+            return
+        bar = tk.Frame(self.body, bg=BG)
+        bar.pack(fill="x", pady=(0, 6))
+        b = tk.Label(bar, text=_t("Cofnij wszystko", "Undo everything"), font=(_BODY, 10, "bold"), bg=RED,
+                     fg="#ffffff", padx=16, pady=5, cursor="hand2")
+        b.pack(side="left")
+        b.bind("<Button-1>", lambda e=None: self._undo_all(b))
+        for i, it in enumerate(items):
+            bg = PANEL if i % 2 == 0 else ROW2
+            row = tk.Frame(self.body, bg=bg)
+            row.pack(fill="x", pady=1)
+            tk.Label(row, text=time.strftime("%d.%m %H:%M", time.localtime(it["ts"])), font=(_MONO, 8), bg=bg,
+                     fg=MUTED, width=12, anchor="w").pack(side="left", padx=(8, 4), pady=6)
+            col = tk.Frame(row, bg=bg)
+            col.pack(side="left", fill="x", expand=True)
+            name = it["label"] + (f"  ×{it['count']}" if it["count"] > 1 else "")
+            tk.Label(col, text=name, font=(_BODY, 10, "bold"), bg=bg, fg=TEXT, anchor="w").pack(fill="x")
+            what = {"paused": _t("wstrzymany", "paused"), "slowed": _t("spowolniony", "slowed down"),
+                    "service": _t("usługa zatrzymana", "service stopped"),
+                    "power": _t("plan zasilania zmieniony przez TURBO", "power plan changed by TURBO")}[it["what"]]
+            if it["needs_admin"]:
+                what += _t(" · cofnięcie wymaga administratora", " · undoing needs administrator")
+            tk.Label(col, text=what, font=(_BODY, 8), bg=bg, fg=AMBER if it["needs_admin"] else MUTED,
+                     anchor="w").pack(fill="x")
+
+    def _undo_all(self, btn):
+        from core import undo_all
+        btn.unbind("<Button-1>")
+        btn.config(text=self._t("Cofam…", "Undoing…"), bg="#1f2937")
+        box = {}
+        threading.Thread(target=lambda: box.setdefault("left", undo_all.run()), daemon=True).start()
+
+        def _poll():
+            try:
+                if not self.w.winfo_exists():
+                    return
+            except Exception:
+                return
+            if "left" not in box:
+                self.w.after(120, _poll)
+                return
+            if self.tab == "now":
+                self.show("now")
+                if box["left"]:
+                    self.note.config(text=self._t(
+                        f"Nie wszystko się udało, zostało: {box['left']}. Usługi Windows "
+                        "przywraca tylko programowi uruchomionemu jako administrator.",
+                        f"Not everything worked, left: {box['left']}. Windows lets only a program run as "
+                        "administrator start services again."))
+        _poll()
+
     # ── every disabled startup entry ──────────────────────────────────────────
     def _startup(self, items):
         _t = self._t
@@ -229,7 +302,7 @@ class ChangesWindow:
         try:
             import subprocess
             if os.path.exists(p):
-                subprocess.Popen(["explorer", "/select,", p])
+                subprocess.Popen([win_tool("explorer"), "/select,", p])
             else:
                 os.makedirs(os.path.dirname(p), exist_ok=True)
                 os.startfile(os.path.dirname(p))

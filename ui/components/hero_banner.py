@@ -32,23 +32,37 @@ def mix(c1: str, c2: str, t: float) -> str:
     return "#%02x%02x%02x" % tuple(int(a[k] + (b[k] - a[k]) * t) for k in range(3))
 
 
+def _gradient(width: int, height: int, stops, bg: str, strength: float):
+    """The gradient as one picture."""
+    from PIL import Image
+    rgb = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in stops]
+    n = 90
+    strip = Image.new("RGB", (n, 1))
+    for x in range(n):
+        seg = x / (n - 1) * (len(rgb) - 1)
+        k = min(int(seg), len(rgb) - 2)
+        strip.putpixel((x, 0), tuple(int(p + (q - p) * (seg - k)) for p, q in zip(rgb[k], rgb[k + 1])))
+    fade = Image.new("L", (1, height))
+    for y in range(height):
+        fade.putpixel((0, y), int(255 * (strength * (1 - y / height) ** 1.6 + 0.05)))
+    back = Image.new("RGB", (width, height), bg)
+    return Image.composite(strip.resize((width, height), Image.BILINEAR), back, fade.resize((width, height)))
+
+
 def paint_gradient(cv, width: int, height: int, stops, bg: str = BG,
                    strength: float = 0.56) -> None:
-    """Horizontal gradient through `stops`, faded into `bg` downwards."""
-    steps = 90
-    rows = 24
-    for i in range(steps):
-        t = i / (steps - 1)
-        seg = t * (len(stops) - 1)
-        k = min(int(seg), len(stops) - 2)
-        col = mix(stops[k], stops[k + 1], seg - k)
-        x0 = int(width * i / steps)
-        x1 = int(width * (i + 1) / steps) + 1
-        for j in range(rows):
-            f = strength * (1 - j / rows) ** 1.6 + 0.05
-            y0 = int(height * j / rows)
-            y1 = int(height * (j + 1) / rows) + 1
-            cv.create_rectangle(x0, y0, x1, y1, outline="", fill=mix(bg, col, f))
+    """Horizontal gradient through `stops`, faded into `bg` downwards. One
+    picture (2026-12-19): 2160 rectangles took up to 3 s next to a busy thread."""
+    key = (width, height, tuple(stops), bg, strength)
+    if getattr(cv, "_hero_key", None) != key:
+        try:
+            from PIL import ImageTk
+            cv._hero_img = ImageTk.PhotoImage(_gradient(width, height, stops, bg, strength), master=cv)
+        except Exception:
+            cv._hero_img = None
+        cv._hero_key = key
+    if cv._hero_img is not None:
+        cv.create_image(0, 0, image=cv._hero_img, anchor="nw")
     cv.create_line(0, height - 1, width, height - 1, fill=BORDER)
 
 
@@ -139,14 +153,24 @@ def hero_banner(parent, title: str, subtitle: str = "", stops=None,
 
     def _paint():
         w = cv.winfo_width()
-        if w < 50:
-            return                      # not laid out yet; <Configure> follows
+        if w < 50 or w == busy.get("w"):
+            return                      # not laid out yet, or drawn already
+        busy["w"] = w
         cv.delete("all")
-        paint_gradient(cv, w, height, stops, bg)
-        right = 0
+        right = bw + 40 if made else 0
+        # a subtitle of two or three lines (Polish, a narrow window) makes the
+        # banner higher instead of losing its last line (2026-12-18)
+        tall = height
+        if subtitle:
+            probe = cv.create_text(34, 76 + (16 if crumbs else 0), anchor="nw", text=subtitle,
+                                   font=(_UI, 10), width=max(240, w - right - 70))
+            tall = max(height, (cv.bbox(probe) or (0, 0, 0, 0))[3] + 10)
+            cv.delete(probe)
+        if int(float(cv.cget("height"))) != tall:
+            cv.config(height=tall)
+        paint_gradient(cv, w, tall, stops, bg)
         if made:
-            right = bw + 40
-            cv.create_window(w - 28, height // 2 + (8 if crumbs else 0), window=holder,
+            cv.create_window(w - 28, tall // 2 + (8 if crumbs else 0), window=holder,
                              anchor="e")
         dy = 0
         if crumbs:

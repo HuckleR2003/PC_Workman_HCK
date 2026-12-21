@@ -1,15 +1,14 @@
 """ui.components.process_ref - one way to point at a process (2026-11-20).
 
-There were three process tooltips (ui/components/process_tooltip.py,
-hck_gpt/tooltip.py and one inside yourpc_page.py) and Activity Memory had
-none. Every list of processes now uses this:
+There were three process tooltips and Activity Memory had none. Every list of
+processes, and since 2026-12-12 every startup entry, uses this:
 
     process_ref.bind([row, name_label, value_label], "opera.exe", win)
 
   hover         the row turns a dark lime-to-violet tint and, after a short
-                pause, a card shows what the process is (process library)
-                and how it lives here (recorded history: every day for N
-                days, N of the last 7)
+                pause, a card says what the program is, whether you need it
+                (core/what_is.py, the same words everywhere) and how it
+                lives here (recorded history: N of the last 7 days)
   click         opens the Process Center on that process (one click since
                 2026-11-28; it used to take two within 2 s, with a note
                 "Click twice to open the Process Center", and Marcin found
@@ -34,9 +33,11 @@ HINT_ACCENT = "#a3e635"
 
 SHOW_DELAY_MS = 350
 
+LEVEL_COL = {"keep": "#93c5fd", "fine": "#34d399", "off": "#fbbf24", "warn": "#f87171", "unknown": MUTED}
+
 _TXT = {
-    "unknown": {"pl": "Nie ma go jeszcze w bazie procesów.", "en": "Not in the process library yet."},
     "here": {"pl": "Na tym komputerze: ", "en": "On this PC: "},
+    "click": {"pl": "Kliknij, by otworzyć Centrum procesów", "en": "Click to open the Process Center"},
 }
 
 
@@ -58,37 +59,22 @@ def _blend(c1: str, c2: str, k: float) -> str:
     return "#%02x%02x%02x" % tuple(int(x + (y - x) * k) for x, y in zip(a, b))
 
 
-def card_lines(process_name: str) -> tuple[str, list[str]]:
-    """(title, lines) for the hover card. Kept apart from Tk for tests."""
-    title = process_name
-    lines: list[str] = []
-    try:
-        from hck_gpt.process_library import process_library
-        info = process_library.get_process_info(process_name)
-    except Exception:
-        info = None
-    if info:
-        title = info.get("name") or process_name
-        vendor = info.get("vendor")
-        if vendor:
-            lines.append(vendor)
-        if info.get("description"):
-            lines.append(info["description"])
-        tail = []
-        if info.get("typical_cpu"):
-            tail.append(f"CPU {info['typical_cpu']}")
-        if info.get("typical_ram"):
-            tail.append(f"RAM {info['typical_ram']}")
-        if tail:
-            lines.append("  ·  ".join(tail))
-    else:
-        lines.append(_tx("unknown"))
+def card_lines(process_name: str, extra: str = "", **about) -> tuple[str, list[tuple[str, str]]]:
+    """(title, [(text, color)]) for the card: who made it, what it is, whether
+    you need it, how it lives here. Kept apart from Tk for tests. `about` goes
+    to core.what_is.look (path, label)."""
+    from core.what_is import look
+    c = look(process_name, lang=_lang(), **about)
+    lines = [(c["vendor"], MUTED), (c["what"], TEXT), (c["verdict"], LEVEL_COL[c["level"]])]
     try:
         from core.process_history import presence, describe
-        lines.append(_tx("here") + describe(presence(process_name), _lang()))
+        seen = presence(process_name)
+        if seen.get("first_seen"):
+            lines.append((_tx("here") + describe(seen, _lang()), MUTED))
     except Exception:
         pass
-    return title, lines
+    lines.append((extra, MUTED))
+    return c["title"], [(t, col) for t, col in lines if t]
 
 
 class _Card:
@@ -97,9 +83,9 @@ class _Card:
     win = None
 
     @classmethod
-    def show(cls, anchor, process_name, x_root, y_root):
+    def show(cls, anchor, process_name, x_root, y_root, extra="", **about):
         cls.hide()
-        title, lines = card_lines(process_name)
+        title, lines = card_lines(process_name, extra, **about)
         top = tk.Toplevel(anchor)
         top.wm_overrideredirect(True)
         try:
@@ -110,21 +96,22 @@ class _Card:
         edge.pack(fill="x")
         body = tk.Frame(top, bg=CARD_BG, padx=12, pady=8)
         body.pack(fill="both")
-        tk.Label(body, text=title, font=(_BODY, 9, "bold"), bg=CARD_BG, fg=TEXT,
-                 anchor="w").pack(fill="x")
-        tk.Label(body, text=process_name, font=(_MONO, 7), bg=CARD_BG, fg=MUTED,
-                 anchor="w").pack(fill="x", pady=(0, 4))
-        for ln in lines:
-            tk.Label(body, text=ln, font=(_BODY, 8), bg=CARD_BG, fg=TEXT, anchor="w",
-                     justify="left", wraplength=320).pack(fill="x")
+        tk.Label(body, text=title, font=(_BODY, 10, "bold"), bg=CARD_BG, fg=TEXT,
+                 anchor="w", justify="left", wraplength=320).pack(fill="x")
+        if process_name and process_name.lower() != title.lower():
+            tk.Label(body, text=process_name[:60], font=(_MONO, 7), bg=CARD_BG, fg=MUTED,
+                     anchor="w").pack(fill="x", pady=(0, 4))
+        for text, col in lines:
+            tk.Label(body, text=text, font=(_BODY, 8), bg=CARD_BG, fg=col, anchor="w",
+                     justify="left", wraplength=320).pack(fill="x", pady=(2, 0))
         top.update_idletasks()
-        w = top.winfo_reqwidth()
+        w, h = top.winfo_reqwidth(), top.winfo_reqheight()
         for i in range(0, w, 4):
             edge.create_rectangle(i, 0, i + 4, 3, outline="",
                                   fill=_blend(ACCENT_FROM, ACCENT_TO, i / max(w, 1)))
-        sw = top.winfo_screenwidth()
-        x = min(x_root + 18, sw - w - 8)
-        top.wm_geometry(f"+{x}+{y_root + 14}")
+        x, y = place(x_root, y_root, w, h, top.winfo_vrootx(), top.winfo_vrooty(),
+                     top.winfo_vrootwidth() or top.winfo_screenwidth(), top.winfo_vrootheight() or top.winfo_screenheight())
+        top.wm_geometry(f"+{x}+{y}")
         cls.win = top
 
     @classmethod
@@ -135,6 +122,47 @@ class _Card:
             except Exception:
                 pass
             cls.win = None
+
+
+def place(x_root, y_root, w, h, left, top, width, height) -> tuple[int, int]:
+    """Right and below the pointer, or on the other side where it would leave
+    the screen. The pointer is never under the card (it would flicker)."""
+    x = x_root + 18 if x_root + 18 + w <= left + width - 8 else x_root - w - 12
+    y = y_root + 14 if y_root + 14 + h <= top + height - 8 else y_root - h - 10
+    return max(x, left + 4), max(y, top + 4)
+
+
+def tip(widgets, process_name, extra="", **about) -> None:
+    """Only the card, for rows with a hover and a click of their own (Startup
+    Manager, the mini monitor, names in the chat). process_name may be a
+    function."""
+    name_of = process_name if callable(process_name) else (lambda: process_name)
+    widgets = [w for w in widgets if w is not None]
+    if not widgets:
+        return
+    row, state = widgets[0], {"after": None}
+
+    def _stop(e=None):
+        if state["after"]:
+            try:
+                row.after_cancel(state["after"])
+            except Exception:
+                pass
+            state["after"] = None
+        _Card.hide()
+
+    def _enter(e=None):
+        _stop()
+        name = name_of()
+        if not name and not about.get("label"):
+            return
+        x, y = (e.x_root, e.y_root) if e is not None else (row.winfo_rootx(), row.winfo_rooty())
+        state["after"] = row.after(SHOW_DELAY_MS, lambda: _Card.show(row, name, x, y, extra, **about))
+    for w in widgets:
+        w.bind("<Enter>", _enter, add="+")
+        w.bind("<Leave>", _stop, add="+")
+        w.bind("<ButtonPress>", _stop, add="+")
+    row.bind("<Destroy>", lambda e=None: _stop() if e is None or e.widget is row else None, add="+")
 
 
 def _center(win):
@@ -176,7 +204,8 @@ def bind(widgets, process_name, win=None) -> None:
         if not name:
             return
         x, y = (e.x_root, e.y_root) if e is not None else (row.winfo_rootx(), row.winfo_rooty())
-        state["after"] = row.after(SHOW_DELAY_MS, lambda: _Card.show(row, name, x, y))
+        hint = _tx("click") if _center(win) else ""
+        state["after"] = row.after(SHOW_DELAY_MS, lambda: _Card.show(row, name, x, y, hint))
 
     def _leave(e=None):
         # leaving a child into its own row is not leaving the row

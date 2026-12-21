@@ -24,6 +24,7 @@ import tkinter as tk
 from tkinter import messagebox
 
 from utils.fonts import UI as _BODY, MONO as _MONO
+from utils.win_tools import win_tool
 
 BG = "#0a0e14"
 SIDE = "#0f141c"
@@ -107,7 +108,7 @@ def show_in_explorer(path: str) -> None:
     try:
         import subprocess
         if os.path.exists(path):
-            subprocess.Popen(["explorer", "/select,", path])
+            subprocess.Popen([win_tool("explorer"), "/select,", path])
         elif os.path.isdir(os.path.dirname(path)):
             os.startfile(os.path.dirname(path))
     except Exception:

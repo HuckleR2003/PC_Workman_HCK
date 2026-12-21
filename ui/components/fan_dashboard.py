@@ -1,6 +1,7 @@
 """Fan dashboard UI and controls."""
 
 from utils.fonts import UI as _FONT_UI, HDR as _FONT_HDR, HEAVY as _FONT_HEAVY, LIGHT as _FONT_LIGHT  # noqa: F401
+import re
 import tkinter as tk
 from tkinter import ttk, messagebox
 import math
@@ -8,6 +9,15 @@ import time
 from typing import List, Tuple, Optional, Dict, Callable
 import json
 import os
+
+
+def _L(pl: str, en: str) -> str:
+    """Polish or English by the interface language (2026-12-06, audit 2.0 K10)."""
+    try:
+        from utils.i18n import get_lang
+        return en if get_lang() == "en" else pl
+    except Exception:
+        return en
 
 # ── Font system ────────────────────────────────────────────────────────────────
 try:
@@ -29,6 +39,8 @@ except ImportError:
     Image = None
     ImageTk = None
 
+PAGE, CARD, CHIP = "#0b0e16", "#101624", "#1c2536"
+
 # Import base classes
 from ui.components.fan_curve_editor import FanCurvePoint
 
@@ -45,6 +57,12 @@ try:
 except Exception:                                   # pragma: no cover
     def _t(key, default=None, **kw):
         return default if default is not None else key
+
+
+def _part_name(name) -> str:
+    """'12th Gen Intel(R) Core(TM) i5-12400F' -> 'Core i5-12400F', 'NVIDIA GeForce RTX 3050' -> 'GeForce RTX 3050'."""
+    s = re.sub(r"(?i)\((r|tm)\)|\b\d+th gen\b|\b(nvidia|intel|amd)\b|\bcpu\b.*|@.*|\d+-core.*", "", str(name or ""))
+    return " ".join(s.split())[:24]
 
 
 class FanData:
@@ -126,9 +144,10 @@ class CompactFanCurveGraph(tk.Canvas):
     def __init__(self, parent, width=550, height=170, on_curve_change=None,
                  get_max_rpm=None, get_min_pct=None, get_set_rpm=None,
                  on_ai_consult=None):
-        super().__init__(parent, bg="#0b0e1a", width=width, height=height,
-                         highlightthickness=1, highlightbackground="#1d2436")
+        super().__init__(parent, bg="#0b0f19", width=width, height=height,
+                         highlightthickness=0)
         self.width, self.height = width, height
+        self._area_img = None
         self.on_curve_change = on_curve_change
         self.get_max_rpm = get_max_rpm or (lambda: 2400)
         self.get_min_pct = get_min_pct or (lambda: 0)
@@ -141,6 +160,7 @@ class CompactFanCurveGraph(tk.Canvas):
         self.locked = True
         self._hover = False
         self._live_temp = None
+        self._driven = None
         self._ai_btn = None
         self.dragging_point = None
 
@@ -149,7 +169,41 @@ class CompactFanCurveGraph(tk.Canvas):
         self.bind("<ButtonRelease-1>", self._on_release)
         self.bind("<Enter>", lambda e=None: self._set_hover(True))
         self.bind("<Leave>", lambda e=None: self._set_hover(False))
+        self.bind("<Configure>", self._resized)
         self._draw()
+
+    def _resized(self, e):
+        """The chart takes the room the page gives it (2.0.0)."""
+        if e.width > 120 and e.height > 80 and (e.width, e.height) != (self.width, self.height):
+            self.width, self.height = e.width, e.height
+            self._draw()
+
+    def _area(self, gw, gh):
+        """The warm area and the line, anti-aliased. None without Pillow."""
+        if Image is None:
+            return None
+        try:
+            from PIL import ImageDraw
+            w, h, k = int(gw), int(gh), 2
+            tint = Image.new("RGB", (w, 1))
+            for x in range(w):
+                c = self._heat(self.speed_at(x / w * 100.0))
+                tint.putpixel((x, 0), tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)))
+            xs = list(range(0, w * k + 1, 6)) + [w * k]
+            top = [(x, (1 - self.speed_at(x / (w * k) * 100.0) / 100.0) * h * k) for x in xs]
+            mask = Image.new("L", (w * k, h * k), 0)
+            ImageDraw.Draw(mask).polygon([(0, h * k)] + top + [(w * k, h * k)], fill=255)
+            mask = mask.resize((w, h), Image.LANCZOS)
+            fade = Image.linear_gradient("L").resize((w, h)).point(lambda v: 205 - int(v * 0.62))
+            from PIL import ImageChops
+            im = tint.resize((w, h)).convert("RGBA")
+            im.putalpha(ImageChops.multiply(mask, fade))
+            line = Image.new("RGBA", (w * k, h * k), (248, 113, 113, 0))
+            ImageDraw.Draw(line).line(top, fill=(252, 140, 140, 255), width=3 * k, joint="curve")
+            im.alpha_composite(line.resize((w, h), Image.LANCZOS))
+            return ImageTk.PhotoImage(im, master=self)
+        except Exception:
+            return None
 
     # ── Geometry helpers ─────────────────────────────────────────────────────
     def _gw(self):
@@ -184,6 +238,12 @@ class CompactFanCurveGraph(tk.Canvas):
                 return max(floor, a.speed + (b.speed - a.speed) * f)
         return max(floor, float(pts[-1].speed))
 
+    def set_driven(self, now) -> None:
+        """(temperature, percent, rpm) of the fan PC Workman drives, or None."""
+        if now != self._driven:
+            self._driven = now
+            self._draw()
+
     def set_live_temp(self, temp) -> None:
         self._live_temp = temp
         self._draw()
@@ -208,10 +268,10 @@ class CompactFanCurveGraph(tk.Canvas):
         max_rpm = int(self.get_max_rpm() or 2400)
 
         self.create_rectangle(0, 0, self.width, self.height,
-                              fill="#0b0e1a", outline="")
+                              fill="#0b0f19", outline="")
         self.create_rectangle(self.PAD_L, self.PAD_T, self.PAD_L + gw,
-                              self.PAD_T + gh, fill="#0d1120",
-                              outline="#182036")
+                              self.PAD_T + gh, fill="#0d1220",
+                              outline="")
 
         for i in range(0, 101, 25):
             y = self._py(i)
@@ -226,7 +286,10 @@ class CompactFanCurveGraph(tk.Canvas):
         # the interpolated speed (dark red low -> bright red high)
         pts = sorted(self.points, key=lambda p: p.temp)
         step = 3
-        for sx in range(0, int(gw), step):
+        self._area_img = self._area(gw, gh)
+        if self._area_img is not None:
+            self.create_image(self.PAD_L, self.PAD_T, image=self._area_img, anchor="nw")
+        for sx in range(0, int(gw) if self._area_img is None else 0, step):
             temp = (sx / gw) * 100.0
             sp = self.speed_at(temp)
             x0 = self.PAD_L + sx
@@ -239,7 +302,7 @@ class CompactFanCurveGraph(tk.Canvas):
                                   fill=self._blend(base, "#f87171", 0.45),
                                   outline="")
 
-        if len(pts) > 1:
+        if len(pts) > 1 and self._area_img is None:
             coords = []
             for p in pts:
                 coords += [self._px(p.temp), self._py(p.speed)]
@@ -282,11 +345,17 @@ class CompactFanCurveGraph(tk.Canvas):
 
         for p in pts:
             x, y = self._px(p.temp), self._py(p.speed)
-            self.create_oval(x - 7, y - 7, x + 7, y + 7,
-                             outline=self._heat(min(p.speed + 25, 100)),
-                             width=2)
-            self.create_oval(x - 4, y - 4, x + 4, y + 4,
-                             fill="#fca5a5", outline="#ffffff", width=1)
+            self.create_oval(x - 6, y - 6, x + 6, y + 6,
+                             fill="#f8fafc" if not self.locked else "#fca5a5",
+                             outline="#ef4444", width=2)
+
+        if self._driven:
+            x, y = self._px(min(100, self._driven[0])), self._py(self._driven[1])
+            self.create_oval(x - 8, y - 8, x + 8, y + 8, fill="", outline="#22c1dc", width=2)
+            self.create_oval(x - 4, y - 4, x + 4, y + 4, fill="#22c1dc", outline="")
+            side = "w" if x < self.PAD_L + gw * 0.7 else "e"
+            self.create_text(x + (13 if side == "w" else -13), y, text=f"{self._driven[1]:.0f}%  \u00b7  {self._driven[2]} rpm",
+                             fill="#f1f5f9", font=(_BODY, 9, "bold"), anchor=side)
 
         self.create_text(self.PAD_L - 8, self.PAD_T - 9, text="%",
                          fill="#8aa0bc", font=(_MONO, 7, "bold"), anchor="e")
@@ -304,12 +373,13 @@ class CompactFanCurveGraph(tk.Canvas):
                              text=f"{t}\u00b0", fill="#8a97ab",
                              font=(_MONO, 7), anchor="n")
 
-        ref_t = self._live_temp if self._live_temp is not None else pts[-1].temp
-        sp = self.speed_at(ref_t)
-        self.create_text(self.PAD_L + gw - 6, self.PAD_T + 6,
-                         text=(f"{ref_t:.0f}\u00b0C \u2192 {sp:.0f}%  "
-                               f"\u00b7  {int(max_rpm * sp / 100)} RPM"),
-                         fill="#f87171", font=(_MONO, 8, "bold"), anchor="ne")
+        # what the curve asks for now; without a temperature there is no "now"
+        if self._live_temp is not None:
+            sp = self.speed_at(self._live_temp)
+            self.create_text(self.PAD_L + 10, self.PAD_T + 8,
+                             text=(f"{self._live_temp:.0f}\u00b0C \u2192 {sp:.0f}%  "
+                                   f"\u00b7  {int(max_rpm * sp / 100)} RPM"),
+                             fill="#fca5a5", font=(_MONO, 9, "bold"), anchor="nw")
 
         if self.locked and self._hover:
             self.create_rectangle(self.PAD_L, self.PAD_T, self.PAD_L + gw,
@@ -324,7 +394,7 @@ class CompactFanCurveGraph(tk.Canvas):
                                   fill="#1a2130", outline=g, width=2)
             self.create_oval(cx - 2, cy + 1, cx + 2, cy + 5, fill=g,
                              outline=g)
-            self.create_text(cx, cy + 24, text="Click", fill=g,
+            self.create_text(cx, cy + 24, text=_L("Kliknij", "Click"), fill=g,
                              font=(_MONO, 8), anchor="n")
 
     def _set_hover(self, on):
@@ -750,7 +820,7 @@ class SaveProfileDialog:
 
         # Create small top-level window
         self.dialog = tk.Toplevel(parent)
-        self.dialog.title("Save Profile")
+        self.dialog.title(_L("Zapisz profil", "Save Profile"))
         self.dialog.geometry("400x250")
         self.dialog.configure(bg="#0f1117")
         self.dialog.resizable(False, False)
@@ -772,7 +842,7 @@ class SaveProfileDialog:
         header.pack(fill="x")
         header.pack_propagate(False)
 
-        tk.Label(header, text="Save Fan Curve Profile", font=(_BODY, 11, "bold"),
+        tk.Label(header, text=_L("Zapisz profil krzywej", "Save Fan Curve Profile"), font=(_BODY, 11, "bold"),
                 bg="#1a1d24", fg="#ffffff").pack(side="left", padx=15, pady=8)
 
         # Close button
@@ -788,14 +858,14 @@ class SaveProfileDialog:
         content.pack(fill="both", expand=True, padx=20, pady=15)
 
         # Section 1: Save to Profile Slot
-        tk.Label(content, text="Save current curve to:", font=(_BODY, 9, "bold"),
+        tk.Label(content, text=_L("Zapisz bieżącą krzywą do:", "Save current curve to:"), font=(_BODY, 9, "bold"),
                 bg="#0f1117", fg="#94a3b8").pack(anchor="w", pady=(0, 8))
 
         profile_btns = tk.Frame(content, bg="#0f1117")
         profile_btns.pack(fill="x", pady=(0, 20))
 
         for slot in ["P1", "P2"]:
-            btn = tk.Label(profile_btns, text=f"Profile {slot}", font=(_BODY, 10, "bold"),
+            btn = tk.Label(profile_btns, text=_L(f"Profil {slot}", f"Profile {slot}"), font=(_BODY, 10, "bold"),
                           bg="#8b5cf6", fg="#ffffff", cursor="hand2", pady=10)
             btn.pack(side="left", fill="x", expand=True, padx=3)
             btn.bind("<Button-1>", lambda e=None, s=slot: self._save_to_slot(s))
@@ -809,10 +879,10 @@ class SaveProfileDialog:
         tk.Frame(content, bg="#334155", height=1).pack(fill="x", pady=(0, 15))
 
         # Section 2: Load Configuration File
-        tk.Label(content, text="Load configuration:", font=(_BODY, 9, "bold"),
+        tk.Label(content, text=_L("Wczytaj konfigurację:", "Load configuration:"), font=(_BODY, 9, "bold"),
                 bg="#0f1117", fg="#94a3b8").pack(anchor="w", pady=(0, 8))
 
-        load_btn = tk.Label(content, text="📁 Load from File", font=(_BODY, 10, "bold"),
+        load_btn = tk.Label(content, text=_L("📁 Wczytaj z pliku", "📁 Load from File"), font=(_BODY, 10, "bold"),
                            bg="#06b6d4", fg="#ffffff", cursor="hand2", pady=10)
         load_btn.pack(fill="x")
         load_btn.bind("<Button-1>", lambda e=None: self._load_from_file())
@@ -839,7 +909,7 @@ class SaveProfileDialog:
             if not save_json(filename, data):
                 raise OSError(f"could not write {filename}")
 
-            messagebox.showinfo("Saved", f"✅ Fan curve saved to Profile {slot}!")
+            messagebox.showinfo(_L("Zapisano", "Saved"), _L(f"✅ Krzywa zapisana w profilu {slot}!", f"✅ Fan curve saved to Profile {slot}!"))
             self.dialog.destroy()
         except Exception as e:
             messagebox.showerror("Error", f"Failed to save profile: {e}")
@@ -955,7 +1025,7 @@ class FanDashboardUltimate:
     def _exit_config_mode(self):
         self._config_mode = False
         try:
-            self._fans_title.config(text="FANS", fg="#e2e8f0")
+            self._fans_title.config(text=_L("WENTYLATORY", "FANS"), fg="#9aa8bd")
         except Exception:
             pass
         for refs in self._fan_cards.values():
@@ -1041,99 +1111,64 @@ class FanDashboardUltimate:
             pass
 
     def _build_ui(self):
-        """Build ULTIMATE layout"""
-        # Main container
-        main = tk.Frame(self.parent, bg="#0f1117")
-        main.pack(fill="both", expand=True)
-
-        # === TOP: COLOR-CODED PROFILE BUTTONS ===
-        self._build_profile_buttons(main)
-
-        # === MIDDLE: 3-COLUMN LAYOUT ===
-        middle = tk.Frame(main, bg="#0f1117")
-        middle.pack(fill="both", expand=True, padx=10, pady=5)
-
-        # Left panel: VERTICAL SLIDERS
+        """The page (2.0.0, 2026-12-19): profiles and the title of the curve in
+        one line, then the fans on the left and a chart that takes all the room
+        there is. It was 550 x 170 px in a window of 1250."""
+        main = tk.Frame(self.parent, bg=PAGE)
+        main.pack(fill="both", expand=True, padx=12, pady=(8, 42))    # the chat strip lies over the last 34 px
+        self._build_top(main)
+        middle = tk.Frame(main, bg=PAGE)
+        middle.pack(fill="both", expand=True, pady=(8, 0))
         self._build_left_panel(middle)
-
-        # Center: Graph (takes remaining space)
         self._build_center_panel(middle)
 
-    def _build_profile_buttons(self, parent):
-        """Build trapezoidal profile buttons (MSI Afterburner style)"""
-        section = tk.Frame(parent, bg="#0f1117", height=50)
-        section.pack(fill="x", padx=10, pady=(2, 5))
-        section.pack_propagate(False)
-
-        # PROFILES label with underline (like in image)
-        label_frame = tk.Frame(section, bg="#0f1117")
-        label_frame.pack(side="left", padx=10, pady=(5, 0))
-
-        profiles_lbl = tk.Label(label_frame, text="PROFILES", font=(_MONO, 9, "bold"),
-                               bg="#0f1117", fg="#e2e8f0")
-        profiles_lbl.pack()
-
-        # Underline (red line beneath PROFILES)
-        underline = tk.Frame(label_frame, bg="#ef4444", height=2)
-        underline.pack(fill="x", pady=(2, 0))
-
-        # Modern flat chips (2026-07-18): filled accent when active, outlined
-        # when idle. Replaces the trapezoid canvases - crisper at any DPI.
-        buttons_frame = tk.Frame(section, bg="#0f1117")
-        buttons_frame.pack(side="left", padx=20, pady=(5, 0))
-
-        profiles = [
-            ("Default",      "default",  "#64748b"),
-            ("Silent",       "silent",   "#10b981"),
-            ("Performance",  "performance", "#f59e0b"),
-            ("hck_GPT - AI", "ai",       "#8b5cf6"),
-        ]
-
+    def _build_top(self, parent):
+        from ui.components import soft_tile as _st
+        row = tk.Frame(parent, bg=PAGE)
+        row.pack(fill="x")
+        tk.Label(row, text=_L("PROFILE", "PROFILES"), font=(_HDR, 9, "bold"), bg=PAGE,
+                 fg="#9aa8bd").pack(side="left", padx=(2, 10))
         self.profile_buttons = {}
-        self._profile_accent = {pid: c for _, pid, c in profiles}
-        for label, profile_id, accent in profiles:
-            chip = tk.Label(buttons_frame, text=label, font=(_MONO, 8, "bold"),
-                            bg="#151926", fg="#94a3b8", cursor="hand2",
-                            padx=12, pady=5,
-                            highlightbackground="#232b40",
-                            highlightthickness=1)
-            chip.pack(side="left", padx=3)
-            chip.bind("<Button-1>",
-                      lambda e=None, p=profile_id: self._on_profile_change(p))
-            chip.bind("<Enter>", lambda e=None, c=chip, a=accent:
-                      c.config(fg="#e2e8f0", highlightbackground=a)
-                      if not getattr(c, "_active", False) else None)
-            chip.bind("<Leave>", lambda e=None, c=chip:
-                      c.config(fg="#94a3b8", highlightbackground="#232b40")
-                      if not getattr(c, "_active", False) else None)
-            self.profile_buttons[profile_id] = chip
-
+        self._profile_accent = {"default": "#64748b", "silent": "#10b981", "performance": "#f59e0b", "ai": "#8b5cf6"}
+        for pid, label in (("default", _L("Domyślny", "Default")), ("silent", _L("Cichy", "Silent")),
+                           ("performance", _L("Wydajny", "Performance")), ("ai", "hck_GPT")):
+            b = _st.PillButton(row, label, CHIP, "#334155", height=30, pad=26, fg="#cbd5e1",
+                               command=lambda p=pid: self._on_profile_change(p))
+            b.pack(side="left", padx=(0, 6))
+            self.profile_buttons[pid] = b
+        tk.Frame(row, bg="#263145", width=1, height=26).pack(side="left", padx=(10, 14))
+        self._chart_title = tk.Label(row, text=_L("KRZYWA WENTYLATORÓW", "FAN CURVE"), font=(_HDR, 11, "bold"), bg=PAGE,
+                                     fg="#ffffff")
+        self._chart_title.pack(side="left")
+        _st.PillButton(row, _L("Zapytaj hck_GPT", "Ask hck_GPT"), "#1e1b3a", "#8b5cf6", height=28, pad=22,
+                       fg="#c4b5fd", command=self._consult_ai).pack(side="right")
+        self._live_on = False                           # its button comes with the first trial
+        self._live_btn = _st.PillButton(row, _L("Pokaż na żywo", "Show live"), CHIP, "#22c1dc", height=28, pad=22, fg="#cbd5e1",
+                                        command=lambda: self._show_live(not self._live_on))
+        self._hint_lbl = tk.Label(row, text=_L("kliknij wykres, by edytować", "click the chart to edit"),
+                                  font=(_BODY, 8), bg=PAGE, fg="#7f8da3")
+        self._hint_lbl.pack(side="left", padx=(12, 0))
         self._set_profile_chip_active("default")
 
     def _set_profile_chip_active(self, active_id):
         for pid, chip in self.profile_buttons.items():
-            accent = self._profile_accent.get(pid, "#64748b")
-            on = (pid == active_id)
-            chip._active = on
-            chip.config(bg=accent if on else "#151926",
-                        fg="#0b0e14" if on else "#94a3b8",
-                        highlightbackground=accent if on else "#232b40")
+            on = pid == active_id
+            chip._active, chip._fg = on, "#ffffff" if on else "#cbd5e1"
+            chip.set(chip.text, self._profile_accent.get(pid, "#64748b") if on else CHIP)
 
     def _build_left_panel(self, parent):
-        """Build left panel with FAN INFO + MODERN SLIDERS"""
-        left = tk.Frame(parent, bg="#0a0e27", width=320)
+        """The readings in a thin strip, then one card per fan."""
+        left = tk.Frame(parent, bg=PAGE, width=300)
         left.pack(side="left", fill="y", padx=(0, 10))
         left.pack_propagate(False)
-
-        # (2026-07-18: the two old "arrow buttons" here were dead UI - no
-        # bindings at all - removed; the space feeds the bigger fan cards.)
-        self._fans_title = tk.Label(left, text="FANS", font=(_MONO, 9, "bold"),
-                                    bg="#0a0e27", fg="#e2e8f0")
-        self._fans_title.pack(anchor="w", padx=8, pady=(8, 2))
+        self._build_readings(left)
+        self._fans_title = tk.Label(left, text=_L("WENTYLATORY", "FANS"), font=(_HDR, 9, "bold"),
+                                    bg=PAGE, fg="#9aa8bd")
+        self._fans_title.pack(anchor="w", padx=2, pady=(9, 0))
 
         # === FAN STATUS CARDS (4 fans in a grid - 2x2) ===
-        fans_container = tk.Frame(left, bg="#0a0e27")
-        fans_container.pack(fill="x", padx=5, pady=(5, 5))
+        fans_container = tk.Frame(left, bg=PAGE)
+        fans_container.pack(fill="x", pady=(5, 2))
 
         # Real component names (hardcoded "i5-13600K"/"RTX 4070" placeholders
         # showed OTHER PEOPLE'S hardware until 2026-07-18)
@@ -1141,13 +1176,13 @@ class FanDashboardUltimate:
         try:
             from hck_gpt.memory.user_knowledge import user_knowledge
             hw = user_knowledge.get_all_hardware() or {}
-            cpu_model = (hw.get("cpu_model") or "")[:16]
-            gpu_model = (hw.get("gpu_model") or "")[:16]
+            cpu_model = _part_name(hw.get("cpu_model"))
+            gpu_model = _part_name(hw.get("gpu_model"))
         except Exception:
             pass
         fan_info = [
-            ("CPU FAN", cpu_model or "CPU cooler"),
-            ("GPU FAN", gpu_model or "GPU cooler"),
+            ("CPU FAN", cpu_model or self._txt("Chłodzenie procesora", "CPU cooler")),
+            ("GPU FAN", gpu_model or self._txt("Chłodzenie karty", "GPU cooler")),
             # No invented positions ("Case front" / "Case rear"): the label
             # is filled with the sensor's own name when a fan is detected.
             ("FAN 1", ""),
@@ -1155,85 +1190,137 @@ class FanDashboardUltimate:
         ]
 
         self._fan_cards = {}
-        for i, (fan_name, model) in enumerate(fan_info):
-            row, col = i // 2, i % 2
-            card_frame = tk.Frame(fans_container, bg="#0a0e27")
-            card_frame.grid(row=row, column=col, padx=2, pady=2, sticky="nsew")
-            self._create_fan_card(card_frame, fan_name, model, 0)
+        for fan_name, model in fan_info:      # one under another, full width (2.0.0)
+            self._create_fan_card(fans_container, fan_name, model, 0)
 
-        # Configure grid weights for equal distribution
-        fans_container.grid_columnconfigure(0, weight=1)
-        fans_container.grid_columnconfigure(1, weight=1)
+        # where the speeds come from and how to get them (stage B, D7:
+        # read and guide, no control in 2.0.0)
+        try:
+            from ui.components.fan_rpm_guide import build_rpm_guide
+            self._rpm_guide = build_rpm_guide(left)
+            self._rpm_guide.pack(fill="x", pady=(0, 5))
+        except Exception:
+            self._rpm_guide = None
 
         # Sliders moved UNDER the chart (2026-07-18) - they shape the graph,
         # so they now live right next to it, side by side.
         self.sliders = {}    # legacy dict kept for SaveProfileDialog
 
     def _create_fan_card(self, parent, name, model, rpm):
-        """Mini fan card (2026-07-18): accent header, live smooth ring.
-        The old version drew the ring ONCE at build with hardcoded RPM - it
-        never refreshed and the 3px arc pixelated. Refs go to _fan_cards and
-        _tick_cards() redraws every 2 s from the live curve."""
-        card = tk.Frame(parent, bg="#131722", height=96,
-                        highlightbackground="#1e2535", highlightthickness=1)
-        card.pack(fill="both", expand=True)
-        card.pack_propagate(False)
-
-        hdr = tk.Frame(card, bg="#181d2b")
-        hdr.pack(fill="x")
-        accent = tk.Frame(hdr, bg="#ef4444", width=3)
+        """One fan tile across the whole panel (2.0.0, 2026-12-07; it was a
+        2x2 grid of small rings): name and model, the temperature it
+        follows, one big number, a % bar, a 2-minute mini chart and one line
+        saying where the number comes from. A measurement says "measured",
+        the curve's target says "plan": never one dressed up as the other."""
+        card = tk.Frame(parent, bg="#131722",
+                        highlightbackground="#1d2738", highlightthickness=1)
+        card.pack(fill="x", pady=(0, 6))
+        accent = tk.Frame(card, bg="#ef4444", width=3)
         accent.pack(side="left", fill="y")
-        tk.Label(hdr, text=" " + name, font=(_MONO, 9, "bold"),
-                 bg="#181d2b", fg="#e5e7eb", pady=3).pack(side="left")
+        body = tk.Frame(card, bg="#131722")
+        body.pack(side="left", fill="both", expand=True, padx=(9, 8), pady=(5, 6))
 
-        content_row = tk.Frame(card, bg="#131722")
-        content_row.pack(fill="both", expand=True, padx=5, pady=3)
+        top = tk.Frame(body, bg="#131722")
+        top.pack(fill="x")
+        shown = {"CPU FAN": "CPU", "GPU FAN": "GPU", "FAN 1": _L("Obudowa 1", "Case 1"), "FAN 2": _L("Obudowa 2", "Case 2")}.get(name, name)
+        tk.Label(top, text=shown, font=(_HDR, 9, "bold"), bg="#131722",
+                 fg="#e5e7eb").pack(side="left")
+        model_lbl = tk.Label(top, text=model, font=(_BODY, 8), bg="#131722",
+                             fg="#8593a8")
+        model_lbl.pack(side="left", padx=(6, 0))
+        status_lbl = tk.Label(top, text="", font=(_MONO, 9, "bold"),
+                              bg="#131722", fg="#10b981")
+        status_lbl.pack(side="right")
 
-        left_info = tk.Frame(content_row, bg="#131722")
-        left_info.pack(side="left", fill="y", expand=True)
-        status_lbl = tk.Label(left_info, text="curve", font=(_MONO, 9, "bold"),
-                              bg="#131722", fg="#10b981", anchor="w")
-        status_lbl.pack(fill="x", pady=(4, 0))
-        model_lbl = tk.Label(left_info, text=model, font=(_BODY, 8),
-                             bg="#131722", fg="#8593a8", anchor="w",
-                             wraplength=88, justify="left")
-        model_lbl.pack(fill="x")
+        mid = tk.Frame(body, bg="#131722")
+        mid.pack(fill="x", pady=(2, 0))
+        big = tk.Label(mid, text="--", font=(_HDR, 18, "bold"), bg="#131722",
+                       fg="#4b5563")
+        big.pack(side="left")
+        unit = tk.Label(mid, text="", font=(_BODY, 8, "bold"), bg="#131722",
+                        fg="#8593a8")
+        unit.pack(side="left", padx=(5, 0), pady=(8, 0))
+        spark = tk.Canvas(mid, bg="#131722", width=120, height=30,
+                          highlightthickness=0)
+        spark.pack(side="right")
 
-        canvas = tk.Canvas(content_row, bg="#131722", width=62, height=62,
-                           highlightthickness=0)
-        canvas.pack(side="right", padx=2)
-        self._fan_cards[name] = {"cv": canvas, "status": status_lbl,
-                                 "card": card, "accent": accent,
-                                 "model": model_lbl}
-        self._draw_fan_ring(canvas, None, "")
+        bar = tk.Canvas(body, bg="#131722", height=6, highlightthickness=0)
+        bar.pack(fill="x", pady=(3, 0))
+        src = tk.Label(body, text="", font=(_BODY, 7), bg="#131722",
+                       fg="#6b7280", anchor="w")
+        src.pack(fill="x", pady=(2, 0))
+        from collections import deque
+        self._fan_cards[name] = {"card": card, "accent": accent,
+                                 "status": status_lbl, "model": model_lbl,
+                                 "big": big, "unit": unit, "spark": spark,
+                                 "bar": bar, "src": src, "hist": deque(maxlen=60)}
+        self._paint_card(self._fan_cards[name], "--", "", None, "", None)
 
-    def _draw_fan_ring(self, canvas, pct, rpm):
-        """Smooth red progress ring: layered 5px arcs on a 62px canvas with a
-        soft outer glow - replaces the pixelated single 3px arc."""
+    def _paint_card(self, refs, value, unit, pct, caption, hist_val, measured=False):
+        """Fill one tile. pct=None: an empty bar. hist_val feeds the mini
+        chart (the last 2 minutes, one point per refresh)."""
         try:
-            canvas.delete("all")
+            col = "#f59e0b" if self._config_mode else ("#e5e7eb" if value != "--" else "#4b5563")
+            refs["big"].config(text=value, fg=col)
+            refs["unit"].config(text=unit, fg="#10b981" if measured else "#8593a8")
+            refs["src"].config(text=caption)
+            bar = refs["bar"]
+            bar.delete("all")
+            w = max(bar.winfo_width(), 200)
+            bar.create_rectangle(0, 0, w, 6, fill="#232b3d", outline="")
+            if pct is not None:
+                p = max(0.0, min(100.0, float(pct)))
+                c = "#f87171" if p >= 75 else "#ef4444" if p >= 40 else "#b91c1c"
+                if measured:
+                    c = "#10b981" if p < 75 else "#f59e0b"
+                if p > 0:
+                    bar.create_rectangle(0, 0, max(2, w * p / 100.0), 6, fill=c, outline="")
+            if hist_val is not None:
+                refs["hist"].append(float(hist_val))
+            else:
+                refs["hist"].clear()
+            self._draw_spark(refs["spark"], list(refs["hist"]),
+                             "#10b981" if measured else "#ef4444")
+        except Exception:
+            pass
+
+    @staticmethod
+    def _draw_spark(cv, pts, color):
+        try:
+            cv.delete("all")
         except Exception:
             return
-        # track
-        canvas.create_oval(6, 6, 56, 56, outline="#232b3d", width=5)
-        if pct is None:
-            # nothing to show: no plan target and no measurement for this fan
-            canvas.create_text(31, 31, text="--",
-                               font=(_MONO, 11, "bold"), fill="#4b5563")
+        w, h = 120, 30
+        cv.create_line(0, h - 1, w, h - 1, fill="#1e2535")
+        if len(pts) < 2:
             return
-        pct = max(0.0, min(100.0, float(pct)))
-        if pct > 0:
-            ext = -pct / 100.0 * 359.9
-            col = "#f87171" if pct >= 75 else "#ef4444" if pct >= 40 else "#b91c1c"
-            # glow underlay then crisp arc on top
-            canvas.create_arc(5, 5, 57, 57, start=90, extent=ext,
-                              outline="#3f1016", width=8, style="arc")
-            canvas.create_arc(6, 6, 56, 56, start=90, extent=ext,
-                              outline=col, width=5, style="arc")
-        canvas.create_text(31, 26, text=f"{pct:.0f}%",
-                           font=(_MONO, 11, "bold"), fill="#ffffff")
-        canvas.create_text(31, 41, text=f"{rpm}",
-                           font=(_MONO, 8), fill="#8593a8")
+        lo, hi = min(pts), max(pts)
+        span = (hi - lo) or 1.0
+        n = len(pts)
+        xy = []
+        for i, v in enumerate(pts):
+            xy += [w - (n - 1 - i) * (w / 59.0), h - 3 - (v - lo) / span * (h - 8)]
+        cv.create_line(*xy, fill=color, width=2, smooth=True)
+        cv.create_oval(xy[-2] - 2, xy[-1] - 2, xy[-2] + 2, xy[-1] + 2, fill=color, outline="")
+
+    def _card_values(self, name, t, fan, gpu_pct, max_rpm, plan_word, none_word):
+        """(value, unit, pct, caption, hist_val, measured) for one tile."""
+        if fan:
+            pct = fan["rpm"] / max(max_rpm, 1) * 100.0
+            cap = _L(f"pomiar  ·  pasek względem {max_rpm} rpm", f"measured  ·  bar against {max_rpm} rpm")
+            return (f"{fan['rpm']}", "rpm", pct, cap, fan["rpm"], True)
+        if name == "GPU FAN" and gpu_pct is not None:
+            cap = (_L("pomiar karty: wentylator stoi (tryb 0 dB, rusza pod obciążeniem)",
+                      "the card's reading: fan stopped (0 dB mode, spins under load)")
+                   if gpu_pct < 1 else
+                   _L("pomiar karty graficznej (sterownik)", "measured by the graphics card (driver)"))
+            return (f"{gpu_pct:.0f}%", _L("pomiar", "measured"), gpu_pct, cap, gpu_pct, True)
+        if t is not None and name in ("CPU FAN", "GPU FAN"):
+            plan = self._pct_at(t)
+            cap = _L("brak czujnika obrotów: cel krzywej, nie pomiar",
+                     "no speed sensor: the curve's target, not a reading")
+            return (f"{plan:.0f}%", plan_word, plan, cap, plan, False)
+        return ("--", "", None, none_word, None, False)
 
     @staticmethod
     def _measured_by_card() -> dict:
@@ -1250,6 +1337,33 @@ class FanDashboardUltimate:
         return {"CPU FAN": cpu, "GPU FAN": gpu,
                 "FAN 1": rest[0] if rest else None,
                 "FAN 2": rest[1] if len(rest) > 1 else None}
+
+    def _show_case_cards(self, names):
+        """Case fan tiles only when something measures them (stage B,
+        2026-12-07): two empty "--" tiles took the room the guide below
+        needs to say how to get the readings."""
+        names = list(names)
+        if names == getattr(self, "_case_visible", None):
+            return
+        self._case_visible = names
+        try:
+            for n in ("FAN 1", "FAN 2"):
+                self._fan_cards[n]["card"].pack_forget()
+            for n in names:
+                self._fan_cards[n]["card"].pack(fill="x", pady=(0, 6))
+            # three or four fans: the line under each gives its room to the next one,
+            # and "how to get the readings" is no longer a question
+            for refs in self._fan_cards.values():
+                refs["src"].pack_forget()
+                if not names:
+                    refs["src"].pack(fill="x", pady=(2, 0))
+            if self._rpm_guide is not None:
+                self._rpm_guide.pack_forget()
+                old = (self._rpm_guide.rpm_guide["state"]["res"] or {}).get("old")
+                if not names or old:
+                    self._rpm_guide.pack(fill="x", pady=(0, 5))
+        except Exception:
+            pass
 
     def _tick_cards(self):
         """Live refresh loop (2 s) - the work lives in _update_live so the
@@ -1288,33 +1402,31 @@ class FanDashboardUltimate:
         plan_word = _t("fan_control.card_plan", "plan")
         none_word = _t("fan_control.card_no_sensor", "no sensor")
         temps = {"CPU FAN": cpu_t, "GPU FAN": gpu_t}
+        # the card's own fan reading (nvidia-smi fan.speed): -1 or missing
+        # when the card has none (laptops, AMD without a sensor), 2026-12-07
+        gpu_pct = None
+        try:
+            v = s.get("gpu_fan_pct")
+            if gpu_t is not None and v is not None and float(v) >= 0:
+                gpu_pct = float(v)
+        except Exception:
+            gpu_pct = None
+        max_rpm = self._active_max_rpm()
         for name, refs in self._fan_cards.items():
             t = temps.get(name)
             fan = measured.get(name)
             try:
-                under = f"{fan['rpm']} rpm" if fan else plan_word
                 if name in temps:
-                    if t is None:
-                        self._draw_fan_ring(refs["cv"], None, "")
-                        refs["status"].config(text=none_word, fg="#8d97a8")
-                    else:
-                        self._draw_fan_ring(refs["cv"], self._pct_at(t), under)
-                        refs["status"].config(
-                            text=f"{t:.0f}°C",
-                            fg="#f59e0b" if self._config_mode else "#10b981")
-                elif fan:
-                    # a case fan the sensor really reports: speed only, the
-                    # curve has no temperature of its own to follow here
-                    self._draw_fan_ring(refs["cv"], None, "")
-                    refs["status"].config(text=f"{fan['rpm']} rpm",
-                                          fg="#10b981")
-                    if refs.get("model") is not None:
-                        refs["model"].config(text=fan["name"][:22])
-                else:
-                    self._draw_fan_ring(refs["cv"], None, "")
-                    refs["status"].config(text=none_word, fg="#8d97a8")
+                    refs["status"].config(
+                        text=(f"{name[:3]} {t:.0f}°C" if t is not None else ""),
+                        fg="#f59e0b" if self._config_mode else "#10b981")
+                elif fan and refs.get("model") is not None:
+                    refs["model"].config(text=fan["name"][:22])
+                vals = self._card_values(name, t, fan, gpu_pct, max_rpm, plan_word, none_word)
+                self._paint_card(refs, *vals)
             except Exception:
                 return
+        self._show_case_cards([n for n in ("FAN 1", "FAN 2") if measured.get(n)])
         # live temp marker on the chart follows the CPU (or GPU) sensor
         try:
             self.graph.set_live_temp(cpu_t if cpu_t is not None else gpu_t)
@@ -1348,27 +1460,28 @@ class FanDashboardUltimate:
         with no bindings at all - dragging did nothing. Now: click/drag
         anywhere on the track, heat-gradient fill, live value box; values
         land in self.slider_vals and reshape the chart live."""
-        container = tk.Frame(parent, bg="#0a0e27")
-        container.pack(fill="x", pady=5)
-        tk.Label(container, text=label, font=(_MONO, 7, "bold"),
-                 bg="#0a0e27", fg="#94a3b8").pack(anchor="w", pady=(0, 3))
+        container = tk.Frame(parent, bg=PAGE)
+        container.pack(fill="x", pady=2)
+        # label stays the state key; only the shown text is translated
+        tk.Label(container, text=_L({"MIN FAN SPEED": "MIN. OBROTY", "MAX FAN SPEED": "MAKS. OBROTY", "SET FAN SPEED": "USTAWIONE OBROTY"}.get(label, label), label), font=(_BODY, 8),
+                 bg=PAGE, fg="#94a3b8").pack(anchor="w", pady=(0, 3))
 
-        slider_row = tk.Frame(container, bg="#0a0e27")
+        slider_row = tk.Frame(container, bg=PAGE)
         slider_row.pack(fill="x")
         W, H = width, 22
 
         # The value box goes first, the track takes what is left (2026-12-13):
         # on a 1024-1366 px screen three full tracks left the third slider
         # 8 px wide, so SET FAN SPEED could not be used at all.
-        value_box = tk.Frame(slider_row, bg="#161b28", width=66, height=H,
-                             highlightbackground="#232b40",
+        value_box = tk.Frame(slider_row, bg=CARD, width=66, height=H,
+                             highlightbackground="#1d2738",
                              highlightthickness=1)
         value_box.pack(side="right")
         value_box.pack_propagate(False)
         value_label = tk.Label(value_box, text="", font=(_MONO, 7, "bold"),
-                               bg="#161b28", fg="#ffffff")
+                               bg=CARD, fg="#ffffff")
         value_label.pack(expand=True)
-        track = tk.Canvas(slider_row, bg="#0a0e27", width=W, height=H,
+        track = tk.Canvas(slider_row, bg=PAGE, width=W, height=H,
                           highlightthickness=0)
         track.pack(side="left", padx=(0, 6))
 
@@ -1433,189 +1546,100 @@ class FanDashboardUltimate:
         _paint()
 
     def _build_center_panel(self, parent):
-        """Build center panel: Graph + Action Buttons + Temperature Icons"""
-        center = tk.Frame(parent, bg="#0a0e27")
+        """The chart, the sliders that shape it, the buttons, who is in charge."""
+        center = tk.Frame(parent, bg=PAGE)
         center.pack(side="left", fill="both", expand=True)
-
-        # Graph section (very close to PROFILES - 5px spacing)
-        graph_frame = tk.Frame(center, bg="#0a0e27")
-        graph_frame.pack(fill="x", pady=(5, 10))
-
-        # Header bar with a red accent tick
-        header_bar = tk.Frame(graph_frame, bg="#12151f", height=30)
-        header_bar.pack(fill="x", pady=(0, 3))
-        header_bar.pack_propagate(False)
-        tk.Frame(header_bar, bg="#ef4444", width=3).pack(side="left", fill="y")
-        tk.Label(header_bar, text=" FAN CURVE", font=(_BODY, 10, "bold"),
-                 bg="#12151f", fg="#ffffff").pack(side="left", padx=(8, 0), pady=5)
-        tk.Label(header_bar, text="hover to unlock editing",
-                 font=(_MONO, 7), bg="#12151f", fg="#8a97ab").pack(
-            side="right", padx=10)
-        # Said once, where the curve is: this is a planner. Nothing in
-        # PC Workman writes fan speed to hardware (2026-11-14).
-        tk.Label(graph_frame,
-                 text=_t("fan_control.plan_note",
-                         "Planner: curves are saved in PC Workman. They do "
-                         "not change fan speed yet."),
-                 font=(_BODY, 8), bg="#0a0e27", fg="#d7a544", anchor="w",
-                 justify="left", wraplength=540).pack(fill="x", pady=(0, 3))
-
-        # Graph: view-first (locked), dual %/RPM axes, red heat gradient
+        from ui.components.fan_trial_card import TrialCard
+        # from the bottom up, so a low window takes the room from the chart
+        self._trial_card = TrialCard(center, curve=lambda: self._active_state()[0], on_tick=self._trial_tick)
+        self._trial_card.pack(side="bottom", fill="x", pady=(8, 0))
+        self._build_action_buttons_inline(center)
+        srow = tk.Frame(center, bg=PAGE)
+        srow.pack(side="bottom", fill="x", pady=(6, 0))
         self.graph = CompactFanCurveGraph(
-            graph_frame, width=550, height=170,
+            center, width=550, height=170,
             on_curve_change=self._on_curve_change,
             get_max_rpm=lambda: self.slider_vals.get("MAX FAN SPEED", 2400),
             get_min_pct=lambda: self.slider_vals.get("MIN FAN SPEED", 0),
             get_set_rpm=lambda: self.slider_vals.get("SET FAN SPEED", 0),
             on_ai_consult=self._consult_ai)
-        self.graph.pack(pady=0)
-
-        # Sliders side by side, directly under the chart they shape:
-        # MIN raises the curve floor, MAX rescales the RPM axis, SET (>0)
-        # draws the manual override line. All three redraw the graph live.
-        srow = tk.Frame(center, bg="#0a0e27")
-        srow.pack(fill="x", pady=(6, 0))
+        self.graph.pack(side="top", fill="both", expand=True)
+        from ui.components.fan_live_chart import FanLiveChart
+        self._live_chart = FanLiveChart(center)
+        if self._live_chart.trial.on:                   # a trial goes on while the page is away
+            self._show_live(True)
         for i, (lab, mn, mx, dv, unit) in enumerate((
                 ("MIN FAN SPEED", 0, 100, 20, "%"),
                 ("MAX FAN SPEED", 600, 3000, 2400, "RPM"),
                 ("SET FAN SPEED", 0, 3000, 0, "RPM"))):
             srow.grid_columnconfigure(i, weight=1, uniform="slider")
-            col = tk.Frame(srow, bg="#0a0e27")
-            col.grid(row=0, column=i, sticky="ew", padx=4)
-            self._create_modern_slider(col, lab, mn, mx, dv, unit, width=132)
+            col = tk.Frame(srow, bg=PAGE)
+            col.grid(row=0, column=i, sticky="ew", padx=(0 if i == 0 else 8, 0))
+            self._create_modern_slider(col, lab, mn, mx, dv, unit, width=420)
 
-        # ACTION BUTTONS (directly under graph with exact spacing from screenshot)
-        self._build_action_buttons_inline(center)
+    # ── the curve, or what the driven fan really does (2026-12-19) ──
+    def _show_live(self, on: bool):
+        self._live_on = on
+        a, b = (self.graph, self._live_chart) if on else (self._live_chart, self.graph)
+        a.pack_forget()
+        b.pack(side="top", fill="both", expand=True)
+        self._chart_title.config(text=_L("NA ŻYWO", "LIVE") if on else _L("KRZYWA WENTYLATORÓW", "FAN CURVE"))
+        self._hint_lbl.config(text=_L("ustawienie, obroty i temperatura", "the setting, the speed and the temperature") if on
+                              else _L("kliknij wykres, by edytować", "click the chart to edit"))
+        self._live_btn.set(_L("Pokaż krzywą", "Show the curve") if on else _L("Pokaż na żywo", "Show live"), CHIP)
+        if not self._live_btn.winfo_manager():
+            self._live_btn.pack(side="right", padx=(0, 8))
+        self._live_chart.draw()
 
-        # TEMPERATURE ICONS (4 icons below buttons)
-        self._build_temperature_icons(center)
+    def _trial_tick(self, running: bool, turned: bool):
+        if not hasattr(self, "_live_chart"):
+            return
+        if turned and running:
+            self._show_live(True)
+        s = self._live_chart.trial.state()
+        self.graph.set_driven((s["cpu"], s["percent"], s["rpm"]) if running and s.get("cpu") is not None else None)
+        if self._live_on:
+            self._live_chart.draw()
 
     def _build_action_buttons_inline(self, parent):
-        """Build action buttons (EXACT spacing from screenshot)"""
-        section = tk.Frame(parent, bg="#0a0e27")
-        section.pack(fill="x", pady=(8, 0))
+        from ui.components import soft_tile as _st
+        section = tk.Frame(parent, bg=PAGE)
+        section.pack(side="bottom", fill="x", pady=(8, 0))
+        for text, cb, fill, hot, fg in (
+                (_L("Zastosuj", "Apply"), self._apply, "#059669", "#34d399", "#ffffff"),
+                (_L("Cofnij", "Revert"), self._revert, CHIP, "#475569", "#cbd5e1"),
+                (_L("Zapisz profil", "Save profile"), self._save_profile, CHIP, "#8b5cf6", "#cbd5e1"),
+                (_L("Eksportuj", "Export"), self._export, CHIP, "#0891b2", "#cbd5e1"),
+                (_L("Resetuj", "Reset"), self._reset, CHIP, "#b45309", "#cbd5e1")):
+            _st.PillButton(section, text, fill, hot, command=cb, height=30, pad=30, fg=fg).pack(side="left", padx=(0, 7))
+        self._said = tk.Label(section, text="", font=(_BODY, 8), bg=PAGE, fg="#34d399", anchor="w", justify="left", width=1)
+        self._said.pack(side="left", fill="x", expand=True, padx=(6, 0))
 
-        # Button specs from screenshot (no icons, clean text)
-        buttons = [
-            ("Apply", self._apply, "#10b981"),
-            ("Revert", self._revert, "#64748b"),
-            ("Save Profile", self._save_profile, "#8b5cf6"),
-            ("Export", self._export, "#06b6d4"),
-            ("Reset", self._reset, "#f59e0b"),
-        ]
+    def _say(self, text, color="#34d399"):
+        """What a button did, next to the button. It was a window to close."""
+        self._said.config(text=text, fg=color)
+        self._say_no = getattr(self, "_say_no", 0) + 1
+        no = self._say_no
+        self._said.after(7000, lambda: self._said.config(text="") if no == self._say_no and self._said.winfo_exists() else None)
 
-        # Container with exact spacing between buttons (like screenshot)
-        for i, (text, callback, color) in enumerate(buttons):
-            btn = tk.Label(section, text=text, font=(_BODY, 9, "bold"),
-                          bg=color, fg="#ffffff", cursor="hand2", padx=20, pady=8)
-            btn.pack(side="left", padx=3 if i > 0 else 0, expand=True, fill="both")
-            btn.bind("<Button-1>", lambda e=None, cb=callback: cb())
-
-            def make_hover(b, c):
-                def on_enter(e):
-                    r = int(c[1:3], 16)
-                    g = int(c[3:5], 16)
-                    b_val = int(c[5:7], 16)
-                    lighter = f"#{min(255,r+30):02x}{min(255,g+30):02x}{min(255,b_val+30):02x}"
-                    b.config(bg=lighter)
-                def on_leave(e):
-                    b.config(bg=c)
-                b.bind("<Enter>", on_enter)
-                b.bind("<Leave>", on_leave)
-            make_hover(btn, color)
-
-    def _build_temperature_icons(self, parent):
-        """Component tiles (2026-07-18): the old raster PNGs (body_temp.png
-        etc.) never matched the dark UI - replaced with crisp vector icons
-        drawn straight on canvas. Live values arrive via _tick_cards; the
-        FAN rotor spins with lightweight canvas math (no PIL rotation)."""
-        icons_section = tk.Frame(parent, bg="#0a0e27")
-        icons_section.pack(fill="x", pady=(12, 8))
-        icons_container = tk.Frame(icons_section, bg="#0a0e27")
-        icons_container.pack(expand=True)
-
+    def _build_readings(self, parent):
+        """Board, processor, card, curve: small icons at the left, live values."""
+        from ui.components import app_icons as _ic
+        strip = tk.Frame(parent, bg=PAGE)
+        strip.pack(fill="x")
         self._temp_tiles = {}
-        self._fan_angle = 0.0
-        for label, accent in (("BOARD", "#3b82f6"), ("CPU", "#ef4444"),
-                              ("GPU", "#10b981"), ("FAN", "#8b5cf6")):
-            tile = tk.Frame(icons_container, bg="#10131f",
-                            highlightbackground="#1d2436", highlightthickness=1)
-            tile.pack(side="left", padx=8)
-            cv = tk.Canvas(tile, bg="#10131f", width=96, height=38,
-                           highlightthickness=0)
-            cv.pack(padx=12, pady=(7, 0))
-            self._draw_vector_icon(cv, label, accent)
-            val = tk.Label(tile, text="--", font=(_MONO, 10, "bold"),
-                           bg="#10131f", fg="#e2e8f0")
+        for i, (key, icon, accent, word) in enumerate((("BOARD", "board", "#3b82f6", _L("Płyta", "Board")),
+                                                       ("CPU", "drivers", "#ef4444", "CPU"), ("GPU", "gpu", "#10b981", "GPU"),
+                                                       ("FAN", "fan", "#8b5cf6", _L("Krzywa", "Curve")))):
+            strip.grid_columnconfigure(i, weight=1, uniform="r")
+            cell = tk.Frame(strip, bg=CARD, highlightthickness=1, highlightbackground="#1d2738")
+            cell.grid(row=0, column=i, sticky="ew", padx=(0 if i == 0 else 5, 0))
+            img = _ic.photo(parent, ("glow", 26, accent, icon, False), lambda n=icon, a=accent: _ic.glow(n, 26, a))
+            (tk.Label(cell, image=img, bg=CARD) if img is not None else tk.Label(cell, bg=CARD)).pack(pady=(6, 0))
+            val = tk.Label(cell, text="--", font=(_HDR, 10, "bold"), bg=CARD, fg="#e2e8f0")
             val.pack()
-            tk.Label(tile, text=label, font=(_MONO, 7, "bold"),
-                     bg="#10131f", fg=accent).pack(pady=(0, 7))
-            self._temp_tiles[label] = {"cv": cv, "val": val, "accent": accent}
-
-        self._spin_fan_icon()
-
-    def _draw_vector_icon(self, cv, kind, accent):
-        """Mono-line vector icons on a wide 96x38 canvas (2026-07-18:
-        Marcin's sizing - shorter, 50% wider)."""
-        cv.delete("all")
-        line = "#8593a8"
-        if kind == "BOARD":
-            cv.create_rectangle(26, 4, 70, 34, outline=accent, width=2)
-            cv.create_line(34, 34, 34, 22, 46, 22, fill=line)
-            cv.create_line(62, 4, 62, 14, 52, 14, fill=line)
-            for x, y in ((36, 10), (48, 28), (58, 26), (40, 16)):
-                cv.create_oval(x - 2, y - 2, x + 2, y + 2,
-                               outline=line, fill="#10131f")
-        elif kind == "CPU":
-            cv.create_rectangle(34, 6, 62, 32, outline=accent, width=2)
-            cv.create_rectangle(42, 13, 54, 25, outline=line, width=1)
-            for i in range(4):                       # pins on all four sides
-                ox = 37 + i * 7
-                oy = 8 + i * 6
-                cv.create_line(ox, 1, ox, 6, fill=line, width=2)
-                cv.create_line(ox, 32, ox, 37, fill=line, width=2)
-                cv.create_line(29, oy, 34, oy, fill=line, width=2)
-                cv.create_line(62, oy, 67, oy, fill=line, width=2)
-        elif kind == "GPU":
-            cv.create_rectangle(14, 8, 82, 28, outline=accent, width=2)
-            cv.create_oval(56, 10, 74, 28, outline=line, width=2)
-            cv.create_oval(63, 17, 67, 21, outline=line)
-            cv.create_line(14, 32, 58, 32, fill=line, width=3)  # PCIe finger
-        elif kind == "FAN":
-            self._draw_fan_rotor(cv, 0.0, accent)
-
-    def _draw_fan_rotor(self, cv, angle, accent):
-        """3-blade rotor drawn from arcs - rotated by shifting start angles."""
-        cv.delete("all")
-        cv.create_oval(31, 2, 65, 36, outline="#232b3d", width=2)
-        for k in range(3):
-            cv.create_arc(34, 5, 62, 33, start=(angle + k * 120) % 360,
-                          extent=70, fill=accent, outline="")
-        cv.create_oval(43, 14, 53, 24, fill="#10131f", outline=accent, width=2)
-
-    def _spin_fan_icon(self):
-        """Lightweight rotor spin; speed follows the current curve percent."""
-        tile = getattr(self, "_temp_tiles", {}).get("FAN")
-        if not tile:
-            return
-        try:
-            if not tile["cv"].winfo_exists():
-                return
-        except Exception:
-            return
-        pct = 30.0
-        try:
-            lt = self.graph._live_temp
-            if lt is not None:
-                pct = max(10.0, self.graph.speed_at(lt))
-        except Exception:
-            pass
-        self._fan_angle = (self._fan_angle - (6 + pct / 5)) % 360
-        self._draw_fan_rotor(tile["cv"], self._fan_angle, tile["accent"])
-        try:
-            tile["cv"].after(120, self._spin_fan_icon)
-        except Exception:
-            pass
+            tk.Label(cell, text=word, font=(_BODY, 7), bg=CARD, fg="#8fa0b8").pack(pady=(0, 5))
+            self._temp_tiles[key] = {"val": val, "accent": accent}
 
     # ============================================================
     # CALLBACKS
@@ -1689,16 +1713,10 @@ class FanDashboardUltimate:
                              "sliders": data["sliders"]}
             self._exit_config_mode()
             if not silent:
-                # Says what happened and what did NOT: the old text ("this is
-                # now the active fan plan") read as if the fans had changed.
-                messagebox.showinfo(
-                    "Apply",
-                    _t("fan_control.apply_saved",
-                       "Saved. This curve is now your fan plan.\n\n"
-                       "PC Workman does not control fan speed yet."))
+                self._say(_t("fan_control.apply_saved"))
         except Exception as e:
             if not silent:
-                messagebox.showerror("Apply", f"Save failed: {e}")
+                messagebox.showerror(_L("Zastosuj", "Apply"), _L(f"Nie udało się zapisać: {e}", f"Save failed: {e}"))
 
     def _load_applied(self) -> None:
         """Restore the last APPLIED state (curve + sliders + profile).
@@ -1742,8 +1760,7 @@ class FanDashboardUltimate:
             finally:
                 self._suppress_config = False
         self._exit_config_mode()
-        messagebox.showinfo("Revert", "Draft discarded - back to the "
-                                      "applied fan plan.")
+        self._say(_L("Szkic odrzucony, wrócił zapisany plan.", "Draft dropped, your saved plan is back."), "#cbd5e1")
 
     def _save_profile(self):
         """Open Save Profile Dialog with graph preview"""
@@ -1759,7 +1776,7 @@ class FanDashboardUltimate:
         export_path = os.path.join(_APP_DIR, "settings", "fan_settings_ultimate.json")
         from utils.prefs_io import save_json
         save_json(export_path, data)
-        messagebox.showinfo("Export", f"Settings exported to {export_path}")
+        self._say(_L("Zapisane w settings/fan_settings_ultimate.json", "Saved in settings/fan_settings_ultimate.json"))
 
     def _reset(self):
         """Reset to defaults (curve + all three sliders)."""
@@ -1769,7 +1786,7 @@ class FanDashboardUltimate:
             setter = self._slider_ctl.get(lab)
             if setter:
                 setter(dv)
-        messagebox.showinfo("Reset", "All settings reset to defaults.")
+        self._say(_L("Wartości domyślne. Zastosuj, żeby je zachować.", "Defaults are in. Apply keeps them."), "#fbbf24")
 
 
 # ============================================================

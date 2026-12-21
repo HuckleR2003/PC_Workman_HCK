@@ -61,6 +61,7 @@ _TX = {
         "startup_ok": {"pl": "start bez zbędnych programów", "en": "no needless programs at boot"},
         "software_heavy": {"pl": "dużo programów albo ok. {v} pozostałości w AppData", "en": "many programs or about {v} leftovers in AppData"},
         "software_ok": {"pl": "programy w porządku, ok. {v} pozostałości w AppData", "en": "programs in order, about {v} leftovers in AppData"},
+        "ignored": {"pl": "zignorowane przez Ciebie, nie liczy się w pełni", "en": "ignored by you, does not count in full"},
         "ram_pressure": {"pl": "RAM powyżej 75% przez {v}% czasu (7 dni)", "en": "RAM above 75% for {v}% of the time (7 days)"},
     },
     # what moved a part's score (core.health_score factors, 2026-11-28)
@@ -105,6 +106,8 @@ def factor_text(fc, lang):
             val = fmt.format(v=v)
     except Exception:
         val = str(v)
+    if fc.get("ignored"):
+        val += " · zignorowane" if lang == "pl" else " · ignored"
     return d[lang], val
 
 
@@ -168,6 +171,11 @@ def build_health_center(parent, win=None) -> tk.Frame:
             return
         _ring(ring, box.data.get("total"), lang)
         _bars(bars, box.data.get("parts") or [], lang, win)
+        n = len(box.data.get("ignored") or [])
+        if n:                               # never a silent improvement (2026-12-18)
+            from ui.components.finding_window import count_text, IGNORED
+            ring.config(height=148)
+            ring.create_text(65, 137, text=count_text(n, lang), font=(_BODY, 7, "bold"), fill=IGNORED)
     _poll()
     return root
 
@@ -191,8 +199,11 @@ def _go(win, page):
         return
     try:
         if page == "stability":
-            from ui.components.yourpc_page import _open_stability_tests
-            _open_stability_tests(win)
+            # sudden shutdowns and hardware errors: their own view (2.0.0)
+            from ui.pages import monitoring_learn
+            monitoring_learn._STATE["view"] = "stability"
+            win.current_view = None
+            win._switch_to_page("monitoring_alerts")
         elif page == "activity_hardware":
             win.open_activity_memory("hardware")
         elif page == "process_center":

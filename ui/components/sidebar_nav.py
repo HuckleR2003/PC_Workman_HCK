@@ -1,168 +1,305 @@
 # ui/components/sidebar_nav.py
 """
-PC Workman - Sidebar Navigation Component (Snyk Evo Style)
-Fixed sidebar with hierarchical navigation and HCK_Labs branding.
+PC Workman - sidebar (rebuilt 2026-12-18 for 2.0.0).
+
+  search          opens the quick search (Ctrl+K), see quick_search.py
+  groups          WATCH / IMPROVE / HARDWARE instead of one long list
+  rows            one Canvas each: a drawn icon, the name, an arrow of its own
+  dots            a page that wants something has a red or amber dot
+  the icon rail   48 px, the same icons in the same places
+
+The name opens the page and nothing else; the arrow opens or closes the list
+(2026-12-18, Marcin's note). The sidebar that hides itself slides out OVER the
+page, see the class.
 """
-
-from utils.fonts import UI as _FONT_UI, HDR as _FONT_HDR, HEAVY as _FONT_HEAVY, LIGHT as _FONT_LIGHT  # noqa: F401
+import time
 import tkinter as tk
+import tkinter.font as tkf
 
-try:
-    from PIL import Image, ImageTk
-except ImportError:
-    Image = None
-    ImageTk = None
+from ui.components import app_icons as _ic
+from ui.components.soft_tile import pill as _pill
+from utils.fonts import HDR as _HDR, UI as _BODY
+from utils.i18n import register_on_change, t, unregister_on_change
 
-from utils.i18n import t, register_on_change, unregister_on_change
-from ui.components.fit import wrap_to_width as _wrap_to_width
+# pages opened from somewhere else -> the row that stands for them
+PAGE_ROW = {"dashboard": "dashboard", "your_pc": "my_pc", "sensors": "my_pc.sensors", "health_report": "my_pc.health_report",
+            "profile": "my_pc", "upgrade_readiness": "my_pc", "monitoring_alerts": "monitoring_alerts",
+            "process_center": "process_center", "optimization": "optimization", "turbo_boost": "optimization.turbo",
+            "startup_manager": "optimization.startup_mgr", "services_manager": "optimization.services_mgr",
+            "step_guides": "optimization.guides", "cleanup": "cleanup", "fan_control": "fan_control",
+            "fans_hw_usage": "fan_control.hw_usage", "overclock": "overclock", "benchmark": "benchmark", "first_setup": "first_setup",
+            "driver_center": "first_setup", "settings": "settings", "debug_center": "settings"}
 
-# ── Font system ────────────────────────────────────────────────────────────────
-try:
-    from utils.fonts import UI as _UIF, MONO as _MONOF
-except ImportError:
-    _UIF, _MONOF = _FONT_UI, "Consolas"
-_HDR  = _FONT_HDR
-_BODY = _UIF
-_MONO = _MONOF
+PAD = 8                 # px beside a row's ground
+ICON_X = 24             # the middle of every icon, the same on the rail
+TEXT_X = 43
+ARROW_W = 30
+
+
+class NavRow(tk.Canvas):
+    """One row. Everything on it is drawn, so hovering or sliding the sidebar
+    lays nothing out. kind: item | sub | group | search | back | logo."""
+
+    def __init__(self, nav, parent, kind, label="", icon=None, arrow=False, primary=False):
+        super().__init__(parent, bg=nav.COLORS["bg"], highlightthickness=0, height=10, takefocus=0,
+                         cursor="" if kind == "group" else "hand2")
+        self.nav, self.kind, self.label, self.icon = nav, kind, label, icon
+        self.arrow, self.primary = arrow, primary
+        self.active = self.hover = self.expanded = self.hot_arrow = False
+        self.dot = None                     # "#hex" while the page wants something
+        self.last = False                   # the last row of an open list
+        self.font = {"item": (_BODY, 10, "bold") if primary else (_BODY, 10), "sub": (_BODY, 9),
+                     "group": (_BODY, 7, "bold"), "search": (_BODY, 9), "back": (_BODY, 9),
+                     "logo": (_HDR, 14, "bold")}[kind]
+        f = tkf.Font(root=self, font=self.font)
+        self.lines = self._wrap(f) if kind in ("item", "sub", "back") else [label]
+        line = f.metrics("linespace")
+        self.h = {"item": 15, "sub": 11, "group": 13, "search": 15, "back": 11, "logo": 26}[kind] + line * len(self.lines)
+        self.line = line
+        self.configure(height=self.h)
+        self.bind("<Configure>", lambda e=None: self.draw())
+
+    # a name wider than the sidebar takes a second line, never half a word
+    def text_room(self) -> int:
+        return self.nav.width - TEXT_X - PAD - (ARROW_W if self.arrow else 6)
+
+    def _wrap(self, f) -> list:
+        out, cur = [], ""
+        for word in self.label.split():
+            more = (cur + " " + word).strip()
+            if cur and f.measure(more) > self.text_room():
+                out.append(cur)
+                cur = word
+            else:
+                cur = more
+        return out + [cur]
+
+    def arrow_x(self) -> int:
+        """Left edge of the arrow's own button."""
+        return self.nav.width - PAD - ARROW_W
+
+    def on_arrow(self, e) -> bool:
+        return bool(self.arrow and not self.nav._is_rail and e is not None and e.x >= self.arrow_x())
+
+    def ground(self):
+        """(fill, edge, second colour) of the row's ground, None at rest."""
+        c = self.nav.COLORS
+        if self.active:
+            return c["bg_active"], c["edge_active"], c["glow_active"]
+        if self.kind == "search":
+            return c["bg_hover"] if self.hover else c["field"], c["edge_hover"] if self.hover else c["edge"], None
+        if self.hover:
+            return c["bg_hover"], None, None
+        if self.expanded:
+            return c["bg_expanded"], None, None
+        return None
+
+    def ink(self) -> str:
+        c = self.nav.COLORS
+        if self.active:
+            return c["text_active"]
+        if self.hover or self.expanded:
+            return c["text_hover"]
+        return c["text_primary"] if self.primary else c["text_sub"] if self.kind == "sub" else c["text"]
+
+    def _pic(self, name, size, color):
+        return _ic.icon(name, size, color, master=self)
+
+    def draw(self):
+        w, h, c = self.winfo_width(), self.h, self.nav.COLORS
+        if w < 10:
+            return
+        self.delete("all")
+        rail = self.nav._is_rail
+        mid = h / 2
+        if self.kind == "group":
+            if rail:
+                self.create_line(15, mid + 2, 33, mid + 2, fill=c["edge"])
+            else:
+                self.create_text(14, h - 3, text=self.label, font=self.font, fill=c["group"], anchor="sw")
+            return
+        if self.kind == "logo":
+            # the red mark of pcworkman.dev (2026-12-19)
+            img = _ic.photo(self, ("hck", 38, self.hover), lambda: _ic.hck_mark(38, self.hover))
+            if img is not None:
+                self.create_image(ICON_X, mid, image=img)
+            if not rail:
+                self.create_text(TEXT_X + 6, mid - 7, text="PC Workman", font=self.font, fill="#ffffff", anchor="w")
+                self.create_text(TEXT_X + 6, mid + 10, text="HCK_Labs", font=(_BODY, 8), fill=c["text"], anchor="w")
+            return
+        # the line that ties the pages of one section together
+        if self.kind == "sub":
+            self.create_line(ICON_X, 0, ICON_X, mid if self.last else h, fill=c["edge"])
+            self.create_line(ICON_X, mid, ICON_X + 8, mid, fill=c["edge"])
+        g = self.ground()
+        if g is not None:
+            x0, x1 = (4, w - 4) if rail else (ICON_X + 10 if self.kind == "sub" else PAD, w - PAD)
+            size = (int(x1 - x0), int(h - 2))
+            img = _ic.photo(self, ("pill",) + size + g, lambda: _pill(size[0], size[1], g[0], g[1], 9, to=g[2]))
+            if img is not None:
+                self.create_image(x0, 1, image=img, anchor="nw")
+        if self.active and self.kind == "item":
+            self.create_line(2, mid - 8, 2, mid + 8, fill=c["accent"], width=3, capstyle="round")
+        if self.icon:
+            col = (c["accent_soft"] if self.active or self.primary else c["text_hover"] if self.hover or self.expanded
+                   else c["icon"])
+            img = self._pic(self.icon, 16 if self.kind in ("search", "back") else 20, col)
+            if img is not None:
+                self.create_image(ICON_X, mid, image=img)
+        if self.dot:
+            self.create_oval(ICON_X + 5, mid - 12, ICON_X + 13, mid - 4, fill=g[0] if g else c["bg"], outline="")
+            self.create_oval(ICON_X + 6, mid - 11, ICON_X + 12, mid - 5, fill=self.dot, outline="")
+        if rail:
+            return
+        y = mid - self.line * (len(self.lines) - 1) / 2
+        for i, text in enumerate(self.lines):
+            self.create_text(TEXT_X, y + i * self.line, text=text, font=self.font, fill=self.ink(), anchor="w")
+        if self.kind == "search":
+            k = self.create_text(w - PAD - 10, mid, text="Ctrl K", font=(_BODY, 7), fill=c["group"], anchor="e")
+            b = self.bbox(k)
+            self.create_rectangle(b[0] - 5, b[1] - 1, b[2] + 4, b[3] + 1, outline=c["edge_hover"])
+        if self.arrow:
+            x = self.arrow_x() + ARROW_W / 2 - 1
+            if self.hot_arrow:
+                img = _ic.photo(self, ("arrow", int(h - 10)), lambda: _pill(24, int(h - 10), c["accent_icon"], None, 7))
+                if img is not None:
+                    self.create_image(x, mid, image=img)
+            img = self._pic("down" if self.expanded else "right", 14, "#ffffff" if self.hot_arrow else self.ink())
+            if img is not None:
+                self.create_image(x, mid, image=img)
+
+    def look(self, **state) -> None:
+        """Change any of active / hover / expanded / hot_arrow / dot; drawn
+        again only when something did change."""
+        changed = False
+        for k, v in state.items():
+            if getattr(self, k) != v:
+                setattr(self, k, v)
+                changed = True
+        if changed:
+            self.draw()
 
 
 class SidebarNav:
     """
-    Fixed Snyk Evo-style navigation sidebar.
-    - HCK_Labs logo at the top
-    - Hierarchical navigation with categories and subcategories
-    - Hover effects and active states
+    Three frames (2026-12-18): the page is laid out next to `_slot`, which is as
+    wide as the sidebar, or as the icon rail when the sidebar hides itself.
+    `_clip` lies OVER the page and is the only thing that moves when the sidebar
+    slides out, so the page is never laid out again. `frame` inside it holds the
+    content at a fixed width.
     """
 
-    # Snyk Evo-style colors (dark theme)
+    RAIL = 48                      # px, icons only
+    SLIDE_MS = 120                 # the whole way, by the clock: a late frame jumps ahead, it never adds time
+    FRAME_MS = 8
+
     COLORS = {
-        "bg": "#0d0f12",           # Very dark background
-        "bg_hover": "#1a1d24",     # Hover background
-        "bg_active": "#1f2937",    # Active item
-        "text": "#9ca3af",         # Gray text
-        "text_hover": "#e5e7eb",   # Lighter hover text
-        "text_active": "#ffffff",  # Active text
-        "accent": "#8b5cf6",       # PC Workman violet accent
-        "accent_icon": "#7c3aed",  # Accent icon color (violet)
-        "separator": "#1f2937",    # Separator
-        "subitem_bg": "#0d0f12",   # Subcategory background
-        "bg_expanded": "#2a0f18",  # Bordeaux while a category is expanded
-        "text_primary": "#e5e7eb", # My PC, the main button (2026-11-20)
+        "bg": "#0c0e13",
+        "field": "#12161f",         # the search at rest
+        "edge": "#222a39",
+        "edge_hover": "#36425a",
+        "bg_hover": "#171c27",
+        "bg_expanded": "#12161f",   # a section with its list open
+        "bg_active": "#1a1a2b",     # right end of the open page's ground ...
+        "glow_active": "#372a63",   # ... and its left end, by the icon
+        "edge_active": "#3d3263",
+        "text": "#a3adbd",
+        "text_sub": "#8f9aac",
+        "text_hover": "#e8ecf3",
+        "text_active": "#ffffff",
+        "text_primary": "#e8ecf3",  # My PC, the main page (2026-11-20)
+        "icon": "#8b97aa",
+        "group": "#66728a",
+        "accent": "#8b5cf6",        # PC Workman violet
+        "accent_soft": "#b69cff",
+        "accent_icon": "#7c3aed",
     }
 
+    DOT = {2: "#f87171", 1: "#fbbf24"}
+
     def __init__(self, parent, width=180, on_navigate=None):
-        """
-        Args:
-            parent: Tkinter parent widget
-            width: Sidebar width (default: 180px)
-            on_navigate: Navigation callback (page_id, subpage_id)
-        """
+        """on_navigate(page_id, subpage_id) is called for every opened page."""
         self.parent = parent
         self.width = width
         self.on_navigate = on_navigate
-        self.active_item = "dashboard"  # Default active page
-        self.expanded_categories = set()  # Expanded categories
-        self.item_widgets = {}  # Widget references
-        self.logo_image = None  # Logo image reference
+        self.on_search = None               # the window opens its quick search
+        self.active_item = "dashboard"
+        self.expanded_categories = set()
+        self.item_widgets = {}
+        self._dots = {}                     # {item id: (severity, text)}
+        self._tip = self._tip_job = None
+        self._ask_box = None
 
         # Auto-hide state
         self._auto_hide       = False
         self._auto_hide_delay = 3000   # ms before collapsing
         self._collapse_timer  = None
-        self._collapsed       = False
+        self._collapsed       = False   # closed, or closing
+        self._is_rail         = False   # what the rows are drawn as
 
-        # Main sidebar frame
-        self.frame = tk.Frame(
-            parent,
-            bg=self.COLORS["bg"],
-            width=width
-        )
+        self._slot = None
+        self._slide_job = None
+        bg = self.COLORS["bg"]
+        self._clip = tk.Frame(parent, bg=bg, width=width)
+        self._clip.pack_propagate(False)
+        self.frame = tk.Frame(self._clip, bg=bg, width=width)
         self.frame.pack_propagate(False)
+        self.frame.place(x=0, y=0, relheight=1.0, width=width)
+        # the edge against the page it covers, only while it lies over one
+        self._edge = tk.Frame(self._clip, bg=self.COLORS["accent_icon"], width=1)
 
-        # Build content
-        self._build_logo()
-        self._build_separator()
+        self._logo = NavRow(self, self.frame, "logo", icon="mark")
+        self._logo.pack(fill="x", pady=(10, 4))
+        self._logo.bind("<Button-1>", lambda e=None: self._open("dashboard"))
+        self._build_search()
         self._build_back_row()
-        self._build_navigation()
+        # Settings is packed BEFORE the page list (2026-12-05). Tk hands out room in packing
+        # order, so on a short window (a VM, an old laptop) whatever is packed last is cut
+        # first: Settings was last and vanished. Now the list gives way, never Settings.
         self._build_bottom_section()
+        self._build_navigation()
 
         # Register for live language changes
         register_on_change(self.rebuild_nav)
 
-    def _build_logo(self):
-        """Build top logo section."""
-        logo_frame = tk.Frame(self.frame, bg=self.COLORS["bg"], height=60, cursor="hand2")
-        logo_frame.pack(fill="x", pady=(15, 10))
-        logo_frame.pack_propagate(False)
+    def _open(self, item_id, sub_id=None):
+        self._set_active(f"{item_id}.{sub_id}" if sub_id else item_id)
+        try:
+            self.frame.update_idletasks()      # the click is seen now, the page may take a moment to build
+        except tk.TclError:
+            pass
+        if self.on_navigate:
+            self.on_navigate(item_id, sub_id)
 
-        logo_container = tk.Frame(logo_frame, bg=self.COLORS["bg"], cursor="hand2")
-        logo_container.pack(pady=10, padx=15, anchor="w")
+    # ── search, back ──────────────────────────────────────────────────────────
+    def _build_search(self):
+        self._search = NavRow(self, self.frame, "search", t("nav.search"), "search")
+        self._search.pack(fill="x", pady=(2, 6), **({"before": self._back_anchor()} if self._back_anchor() else {}))
+        self._hover_binds(self._search)
+        self._search.bind("<Button-1>", lambda e=None: self.on_search and self.on_search())
 
-        icon_lbl = tk.Label(
-            logo_container,
-            text="◈",
-            font=(_BODY, 18),
-            bg=self.COLORS["bg"],
-            fg=self.COLORS["accent"],
-            cursor="hand2"
-        )
-        icon_lbl.pack(side="left", padx=(0, 8))
+    def _back_anchor(self):
+        """After a language change the search is built again above the list."""
+        for w in (getattr(self, "_back_row", None), getattr(self, "_nav_view", None)):
+            try:
+                if w is not None and w.winfo_exists() and w.winfo_manager() == "pack":
+                    return w
+            except Exception:
+                pass
+        return None
 
-        hck_lbl = tk.Label(
-            logo_container,
-            text="HCK",
-            font=(_FONT_HDR, 15, "bold"),
-            bg=self.COLORS["bg"],
-            fg="#ffffff",
-            cursor="hand2"
-        )
-        hck_lbl.pack(side="left")
-
-        labs_lbl = tk.Label(
-            logo_container,
-            text="_Labs",
-            font=(_BODY, 10),
-            bg=self.COLORS["bg"],
-            fg=self.COLORS["text"],
-            cursor="hand2"
-        )
-        labs_lbl.pack(side="left", pady=(3, 0))
-
-        def _go_dashboard(e=None):
-            self._set_active("dashboard")
-            if self.on_navigate:
-                self.on_navigate("dashboard", None)
-
-        for w in [logo_frame, logo_container, icon_lbl, hck_lbl, labs_lbl]:
-            w.bind("<Button-1>", _go_dashboard)
-        self._logo_container = logo_container
-        self._logo_texts = (hck_lbl, labs_lbl)
+    @staticmethod
+    def _hover_binds(row):
+        row.bind("<Enter>", lambda e=None: row.look(hover=True))
+        row.bind("<Leave>", lambda e=None: row.look(hover=False))
 
     def _build_back_row(self):
-        """'←  Wróć: Mój PC' under the logo, shown only when there is a place
-        to go back to (2026-11-20). The window sets it with set_back()."""
+        """'←  Wróć: Mój PC', shown only when there is a place to go back to
+        (2026-11-20). The window sets it with set_back()."""
         self._back_cb = None
-        self._back_row = tk.Frame(self.frame, bg=self.COLORS["bg"], cursor="hand2")
-        self._back_lbl = tk.Label(self._back_row, text="", anchor="w",
-                                  font=(_BODY, 8, "bold"), bg=self.COLORS["bg"],
-                                  fg=self.COLORS["text"], cursor="hand2", padx=14, pady=4)
-        self._back_lbl.pack(fill="x")
-
-        def _enter(e=None):
-            self._back_row.config(bg=self.COLORS["bg_hover"])
-            self._back_lbl.config(bg=self.COLORS["bg_hover"], fg=self.COLORS["text_hover"])
-
-        def _leave(e=None):
-            self._back_row.config(bg=self.COLORS["bg"])
-            self._back_lbl.config(bg=self.COLORS["bg"], fg=self.COLORS["text"])
-
-        def _click(e=None):
-            if self._back_cb:
-                self._back_cb()
-        for w in (self._back_row, self._back_lbl):
-            w.bind("<Enter>", _enter)
-            w.bind("<Leave>", _leave)
-            w.bind("<Button-1>", _click)
+        self._back_row = NavRow(self, self.frame, "back", "", "back")
+        self._hover_binds(self._back_row)
+        self._back_row.bind("<Button-1>", lambda e=None: self._back_cb and self._back_cb())
 
     def set_back(self, text, callback=None) -> None:
         """Show '←  <text>' (text None hides the row)."""
@@ -172,331 +309,229 @@ class SidebarNav:
                 self._back_row.pack_forget()
                 return
             self._back_cb = callback
-            self._back_text = "←  " + text
-            self._back_lbl.config(text="←" if self._collapsed else self._back_text)
-            if not self._back_row.winfo_ismapped():
-                self._back_row.pack(fill="x", pady=(0, 6), before=self.nav_container)
+            r = self._back_row
+            r.label = text
+            f = tkf.Font(root=r, font=r.font)
+            while f.measure(text) > r.text_room() and len(text) > 4:
+                text = text[:-2].rstrip("…") + "…"
+            r.lines = [text]
+            r.draw()
+            if not r.winfo_manager():
+                r.pack(fill="x", pady=(0, 4), before=self._nav_view)
         except Exception:
             pass
 
-    def _build_separator(self):
-        """Build separator below logo."""
-        sep = tk.Frame(self.frame, bg=self.COLORS["separator"], height=1)
-        sep.pack(fill="x", padx=12, pady=(0, 10))
-
+    # ── the list ──────────────────────────────────────────────────────────────
     def _nav_structure(self) -> list:
-        """Return the navigation tree using translated labels.
+        """The pages, in order, with translated names.
 
         2026-11-20 (Marcin's note): My PC is the main button, at the top.
-        Items with subitems are "split": a click on the name opens the page
-        (and shows its subitems), the arrow on the right opens or closes
-        the list on its own. Monitoring & Learning got "All statistics",
-        the Hardware history of CPU, RAM and GPU together."""
+        2026-12-18: three groups by what a person wants to do, and the pages
+        that could be reached only from other pages (Cleanup, the Health
+        report, TURBO) have places of their own.
+        2026-12-19: no list repeats the page its own row opens."""
         return [
-            {
-                "id": "my_pc",
-                "label": t("nav.my_pc"),
-                "icon": "▣",
-                "primary": True,
-                "split": True,
-                "subitems": [
-                    ("central",    t("nav.my_pc_central")),
-                    ("components", t("nav.my_pc_components", default="Components")),
-                    ("sensors",    t("nav.my_pc_sensors")),
-                ]
-            },
-            {
-                "id": "dashboard",
-                "label": t("nav.dashboard"),
-                "icon": "⌂",
-                "subitems": None
-            },
-            {
-                "id": "monitoring_alerts",
-                "label": t("nav.monitoring"),
-                "sub_caption": "CENTER",
-                "icon": "◷",
-                "split": True,
-                "subitems": [
-                    ("all_stats",   t("nav.monitoring_all_stats")),
-                    ("temperature", t("nav.monitoring_temperature")),
-                    ("voltage",     t("nav.monitoring_voltage")),
-                    ("alerts",      t("nav.monitoring_alerts")),
-                ]
-            },
-            {
-                "id": "process_center",
-                "label": t("nav.process_center"),
-                "icon": "☰",
-                "subitems": None
-            },
-            {
-                "id": "optimization",
-                "label": t("nav.optimization"),
-                "icon": "⚡",
-                "split": True,
-                "subitems": [
-                    ("center",       t("nav.optimization_center",
-                                       default="Optimization Center")),
-                    ("startup_mgr",  t("nav.optimization_startup_mgr",
-                                       default="Startup Manager")),
-                    ("services_mgr", t("nav.optimization_services_mgr",
-                                       default="Services Manager")),
-                ]
-            },
-            {
-                "id": "fan_control",
-                "label": t("nav.fan_control"),
-                "icon": "❊",
-                "split": True,
-                "subitems": [
-                    ("fan_dashboard", t("nav.fan_control_dashboard")),
-                    ("hw_usage",      t("nav.fan_control_hw_usage",
-                                        default="Hardware & Usage")),
-                ]
-            },
-            {
-                # OVERCLOCK - Headroom Lab (2026-07). Same word in PL and EN.
-                "id": "overclock",
-                "label": "OVERCLOCK",
-                "sub_caption": "HEADROOM LAB",
-                "icon": "▲",
-                "subitems": None
-            },
-            {
-                "id": "first_setup",
-                "label": t("nav.setup"),
-                "icon": "⚙",
-                "subitems": None
-            },
+            {"id": "my_pc", "label": t("nav.my_pc"), "icon": "pc", "primary": True, "split": True,
+             "subitems": [("components", t("nav.my_pc_components")),
+                          ("sensors", t("nav.my_pc_sensors")),
+                          ("health_report", t("nav.health_report"))]},
+            {"id": "dashboard", "label": t("nav.dashboard"), "icon": "home", "subitems": None},
+            {"id": "monitoring_alerts", "group": t("nav.group_watch"), "label": t("nav.monitoring"), "icon": "pulse",
+             "split": True,
+             "subitems": [("all_stats", t("nav.monitoring_all_stats")),
+                          ("temperature", t("nav.monitoring_temperature")),
+                          ("voltage", t("nav.monitoring_voltage")),
+                          ("alerts", t("nav.monitoring_alerts"))]},
+            {"id": "process_center", "label": t("nav.process_center"), "icon": "processes", "subitems": None},
+            {"id": "optimization", "group": t("nav.group_improve"), "label": t("nav.optimization"), "icon": "bolt",
+             "split": True,
+             "subitems": [("turbo", t("nav.optimization_turbo")),
+                          ("startup_mgr", t("nav.optimization_startup_mgr")),
+                          ("services_mgr", t("nav.optimization_services_mgr")),
+                          ("guides", t("nav.optimization_guides"))]},
+            {"id": "cleanup", "label": t("nav.cleanup"), "icon": "broom", "subitems": None},
+            {"id": "fan_control", "group": t("nav.group_hardware"), "label": t("nav.fan_control"), "icon": "fan",
+             "split": True,
+             "subitems": [("hw_usage", t("nav.fan_control_hw_usage"))]},
+            # OVERCLOCK - Headroom Lab (2026-07). Same word in PL and EN.
+            {"id": "overclock", "label": "Overclock", "icon": "gauge", "subitems": None},
+            {"id": "benchmark", "label": "Benchmark", "icon": "bench", "subitems": None},
+            {"id": "first_setup", "label": t("nav.setup"), "icon": "drivers", "subitems": None},
         ]
 
     def _build_navigation(self):
-        """Build main navigation."""
-        # Navigation container
-        self.nav_container = tk.Frame(self.frame, bg=self.COLORS["bg"])
-        self.nav_container.pack(fill="both", expand=True, padx=0)
+        """The list sits in a viewport (2026-12-05): on a short window (a VM at
+        1024x768 gives a 501 px window) it scrolls with the mouse wheel instead
+        of being cut, and a small arrow at the bottom says there is more below.
+        Settings is outside the viewport."""
+        bg = self.COLORS["bg"]
+        self._nav_view = tk.Frame(self.frame, bg=bg)
+        self._nav_view.pack(fill="both", expand=True, padx=0)
+        self._nav_off = 0
+        # items are packed into nav_container, which is placed in the viewport
+        self.nav_container = tk.Frame(self._nav_view, bg=bg)
+        self.nav_container.place(x=0, y=0, relwidth=1.0)
+        self._nav_more = tk.Canvas(self._nav_view, height=18, bg=bg, highlightthickness=0, cursor="hand2")
+        self._nav_more.bind("<Button-1>", lambda e=None: self._nav_scroll(-3))
+        self._nav_more.bind("<Configure>", lambda e=None: self._draw_more())
+        self._nav_view.bind("<Configure>", lambda e=None: self._nav_clamp())
+        self.nav_container.bind("<Configure>", lambda e=None: self._nav_clamp())
 
-        # Build navigation items
+        self._groups = []
         for item in self._nav_structure():
+            if item.get("group"):
+                g = NavRow(self, self.nav_container, "group", item["group"])
+                g.pack(fill="x", pady=(5, 1))
+                self._groups.append(g)
             self._create_nav_item(item)
+        self._nav_wheel(self._nav_view)
+        self._show_dots()
+
+    def _draw_more(self):
+        cv = self._nav_more
+        cv.delete("all")
+        img = _ic.icon("down", 14, self.COLORS["accent_soft"], master=cv)
+        if img is not None:
+            cv.create_image(cv.winfo_width() / 2, 9, image=img)
+
+    # ── scrolling the list on a short window ──────────────────────────────────
+    _WHEEL_TAG = "PCWSidebarNavWheel"
+
+    def _nav_wheel(self, widget) -> None:
+        """Give widget and everything inside it the wheel tag (never bind_all)."""
+        try:
+            tags = widget.bindtags()
+            if self._WHEEL_TAG not in tags:
+                widget.bindtags((self._WHEEL_TAG,) + tuple(tags))
+            for child in widget.winfo_children():
+                self._nav_wheel(child)
+            widget.bind_class(self._WHEEL_TAG, "<MouseWheel>",
+                              lambda e=None: self._nav_scroll(1 if getattr(e, "delta", 0) > 0 else -1))
+        except Exception:
+            pass
+
+    def _nav_scroll(self, steps: int) -> None:
+        self._nav_off += steps * 40
+        self._nav_clamp()
+
+    def _nav_clamp(self) -> None:
+        try:
+            if not self._nav_view.winfo_exists():
+                return
+            view = self._nav_view.winfo_height()
+            need = self.nav_container.winfo_reqheight()
+        except Exception:
+            return
+        lowest = min(0, view - need)
+        self._nav_off = max(lowest, min(0, self._nav_off))
+        try:
+            self.nav_container.place_configure(y=self._nav_off)
+            if self._nav_off > lowest + 2:
+                # the whole width: over a name it was hard to read either
+                self._nav_more.place(x=0, rely=1.0, anchor="sw", relwidth=1.0)
+                self._nav_more.lift()
+            else:
+                self._nav_more.place_forget()
+        except Exception:
+            pass
+
+    def _nav_show(self, item_id) -> None:
+        """Scroll so an opened section is in view, its heading first."""
+        w = self.item_widgets.get(item_id)
+        try:
+            frame = w["btn"].master if w else None
+            if frame is None:
+                return
+            self.nav_container.update_idletasks()
+            top, h = frame.winfo_y(), frame.winfo_reqheight()
+            view = self._nav_view.winfo_height()
+            if top + h + self._nav_off > view:
+                self._nav_off = view - (top + h)
+            if top + self._nav_off < 0:
+                self._nav_off = -top
+            self._nav_clamp()
+        except Exception:
+            pass
 
     def _create_nav_item(self, item):
-        """Create a single navigation item (can include subitems)."""
+        """One page, with its list (closed) when it has one."""
         item_id = item["id"]
         has_subitems = item["subitems"] is not None
-        split = has_subitems and item.get("split", False)
-        primary = item.get("primary", False)
-
-        # Main item container
         item_frame = tk.Frame(self.nav_container, bg=self.COLORS["bg"])
         item_frame.pack(fill="x")
-
-        # Main button
-        btn = tk.Frame(item_frame, bg=self.COLORS["bg"], cursor="hand2")
-        btn.pack(fill="x", padx=8, pady=1)
-
-        # Active accent bar (3px, colored only for the active item)
-        accent = tk.Frame(btn, bg=self.COLORS["bg"], width=3)
-        accent.pack(side="left", fill="y")
-
-        # Inner container with padding
-        inner = tk.Frame(btn, bg=self.COLORS["bg"])
-        inner.pack(fill="x", padx=10, pady=8)
-
-        # Icon
-        icon_label = tk.Label(
-            inner,
-            text=item["icon"],
-            font=(_BODY, 11),
-            bg=self.COLORS["bg"],
-            fg=self.COLORS["accent"] if primary else self.COLORS["text"],
-            width=2
-        )
-        icon_label.pack(side="left")
-
-        # Expand arrow (if subitems exist). Packed BEFORE the text: pack()
-        # gives space in packing order, so a long name packed first would
-        # push the arrow out of the row.
-        arrow_label = None
-        if has_subitems:
-            arrow_label = tk.Label(
-                inner,
-                text="›",
-                font=(_BODY, 12),
-                bg=self.COLORS["bg"],
-                fg=self.COLORS["text"],
-                # a separate target on split items: wide enough to hit
-                padx=6 if split else 0,
-                cursor="hand2",
-            )
-            arrow_label.pack(side="right")
-
-        # Text (optionally a two-line column: label + tight tiny caption)
-        text_col = tk.Frame(inner, bg=self.COLORS["bg"])
-        text_col.pack(side="left", padx=(5, 0), fill="x", expand=True)
-        text_label = tk.Label(
-            text_col,
-            text=item["label"],
-            font=(_BODY, 10, "bold") if primary else (_BODY, 10),
-            bg=self.COLORS["bg"],
-            fg=self.COLORS["text_primary"] if primary else self.COLORS["text"],
-            anchor="w"
-        )
-        text_label.pack(anchor="w", fill="x")
-        # A name wider than the sidebar wraps onto a second line. It used to
-        # be cut mid-letter: "Monitoring & Learı", and in Polish
-        # "Konfiguracja i sterc", "Kontrola wentylatoró".
-        _wrap_to_width(text_label, text_col)
-        caption_label = None
-        if item.get("sub_caption"):
-            caption_label = tk.Label(
-                text_col,
-                text=item["sub_caption"],
-                font=(_MONO, 8, "bold"),
-                bg=self.COLORS["bg"],
-                fg=self.COLORS["accent"],
-                anchor="w",
-                pady=0, bd=0,
-            )
-            # tight: flush against the bottom of the label above
-            caption_label.pack(anchor="w", pady=(0, 0), ipady=0)
-
-        # Subitems container (hidden by default). Children are built LAZILY on
-        # first expand (2026-07 perf): ~90 subitem widgets across all collapsed
-        # sections used to be created at startup, all invisible. Deferring them
-        # cuts the sidebar's share of window init.
-        subitems_frame = None
-        if has_subitems:
-            subitems_frame = tk.Frame(item_frame, bg=self.COLORS["bg"])
-            # Deliberately not packed yet; children built by _ensure_subitems.
-
-        # Store references
+        row = NavRow(self, item_frame, "item", item["label"], item["icon"], arrow=has_subitems,
+                     primary=item.get("primary", False))
+        row.pack(fill="x")
         self.item_widgets[item_id] = {
-            "btn": btn,
-            "accent": accent,
-            "inner": inner,
-            "icon": icon_label,
-            "text": text_label,
-            "text_col": text_col,
-            "caption": caption_label,
-            "arrow": arrow_label,
-            "subitems_frame": subitems_frame,
+            "btn": row,
+            # built on the first opening (2026-07): nobody needs forty hidden rows at the start
+            "subitems_frame": tk.Frame(item_frame, bg=self.COLORS["bg"]) if has_subitems else None,
             "has_subitems": has_subitems,
-            "split": split,
-            "primary": primary,
+            "split": has_subitems and item.get("split", False),
+            "primary": item.get("primary", False),
             "subitems_spec": item["subitems"] if has_subitems else None,
             "subitems_built": False,
         }
+        self._row_binds(row, item_id)
 
-        # Event handlers
-        def on_click(e, iid=item_id):
-            self._handle_item_click(iid)
-
-        def on_enter(e, iid=item_id):
-            self._handle_item_hover(iid, True)
-
-        def on_leave(e, iid=item_id):
-            self._handle_item_hover(iid, False)
-
-        # Bind events to all item widgets
-        extra = [w for w in (text_col, caption_label) if w is not None]
-        for widget in [btn, inner, icon_label, text_label] + extra:
-            widget.bind("<Button-1>", on_click)
-            widget.bind("<Enter>", on_enter)
-            widget.bind("<Leave>", on_leave)
-
-        if arrow_label:
-            if split:
-                # the arrow only opens or closes the list
-                arrow_label.bind("<Button-1>",
-                                 lambda e=None, iid=item_id: self._toggle_category(iid))
+    def _row_binds(self, row, item_id):
+        def click(e=None):
+            if row.on_arrow(e):
+                self._toggle_category(item_id)
             else:
-                arrow_label.bind("<Button-1>", on_click)
-            arrow_label.bind("<Enter>", on_enter)
-            arrow_label.bind("<Leave>", on_leave)
+                self._handle_item_click(item_id)
+
+        def move(e=None):
+            row.look(hover=True, hot_arrow=row.on_arrow(e))
+
+        def leave(e=None):
+            row.look(hover=False, hot_arrow=False)
+            self._tip_hide()
+
+        def enter(e=None):
+            move(e)
+            self._tip_soon(item_id)
+        row.bind("<Button-1>", click)
+        row.bind("<Enter>", enter)
+        row.bind("<Motion>", move)
+        row.bind("<Leave>", leave)
 
     def _ensure_subitems(self, item_id):
-        """Build a category's subitems on demand, once. They are invisible
-        until the section expands, so there is no reason to create them for
-        every collapsed section at startup (lazy build, 2026-07 perf)."""
+        """Build a section's rows on demand, once."""
         w = self.item_widgets.get(item_id)
         if not w or not w.get("has_subitems") or w.get("subitems_built"):
             return
-        frame = w.get("subitems_frame")
-        if frame is None:
-            return
-        for sub_id, sub_label in (w.get("subitems_spec") or []):
-            self._create_subitem(frame, item_id, sub_id, sub_label)
+        spec = w.get("subitems_spec") or []
+        for i, (sub_id, label) in enumerate(spec):
+            full_id = f"{item_id}.{sub_id}"
+            row = NavRow(self, w["subitems_frame"], "sub", label)
+            row.last = i == len(spec) - 1
+            row.pack(fill="x")
+            self.item_widgets[full_id] = {"btn": row, "is_subitem": True}
+            self._hover_binds(row)
+            row.bind("<Button-1>", lambda e=None, fid=full_id: self._handle_subitem_click(fid))
         w["subitems_built"] = True
 
-    def _create_subitem(self, parent, parent_id, sub_id, label):
-        """Create a subcategory item."""
-        full_id = f"{parent_id}.{sub_id}"
-
-        btn = tk.Frame(parent, bg=self.COLORS["bg"], cursor="hand2")
-        btn.pack(fill="x", padx=8, pady=1)
-
-        accent = tk.Frame(btn, bg=self.COLORS["bg"], width=3)
-        accent.pack(side="left", fill="y")
-
-        inner = tk.Frame(btn, bg=self.COLORS["bg"])
-        inner.pack(fill="x", padx=(27, 10), pady=6)  # Increased left padding
-
-        # Subitem label
-        text_label = tk.Label(
-            inner,
-            text=label,
-            font=(_BODY, 9),
-            bg=self.COLORS["bg"],
-            fg=self.COLORS["text"],
-            anchor="w"
-        )
-        text_label.pack(side="left", fill="x", expand=True)
-
-        # Store references
-        self.item_widgets[full_id] = {
-            "btn": btn,
-            "accent": accent,
-            "inner": inner,
-            "text": text_label,
-            "is_subitem": True
-        }
-
-        # Event handlers
-        def on_click(e, fid=full_id):
-            self._handle_subitem_click(fid)
-
-        def on_enter(e, fid=full_id):
-            self._handle_subitem_hover(fid, True)
-
-        def on_leave(e, fid=full_id):
-            self._handle_subitem_hover(fid, False)
-
-        for widget in [btn, inner, text_label]:
-            widget.bind("<Button-1>", on_click)
-            widget.bind("<Enter>", on_enter)
-            widget.bind("<Leave>", on_leave)
-
     def _handle_item_click(self, item_id):
-        """Handle top-level navigation item click."""
-        widgets = self.item_widgets.get(item_id)
-        if not widgets:
+        w = self.item_widgets.get(item_id)
+        if not w:
             return
-
-        if widgets.get("split"):
-            # the name opens the page and shows what is under it
-            self._expand_category(item_id)
-            self._set_active(item_id)
-            if self.on_navigate:
-                self.on_navigate(item_id, None)
-        elif widgets["has_subitems"]:
+        self._tip_hide()
+        if w["has_subitems"] and not w.get("split"):
             self._toggle_category(item_id)
         else:
-            # Navigate to page
-            self._set_active(item_id)
-            if self.on_navigate:
-                self.on_navigate(item_id, None)
+            self._open(item_id)
+
+    def _handle_subitem_click(self, full_id):
+        parent_id, _, sub_id = full_id.partition(".")
+        self._open(parent_id, sub_id or None)
+
+    def _is_marked(self, item_id) -> bool:
+        """The row of the open page: itself, or the section of an open subpage
+        whose list is closed (on the rail every list is)."""
+        act = self.active_item or ""
+        return act == item_id or (act.startswith(item_id + ".")
+                                  and (self._is_rail or item_id not in self.expanded_categories))
 
     def _toggle_category(self, item_id):
         if item_id in self.expanded_categories:
@@ -504,290 +539,183 @@ class SidebarNav:
         else:
             self._expand_category(item_id)
 
-    def _handle_subitem_click(self, full_id):
-        """Handle subitem click."""
-        parts = full_id.split(".")
-        parent_id = parts[0]
-        sub_id = parts[1] if len(parts) > 1 else None
-
-        self._set_active(full_id)
-        if self.on_navigate:
-            self.on_navigate(parent_id, sub_id)
-
-    def _paint_item(self, item_id, bg, fg=None):
-        """Recolor every widget of a top-level item (bg + optional fg)."""
-        w = self.item_widgets.get(item_id)
-        if not w:
-            return
-        for key in ("btn", "inner", "text", "text_col", "icon", "arrow"):
-            if w.get(key):
-                w[key].config(bg=bg)
-        if fg:
-            w["text"].config(fg=fg)
-            if w.get("icon"):
-                w["icon"].config(fg=fg)
-            if w.get("arrow"):
-                w["arrow"].config(fg=fg)
-        if w.get("caption"):
-            w["caption"].config(bg=bg)   # caption keeps its accent fg
-
     def _expand_category(self, item_id):
-        """Expand category, auto-collapsing any other currently-open section."""
-        # Collapse all other expanded categories first
+        """Open a section's list and close any other."""
+        w = self.item_widgets.get(item_id)
+        if not w or not w.get("subitems_frame"):
+            return
         for other_id in list(self.expanded_categories):
             if other_id != item_id:
                 self._collapse_category(other_id)
-
-        widgets = self.item_widgets.get(item_id)
-        if not widgets or not widgets["subitems_frame"]:
-            return
-
-        self._ensure_subitems(item_id)     # lazy build on first expand
+        self._ensure_subitems(item_id)
         self.expanded_categories.add(item_id)
-        widgets["subitems_frame"].pack(fill="x")
-
-        # Bordeaux highlight while expanded (cleared on collapse)
-        self._paint_item(item_id, self.COLORS["bg_expanded"],
-                         self.COLORS["text_hover"])
-
-        # Rotate arrow
-        if widgets["arrow"]:
-            widgets["arrow"].config(text="⌄")
+        if not self._collapsed:            # the icon rail has no room for a list
+            w["subitems_frame"].pack(fill="x")
+        self._nav_wheel(w["subitems_frame"])
+        self._nav_show(item_id)
+        self._repaint_active()
 
     def _collapse_category(self, item_id):
-        """Collapse category."""
-        widgets = self.item_widgets.get(item_id)
-        if not widgets or not widgets["subitems_frame"]:
+        w = self.item_widgets.get(item_id)
+        if not w or not w.get("subitems_frame"):
             return
-
         self.expanded_categories.discard(item_id)
-        widgets["subitems_frame"].pack_forget()
-        self._paint_item(item_id, self.COLORS["bg"], self.COLORS["text"])
-
-        # Restore arrow
-        if widgets["arrow"]:
-            widgets["arrow"].config(text="›")
+        w["subitems_frame"].pack_forget()
+        self._repaint_active()         # closing a list must not hide where you are
 
     def _set_active(self, item_id):
-        """Set active item."""
-        # Clear previous active state
-        self._clear_active_states()
-
         self.active_item = item_id
-
-        # A deep-link can target a subitem in a section that was never expanded,
-        # so its widgets do not exist yet (lazy build) - build them so the
-        # highlight lands.
-        if "." in item_id:
+        # a link can lead to a page in a section never opened so far: its row
+        # does not exist yet, build it so the mark lands
+        if "." in (item_id or ""):
             self._ensure_subitems(item_id.split(".", 1)[0])
+        self._repaint_active()
 
-        # Apply new active state
-        widgets = self.item_widgets.get(item_id)
-        if widgets:
-            bg = self.COLORS["bg_active"]
-            fg = self.COLORS["text_active"]
+    def _repaint_active(self):
+        """Every row as it should look now."""
+        for iid, w in self.item_widgets.items():
+            w["btn"].look(active=self._is_marked(iid),
+                          expanded=iid in self.expanded_categories and not self._is_rail)
 
-            widgets["btn"].config(bg=bg)
-            widgets["inner"].config(bg=bg)
-            widgets["text"].config(bg=bg, fg=fg)
+    # ── dots: pages that want something ───────────────────────────────────────
+    def set_dots(self, dots: dict) -> None:
+        """{item id: (severity 1 | 2, one line of text)}"""
+        self._dots = dict(dots or {})
+        self._show_dots()
 
-            if widgets.get("accent"):
-                widgets["accent"].config(bg=self.COLORS["accent"])
-            if widgets.get("icon"):
-                widgets["icon"].config(bg=bg, fg=self.COLORS["accent"])
-            if widgets.get("arrow"):
-                widgets["arrow"].config(bg=bg, fg=fg)
+    def _show_dots(self):
+        for iid, w in self.item_widgets.items():
+            if not w.get("is_subitem"):
+                d = self._dots.get(iid)
+                w["btn"].look(dot=self.DOT.get(d[0]) if d else None)
 
-    def _clear_active_states(self):
-        """Clear all active states."""
-        bg = self.COLORS["bg"]
-        fg = self.COLORS["text"]
+    def _tip_soon(self, item_id):
+        self._tip_hide()
+        if item_id in self._dots:
+            try:
+                self._tip_job = self.frame.after(450, lambda: self._tip_show(item_id))
+            except Exception:
+                pass
 
-        for item_id, widgets in self.item_widgets.items():
-            widgets["btn"].config(bg=bg)
-            widgets["inner"].config(bg=bg)
-            widgets["text"].config(bg=bg, fg=fg)
-            if widgets.get("accent"):
-                widgets["accent"].config(bg=bg)
-
-            if widgets.get("icon"):
-                widgets["icon"].config(bg=bg, fg=fg)
-            if widgets.get("arrow"):
-                widgets["arrow"].config(bg=bg, fg=fg)
-            if widgets.get("caption"):
-                widgets["caption"].config(bg=bg)
-            if widgets.get("text_col"):
-                widgets["text_col"].config(bg=bg)
-            if widgets.get("primary"):
-                widgets["text"].config(fg=self.COLORS["text_primary"])
-                widgets["icon"].config(fg=self.COLORS["accent"])
-
-        # expanded categories keep their bordeaux highlight
-        for item_id in self.expanded_categories:
-            self._paint_item(item_id, self.COLORS["bg_expanded"],
-                             self.COLORS["text_hover"])
-
-    def _handle_item_hover(self, item_id, entering):
-        """Handle hover on top-level item."""
-        if item_id == self.active_item:
-            return  # Keep active item styling unchanged
-
-        widgets = self.item_widgets.get(item_id)
-        if not widgets:
+    def _tip_show(self, item_id):
+        self._tip_job = None
+        row, d = self.item_widgets.get(item_id, {}).get("btn"), self._dots.get(item_id)
+        if row is None or d is None:
             return
+        try:
+            tip = tk.Toplevel(self.frame)
+            tip.overrideredirect(True)
+            tip.attributes("-topmost", True)
+            tk.Label(tip, text=d[1], font=(_BODY, 9), bg="#151a24", fg="#e8ecf3", justify="left", padx=10, pady=6,
+                     wraplength=300, highlightthickness=1, highlightbackground=self.DOT[d[0]]).pack()
+            tip.geometry(f"+{row.winfo_rootx() + self._clip.winfo_width() + 4}+{row.winfo_rooty() + 2}")
+            self._tip = tip
+        except Exception:
+            self._tip = None
 
-        expanded = item_id in self.expanded_categories
-        if entering:
-            bg = self.COLORS["bg_hover"]
-            fg = self.COLORS["text_hover"]
-        elif expanded:
-            bg = self.COLORS["bg_expanded"]
-            fg = self.COLORS["text_hover"]
-        else:
-            bg = self.COLORS["bg"]
-            fg = self.COLORS["text"]
+    def _tip_hide(self):
+        try:
+            if self._tip_job is not None:
+                self.frame.after_cancel(self._tip_job)
+            if self._tip is not None:
+                self._tip.destroy()
+        except Exception:
+            pass
+        self._tip = self._tip_job = None
 
-        self._paint_item(item_id, bg, fg)
-        if widgets.get("icon") and entering:
-            widgets["icon"].config(fg=self.COLORS["accent_icon"])
-
-    def _handle_subitem_hover(self, full_id, entering):
-        """Handle hover on subitem."""
-        if full_id == self.active_item:
+    # ── one question: should it hide itself? ──────────────────────────────────
+    def ask_to_hide(self, answer) -> None:
+        """A small card above Settings; answer(True | False) once."""
+        if self._ask_box is not None or self._auto_hide:
             return
+        bg, edge = self.COLORS["field"], self.COLORS["edge_active"]
+        box = self._ask_box = tk.Frame(self.frame, bg=bg, highlightthickness=1, highlightbackground=edge)
+        tk.Label(box, text=t("nav.hide_ask"), font=(_BODY, 9, "bold"), bg=bg, fg="#e8ecf3", anchor="w", justify="left",
+                 wraplength=self.width - 40).pack(fill="x", padx=10, pady=(8, 2))
+        tk.Label(box, text=t("nav.hide_why"), font=(_BODY, 8), bg=bg, fg=self.COLORS["text"], anchor="w", justify="left",
+                 wraplength=self.width - 40).pack(fill="x", padx=10)
+        line = tk.Frame(box, bg=bg)
+        line.pack(fill="x", padx=10, pady=(6, 9))
 
-        widgets = self.item_widgets.get(full_id)
-        if not widgets:
-            return
+        def say(yes):
+            self._ask_close()
+            answer(yes)
+        for text, yes, b, f in ((t("nav.hide_yes"), True, self.COLORS["accent_icon"], "#ffffff"),
+                                (t("nav.hide_no"), False, "#222a39", "#d5dbe6")):
+            lb = tk.Label(line, text=text, font=(_BODY, 8, "bold"), bg=b, fg=f, padx=9, pady=3, cursor="hand2")
+            lb.pack(side="left", padx=(0, 6))
+            lb.bind("<Button-1>", lambda e=None, y=yes: say(y))
+        box.pack(side="bottom", fill="x", padx=PAD, pady=(0, 4), before=self._nav_view)
 
-        if entering:
-            bg = self.COLORS["bg_hover"]
-            fg = self.COLORS["text_hover"]
-        else:
-            bg = self.COLORS["bg"]
-            fg = self.COLORS["text"]
-
-        widgets["btn"].config(bg=bg)
-        widgets["inner"].config(bg=bg)
-        widgets["text"].config(bg=bg, fg=fg)
+    def _ask_close(self):
+        if self._ask_box is not None:
+            try:
+                self._ask_box.destroy()
+            except Exception:
+                pass
+            self._ask_box = None
 
     def _build_bottom_section(self):
-        """Build bottom sidebar section - Settings only (Pinned removed)."""
-        # Separator
-        sep = tk.Frame(self.frame, bg=self.COLORS["separator"], height=1)
-        sep.pack(fill="x", padx=12, pady=10, side="bottom")
-
-        # Bottom items container
-        bottom = tk.Frame(self.frame, bg=self.COLORS["bg"])
-        bottom.pack(fill="x", side="bottom", pady=(0, 15))
-
-        # Settings (only item at the bottom)
-        self._create_bottom_item(bottom, "settings", "⚙", t("nav.settings"))
-
-    def _create_bottom_item(self, parent, item_id, icon, label):
-        """Create an item in bottom section."""
-        btn = tk.Frame(parent, bg=self.COLORS["bg"], cursor="hand2")
-        btn.pack(fill="x", padx=8, pady=1)
-
-        inner = tk.Frame(btn, bg=self.COLORS["bg"])
-        inner.pack(fill="x", padx=10, pady=8)
-
-        icon_label = tk.Label(
-            inner,
-            text=icon,
-            font=(_BODY, 11),
-            bg=self.COLORS["bg"],
-            fg=self.COLORS["text"],
-            width=2
-        )
-        icon_label.pack(side="left")
-
-        text_label = tk.Label(
-            inner,
-            text=label,
-            font=(_BODY, 10),
-            bg=self.COLORS["bg"],
-            fg=self.COLORS["text"],
-            anchor="w"
-        )
-        text_label.pack(side="left", padx=(5, 0))
-
-        self.item_widgets[item_id] = {
-            "btn": btn,
-            "inner": inner,
-            "icon": icon_label,
-            "text": text_label,
-            "has_subitems": False
-        }
-
-        def on_click(e, iid=item_id):
-            self._set_active(iid)
-            if self.on_navigate:
-                self.on_navigate(iid, None)
-
-        def on_enter(e, iid=item_id):
-            self._handle_item_hover(iid, True)
-
-        def on_leave(e, iid=item_id):
-            self._handle_item_hover(iid, False)
-
-        for widget in [btn, inner, icon_label, text_label]:
-            widget.bind("<Button-1>", on_click)
-            widget.bind("<Enter>", on_enter)
-            widget.bind("<Leave>", on_leave)
+        """Settings, always in sight."""
+        row = NavRow(self, self.frame, "item", t("nav.settings"), "gear")
+        before = {"before": self._back_anchor()} if self._back_anchor() else {}
+        row.pack(fill="x", side="bottom", pady=(4, 10), **before)
+        sep = tk.Frame(self.frame, bg=self.COLORS["edge"], height=1)
+        sep.pack(fill="x", padx=12, pady=(4, 0), side="bottom", **before)
+        self._bottom = (row, sep)
+        self.item_widgets["settings"] = {"btn": row, "has_subitems": False}
+        self._row_binds(row, "settings")
 
     def rebuild_nav(self) -> None:
-        """
-        Destroy and recreate the navigation container with translated labels.
-        Called automatically when the active language changes.
-        Also rebuilds the bottom section so Settings / Pinned labels update.
-        """
-        # ── Rebuild main nav ───────────────────────────────────────────────────
-        if hasattr(self, "nav_container") and self.nav_container.winfo_exists():
-            self.nav_container.destroy()
+        """The language changed: every row with its new name."""
+        self._tip_hide()
+        self._ask_close()
+        for w in (self._nav_view, self._search) + self._bottom:
+            try:
+                w.destroy()
+            except Exception:
+                pass
         self.item_widgets.clear()
+        self._build_search()
+        self._build_bottom_section()      # packed before the list, see __init__
         self._build_navigation()
-
-        # ── Rebuild bottom section ─────────────────────────────────────────────
-        # The bottom frame is identified by the last two pack slaves with
-        # side="bottom".  Simplest approach: find and destroy both the separator
-        # and the bottom container, then rebuild.
-        slaves = self.frame.pack_slaves()
-        # Collect bottom-packed slaves (separator + bottom container)
-        for slave in slaves:
-            pack_info = slave.pack_info()
-            if pack_info.get("side") == "bottom":
-                slave.destroy()
-        self._build_bottom_section()
-
-        # Restore active state (subitems_frame visibility included)
-        if self.active_item:
-            # Re-expand parent category if a subitem was active
-            if "." in self.active_item:
-                parent_id = self.active_item.split(".")[0]
-                if parent_id in self.expanded_categories:
-                    self._expand_category(parent_id)
-            self._set_active(self.active_item)
+        for iid in list(self.expanded_categories):
+            self._expand_category(iid)
+        self._set_active(self.active_item)
 
     def destroy(self) -> None:
         """Clean up language-change callback registration."""
         unregister_on_change(self.rebuild_nav)
-        try:
-            self.frame.destroy()
-        except Exception:
-            pass
+        self._cancel_auto_collapse()
+        self._tip_hide()
+        for w in (self._clip, self._slot):
+            try:
+                if w is not None:
+                    w.destroy()
+            except Exception:
+                pass
 
     def pack(self, **kwargs):
-        """Pack sidebar widget."""
-        self.frame.pack(**kwargs)
+        """Keep room for the sidebar next to the page and lay it on top."""
+        self._slot = tk.Frame(self.parent, bg=self.COLORS["bg"],
+                              width=self.RAIL if self._auto_hide else self.width)
+        self._slot.pack_propagate(False)
+        self._slot.pack(**kwargs)
+        self._clip.place(x=0, y=0, relheight=1.0, width=self.width)
+        self._clip.lift()
 
-    def place(self, **kwargs):
-        """Place sidebar widget."""
-        self.frame.place(**kwargs)
-
-    def grid(self, **kwargs):
-        """Grid sidebar widget."""
-        self.frame.grid(**kwargs)
+    def arrived(self, page_id) -> None:
+        """The window shows page_id, whoever opened it: mark its row. A row of
+        the same section that has no page of its own (Temperature in
+        Monitoring) stays marked."""
+        row = "monitoring_alerts.all_stats" if str(page_id).startswith("activity_") else PAGE_ROW.get(page_id)
+        act = self.active_item or ""
+        if row is None or act == row:
+            return
+        own = {r: p for p, r in PAGE_ROW.items() if "." in r}
+        if act.startswith(row + ".") and act not in own and act != "monitoring_alerts.all_stats":
+            return
+        self._set_active(row)
 
     def step_order(self) -> list:
         """The top-level pages in sidebar order, for the keyboard."""
@@ -816,9 +744,7 @@ class SidebarNav:
         """Set active page programmatically."""
         if subpage_id:
             full_id = f"{page_id}.{subpage_id}"
-            # Expand category if not already expanded
-            if page_id not in self.expanded_categories:
-                self._expand_category(page_id)
+            # the list stays as the user left it; a closed section is marked itself
             self._set_active(full_id)
         else:
             self._set_active(page_id)
@@ -828,55 +754,66 @@ class SidebarNav:
     def set_auto_hide(self, enabled: bool, delay_ms: int = 500) -> None:
         """
         Enable / disable mouse-leave auto-collapse.
-        Collapses to 48 px icon rail after delay_ms (default 500 ms)
-        of the cursor being outside the sidebar frame.
-        Activates immediately on enable - no need to switch pages first.
+        The page gets the room of a 48 px icon rail at once and keeps it; the
+        sidebar slides out over the page under the pointer and back delay_ms
+        after the pointer left.
         """
         self._auto_hide       = enabled
         self._auto_hide_delay = delay_ms
+        if self._slot is not None:
+            self._slot.config(width=self.RAIL if enabled else self.width)
 
         if enabled:
-            self.frame.bind("<Leave>", self._on_sidebar_leave)
+            self._ask_close()                  # answered in Settings
             self.frame.bind("<Enter>", self._on_sidebar_enter)
-            # Immediate effect: check whether cursor is already outside and start timer
-            try:
-                px = self.frame.winfo_pointerx()
-                py = self.frame.winfo_pointery()
-                sx = self.frame.winfo_rootx()
-                sy = self.frame.winfo_rooty()
-                sw = self.frame.winfo_width()
-                sh = self.frame.winfo_height()
-                if not (sx <= px <= sx + sw and sy <= py <= sy + sh):
-                    self._cancel_auto_collapse()
-                    self._collapse_timer = self.frame.after(
-                        self._auto_hide_delay, self._collapse_sidebar
-                    )
-            except Exception:
-                pass
+            if not self._collapsed:
+                self._float(True)
+                self._watch()
         else:
-            self.frame.unbind("<Leave>")
             self.frame.unbind("<Enter>")
             self._cancel_auto_collapse()
             if self._collapsed:
-                self._expand_sidebar()
+                self._expand_sidebar(slide=False)
+            self._float(False)
 
-    def _on_sidebar_leave(self, event) -> None:
-        """Fires when pointer leaves the sidebar frame or any child widget."""
-        # Verify the cursor actually left the sidebar bounding box
-        sx = self.frame.winfo_rootx()
-        sy = self.frame.winfo_rooty()
-        sw = self.frame.winfo_width()
-        sh = self.frame.winfo_height()
-        if sx <= event.x_root <= sx + sw and sy <= event.y_root <= sy + sh:
-            return  # still inside - child widget boundary noise
-        self._cancel_auto_collapse()
-        self._collapse_timer = self.frame.after(
-            self._auto_hide_delay, self._collapse_sidebar
-        )
+    def _float(self, on: bool) -> None:
+        """Over the page: a thin edge tells where the sidebar ends."""
+        try:
+            if on:
+                self._clip.lift()
+                self._edge.place(relx=1.0, y=0, anchor="ne", relheight=1.0, width=1)
+                self._edge.lift()
+            else:
+                self._edge.place_forget()
+        except Exception:
+            pass
 
-    def _on_sidebar_enter(self, event) -> None:
-        """Fires when pointer enters the sidebar - cancel pending collapse and expand."""
-        self._cancel_auto_collapse()
+    def _pointer_inside(self) -> bool:
+        try:
+            x = self._clip.winfo_pointerx() - self._clip.winfo_rootx()
+            y = self._clip.winfo_pointery() - self._clip.winfo_rooty()
+            return 0 <= x < self.width and 0 <= y < self._clip.winfo_height()
+        except Exception:
+            return True
+
+    def _watch(self, outside_ms: int = 0) -> None:
+        """While it lies open over the page: close it once the pointer has been
+        away long enough. Asked, not told: a <Leave> is lost when the pointer
+        leaves the window fast, and then the sidebar stayed open."""
+        self._collapse_timer = None
+        if not self._auto_hide or self._collapsed:
+            return
+        outside_ms = 0 if self._pointer_inside() else outside_ms + 100
+        if outside_ms > self._auto_hide_delay:
+            self._collapse_sidebar()
+            return
+        try:
+            self._collapse_timer = self.frame.after(100, lambda: self._watch(outside_ms))
+        except Exception:
+            pass
+
+    def _on_sidebar_enter(self, event=None) -> None:
+        """The pointer came over the rail: slide out over the page."""
         if self._collapsed:
             self._expand_sidebar()
 
@@ -889,68 +826,81 @@ class SidebarNav:
             self._collapse_timer = None
 
     def _rail(self, on: bool) -> None:
-        """Icons only at 48 px (2026-11-20). The rail used to keep every
-        label and margin at full size and simply clip them: the icons got
-        9 px of their 26. Now the texts, arrows and open subitems step
-        aside and the margins shrink; expanding puts everything back."""
-        for w in getattr(self, "_logo_texts", ()):
-            try:
-                w.pack_forget() if on else w.pack(side="left")
-            except Exception:
-                pass
-        try:
-            self._logo_container.pack_configure(padx=6 if on else 15)
-            if not on:
-                self._logo_texts[1].pack_configure(pady=(3, 0))
-        except Exception:
-            pass
+        """Icons only at 48 px. The rows keep their places and heights, so no
+        icon jumps when the sidebar opens; only open lists step aside."""
+        self._is_rail = on
         for iid, w in self.item_widgets.items():
-            if w.get("is_subitem"):
-                continue
-            try:
-                w["btn"].pack_configure(padx=2 if on else 8)
-                w["inner"].pack_configure(padx=(6, 0) if on else 10)
-                for key in ("text_col", "arrow"):
-                    if w.get(key) is not None:
-                        if on:
-                            w[key].pack_forget()
-                        elif key == "arrow":
-                            w[key].pack(side="right", before=w.get("text_col"))
-                        else:
-                            w[key].pack(side="left", padx=(5, 0), fill="x", expand=True)
-                if w.get("text_col") is None and w.get("text") is not None:
-                    # bottom items: the label sits straight in "inner"
-                    w["text"].pack_forget() if on else w["text"].pack(side="left", padx=(5, 0))
-                sub = w.get("subitems_frame")
-                if sub is not None:
-                    if on:
-                        sub.pack_forget()
-                    elif iid in self.expanded_categories:
-                        sub.pack(fill="x")
-            except Exception:
-                pass
+            sub = w.get("subitems_frame")
+            if sub is not None:
+                if on:
+                    sub.pack_forget()
+                elif iid in self.expanded_categories:
+                    sub.pack(fill="x")
+        for iid, w in self.item_widgets.items():
+            row, state = w["btn"], (self._is_marked(iid), iid in self.expanded_categories and not on)
+            if row.master.winfo_manager():
+                row.active, row.expanded = state
+                row.draw()                     # once
+            else:
+                row.look(active=state[0], expanded=state[1])      # in a closed list
+        for row in [self._logo, self._search, self._back_row] + self._groups:
+            row.draw()
 
     def _collapse_sidebar(self) -> None:
-        """Shrink sidebar to icon-rail width (48 px)."""
+        """Shrink to the icon rail (48 px). The page does not move."""
         if not self._auto_hide:
             return
-        self._collapsed = True
-        self._rail(True)
-        try:
-            self.frame.config(width=48)
-            # the rail is 48 px: only the arrow of "Back: ..." fits
-            self._back_lbl.config(text="←")
-        except Exception:
-            pass
+        self._cancel_auto_collapse()
 
-    def _expand_sidebar(self) -> None:
-        """Restore sidebar to full width."""
-        was = self._collapsed
-        self._collapsed = False
-        if was:
-            self._rail(False)
+        def _rail_now():
+            if not self._collapsed:
+                return                         # opened again on the way
+            self._rail(True)
+            self.frame.place_configure(width=self.RAIL)
+            self._edge.place_forget()
+        self._collapsed = True
+        self._tip_hide()
+        self._slide(self.width, self.RAIL, _rail_now)
+
+    def _expand_sidebar(self, slide: bool = True) -> None:
+        """Back to full width, over the page when it hides itself."""
+        was, self._collapsed = self._collapsed, False
+        self._cancel_auto_collapse()
         try:
-            self.frame.config(width=self.width)
-            self._back_lbl.config(text=getattr(self, "_back_text", ""))
+            if was:
+                self._rail(False)
+                self.frame.place_configure(width=self.width)
         except Exception:
             pass
+        if self._auto_hide:
+            self._float(True)
+            self._watch()
+        self._slide(self._clip.winfo_width() if slide else self.width, self.width)
+
+    def _slide(self, start: int, end: int, done=None) -> None:
+        """Move the edge of the clip. Nothing inside or beside it is laid out
+        again, whatever the step."""
+        if self._slide_job is not None:
+            try:
+                self.frame.after_cancel(self._slide_job)
+            except Exception:
+                pass
+            self._slide_job = None
+        began, way = time.perf_counter(), self.SLIDE_MS / 1000 if start != end else 0
+        at = [None]
+
+        def _step():
+            self._slide_job = None
+            try:
+                t = min(1.0, (time.perf_counter() - began + 0.016) / way) if way else 1.0
+                x = round(start + (end - start) * (1 - (1 - t) ** 3))
+                if x != at[0]:
+                    at[0] = x
+                    self._clip.place_configure(width=x)
+                if t < 1.0:
+                    self._slide_job = self.frame.after(self.FRAME_MS, _step)
+                elif done:
+                    done()
+            except tk.TclError:
+                pass
+        _step()

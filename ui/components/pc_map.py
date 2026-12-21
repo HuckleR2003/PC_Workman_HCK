@@ -21,6 +21,7 @@ import tkinter as tk
 from typing import Dict, List, Optional
 
 from utils.fonts import UI as _BODY, HDR as _HDR
+from utils.win_tools import win_tool
 
 try:
     from PIL import ImageTk
@@ -195,7 +196,7 @@ def disk_buses() -> List[Dict]:
         ps = ("[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; Get-PhysicalDisk | "
               "Select-Object FriendlyName, @{n='Bus';e={\"$($_.BusType)\"}}, "
               "@{n='Media';e={\"$($_.MediaType)\"}}, Size | ConvertTo-Json -Compress")
-        r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
+        r = subprocess.run([win_tool("powershell"), "-NoProfile", "-NonInteractive", "-Command", ps],
                            capture_output=True, text=True, encoding="utf-8", errors="replace",
                            timeout=15, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         data = json.loads((r.stdout or "").strip() or "[]")
@@ -287,8 +288,11 @@ def details(key: str, live: Dict, week: Dict, hw: Dict, lang: str = "pl"):
         rows += [("", cpu.get("name") or T("unknown"))]
         if cpu.get("cores_physical"):
             rows.append((T("cores"), f"{cpu['cores_physical']} / {cpu.get('cores_logical') or '-'}"))
-        if cpu.get("freq_max_mhz"):
-            rows.append((T("clock"), f"{cpu['freq_max_mhz'] / 1000:.2f} GHz"))
+        _base = cpu.get("freq_base_mhz") or cpu.get("freq_max_mhz")
+        if _base and cpu.get("freq_boost_mhz"):
+            rows.append((T("clock"), f"{_base / 1000:.2f}-{cpu['freq_boost_mhz'] / 1000:.2f} GHz"))
+        elif _base:
+            rows.append((T("clock"), f"{_base / 1000:.2f} GHz"))
         rows += [(T("load"), _num(live.get("cpu_pct"), " %")),
                  (T("temp"), _num(live.get("cpu_temp"), " °C"))]
         w = wk.get("cpu") or {}

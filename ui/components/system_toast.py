@@ -648,3 +648,84 @@ def show_welcome_toast(root: tk.Misc, delay_ms: int = 1800) -> None:
         )
 
     root.after(delay_ms, _show)
+
+
+def show_note_toast(root: tk.Misc, title: str, body: str, delay_ms: int = 1800) -> None:
+    """One plain sentence, for example that a damaged history was repaired."""
+    def _place_icon(parent: tk.Widget) -> None:
+        c = tk.Canvas(parent, width=46, height=46, bg=_WC_ICON, highlightthickness=0)
+        c.place(relx=0.5, rely=0.5, anchor="center")
+        c.create_oval(3, 3, 43, 43, outline=_WC_ACCENT, width=2)
+        c.create_text(23, 23, text="i", fill="#c4b5fd", font=(_MONO, 14, "bold"))
+
+    root.after(delay_ms, lambda: _Toast(
+        root=root, accent=_WC_ACCENT, icon_frame_bg=_WC_ICON, icon_widget_fn=_place_icon,
+        title=title, body=body, sub="", btn_primary_text="OK", btn_primary_cb=lambda: None,
+        btn_dismiss_text="✕"))
+
+
+def show_shutdown_toast(root: tk.Misc, story: dict, delay_ms: int = 500) -> None:
+    """The PC turned off suddenly before this start (core/shutdown_story.py):
+    said once, with a way to the reasons."""
+    def _place_icon(parent: tk.Widget) -> None:
+        c = tk.Canvas(parent, width=46, height=46, bg=_WC_ICON, highlightthickness=0)
+        c.place(relx=0.5, rely=0.5, anchor="center")
+        c.create_oval(3, 3, 43, 43, outline="#f87171", width=2)
+        c.create_text(23, 23, text="!", fill="#fca5a5", font=(_MONO, 14, "bold"))
+
+    def _show():
+        from core import shutdown_story
+        from ui.components.shutdown_window import open_shutdowns
+        from utils.i18n import get_lang
+        told = shutdown_story.tell(story, "en" if get_lang() == "en" else "pl")
+        _Toast(root=root, accent="#f87171", icon_frame_bg=_WC_ICON, icon_widget_fn=_place_icon,
+               title=_t_i18n("toast.shutdown_title", "The PC turned off suddenly"), body=told["head"] + ".",
+               sub=("~ " if told["about"] else "") + told["when"], btn_primary_text=_t_i18n("toast.shutdown_see", "See why"),
+               btn_primary_cb=lambda: open_shutdowns(root, story["boot"]), btn_dismiss_text="✕")
+        shutdown_story.told(story)
+    root.after(delay_ms, _show)
+
+
+def show_autostart_toast(root: tk.Misc, mode: str, delay_ms: int = 1800) -> None:
+    """2.0.0 (2026-12-07): the first launch of a new version.
+    mode "enabled": autostart was switched on, the button turns it off.
+    mode "ask":     the user had turned it off, the button turns it on.
+    Shown instead of the welcome toast, so the start brings one toast."""
+    def _show():
+        from core import autostart
+        if mode == "ask":
+            title = _t_i18n("toast.autostart_ask_title", "Start PC Workman with Windows?")
+            body = _t_i18n("toast.autostart_ask_body",
+                           "You turned autostart off earlier. PC Workman learns what is normal "
+                           "for this PC only while it runs. Change it anytime in Settings.")
+            pri = _t_i18n("toast.autostart_ask_on", "Turn on")
+            dis = _t_i18n("toast.autostart_ask_no", "Not now")
+            cb = lambda: autostart.set_enabled(True, by_user=True)
+        else:
+            title = _t_i18n("toast.autostart_on_title", "PC Workman now starts with Windows")
+            body = _t_i18n("toast.autostart_on_body",
+                           "So it keeps learning what is normal for this PC. It stays quiet in "
+                           "the tray. Change it anytime in Settings.")
+            pri = _t_i18n("toast.autostart_on_off", "Turn off")
+            dis = _t_i18n("toast.autostart_on_ok", "OK")
+            cb = lambda: autostart.set_enabled(False, by_user=True)
+        try:
+            from utils.app_version import APP_VERSION as _ver
+            sub = f"v{_ver}"
+        except Exception:
+            sub = ""
+
+        def _place_icon(parent: tk.Widget) -> None:
+            c = tk.Canvas(parent, width=46, height=46, bg=_WC_ICON, highlightthickness=0)
+            c.place(relx=0.5, rely=0.5, anchor="center")
+            c.create_oval(3, 3, 43, 43, outline=_WC_ACCENT, width=2)
+            # power symbol: open ring + bar
+            c.create_arc(13, 13, 33, 33, start=120, extent=300, style="arc",
+                         outline="#c4b5fd", width=3)
+            c.create_line(23, 10, 23, 23, fill="#c4b5fd", width=3, capstyle="round")
+
+        _Toast(root=root, accent=_WC_ACCENT, icon_frame_bg=_WC_ICON,
+               icon_widget_fn=_place_icon, title=title, body=body, sub=sub,
+               btn_primary_text=pri, btn_primary_cb=cb, btn_dismiss_text=dis)
+
+    root.after(delay_ms, _show)

@@ -5,8 +5,10 @@ started, which says nothing about PC Workman). Marcin: "in the learning
 ring, the number of hours PC Workman has been working, and something nice
 for the user".
 
-    ring      fills with the learning progress; in the middle the hours
-              PC Workman has recorded on this PC
+    figure    a computer that fills with light as PC Workman learns
+              (ui/components/pc_figure.py, until 2026-12-19 a ring); on its
+              screen the hours recorded on this PC
+    stage     how far the long learning is, out of 180 hours
     facts     a few lines from the history, one at a time, every 6 s:
               the game played longest, the quietest day of the week,
               what the RAM flushes gave, since when it learns
@@ -27,9 +29,7 @@ EDGE = "#1e2a44"
 TEXT = "#e5e7eb"
 MUTED = "#8d97a8"
 RING_BG = "#1e2440"
-OK_C = "#34d399"
-WARN_C = "#fbbf24"
-VIOLET = "#a78bfa"
+PIC_W, PIC_H = 150, 104
 
 ROTATE_MS = 6000
 # My PC stays alive for the whole session: the facts are computed again
@@ -39,6 +39,12 @@ REFRESH_S = 300
 _TX = {
     "title": {"pl": "PC Workman na tym komputerze", "en": "PC Workman on this PC"},
     "hours_word": {"pl": "h pracy", "en": "h on duty"},
+    "stages": {"pl": ("Poznaję ten komputer", "Znam jego zwykły dzień", "Wiem, co jest u niego normą", "Dopracowuję rzadkie sytuacje",
+                      "Znam ten komputer bardzo dobrze"),
+               "en": ("Getting to know this PC", "I know its usual day", "I know what is normal for it", "Working out the rare moments",
+                      "I know this PC very well")},
+    "of": {"pl": "{h} z {a} h pełnej nauki", "en": "{h} of {a} h of full learning"},
+    "done": {"pl": "pełna nauka: {a} h za nami", "en": "full learning: {a} h behind us"},
     "learned": {"pl": "Typowe obciążenia znam w {p}%.", "en": "I know your typical workloads {p}%."},
     "game": {"pl": "Najdłużej grałeś w {g}: {h} h.", "en": "Your longest-played game: {g}, {h} h."},
     "quiet": {"pl": "Najspokojniejszy dzień tygodnia: {d}.", "en": "The quietest day of the week: {d}."},
@@ -56,7 +62,6 @@ _TX = {
                  "en": "The program that used the most CPU this week: {p}."},
     "hour": {"pl": "Najczęściej pracujesz na komputerze około {h}:00.",
              "en": "You use this PC most around {h}:00."},
-    "stab": {"pl": "Ostatni test stabilności: {v}", "en": "Last stability test: {v}"},
     "none": {"pl": "Zbieram pierwsze dane. Za godzinę będzie tu więcej.",
              "en": "Collecting the first data. More here in an hour."},
 }
@@ -85,11 +90,12 @@ def compute_facts(lang: str | None = None) -> dict:
     """{"pct", "hours", "facts": [str, ...]} from what is recorded."""
     lang = lang or _lang()
     tx = lambda k, **kw: _TX[k][lang].format(**kw)  # noqa: E731
-    out = {"pct": 0, "hours": 0.0, "facts": []}
+    out = {"pct": 0, "hours": 0.0, "deep": None, "facts": []}
     try:
         from core.thermal_baseline import thermal_baseline as tb
         out["pct"] = int(tb.overall_training_pct())
         out["hours"] = float(tb.total_observed_hours())
+        out["deep"] = tb.deep_learning()
         out["facts"].append(tx("learned", p=out["pct"]))
         since = tb.learning_since_str(lang)
         if since:
@@ -119,7 +125,9 @@ def compute_facts(lang: str | None = None) -> dict:
                 "SELECT process_name, SUM(COALESCE(resolved_at, timestamp) - timestamp) s "
                 "FROM events WHERE event_type IN ('game_session', 'load_period') "
                 "AND metric IN ('game', 'gpu') AND process_name IS NOT NULL AND process_name != '' "
-                "GROUP BY lower(process_name) ORDER BY s DESC LIMIT 1").fetchone()
+                "GROUP BY lower(process_name) ORDER BY s DESC LIMIT 20").fetchall()
+            from core.game_detect import is_helper
+            row = next((r for r in row if not is_helper(r[0])), None)
             if row and row[1] and row[1] >= 1800:
                 out["facts"].insert(1, tx("game", g=row[0], h=_num(row[1] / 3600, 1, lang)))
         except Exception:
@@ -190,10 +198,10 @@ def compute_facts(lang: str | None = None) -> dict:
     except Exception:
         pass
     try:
-        from core.stability_test import last_result
-        lr = last_result()
-        if lr and (lr.get("verdict") or {}).get("headline"):
-            out["facts"].append(tx("stab", v=lr["verdict"]["headline"]))
+        from core.benchmark import last_line
+        said = last_line(lang)
+        if said:
+            out["facts"].append(said)
     except Exception:
         pass
     if not out["facts"]:
@@ -218,33 +226,41 @@ def build_summary_card(parent, on_click=None) -> tk.Frame:
     """The card; on_click (optional) opens the Learning Center."""
     lang = _lang()
     card = tk.Frame(parent, bg=BG, highlightthickness=1, highlightbackground=EDGE)
-    card.pack(fill="x", pady=(4, 0))
-    ring = tk.Canvas(card, width=96, height=96, bg=BG, highlightthickness=0)
-    ring.pack(side="left", padx=(10, 8), pady=8)
+    card.pack(fill="x", pady=(0, 4))
+    ring = tk.Canvas(card, width=PIC_W, height=PIC_H, bg=BG, highlightthickness=0)
+    ring.pack(side="left", padx=(10, 12), pady=9)
     col = tk.Frame(card, bg=BG)
-    col.pack(side="left", fill="both", expand=True, pady=10, padx=(0, 10))
+    col.pack(side="left", fill="both", expand=True, pady=(11, 8), padx=(0, 8))
     tk.Label(col, text=_TX["title"][lang], font=(_HDR, 9, "bold"), bg=BG, fg=TEXT,
              anchor="w").pack(fill="x")
-    fact = tk.Label(col, text="", font=(_BODY, 9), bg=BG, fg=MUTED, anchor="w",
-                    justify="left", wraplength=320)
-    fact.pack(fill="x", pady=(6, 0))
+    stage = tk.Label(col, text="", font=(_BODY, 8, "bold"), bg=BG, fg="#cbd5e1", anchor="w")
+    stage.pack(fill="x", pady=(3, 0))
+    far = tk.Label(col, text="", font=(_BODY, 8), bg=BG, fg=MUTED, anchor="w")
+    far.pack(fill="x")
+    fact = tk.Label(col, text="", font=(_BODY, 8), bg=BG, fg="#a9b6ca", anchor="nw",
+                    justify="left", wraplength=240, height=2)
+    fact.pack(fill="x", pady=(5, 0))
+    col.bind("<Configure>", lambda e=None: e and fact.config(wraplength=max(160, e.width - 4)))
     dots = tk.Frame(col, bg=BG)
-    dots.pack(anchor="w", pady=(6, 0))
+    dots.pack(anchor="w", pady=(3, 0))
     state = {"i": 0, "facts": []}
 
-    def _ring(pct, hours):
-        ring.delete("all")
-        ring.create_oval(8, 8, 88, 88, outline=RING_BG, width=8)
-        c = OK_C if pct >= 80 else WARN_C if pct >= 40 else VIOLET
-        if pct >= 100:
-            # a 360-degree arc is drawn as nothing by Tk: a full ring is an oval
-            ring.create_oval(8, 8, 88, 88, outline=c, width=8)
-        elif pct > 0:
-            ring.create_arc(8, 8, 88, 88, start=90, extent=-3.6 * pct,
-                            style="arc", outline=c, width=8)
+    def _figure(data):
+        """The picture and the words about the long learning."""
+        hours, deep = data["hours"], data.get("deep") or {"share": min(1.0, data["hours"] / 180), "of": 180, "stage": 0}
         h = f"{hours:.0f}" if hours >= 10 else _num(hours, 1, lang)
-        ring.create_text(48, 43, text=h, font=(_HDR, 17, "bold"), fill=TEXT)
-        ring.create_text(48, 63, text=_TX["hours_word"][lang], font=(_BODY, 7), fill=MUTED)
+        ring.delete("all")
+        try:
+            from PIL import ImageTk
+            from ui.components.pc_figure import picture
+            ring.img = ImageTk.PhotoImage(picture(deep["share"], h, _TX["hours_word"][lang], PIC_W), master=ring)
+            ring.create_image(0, 0, image=ring.img, anchor="nw")
+        except Exception:                       # without Pillow: the number alone
+            ring.create_text(PIC_W // 2, 46, text=h, font=(_HDR, 20, "bold"), fill=TEXT)
+            ring.create_text(PIC_W // 2, 72, text=_TX["hours_word"][lang], font=(_BODY, 8), fill=MUTED)
+        stage.config(text=_TX["stages"][lang][deep["stage"]])
+        far.config(text=_TX["done"][lang].format(a=deep["of"]) if deep["share"] >= 1 else
+                   _TX["of"][lang].format(h=h, a=deep["of"]))
 
     def _show(i):
         facts = state["facts"]
@@ -285,7 +301,7 @@ def build_summary_card(parent, on_click=None) -> tk.Frame:
                 return
             state["busy"] = False
             state["computed"] = time.time()
-            _ring(nb.data["pct"], nb.data["hours"])
+            _figure(nb.data)
             state["facts"] = nb.data["facts"]
         _poll()
 
@@ -301,16 +317,16 @@ def build_summary_card(parent, on_click=None) -> tk.Frame:
         if box.data is None:
             card.after(120, _wait)
             return
-        _ring(box.data["pct"], box.data["hours"])
+        _figure(box.data)
         state["facts"] = box.data["facts"]
         state["computed"] = time.time()
         _show(0)
         card.after(ROTATE_MS, _rotate)
-    _ring(0, 0.0)
+    _figure({"hours": 0.0})
     _wait()
 
     if on_click is not None:
-        for w in (card, ring, col, fact):
+        for w in (card, ring, col, fact, stage, far):
             w.config(cursor="hand2")
             w.bind("<Button-1>", lambda e=None: on_click())
     return card

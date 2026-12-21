@@ -33,19 +33,61 @@ _HDR = _FONT_HDR
 _MARGIN = 12
 _CORNERS = ("TR", "TL", "BL", "BR")   # right-top -> left-top -> left-bottom -> right-bottom
 
-# Table layout: each component is a ROW (label left, value cells to the right),
+# Table layout: each section is a ROW (label left, value cells to the right),
 # mirroring the default mockup (CPU | % | temp / GPU | % | temp / RAM ...).
-_ROW_ORDER = ["CPU", "GPU", "RAM", "Voltage"]
+# 2.0.0 (2026-12-07, the overlay builder): the rows follow the order the user
+# set (the order sections first appear in the metric list) and three sections
+# are new: power (Vcore, 12V), disk (read/write MB/s, temperature) and network
+# (ping, download/upload). FPS stays the tall box on the right.
+SECTIONS = ["CPU", "GPU", "RAM", "Voltage", "Disk", "Net"]
+_ROW_ORDER = SECTIONS               # the default order (old configs)
 _GROUP = {
     "cpu_pct": "CPU", "cpu_temp": "CPU", "cpu_mhz": "CPU", "cpu_power": "CPU",
     "gpu_pct": "GPU", "gpu_temp": "GPU", "gpu_vram": "GPU", "gpu_power": "GPU",
     "ram_pct": "RAM", "ram_gb": "RAM",
-    "v12": "Voltage",
+    "vcore": "Voltage", "v12": "Voltage",
+    "disk_read": "Disk", "disk_write": "Disk", "disk_temp": "Disk",
+    "ping": "Net", "net_down": "Net", "net_up": "Net",
 }
-ROW_COLOR = {"CPU": "#3b82f6", "GPU": "#22c55e", "RAM": "#eab308", "Voltage": "#f59e0b"}
-ROW_LABEL = {"CPU": "CPU", "GPU": "GPU", "RAM": "RAM", "Voltage": "12V"}
+ROW_COLOR = {"CPU": "#3b82f6", "GPU": "#22c55e", "RAM": "#eab308", "Voltage": "#f59e0b",
+             "Disk": "#22d3ee", "Net": "#f472b6"}
+ROW_LABEL = {"CPU": "CPU", "GPU": "GPU", "RAM": "RAM", "Voltage": "VOLT",
+             "Disk": "DISK", "Net": "NET"}
 # FPS is NOT a left row - it renders as a tall box on the RIGHT, spanning the rows.
 _FPS_COLOR = "#a78bfa"
+
+# The metric catalogue, ONE copy for the overlay, the builder and the presets:
+# id -> (section, sample shown in the preview); the names, in both languages,
+# are in ui/components/overlay_builder.metric_name
+METRICS = {
+    "cpu_pct":    ("CPU", "47%"),
+    "cpu_temp":   ("CPU", "61°C"),
+    "cpu_mhz":    ("CPU", "4.2GHz"),
+    "cpu_power":  ("CPU", "65W"),
+    "gpu_pct":    ("GPU", "73%"),
+    "gpu_temp":   ("GPU", "72°C"),
+    "gpu_vram":   ("GPU", "6.1GB"),
+    "gpu_power":  ("GPU", "180W"),
+    "ram_pct":    ("RAM", "58%"),
+    "ram_gb":     ("RAM", "9.3GB"),
+    "vcore":      ("Voltage", "Vc 1.250V"),
+    "v12":        ("Voltage", "12V 12.01"),
+    "disk_read":  ("Disk", "R 120MB/s"),
+    "disk_write": ("Disk", "W 8MB/s"),
+    "disk_temp":  ("Disk", "38°C"),
+    "ping":       ("Net", "15ms"),
+    "net_down":   ("Net", "↓2.4MB/s"),
+    "net_up":     ("Net", "↑0.1MB/s"),
+    "fps":        ("FPS", "60"),
+}
+
+PRESETS = {
+    "minimal":   ["cpu_pct", "gpu_pct", "fps"],
+    "gamer":     ["cpu_pct", "cpu_temp", "gpu_pct", "gpu_temp", "ram_pct", "fps"],
+    "overclock": ["cpu_pct", "cpu_mhz", "cpu_temp", "cpu_power", "gpu_pct", "gpu_temp",
+                  "gpu_power", "vcore", "v12", "fps"],
+    "full":      [m for m in METRICS],
+}
 
 # ── Style (shared with the configurator) ──────────────────────────────────────
 STYLE_SIZES  = {"S": (8, 9, 13), "M": (9, 11, 16), "L": (11, 14, 20)}   # label/value/fps pt
@@ -67,16 +109,49 @@ def resolve_style(style):
     return lp, vp, fp, panel, value, sep, alpha
 
 
+def section_order(metrics):
+    """The sections in the order they first appear in the metric list."""
+    out = []
+    for m in metrics:
+        g = _GROUP.get(m)
+        if g and g not in out:
+            out.append(g)
+    return out
+
+
 def group_rows(metrics):
     """Group metric ids into overlay rows: [(label, color, [mids]), ...].
-    One row per component in fixed order; only non-empty rows returned. Shared
-    by the live overlay and the configurator preview so both look identical."""
+    One row per section, in the user's order (the order sections first appear
+    in the list); only non-empty rows. Shared by the live overlay and the
+    builder's preview so both look identical."""
     rows = []
-    for grp in _ROW_ORDER:
+    for grp in section_order(metrics):
         mids = [m for m in metrics if _GROUP.get(m) == grp]
-        if mids:
-            rows.append((ROW_LABEL[grp], ROW_COLOR[grp], mids))
+        rows.append((ROW_LABEL[grp], ROW_COLOR[grp], mids))
     return rows
+
+
+# disk and network speeds: the difference between two readings of the
+# system counters (psutil), kept here between refreshes
+_RATE = {}
+
+
+def _rate(key, total, now=None):
+    """Bytes per second since the previous call for this key; None the first time."""
+    import time as _time
+    now = _time.time() if now is None else now
+    prev = _RATE.get(key)
+    _RATE[key] = (total, now)
+    if not prev or now - prev[1] <= 0.2 or total < prev[0]:
+        return None
+    return (total - prev[0]) / (now - prev[1])
+
+
+def _mbs(x):
+    if x is None:
+        return "--"
+    mb = x / 1048576.0
+    return f"{mb:.1f}MB/s" if mb < 10 else f"{mb:.0f}MB/s"
 
 
 def _snap() -> dict:
@@ -126,7 +201,35 @@ def _fmt_value(mid: str, snap: dict) -> str:
         except Exception:
             return "--"
     if mid == "v12":
-        x = num("mb_volt_12v"); return f"{x:.2f}V" if x else "--"
+        x = num("mb_volt_12v"); return f"12V {x:.2f}" if x else "12V --"
+    if mid == "vcore":
+        x = num("mb_volt_vcore"); return f"Vc {x:.3f}V" if x else "Vc --"
+    if mid in ("disk_read", "disk_write"):
+        try:
+            io = psutil.disk_io_counters()
+            tot = io.read_bytes if mid == "disk_read" else io.write_bytes
+            return ("R " if mid == "disk_read" else "W ") + _mbs(_rate(mid, tot))
+        except Exception:
+            return "--"
+    if mid == "disk_temp":
+        temps = [d.get("temp") for d in (snap.get("drives") or [])
+                 if isinstance(d.get("temp"), (int, float)) and 0 < d.get("temp") < 125]
+        return f"{max(temps):.0f}°C" if temps else "--"
+    if mid in ("net_down", "net_up"):
+        try:
+            io = psutil.net_io_counters()
+            tot = io.bytes_recv if mid == "net_down" else io.bytes_sent
+            return ("↓" if mid == "net_down" else "↑") + _mbs(_rate(mid, tot))
+        except Exception:
+            return "--"
+    if mid == "ping":
+        try:
+            from core import net_ping
+            net_ping.want()
+            ms = net_ping.last_ms()
+            return f"{ms:.0f}ms" if ms is not None else "--"
+        except Exception:
+            return "--"
     if mid == "fps":
         try:
             from core.fps_monitor import read_fps
@@ -226,7 +329,8 @@ class InGameOverlay:
 
     def _to_corner(self):
         self.root.update_idletasks()
-        w, h = self.root.winfo_width(), self.root.winfo_height()
+        w = max(self.root.winfo_width(), self.root.winfo_reqwidth())
+        h = max(self.root.winfo_height(), self.root.winfo_reqheight())
         sw, sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
         right, bottom = sw - w - _MARGIN, sh - h - _MARGIN
         pos = {"TR": (right, _MARGIN), "TL": (_MARGIN, _MARGIN),
@@ -260,6 +364,16 @@ class InGameOverlay:
                 lw.config(text=txt)
             except Exception:
                 pass
+        # values grow after the first refresh ("--" -> "R 120MB/s"): keep the
+        # whole overlay inside its corner instead of growing off the screen
+        try:
+            self.root.update_idletasks()
+            size = (self.root.winfo_reqwidth(), self.root.winfo_reqheight())
+            if size != getattr(self, "_size", None):
+                self._size = size
+                self._to_corner()
+        except Exception:
+            pass
         if self.running:
             self.root.after(1000, self._update)
 
@@ -301,6 +415,9 @@ _instance: Optional[InGameOverlay] = None
 def launch_ingame_overlay(main_root: tk.Misc, metrics, style=None) -> InGameOverlay:
     """Launch (or relaunch) the in-game overlay as a Toplevel of the main Tk root."""
     global _instance
+    from core import safe_mode
+    if safe_mode.active:
+        return None
     if _instance and getattr(_instance, "running", False):
         try:
             _instance.stop()

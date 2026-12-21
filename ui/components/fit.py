@@ -73,6 +73,8 @@ def show_only_if_fits(optional: tk.Widget, container: tk.Misc, required,
             pass                                    # widget is gone
 
     container.bind("<Configure>", _apply, add="+")
+    for w in required:                              # a text that grew takes the room as well
+        w.bind("<Configure>", lambda e=None: _apply(), add="+")
 
 
 def wrap_to_width(label: tk.Label, container: tk.Misc = None,
@@ -104,6 +106,11 @@ def wrap_to_width(label: tk.Label, container: tk.Misc = None,
             pass                                    # widget is gone
 
     host.bind("<Configure>", _apply, add="+")
+    try:
+        # a label added to a host that already has its size gets no <Configure>
+        host.after_idle(_apply)
+    except (tk.TclError, AttributeError):
+        pass
     try:
         label.configure(justify="left")
     except tk.TclError:

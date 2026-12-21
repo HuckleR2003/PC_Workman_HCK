@@ -25,6 +25,7 @@ from utils.fonts import UI as _BODY, HDR as _HDR
 BG = "#0b0f16"
 PANEL = "#0f141c"
 PANEL2 = "#131a24"
+HOVER = "#1b2333"
 LINE = "#1f2937"
 TEXT = "#e5e7eb"
 MUTED = "#8d97a8"
@@ -43,6 +44,9 @@ _TX = {
     "pf_none": {"pl": "wyłączona", "en": "off"},
     "pf_auto": {"pl": "zarządza Windows", "en": "managed by Windows"},
     "pf_custom": {"pl": "ustawiona ręcznie", "en": "set by hand"},
+    "pf_open": {"pl": "Ustawienia Windows ›", "en": "Windows settings ›"},
+    "clock_open": {"pl": "Historia procesora ›", "en": "Processor history ›"},
+    "bg_open": {"pl": "Centrum optymalizacji ›", "en": "Optimization centre ›"},
     "bg": {"pl": "W TLE", "en": "IN THE BACKGROUND"},
     "bg_v": {"pl": "TURBO: {a} z {n} uzbrojone", "en": "TURBO: {a} of {n} armed"},
 }
@@ -73,7 +77,7 @@ def collect(lang: str) -> dict:
         from core.pc_insight import findings
         for f in findings(deep=True):
             try:
-                out["findings"].append((f["sev"], response_builder._finding_text(f, lang)))
+                out["findings"].append((f, response_builder._finding_text(f, lang)))
             except Exception:
                 continue
     except Exception as e:
@@ -106,7 +110,7 @@ def _work(box, lang):
     box.data = collect(lang)
 
 
-def build_slowdown_panel(parent) -> tk.Frame:
+def build_slowdown_panel(parent, app=None) -> tk.Frame:
     lang = _lang()
     root = tk.Frame(parent, bg=BG)
     root.pack(fill="x", padx=8, pady=(6, 4))
@@ -126,7 +130,11 @@ def build_slowdown_panel(parent) -> tk.Frame:
     wait.pack(padx=12, pady=14, anchor="w")
 
     box = _Box()
-    threading.Thread(target=_work, args=(box, lang), daemon=True, name="slowdown").start()
+
+    def _read():
+        box.data = None
+        threading.Thread(target=_work, args=(box, lang), daemon=True, name="slowdown").start()
+        _poll()
 
     def _poll():
         try:
@@ -137,21 +145,51 @@ def build_slowdown_panel(parent) -> tk.Frame:
         if box.data is None:
             root.after(150, _poll)
             return
-        _fill(left, tiles, box.data)
-    _poll()
+        # after "ignore" the panel reads itself again
+        _fill(left, tiles, box.data, app, _read)
+    _read()
     return root
 
 
-def _tile(parent, cap, value, sub, col=TEXT):
+def open_pagefile_settings(start=None) -> bool:
+    """Performance options of Windows, where virtual memory is set."""
+    from core.guides import open_target
+    return open_target("SystemPropertiesPerformance.exe", start)
+
+
+def _clickable(f, cmd):
+    """The whole tile lights up and is one button."""
+    parts = [f] + list(f.winfo_children())
+
+    def _paint(on):
+        for w in parts:
+            w.config(bg=HOVER if on else PANEL)
+        f.config(highlightbackground="#a78bfa" if on else LINE)
+    for w in parts:
+        w.config(cursor="hand2")
+        w.bind("<Enter>", lambda e=None: _paint(True))
+        w.bind("<Leave>", lambda e=None: _paint(False))
+        w.bind("<Button-1>", lambda e=None: cmd())
+
+
+def _tile(parent, cap, value, sub, col=TEXT, cmd=None, more=""):
     f = tk.Frame(parent, bg=PANEL, highlightthickness=1, highlightbackground=LINE)
     f.pack(fill="x", pady=(0, 6))
     tk.Label(f, text=cap, font=(_BODY, 7, "bold"), bg=PANEL, fg=MUTED, anchor="w").pack(fill="x", padx=10, pady=(6, 0))
     tk.Label(f, text=value, font=(_HDR, 11, "bold"), bg=PANEL, fg=col, anchor="w").pack(fill="x", padx=10)
-    tk.Label(f, text=sub, font=(_BODY, 7), bg=PANEL, fg=MUTED, anchor="w", justify="left",
-             wraplength=200).pack(fill="x", padx=10, pady=(0, 6))
+    if sub or not more:
+        tk.Label(f, text=sub, font=(_BODY, 7), bg=PANEL, fg=MUTED, anchor="w", justify="left",
+                 wraplength=200).pack(fill="x", padx=10, pady=(0, 0 if more else 6))
+    if more:
+        tk.Label(f, text=more, font=(_BODY, 8, "bold"), bg=PANEL, fg="#c4b5fd", anchor="w").pack(
+            fill="x", padx=10, pady=(1, 6))
+    if cmd:
+        _clickable(f, cmd)
+    return f
 
 
-def _fill(left, tiles, d):
+def _fill(left, tiles, d, app=None, again=None):
+    from ui.components.finding_window import count_text, finding_row
     for w in left.winfo_children():
         w.destroy()
     for i, line in enumerate(d.get("verdict") or []):
@@ -159,24 +197,19 @@ def _fill(left, tiles, d):
                  bg=PANEL, fg=TEXT if i == 0 else MUTED, anchor="w", justify="left",
                  wraplength=620).pack(fill="x", padx=12, pady=(10 if i == 0 else 2, 0))
     tk.Frame(left, bg=LINE, height=1).pack(fill="x", padx=12, pady=8)
-    fine = [t for s, t in d.get("findings") or [] if s == 0]
-    for sev, text in d.get("findings") or []:
-        if sev == 0:
-            continue
-        row = tk.Frame(left, bg=PANEL)
-        row.pack(fill="x", padx=12, pady=2)
-        tk.Label(row, text="●", font=(_BODY, 9), bg=PANEL, fg=SEV_COL.get(sev, MUTED)).pack(side="left", anchor="n")
-        tk.Label(row, text=text, font=(_BODY, 9), bg=PANEL, fg=TEXT, anchor="w", justify="left",
-                 wraplength=600).pack(side="left", fill="x", padx=(6, 0))
-    if fine:
-        tk.Label(left, text=_tx("fine_head"), font=(_BODY, 7, "bold"), bg=PANEL, fg=MUTED,
-                 anchor="w").pack(fill="x", padx=12, pady=(8, 2))
-        for text in fine:
-            row = tk.Frame(left, bg=PANEL)
-            row.pack(fill="x", padx=12, pady=1)
-            tk.Label(row, text="●", font=(_BODY, 8), bg=PANEL, fg=SEV_COL[0]).pack(side="left", anchor="n")
-            tk.Label(row, text=text, font=(_BODY, 8), bg=PANEL, fg=MUTED, anchor="w", justify="left",
-                     wraplength=600).pack(side="left", fill="x", padx=(6, 0))
+    # every line lights up and opens its details (2026-12-18)
+    found = d.get("findings") or []
+    for f, text in found:
+        if f["sev"]:
+            finding_row(left, app, f, text, again, 9, PANEL, 6)
+    gone = [x for x in found if x[0].get("ignored")]
+    for head, rows in ((_tx("fine_head"), [x for x in found if not x[0]["sev"] and not x[0].get("ignored")]),
+                       (count_text(len(gone)), gone)):
+        if rows:
+            tk.Label(left, text=head, font=(_BODY, 7, "bold"), bg=PANEL, fg=MUTED,
+                     anchor="w").pack(fill="x", padx=12, pady=(8, 2))
+            for f, text in rows:
+                finding_row(left, app, f, text, again, 8, PANEL, 6)
     tk.Frame(left, bg=PANEL, height=8).pack()
 
     for w in tiles.winfo_children():
@@ -186,13 +219,21 @@ def _fill(left, tiles, d):
         lim = clk.get("limit_pct") or 100
         _tile(tiles, _tx("clock"), _tx("clock_v", mhz=f"{clk['actual']:.0f}", lim=f"{lim:.0f}"),
               _tx("clock_free") if lim >= 95 else _tx("clock_held"),
-              TEXT if lim >= 95 else SEV_COL[1])
+              TEXT if lim >= 95 else SEV_COL[1],
+              (lambda: app.open_activity_memory("cpu")) if app is not None else None,
+              _tx("clock_open") if app is not None else "")
     pf = d.get("pf") or {}
     mode = pf.get("mode")
     if mode:
         sub = {"none": _tx("pf_none"), "custom": _tx("pf_custom")}.get(mode, _tx("pf_auto"))
         val = f"{pf['size_gb']:.0f} GB" if pf.get("size_gb") else "--"
-        _tile(tiles, _tx("pf"), val, sub, SEV_COL[2] if mode == "none" else TEXT)
+        _tile(tiles, _tx("pf"), val, sub, SEV_COL[2] if mode == "none" else TEXT,
+              open_pagefile_settings, _tx("pf_open"))
     a, n = d.get("turbo") or (0, 0)
     if n:
-        _tile(tiles, _tx("bg"), _tx("bg_v", a=a, n=n), "", TEXT)
+        _tile(tiles, _tx("bg"), _tx("bg_v", a=a, n=n), "", TEXT,
+              (lambda: app._open_page_fresh("optimization")) if app is not None else None,
+              _tx("bg_open") if app is not None else "")
+    # the column was only as tall as the list beside it and cut its last tile
+    from ui.components.fit import fixed_width_natural_height
+    fixed_width_natural_height(tiles, 230)

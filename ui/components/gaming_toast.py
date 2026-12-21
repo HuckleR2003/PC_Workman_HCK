@@ -45,7 +45,7 @@ _BAR_H    = 3         # progress bar height
 
 # ── Games and messages ────────────────────────────────────────────────────────
 # The game list moved to data/games.json and core/game_library.py (2026-11-20):
-# about 230 games with a genre and messages, genre pools for the rest, a
+# about 770 games with a genre and messages, genre pools for the rest, a
 # different line the first time a game is seen on this PC.
 
 
