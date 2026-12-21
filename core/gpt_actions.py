@@ -57,7 +57,16 @@ class Backend:
             return sm._set_task_enabled(entry["reg_path"], enable)
         if entry.get("_uwp"):
             return sm._set_uwp_enabled(entry["reg_path"], enable)
-        return sm._set_startup_approved(entry.get("hive", ""), sm._approved_name(entry), enable)
+        if enable:
+            return sm._put_back_approved(entry.get("hive", ""), sm._approved_name(entry), entry.get("_sa_raw"))
+        return sm._set_startup_approved(entry.get("hive", ""), sm._approved_name(entry), False)
+
+    def startup_raw(self, entry: dict):
+        """The flag Windows keeps for this entry, before we change it."""
+        if entry.get("_task") or entry.get("_uwp"):
+            return None
+        from ui.pages import startup_manager as sm
+        return sm._approved_raw(entry.get("hive", ""), sm._approved_name(entry))
 
     def startup_note(self, entry: dict, disabled: bool) -> None:
         """Keep Startup Manager's own list in step (its Disabled tab)."""
@@ -67,6 +76,7 @@ class Backend:
             if disabled:
                 prefs.setdefault(entry["id"], {}).update({
                     "status": "disabled", "method": "startupapproved", "name": entry.get("name", ""),
+                    "sa_raw": entry.get("_sa_raw"),
                     "value": entry.get("value", ""), "exe": entry.get("exe", ""),
                     "hive": entry.get("hive", "HKCU"), "impact": entry.get("impact", "low"),
                     "desc": entry.get("desc", ""), "disabled_by": "hck_GPT",
@@ -88,10 +98,15 @@ class Backend:
     def service_state(self, name: str) -> dict:
         """{"start": "auto|demand|disabled|delayed-auto|?", "running": bool, "display": str}"""
         import subprocess
+        try:
+            from utils.oem import OEM_ENCODING
+        except Exception:
+            OEM_ENCODING = "cp852"
         flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
         out = {"start": "?", "running": False, "display": name}
         try:
-            qc = subprocess.run([win_tool("sc"), "qc", name], capture_output=True, text=True, errors="replace",
+            qc = subprocess.run([win_tool("sc"), "qc", name], capture_output=True, text=True,
+                                encoding=OEM_ENCODING, errors="replace",
                                 timeout=8, creationflags=flags).stdout
             m = re.search(r"START_TYPE\s*:\s*\d+\s+(\w+)(?:\s+\(DELAYED\))?", qc)
             if m:
@@ -118,13 +133,19 @@ class Backend:
         flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
         try:
             r = subprocess.run([win_tool("sc"), "config", name, "start=", start], capture_output=True, text=True,
-                               timeout=10, creationflags=flags)
-            ok = r.returncode == 0
-            if run is not None:
-                r2 = subprocess.run([win_tool("sc"), "start" if run else "stop", name], capture_output=True,
-                                    text=True, timeout=20, creationflags=flags)
-                ok = ok and r2.returncode in (0, 1056, 1062)   # already running / not started
-            return ok
+                               errors="replace", timeout=10, creationflags=flags)
+            if r.returncode != 0:
+                return False
+            if run is None:
+                return True
+
+            def _sc(verb):
+                return subprocess.run([win_tool("sc"), verb, name], capture_output=True, text=True,
+                                      errors="replace", timeout=20, creationflags=flags).returncode
+            if run:
+                from core import service_control
+                return service_control.start(name, lambda: _sc("start")) in (0, 1056)     # already running
+            return _sc("stop") in (0, 1062)                                               # not started
         except Exception:
             return False
 
@@ -357,7 +378,9 @@ def apply(p: dict) -> dict:
         rec["error"] = "safe_mode"
     elif p["kind"] == "startup":
         e = _rebuild(p["entry"])
-        rec["before"] = {"enabled": bool(p.get("enabled", True)), "entry": p["entry"]}
+        raw = getattr(_backend, "startup_raw", lambda _e: None)(e)
+        e["_sa_raw"] = raw
+        rec["before"] = {"enabled": bool(p.get("enabled", True)), "entry": dict(p["entry"], _sa_raw=raw)}
         if p.get("store_blocked") or _store_blocked(e):
             # the write would land in the package's private registry: it would
             # say "done" and Windows would still start the program (2026-11-30)
@@ -400,8 +423,35 @@ def apply(p: dict) -> dict:
     else:
         rec["status"] = "failed"
         rec["error"] = "admin" if p["kind"] == "startup" and p.get("needs_admin") else "write"
+        if p["kind"] == "service" and not _put_service_back(rec):
+            rec["status"], rec["error"] = "applied", ""      # half done: UNDO has to stay
     _put(rec)
     return rec
+
+
+def _put_service_back(rec: dict) -> bool:
+    """The start type went to manual, then Windows refused to stop the
+    service. "It did not work" may only be said when nothing is changed."""
+    b = rec["before"]
+    if b.get("start") in (None, "?") or _backend.service_state(rec["target"]).get("start") == b["start"]:
+        return True
+    _backend.service_set(rec["target"], b["start"], True if b.get("running") else None)
+    return _backend.service_state(rec["target"]).get("start") == b["start"]
+
+
+def _is_back(rec: dict) -> bool:
+    """Look at Windows after an UNDO instead of believing the answer."""
+    b = rec.get("before") or {}
+    try:
+        if rec["kind"] == "power":
+            plans = _backend.power_plans()
+            return not plans or any(g.lower() == b["guid"].lower() and on for g, _n, on in plans)
+        if rec["kind"] == "service":
+            now = _backend.service_state(rec["target"]).get("start")
+            return now == "?" or b.get("start") in (None, "?") or now == b["start"]
+    except Exception:
+        pass
+    return True
 
 
 def undo(record_id: str) -> bool:
@@ -425,6 +475,8 @@ def undo(record_id: str) -> bool:
                                                            True if b.get("running") else None)
     if rec["kind"] == "power":
         ok = bool(rec.get("before", {}).get("guid")) and _backend.power_set(rec["before"]["guid"])
+    if ok and not _is_back(rec):
+        ok = False                         # Windows said yes and did something else
     if ok:
         rec["status"] = "undone"
         rec["undone_ts"] = time.time()
@@ -473,6 +525,12 @@ def disabled_startup() -> list:
 def enable_startup(entry_snap: dict) -> bool:
     """Turn one entry back on (from the list of disabled ones)."""
     e = _rebuild(entry_snap)
+    if "_sa_raw" not in e:                 # the flag as it was before we switched it off
+        try:
+            from ui.pages import startup_manager as sm
+            e["_sa_raw"] = (sm._load_prefs().get(e.get("id")) or {}).get("sa_raw")
+        except Exception:
+            pass
     ok = _backend.startup_set(e, True)
     if ok:
         _backend.startup_note(e, False)

@@ -180,6 +180,7 @@ class TurboServiceManager:
         self._stopped:  dict[str, str] = {}   # {svc: change_journal entry id}
         self._lock      = threading.Lock()
         self._confirmed = False               # user confirmed first-use warning
+        self._hurry     = False               # the program is closing
         self._overrides = self._load_overrides()   # {mode: [services]} user edits
         register_component('core.turbo_services', self, STATUS_IDLE)
 
@@ -190,7 +191,8 @@ class TurboServiceManager:
             from utils.prefs_io import load_json
             s = load_json(os.path.join(_APP_DIR, "settings", "app_settings.json"), {})
             if self._stopped and s.get("turbo_restore_on_exit", True) and _is_admin():
-                self.restore_all()
+                self._hurry = True          # closing, maybe with Windows: what does not start now
+                self.restore_all()          # stays written down and starts with the next run
         except Exception:
             pass
 
@@ -421,12 +423,23 @@ class TurboServiceManager:
         if not _svc_allowed([action, svc]):
             _log("SVC", f"{action.upper()} {svc}  ->  refused, protected")
             return False, "protected"
-        try:
-            r = subprocess.run(
+        last = {}
+
+        def _run():
+            last["r"] = subprocess.run(
                 [win_tool("sc"), action, svc],
                 capture_output=True, timeout=12,
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
+            return last["r"].returncode
+        try:
+            if action == "start":
+                from core import service_control
+                if service_control.start(svc, _run, hurry=self._hurry) == service_control.STILL_STOPPING and "r" not in last:
+                    return False, "still stopping"
+            else:
+                _run()
+            r = last["r"]
             # 1056: already running, 1062: not started. Both are what we asked for.
             ok  = r.returncode == 0 or r.returncode == {"start": 1056, "stop": 1062}.get(action)
             err = r.stderr.decode("utf-8", errors="replace").strip()

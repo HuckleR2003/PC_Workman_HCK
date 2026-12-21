@@ -33,6 +33,7 @@ import time
 KEEP = 3
 CHECK_AFTER_S = 60
 MIN_FREE = 500 * 1024 ** 2             # never fill a disk with copies
+FULL_AT_START = 32 * 1024 ** 2         # a file this small is read whole in a blink (7 MB: 0.2 s)
 
 last_result: dict = {}                 # {"hck_stats": "saved"|"copy:2026-12-11"|"new"}
 
@@ -136,6 +137,14 @@ def copy_today(name: str, path: str) -> bool:
             os.remove(old)
         except OSError:
             pass
+    # what reading a copy leaves next to it, also of copies long gone
+    for ext in ("-shm", "-wal"):
+        for left in glob.glob(os.path.join(folder, f"{name}_????-??-??.db{ext}")):
+            if not os.path.exists(left[:-len(ext)]):
+                try:
+                    os.remove(left)
+                except OSError:
+                    pass
     return True
 
 
@@ -331,13 +340,16 @@ def _move(src: str, dst: str) -> None:
 
 
 def heal_at_start(full: bool = False) -> dict:
-    """Before the databases open. Quick: the full check runs later, in the
-    background, and leaves a mark for the next start."""
+    """Before the databases open. A small file is checked whole right here
+    (2026-12-21: damage in the middle was found a minute later, and until the
+    next start the program kept writing next to it). For a big one the full
+    check runs in the background and leaves a mark for the next start."""
     last_result.clear()
     for name, path in databases().items():
         try:
             marked = os.path.exists(_mark(name))
-            if check(path, full=full or marked):
+            small = os.path.isfile(path) and os.path.getsize(path) <= FULL_AT_START
+            if check(path, full=full or marked or small):
                 if marked:
                     os.remove(_mark(name))
                 continue

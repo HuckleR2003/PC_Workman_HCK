@@ -31,6 +31,7 @@ from __future__ import annotations
 import atexit
 import json
 import os
+import re
 import subprocess
 import threading
 import time
@@ -189,20 +190,25 @@ def _pp_set(guid: str) -> bool:
 
 def _pp_list() -> dict:
     """Return {name: guid} of all power plans (language-agnostic; binary mode
-    + safe UTF-8 decode avoids Polish OEM codepage issues)."""
-    plans = {}
+    + safe UTF-8 decode avoids Polish OEM codepage issues). Of two plans with
+    one name the active one counts."""
+    plans, active = {}, set()
     try:
         r = subprocess.run([win_tool("powercfg"), "/list"],
                            capture_output=True, timeout=5,
                            creationflags=_NO_WINDOW)
         for line in r.stdout.decode("utf-8", errors="replace").splitlines():
-            parts = line.strip().split()
-            for i, p in enumerate(parts):
-                if len(p) == 36 and p.count("-") == 4:
-                    name_part = " ".join(parts[i + 1:]).strip("()*").strip()
-                    if name_part:
-                        plans[name_part] = p
-                    break   # one GUID per line
+            # "... GUID: <guid>  (Name) *", the star marks the active plan.
+            # Its closing bracket used to stay in the name, "Turbo PC)", so
+            # the active Turbo PC plan was never recognised (2026-12-21).
+            m = re.search(r"([0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})\s*\((.*)\)\s*(\*?)\s*$", line)
+            if not m or not m.group(2).strip():
+                continue
+            name = m.group(2).strip()
+            if name not in active:
+                plans[name] = m.group(1)
+            if m.group(3):
+                active.add(name)
     except Exception:
         pass
     return plans
@@ -457,7 +463,7 @@ class AutoOptimizer:
                 _pp_active_guid(), target, _saved_plan())
         # On disk first, until restored: a crash or a kill must not leave the
         # machine on Turbo PC with nobody remembering what was there.
-        if journal.begin("power", "plan", {"guid": self._tpp_original_guid},
+        if journal.begin("power", "plan", {"guid": self._tpp_original_guid, "to": target},
                          by="turbo", label="Turbo PC") is None:
             return False, "Could not write down the current plan - nothing changed"
         if _pp_set(target):
@@ -512,12 +518,15 @@ class AutoOptimizer:
         turbo = (plans.get(_TURBO_PC_NAME) if self._tpp_mode == "max" else
                  {"default": BALANCED_GUID, "eco": POWER_SAVER_GUID}.get(self._tpp_mode))
         active = _pp_active_guid()
-        on_turbo_plan = bool(turbo and active
-                             and active.lower() == turbo.lower())
-        if not on_turbo_plan:
+        if not active:
+            return                                 # Windows did not answer: keep the note
+        # the plan TURBO wrote down that it switched to, whatever its name is now
+        wrote = next((e["before"].get("to") for e in journal.entries("power")), None)
+        ours = {g.lower() for g in (turbo, wrote) if g}
+        if active.lower() not in ours:
             _forget_plan()                         # user already changed it
             return
-        self._tpp_turbo_guid = turbo
+        self._tpp_turbo_guid = active if self._tpp_mode == "max" else turbo
         self._tpp_original_guid = saved
         if self._turbo_on and self._tpp_on_turbo:
             self._tpp_active = True                # still wanted: keep it
