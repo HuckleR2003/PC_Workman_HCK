@@ -28,7 +28,6 @@ except ImportError:
     HCKGPTPanel = None
 
 from ui.theme import THEME
-from ui.components.process_tooltip import ProcessTooltip
 from ui.windows.minimal_dashboard import MinimalDashboard, BG, group_processes
 
 try:
@@ -60,6 +59,12 @@ class MainWindow:
         # (the Expanded window's tk.Tk()). A second tk.Tk() spins up a second Tcl
         # interpreter - that is exactly what crashed Expanded <-> Minimal switching.
         self.root = tk.Toplevel(master) if master is not None else tk.Tk()
+        if master is None:
+            try:
+                from utils.app_icon import apply as _apply_icon
+                _apply_icon(self.root)
+            except Exception:
+                pass
         if master is None:
             # standalone: pump the calls queued from worker threads (ui/bg.py)
             from ui import bg as _bg_ui
@@ -161,7 +166,6 @@ class MainWindow:
         self.content.place(x=0, y=0, width=self.window_width, height=self.window_height)
         self.page = tk.Frame(self.content, bg=BG)
         self.page.place(x=0, y=0, relwidth=1, relheight=1)
-        self.process_tooltip = ProcessTooltip(self.root)
         self.dashboard = MinimalDashboard(self.page, go=self.open_in_full,
                                           on_process_click=self._show_process_info_click)
 
@@ -299,9 +303,9 @@ class MainWindow:
         return group_processes(apps), group_processes(system)
 
     def _show_process_info_click(self, event, process_name):
-        if self.process_tooltip:
-            x, y = (event.x_root, event.y_root) if event is not None else self.root.winfo_pointerxy()
-            self.process_tooltip.show(process_name, x, y)
+        from ui.components.process_ref import _Card
+        x, y = (event.x_root, event.y_root) if event is not None else self.root.winfo_pointerxy()
+        _Card.show(self.root, process_name, x, y)
 
     def _update_loop(self):
         """Once a second: the cards; every 3 seconds: the processes."""

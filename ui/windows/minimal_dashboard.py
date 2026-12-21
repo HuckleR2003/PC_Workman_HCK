@@ -297,6 +297,8 @@ class MinimalDashboard:
             bar.pack(side="right", padx=(0, 4))
             bar.create_rectangle(0, 0, 46, 4, fill="#1b2230", outline="")
             bar.create_rectangle(0, 0, max(2, int(46 * min(cpu / top_cpu, 1.0))), 4, fill="#3b82f6", outline="")
+            from ui.components.process_ref import tip
+            tip([row, num, nm, ram_l, cpu_l, bar], p.get("name") or name)
             if self.on_process_click:
                 for w in (row, num, nm, ram_l, cpu_l, bar):
                     w.bind("<Button-1>", lambda e=None, n=p.get("name") or name: self.on_process_click(e, n))

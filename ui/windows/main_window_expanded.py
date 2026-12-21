@@ -9,6 +9,7 @@ from utils.cpu_sampler import percent as _cpu_pct  # own CPU window (utils/cpu_s
 from utils.fonts import UI as _FONT_UI, HDR as _FONT_HDR, HEAVY as _FONT_HEAVY, LIGHT as _FONT_LIGHT  # noqa: F401
 from utils.fonts import SYMBOL as _FONT_SYMBOL
 import tkinter as tk
+import threading
 import time
 import os
 
@@ -81,14 +82,6 @@ except ImportError:
 # YOUR PC page helper
 from ui.components.yourpc_page import build_yourpc_page
 
-# Process library tooltip
-try:
-    from hck_gpt.process_library import process_library as _proc_lib
-    from hck_gpt.tooltip import ProcessTooltip
-    _HAS_PROC_LIB = True
-except ImportError:
-    _HAS_PROC_LIB = False
-
 # Fan Dashboard (Advanced cooling control)
 from ui.components.fan_dashboard import create_fan_dashboard
 
@@ -132,6 +125,7 @@ except ImportError:
 # ── Dynamic scaling ────────────────────────────────────────────────────────────
 try:
     import utils.ui_scale as _uis
+    from ui.windows import chat_dock
 except ImportError:
     class _uis:  # fallback stub
         SCALE = 1.0
@@ -162,14 +156,28 @@ class ExpandedMainWindow:
     # Pages reached from a chat link keep the chat (2026-11-16): a user sent to
     # Services Manager looks at the data and wants to ask about it.
     _CHAT_PAGES = {"services_manager", "startup_manager", "optimization",
-                   "monitoring_alerts", "first_setup", "upgrade_readiness",
-                   "overclock", "fans_hw_usage", "process_center", "cleanup",
-                   "health_report", "profile", "turbo_boost"}
+                   "monitoring_alerts", "first_setup", "upgrade_readiness", "driver_center",
+                   "overclock", "benchmark", "debug_center", "fans_hw_usage", "process_center", "cleanup",
+                   "health_report", "profile", "turbo_boost", "step_guides"}
 
     def _page_has_chat(self, page_id) -> bool:
         return bool(page_id) and (page_id in self._GPT_BANNER_PAGES
                                   or page_id in self._CHAT_PAGES
                                   or str(page_id).startswith("activity_"))
+
+    def _chat_bar_shows(self) -> bool:
+        """Is the chat bar on the page the person sees? A page that slides
+        over another one decides for itself (2026-12-19)."""
+        over = getattr(self, "_overlay_page", None) if getattr(self, "overlay_frame", None) is not None else None
+        return over in self._GPT_BANNER_PAGES if over else self._page_has_chat(self.current_view)
+
+    def _chat_was(self, key: str) -> bool:
+        """gpt_on_side, gpt_tall: how the person left the chat."""
+        try:
+            from utils.prefs_io import load_json
+            return bool((load_json(self._app_settings_file(), {}) or {}).get(key))
+        except Exception:
+            return False
 
     def __init__(self, data_manager=None, monitor=None, switch_to_minimal_callback=None, quit_callback=None):
         self.data_manager = data_manager
@@ -248,18 +256,12 @@ class ExpandedMainWindow:
         self._resize_after_id = None
         self.root.bind("<Configure>", self._on_root_configure)
 
-        # Window / taskbar icon - new HCK brand icon (BUNDLE_DIR-aware for frozen EXE)
+        # Window / taskbar icon: utils/app_icon.py (2026-12-07). The old
+        # iconphoto alone never reached Windows after the splash, so every
+        # build showed Tk's feather on the taskbar.
         try:
-            from utils.paths import BUNDLE_DIR as _BUNDLE_DIR
-            _win_ico_path = os.path.join(_BUNDLE_DIR, "data", "icons", "app_icon.png")
-        except Exception:
-            _win_ico_path = os.path.join(
-                os.path.dirname(os.path.dirname(os.path.dirname(
-                    os.path.abspath(__file__)))), "data", "icons", "app_icon.png")
-        try:
-            if Image and ImageTk and os.path.exists(_win_ico_path):
-                self._win_icon = ImageTk.PhotoImage(Image.open(_win_ico_path))
-                self.root.iconphoto(True, self._win_icon)
+            from utils.app_icon import apply as _apply_icon
+            _apply_icon(self.root)
         except Exception:
             pass
 
@@ -366,6 +368,10 @@ class ExpandedMainWindow:
             width=_uis.sidebar_width(),
             on_navigate=self._handle_sidebar_navigation
         )
+        self._quick_search = None
+        self.sidebar.on_search = self.open_quick_search
+        for _k in ("<Control-k>", "<Control-K>"):
+            self.root.bind(_k, self.open_quick_search, add="+")
         self.sidebar.pack(side="left", fill="y")
         # where the user came from: sidebar "← Wróć" and Alt+Left (2026-11-20)
         try:
@@ -405,6 +411,7 @@ class ExpandedMainWindow:
         # RIGHT CONTENT AREA
         self.content_area = tk.Frame(self.main_container, bg=THEME["bg_main"])
         self.content_area.pack(side="left", fill="both", expand=True)
+        self.sidebar.frame.master.lift()       # it slides out over the page
 
         # Track current view
         self.current_view = "dashboard"
@@ -416,6 +423,7 @@ class ExpandedMainWindow:
 
         # Register live-refresh callback for language changes
         _i18n_register(self._on_lang_changed)
+        self._attention_start()
 
     def _build_dashboard_view(self):
         """Build the main dashboard view"""
@@ -443,10 +451,103 @@ class ExpandedMainWindow:
     # pages built straight into the content area (everything else is an overlay)
     _DIRECT_PAGES = frozenset({
         "dashboard", "fans_hw_usage", "fans_hardware", "fans_usage_stats",
-        "fan_control", "overclock", "monitoring_alerts", "first_setup",
-        "optimization", "startup_manager", "services_manager", "upgrade_readiness",
+        "fan_control", "overclock", "benchmark", "debug_center", "monitoring_alerts", "first_setup",
+        "optimization", "startup_manager", "services_manager", "upgrade_readiness", "driver_center",
         "process_center", "cleanup", "health_report", "profile", "turbo_boost",
+        "step_guides",
     })
+
+    def open_quick_search(self, e=None):
+        """Ctrl+K: one box that leads to every page, the settings and the chat."""
+        from ui.components.quick_search import open_search
+        return open_search(self)
+
+    # ── What the sidebar wants to say (2026-12-18) ────────────────────────
+    ATTENTION_FIRST_MS, ATTENTION_MS, ASK_HIDE_DAYS = 20_000, 1_800_000, 5
+
+    def _attention_start(self):
+        self._att = {"found": None, "gen": None, "busy": False}
+        try:
+            self.root.after(self.ATTENTION_FIRST_MS, self._attention_tick)
+            self.root.after(45_000, self._ask_about_hiding)
+        except Exception:
+            pass
+
+    def _attention_tick(self):
+        self._attention_read()
+        try:
+            self.root.after(self.ATTENTION_MS, self._attention_tick)
+        except Exception:
+            pass
+
+    def _attention_read(self):
+        """The same findings as the health score, read off the UI thread."""
+        att = getattr(self, "_att", None)
+        if att is None or att["busy"]:
+            return
+        att["busy"] = True
+        from ui import bg as _bg
+
+        def work():
+            from core import health_score, pc_insight
+            return health_score.generation(), pc_insight.findings()
+
+        def done(res):
+            att["busy"] = False
+            att["gen"], att["found"] = res
+            self._attention_show()
+        _bg.run(self.sidebar.frame, work, done, fail=lambda exc=None: att.update(busy=False), name="attention")
+
+    def _attention_show(self, opened=None):
+        from core import attention
+        from utils.prefs_io import load_json, update_json
+        found = (getattr(self, "_att", None) or {}).get("found")
+        if found is None:
+            return
+        path = self._app_settings_file()
+        before = (load_json(path, {}) or {}).get("nav_seen") or []
+        seen = attention.keep(found, before)
+        if opened:
+            seen = attention.opened(opened, found, seen)
+        if seen != before:
+            update_json(path, nav_seen=seen or None)
+        from utils.i18n import get_lang
+        self.sidebar.set_dots(attention.dots(found, seen, "en" if get_lang() == "en" else "pl"))
+
+    def _attention_page(self):
+        """A page was opened: its amber dot goes; after an ignored finding
+        everything is read again."""
+        att = getattr(self, "_att", None)
+        if not att or att["found"] is None:
+            return
+        from core import health_score
+        if att["gen"] != health_score.generation():
+            self._attention_read()
+        else:
+            self._attention_show((self.sidebar.active_item or "").split(".", 1)[0])
+
+    def _ask_about_hiding(self):
+        """Once, on the fifth day of using the program: by then the names are
+        known and the room may be worth more. Both answers are kept."""
+        import time as _time
+        from utils.prefs_io import load_json, update_json
+        path = self._app_settings_file()
+        try:
+            st = load_json(path, {}) or {}
+            if st.get("sidebar_auto_hide") or st.get("sidebar_asked"):
+                return
+            days = list(dict.fromkeys([*(st.get("sidebar_days") or []), _time.strftime("%Y-%m-%d")]))
+            if len(days) < self.ASK_HIDE_DAYS:
+                update_json(path, sidebar_days=days)
+                return
+
+            def _answer(yes):
+                update_json(path, sidebar_asked=True, sidebar_days=None, **({"sidebar_auto_hide": True} if yes else {}))
+                if yes:
+                    self.sidebar.set_auto_hide(True)
+            self.sidebar.ask_to_hide(_answer)
+        except Exception as exc:
+            print(f"[sidebar] ask: {exc}")
 
     # ── Navigation history (2026-11-20) ───────────────────────────────────
     def _nav_hist(self):
@@ -470,6 +571,11 @@ class ExpandedMainWindow:
             self._nav_hist().push(last)
         self._nav_last = (kind, page_id, None)
         self._nav_refresh()
+        try:
+            self.sidebar.arrived(page_id)
+            self._attention_page()
+        except Exception as exc:
+            print(f"[sidebar] mark: {exc}")
 
     def _nav_refresh(self):
         sb = getattr(self, "sidebar", None)
@@ -661,6 +767,7 @@ class ExpandedMainWindow:
         if self.overlay_frame:
             _of = self.overlay_frame
             try:
+                _of.place_forget()       # out of sight first: each piece destroyed in view repaints the rest
                 if (self.active_overlay in self._KEEPALIVE_OVERLAYS
                         and self._overlay_cache.get(self.active_overlay) is _of):
                     _of.place_forget()
@@ -674,8 +781,9 @@ class ExpandedMainWindow:
         # Preserve gpt_panel.frame - chat history must survive all page switches.
         # The frame uses place() geometry; hide it on pages without the banner,
         # re-shown by _build_hckgpt_banner on pages that carry it.
-        _gpt_frame = getattr(getattr(self, "gpt_panel", None), "frame", None)
-        if _gpt_frame is not None and not self._page_has_chat(page_id):
+        _gpt = getattr(self, "gpt_panel", None)
+        _gpt_frame = getattr(_gpt, "frame", None)
+        if _gpt_frame is not None and not self._page_has_chat(page_id) and not getattr(_gpt, "docked", False):
             try:
                 if _gpt_frame.winfo_exists():
                     _gpt_frame.place_forget()
@@ -692,6 +800,10 @@ class ExpandedMainWindow:
             if widget in _keep:
                 continue   # kept-alive overlay, hidden - survives the switch
             try:
+                if widget.winfo_manager() == "pack":
+                    widget.pack_forget()
+                elif widget.winfo_manager() == "place":
+                    widget.place_forget()
                 widget.destroy()
             except Exception:
                 pass
@@ -712,6 +824,10 @@ class ExpandedMainWindow:
             self._build_fan_dashboard_view()
         elif page_id == "overclock":
             self._build_overclock_view()
+        elif page_id == "benchmark":
+            self._build_benchmark_view()
+        elif page_id == "debug_center":
+            self._build_debug_center_view()
         elif page_id == "monitoring_alerts":
             self._build_monitoring_alerts_view()
         elif page_id == "first_setup":
@@ -724,12 +840,14 @@ class ExpandedMainWindow:
             self._build_services_manager_view()
         elif page_id == "upgrade_readiness":
             self._build_upgrade_readiness_view()
+        elif page_id == "driver_center":
+            self._build_driver_center_view()
         elif page_id.startswith("activity_"):
             self._build_activity_memory_view(page_id.split("_", 1)[1])
         elif page_id == "process_center":
             self._build_process_center_view()
         elif (page_id == "cleanup" or page_id == "health_report" or page_id == "profile"
-              or page_id == "turbo_boost"):
+              or page_id == "turbo_boost" or page_id == "step_guides"):
             self._build_mypc_extra_view(page_id)
         if page_id in self._DIRECT_PAGES or page_id.startswith("activity_"):
             self._nav_arrived("page", page_id)
@@ -874,9 +992,9 @@ class ExpandedMainWindow:
             else:
                 create_fans_usage_stats_page(content, self.monitor)
 
-        for key, label in (("hardware", "HARDWARE INFO"),
-                           ("usage",    "USAGE STATS")):
-            b = tk.Label(strip, text=label, font=(_MONO, 8, "bold"),
+        for key, label in (("hardware", _t("fan_control.tab_hardware")),
+                           ("usage",    _t("fan_control.tab_usage"))):
+            b = tk.Label(strip, text=label, font=(_BODY, 9, "bold"),
                          bg="#12161f", fg="#8d97a8", cursor="hand2",
                          padx=12, pady=4)
             b.pack(side="left", padx=(0, 6))
@@ -922,6 +1040,30 @@ class ExpandedMainWindow:
                 bg="#0f1117",
                 fg="#8d97a8"
             ).pack(pady=50)
+
+    def _build_benchmark_view(self):
+        """This PC against itself (ui/pages/benchmark_page.py)."""
+        from ui.components.page_titles import title as _pt
+        self._build_page_header(*_pt("benchmark"), "#8b5cf6")
+        try:
+            from ui.pages import benchmark_page
+            benchmark_page.build(self)
+        except Exception as e:
+            print(f"[Benchmark] Error: {e}")
+            import traceback
+            traceback.print_exc()
+
+    def _build_debug_center_view(self):
+        """Made-up trouble for the author and the testers (ui/pages/debug_center.py)."""
+        from ui.components.page_titles import title as _pt
+        self._build_page_header(*_pt("debug_center"), "#e879f9")
+        try:
+            from ui.pages import debug_center
+            debug_center.build(self)
+        except Exception as e:
+            print(f"[Debug centre] Error: {e}")
+            import traceback
+            traceback.print_exc()
 
     def _build_overclock_view(self):
         """OVERCLOCK - Headroom Lab (read-only clocks/power/thermal analysis).
@@ -1037,6 +1179,11 @@ class ExpandedMainWindow:
         self.current_view = None
         self._switch_to_page(page_id)
 
+    def open_step_guide(self, guide="ram", step=None):
+        """A step-by-step guide (RAM, CPU, GPU, disk, XMP), optionally on one step."""
+        from ui.pages.guides_page import open_guide
+        open_guide(self, guide, step)
+
     def _build_mypc_extra_view(self, page_id):
         """My PC's Cleanup, Health report and Profile pages (2026-11-20)."""
         try:
@@ -1046,6 +1193,8 @@ class ExpandedMainWindow:
                 from ui.pages.health_report import build_health_report as build
             elif page_id == "turbo_boost":
                 from ui.pages.turbo_boost import build_turbo_boost_page as build
+            elif page_id == "step_guides":
+                from ui.pages.guides_page import build_guides_page as build
             else:
                 from ui.pages.profile_page import build_profile_page as build
             self._extra_page = build(self, self.content_area)
@@ -1084,12 +1233,31 @@ class ExpandedMainWindow:
                      justify="left", padx=20, pady=20).pack(anchor="nw")
             traceback.print_exc()
 
-    def open_activity_memory(self, comp="cpu"):
+    def open_activity_memory(self, comp="cpu", span=None, end=None):
         """Open the history page of one component from anywhere (dashboard
-        card, hck_GPT link). Starts on 'now' with the remembered range."""
-        self._activity_state = None
+        card, hck_GPT link). Starts on 'now' with the remembered range, or on
+        the span and end that are given (the Monitoring charts)."""
+        self._activity_state = {"span": span, "end": end} if span else None
         self.current_view = None            # force rebuild
         self._switch_to_page(f"activity_{comp}")
+
+    def _build_driver_center_view(self):
+        """Driver Center (2.0.0): PLAY, Windows Update, GPU and board pages."""
+        try:
+            from ui.pages.driver_center import build_driver_center_page
+            build_driver_center_page(self, self.content_area)
+        except Exception as e:
+            import traceback
+            traceback.print_exc()
+            tk.Label(self.content_area,
+                     text=f"Failed to load Driver Center:\n{e}",
+                     font=(_BODY, 10), bg="#0a0e14", fg="#ef4444",
+                     justify="left", padx=20, pady=20).pack(anchor="nw")
+
+    def open_driver_center(self):
+        """Navigate to the Driver Center from any page or a chat link."""
+        self.current_view = None
+        self._switch_to_page("driver_center")
 
     def open_upgrade_readiness(self, focus=None):
         """Navigate to Upgrade Readiness from any page/overlay.
@@ -1114,6 +1282,8 @@ class ExpandedMainWindow:
                 "fan_control.fan_dashboard": "fan_control",
                 "fan_control": "fan_control",
                 "overclock": "overclock",
+                "benchmark": "benchmark",
+                "debug_center": "debug_center",
                 "monitoring_alerts": "monitoring_alerts",
                 "monitoring_alerts.temperature": "monitoring_alerts",
                 "monitoring_alerts.voltage": "monitoring_alerts",
@@ -1136,11 +1306,17 @@ class ExpandedMainWindow:
                 # buttons (Components / Drivers / Alerts), kept here so any
                 # nav path with this id lands correctly.
                 "upgrade_readiness": "upgrade_readiness",
+                "driver_center": "driver_center",
+                "first_setup.driver_center": "driver_center",
                 "process_center": "process_center",
                 "cleanup": "cleanup",
                 "health_report": "health_report",
                 "profile": "profile",
                 "turbo_boost": "turbo_boost",
+                "step_guides": "step_guides",
+                "optimization.guides": "step_guides",
+                "optimization.turbo": "turbo_boost",
+                "my_pc.health_report": "health_report",
             }
 
             # Build lookup key
@@ -1191,6 +1367,15 @@ class ExpandedMainWindow:
                 self._switch_to_page("dashboard")
                 return
 
+            # The page is open already: stay on it (2026-12-18; the second
+            # click, or finding it with Ctrl+K, used to close it).
+            if self.active_overlay == target and self.overlay_frame:
+                tab, self._yourpc_initial_tab = getattr(self, "_yourpc_initial_tab", None), None
+                if target == "your_pc" and tab:
+                    from ui.components.yourpc_page import _show_tab
+                    _show_tab(self, tab)
+                return
+
             # Slide the overlay over a clean base. Full-cover overlays (My PC,
             # Monitoring) hide the dashboard, so we never build it just to
             # cover it (Phase 1 perf: measured ~26% of the entry cost). If the
@@ -1239,8 +1424,7 @@ class ExpandedMainWindow:
         if existing is not None:
             try:
                 if existing.frame.winfo_exists():
-                    existing.set_visibility_gate(
-                        lambda: self._page_has_chat(self.current_view))
+                    existing.set_visibility_gate(self._chat_bar_shows)
                     self._apply_gpt_height_scale(existing)
                     # Defer by 10 ms so all dashboard widgets are laid out first,
                     # giving content_area its final height before _on_resize reads it.
@@ -1264,11 +1448,15 @@ class ExpandedMainWindow:
                 parent=self.content_area,
                 width=content_w,
                 collapsed_h=34,
-                expanded_h=298,
-                max_h=438
+                expanded_h=322,
+                max_h=438,
+                host=self.main_container,
+                on_dock=lambda on: (chat_dock.dock(self) if on else chat_dock.undock(self)),
             )
-            self.gpt_panel.set_visibility_gate(
-                lambda: self._page_has_chat(self.current_view))
+            if self._chat_was("gpt_on_side"):
+                self.gpt_panel.current_mode = "maximized"
+            self.gpt_panel._set_tall(self._chat_was("gpt_tall"))
+            self.gpt_panel.set_visibility_gate(self._chat_bar_shows)
             self._apply_gpt_height_scale(self.gpt_panel)
             # Wire clickable nav links - [-> Optimization] / [-> Startup Manager]
             try:
@@ -1351,6 +1539,8 @@ class ExpandedMainWindow:
                     "Learning Center", lambda: self._switch_to_page("monitoring_alerts"))
                 self.gpt_panel.register_nav_callback(
                     "Setup & Drivers", lambda: self._switch_to_page("first_setup"))
+                self.gpt_panel.register_nav_callback(
+                    "Driver Center", lambda: self.open_driver_center())
                 self.gpt_panel.register_nav_callback("pcworkman.dev", _open_site)
                 # process names in the chat open the Process Center (2026-11-20)
                 self.gpt_panel.on_process_click = self.open_process_center
@@ -1376,8 +1566,22 @@ class ExpandedMainWindow:
                 self.gpt_panel.register_nav_callback("Data viewer", _viewer)
                 self.gpt_panel.register_nav_callback(
                     "Health Report", lambda: self._open_page_fresh("health_report"))
+                # 2.0.0: "is there a new version" -> the update dialog, which
+                # asks before going online (core/update_check.py)
+                from core.update_check import CHAT_LINKS as _UPD_LINKS
+                for _name in _UPD_LINKS:
+                    self.gpt_panel.register_nav_callback(
+                        _name, lambda: self._show_update_dialog(self.root, auto_check=True))
                 self.gpt_panel.register_nav_callback(
                     "Turbo Boost", lambda: self._open_page_fresh("turbo_boost"))
+                # the step-by-step guides with ticking (2026-12-18)
+                self.gpt_panel.main = self      # windows opened from the chat lead to pages (2026-12-18)
+                self.gpt_panel.register_nav_callback("Step guides", lambda: self._open_page_fresh("step_guides"))
+                self.gpt_panel.register_nav_callback("RAM guide", lambda: self.open_step_guide("ram"))
+                self.gpt_panel.register_nav_callback("CPU guide", lambda: self.open_step_guide("cpu"))
+                self.gpt_panel.register_nav_callback("GPU guide", lambda: self.open_step_guide("gpu"))
+                self.gpt_panel.register_nav_callback("Disk guide", lambda: self.open_step_guide("disk"))
+                self.gpt_panel.register_nav_callback("XMP guide", lambda: self.open_step_guide("xmp"))
                 self.gpt_panel.register_nav_callback(
                     "Your Profile", lambda: self._open_page_fresh("profile"))
                 # feature answers (2026-11-17): "czym jest DeepMonitor"
@@ -1393,25 +1597,9 @@ class ExpandedMainWindow:
                 self.gpt_panel.register_nav_callback(
                     "Activity Memory", lambda: self.open_activity_memory("cpu"))
 
-                def _open_stability_from_chat():
-                    # Stability Tests lives inside the "My PC" page -> show it, then
-                    # swap its content area to the stability tests view.
-                    try:
-                        if not (self.active_overlay == "your_pc" and self.overlay_frame):
-                            self._show_overlay("your_pc")
-                        from ui.components import yourpc_page as _yp
-                        _of = self.overlay_frame
-
-                        def _go():
-                            if _of is not None and _yp.use_page_in(self, _of):
-                                _yp._open_stability_tests(self)
-                        self.root.after(220, _go)
-                    except Exception:
-                        pass
-
-                self.gpt_panel.register_nav_callback(
-                    "Stability Tests", _open_stability_from_chat
-                )
+                # "Stability Tests": the name until 2.0.0, still in old messages
+                self.gpt_panel.register_nav_callback("Benchmark", lambda: self._switch_to_page("benchmark"))
+                self.gpt_panel.register_nav_callback("Stability Tests", lambda: self._switch_to_page("benchmark"))
             except Exception:
                 pass
         except Exception as e:
@@ -1482,56 +1670,22 @@ class ExpandedMainWindow:
         self._header_subtitle_lbl = subtitle
 
         # Right side - Mini Monitor + Mode switcher
-        right_frame = tk.Frame(header, bg="#0a0e27")
+        right_frame = tk.Frame(header, bg=_BG)
         right_frame.pack(side="right", padx=20, fill="y")
 
         # Minimal mode button
-        mode_btn = tk.Label(
-            right_frame,
-            text=_t("dashboard.minimal_mode"),
-            font=(_HDR, 10, "bold"),
-            bg="#1e293b",
-            fg="#94a3b8",
-            cursor="hand2",
-            padx=15,
-            pady=8
-        )
-        mode_btn.pack(side="right", pady=12)
-        mode_btn.bind("<Button-1>", lambda e=None: self._switch_to_minimal())
+        from ui.components.soft_tile import PillButton
+        mode_btn = PillButton(right_frame, _t("dashboard.minimal_mode"), "#1b2434", "#8b5cf6",
+                              self._switch_to_minimal, height=30, r=9, fg="#c3cede")
+        mode_btn.pack(side="right", pady=(12, 0), anchor="n")
         self._mode_btn = mode_btn  # kept for live i18n refresh
 
-        def on_enter(e):
-            mode_btn.config(bg="#334155", fg="#e2e8f0")
-        def on_leave(e):
-            mode_btn.config(bg="#1e293b", fg="#94a3b8")
-
-        mode_btn.bind("<Enter>", on_enter)
-        mode_btn.bind("<Leave>", on_leave)
-
-        # Maximize / restore button
-        _max_text = "⊡" if self._is_maximized else "⤢"
-        max_btn = tk.Label(
-            right_frame,
-            text=_max_text,
-            font=(_FONT_SYMBOL, 13),
-            bg="#1e293b",
-            fg="#94a3b8",
-            cursor="hand2",
-            padx=12,
-            pady=8
-        )
-        max_btn.pack(side="right", pady=12, padx=(0, 6))
-        max_btn.bind("<Button-1>", lambda e=None: self._on_max_btn_click())
+        # Maximize / restore (a glyph; "RESET size" when the size is neither)
+        max_btn = PillButton(right_frame, "⤢", "#1b2434", "#8b5cf6", self._on_max_btn_click, height=30, r=9,
+                             fg="#c3cede", font=(_FONT_SYMBOL, 13), pad=20)
+        max_btn.pack(side="right", pady=(12, 0), padx=(0, 6), anchor="n")
         self._max_btn = max_btn
         self._update_max_btns()
-
-        def on_max_enter(e):
-            max_btn.config(bg="#334155", fg="#e2e8f0")
-        def on_max_leave(e):
-            max_btn.config(bg="#1e293b", fg="#94a3b8")
-
-        max_btn.bind("<Enter>", on_max_enter)
-        max_btn.bind("<Leave>", on_max_leave)
 
     # ── Manual resize / RESET size (2026-07) ─────────────────────────────────
 
@@ -1539,7 +1693,7 @@ class ExpandedMainWindow:
         """True when the window is at (or within a grip-jitter of) the
         designed compact geometry."""
         try:
-            return (abs(self.root.winfo_width()  - _uis.compact_w()) <= 8 and
+            return (abs(self.root.winfo_width()  - _uis.compact_w() - chat_dock.grown(self)) <= 8 and
                     abs(self.root.winfo_height() - _uis.compact_h()) <= 8)
         except Exception:
             return True
@@ -1621,7 +1775,7 @@ class ExpandedMainWindow:
                 win = d.get("window") if isinstance(d.get("window"), dict) else {}
                 win["maximized"] = (state == "zoomed")
                 if state == "normal":               # only a normal frame is a size
-                    win.update(w=self.root.winfo_width(),
+                    win.update(w=self.root.winfo_width() - chat_dock.grown(self),
                                h=self.root.winfo_height(),
                                x=self.root.winfo_x(), y=self.root.winfo_y())
                 d["window"] = win
@@ -1647,14 +1801,15 @@ class ExpandedMainWindow:
 
     def _update_max_btns(self):
         """Sync both maximize buttons (main header + page header) with the
-        real window state: ⤢ maximize / ⊡ restore / ⟲ RESET size."""
+        real window state: ⤢ maximize / ⊡ restore / "RESET size".
+        (No arrow in front of it: Inter has no ⟲ and drew an empty square, 2026-12-18.)"""
         self._resize_after_id = None
         if self._is_maximized:
             text, font = "⊡", (_FONT_SYMBOL, 13)
         elif self._is_default_size():
             text, font = "⤢", (_FONT_SYMBOL, 13)
         else:
-            text, font = "⟲ RESET size", (_HDR, 9, "bold")
+            text, font = "RESET size", (_HDR, 9, "bold")
         for attr, base_font in (("_max_btn", font),
                                 ("_page_max_btn", (*font[:1], max(8, font[1] - 2), *font[2:]))):
             btn = getattr(self, attr, None)
@@ -1684,35 +1839,42 @@ class ExpandedMainWindow:
         except Exception:
             pass
         self._is_maximized = False
-        self._center_window()
+        with chat_dock.paused(self):
+            self._center_window()
         # Kept-alive frames were laid out for the stretched geometry.
+        self._build_again()
+
+    def _build_again(self):
+        """The current view for the new window size. My PC or Settings open
+        over the dashboard stays open: it used to end on the dashboard."""
+        over = self.active_overlay if self.overlay_frame else None
         self._invalidate_keepalive()
         self._switch_to_page(self.current_view)
+        if over and self.active_overlay != over:
+            self._show_overlay(over)
         self._update_max_btns()
 
     def _toggle_maximize(self):
         """Switch between compact and maximized (zoomed) window state."""
-        if not self._is_maximized:
-            self._pre_max_geometry = self.root.geometry()  # save position for restore
-            self.root.state("zoomed")
-            self._is_maximized = True
-        else:
-            self.root.state("normal")
-            # Restore saved geometry (size + position) so window lands back where it was
-            geo = getattr(self, '_pre_max_geometry', None)
-            if geo:
-                self.root.geometry(geo)
+        with chat_dock.paused(self):
+            if not self._is_maximized:
+                self._pre_max_geometry = self.root.geometry()  # save position for restore
+                self.root.state("zoomed")
+                self._is_maximized = True
             else:
-                self.root.geometry(f"{_uis.compact_w()}x{_uis.compact_h()}")
-            self._is_maximized = False
+                self.root.state("normal")
+                # Restore saved geometry (size + position) so window lands back where it was
+                geo = getattr(self, '_pre_max_geometry', None)
+                if geo:
+                    self.root.geometry(geo)
+                else:
+                    self.root.geometry(f"{_uis.compact_w()}x{_uis.compact_h()}")
+                self._is_maximized = False
         # Window stays resizable in BOTH states (2026-07) - only the minsize
         # floor is non-negotiable.
         # Kept-alive frames were laid out for the OLD geometry - drop them
         # so the next visit rebuilds at the right size (Phase 2).
-        self._invalidate_keepalive()
-        # Rebuild current view with the correct layout variant
-        self._switch_to_page(self.current_view)
-        self._update_max_btns()
+        self._build_again()
 
     def _build_content_area_maximized(self):
         """Maximized dashboard: symmetric 3-column content area.
@@ -1737,7 +1899,7 @@ class ExpandedMainWindow:
         left_col.pack(side="left", fill="y", padx=(0, 8))
         left_col.pack_propagate(False)
 
-        _u_title = _t("dashboard.top5_user_proc").replace("5", "8")
+        _u_title = _t("dashboard.top_user_proc")
         tk.Label(
             left_col, text=_u_title,
             font=(_BODY, 8, "bold"), bg=_PANEL, fg=THEME["muted"],
@@ -1749,14 +1911,13 @@ class ExpandedMainWindow:
         right_col.pack(side="right", fill="y", padx=(8, 0))
         right_col.pack_propagate(False)
 
-        _s_title = _t("dashboard.top5_sys_proc").replace("5", "8")
+        _s_title = _t("dashboard.top_sys_proc")
         tk.Label(
             right_col, text=_s_title,
             font=(_BODY, 8, "bold"), bg=_PANEL, fg=THEME["muted"],
         ).pack(pady=(8, 2))
         self._build_scrollable_proc_panel(right_col, _PANEL, "sys")
 
-        self._process_tooltip = ProcessTooltip(self.root) if _HAS_PROC_LIB else None
 
         # ── CENTER COLUMN: metrics strip + chart + bottom feature buttons ────
         center_col = tk.Frame(body, bg=_BG)
@@ -1881,10 +2042,8 @@ class ExpandedMainWindow:
         scroll_cv = tk.Canvas(outer, bg=bg, highlightthickness=0, height=viewport_h)
         scroll_cv.pack(side="left", fill="both", expand=True)
 
-        sb = tk.Scrollbar(outer, orient="vertical", command=scroll_cv.yview,
-                          width=8, bd=0, highlightthickness=0,
-                          bg="#111418", troughcolor="#0b0d10",
-                          activebackground="#2a3040")
+        from ui.components.slim_scroll import SlimScroll
+        sb = SlimScroll(outer, scroll_cv.yview, bg=scroll_cv.cget("bg"))
         sb.pack(side="right", fill="y")
         scroll_cv.configure(yscrollcommand=sb.set)
 
@@ -1973,7 +2132,7 @@ class ExpandedMainWindow:
             (_t("dashboard.nav_my_pc"),        "#3b82f6", _t("dashboard.nav_sub_central"),    "your_pc"),
             (_t("dashboard.nav_monitoring"),   "#8b5cf6", _t("dashboard.nav_sub_monitoring"), "sensors"),
             (_t("dashboard.nav_allmonitor"),   "#f97316", _t("dashboard.nav_sub_allmonitor"), "live_graphs"),
-            (_t("dashboard.nav_optimization"), "#10b981", "",                                 "optimization"),
+            (_t("dashboard.nav_optimization"), "#10b981", _t("dashboard.nav_sub_optimization"), "optimization"),
         ]
 
         # Compact: three buttons fit, a fourth showed as a sliver under the
@@ -2022,155 +2181,34 @@ class ExpandedMainWindow:
 
         # Navigation buttons (right) - no section label
         nav_buttons_right = [
-            (_t("dashboard.nav_fan_dashboard"), "#8b5cf6", _t("dashboard.nav_sub_fan"),     "fan_control"),
-            (_t("dashboard.nav_hck_labs"),      "#f59e0b", "",                              "hck_labs"),
-            (_t("dashboard.nav_guide"),         "#06b6d4", "",                              "guide"),
+            (_t("dashboard.nav_fan_dashboard"), "#22c1dc", _t("dashboard.nav_sub_fan"),     "fan_control"),
+            (_t("dashboard.nav_hck_labs"),      "#f59e0b", _t("dashboard.nav_sub_labs"),    "hck_labs"),
+            (_t("dashboard.nav_guide"),         "#06b6d4", _t("dashboard.nav_sub_guide"),   "guide"),
         ]
+        if self._is_maximized:                  # four on each side when there is room
+            nav_buttons_right.insert(1, (_t("nav.cleanup"), "#ec4899", _t("dashboard.nav_sub_cleanup"), "cleanup"))
 
         for text, color, subtitle, pid in nav_buttons_right:
             self._create_nav_button(right_nav, text, color, subtitle, pady=2, page_id=pid)
 
     def _create_nav_button(self, parent, text, color, subtitle="", pady=4, page_id=None):
-        """Dark gradient nav button: deep navy bg, bordeaux L-corner brackets, bold text."""
-        btn_container = tk.Frame(parent, bg=THEME["bg_panel"])
-        btn_container.pack(fill="x", padx=6, pady=pady)
+        """A Dashboard button: red corners and a 2.5D icon with no ground of its
+        own (Marcin, 2026-12-19; ui/components/soft_tile.py)."""
+        from ui.components.soft_tile import CornerTile
+        head, _, rest = text.partition(" ")          # the translations start with an emoji
+        title = rest if rest and not head.isascii() and not head[0].isalpha() else text
 
-        clean_text = text.split(" ", 1)[-1] if " " in text else text
-
-        # Accent color parsed to RGB for glow effect
-        ac_r = int(color[1:3], 16)
-        ac_g = int(color[3:5], 16)
-        ac_b = int(color[5:7], 16)
-
-        ICON_W  = 44          # left icon panel width
-        CL      = 11          # corner bracket arm length (px)
-        BW      = 2           # bracket stroke width (px)
-        BD      = "#6b0a1a"   # bordeaux dark
-        BL      = "#c0182a"   # crimson light
-        BH      = "#e8253f"   # crimson hover
-
-        btn_h = 58 if subtitle else 46
-        canvas = tk.Canvas(btn_container, bg=THEME["bg_panel"],
-                           height=btn_h, highlightthickness=0, cursor="hand2")
-        canvas.pack(fill="x")
-
-        def _redraw(hovered=False):
-            canvas.delete("all")
-            w = canvas.winfo_width()
-            if w <= 1:
-                return
-            h = btn_h
-
-            # ── Background gradient ───────────────────────────────────────────
-            # Normal: very dark navy  |  Hover: dark accent colour bleeds in
-            STRIP = 3
-            # base dark colours (left -> right endpoints)
-            base0 = (0x08, 0x0b, 0x18)
-            base1 = (0x10, 0x16, 0x26)
-            # target hover colours: darkened accent (≈30% of accent, rest black)
-            hov0  = (ac_r // 5, ac_g // 5, ac_b // 5)
-            hov1  = (ac_r // 3, ac_g // 3, ac_b // 3)
-            blend = 0.72 if hovered else 0.0   # 0=base only, 1=hover only
-
-            for x in range(0, w, STRIP):
-                t  = x / w
-                # interpolate base left->right
-                br = int(base0[0] + (base1[0] - base0[0]) * t)
-                bg_ = int(base0[1] + (base1[1] - base0[1]) * t)
-                bb = int(base0[2] + (base1[2] - base0[2]) * t)
-                # interpolate hover left->right
-                hr_ = int(hov0[0] + (hov1[0] - hov0[0]) * t)
-                hg_ = int(hov0[1] + (hov1[1] - hov0[1]) * t)
-                hb_ = int(hov0[2] + (hov1[2] - hov0[2]) * t)
-                # blend
-                r  = min(255, int(br + (hr_ - br) * blend))
-                g_ = min(255, int(bg_ + (hg_ - bg_) * blend))
-                b_ = min(255, int(bb + (hb_ - bb) * blend))
-                canvas.create_rectangle(x, 0, x + STRIP, h,
-                                        fill=f"#{r:02x}{g_:02x}{b_:02x}", outline="")
-
-            # ── Icon panel (darkest left section) ────────────────────────────
-            canvas.create_rectangle(0, 0, ICON_W, h, fill="#05070d", outline="")
-
-            # 3-px left accent stripe in button accent colour
-            canvas.create_rectangle(0, 0, 3, h, fill=color, outline="")
-
-            # vector icon (drawn programmatically)
-            _draw_page_icon(canvas, page_id, ICON_W // 2, h // 2, color)
-
-            # thin separator after icon area
-            canvas.create_rectangle(ICON_W, 4, ICON_W + 1, h - 4,
-                                    fill="#1c2135", outline="")
-
-            # ── Right-edge colour hint (subtle accent glow) ───────────────────
-            GW = 22
-            for i in range(GW):
-                a  = (1 - i / GW) * 0.20
-                xp = w - GW + i
-                r2 = min(255, int(0x10 + (ac_r - 0x10) * a))
-                g2 = min(255, int(0x16 + (ac_g - 0x16) * a))
-                b2 = min(255, int(0x26 + (ac_b - 0x26) * a))
-                canvas.create_line(xp, 0, xp, h,
-                                   fill=f"#{r2:02x}{g2:02x}{b2:02x}")
-
-            # ── Bottom accent line: bordeaux->crimson, right 55% of button ────
-            lx0 = int(w * 0.45)
-            lw  = w - lx0
-            for x in range(lx0, w):
-                t  = (x - lx0) / lw if lw else 0
-                r3 = int(0x6b + (0xc0 - 0x6b) * t)
-                g3 = int(0x0a + (0x18 - 0x0a) * t)
-                b3 = int(0x1a + (0x2a - 0x1a) * t)
-                canvas.create_line(x, h - 1, x + 1, h - 1,
-                                   fill=f"#{r3:02x}{g3:02x}{b3:02x}")
-
-            # ── Bottom-only L-corner brackets ────────────────────────────────
-            bl     = BL if not hovered else BH
-            tx_off = ICON_W + 5
-
-            # Bottom-left  |_
-            canvas.create_rectangle(tx_off,     h - 2 - CL, tx_off + BW, h - 2, fill=BD, outline="")
-            canvas.create_rectangle(tx_off,     h - 2 - BW, tx_off + CL, h - 2, fill=BD, outline="")
-            # Bottom-right  _|
-            canvas.create_rectangle(w - 5 - BW, h - 2 - CL, w - 5, h - 2, fill=bl, outline="")
-            canvas.create_rectangle(w - 5 - CL, h - 2 - BW, w - 5, h - 2, fill=bl, outline="")
-
-            # ── Text - vertically centred with room to breathe ────────────────
-            tx = ICON_W + 14
-            if subtitle:
-                # main text at 38% height, subtitle at 68%
-                ty_main = int(h * 0.38)
-                ty_sub  = int(h * 0.68)
+        def _go():
+            if page_id in self._DIRECT_PAGES:
+                self._open_page_fresh(page_id)
             else:
-                ty_main = h // 2
+                self._show_overlay(page_id)
+        tile = CornerTile(parent, title, subtitle, self._NAV_ICONS.get(page_id, "grid"), color, _go)
+        tile.pack(fill="x", padx=2, pady=pady)
+        return tile
 
-            # Drop shadow
-            canvas.create_text(tx + 1, ty_main + 1, text=clean_text.upper(),
-                               font=(_FONT_HDR, 10),
-                               fill="#000000", anchor="w")
-            # Main label
-            canvas.create_text(tx, ty_main, text=clean_text.upper(),
-                               font=(_FONT_HDR, 10),
-                               fill="#ffffff", anchor="w")
-
-            if subtitle:
-                canvas.create_text(tx, ty_sub, text=subtitle,
-                                   font=(_BODY, 8),
-                                   fill="#8490a8", anchor="w")
-
-        def _draw_once():
-            if canvas.winfo_width() <= 1:
-                canvas.after(30, _draw_once)
-                return
-            _redraw(False)
-
-        _draw_once()
-
-        if page_id:
-            canvas.bind("<Button-1>", lambda e=None: self._show_overlay(page_id))
-
-        canvas.bind("<Enter>", lambda e=None: _redraw(True))
-        canvas.bind("<Leave>", lambda e=None: _redraw(False))
+    _NAV_ICONS = {"your_pc": "pc", "sensors": "pulse", "live_graphs": "bars", "optimization": "bolt", "fan_control": "fan",
+                  "hck_labs": "flask", "guide": "compass", "cleanup": "broom"}
 
     def _create_session_bar(self, parent, label, color_start, color_end, key):
         """Create session average bar with AnimatedBar."""
@@ -2214,6 +2252,44 @@ class ExpandedMainWindow:
             "label": val_lbl,
             "color": color_start
         }
+
+        # 2.0.0: what the number means, on hover (average, peak, now, since when)
+        for w in (row, lbl, val_lbl, bar.bg_frame):
+            w.bind("<Enter>", lambda e=None, k=key, r=row: self._session_tip_show(k, r), add="+")
+            w.bind("<Leave>", lambda e=None: self._session_tip_hide(), add="+")
+
+    def _session_tip_text(self, key):
+        field = {"cpu": "cpu_percent", "gpu": "gpu_percent", "ram": "ram_percent"}[key]
+        smp = list(getattr(self, "session_samples", []) or [])
+        vals = [float(x.get(field, 0) or 0) for x in smp]
+        if not vals:
+            return _t("dashboard.sess_tip_empty")
+        mins = max(1, int(len(vals) * getattr(self, "_sample_interval_s", 1.0) / 60))
+        return _t("dashboard.sess_tip", what=key.upper(), avg=sum(vals) / len(vals),
+                  peak=max(vals), now=vals[-1], n=len(vals), mins=mins)
+
+    def _session_tip_show(self, key, row):
+        self._session_tip_hide()
+        try:
+            tw = tk.Toplevel(self.root)
+            tw.overrideredirect(True)
+            tw.attributes("-topmost", True)
+            tk.Label(tw, text=self._session_tip_text(key), font=(_BODY, 8), bg="#111827",
+                     fg="#e5e7eb", justify="left", padx=10, pady=6, wraplength=320,
+                     highlightthickness=1, highlightbackground="#334155").pack()
+            tw.geometry(f"+{row.winfo_rootx() + 40}+{row.winfo_rooty() + row.winfo_height() + 4}")
+            self._session_tip = tw
+        except Exception:
+            self._session_tip = None
+
+    def _session_tip_hide(self):
+        tw = getattr(self, "_session_tip", None)
+        if tw is not None:
+            try:
+                tw.destroy()
+            except Exception:
+                pass
+        self._session_tip = None
 
     def _build_yourpc_section(self, parent):
         """Build YOUR PC - Personal Data section with hardware cards - ULTRA COMPACT"""
@@ -2356,22 +2432,17 @@ class ExpandedMainWindow:
         temp_bar_fill = tk.Frame(temp_bar_bg, bg=color, height=4)
         temp_bar_fill.place(x=0, y=0, relwidth=0, relheight=1.0)
 
-        # ONE status line: "✓ All good · Standard load" (2026-11-15). There
-        # were two labels, one under the other, in a section with a fixed
-        # height: the first was sliced in half and the second was never on
-        # screen. health_label / load_label stay as two names for callers;
-        # the second is kept off-screen and only carries its text.
+        # ONE line under the tile: now against what this PC usually does
+        # (core/tile_verdict.py, 2026-12-13)
         health_label = tk.Label(
             inner,
-            text=_t("dashboard.status_all_good"),
+            text="",
             font=(_BODY, 8),
             bg=THEME["bg_panel"],
             fg="#10b981",
             anchor="w"
         )
         health_label.pack(fill="x", pady=(2, 0))
-
-        load_label = tk.Label(inner, text=_t("dashboard.no_activity"))
 
         # Store references for updates
         if not hasattr(self, 'hardware_cards'):
@@ -2386,7 +2457,6 @@ class ExpandedMainWindow:
             "temp_label": temp_label,
             "temp_caption": caption_label,
             "health_label": health_label,
-            "load_label": load_label,
             "color": color
         }
 
@@ -2472,13 +2542,12 @@ class ExpandedMainWindow:
         left_panel.pack_propagate(False)
 
         tk.Label(
-            left_panel, text=_t("dashboard.top5_user_proc"),
+            left_panel, text=_t("dashboard.top_user_proc"),
             font=(_BODY, 8, "bold"), bg=_PANEL, fg=THEME["muted"],
         ).pack(pady=(8, 2))
 
         self._build_scrollable_proc_panel(left_panel, _PANEL, "user")
 
-        self._process_tooltip = ProcessTooltip(self.root) if _HAS_PROC_LIB else None
         self._build_ai_writing_panel(left_panel)
 
         # ── RIGHT PANEL: system processes (scrollable) ────────────────────────
@@ -2487,7 +2556,7 @@ class ExpandedMainWindow:
         right_panel.pack_propagate(False)
 
         tk.Label(
-            right_panel, text=_t("dashboard.top5_sys_proc"),
+            right_panel, text=_t("dashboard.top_sys_proc"),
             font=(_BODY, 8, "bold"), bg=_PANEL, fg=THEME["muted"],
         ).pack(pady=(8, 2))
 
@@ -2614,164 +2683,216 @@ class ExpandedMainWindow:
         self._build_feature_buttons(center)
 
     def _build_feature_buttons(self, parent, dock_bottom=False):
-        """Build feature buttons - Turbo Boost & More Optimization Tools.
+        """The two big dashboard buttons: TURBO and the Optimization Center.
+
+        2.0.0 (2026-12-07, second pass): TURBO looks like what it is, a
+        switch you can press. A round PLAY (the same as on the TURBO tab) and
+        a red "Run" pill both switch it; the rest of the card opens the TURBO
+        tab. The Optimization card opens the Optimization Center (it used to
+        open My PC, under a "Hardware & Health -> My PC" path).
 
         dock_bottom=True (maximized dashboard) pins the row to the bottom of
         the parent, leaving clearance for the 34 px collapsed hck_GPT banner.
         """
+        from ui.components import modern_tile as mt
         buttons_container = tk.Frame(parent, bg=THEME["bg_main"])
         if dock_bottom:
             buttons_container.pack(side="bottom", fill="x", pady=(8, 48))
         else:
             buttons_container.pack(fill="x", pady=(8, 0))
 
-        # Container for two buttons side by side
         buttons_row = tk.Frame(buttons_container, bg=THEME["bg_main"])
         buttons_row.pack(fill="x", padx=5)
+        # two equal halves whatever their text asks for (pack let TURBO's
+        # longer line squeeze the Optimization card to "um optyma")
+        buttons_row.columnconfigure(0, weight=1, uniform="feat")
+        buttons_row.columnconfigure(1, weight=1, uniform="feat")
 
-        # Left: Turbo Boost - master switch for every feature set to fire on TURBO
         try:
             from ui.pages import optimization_services as _opt_mod
         except Exception:
             _opt_mod = None
         self.turbo_active = bool(_opt_mod.is_turbo_active()) if _opt_mod else False
 
-        _T_ON, _T_OFF = "#7f1d1d", "#2a2d35"   # bordeaux (on) / grey (off)
+        from ui.components import soft_tile as _st
+        from ui.components.app_icons import photo as _photo, glow as _glow
+        RED, RED_H, BG, BG_H = "#dc2626", "#ef4444", _st.Plate.FACE, _st.Plate.FACE_HOT
 
-        turbo_btn = tk.Frame(buttons_row, bg=_T_ON if self.turbo_active else _T_OFF,
-                             cursor="hand2")
-        turbo_btn.pack(side="left", fill="both", expand=True, padx=(0, 3))
+        def _armed_txt():
+            try:
+                armed = _opt_mod.turbo_armed_summary()
+                return _t("dashboard.turbo_armed_n", a=sum(1 for _, x in armed if x), n=len(armed))
+            except Exception:
+                return ""
 
-        turbo_content = tk.Frame(turbo_btn, bg="#1e2028")
-        turbo_content.pack(fill="x", padx=2, pady=2)
+        # ── TURBO card ────────────────────────────────────────────────────
+        turbo_btn = _st.Plate(buttons_row, RED)
+        turbo_btn.grid(row=0, column=0, sticky="nsew", padx=(0, 3))
+        self._turbo_tile = turbo_btn                      # tests
+        turbo_content = turbo_btn.inside
 
-        turbo_header = tk.Frame(turbo_content, bg="#1e2028")
-        turbo_header.pack(fill="x", padx=8, pady=(6, 4))
+        play = tk.Canvas(turbo_content, width=44, height=44, bg=BG, highlightthickness=0,
+                         cursor="hand2")
+        play.pack(side="left", padx=(10, 8), pady=8)
+        self._turbo_play = play                           # tests: always visible
 
-        tk.Label(turbo_header, text="Turbo Boost:", font=(_BODY, 11, "bold"),
-                 bg="#1e2028", fg="#e5e7eb", padx=2, pady=2).pack(side="left")
-        self._turbo_state_lbl = tk.Label(
-            turbo_header, text="ON" if self.turbo_active else "OFF",
-            font=(_BODY, 11, "bold"), bg="#1e2028",
-            fg="#f87171" if self.turbo_active else "#6b7280", padx=4, pady=2)
-        self._turbo_state_lbl.pack(side="left")
+        mid = tk.Frame(turbo_content, bg=BG)
+        mid.pack(side="left", fill="both", expand=True, pady=8)
+        top = tk.Frame(mid, bg=BG)
+        top.pack(anchor="w")
+        title = tk.Label(top, text="TURBO", font=(_BODY, 11, "bold"), bg=BG, fg="#f1f5f9", anchor="w")
+        title.pack(side="left")
+        self._turbo_state_lbl = tk.Label(top, text="", font=(_BODY, 7, "bold"), padx=6, pady=1)
+        self._turbo_state_lbl.pack(side="left", padx=(8, 0))
+        sub = tk.Label(mid, text="", font=(_BODY, 8), bg=BG, fg=mt.SUB, anchor="w", justify="left")
+        sub.pack(anchor="w", pady=(2, 0))
 
-        tk.Frame(turbo_content, bg="#374151", height=1).pack(fill="x", pady=(4, 4))
+        _launch = tk.Label(turbo_content, text="", font=(_BODY, 9, "bold"),
+                           padx=10, pady=6, cursor="hand2")
+        # packed before the text block, so a narrow window cuts the text, not the button
+        _launch.pack(side="right", padx=(6, 10), before=mid)
+        self._turbo_launch_lbl = _launch
+        _hover = {"play": False, "pill": False, "card": False}
 
-        turbo_actions = tk.Frame(turbo_content, bg="#1e2028")
-        turbo_actions.pack(fill="x", padx=8, pady=(0, 6))
-
-        _cfg = tk.Label(turbo_actions, text="Configure", font=(_BODY, 7, "bold"),
-                        bg="#374151", fg="#9ca3af", padx=8, pady=3, cursor="hand2")
-        _cfg.pack(side="left")
-        # its own page since 2026-11-28 (it led to the whole Optimization Center)
-        _cfg.bind("<Button-1>", lambda e=None: self._open_page_fresh("turbo_boost"))
-        _cfg.bind("<Enter>", lambda e=None: _cfg.config(fg="#cbd5e1"))
-        _cfg.bind("<Leave>", lambda e=None: _cfg.config(fg="#9ca3af"))
-
-        _launch = tk.Label(turbo_actions, text="Launch", font=(_BODY, 7, "bold"),
-                           bg="#7f1d1d", fg="#fecaca", padx=10, pady=3, cursor="hand2")
-        _launch.pack(side="right")
+        def _paint():
+            on = self.turbo_active
+            card_bg = BG_H if _hover["card"] else BG
+            for w in (turbo_content, play, mid, top, title, sub):
+                w.config(bg=card_bg)
+            turbo_btn.paint(hot=_hover["card"], on=on)
+            self._turbo_state_lbl.config(
+                text=_t("dashboard.turbo_on") if on else _t("dashboard.turbo_off"),
+                bg=mt.mix(card_bg, RED, 0.35) if on else mt.mix(card_bg, "#64748b", 0.25),
+                fg="#fecaca" if on else "#cbd5e1")
+            sub.config(text=_armed_txt())
+            # round PLAY / STOP, the same symbol as the TURBO tab
+            play.delete("all")
+            hot = _hover["play"]
+            ring = RED_H if (on or hot) else "#7f1d1d"
+            fill = (RED if on else (mt.mix(card_bg, RED, 0.75) if hot else mt.mix(card_bg, RED, 0.5)))
+            play.create_oval(2, 2, 42, 42, outline=mt.mix(card_bg, ring, 0.45), width=1)
+            play.create_oval(5, 5, 39, 39, fill=fill, outline=ring, width=2)
+            if on:
+                play.create_rectangle(16, 16, 28, 28, fill="#ffffff", outline="")
+            else:
+                play.create_polygon(18, 13, 18, 31, 31, 22, fill="#ffffff", outline="")
+            if on:
+                _launch.config(text="■  " + _t("dashboard.turbo_stop"),
+                               bg="#334155" if not _hover["pill"] else "#475569", fg="#f1f5f9")
+            else:
+                _launch.config(text="▶  " + _t("dashboard.turbo_run"),
+                               bg=RED_H if _hover["pill"] else RED, fg="#ffffff")
 
         def _toggle_turbo(e=None):
             if _opt_mod is None:
                 return
             res = _opt_mod.launch_turbo(not self.turbo_active)   # with a receipt (2026-11-28)
             self.turbo_active = res["on"]
-            n = sum(1 for _, ok in res["applied"] if ok)
-            base = "ON" if self.turbo_active else "OFF"
+            _paint()
             if self.turbo_active:
-                extra = (f" · {n} fired" if n
-                         else (" · needs admin" if not res["admin"] else " · configure"))
-            else:
-                extra = ""
-            self._turbo_state_lbl.config(
-                text=base + extra,
-                fg="#f87171" if self.turbo_active else "#6b7280")
-            turbo_btn.config(bg=_T_ON if self.turbo_active else _T_OFF)
-            self.root.after(2600, lambda: self._turbo_state_lbl.config(text=base)
-                            if self._turbo_state_lbl.winfo_exists() else None)
+                n = sum(1 for _, ok in res["applied"] if ok)
+                note = (_t("dashboard.turbo_fired", n=n) if n
+                        else _t("dashboard.turbo_needs_admin") if not res["admin"]
+                        else _t("dashboard.turbo_nothing_armed"))
+                sub.config(text=note)
+                self.root.after(3500, lambda: _paint() if sub.winfo_exists() else None)
+            return "break"
 
-        for w in (turbo_btn, turbo_content, turbo_header, self._turbo_state_lbl, _launch):
-            w.bind("<Button-1>", _toggle_turbo, add="+")
+        def _set(key, val):
+            def _h(e=None):
+                _hover[key] = val
+                _hover["card"] = val      # Leave of one part, Enter of the next
+                _paint()
+            return _h
 
-        # === RIGHT: OPTIMIZATION CENTER ===
-        _OC_BG    = "#0c1018"
-        _OC_BD    = "#1c2840"    # slightly richer border
-        _OC_BD_H  = "#2e4878"    # hover border (brighter blue)
-        _OC_TEXT  = "#4a7ab5"    # visible but subtle blue
-        _OC_HOV   = "#7ab0e8"    # nice hover blue
-        _OC_ICON  = "#2d5080"    # icon color
-        _OC_SUB   = "#8fa6c4"    # subtitle color (was #2a4a6a - barely visible)
-        _OC_PATH  = "#6f86a3"    # path color (was #1e3550 - barely visible)
+        for w in (play, _launch):
+            w.bind("<Button-1>", _toggle_turbo)
+        play.bind("<Enter>", _set("play", True))
+        play.bind("<Leave>", _set("play", False))
+        _launch.bind("<Enter>", _set("pill", True))
+        _launch.bind("<Leave>", _set("pill", False))
+        for w in (turbo_btn, turbo_content, mid, top, title, sub, self._turbo_state_lbl):
+            w.bind("<Button-1>", lambda e=None: self._open_page_fresh("turbo_boost"), add="+")
+            w.bind("<Enter>", _set("card", True), add="+")
+            w.bind("<Leave>", _set("card", False), add="+")
+        self._turbo_toggle = _toggle_turbo        # tests
+        _paint()
 
-        optim_btn = tk.Frame(buttons_row, bg=_OC_BD, cursor="hand2")
-        optim_btn.pack(side="right", fill="both", expand=True, padx=(3, 0))
+        # Narrow window: the pill goes, the round PLAY stays the button and the
+        # text keeps its room (at 1300 px each card is about 300 px wide)
+        _fit = {"pill": True, "arrow": True}   # winfo_ismapped is False before the first draw
 
-        optim_content = tk.Frame(optim_btn, bg=_OC_BG)
-        optim_content.pack(fill="x", padx=1, pady=1)
+        def _fit_turbo(e=None):
+            w = turbo_btn.winfo_width()
+            if w < 430 and _fit["pill"]:
+                _launch.pack_forget()
+                _fit["pill"] = False
+            elif w >= 430 and not _fit["pill"]:
+                _launch.pack(side="right", padx=(6, 10), before=mid)
+                _fit["pill"] = True
+        turbo_btn.bind("<Configure>", _fit_turbo, add="+")
 
-        # Top accent bar - medium violet-blue
-        tk.Frame(optim_content, bg="#2e4878", height=2).pack(fill="x")
+        # ── Optimization Center card ──────────────────────────────────────
+        AMBER = "#f59e0b"
+        optim_btn = _st.Plate(buttons_row, AMBER)
+        optim_btn.grid(row=0, column=1, sticky="nsew", padx=(3, 0))
+        optim_content = optim_btn.inside
 
-        optim_inner = tk.Frame(optim_content, bg=_OC_BG)
-        optim_inner.pack(fill="x", padx=10, pady=(6, 8))
-
-        # Icon + label row (20% bigger font: 9 -> 11)
-        hdr_row = tk.Frame(optim_inner, bg=_OC_BG)
-        hdr_row.pack(anchor="w")
-        tk.Label(hdr_row, text="⚡", font=(_BODY, 11),
-                 bg=_OC_BG, fg=_OC_ICON).pack(side="left", padx=(0, 5))
-        optim_title = tk.Label(
-            hdr_row,
-            text=_t("dashboard.opt_center_label"),
-            font=(_HDR, 11),   # 22% bigger than original 9
-            bg=_OC_BG, fg=_OC_TEXT, cursor="hand2",
-        )
-        optim_title.pack(side="left")
-
-        # Path subtitle
-        tk.Label(
-            optim_inner,
-            text=f"Hardware & Health  ->  {_t('nav.my_pc')}",
-            font=(_BODY, 7),
-            bg=_OC_BG, fg=_OC_PATH,
-        ).pack(anchor="w", pady=(1, 0))
-
-        # "Everything about optimizing" tagline
-        tk.Label(
-            optim_inner,
-            text=_t("dashboard.opt_center_sub"),
-            font=(_BODY, 7, "italic"),
-            bg=_OC_BG, fg=_OC_SUB,
-        ).pack(anchor="w", pady=(2, 0))
-
-        # Thin bottom separator
-        tk.Frame(optim_content, bg=_OC_BD, height=1).pack(fill="x")
+        oicon = tk.Canvas(optim_content, width=44, height=44, bg=BG, highlightthickness=0)
+        oicon.pack(side="left", padx=(10, 8), pady=8)
+        optim_inner = tk.Frame(optim_content, bg=BG)
+        optim_inner.pack(side="left", fill="both", expand=True, pady=8)
+        optim_title = tk.Label(optim_inner, text=_t("dashboard.opt_center_label"),
+                               font=(_BODY, 11, "bold"), bg=BG, fg="#f1f5f9", cursor="hand2",
+                               anchor="w")
+        optim_title.pack(anchor="w")
+        osub = tk.Label(optim_inner, text=_t("dashboard.opt_center_tools"),
+                        font=(_BODY, 8), bg=BG, fg=mt.SUB, anchor="w")
+        osub.pack(anchor="w", pady=(2, 0))
+        oarrow = tk.Label(optim_content, text=_t("dashboard.open") + "  ›", font=(_BODY, 9, "bold"),
+                          bg=BG, fg=mt.mix(AMBER, "#ffffff", 0.3))
+        oarrow.pack(side="right", padx=(6, 12), before=optim_inner)
 
         # Keep attribute refs for compatibility (zero-size)
         self.tools_label       = tk.Label(optim_inner, text="", height=0,
-                                          font=(_BODY, 7), bg=_OC_BG, fg=_OC_BG)
+                                          font=(_BODY, 7), bg=BG, fg=BG)
         self.tools_count_label = tk.Label(optim_inner, text="", height=0,
-                                          font=(_BODY, 7), bg=_OC_BG, fg=_OC_BG)
+                                          font=(_BODY, 7), bg=BG, fg=BG)
 
-        # Navigation -> My PC (Hardware & Health)
-        def _go_hardware(e=None):
-            self._switch_to_page("your_pc")
+        def _odraw(hot=False):
+            cbg = BG_H if hot else BG
+            for w in (optim_content, oicon, optim_inner, optim_title, osub, oarrow):
+                w.config(bg=cbg)
+            optim_btn.paint(hot=hot)
+            oarrow.config(fg="#ffffff" if hot else mt.mix(AMBER, "#ffffff", 0.3))
+            oicon.delete("all")
+            # three sliders (tuning), not a second lightning bolt next to TURBO
+            img = _photo(oicon, ("glow", 44, AMBER, "sliders", hot), lambda: _glow("sliders", 44, AMBER, hot))
+            if img is not None:
+                oicon.create_image(22, 22, image=img)
 
-        def _oc_enter(e):
-            optim_title.config(fg=_OC_HOV)
-            optim_btn.config(bg=_OC_BD_H)
-            optim_content.config(bg="#0f1825")
-        def _oc_leave(e):
-            optim_title.config(fg=_OC_TEXT)
-            optim_btn.config(bg=_OC_BD)
-            optim_content.config(bg=_OC_BG)
+        def _go_opt(e=None):
+            try:
+                self._handle_sidebar_navigation("optimization")
+                self.sidebar.set_active_page("optimization")
+            except Exception:
+                self._open_page_fresh("optimization")
 
-        for w in (optim_btn, optim_content, optim_inner, hdr_row, optim_title):
-            w.bind("<Button-1>", _go_hardware, add="+")
-            w.bind("<Enter>",   _oc_enter,    add="+")
-            w.bind("<Leave>",   _oc_leave,    add="+")
+        for w in (optim_btn, optim_content, oicon, optim_inner, optim_title, osub, oarrow):
+            w.bind("<Button-1>", _go_opt, add="+")
+            w.bind("<Enter>", lambda e=None: _odraw(True), add="+")
+            w.bind("<Leave>", lambda e=None: _odraw(False), add="+")
+        _odraw()
+
+        def _fit_opt(e=None):
+            w = optim_btn.winfo_width()
+            if w < 400 and _fit["arrow"]:
+                oarrow.pack_forget()
+                _fit["arrow"] = False
+            elif w >= 400 and not _fit["arrow"]:
+                oarrow.pack(side="right", padx=(6, 12), before=optim_inner)
+                _fit["arrow"] = True
+        optim_btn.bind("<Configure>", _fit_opt, add="+")
 
     def _build_ai_writing_panel(self, parent):
         """Build compact info panel with typing animation"""
@@ -3236,6 +3357,11 @@ class ExpandedMainWindow:
                 _safe(self._current_usage_lbl, text=_t("dashboard.current_usage_label"))
         except Exception as exc:
             print(f"[i18n] dashboard live-refresh error: {exc}")
+        # the buttons of the Dashboard are drawn, not labels: build it again
+        # (2026-12-18; until now they kept the old language until the next visit)
+        if self.current_view == "dashboard" and not self.active_overlay:
+            self.root.after_idle(lambda: self.current_view == "dashboard" and not self.active_overlay
+                                 and self._open_page_fresh("dashboard"))
 
     def _switch_to_minimal(self):
         """Switch to minimal mode (⚡ Minimal Mode button)"""
@@ -3336,7 +3462,19 @@ class ExpandedMainWindow:
                         gpu = sample.get("gpu_percent", 0)
                         cpu_temp = sample.get("cpu_temp", 0)
                         gpu_temp = sample.get("gpu_temp", 0)
-                        self.tray_manager.update_stats(cpu, ram, gpu, cpu_temp, gpu_temp)
+                        # drawing the tray icon takes ~0.3 s; pystray posts it to
+                        # Windows from any thread (2.0.0: off the Tk thread)
+                        if not getattr(self, "_tray_busy", False):
+                            self._tray_busy = True
+
+                            def _tray_job(a=(cpu, ram, gpu, cpu_temp, gpu_temp)):
+                                try:
+                                    self.tray_manager.update_stats(*a)
+                                except Exception:
+                                    pass
+                                finally:
+                                    self._tray_busy = False
+                            threading.Thread(target=_tray_job, daemon=True, name="tray_icon").start()
 
                 # TOP 5 processes every 3rd tick (3s)
                 if not hasattr(self, '_update_counter'):
@@ -3547,12 +3685,13 @@ class ExpandedMainWindow:
                     self._schedule_chart_update(500)
                 return
 
-            bar_w = max(int(cw / num), 1)
+            bar_w, x_off = self._chart_geom(num, cw)
 
             # ── Draw bars ────────────────────────────────────────────────────
             for i in range(num):
-                x1 = ML + i * bar_w
-                x2 = x1 + max(bar_w - 1, 1)
+                x1 = ML + x_off + i * bar_w
+                # a 1 px gap between wider bars, so they read as samples
+                x2 = x1 + max(bar_w - (2 if bar_w >= 6 else 1), 1)
                 cpu_v = float((cpu_data[i] if i < len(cpu_data) else 0) or 0)
                 ram_v = float((ram_data[i] if i < len(ram_data) else 0) or 0)
                 gpu_v = float((gpu_data[i] if i < len(gpu_data) else 0) or 0)
@@ -3567,18 +3706,13 @@ class ExpandedMainWindow:
                 ram_top = bottom_y - int(ram_v / 100.0 * ch)
                 gpu_top = bottom_y - int(gpu_v / 100.0 * ch)
 
-                # CPU layer (bottom)
-                if cpu_top < bottom_y:
-                    canvas.create_rectangle(x1, cpu_top, x2, bottom_y,
-                                            fill="#3b82f6", outline="")
-                # RAM layer (middle)
-                if ram_top < bottom_y:
-                    canvas.create_rectangle(x1, ram_top, x2, bottom_y,
-                                            fill="#fbbf24", outline="")
-                # GPU layer (top / front)
-                if gpu_top < bottom_y:
-                    canvas.create_rectangle(x1, gpu_top, x2, bottom_y,
-                                            fill="#10b981", outline="")
+                # Tallest layer at the back, the smaller ones in front
+                # (2.0.0: RAM at 87% used to hide CPU at 11% completely)
+                for _top, _col in sorted(((cpu_top, "#3b82f6"), (ram_top, "#fbbf24"),
+                                          (gpu_top, "#10b981")), key=lambda t: t[0]):
+                    if _top < bottom_y:
+                        canvas.create_rectangle(x1, _top, x2, bottom_y,
+                                                fill=_col, outline="")
 
                 # Bright 2 px top-edge highlight on the tallest series
                 if bar_w >= 4:
@@ -3597,13 +3731,13 @@ class ExpandedMainWindow:
             # ── Pin / hover guide line ────────────────────────────────────────
             pin = getattr(self, '_chart_pin_idx', None)
             if pin is not None and 0 <= pin < num:
-                px = ML + pin * bar_w + bar_w // 2
+                px = ML + x_off + pin * bar_w + bar_w // 2
                 canvas.create_line(px, MT, px, bottom_y,
                                    fill="#334155", width=1, dash=(2, 3))
                 # Keep the pinned tooltip glued to its bar with a live age
                 if not _from_anim:
                     self._chart_refresh_pinned_tip(cpu_data, ram_data, gpu_data,
-                                                   num, bar_w, ML, MT)
+                                                   num, bar_w, ML + x_off, MT)
 
             # ── Schedule next update ─────────────────────────────────────────
             if _new_bar and not _from_anim:
@@ -3711,8 +3845,8 @@ class ExpandedMainWindow:
             if num < 1:
                 return
 
-            bar_w = max(int(cw / num), 1)
-            idx   = max(0, min(num - 1, (event.x - ML) // max(bar_w, 1)))
+            bar_w, x_off = self._chart_geom(num, cw)
+            idx   = max(0, min(num - 1, (event.x - ML - x_off) // max(bar_w, 1)))
             self._chart_show_tip(idx, event.x, event.y,
                                  cpu_d, ram_d, gpu_d, num,
                                  canvas.winfo_width(), canvas.winfo_height())
@@ -3850,6 +3984,18 @@ class ExpandedMainWindow:
         except Exception:
             pass
 
+    # 2.0.0 (2026-12-07): a bar is never wider than 1/_CHART_MIN_SLOTS of
+    # the chart. With 3 samples after the start the dashboard used to draw
+    # three slabs a third of the chart wide; now the samples come in from the
+    # right like a live strip.
+    _CHART_MIN_SLOTS = 60
+
+    def _chart_geom(self, num, cw):
+        """(bar width, x offset from the left margin) for num samples."""
+        slots = max(num, self._CHART_MIN_SLOTS)
+        bar_w = max(int(cw / slots), 1)
+        return bar_w, max(0, cw - num * bar_w)
+
     def _chart_refresh_pinned_tip(self, cpu_d, ram_d, gpu_d, num,
                                   bar_w, ML, MT) -> None:
         """Re-anchor + refresh the pinned tooltip on every chart redraw so the
@@ -3936,21 +4082,11 @@ class ExpandedMainWindow:
             cv._corner_sub = (self._cpu_marketing_name() if key == "cpu"
                               else self._gpu_name_nonblocking())
 
-        # Status: one line, health first, load second
-        if value < 85:
-            health, h_fg = _t("dashboard.status_all_good"), "#10b981"
-        else:
-            health, h_fg = _t("dashboard.status_needs_check"), "#f59e0b"
-        if value < 10:
-            load = _t("dashboard.no_activity")
-        elif value < 50:
-            load = _t("dashboard.status_standard")
-        elif value < 80:
-            load = _t("dashboard.status_heavy")
-        else:
-            load = _t("dashboard.status_max")
-        card["load_label"].config(text=load)
-        card["health_label"].config(text=f"{health}  ·  {load}", fg=h_fg)
+        from core import tile_verdict
+        from utils.i18n import get_lang
+        text, colour = tile_verdict.line(key, card["chart_data"], get_lang(), reading.get("measured"))
+        if card["health_label"].cget("text") != text:
+            card["health_label"].config(text=text, fg=colour)
 
     @staticmethod
     def _card_reading(key: str, load_pct: float) -> dict:
@@ -3978,6 +4114,7 @@ class ExpandedMainWindow:
         if temp is None:
             return {"caption": "TEMP", "text": "--", "fill": 0.0}
         return {"caption": "TEMP est." if estimated else "TEMP",
+                "measured": None if estimated else temp,
                 "text": f"{'~' if estimated else ''}{temp:.0f}°C",
                 "fill": max(0.0, min(temp / 100, 1.0))}
 
@@ -4056,60 +4193,94 @@ class ExpandedMainWindow:
             if "bad window path" not in err and "invalid command name" not in err:
                 print(f"[Sparkline] Error: {e}")
 
+    # Comprehensive Windows system process set
+    _TOP5_SYS_NAMES = {
+        "system", "registry", "smss.exe", "csrss.exe", "wininit.exe",
+        "winlogon.exe", "services.exe", "lsass.exe", "svchost.exe",
+        "dwm.exe", "ntoskrnl.exe", "hal.dll", "spoolsv.exe",
+        "searchindexer.exe", "taskhostw.exe", "taskhost.exe",
+        "audiodg.exe", "conhost.exe", "fontdrvhost.exe", "sihost.exe",
+        "dllhost.exe", "wermgr.exe", "msdtc.exe", "lsm.exe",
+        "memory compression", "secure system", "cryptographic services",
+    }
+
+    @classmethod
+    def _collect_top_processes(cls):
+        """(user, system) lists sorted by CPU. Runs on a worker thread, never
+        on Tk's: without the one-question table the walk takes 0.3-0.5 s."""
+        from utils.process_table import Load
+        cls._top_load = getattr(cls, "_top_load", None) or Load()
+        rows = cls._top_load.look()
+        procs = [{"name": name or "unknown", "cpu_percent": load, "ram_MB": ram}
+                 for _pid, name, load, ram in rows or ()]
+        for proc in (psutil.process_iter(['name', 'cpu_percent', 'memory_info'])
+                     if rows is None else ()):
+            try:
+                info = proc.info
+                mem_info = info.get("memory_info")
+                ram_mb = mem_info.rss / (1024 * 1024) if mem_info else 0
+                procs.append({
+                    "name": info.get("name", "unknown") or "unknown",
+                    "cpu_percent": info.get("cpu_percent", 0) or 0,
+                    "ram_MB": ram_mb
+                })
+            except Exception:
+                pass
+        # System Idle Process (PID 0) is not a real process
+        procs = [p for p in procs if p["name"].lower() not in ("system idle process", "idle")]
+        procs.sort(key=lambda x: x["cpu_percent"], reverse=True)
+
+        def _is_sys(name: str) -> bool:
+            n = name.lower()
+            return n in cls._TOP5_SYS_NAMES or n.startswith("svchost")
+        return ([p for p in procs if not _is_sys(p["name"])],
+                [p for p in procs if _is_sys(p["name"])])
+
     def _update_top5_processes(self):
-        """Update TOP process panels with animation.
+        """Update TOP process panels.
 
-        Note: the old primary branch called data_manager.get_latest_snapshot(),
-        a method that exists nowhere in the codebase - psutil has always been
-        the real path, so the dead branch was removed.
+        2.0.0 (2026-12-08): the process walk moved to a worker thread. On the
+        Tk thread it froze the window for 0.3-0.5 s every 3 s, also while
+        DeepMonitor or another page covered the dashboard (current_view stays
+        "dashboard" under an overlay). Covered: nothing is measured at all.
         """
-        try:
-            if psutil is not None:
-                procs = []
-                for proc in psutil.process_iter(['name', 'cpu_percent', 'memory_info']):
-                    try:
-                        info = proc.info
-                        mem_info = info.get("memory_info")
-                        ram_mb = mem_info.rss / (1024 * 1024) if mem_info else 0
-                        procs.append({
-                            "name": info.get("name", "unknown"),
-                            "cpu_percent": info.get("cpu_percent", 0) or 0,
-                            "ram_MB": ram_mb
-                        })
-                    except Exception:
-                        pass
+        if psutil is None or getattr(self, "active_overlay", None):
+            return
+        if getattr(self, "_top5_busy", False):
+            return
+        self._top5_busy = True
+        box = {}
 
-                # Filter: remove System Idle Process (PID 0, not a real process)
-                procs = [p for p in procs
-                         if p["name"].lower() not in ("system idle process", "idle")]
+        def _work():
+            try:
+                box["res"] = self._collect_top_processes()
+            except Exception as e:
+                box["err"] = e
+            finally:
+                box["done"] = True
 
-                # Sort by CPU descending
-                procs.sort(key=lambda x: x["cpu_percent"], reverse=True)
-
-                # Comprehensive Windows system process set
-                _SYS_NAMES = {
-                    "system", "registry", "smss.exe", "csrss.exe", "wininit.exe",
-                    "winlogon.exe", "services.exe", "lsass.exe", "svchost.exe",
-                    "dwm.exe", "ntoskrnl.exe", "hal.dll", "spoolsv.exe",
-                    "searchindexer.exe", "taskhostw.exe", "taskhost.exe",
-                    "audiodg.exe", "conhost.exe", "fontdrvhost.exe", "sihost.exe",
-                    "dllhost.exe", "wermgr.exe", "msdtc.exe", "lsm.exe",
-                    "memory compression", "secure system", "cryptographic services",
-                }
-                def _is_sys(name: str) -> bool:
-                    n = name.lower()
-                    return n in _SYS_NAMES or n.startswith("svchost")
-
-                user_procs   = [p for p in procs if not _is_sys(p["name"])]
-                system_procs = [p for p in procs if     _is_sys(p["name"])]
-
+        def _poll():
+            if not box.get("done"):
+                try:
+                    self.root.after(40, _poll)
+                except Exception:
+                    self._top5_busy = False
+                return
+            self._top5_busy = False
+            if "res" not in box or getattr(self, "active_overlay", None):
+                return
+            try:
+                user_procs, system_procs = box["res"]
                 _lim = getattr(self, '_proc_limit', 5)
                 self._render_expanded_user_processes(user_procs[:_lim])
                 self._render_expanded_system_processes(system_procs[:_lim])
-        except Exception as e:
-            err = str(e)
-            if "bad window path" not in err and "invalid command name" not in err:
-                print(f"[ExpandedMode] Error updating processes: {e}")
+            except Exception as e:
+                err = str(e)
+                if "bad window path" not in err and "invalid command name" not in err:
+                    print(f"[ExpandedMode] Error updating processes: {e}")
+
+        threading.Thread(target=_work, daemon=True, name="top5_procs").start()
+        self.root.after(40, _poll)
 
     # ========== OVERLAY MINI-MONITOR (ALWAYS-ON-TOP) ==========
 
@@ -4139,6 +4310,13 @@ class ExpandedMainWindow:
         if page_id == "statistics":
             # the tray's "Statistics" and hck_GPT's link: see _PAGE_ALIASES
             self.open_page_from_link("statistics")
+            return
+        if page_id == "optimization":
+            # The old "OPTIMIZATION" overlay was fixed English tips ("Regular
+            # maintenance keeps performance optimal", "RAM Usage - Optimal" at
+            # 84%) that disagreed with Monitoring. Every way in now opens the
+            # real Optimization Center (2026-12-06, audit 2.0 K6).
+            self.open_page_from_link("optimization")
             return
         if self.active_overlay == page_id and self.overlay_frame:
             # Already showing this page, close it
@@ -4210,18 +4388,17 @@ class ExpandedMainWindow:
         # Settings is a fixed 980px floating card: in a resized/maximized
         # window it slides to the CENTER instead of hugging the left edge.
         _end_x = 0
+        self._overlay_page = page_id
         self._animate_overlay_slide(_slide_x, _end_x, page_id)
         self._nav_arrived("overlay", page_id)
 
         # hck_GPT banner stays available on top of these overlay pages;
         # everywhere else the overlay (created later = higher) covers it.
-        if page_id in ("your_pc", "fan_control"):
-            try:
-                _f = getattr(getattr(self, "gpt_panel", None), "frame", None)
-                if _f is not None and _f.winfo_exists():
-                    _f.lift()
-            except Exception:
-                pass
+        try:
+            if getattr(self, "gpt_panel", None) is not None:
+                self.gpt_panel._on_resize()
+        except Exception:
+            pass
 
     def _animate_overlay_slide(self, start_x, end_x, page_id):
         """Smooth slide animation for overlay.
@@ -4326,6 +4503,8 @@ class ExpandedMainWindow:
                 if self.overlay_frame is frame:
                     self.overlay_frame = None
                     self.active_overlay = None
+                    if getattr(self, "gpt_panel", None) is not None:
+                        self.gpt_panel._on_resize()
                 return
 
             self.root.after(16, anim)
@@ -4452,7 +4631,7 @@ class ExpandedMainWindow:
             self._build_monitoring_sensors_page(content_frame)
         elif page_id == "live_graphs":
             build_yourpc_page(self, content_frame)
-            content_frame.after(180, _open_hw_table_popup, self.root)
+            content_frame.after(180, lambda: _open_hw_table_popup(self.root, app=self))
         elif page_id == "optimization":
             self._build_optimization_page(content_frame)
         elif page_id == "statistics":
@@ -4471,7 +4650,7 @@ class ExpandedMainWindow:
             try:
                 from ui.pages.settings_page import SettingsPage
                 # show_header=False: overlay already shows "⚙ Settings" in its own header
-                sp = SettingsPage(content_frame, show_header=False, app=self)
+                sp = self._settings_page_obj = SettingsPage(content_frame, show_header=False, app=self)
                 sp.frame.pack(fill="both", expand=True)
             except Exception as _se:
                 import traceback
@@ -4496,144 +4675,9 @@ class ExpandedMainWindow:
             traceback.print_exc()
 
     def _build_optimization_page(self, parent):
-        """Build Optimization page - System optimization recommendations"""
-        # Scrollable container
-        canvas = tk.Canvas(parent, bg="#0f1117", highlightthickness=0)
-        scrollbar = tk.Scrollbar(parent, orient="vertical", command=canvas.yview)
-        scrollable_frame = tk.Frame(canvas, bg="#0f1117")
-
-        scrollable_frame.bind(
-            "<Configure>",
-            lambda e=None: canvas.configure(scrollregion=canvas.bbox("all"))
-        )
-
-        canvas.create_window((0, 0), window=scrollable_frame, anchor="nw")
-        canvas.configure(yscrollcommand=scrollbar.set)
-
-        canvas.pack(side="left", fill="both", expand=True, padx=20, pady=10)
-        scrollbar.pack(side="right", fill="y")
-
-        # Get current stats for recommendations
-        try:
-            cpu_percent = psutil.cpu_percent(interval=0.1) if psutil else 0
-            ram_percent = psutil.virtual_memory().percent if psutil else 0
-        except Exception:
-            cpu_percent, ram_percent = 0, 0
-
-        # Recommendations based on usage
-        recommendations = []
-
-        if cpu_percent > 80:
-            recommendations.append({
-                "title": "⚠️ High CPU Usage Detected",
-                "severity": "warning",
-                "tips": [
-                    "Close unused applications and browser tabs",
-                    "Check Task Manager for resource-heavy processes",
-                    "Consider upgrading CPU for better performance"
-                ]
-            })
-        else:
-            recommendations.append({
-                "title": "✅ CPU Performance - Good",
-                "severity": "good",
-                "tips": [
-                    "Current CPU usage is healthy",
-                    "Keep monitoring heavy applications",
-                    "Regular maintenance keeps performance optimal"
-                ]
-            })
-
-        if ram_percent > 85:
-            recommendations.append({
-                "title": "⚠️ High RAM Usage Detected",
-                "severity": "warning",
-                "tips": [
-                    "Close unused applications to free memory",
-                    "Consider adding more RAM",
-                    "Restart computer to clear memory leaks"
-                ]
-            })
-        else:
-            recommendations.append({
-                "title": "✅ RAM Usage - Optimal",
-                "severity": "good",
-                "tips": [
-                    f"Using {ram_percent:.1f}% of available memory",
-                    "Memory management is efficient",
-                    "No immediate action needed"
-                ]
-            })
-
-        # General optimization tips
-        recommendations.append({
-            "title": "💡 General Optimization Tips",
-            "severity": "info",
-            "tips": [
-                "Regularly update Windows and drivers",
-                "Run disk cleanup to free space",
-                "Disable startup programs you don't need",
-                "Keep your system cool with proper ventilation",
-                "Consider SSD upgrade for faster performance"
-            ]
-        })
-
-        # Render recommendations
-        severity_colors = {
-            "warning": "#f59e0b",
-            "good": "#10b981",
-            "info": "#3b82f6"
-        }
-
-        for rec in recommendations:
-            # Section frame
-            section_frame = tk.Frame(scrollable_frame, bg="#1a1d24")
-            section_frame.pack(fill="x", padx=10, pady=8)
-
-            color = severity_colors.get(rec["severity"], "#64748b")
-
-            # Header
-            header = tk.Frame(section_frame, bg=color, height=40)
-            header.pack(fill="x")
-            header.pack_propagate(False)
-
-            title_lbl = tk.Label(
-                header,
-                text=rec["title"],
-                font=(_BODY, 12, "bold"),
-                bg=color,
-                fg="#ffffff"
-            )
-            title_lbl.pack(side="left", padx=15, pady=8)
-
-            # Tips
-            for tip in rec["tips"]:
-                tip_frame = tk.Frame(section_frame, bg="#1a1d24")
-                tip_frame.pack(fill="x", padx=15, pady=3)
-
-                bullet = tk.Label(
-                    tip_frame,
-                    text="•",
-                    font=(_BODY, 12, "bold"),
-                    bg="#1a1d24",
-                    fg=color
-                )
-                bullet.pack(side="left", padx=(5, 10))
-
-                tip_lbl = tk.Label(
-                    tip_frame,
-                    text=tip,
-                    font=(_BODY, 10),
-                    bg="#1a1d24",
-                    fg="#94a3b8",
-                    anchor="w",
-                    wraplength=480,
-                    justify="left"
-                )
-                tip_lbl.pack(side="left", fill="x", expand=True)
-
-            # Bottom padding
-            tk.Frame(section_frame, bg="#1a1d24", height=10).pack()
+        """Removed 2026-12-06 (audit 2.0 K6): _show_overlay("optimization")
+        opens the Optimization Center page instead."""
+        self.open_page_from_link("optimization")
 
     def _build_statistics_page(self, parent):
         """Build Statistics page"""
@@ -4674,8 +4718,8 @@ class ExpandedMainWindow:
 
         # ── scrollable container ─────────────────────────────────────────────
         cv = tk.Canvas(parent, bg=BG, highlightthickness=0)
-        sb = tk.Scrollbar(parent, orient="vertical", command=cv.yview,
-                          bg=BG, troughcolor=BG, width=5)
+        from ui.components.slim_scroll import SlimScroll
+        sb = SlimScroll(parent, cv.yview, bg=cv.cget("bg"))
         sf = tk.Frame(cv, bg=BG)
         sf.bind("<Configure>", lambda e=None: cv.configure(scrollregion=cv.bbox("all")))
         win_id = cv.create_window((0, 0), window=sf, anchor="nw")
@@ -4878,8 +4922,8 @@ class ExpandedMainWindow:
 
         # ── scrollable canvas ─────────────────────────────────────────────────────
         cv = tk.Canvas(parent, bg=BG, highlightthickness=0)
-        sb = tk.Scrollbar(parent, orient="vertical", command=cv.yview,
-                          bg=BG, troughcolor=BG, width=5)
+        from ui.components.slim_scroll import SlimScroll
+        sb = SlimScroll(parent, cv.yview, bg=cv.cget("bg"))
         sf = tk.Frame(cv, bg=BG)
         sf.bind("<Configure>", lambda e=None: cv.configure(scrollregion=cv.bbox("all")))
         win_id = cv.create_window((0, 0), window=sf, anchor="nw")
@@ -5023,7 +5067,7 @@ class ExpandedMainWindow:
         # still listed items from 1.7.x until 2026-11-16.)
         changes = [
             ("Cleanup 2.0 & Duplicates", EMERALD),
-            ("Real Stability Tests", BLUE),
+            ("Benchmark", BLUE),
             ("False sensors marked", AMBER),
             ("1% lows & game profiles", VIOLET),
         ]
@@ -5096,7 +5140,7 @@ class ExpandedMainWindow:
             ]),
             (SLATE, "Privacy & Safety", "Your PC, your data, your rules", [
                 "Usage history, learning and chats stay on your PC.",
-                "Anonymous telemetry (hardware models, session time): off in Settings.",
+                "Anonymous hardware report (part models, once a day): off in Settings.",
                 "Every feature toggles independently in Settings.",
                 "Safe actions; no registry edits without confirmation.",
             ]),
@@ -5127,7 +5171,7 @@ class ExpandedMainWindow:
             (ROSE, "Keyboard Esc",
              "Press Esc in any overlay (Live Guide, pop-ups) to dismiss it instantly."),
             (SLATE, "Minimal Mode",
-             "Compact sidebar collapses to an icon rail after 3 s of inactivity - maximises screen space."),
+             "The sidebar can hide to a strip of icons and slide out over the page (Settings)."),
         ]
 
         tips_grid = tk.Frame(sf, bg=BG)
@@ -5163,7 +5207,9 @@ class ExpandedMainWindow:
         """Show Services dialog - same as in hck_gpt_panel"""
         # Create dialog window
         dialog = tk.Toplevel(self.root)
-        dialog.title("🔧 Service Setup - hck_GPT")
+        from utils.i18n import get_lang
+        _L = (lambda pl, en: pl) if get_lang() == "pl" else (lambda pl, en: en)
+        dialog.title(_L("🔧 Kreator usług", "🔧 Service Setup") + " - hck_GPT")
         dialog.geometry("600x500")
         dialog.configure(bg="#0f1117")
         dialog.resizable(False, False)
@@ -5182,7 +5228,7 @@ class ExpandedMainWindow:
 
         tk.Label(
             header,
-            text="🔧 Service Setup Wizard",
+            text=_L("🔧 Kreator usług", "🔧 Service Setup"),
             font=(_BODY, 14, "bold"),
             bg="#8b5cf6",
             fg="#ffffff"
@@ -5250,7 +5296,7 @@ class ExpandedMainWindow:
 
             send_btn = tk.Button(
                 entry_frame,
-                text="Send",
+                text=_L("Wyślij", "Send"),
                 bg="#8b5cf6",
                 fg="#ffffff",
                 font=(_BODY, 10, "bold"),
@@ -5263,7 +5309,7 @@ class ExpandedMainWindow:
         except ImportError:
             tk.Label(
                 content,
-                text="Service Setup not available\n\nChat handler module not found.",
+                text=_L("Kreator usług jest niedostępny.", "Service Setup is not available."),
                 font=(_BODY, 12),
                 bg="#0f1117",
                 fg="#ef4444",
@@ -5273,7 +5319,7 @@ class ExpandedMainWindow:
         # Close button
         close_btn = tk.Button(
             dialog,
-            text="Close",
+            text=_L("Zamknij", "Close"),
             bg="#374151",
             fg="#ffffff",
             font=(_BODY, 10),
@@ -5317,106 +5363,18 @@ class ExpandedMainWindow:
         self._live_guide.start()
 
     # Microsoft Store listing of PC Workman (product ID from the Store page)
-    _STORE_ID = "9PGW6WS2N50V"
+    from core.review_ask import STORE_ID as _STORE_ID
 
-    def _show_update_dialog(self, parent):
-        """Check for updates: the installed version from utils.app_version and
-        two places with the newest one, the Microsoft Store (opens the Store
-        app on Windows) and GitHub Releases. The app itself never connects
-        to check (2026-11-17: the old card showed one fixed old version)."""
-        try:
-            from utils.app_version import APP_VERSION, RELEASE_DATE
-        except Exception:
-            APP_VERSION, RELEASE_DATE = "?", ""
-        try:
-            from utils.i18n import get_lang
-            _lang = "en" if get_lang() == "en" else "pl"
-        except Exception:
-            _lang = "pl"
-        tx = {
-            "pl": {"title": "Sprawdź aktualizację", "yours": "Twoja wersja: ",
-                   "body": "PC Workman sam nie łączy się z internetem, żeby to sprawdzić.\n"
-                           "Najnowszą wersję znajdziesz w Microsoft Store albo na GitHubie.\n"
-                           "Ze Sklepu aktualizacje przychodzą same.",
-                   "store": "MICROSOFT STORE", "github": "GitHub Releases", "close": "Zamknij"},
-            "en": {"title": "Check for updates", "yours": "Your version: ",
-                   "body": "PC Workman does not connect to the internet to check this itself.\n"
-                           "The newest version is in the Microsoft Store or on GitHub.\n"
-                           "Store installs update on their own.",
-                   "store": "MICROSOFT STORE", "github": "GitHub Releases", "close": "Close"},
-        }[_lang]
-        date_txt = ""
-        try:
-            import datetime as _dt
-            date_txt = _dt.date.fromisoformat(RELEASE_DATE).strftime("%d.%m.%Y")
-        except Exception:
-            date_txt = RELEASE_DATE or ""
-
-        dialog = tk.Toplevel(self.root)
-        dialog.title(tx["title"])
-        dialog.configure(bg="#0f1117")
-        dialog.resizable(False, False)
-        dialog.transient(self.root)
-        try:
-            dialog.grab_set()
-        except Exception:
-            pass
-
-        header = tk.Frame(dialog, bg="#10b981")
-        header.pack(fill="x")
-        tk.Label(header, text="🔄 " + tx["title"], font=(_BODY, 14, "bold"),
-                 bg="#10b981", fg="#ffffff").pack(pady=12)
-
-        content = tk.Frame(dialog, bg="#0f1117")
-        content.pack(fill="both", expand=True, padx=28, pady=(18, 6))
-
-        row = tk.Frame(content, bg="#0f1117")
-        row.pack(anchor="w")
-        tk.Label(row, text=tx["yours"], font=(_BODY, 12), bg="#0f1117",
-                 fg="#cbd5e1").pack(side="left")
-        tk.Label(row, text=f"v{APP_VERSION}", font=(_BODY, 12, "bold"), bg="#0f1117",
-                 fg="#10b981").pack(side="left")
-        if date_txt:
-            tk.Label(row, text=f"  ·  {date_txt}", font=(_BODY, 12), bg="#0f1117",
-                     fg="#8a97ab").pack(side="left")
-
-        tk.Label(content, text=tx["body"], font=(_BODY, 10), bg="#0f1117", fg="#94a3b8",
-                 justify="left").pack(anchor="w", pady=(12, 14))
-
-        def _open_store():
-            import webbrowser
-            sid = self._STORE_ID
-            try:
-                os.startfile(f"ms-windows-store://pdp/?ProductId={sid}")
-                return
-            except Exception:
-                pass
-            webbrowser.open(f"https://apps.microsoft.com/detail/{sid}")
-
-        def _open_github():
-            import webbrowser
-            webbrowser.open("https://github.com/HuckleR2003/PC_Workman_HCK/releases")
-
-        btns = tk.Frame(content, bg="#0f1117")
-        btns.pack(fill="x", pady=(0, 8))
-        tk.Button(btns, text="🛍  " + tx["store"], font=(_HDR, 11, "bold"),
-                  bg="#3b82f6", fg="#ffffff", activebackground="#2563eb",
-                  activeforeground="#ffffff", bd=0, padx=22, pady=10, cursor="hand2",
-                  command=_open_store).pack(side="left")
-        tk.Button(btns, text="🔗  " + tx["github"], font=(_BODY, 10, "bold"),
-                  bg="#1f2937", fg="#e5e7eb", activebackground="#374151",
-                  activeforeground="#ffffff", bd=0, padx=16, pady=10, cursor="hand2",
-                  command=_open_github).pack(side="left", padx=(10, 0))
-
-        tk.Button(dialog, text=tx["close"], bg="#374151", fg="#ffffff",
-                  font=(_BODY, 10), bd=0, padx=20, pady=6,
-                  command=dialog.destroy).pack(pady=(4, 14))
-
-        dialog.update_idletasks()
-        w, h = max(dialog.winfo_reqwidth(), 520), dialog.winfo_reqheight()
-        x = self.root.winfo_x() + (self.root.winfo_width() - w) // 2
-        y = self.root.winfo_y() + (self.root.winfo_height() - h) // 2
-        dialog.geometry(f"{w}x{h}+{x}+{y}")
+    def _show_update_dialog(self, parent=None, auto_check: bool = False):
+        """Check for updates (ui/components/update_window.py). auto_check=True
+        (Ctrl+K, a hck_GPT link) asks GitHub at once when the user agreed
+        before; otherwise the window asks first."""
+        old = getattr(self, "_update_window", None)
+        if old is not None and old.w.winfo_exists():
+            old.w.lift()
+            return
+        from ui.components.update_window import UpdateWindow
+        self._update_window = UpdateWindow(self, auto_check)
 
     # ========== STARTUP / APP-INSTALL WATCHER ==========
 
@@ -5506,7 +5464,7 @@ class ExpandedMainWindow:
 
 # ========== MODULE-LEVEL HELPERS ==========
 
-def _open_hw_table_popup(anchor):
+def _open_hw_table_popup(anchor, app=None):
     """Core: open ProInfoTable popup anchored to any tk widget or window."""
     try:
         from ui.components.pro_info_table import ProInfoTable
@@ -5523,7 +5481,7 @@ def _open_hw_table_popup(anchor):
 
     if ProInfoTable:
         try:
-            table = ProInfoTable(content)
+            table = ProInfoTable(content, app=app)
             table.pack(fill="both", expand=True)
         except Exception as e:
             tk.Label(content, text=f"Error loading table: {e}",
@@ -5534,89 +5492,10 @@ def _open_hw_table_popup(anchor):
 
     # Center on screen - wider for 4 columns
     popup.update_idletasks()
-    w, h = 660, 760
+    w, h = 760, 780
     sw = popup.winfo_screenwidth()
     sh = popup.winfo_screenheight()
     popup.geometry(f"{w}x{h}+{(sw-w)//2}+{(sh-h)//2}")
-
-
-def _draw_page_icon(canvas, page_id, cx, cy, accent="#3b82f6"):
-    """
-    Draw a crisp vector icon centred at (cx, cy) on an existing tk.Canvas.
-    All coordinates are relative to (cx, cy).  Icons fit inside ~20×24 px.
-    """
-    import math
-
-    A   = accent        # primary accent colour
-    DK  = "#0a0e1a"     # dark for screen / details
-
-    def R(x0, y0, x1, y1, fill=A, outline=""):
-        canvas.create_rectangle(cx+x0, cy+y0, cx+x1, cy+y1, fill=fill, outline=outline)
-
-    def O(x0, y0, x1, y1, fill=A, outline=""):
-        canvas.create_oval(cx+x0, cy+y0, cx+x1, cy+y1, fill=fill, outline=outline)
-
-    def P(*pts, fill=A, outline=""):
-        flat = []
-        for x, y in pts:
-            flat += [cx + x, cy + y]
-        canvas.create_polygon(flat, fill=fill, outline=outline, smooth=False)
-
-    def Arc(x0, y0, x1, y1, **kw):
-        canvas.create_arc(cx+x0, cy+y0, cx+x1, cy+y1, **kw)
-
-    # ── MY PC - monitor + stand ───────────────────────────────────────────────
-    if page_id == "your_pc":
-        R(-11, -10,  11,  5)                    # bezel
-        R( -9,  -8,   9,  3, fill=DK)           # screen glass
-        R( -1,   5,   1,  9)                    # stand arm
-        R( -6,   8,   6, 11)                    # base
-        O(  7,   0,   9,  2, fill="#10b981")    # power LED green
-
-    # ── MONITORING - big exclamation mark ────────────────────────────────────
-    elif page_id == "sensors":
-        R(-2, -12,  2,  4, fill=A)             # stem (tall)
-        O(-3,   6,  3, 12, fill=A)             # dot (round)
-
-    # ── DEEPMONITOR - bar chart ───────────────────────────────────────────────
-    elif page_id == "live_graphs":
-        R(-11,  3, -5, 10)                      # short bar
-        R( -3, -3,  3, 10)                      # medium bar
-        R(  5, -9, 11, 10)                      # tall bar
-        R(-13,  9, 13, 12)                      # baseline
-
-    # ── OPTIMIZATION - lightning bolt ─────────────────────────────────────────
-    elif page_id == "optimization":
-        P((4,-12), (-2,-1), (3,-1), (-4,12), (-5,12),
-          (1, 1), (-4,  1), (2,-12))
-
-    # ── FAN DASHBOARD - monitor icon (same as My PC), purple tint ────────────
-    elif page_id == "fan_control":
-        R(-11, -10,  11,  5)                    # bezel
-        R( -9,  -8,   9,  3, fill=DK)           # screen glass
-        R( -1,   5,   1,  9)                    # stand arm
-        R( -6,   8,   6, 11)                    # base
-        O(  7,   0,   9,  2, fill="#a78bfa")    # purple LED
-
-    # ── HCK_LABS - globe icon ─────────────────────────────────────────────────
-    elif page_id == "hck_labs":
-        O(-11, -11, 11, 11)                                                    # outer sphere
-        O( -5, -11,  5, 11)                                                    # central meridian oval
-        canvas.create_line(cx-11, cy,   cx+11, cy,   fill=accent, width=1.5)  # equator
-        canvas.create_line(cx- 9, cy-5, cx+ 9, cy-5, fill=accent, width=1.0)  # N parallel
-        canvas.create_line(cx- 9, cy+5, cx+ 9, cy+5, fill=accent, width=1.0)  # S parallel
-
-    # ── GUIDE - open book ─────────────────────────────────────────────────────
-    elif page_id == "guide":
-        P((-1,-9), (-11,-7), (-11,8), (-1,7))          # left page
-        P(( 1,-9), ( 11,-7), ( 11,8), ( 1,7))          # right page
-        R(-1, -9,  1,  9, fill=DK)                     # spine
-        # lines left
-        for ly in (-4, -1, 2):
-            R(-9, ly, -3, ly+1, fill=DK)
-        # lines right
-        for ly in (-4, -1, 2):
-            R( 3, ly,  9, ly+1, fill=DK)
 
 
 def _launch_hw_table_window(parent):
