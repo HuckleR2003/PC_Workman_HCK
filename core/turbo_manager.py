@@ -1,22 +1,22 @@
 """
 core/turbo_manager.py
 ─────────────────────
-TURBO Mode Backend - three subsystems:
+TURBO Mode Backend - two subsystems:
 
   TurboServiceManager   - stop non-essential Windows services by profile
-  TurboProcessSuspender - freeze idle background processes, resume on demand
-  TurboPowerManager     - auto-switch power plan; game/battery detection
+  TurboProcessSuspender - slow down (or, when chosen, freeze) idle background
+                          processes, resume on demand
+
+The power plan belongs to core/auto_optimizer.py. Every change is written to
+core/change_journal.py before it happens.
 
 Singletons exposed at module level:
   turbo_services  = TurboServiceManager()
   turbo_processes = TurboProcessSuspender()
-  turbo_power     = TurboPowerManager()
 """
 
 from __future__ import annotations
 
-import ctypes
-import ctypes.wintypes
 import json
 import os
 import subprocess
@@ -26,6 +26,7 @@ from typing import Optional
 
 import psutil
 from import_core import register_component, STATUS_IDLE
+from utils.win_tools import win_tool
 
 # ─── Paths ────────────────────────────────────────────────────────────────────
 try:
@@ -56,29 +57,14 @@ def _log(tag: str, msg: str) -> None:
 
 
 from utils.admin import is_admin as _is_admin  # single source of truth
+from core import change_journal as journal
 
 # ══════════════════════════════════════════════════════════════════════════════
 #  SERVICE PROFILES
 # ══════════════════════════════════════════════════════════════════════════════
 
-# These services are NEVER touched regardless of profile.
-_SVC_WHITELIST: set[str] = {
-    # Core Windows
-    "RpcSs", "RpcEptMapper", "DcomLaunch", "LSM", "lsass",
-    "services", "wininit", "winlogon", "smss",
-    # Security - absolute no-touch
-    "WinDefend", "MpsSvc", "SecurityHealthService", "wscsvc",
-    "BITS", "CryptSvc", "EventLog", "EventSystem", "SamSs",
-    # Audio
-    "Audiosrv", "AudioEndpointBuilder",
-    # Graphics / GPU
-    "GraphicsPerfSvc", "nvlddmkm", "amdkmdag",
-    # Network stack
-    "Dhcp", "Dnscache", "NlaSvc", "netprofm", "Netman",
-    "LanmanWorkstation", "LanmanServer", "Nsi",
-    # Task infra
-    "Schedule", "Power",
-}
+# The services no profile may stop live in one place for the whole program.
+from core.protected_services import allowed as _svc_allowed, is_protected_service
 
 # Friendly names shown in the UI
 _SVC_LABELS: dict[str, str] = {
@@ -116,10 +102,13 @@ PROFILES: dict[str, dict] = {
             "XblAuthManager", "XblGameSave", "XboxGipSvc", "XboxNetApiSvc",
             "MapsBroker", "TabletInputService",
             "Fax", "RemoteRegistry", "TermService",
-            "spooler", "BTAGService", "bthserv",
+            "spooler",
             "RetailDemo", "SEMgrSvc",
         ],
-        "desc": "Max CPU headroom - stops search, telemetry, Xbox, BT, printing.",
+        # Bluetooth left out (2026-12-06, audit 2.0 K9): stopping bthserv in a
+        # gaming profile drops BT pads and headsets mid-game. The Services
+        # Manager still offers it to someone who answers "I do not use BT".
+        "desc": "Max CPU headroom - stops search, telemetry, Xbox, printing.",
     },
     "economy": {
         "label":    "Economy",
@@ -131,11 +120,14 @@ PROFILES: dict[str, dict] = {
             "XblAuthManager", "XblGameSave", "XboxGipSvc", "XboxNetApiSvc",
             "MapsBroker", "TabletInputService",
             "Fax", "RemoteRegistry", "TermService",
-            "spooler", "BTAGService", "bthserv",
-            "WerSvc", "wuauserv",
+            "spooler",
+            "WerSvc",
             "RetailDemo", "SEMgrSvc", "WbioSrvc",
         ],
-        "desc": "Deep savings - stops all non-essential including Update & BT.",
+        # Windows Update and Bluetooth left out (2026-12-06, audit 2.0 K8/K9):
+        # tools that stop Update break patches and Known Issue Rollback
+        # (TweakHound, BleepingComputer); BT drops pads and headsets.
+        "desc": "Deep savings - stops non-essential services; Update and Bluetooth stay on.",
     },
     # User-composed custom profile, built in the Services Manager. White-themed,
     # starts empty - the user picks exactly which services it stops.
@@ -172,15 +164,35 @@ RECOMMENDED: list[dict] = [
 #  TurboServiceManager
 # ══════════════════════════════════════════════════════════════════════════════
 
+def _remote_session() -> bool:
+    """This screen is a Remote Desktop session (Hyper-V's too)."""
+    try:
+        import ctypes
+        return bool(ctypes.windll.user32.GetSystemMetrics(0x1000))
+    except Exception:
+        return False
+
+
 class TurboServiceManager:
     """Stop / restore Windows services by TURBO profile."""
 
     def __init__(self) -> None:
-        self._stopped:  dict[str, str] = {}   # {svc: original_state}
+        self._stopped:  dict[str, str] = {}   # {svc: change_journal entry id}
         self._lock      = threading.Lock()
         self._confirmed = False               # user confirmed first-use warning
         self._overrides = self._load_overrides()   # {mode: [services]} user edits
         register_component('core.turbo_services', self, STATUS_IDLE)
+
+    def restore_on_exit(self) -> None:
+        """Settings > TURBO > "Restore services after closing" (on unless
+        switched off). The switch was there; until 2026-12-12 nobody read it."""
+        try:
+            from utils.prefs_io import load_json
+            s = load_json(os.path.join(_APP_DIR, "settings", "app_settings.json"), {})
+            if self._stopped and s.get("turbo_restore_on_exit", True) and _is_admin():
+                self.restore_all()
+        except Exception:
+            pass
 
     # ── Public API ────────────────────────────────────────────────────────────
 
@@ -201,7 +213,7 @@ class TurboServiceManager:
         result = {}
         try:
             r = subprocess.run(
-                ["sc", "queryex", "type=", "all", "state=", "all"],
+                [win_tool("sc"), "queryex", "type=", "all", "state=", "all"],
                 capture_output=True, timeout=8,
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
@@ -235,22 +247,32 @@ class TurboServiceManager:
         self,
         profile_key: str,
         progress_cb=None,       # called(svc, ok, msg) per service
+        by: str = "turbo",      # turbo | game | manual: who puts them back
     ) -> list[tuple[str, bool, str]]:
         """Stop all services in profile. Returns [(svc, ok, msg)]."""
         services = [
             s for s in self.get_profile_services(profile_key)
-            if s not in _SVC_WHITELIST
+            if not is_protected_service(s)
         ]
+        if "TermService" in services and _remote_session():
+            services.remove("TermService")      # it carries the screen in use
         statuses = self.get_service_statuses(services)
         results  = []
 
         for svc in services:
             orig = statuses.get(svc, "unknown")
             if orig == "running":
-                ok, msg = self._sc("stop", svc)
-                with self._lock:
+                entry = journal.begin("service", svc, {"state": "running"},
+                                      by=by, label=self.friendly(svc))
+                if entry is None:
+                    ok, msg = False, "not recorded"      # no record, no change
+                else:
+                    ok, msg = self._sc("stop", svc)
                     if ok:
-                        self._stopped[svc] = "running"
+                        with self._lock:
+                            self._stopped[svc] = entry
+                    else:
+                        journal.close(entry)
             else:
                 ok, msg = True, "already stopped"
             results.append((svc, ok, msg))
@@ -258,7 +280,6 @@ class TurboServiceManager:
                 progress_cb(svc, ok, msg)
 
         _log("SVC", f"profile={profile_key}  stopped={self.stopped_count}")
-        self._persist()
         return results
 
     def restore_all(self, progress_cb=None) -> list[tuple[str, bool, str]]:
@@ -267,29 +288,52 @@ class TurboServiceManager:
             to_restore = list(self._stopped.items())
 
         results = []
-        for svc, orig in to_restore:
-            if orig == "running":
-                ok, msg = self._sc("start", svc)
-                if ok:
-                    with self._lock:
-                        self._stopped.pop(svc, None)
-                results.append((svc, ok, msg))
-                if progress_cb:
-                    progress_cb(svc, ok, msg)
+        for svc, entry in to_restore:
+            ok, msg = self._sc("start", svc)
+            if ok:
+                with self._lock:
+                    self._stopped.pop(svc, None)
+                journal.close(entry)
+            results.append((svc, ok, msg))
+            if progress_cb:
+                progress_cb(svc, ok, msg)
 
-        _log("SVC", f"restore_all  restored={len(results)}")
-        self._persist()
+        _log("SVC", f"restore_all  restored={sum(1 for r in results if r[1])}/{len(results)}")
         return results
 
     def load_state(self) -> None:
-        """Reload stopped-service state from disk (crash recovery)."""
+        """What a previous run stopped and has not started again."""
+        # up to 1.9.8 the list lived in settings/turbo_state.json
         try:
-            with open(_STATE_PATH, encoding="utf-8") as f:
-                data = json.load(f)
-            with self._lock:
-                self._stopped = data.get("svc_stopped", {})
+            from utils.prefs_io import load_json, update_json
+            old = load_json(_STATE_PATH, {}).get("svc_stopped") or {}
+            if old and all(journal.begin("service", svc, {"state": "running"}, by="turbo",
+                                         label=self.friendly(svc)) for svc in old):
+                update_json(_STATE_PATH, svc_stopped=None)
         except Exception:
             pass
+        with self._lock:
+            self._stopped = {e["target"]: e["id"] for e in journal.entries("service")}
+
+    def recover(self, turbo_on: bool) -> int:
+        """Once per start: start the services a previous run stopped for TURBO
+        or a game and never started again. Stopped by hand (the STOP button)
+        or with TURBO still meant to be on: they stay as they are. Without
+        administrator rights Windows refuses; the entries stay and the list
+        of changes shows them."""
+        back = {e["target"] for e in journal.entries("service")
+                if e.get("by") == "game" or (e.get("by") == "turbo" and not turbo_on)}
+        if not back or not _is_admin():
+            return 0
+        n = 0
+        for svc in back:
+            ok, _msg = self._sc("start", svc)
+            if ok:
+                with self._lock:
+                    entry = self._stopped.pop(svc, None)
+                journal.close(entry)
+                n += 1
+        return n
 
     # ── Editable profiles (single source of truth, synced with Features) ───────
 
@@ -343,7 +387,7 @@ class TurboServiceManager:
         out = []
         try:
             r = subprocess.run(
-                ["sc", "query", "type=", "service", "state=", "all"],
+                [win_tool("sc"), "query", "type=", "service", "state=", "all"],
                 capture_output=True, timeout=12,
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
@@ -354,7 +398,7 @@ class TurboServiceManager:
                 if ls.startswith("SERVICE_NAME:"):
                     if name:
                         out.append({"name": name, "display": disp or name,
-                                    "state": state, "locked": name in _SVC_WHITELIST})
+                                    "state": state, "locked": is_protected_service(name)})
                     name = ls.split(":", 1)[1].strip()
                     disp, state = None, "unknown"
                 elif ls.startswith("DISPLAY_NAME:"):
@@ -365,7 +409,7 @@ class TurboServiceManager:
                              "stopped" if "stopped" in sl else "unknown")
             if name:
                 out.append({"name": name, "display": disp or name,
-                            "state": state, "locked": name in _SVC_WHITELIST})
+                            "state": state, "locked": is_protected_service(name)})
         except Exception:
             pass
         out.sort(key=lambda s: s["display"].lower())
@@ -374,13 +418,17 @@ class TurboServiceManager:
     # ── Internal ──────────────────────────────────────────────────────────────
 
     def _sc(self, action: str, svc: str) -> tuple[bool, str]:
+        if not _svc_allowed([action, svc]):
+            _log("SVC", f"{action.upper()} {svc}  ->  refused, protected")
+            return False, "protected"
         try:
             r = subprocess.run(
-                ["sc", action, svc],
+                [win_tool("sc"), action, svc],
                 capture_output=True, timeout=12,
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
-            ok  = r.returncode == 0
+            # 1056: already running, 1062: not started. Both are what we asked for.
+            ok  = r.returncode == 0 or r.returncode == {"start": 1056, "stop": 1062}.get(action)
             err = r.stderr.decode("utf-8", errors="replace").strip()
             out = r.stdout.decode("utf-8", errors="replace").strip()
             msg = "OK" if ok else (err or out)[:60]
@@ -388,17 +436,6 @@ class TurboServiceManager:
             return ok, msg
         except Exception as ex:
             return False, str(ex)[:50]
-
-    def _persist(self) -> None:
-        try:
-            with self._lock:
-                snap = dict(self._stopped)
-            # shared with core.auto_optimizer (tpp_original): merge under
-            # the file lock, never overwrite the other writer's keys
-            from utils.prefs_io import update_json
-            update_json(_STATE_PATH, svc_stopped=snap)
-        except Exception:
-            pass
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -463,10 +500,14 @@ _CANDIDATE_NAMES = frozenset(n.lower() for n in SUSPEND_CANDIDATES)
 IDLE_SECONDS_DEFAULT = 5 * 60    # 5 minutes
 AUTO_RESUME_SECONDS  = 30 * 60   # 30 minutes
 
-# PIDs we froze, on disk. If PC Workman is killed or crashes while processes
-# are suspended, nothing else will ever wake them; the next start reads this
-# file and resumes them (see TurboProcessSuspender._recover_orphans).
+# Up to 1.9.8: PIDs we froze. Since 2.0.0 they are entries of
+# core/change_journal.py; this file is only read once, after an update.
 _SUSPENDED_PATH = os.path.join(_APP_DIR, "settings", "turbo_suspended.json")
+
+# What "idle" costs an app (2026-12-12). "slow": Windows' EcoQoS and idle
+# priority, the app keeps working. "pause": it stops until it is needed; only
+# when the user picks it on the card.
+GUARD_MODES = ("slow", "pause")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -475,8 +516,8 @@ _SUSPENDED_PATH = os.path.join(_APP_DIR, "settings", "turbo_suspended.json")
 
 class TurboProcessSuspender:
     """
-    Detect idle background processes and freeze them.
-    Uses psutil.suspend() / resume().
+    Detect idle background processes and slow them down (mode "slow") or
+    freeze them (mode "pause"). An app in use is never touched (in_use).
     Checks for process name spoofing before suspending.
     Auto-resumes after AUTO_RESUME_SECONDS or when TURBO off.
     """
@@ -488,6 +529,7 @@ class TurboProcessSuspender:
         self._running     = False
         self.idle_threshold = IDLE_SECONDS_DEFAULT
         self._sample_interval = 30              # scan every 30 s
+        self.mode = "slow"                      # GUARD_MODES
         register_component('core.turbo_processes', self, STATUS_IDLE)
         try:
             self._recover_orphans()
@@ -501,49 +543,24 @@ class TurboProcessSuspender:
 
     # ── Never leave a process frozen behind us ────────────────────────────────
 
-    def _persist(self) -> None:
-        """Write the frozen PIDs to disk (pid + name + create time, so a
-        recycled PID is never mistaken for the process we froze)."""
-        try:
-            with self._lock:
-                snap = {str(pid): {"name": info["name"],
-                                   "created": info.get("created", 0.0)}
-                        for pid, info in self._suspended.items()}
-            from utils.prefs_io import save_json, remove_json
-            if snap:
-                save_json(_SUSPENDED_PATH, snap)
-            else:
-                remove_json(_SUSPENDED_PATH)
-        except Exception:
-            pass
-
     def _recover_orphans(self, path: Optional[str] = None) -> int:
         """Resume what a previous run froze and never woke (crash, kill,
         power loss of the app). Returns how many were resumed."""
+        woken = journal.recover_processes("guard")
         path = path or _SUSPENDED_PATH
         try:
             with open(path, encoding="utf-8") as f:
                 left = json.load(f)
         except Exception:
-            return 0
-        woken = 0
+            return woken
         for pid_s, info in (left or {}).items():
-            try:
-                proc = psutil.Process(int(pid_s))
-                same = (proc.name() == info.get("name")
-                        and abs(proc.create_time()
-                                - float(info.get("created", 0.0))) < 2.0)
-                if same:
-                    proc.resume()
-                    woken += 1
-                    _log("PROC", f"recovered  pid={pid_s}  name={info.get('name')}"
-                                 "  (frozen by a previous run)")
-            except Exception:
-                continue
+            woken += journal.wake({"target": pid_s, "before": dict(info, behavior="freeze")})
         try:
             os.remove(path)
         except Exception:
             pass
+        if woken:
+            _log("PROC", f"recovered {woken} processes of a previous run")
         return woken
 
     def _on_exit(self) -> None:
@@ -588,6 +605,7 @@ class TurboProcessSuspender:
                     "name":         info["name"],
                     "idle_seconds": int(now - info["suspended_at"]),
                     "suspicious":   info.get("suspicious", False),
+                    "mode":         info.get("mode", "pause"),
                 }
                 for info in self._suspended.values()
             ]
@@ -598,13 +616,22 @@ class TurboProcessSuspender:
         if info is None:
             return False
         try:
-            psutil.Process(pid).resume()
+            proc = psutil.Process(pid)
+            if journal.same_process(proc, info):
+                journal.undo_process(proc, info["before"])
+            journal.close(info.get("entry"))
             _log("PROC", f"resumed  pid={pid}  name={info['name']}")
             return True
+        except psutil.NoSuchProcess:
+            journal.close(info.get("entry"))       # it closed on its own
+            return False
         except Exception:
+            with self._lock:                       # still paused: keep it listed
+                self._suspended.setdefault(pid, info)
             return False
         finally:
-            self._persist()
+            from core import guardian
+            guardian.release()
 
     def resume_all(self) -> int:
         with self._lock:
@@ -623,7 +650,28 @@ class TurboProcessSuspender:
                 self._expire_old()
             except Exception:
                 pass
-            time.sleep(self._sample_interval)
+            # While something is slowed or paused, look every second whether
+            # the user came back to it (2026-12-12: it took up to 30 s).
+            for _ in range(self._sample_interval):
+                if not self._running:
+                    return
+                time.sleep(1)
+                if self._suspended:
+                    self._wake_foreground(self._foreground_pid())
+
+    def _wake_foreground(self, fg_pid: int) -> str:
+        """Wake the whole family of the app in front. Returns its name."""
+        try:
+            fg_name = psutil.Process(fg_pid).name().lower() if fg_pid else ""
+        except Exception:
+            fg_name = ""
+        if fg_name:
+            with self._lock:
+                wake = [p for p, info in self._suspended.items()
+                        if info["name"].lower() == fg_name]
+            for p in wake:
+                self.resume(p)
+        return fg_name
 
     def _scan(self) -> None:
         fg_pid  = self._foreground_pid()
@@ -636,18 +684,8 @@ class TurboProcessSuspender:
         # and anything of that family we froze earlier is woken now. Without
         # this, switching back to a frozen Chrome showed dead tabs for up to
         # 30 minutes (until auto-resume).
-        fg_name = ""
-        try:
-            if fg_pid:
-                fg_name = psutil.Process(fg_pid).name().lower()
-        except Exception:
-            fg_name = ""
-        if fg_name:
-            with self._lock:
-                wake = [p for p, info in self._suspended.items()
-                        if info["name"].lower() == fg_name]
-            for p in wake:
-                self.resume(p)
+        fg_name = self._wake_foreground(fg_pid)
+        ready = []
 
         for proc in psutil.process_iter(["pid", "name", "exe", "status"]):
             try:
@@ -680,19 +718,48 @@ class TurboProcessSuspender:
                 # Suspend when idle for threshold
                 if (len(samples) >= needed_samples
                         and all(s < 0.8 for s in samples[-needed_samples:])):
-                    suspicious = self._is_suspicious(name, exe)
-                    self._suspend(proc, suspicious)
+                    ready.append((proc, name, self._is_suspicious(name, exe)))
             except (psutil.NoSuchProcess, psutil.AccessDenied):
                 self._cpu_samples.pop(proc.pid, None)
             except Exception:
                 pass
 
+        # A browser at 0.5% of the processor may still be playing music or
+        # downloading. One question for all of them, right before acting.
+        if ready:
+            from core.in_use import reasons
+            busy = reasons({n for _p, n, _s in ready}, files=True)
+            for proc, name, suspicious in ready:
+                why = busy.get(name.lower())
+                if why:
+                    _log("PROC", f"left alone  name={name}  ({why})")
+                else:
+                    self._suspend(proc, suspicious)
+
     def _suspend(self, proc: psutil.Process, suspicious: bool = False) -> None:
-        pid  = proc.pid
-        name = proc.name()
+        pid, entry = proc.pid, None
         try:
+            name = proc.name()
+            from core.protected_processes import may_touch
+            if not may_touch(pid, name):
+                return
             created = proc.create_time()
-            proc.suspend()
+            mode = self.mode if self.mode in GUARD_MODES else "slow"
+            from utils import eco_qos
+            before = {"name": name, "created": created,
+                      "behavior": "freeze" if mode == "pause" else "low",
+                      "original_nice": int(proc.nice()),
+                      "eco": eco_qos.state(pid) if mode == "slow" else None}
+            entry = journal.begin("process", pid, before, by="guard", label=name)
+            if entry is None:
+                return                             # no record, no change
+            if mode == "pause":
+                from core import guardian
+                guardian.ensure()
+                proc.suspend()
+            else:
+                proc.nice(psutil.IDLE_PRIORITY_CLASS)
+                eco_qos.slow_down(pid)
             with self._lock:
                 self._suspended[pid] = {
                     "pid":          pid,
@@ -700,13 +767,15 @@ class TurboProcessSuspender:
                     "created":      created,
                     "suspended_at": time.time(),
                     "suspicious":   suspicious,
+                    "mode":         mode,
+                    "before":       before,
+                    "entry":        entry,
                 }
-            self._persist()
             self._cpu_samples.pop(pid, None)
             flag = "  ⚠ suspicious path" if suspicious else ""
-            _log("PROC", f"suspended  pid={pid}  name={name}{flag}")
+            _log("PROC", f"{'paused' if mode == 'pause' else 'slowed'}  pid={pid}  name={name}{flag}")
         except Exception:
-            pass
+            journal.close(entry)
 
     def _expire_old(self) -> None:
         now = time.time()
@@ -736,7 +805,7 @@ class TurboProcessSuspender:
             if is_protected(name, exe):
                 return True
         except Exception:
-            pass
+            return True             # no guard, no suspending
         if name in _PROC_WHITELIST_NAMES:
             return True
         nl = name.lower()
@@ -761,198 +830,13 @@ class TurboProcessSuspender:
         return foreground_pid()
 
 
-# ══════════════════════════════════════════════════════════════════════════════
-#  TurboPowerManager
-# ══════════════════════════════════════════════════════════════════════════════
-
-_PLAN_GUIDS = {
-    "balanced":    "381b4222-f694-41f0-9685-ff5bb260df2e",
-    "high_perf":   "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c",
-    "ultimate":    "e9a42b02-d5df-448d-aa00-03f14749eb61",
-    "power_saver": "a1841308-3541-4fab-bc81-f71556f20b4a",
-}
-
-
-class TurboPowerManager:
-    """
-    Stable power-plan switcher with:
-    - Language-agnostic GUID parsing
-    - Admin check
-    - Game / fullscreen detection
-    - Battery-mode override
-    - atexit restore guarantee
-    """
-
-    def __init__(self) -> None:
-        self._original: Optional[str] = None
-        self._turbo_guid: Optional[str] = None
-        self.active   = False
-        self._lock    = threading.Lock()
-        self._monitor = False
-        register_component('core.turbo_power', self, STATUS_IDLE)
-
-    # ── Power plan helpers ────────────────────────────────────────────────────
-
-    def list_plans(self) -> dict[str, str]:
-        """Return {name: guid} from powercfg /list - language-agnostic.
-        Uses binary mode + safe UTF-8 decode to handle any OEM codepage."""
-        plans = {}
-        try:
-            r = subprocess.run(
-                ["powercfg", "/list"],
-                capture_output=True, timeout=6,
-                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-            )
-            stdout = r.stdout.decode("utf-8", errors="replace")
-            for line in stdout.splitlines():
-                parts = line.strip().split()
-                for i, p in enumerate(parts):
-                    if len(p) == 36 and p.count("-") == 4:
-                        name = " ".join(parts[i + 1:]).strip("*()\t ").strip()
-                        if name:
-                            plans[name] = p
-                        break
-        except Exception:
-            pass
-        return plans
-
-    def active_guid(self) -> Optional[str]:
-        try:
-            r = subprocess.run(
-                ["powercfg", "/getactivescheme"],
-                capture_output=True, timeout=5,
-                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-            )
-            stdout = r.stdout.decode("utf-8", errors="replace")
-            for tok in stdout.split():
-                if len(tok) == 36 and tok.count("-") == 4:
-                    return tok
-        except Exception:
-            pass
-        return None
-
-    def set_plan(self, guid: str) -> tuple[bool, str]:
-        try:
-            r = subprocess.run(
-                ["powercfg", "/setactive", guid],
-                capture_output=True, timeout=6,
-                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-            )
-            ok = r.returncode == 0
-            err = r.stderr.decode("utf-8", errors="replace").strip()[:40]
-            _log("PWR", f"setactive {guid}  ->  {'OK' if ok else err}")
-            return ok, ("OK" if ok else err[:50])
-        except Exception as ex:
-            return False, str(ex)[:50]
-
-    def create_turbo_plan(self, name: str = "Turbo PC") -> Optional[str]:
-        """Duplicate HP or Ultimate Performance and rename.  Needs admin."""
-        plans = self.list_plans()
-        if name in plans:
-            return plans[name]
-        for src in (_PLAN_GUIDS["high_perf"], _PLAN_GUIDS["ultimate"]):
-            r = subprocess.run(
-                ["powercfg", "/duplicatescheme", src],
-                capture_output=True, timeout=8,
-                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-            )
-            stdout_dup = r.stdout.decode("utf-8", errors="replace")
-            new_guid = next(
-                (t for t in stdout_dup.split()
-                 if len(t) == 36 and t.count("-") == 4 and t.lower() != src.lower()),
-                None,
-            )
-            if new_guid:
-                subprocess.run(
-                    ["powercfg", "/changename", new_guid, name,
-                     "PC Workman - Turbo PC custom high-performance profile"],
-                    capture_output=True, timeout=5,
-                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-                )
-                _log("PWR", f"created Turbo plan  guid={new_guid}")
-                return new_guid
-        return None
-
-    # ── Activate / restore ────────────────────────────────────────────────────
-
-    def activate(self) -> tuple[bool, str]:
-        if not _is_admin():
-            return False, "Needs admin - restart as Administrator"
-        if self.is_on_battery():
-            return False, "On battery - not switching to high perf"
-        with self._lock:
-            if not self._original:
-                self._original = self.active_guid()
-            if not self._turbo_guid:
-                self._turbo_guid = self.create_turbo_plan()
-            if not self._turbo_guid:
-                return False, "Failed to create Turbo PC plan"
-        ok, msg = self.set_plan(self._turbo_guid)
-        if ok:
-            self.active = True
-        return ok, "Turbo PC  active ✓" if ok else msg
-
-    def restore(self) -> tuple[bool, str]:
-        guid = self._original or _PLAN_GUIDS["balanced"]
-        ok, msg = self.set_plan(guid)
-        if ok:
-            self.active = False
-        return ok, "Balanced restored ✓" if ok else msg
-
-    # ── Detection helpers ─────────────────────────────────────────────────────
-
-    @staticmethod
-    def is_fullscreen_game() -> bool:
-        """True if the foreground window fills the primary screen."""
-        try:
-            hwnd = ctypes.windll.user32.GetForegroundWindow()
-            rect = ctypes.wintypes.RECT()
-            ctypes.windll.user32.GetWindowRect(hwnd, ctypes.byref(rect))
-            sw = ctypes.windll.user32.GetSystemMetrics(0)  # SM_CXSCREEN
-            sh = ctypes.windll.user32.GetSystemMetrics(1)  # SM_CYSCREEN
-            w  = rect.right - rect.left
-            h  = rect.bottom - rect.top
-            return w >= sw * 0.95 and h >= sh * 0.95
-        except Exception:
-            return False
-
-    @staticmethod
-    def is_on_battery() -> bool:
-        try:
-            bat = psutil.sensors_battery()
-            if bat:
-                return not bat.power_plugged
-        except Exception:
-            pass
-        return False
-
-    def start_auto_monitor(self, interval: int = 15) -> None:
-        """Poll for fullscreen game; activate/restore automatically."""
-        if self._monitor:
-            return
-        self._monitor = True
-        def _loop():
-            while self._monitor:
-                try:
-                    game_on = self.is_fullscreen_game()
-                    if game_on and not self.active:
-                        self.activate()
-                    elif not game_on and self.active:
-                        self.restore()
-                except Exception:
-                    pass
-                time.sleep(interval)
-        threading.Thread(target=_loop, daemon=True, name="turbo-pwr").start()
-
-    def stop_auto_monitor(self) -> None:
-        self._monitor = False
-
-
 # ── Module-level singletons ───────────────────────────────────────────────────
 
 turbo_services  = TurboServiceManager()
 turbo_processes = TurboProcessSuspender()
-turbo_power     = TurboPowerManager()
 
 # Load persisted state on import (crash recovery for service restore)
 turbo_services.load_state()
+
+import atexit as _atexit
+_atexit.register(turbo_services.restore_on_exit)
