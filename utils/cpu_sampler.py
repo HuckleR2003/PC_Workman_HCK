@@ -49,21 +49,23 @@ def percent(key: str, percpu: bool = False, min_interval: float = 0.5):
         prev = _state.get(k)
         if prev is not None and now - prev[0] < min_interval:
             return list(prev[2]) if percpu else prev[2]
-        times = psutil.cpu_times(percpu=percpu)
-        if prev is None:
-            # first call: measure a short window instead of returning 0.0
-            time.sleep(0.1)
-            prev_times = times
-            times = psutil.cpu_times(percpu=percpu)
-            now = time.monotonic()
-        else:
-            prev_times = prev[1]
-        if percpu:
-            value = [_pct(a, b) for a, b in zip(prev_times, times)]
-        else:
-            value = _pct(prev_times, times)
+    if prev is None:
+        # first call: measure a short window instead of returning 0.0. The
+        # 0.1 s wait is outside the lock (2.0.0): inside it, every other
+        # caller, the UI thread included, waited for this one.
+        prev_times = psutil.cpu_times(percpu=percpu)
+        time.sleep(0.1)
+    else:
+        prev_times = prev[1]
+    times = psutil.cpu_times(percpu=percpu)
+    now = time.monotonic()
+    if percpu:
+        value = [_pct(a, b) for a, b in zip(prev_times, times)]
+    else:
+        value = _pct(prev_times, times)
+    with _lock:
         _state[k] = (now, times, value)
-        return list(value) if percpu else value
+    return list(value) if percpu else value
 
 
 def reset() -> None:

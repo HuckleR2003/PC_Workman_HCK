@@ -22,6 +22,7 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+from utils.win_tools import win_tool, ps_quote
 
 # Must match Applications/Application/@Id in AppxManifest.xml. The published
 # 1.8.2 package uses "App"; changing it would break every pinned tile and
@@ -67,7 +68,7 @@ def _target_and_args():
 
 def _make_lnk(path: str, target: str, args: str, icon: str) -> bool:
     def q(s):
-        return (s or "").replace("'", "''")
+        return ps_quote(s or "")[1:-1]
     ps = (f"$w=New-Object -ComObject WScript.Shell;"
           f"$s=$w.CreateShortcut('{q(path)}');"
           f"$s.TargetPath='{q(target)}';"
@@ -75,7 +76,7 @@ def _make_lnk(path: str, target: str, args: str, icon: str) -> bool:
           + f"$s.IconLocation='{q(icon)},0';$s.Save()")
     try:
         r = subprocess.run(
-            ["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
+            [win_tool("powershell"), "-NoProfile", "-NonInteractive", "-Command", ps],
             capture_output=True, timeout=20, creationflags=_NO_WINDOW)
         return r.returncode == 0 and os.path.isfile(path)
     except Exception:

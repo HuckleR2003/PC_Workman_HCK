@@ -10,6 +10,12 @@ APP_DIR/data/logs/freeze_dump.txt - so the NEXT freeze hands us the exact
 line the UI thread is stuck on, instead of a guessing game.
 
 One dump per stall (re-armed after recovery). Zero cost when healthy.
+
+2026-12-05: sleep is not a freeze. Marcin's freeze_dump.txt had "STALLED for
+4104 s / 31344 s / 42625 s": nights the PC slept, counted against the UI
+thread. The watcher now times its own loop as well: when IT was away much
+longer than it sleeps, the whole process was suspended (sleep, hibernation,
+a paused VM), so the heartbeat is re-based and one short line says so.
 """
 import os
 import sys
@@ -19,6 +25,8 @@ import traceback
 
 STALL_S = 15
 _CHECK_S = 5
+# the watcher's own loop came back this late: the whole process was suspended
+SUSPEND_S = 30
 
 
 def _dump_path() -> str:
@@ -28,6 +36,22 @@ def _dump_path() -> str:
     except Exception:
         base = os.path.join(os.getcwd(), "data", "logs")
     return os.path.join(base, "freeze_dump.txt")
+
+
+def is_suspend(away: float) -> bool:
+    """The watcher's loop took `away` seconds for a _CHECK_S sleep. Far more
+    (or a clock going backwards) means the process did not run at all."""
+    return away < 0 or away > SUSPEND_S
+
+
+def _note(line: str) -> None:
+    try:
+        path = _dump_path()
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(line)
+    except Exception:
+        pass
 
 
 def start(root) -> None:
@@ -43,9 +67,19 @@ def start(root) -> None:
             pass                        # app is closing
 
     def _watch():
+        last = time.time()
         while True:
             time.sleep(_CHECK_S)
-            stalled = time.time() - beat["t"]
+            now = time.time()
+            away = now - last
+            last = now
+            if is_suspend(away):
+                # the PC slept (or the clock jumped): not the UI thread's fault
+                beat["t"] = now
+                _note(f"PC suspended or clock jumped for {away:.0f}s at "
+                      f"{time.strftime('%Y-%m-%d %H:%M:%S')} (not a freeze)\n")
+                continue
+            stalled = now - beat["t"]
             if stalled <= STALL_S or beat["dumped"]:
                 continue
             beat["dumped"] = True       # one dump per incident

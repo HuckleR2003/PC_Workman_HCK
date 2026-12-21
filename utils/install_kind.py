@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import os
 import sys
+from utils.win_tools import win_tool
 
 _MANIFEST_FLAG = "registrywritevirtualization>disabled"
 
@@ -82,7 +83,7 @@ def open_task_manager_startup() -> bool:
     works from any install)."""
     try:
         import subprocess
-        subprocess.Popen(["taskmgr.exe", "/0", "/startup"])
+        subprocess.Popen([win_tool("taskmgr"), "/0", "/startup"])
         return True
     except Exception:
         return False

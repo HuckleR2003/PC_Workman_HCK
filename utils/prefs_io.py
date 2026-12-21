@@ -17,6 +17,8 @@ Now:
     os.replace, which is atomic on NTFS: a reader sees the old file or the new
     one, never half of one.
   - One lock per file: two writers wait for each other.
+  - The main file is never absent, not even between two steps (2026-12-12):
+    the backup is a copy, so a power cut in the middle leaves the old file.
   - The previous good version is kept as <file>.bak. load_json falls back to
     it when the main file cannot be parsed, so even an outside corruption
     loses at most the very last change.
@@ -29,6 +31,7 @@ NEVER raises (returns False on failure). Settings must not crash the app.
 import json
 import os
 import threading
+import time
 
 _locks: dict = {}
 _locks_guard = threading.Lock()
@@ -48,14 +51,31 @@ def _read(path: str):
         return json.load(f)
 
 
+def _swap(tmp: str, path: str) -> None:
+    """os.replace, patient for a moment: an antivirus or the search index may
+    hold the file just then."""
+    for wait in (0.02, 0.05, 0.1, 0.2, 0.4, None):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            if wait is None:
+                raise
+            time.sleep(wait)
+
+
 def load_json(path: str, default=None):
     """Read a JSON file. Falls back to <file>.bak when the file is damaged.
     Returns `default` (or {} when default is None) when neither can be read.
-    Never raises."""
+    With a dict or a list as `default`, a file holding anything else counts as
+    damaged too (2026-12-21: callers ask it for keys right away). Never raises."""
     fallback = {} if default is None else default
+    kind = dict if isinstance(default, dict) else list if isinstance(default, list) else object
     with _lock_for(path):
         try:
-            return _read(path)
+            data = _read(path)
+            if isinstance(data, kind):
+                return data
         except FileNotFoundError:
             return fallback
         except Exception:
@@ -63,6 +83,8 @@ def load_json(path: str, default=None):
         try:
             data = _read(path + ".bak")
         except Exception:
+            return fallback
+        if not isinstance(data, kind):
             return fallback
     # Damaged main file, good backup: put the backup back so the next read is
     # clean too. Outside the read path's lock is fine: save_json locks again.
@@ -90,18 +112,23 @@ def save_json(path: str, data, indent: int = 2) -> bool:
                 os.fsync(f.fileno())
             if os.path.exists(path):
                 try:
-                    _read(path)                    # only a GOOD file becomes .bak
-                    os.replace(path, path + ".bak")
+                    with open(path, "rb") as f:
+                        old = f.read()
+                    json.loads(old.decode("utf-8"))      # only a GOOD file becomes .bak
+                    with open(tmp + "b", "wb") as f:
+                        f.write(old)
+                    os.replace(tmp + "b", path + ".bak")
                 except Exception:
                     pass
-            os.replace(tmp, path)
+            _swap(tmp, path)
             return True
         except Exception:
-            try:
-                if os.path.exists(tmp):
-                    os.remove(tmp)
-            except Exception:
-                pass
+            for left in (tmp, tmp + "b"):
+                try:
+                    if os.path.exists(left):
+                        os.remove(left)
+                except Exception:
+                    pass
             return False
 
 
