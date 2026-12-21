@@ -1,0 +1,325 @@
+<!-- Marcin HCK Firmuga -->
+<!-- HCK_Labs -> PC_Workman answer page: guides/is-my-temperature-normal (en), built by scripts/answer_pages.py -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="description" content="Type the temperature of your processor, graphics card or SSD and what the PC is doing. You get a verdict, the maker&#x27;s limit and one next step.">
+    <meta name="keywords" content="is my CPU temperature normal, is 80 degrees hot for a CPU, is 85 C too hot for a GPU, normal GPU temperature gaming, normal SSD temperature, CPU temperature checker">
+    <meta name="author" content="Marcin Firmuga">
+    <link rel="canonical" href="https://pcworkman.dev/guides/is-my-temperature-normal/">
+    <link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/is-my-temperature-normal/">
+    <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/is-my-temperature-normal/index_pl">
+    <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/is-my-temperature-normal/">
+    <meta property="og:title" content="Is My CPU, GPU or SSD Temperature Normal? Check It Here">
+    <meta property="og:description" content="Type the temperature of your processor, graphics card or SSD and what the PC is doing. You get a verdict, the maker&#x27;s limit and one next step.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://pcworkman.dev/guides/is-my-temperature-normal/">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="pl_PL">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/og/answer-temp-en.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Is my temperature normal?">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="article:published_time" content="2026-12-19T00:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-19T00:00:00+01:00">
+    <meta property="article:author" content="Marcin Firmuga">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+
+    <title>Is My CPU, GPU or SSD Temperature Normal? Check It Here</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/blog/series.css">
+    <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
+    <link rel="stylesheet" href="/assets/css/feature.css?v=20261212">
+    <link rel="stylesheet" href="/assets/css/answer.css?v=20261219">
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Is my temperature normal?",
+  "description": "Type the temperature of your processor, graphics card or SSD and what the PC is doing. You get a verdict, the maker's limit and one next step.",
+  "url": "https://pcworkman.dev/guides/is-my-temperature-normal/",
+  "datePublished": "2026-12-19T00:00:00+01:00",
+  "dateModified": "2026-12-19T00:00:00+01:00",
+  "inLanguage": "en",
+  "isAccessibleForFree": true,
+  "image": "https://pcworkman.dev/assets/images/og/answer-temp-en.png",
+  "author": {
+    "@type": "Person",
+    "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+    "name": "Marcin Firmuga",
+    "url": "https://pcworkman.dev/hck-labs/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://pcworkman.dev/hck-labs/#organization",
+    "name": "HCK Labs",
+    "url": "https://pcworkman.dev/hck-labs/"
+  },
+  "mentions": {
+    "@type": "SoftwareApplication",
+    "@id": "https://pcworkman.dev/#software",
+    "name": "PC Workman",
+    "alternateName": [
+      "PC_Workman_HCK",
+      "PC Workman HCK"
+    ],
+    "url": "https://pcworkman.dev/",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Windows 10, Windows 11",
+    "softwareVersion": "1.9.8",
+    "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "isAccessibleForFree": true,
+    "inLanguage": [
+      "en",
+      "pl"
+    ],
+    "downloadUrl": "https://pcworkman.dev/download/",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "sameAs": [
+      "https://github.com/HuckleR2003/PC_Workman_HCK",
+      "https://apps.microsoft.com/detail/9PGW6WS2N50V",
+      "https://sourceforge.net/projects/pc-workman-hck/"
+    ]
+  }
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "PC Workman",
+      "item": "https://pcworkman.dev/index_en"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guides",
+      "item": "https://pcworkman.dev/guides/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Is my temperature normal?",
+      "item": "https://pcworkman.dev/guides/is-my-temperature-normal/"
+    }
+  ]
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is 80 °C too hot for a CPU?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "In a game or under full load, usually not: makers set the limit between 89 and 105 °C. With nothing open, yes: something is working in the background, or the cooler is not doing its job."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is 85 °C too hot for a graphics card?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It is warm, but below the limit of most cards. NVIDIA lists 85 °C for the RTX 5070, 90 °C for the RTX 40 series and 93 °C for most of the RTX 30 series. If it used to be 75 °C in the same game, clean the card."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What SSD temperature is too high?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Samsung gives 0 to 70 °C as the working range of the 990 PRO. Close to 70 °C an NVMe drive slows down to cool off. A heatsink or a bit of air usually fixes it."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can a high temperature break my PC?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The part slows down and then switches the PC off long before damage from one hot day. Years spent at the limit are another matter: the fans wear out, the paste dries and the PC is slower than it should be."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does this page save what I type?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The comparison runs in your browser, nothing is sent and nothing is stored."
+      }
+    }
+  ]
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Is my temperature normal?",
+  "url": "https://pcworkman.dev/guides/is-my-temperature-normal/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "JavaScript",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "author": {
+    "@type": "Person",
+    "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+    "name": "Marcin Firmuga",
+    "url": "https://pcworkman.dev/hck-labs/"
+  }
+}
+    </script>
+</head>
+<body class="page-feature page-answer">
+    <!-- HEADER:START (written by scripts/site_header.py, do not edit here) -->
+    <header class="hdr" id="siteHeader" data-p="pcw">
+        <div class="hdr__bar">
+            <div class="hdr__brand">
+                <span class="hdr__mark" aria-hidden="true"></span>
+                <div class="hdr__names"><div class="hdr__l1"><a href="/index_en.html" aria-label="HCK Labs / PC Workman, home page">HCK<i class="hdr__us"> </i>Labs<span class="hdr__sl">/</span>PC Workman</a></div><a class="hdr__l2" href="/guides/"><b>/</b>guides</a></div>
+            </div>
+            <a class="hdr__cta" href="/download/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M12 3v11m-4.6-4.4L12 14.2l4.6-4.6"/><path d="M4 20.2h16"/></svg><span><strong>Download</strong><small>free, no account</small></span></a>
+            <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="hdrMenu" aria-label="Open the menu" data-open="Open the menu" data-close="Close the menu"><span></span></button>
+            <div class="hdr__menu" id="hdrMenu">
+                <nav class="hdr__nav" aria-label="Primary navigation"><div class="hdr__pair"><a href="/features/">Features</a><a href="/roadmap/">Roadmap</a></div><div class="hdr__pair"><a href="/blog/" data-b="blog">Articles</a><a href="/guides/" aria-current="page" data-b="guides">Guides</a></div><div class="hdr__pair"><a href="/SECURITY_report.html">Security</a><a href="/privacy_en.html">Privacy</a></div><div class="hdr__pair"><a href="/blog/profile.html" data-b="me"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="19" height="19" alt="">About me</a><a href="/hck-labs/" data-b="hck">HCK Labs</a></div><div class="hdr__pair is-extra"><a href="/alternatives/" data-b="alternatives">Compare</a><a href="/trust/" data-b="trust">Trust</a></div></nav>
+                <nav class="hdr__apps" aria-label="HCK Labs projects"><a class="hdr__app" href="/index_en.html" aria-current="true"><svg class="i-bar" viewBox="0 0 24 24" aria-hidden="true"><rect class="b1" x="2.5" y="10" width="5" height="11.5" rx="1.6"/><rect class="b2" x="9.5" y="5.5" width="5" height="16" rx="1.6"/><rect class="b3" x="16.5" y="2.5" width="5" height="19" rx="1.6"/></svg><span><strong>PC Workman</strong><small>Free Windows monitor</small></span></a><a class="hdr__app" href="/central/"><svg class="i-room" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="1" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="13.6" width="6.2" height="6.4" rx="1.6"/></svg><span><strong>Central</strong><small>For offices, in the works</small></span></a><a class="hdr__app" href="/hck-labs/scaling-laws/"><svg class="i-law" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5C11 20 16.5 14.5 20.6 4.4"/><circle cx="2.8" cy="20.4" r="2"/><circle cx="13" cy="15.9" r="2"/><circle cx="20.8" cy="4" r="2.5"/></svg><span><strong>Scaling Laws</strong><small>AI lab tycoon game</small></span></a></nav>
+                <div class="hdr__lang" role="group" aria-label="Language"><a href="/guides/is-my-temperature-normal/index_pl.html" data-lang="pl" lang="pl" hreflang="pl">PL</a><a href="/guides/is-my-temperature-normal/" data-lang="en" lang="en" hreflang="en" class="active" aria-current="true">EN</a></div>
+            </div>
+        </div>
+        <nav class="hdr__ctx" aria-label="In this section"><div><a class="s-steps" href="/guides/#steps">Step by step</a><a href="/guides/windows-errors/">Windows errors</a><a href="/guides/why-is-my-ram-usage-so-high/">High RAM usage</a><a href="/guides/pc-restarts-while-gaming-kernel-power-41/">Kernel-Power 41</a><a href="/guides/what-is-this-process/">What is this process?</a><a href="/guides/windows-processes/">522 processes, one list</a><a href="/guides/windows-11-slow-after-update/">Slow after an update</a><a href="/guides/are-pc-cleaners-safe/">Are cleaners safe?</a><a href="/guides/security/">Security series</a></div></nav>
+    </header>
+    <!-- HEADER:END -->
+
+    <section class="hero">
+        <span class="day-badge">Check it here &middot; Temperatures</span>
+        <h1>Is my temperature normal?</h1>
+        <p class="tagline">The same 80 °C is fine in a game and a warning on an empty desktop. Say what the PC is doing and get the answer for that.</p>
+    </section>
+
+    <main class="article">
+        <div class="meta">
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Updated 2026-12-19</span><span>&middot;</span><a href="/trust/#guides">How we check guides</a>
+        </div>
+        <p class="ans-quick"><b>Quick answer.</b> It depends on what the PC is doing. On a desktop, a processor at 60 to 80 °C in a game and 30 to 45 °C with nothing open is typical, a graphics card at 60 to 83 °C in a game is typical, and an NVMe drive should stay below 70 °C. Laptops run warmer. The makers' own limits are between 85 and 105 °C, and near them the part slows itself down to stay safe.</p>
+
+        <h2 id="check">Check your number</h2>
+        <div class="tmp" id="tmp" data-lang="en">
+            <label><span>Part</span><select id="tmp-part"><option value="cpu">Processor</option><option value="gpu">Graphics card</option><option value="ssd">SSD</option></select></label>
+            <label class="w"><span>Model</span><select id="tmp-model"></select></label>
+            <label><span>Kind of PC</span><select id="tmp-kind"><option value="d">Desktop</option><option value="l">Laptop</option></select></label>
+            <label class="w"><span>What is the PC doing?</span><select id="tmp-work"><option value="idle">Nothing, the desktop</option><option value="light">Browsing, a film</option><option value="office">Many programs at once</option><option value="game" selected>A game</option><option value="heavy">Rendering, a long full load</option></select></label>
+            <label><span>Temperature, °C</span><input id="tmp-t" type="number" inputmode="numeric" min="0" max="130" placeholder="78"></label>
+        </div>
+        <div class="tmp-out" id="tmp-out" aria-live="polite"></div>
+        <noscript><p>The check needs JavaScript. The tables below work without it.</p></noscript>
+        <script type="application/json" id="tmp-data">{"limit":{"cpu":[["i12","Intel Core 12th, 13th, 14th gen (desktop)",100],["iu2","Intel Core Ultra 200S (desktop)",105],["r56","AMD Ryzen 5 5600X",95],["r58","AMD Ryzen 7 5800X, 5800X3D, Ryzen 9 5900X",90],["r7","AMD Ryzen 7000 (7600, 7600X)",95],["r73","AMD Ryzen 7 7800X3D",89],["r9","AMD Ryzen 9000 (9600X, 9800X3D, 9950X3D)",95],["?","Another processor or not sure",95]],"gpu":[["g5090","GeForce RTX 5090",90],["g5080","GeForce RTX 5080, 5070 Ti",88],["g5070","GeForce RTX 5070",85],["g5060t","GeForce RTX 5060 Ti, 5050",87],["g5060","GeForce RTX 5060",89],["g40","GeForce RTX 40 (4060 to 4090)",90],["g30","GeForce RTX 30 (3050 to 3090)",93],["?","Another card (Radeon, Arc, older GeForce) or not sure",90]],"ssd":[["s990","NVMe SSD (Samsung 990 PRO and similar)",70]]},"range":{"cpu":{"idle":[30,45],"light":[40,55],"office":[55,70],"heavy":[65,85],"game":[60,80]},"gpu":{"idle":[30,55],"light":[35,60],"office":[40,65],"heavy":[60,83],"game":[60,83]},"ssd":{"idle":[30,50],"light":[30,55],"office":[35,58],"heavy":[45,68],"game":[35,60]}},"laptop":{"cpu":[8,15],"gpu":[5,4],"ssd":[3,5]}}</script>
+
+        <div class="toc">
+            <b>On this page</b>
+            <ol>
+                <li><a href="#ranges">Typical temperatures by what the PC is doing</a></li>
+                <li><a href="#limits">The limits set by the makers</a></li>
+                <li><a href="#read">Where to read the temperature</a></li>
+                <li><a href="#better">What is better than any table</a></li>
+                <li><a href="#faq">Questions</a></li>
+            </ol>
+        </div>
+
+        <h2 id="ranges">Typical temperatures by what the PC is doing</h2>
+        <p>Desktop with air cooling. For a laptop add about 8 to 15 °C to the processor.</p><div class="ft-table-wrap"><table><thead><tr><th>What the PC is doing</th><th>Processor</th><th>Graphics card</th><th>NVMe SSD</th></tr></thead><tbody><tr><td>Nothing, the desktop</td><td>30 to 45 °C</td><td>30 to 55 °C</td><td>30 to 50 °C</td></tr><tr><td>Browsing, a film</td><td>40 to 55 °C</td><td>35 to 60 °C</td><td>30 to 55 °C</td></tr><tr><td>Many programs at once</td><td>55 to 70 °C</td><td>40 to 65 °C</td><td>35 to 58 °C</td></tr><tr><td>A game</td><td>60 to 80 °C</td><td>60 to 83 °C</td><td>35 to 60 °C</td></tr><tr><td>Rendering, a long full load</td><td>65 to 85 °C</td><td>60 to 83 °C</td><td>45 to 68 °C</td></tr></tbody></table></div><p>The processor rows are the ones from <a href="/guides/normal-cpu-temperature/">What is a normal CPU temperature</a>. The card and the drive rows are our guide values, on purpose wider than one PC. On mine, an RTX 3050 learned as 39 to 56 °C at idle and 59 to 72 °C in games, so a card that reached 83 °C there would already mean something, although the table calls it typical.</p>
+
+        <h2 id="limits">The limits set by the makers</h2>
+        <p>This is the temperature at which the part starts protecting itself, not the one it should live at. Each number was read on the maker's own page on 19 December 2026. Cards from other brands can have a lower limit set by the brand.</p><div class="ft-table-wrap"><table><thead><tr><th>Part</th><th>Maker's limit</th><th>Read on the page for</th></tr></thead><tbody><tr><td>Intel Core 12th, 13th, 14th gen (desktop)</td><td><b>100 °C</b></td><td><a href="https://www.intel.com/content/www/us/en/products/sku/134587/intel-core-i512400f-processor-18m-cache-up-to-4-40-ghz/specifications.html" target="_blank" rel="noopener">i5-12400F, i9-14900K ↗</a></td></tr><tr><td>Intel Core Ultra 200S (desktop)</td><td><b>105 °C</b></td><td><a href="https://www.intel.com/content/www/us/en/products/sku/241060/intel-core-ultra-9-processor-285k-36m-cache-up-to-5-70-ghz/specifications.html" target="_blank" rel="noopener">Ultra 9 285K ↗</a></td></tr><tr><td>AMD Ryzen 5 5600X</td><td><b>95 °C</b></td><td><a href="https://www.amd.com/en/products/processors/desktops/ryzen/5000-series/amd-ryzen-5-5600x.html" target="_blank" rel="noopener">5600X ↗</a></td></tr><tr><td>AMD Ryzen 7 5800X, 5800X3D, Ryzen 9 5900X</td><td><b>90 °C</b></td><td><a href="https://www.amd.com/en/products/processors/desktops/ryzen/5000-series/amd-ryzen-7-5800x.html" target="_blank" rel="noopener">5800X, 5800X3D, 5900X ↗</a></td></tr><tr><td>AMD Ryzen 7000 (7600, 7600X)</td><td><b>95 °C</b></td><td><a href="https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-5-7600x.html" target="_blank" rel="noopener">7600, 7600X ↗</a></td></tr><tr><td>AMD Ryzen 7 7800X3D</td><td><b>89 °C</b></td><td><a href="https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-7-7800x3d.html" target="_blank" rel="noopener">7800X3D ↗</a></td></tr><tr><td>AMD Ryzen 9000 (9600X, 9800X3D, 9950X3D)</td><td><b>95 °C</b></td><td><a href="https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9800x3d.html" target="_blank" rel="noopener">9600X, 9800X3D, 9950X3D ↗</a></td></tr><tr><td>GeForce RTX 5090</td><td><b>90 °C</b></td><td><a href="https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/" target="_blank" rel="noopener">5090 ↗</a></td></tr><tr><td>GeForce RTX 5080, 5070 Ti</td><td><b>88 °C</b></td><td><a href="https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5080/" target="_blank" rel="noopener">5080, 5070 Ti ↗</a></td></tr><tr><td>GeForce RTX 5070</td><td><b>85 °C</b></td><td><a href="https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5070-family/" target="_blank" rel="noopener">5070 ↗</a></td></tr><tr><td>GeForce RTX 5060 Ti, 5050</td><td><b>87 °C</b></td><td><a href="https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5060-family/" target="_blank" rel="noopener">5060 Ti, 5050 ↗</a></td></tr><tr><td>GeForce RTX 5060</td><td><b>89 °C</b></td><td><a href="https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5060-family/" target="_blank" rel="noopener">5060 ↗</a></td></tr><tr><td>GeForce RTX 40 (4060 to 4090)</td><td><b>90 °C</b></td><td><a href="https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/" target="_blank" rel="noopener">4060, 4060 Ti, 4070, 4080, 4090 ↗</a></td></tr><tr><td>GeForce RTX 30 (3050 to 3090)</td><td><b>93 °C</b></td><td><a href="https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3050/" target="_blank" rel="noopener">3050, 3060, 3070, 3080, 3090 ↗</a></td></tr><tr><td>NVMe SSD (Samsung 990 PRO and similar)</td><td><b>70 °C</b></td><td><a href="https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_990_PRO_Datasheet_Rev.1.0_10129514072296.pdf" target="_blank" rel="noopener">990 PRO ↗</a></td></tr></tbody></table></div><p>For Radeon cards we found no limit on AMD's product page (checked on the RX 7800 XT), so the tool uses a careful 90 °C there. Intel says that for most of its processors the limit is <a href="https://www.intel.com/content/www/us/en/support/articles/000005597/processors.html" target="_blank" rel="noopener">usually between 100 and 110 °C ↗</a>.</p>
+
+        <h2 id="read">Where to read the temperature</h2>
+        <ul><li><b>Graphics card:</b> Ctrl+Shift+Esc, Performance, GPU. Windows shows it without any program.</li><li><b>SSD:</b> Settings, System, Storage, Advanced storage settings, Disks and volumes, Properties of the drive. Most NVMe drives show a temperature there.</li><li><b>Processor:</b> Windows does not show it. Use <a href="/download/">PC Workman</a> with LibreHardwareMonitor, or HWiNFO. On Intel look at CPU Package, on Ryzen at Tctl/Tdie.</li></ul><p>A reading of 0, 127 or a number that never moves is a wrong sensor, not a hot part.</p>
+
+        <h2 id="better">What is better than any table</h2>
+        <p>Your own history. A clean PC is very predictable: the same game in the same room gives almost the same number every week. So the useful question is not "is 78 °C a lot" but "why is it 78 °C when it was 69 °C in autumn". That is dust, a tired fan or dry paste, and it shows months before the PC starts slowing down.</p><p>PC Workman learns this range for your PC, separately for idle, light, medium and heavy work and for games, and warns when a reading leaves it. <a href="/features/learning/">How the learning works</a>.</p>
+
+        <h2 id="faq">Questions</h2>
+        <div class="ft-faq">
+            <details open>
+                <summary>Is 80 °C too hot for a CPU?</summary>
+                <p>In a game or under full load, usually not: makers set the limit between 89 and 105 °C. With nothing open, yes: something is working in the background, or the cooler is not doing its job.</p>
+            </details>
+            <details>
+                <summary>Is 85 °C too hot for a graphics card?</summary>
+                <p>It is warm, but below the limit of most cards. NVIDIA lists 85 °C for the RTX 5070, 90 °C for the RTX 40 series and 93 °C for most of the RTX 30 series. If it used to be 75 °C in the same game, clean the card.</p>
+            </details>
+            <details>
+                <summary>What SSD temperature is too high?</summary>
+                <p>Samsung gives 0 to 70 °C as the working range of the 990 PRO. Close to 70 °C an NVMe drive slows down to cool off. A heatsink or a bit of air usually fixes it.</p>
+            </details>
+            <details>
+                <summary>Can a high temperature break my PC?</summary>
+                <p>The part slows down and then switches the PC off long before damage from one hot day. Years spent at the limit are another matter: the fans wear out, the paste dries and the PC is slower than it should be.</p>
+            </details>
+            <details>
+                <summary>Does this page save what I type?</summary>
+                <p>No. The comparison runs in your browser, nothing is sent and nothing is stored.</p>
+            </details>
+        </div>
+
+        <nav class="guide-related" aria-label="Keep reading">
+            <h2>Related</h2>
+            <ul>
+                <li><a href="/guides/normal-cpu-temperature/">Processor step by step: 20 fixes</a></li>
+                <li><a href="/guides/gpu-dying-or-driver/">Graphics card step by step: 20 fixes</a></li>
+                <li><a href="/guides/is-my-ssd-dying-drive-health/">Is my SSD dying?</a></li>
+                <li><a href="/guides/why-are-my-pc-fans-so-loud/">Why are my fans so loud?</a></li>
+                <li><a href="/guides/cpu-gpu-throttling-thermal-vs-power/">Is heat slowing my PC down?</a></li>
+            </ul>
+        </nav>
+
+        <div class="author-card">
+            <a class="avatar-link" href="/blog/profile.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="/blog/profile.html">Marcin Firmuga</a></h4>
+                <div class="role">Developer of PC Workman &middot; HCK_Labs</div>
+                <p>This project started on a laptop that idled at 94 °C. After cleaning and fresh paste it was 61 °C.</p>
+                <div class="author-links">
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                    <a class="support" href="https://linktr.ee/marcin_firmuga" target="_blank" rel="me noopener">Linktree</a>
+                </div>
+            </div>
+        </div>
+
+        <p class="ft-since">page updated 2026-12-19</p>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="/features/">Features</a> &middot; <a href="/guides/">Guides</a> &middot; <a href="/index_en.html">PC Workman</a> &middot; <a href="/download/">Download</a></p>
+    </footer>
+
+    <script src="/assets/js/site-header.js?v=20261212" defer></script>
+    <script src="/assets/js/temp-check.js?v=20261219" defer></script>
+</body>
+</html>
