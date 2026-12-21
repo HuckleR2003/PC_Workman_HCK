@@ -31,8 +31,13 @@ import time
 from typing import Callable, Dict, List, Optional
 
 FLOW_TTL_S = 600   # 10 min of silence = flow forgotten
+# Two answers about something else close the guide (2026-12-06, audit 2.0 K2):
+# a network guide opened once stayed open through every later question, its
+# "the guide is waiting" line hung under dozens of unrelated answers, and a
+# later "tak" ran a 25-second download test.
+FLOW_MAX_DETOURS = 2
 
-_NEXT    = ("dalej", "next", "ok", "oki", "go", "kontynuuj", "continue", "gotowe", "ready",
+_NEXT    = ("dalej", "next", "ok", "oki", "go", "kontynuuj", "continue", "gotowe", "zrobione", "zrobiłem", "zrobiłam", "done", "ready",
             "zaczynajmy", "zaczynamy", "start", "lecimy", "let's go")
 _CONFIRM = ("tak", "yes", "zrób", "zrob", "do it", "run", "wykonaj", "jedziemy", "yep")
 _SKIP    = ("pomiń", "pomin", "skip", "nie", "no", "później", "later")
@@ -108,6 +113,7 @@ class FlowEngine:
         self._state = dict(initial_state or {})
         self._lang = lang
         self._ts = time.time()
+        self._detours = 0
         out = self._open_step(rb)
         self._last_transition = {
             "flow_id": flow_id, "event": "started",
@@ -118,6 +124,18 @@ class FlowEngine:
     def abort(self) -> None:
         self._active = None
         self._state = {}
+        self._detours = 0
+
+    def note_detour(self) -> bool:
+        """The user asked about something else while a guide was open. True =
+        the guide still waits; False = it closed now (too many detours)."""
+        if not self.is_active():
+            return False
+        self._detours = getattr(self, "_detours", 0) + 1
+        if self._detours >= FLOW_MAX_DETOURS:
+            self.abort()
+            return False
+        return True
 
     def is_active(self) -> bool:
         if self._active and (time.time() - self._ts) > FLOW_TTL_S:
@@ -167,6 +185,7 @@ class FlowEngine:
         if is_action and word in _CONFIRM:
             flow_id = self._active
             self._ts = time.time()
+            self._detours = 0
             self._acted = True
             out = []
             try:
@@ -187,6 +206,7 @@ class FlowEngine:
         if word in _NEXT or (is_action and word in _SKIP):
             flow_id = self._active
             self._ts = time.time()
+            self._detours = 0
             event = "skipped" if is_action and word in _SKIP else "advanced"
             out = self._advance(rb)
             state = (dict(self._completed_state) if not self.is_active()
@@ -201,6 +221,7 @@ class FlowEngine:
             # "tak" on a plain step just advances
             flow_id = self._active
             self._ts = time.time()
+            self._detours = 0
             out = self._advance(rb)
             state = (dict(self._completed_state) if not self.is_active()
                      else dict(self._state))
@@ -228,12 +249,15 @@ class FlowEngine:
         if not lines:
             return None
         self._ts = time.time()
+        self._detours = 0
         return list(lines) + [self.waiting_line()]
 
-    def waiting_line(self) -> str:
+    def waiting_line(self, lang: Optional[str] = None) -> str:
+        """In the language of the answer it is added to (an English answer got
+        the Polish line when the guide had started in Polish)."""
         n = len(self._flows[self._active].steps) if self._active else 0
         cur = self._step + 1
-        if self._lang == "pl":
+        if (lang or self._lang) == "pl":
             return f"↪ Przewodnik czeka na kroku {cur}/{n}: 'dalej' albo 'przerwij'."
         return f"↪ The guide is waiting on step {cur}/{n}: 'next' or 'stop'."
 
@@ -285,6 +309,7 @@ class FlowEngine:
         flow = self._flows[self._active]
         step = flow.steps[self._step]
         self._ts = time.time()
+        self._detours = 0
         try:
             lines = step.say(rb, self._state, self._lang) or []
         except Exception:

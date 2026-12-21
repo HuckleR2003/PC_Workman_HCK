@@ -2,7 +2,13 @@
 """
 Hybrid Engine - the brain of hck_GPT
 
-Decision flow for every user message:
+Two engines (2026-12-12). CORE, the default, answers everything from rules and
+PC Workman's own data. Ollama, a language model on this PC, is asked only when
+the user chose it in Settings -> hck_GPT ("gpt_engine": "ollama" in
+app_settings.json); until then nothing here opens a connection on its own.
+
+Decision flow for every user message, with Ollama chosen (with CORE, steps 3
+and the preference for open questions drop out):
   1. intent_parser -> ParseResult with confidence score
   2. confidence >= RULE_THRESHOLD (0.65)
        -> FAST RULE ENGINE (response_builder)   - deterministic, instant
@@ -16,7 +22,10 @@ Ollama integration:
   - Requires Ollama running locally (http://localhost:11434)
   - Default model: configurable via HybridEngine.model attribute
   - Availability is cached for 5 minutes (no constant polling)
-  - Timeout: 10 seconds (graceful fallback on slow response)
+  - Timeout: 45 seconds (a small model on the processor alone needs 20-30;
+    then the rules answer). The answer is worked out off the UI thread
+  - The model is loaded ahead of the first question (an empty request)
+  - ":cloud" models run on Ollama's servers, not here: never picked
   - Streaming disabled - we wait for the complete response
 
 System prompt design:
@@ -44,7 +53,7 @@ OLLAMA_PORT        = 11434
 DEFAULT_MODEL      = "llama3.2"          # override: hybrid_engine.model = "mistral"
 RULE_THRESHOLD     = 0.65               # above -> rule engine (deterministic); raised from 0.60 so borderline queries get Ollama's natural language
 LOW_THRESHOLD      = 0.20               # below -> no rule fallback at all
-OLLAMA_TIMEOUT     = 10                 # seconds before giving up on Ollama
+OLLAMA_TIMEOUT     = 45                 # seconds before giving up on Ollama
 AVAILABILITY_TTL   = 300               # re-check Ollama availability every 5 min
 MAX_TOKENS         = 220               # max LLM output tokens (keep responses short)
 TEMPERATURE        = 0.72              # default LLM temperature
@@ -128,6 +137,44 @@ _INTENT_TEMPERATURE: Dict[str, float] = {
 }
 
 
+# ── Which engine: the user's choice ───────────────────────────────────────────
+SETTING = "gpt_engine"
+_CHOICE = {"key": None, "value": "core"}
+
+
+def _settings_file() -> str:
+    import os
+    from utils.paths import APP_DIR
+    return os.path.join(APP_DIR, "settings", "app_settings.json")
+
+
+def engine_choice() -> str:
+    """"core" (default) or "ollama", read again only when the file changed."""
+    import os
+    try:
+        p = _settings_file()
+        st = os.stat(p)
+        key = (p, st.st_mtime_ns, st.st_size)
+        if _CHOICE["key"] != key:
+            from utils.prefs_io import load_json
+            data = load_json(p, {})
+            _CHOICE.update(key=key, value="ollama" if isinstance(data, dict) and data.get(SETTING) == "ollama" else "core")
+        return _CHOICE["value"]
+    except Exception:
+        return "core"
+
+
+def usable(names) -> List[str]:
+    """Models that can answer, on this PC: no cloud models (they run on
+    Ollama's servers) and no embedding models (they cannot talk)."""
+    out = []
+    for m in names:
+        low = m.lower()
+        if not (low.endswith(("cloud", "cloud:latest")) or "embed" in low or low.startswith(("bge-", "all-minilm"))):
+            out.append(m)
+    return out
+
+
 # ── Ollama HTTP Client ─────────────────────────────────────────────────────────
 
 class OllamaClient:
@@ -167,11 +214,10 @@ class OllamaClient:
             if resp.status == 200:
                 body = resp.read()
                 data = json.loads(body.decode("utf-8", errors="replace"))
-                return [
-                    m.get("name", "")
-                    for m in data.get("models", [])
-                    if m.get("name")
-                ]
+                # remote_host: a cloud model under its own name (as seen in
+                # Ollama's types; not in its docs, so the name is checked too)
+                return usable(m["name"] for m in data.get("models") or []
+                              if m.get("name") and not m.get("remote_host"))
         except Exception:
             pass
         finally:
@@ -181,6 +227,22 @@ class OllamaClient:
                 except Exception:
                     pass
         return []
+
+    def load(self, model: str) -> None:
+        """An empty request loads the model into memory (Ollama FAQ), so the
+        first question does not wait for it."""
+        import http.client
+        conn = None
+        try:
+            conn = http.client.HTTPConnection(OLLAMA_HOST, OLLAMA_PORT, timeout=120)
+            conn.request("POST", "/api/generate", body=json.dumps({"model": model}).encode("utf-8"),
+                         headers={"Content-Type": "application/json; charset=utf-8"})
+            conn.getresponse().read()
+        except Exception:
+            pass
+        finally:
+            if conn:
+                conn.close()
 
     def generate(
         self,
@@ -234,6 +296,11 @@ class OllamaClient:
 
 
 # ── Hybrid Engine ─────────────────────────────────────────────────────────────
+
+def _by(model: str, lang: str) -> str:
+    return (f"  ({model} w Ollama, model językowy: może się mylić)" if lang != "en"
+            else f"  ({model} in Ollama, a language model: it can be wrong)")
+
 
 class HybridEngine:
     """
@@ -442,8 +509,8 @@ class HybridEngine:
 
     @property
     def ollama_online(self) -> bool:
-        """Returns cached availability status (for UI display)."""
-        return bool(self._available) and time.time() >= self._temp_unavail_until
+        """Chosen, running and with a model: what answers now (for the UI)."""
+        return engine_choice() == "ollama" and bool(self._available) and time.time() >= self._temp_unavail_until
 
     def refresh_availability(self) -> bool:
         """Force-check Ollama availability (ignores cache)."""
@@ -453,11 +520,36 @@ class HybridEngine:
         self._available_checked_at = time.time()
         if self._available:
             self._pick_best_model()
+            self._available = bool(self._available_model)
         return bool(self._available)
+
+    def look(self) -> Dict[str, Any]:
+        """For Settings and the chat: {"choice", "running", "model"}. Asks
+        127.0.0.1 once (0.3 s at most when Ollama is off); call off the UI."""
+        choice = engine_choice()
+        running = self._ollama.is_available()
+        if running:
+            self._pick_best_model()
+        model = self._available_model if running else ""
+        if choice == "ollama":
+            self._available, self._available_checked_at = bool(model), time.time()
+        return {"choice": choice, "running": running, "model": model}
+
+    def choose(self, value: str) -> None:
+        """Save the engine. Switching to Ollama also loads the model."""
+        from utils.prefs_io import edit_json
+        value = "ollama" if value == "ollama" else "core"
+        edit_json(_settings_file(), lambda d: d.update({SETTING: value}))
+        _CHOICE["key"] = None
+        self._available, self._temp_unavail_until = None, 0.0
+        if value == "ollama":
+            self._check_available(warm=True)
 
     # ── Availability check ────────────────────────────────────────────────────
 
-    def _check_available(self) -> bool:
+    def _check_available(self, warm: bool = False) -> bool:
+        if engine_choice() != "ollama":
+            return False                      # CORE: nothing is even asked
         now = time.time()
         # Temporarily unavailable (e.g. after timeout) - don't retry yet
         if now < self._temp_unavail_until:
@@ -474,11 +566,11 @@ class HybridEngine:
             def _probe():
                 ok = self._ollama.is_available()
                 if ok:
-                    try:
-                        self._pick_best_model()
-                    except Exception:
-                        pass
+                    self._pick_best_model()
+                    ok = bool(self._available_model)   # running with no model answers nothing
                 self._available = ok
+                if ok and warm:
+                    self._ollama.load(self.model)
             threading.Thread(target=_probe, daemon=True,
                              name="ollama-probe").start()
         return bool(self._available)
@@ -490,6 +582,7 @@ class HybridEngine:
         """
         try:
             models = self._ollama.list_models()
+            self._available_model = ""
             if not models:
                 return
             # Preference order
@@ -549,6 +642,8 @@ class HybridEngine:
         - Strip markdown artifacts
         - Cap at 10 lines
         """
+        # {{act:...}} in an answer is a button; a model may not make buttons
+        raw = raw.replace("{{", "").replace("}}", "").replace("[->", "[")
         # Remove markdown artifacts and normalise bullet styles
         clean = (raw
                  .replace("**", "")
@@ -573,7 +668,8 @@ class HybridEngine:
                 # Continuation lines indented
                 line = f"  {line}"
             result.append(line)
-
+        # who said it: a model can be wrong in a way the rules cannot
+        result.append(_by(self.model, lang))
         return result
 
     # ── System prompt builder ─────────────────────────────────────────────────
@@ -795,7 +891,7 @@ hybrid_engine = HybridEngine()
 # Background availability check on import (non-blocking)
 def _bg_check():
     try:
-        hybrid_engine._check_available()
+        hybrid_engine._check_available(warm=True)
     except Exception:
         pass
 
