@@ -4,6 +4,9 @@ A page does not need an entry here: its title, description and headings are alwa
 Add words only when people describe the problem with words the page does not use."""
 
 EN = {
+    "guides/is-my-temperature-normal": "is 80 degrees safe cpu 90c gpu hot spot junction temp checker calculator ssd nvme 70 idle gaming too hot overheating tjmax limit celsius laptop",
+    "guides/best-free-tools-to-find-out-why-your-pc-is-slow": "best free software slow computer diagnose bottleneck open source tool program monitor hwinfo process explorer autoruns latencymon crystaldiskinfo comparison what to use",
+    "what-is-pc-workman": "what is pc workman about facts version size license price who made it limits does not do legit safe free open source",
     "guides/do-i-need-a-copilot-pc": "copilot plus pc worth it requirements 40 tops 16gb 256gb recall studio effects live captions cocreator buy ai laptop or not upgrade wait local model",
     "guides/does-an-npu-save-battery": "npu battery life measure discharge rate mw powercfg batteryreport energy report laptop power draw watts studio effects copilot plus test",
     "guides/npu-gpu-or-cpu-local-ai": "windows ml execution provider qnn openvino vitisai migraphx tensorrt directml legacy npu not used driver version amd ryzen ai onnx runtime fallback cpu hot laptop",
@@ -89,6 +92,9 @@ EN = {
 }
 
 PL = {
+    "guides/is-my-temperature-normal": "czy 80 stopni to dużo procesor 90 karta graficzna hot spot junction kalkulator temperatur dysk ssd nvme 70 w grach przegrzewa się za gorący limit laptop",
+    "guides/best-free-tools-to-find-out-why-your-pc-is-slow": "najlepszy darmowy program wolny komputer diagnoza wąskie gardło open source narzędzie hwinfo process explorer autoruns latencymon crystaldiskinfo porównanie czego użyć",
+    "what-is-pc-workman": "co to jest pc workman informacje fakty wersja rozmiar licencja cena kto zrobił czego nie robi bezpieczny darmowy otwarty kod",
     "guides/amd-driver-timeout": "przekroczono limit czasu sterownika radeon adrenalin czarny ekran gra się wyłącza karta amd",
     "guides/are-pc-cleaners-safe": "ccleaner czyszczenie rejestru bezpieczne śmieci optymalizator oszustwo przyspieszacz ram",
     "guides/cpu-gpu-throttling-thermal-vs-power": "throttling spadek taktowania zegary mhz limit mocy procesor zwalnia gorący",

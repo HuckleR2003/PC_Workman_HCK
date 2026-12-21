@@ -132,7 +132,10 @@ ACTS = (
           "Oczyszczanie napisane od nowa, jeden panel z tym, czego się nauczył, jedna ocena zdrowia komputera. Sześć wydań w dwa tygodnie.")),
         ("sign", ("1 December 2026", "1 grudnia 2026"), ("The train to Warsaw", "Pociąg do Warszawy"),
          ("My first contract as a junior developer, signed. I come home with a work laptop in my backpack, and in the evenings I sit down to PC Workman, as always.",
-          "Pierwsza umowa programisty, podpisana. Wracam z laptopem służbowym w plecaku, a wieczorami siadam do PC Workmana, jak zawsze.")))),
+          "Pierwsza umowa programisty, podpisana. Wracam z laptopem służbowym w plecaku, a wieczorami siadam do PC Workmana, jak zawsze.")),
+        ("life", ("22 December 2026", "22 grudnia 2026"), ("One year since that night", "Rok od tamtej nocy"),
+         ('I opened the records and read what I did on the 22nd of every month in between. Some of the dates are empty. <a href="/blog/a-year-after-losing-my-job/">The twelve dates</a>.',
+          'Otworzyłem zapisy i sprawdziłem, co robiłem 22. dnia każdego miesiąca po drodze. Niektóre daty są puste. <a href="/blog/a-year-after-losing-my-job/index_pl.html">Dwanaście dat</a>.')))),
 )
 
 
