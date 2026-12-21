@@ -15,24 +15,24 @@ from home_sections import faq, home
 from home_stories import for_llms
 
 DOCS = os.path.join(ROOT, "docs")
-V = "20261212"
+V = "20261222"
 APP = "PC Workman HCK"
-VER = "v1.9.8"
+VER = "v2.0.0"
 
 # file, tab, headline, one sentence, page of the feature
 CLIPS = [
+    ("mypc", ("My PC", "The whole computer on one screen", "Thirteen places in colour, and each one says something true about this PC right now.", "/features/my-pc/"),
+             ("Mój PC", "Cały komputer na jednym ekranie", "Trzynaście kolorowych miejsc, a każde mówi coś, co jest prawdą o tym komputerze właśnie teraz.", "/features/my-pc/index_pl.html")),
+    ("hckgpt", ("hck_GPT", "Ask, then just say \u201cwhy?\u201d", "It stays on the subject, so one word is enough. The answers come from your own PC, without a cloud.", "/features/hck-gpt/"),
+               ("hck_GPT", "Zapytaj, a potem powiedz tylko \u201eczemu?\u201d", "Trzyma temat, więc wystarczy jedno słowo. Odpowiedzi biorą się z twojego komputera, bez chmury.", "/features/hck-gpt/index_pl.html")),
+    ("guides", ("Guides", "Steps that check themselves", "Seventy-six steps for memory, processor, card, drive and XMP. What is already fine lights up green.", "/features/guides/"),
+               ("Poradniki", "Kroki, które same się sprawdzają", "Siedemdziesiąt sześć kroków dla pamięci, procesora, karty, dysku i XMP. To, co już jest dobrze, świeci na zielono.", "/features/guides/index_pl.html")),
+    ("process", ("Processes", "What is this process?", "1,834 programs described in plain words: what it is, whether you can close it and what happens then.", "/features/process-center/"),
+                ("Procesy", "Co to za proces?", "1834 programy opisane zwykłymi słowami: co to jest, czy można zamknąć i co się wtedy stanie.", "/features/process-center/index_pl.html")),
+    ("benchmark", ("Benchmark", "This PC against itself", "Points only against your own earlier results, so you see what a driver or a cooler really changed.", "/features/benchmark/"),
+                  ("Benchmark", "Ten komputer kontra on sam", "Punkty tylko na tle twoich wcześniejszych wyników, więc widzisz, co naprawdę zmienił sterownik albo chłodzenie.", "/features/benchmark/index_pl.html")),
     ("dashboard", ("Dashboard", "Everything at a glance", "CPU, GPU, RAM and the programs using them right now. Point at a name and it tells you what it is.", "/features/"),
                   ("Pulpit", "Wszystko na jednym ekranie", "Procesor, karta, pamięć i programy, które z nich korzystają. Najedź na nazwę, a dowiesz się, co to jest.", "/features/index_pl.html")),
-    ("health", ("Health report", "One score, and what to do first", "It shows what pulls the score down. One click and hck_GPT walks you through it step by step.", "/features/health-report/"),
-               ("Raport zdrowia", "Jedna ocena i co zrobić najpierw", "Widzisz, co obniża wynik. Jedno kliknięcie i hck_GPT prowadzi cię krok po kroku.", "/features/health-report/index_pl.html")),
-    ("process", ("Processes", "What is this process?", "Who signed it, where it lives and whether you can trust it. hck_GPT answers on your PC, without a cloud.", "/features/process-center/"),
-                ("Procesy", "Co to za proces?", "Kto go podpisał, gdzie leży i czy można mu ufać. hck_GPT odpowiada na twoim komputerze, bez chmury.", "/features/process-center/index_pl.html")),
-    ("overlay", ("Game overlay", "Your stats in the game", "Pick a ready layout or build your own. It shows exactly what you choose, in borderless and windowed games.", "/features/overlay/"),
-                ("Nakładka w grze", "Twoje statystyki w grze", "Wybierz gotowy układ albo złóż własny. Pokazuje dokładnie to, co wybierzesz, w grach w oknie i bez ramki.", "/features/overlay/index_pl.html")),
-    ("learning", ("Learning", "It learns what is normal for your PC", "It remembers your usual temperatures for every kind of load, so a warning means something.", "/features/learning/"),
-                 ("Nauka", "Uczy się, co jest normalne u ciebie", "Pamięta zwykłe temperatury przy każdym rodzaju obciążenia, więc ostrzeżenie naprawdę coś znaczy.", "/features/learning/index_pl.html")),
-    ("startup", ("Startup", "Everything that starts with Windows", "See each entry and who added it, turn off what you do not need and turn it back on when you change your mind.", "/features/startup-manager/"),
-                ("Autostart", "Wszystko, co startuje z Windows", "Widzisz każdy wpis i kto go dodał. Wyłączasz zbędne, a gdy zmienisz zdanie, włączasz z powrotem.", "/features/startup-manager/index_pl.html")),
 ]
 WORDS = {"en": dict(label="PC Workman in action, six short clips", more="See how it works", play="Play the clips", pause="Pause the clips", tabs="Choose a clip", fresh="Fresh from the blog", blog="/blog/", alt="clip of the program"),
          "pl": dict(label="PC Workman w akcji, sześć krótkich filmów", more="Zobacz, jak działa", play="Odtwarzaj filmy", pause="Zatrzymaj filmy", tabs="Wybierz film", fresh="Świeżo z bloga", blog="/blog/index_pl.html", alt="film z programu")}

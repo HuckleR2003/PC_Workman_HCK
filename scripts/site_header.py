@@ -102,6 +102,7 @@ SECTION = {
     "blog": (("blog", "blog"), "blog", "blog", "blog"),
     "guides": (("guides", "poradniki"), "guides", "guides", "guides"),
     "what-is-pc-workman": (("facts", "fakty"), None, None, None),
+    "how-pc-workman-is-tested": (("tests", "testy"), "trust", "trust", "security"),
     "security": (("security", "bezpieczeństwo"), "security", "security", "security"),
     "privacy": (("privacy", "prywatność"), "privacy", "privacy", "security"),
     "trust": (("trust", "zaufanie"), "trust", "trust", "security"),

@@ -230,44 +230,59 @@ PAGES["pc-workman-2-0"] = dict(
     badge=("What is new", "Co nowego"),
     title=("PC Workman 2.0.0: What Is New, on One Page", "PC Workman 2.0.0: wszystkie nowości na jednej stronie"),
     h1=("PC Workman 2.0.0: it tells you why", "PC Workman 2.0.0: mówi dlaczego"),
-    desc=("What is new in PC Workman 2.0.0: why your PC turned off, what held a game back, 778 games to check, 409 offline answers and one undo button.",
-          "Co nowego w PC Workman 2.0.0: dlaczego komputer się wyłączył, co hamowało grę, 778 gier do sprawdzenia, 409 odpowiedzi offline i jeden przycisk cofania."),
+    desc=("What is new in PC Workman 2.0.0: why your PC turned off, what held a game back, 778 games to check, 495 offline answers and one undo button.",
+          "Co nowego w PC Workman 2.0.0: dlaczego komputer się wyłączył, co hamowało grę, 778 gier do sprawdzenia, 495 odpowiedzi offline i jeden przycisk cofania."),
     keywords=("PC Workman 2.0.0, PC Workman new version, offline PC assistant Windows, free PC monitor with explanations",
               "PC Workman 2.0.0, nowa wersja PC Workman, asystent komputera offline, darmowy monitor komputera"),
     tagline=("Monitors show numbers. 2.0.0 is about the sentence after the number: why it happened, whether it is normal here, and how to take a change back.",
              "Monitory pokazują liczby. W 2.0.0 chodzi o zdanie po liczbie: dlaczego tak się stało, czy to u Ciebie normalne i jak cofnąć zmianę."),
     facts=[("60%", "less processor time in the background than 1.9.8", "mniej pracy procesora w tle niż w 1.9.8"), ("778", "games checked against your PC", "gier sprawdzanych z Twoim komputerem"),
-           ("1,368|1368", "programs described, from 648", "opisanych programów, było 648"), ("409", "offline answers to general questions", "odpowiedzi offline na ogólne pytania")],
-    shot=("why-it-turned-off/why-it-turned-off", 760, 591,
-          "Window Why did it turn off with five sudden shutdowns explained one by one.", "Okno Dlaczego się wyłączył z pięcioma nagłymi wyłączeniami wyjaśnionymi po kolei.",
-          "Every sudden shutdown gets a cause, a degree of certainty and one thing to do (demo data).", "Każde nagłe wyłączenie dostaje przyczynę, stopień pewności i jedną rzecz do zrobienia (dane pokazowe)."),
+           ("1,834|1834", "programs described, from 648", "opisanych programów, było 648"), ("495", "offline answers to general questions", "odpowiedzi offline na ogólne pytania")],
+    shot=("my-pc/my-pc", 1104, 664,
+          "My PC in 2.0.0: thirteen colour buttons, each with one current line, a computer that fills with light as the program learns, and live temperatures.", "Mój PC w 2.0.0: trzynaście kolorowych przycisków, każdy z jednym aktualnym zdaniem, komputer, który wypełnia się światłem w miarę nauki, i temperatury na żywo.",
+          "The first screen of 2.0.0: the whole PC, before you open anything.", "Pierwszy ekran 2.0.0: cały komputer, zanim cokolwiek otworzysz."),
     sections=[
         ("answers", "New answers", "Nowe odpowiedzi",
          "<ul><li><b><a href=\"{P:/features/why-it-turned-off/}\">Why did it turn off?</a></b> The Windows log next to the last recorded minutes, in one sentence.</li>"
          "<li><b><a href=\"{P:/features/game-verdict/}\">What held the game back?</a></b> Card, processor, VRAM, RAM, heat or a frame limit, after every game.</li>"
+         "<li><b><a href=\"{P:/features/whats-changed/}\">What changed since yesterday?</a></b> The last 24 hours against this PC's own normal.</li>"
+         "<li><b><a href=\"{P:/features/upgrade-readiness/}#v2\">What should I do first?</a></b> The free things before the ones you pay for.</li>"
          "<li><b><a href=\"{P:/features/can-i-run-it/}\">Will this game run?</a></b> 778 games, also with a card you do not own yet.</li>"
          "<li><b><a href=\"{P:/features/cleanup/}#v2\">What can I uninstall?</a></b> Programs untouched for three months, with their real size.</li>"
-         "<li><b><a href=\"{P:/features/process-center/}\">What is this program, and do I need it?</a></b> One card for 1,368 programs, in English and Polish.</li>"
+         "<li><b><a href=\"{P:/features/process-center/}\">What is this program, and do I need it?</a></b> One card for 1,834 programs, in English and Polish.</li>"
          "<li><b><a href=\"{P:/features/health-report/}#v2\">Can someone help me?</a></b> A report for a forum in one click, without your name in it.</li></ul>",
          "<ul><li><b><a href=\"{P:/features/why-it-turned-off/}\">Dlaczego się wyłączył?</a></b> Dziennik Windows obok ostatnich zapisanych minut, w jednym zdaniu.</li>"
          "<li><b><a href=\"{P:/features/game-verdict/}\">Co hamowało grę?</a></b> Karta, procesor, VRAM, RAM, ciepło albo limit klatek, po każdej grze.</li>"
+         "<li><b><a href=\"{P:/features/whats-changed/}\">Co się zmieniło od wczoraj?</a></b> Ostatnia doba na tle normy tego komputera.</li>"
+         "<li><b><a href=\"{P:/features/upgrade-readiness/}#v2\">Od czego zacząć?</a></b> Najpierw to, co za darmo, potem to, za co się płaci.</li>"
          "<li><b><a href=\"{P:/features/can-i-run-it/}\">Czy ta gra pójdzie?</a></b> 778 gier, także z kartą, której jeszcze nie masz.</li>"
          "<li><b><a href=\"{P:/features/cleanup/}#v2\">Co mogę odinstalować?</a></b> Programy nietknięte od trzech miesięcy, z prawdziwym rozmiarem.</li>"
-         "<li><b><a href=\"{P:/features/process-center/}\">Co to za program i czy go potrzebuję?</a></b> Jedna karta dla 1368 programów, po polsku i angielsku.</li>"
+         "<li><b><a href=\"{P:/features/process-center/}\">Co to za program i czy go potrzebuję?</a></b> Jedna karta dla 1834 programów, po polsku i angielsku.</li>"
          "<li><b><a href=\"{P:/features/health-report/}#v2\">Czy ktoś mi pomoże?</a></b> Raport na forum jednym kliknięciem, bez Twojego imienia w środku.</li></ul>"),
         ("assistant", "hck_GPT, the assistant", "hck_GPT, asystent",
-         "<p>It understands a program by name, a moment in the past, two questions at once and a correction. It answers 409 general questions, explains 42 Windows error codes and opens the right place in Settings. All of it offline. <a href=\"{P:/features/hck-gpt/}#v2\">What it can answer now</a>.</p>",
-         "<p>Rozumie program z nazwy, chwilę z przeszłości, dwa pytania naraz i poprawkę. Odpowiada na 409 ogólnych pytań, tłumaczy 42 kody błędów Windows i otwiera właściwe miejsce w Ustawieniach. Wszystko offline. <a href=\"{P:/features/hck-gpt/}#v2\">Na co odpowiada teraz</a>.</p>"),
+         "<p>It stays on the subject: \"what about Discord?\", \"why?\" and \"can I close it?\" belong to the question before them. It also understands a moment in the past, two questions at once and a correction. It answers 495 general questions, explains 42 Windows error codes and opens the right place in Settings. All of it offline, and the chat can stand beside any page. <a href=\"{P:/features/hck-gpt/}#v2\">What it can answer now</a>.</p>",
+         "<p>Trzyma temat: „a Discord?”, „czemu?” i „mogę go zamknąć?” należą do poprzedniego pytania. Rozumie też chwilę z przeszłości, dwa pytania naraz i poprawkę. Odpowiada na 495 ogólnych pytań, tłumaczy 42 kody błędów Windows i otwiera właściwe miejsce w Ustawieniach. Wszystko offline, a czat może stać obok dowolnej strony. <a href=\"{P:/features/hck-gpt/}#v2\">Na co odpowiada teraz</a>.</p>"),
+        ("places", "New places", "Nowe miejsca",
+         "<ul><li><b><a href=\"{P:/features/my-pc/}\">My PC</a>:</b> the whole computer on one screen, thirteen places in colour, each with a line that is true right now.</li>"
+         "<li><b><a href=\"{P:/features/guides/}\">Step-by-step guides</a>:</b> five guides, 76 steps, and the program checks 56 of them by itself.</li>"
+         "<li><b><a href=\"{P:/features/benchmark/}\">Benchmark</a>:</b> your PC against itself, with what changed since the last run.</li></ul>",
+         "<ul><li><b><a href=\"{P:/features/my-pc/}\">Mój PC</a>:</b> cały komputer na jednym ekranie, trzynaście kolorowych miejsc, każde ze zdaniem prawdziwym w tej chwili.</li>"
+         "<li><b><a href=\"{P:/features/guides/}\">Poradniki krok po kroku</a>:</b> pięć poradników, 76 kroków, a 56 z nich program sprawdza sam.</li>"
+         "<li><b><a href=\"{P:/features/benchmark/}\">Benchmark</a>:</b> komputer na tle samego siebie, z tym, co się zmieniło od ostatniego razu.</li></ul>"),
         ("tools", "Rebuilt tools", "Przebudowane narzędzia",
          "<ul><li><b><a href=\"{P:/features/turbo/}\">TURBO</a>:</b> one PLAY, measured before and after. Nothing moved? It says so.</li>"
          "<li><b><a href=\"{P:/features/drivers/}\">Driver Center</a>:</b> drivers from Windows Update with a checked restore point.</li>"
          "<li><b><a href=\"{P:/features/overlay/}\">Game overlay builder</a>:</b> your sections in your order, with ping, disks and Vcore.</li>"
          "<li><b><a href=\"{P:/features/deepmonitor/}\">DeepMonitor over days</a>:</b> min, max and average for 3 days, a week or a month.</li>"
+         "<li><b><a href=\"{P:/features/learning/}\">Monitoring &amp; Learning</a>:</b> temperature and load on one time axis, and the room left to the limit.</li>"
+         "<li><b><a href=\"{P:/features/overclock/}#v2\">Clock map</a>:</b> how fast your card and processor really run at each power.</li>"
          "<li><b><a href=\"{P:/features/fan-dashboard/}\">Fan Dashboard</a>:</b> one tile per fan, every number marked measured or planned.</li></ul>",
          "<ul><li><b><a href=\"{P:/features/turbo/}\">TURBO</a>:</b> jeden PLAY, zmierzone przed i po. Nic się nie ruszyło? Tak powie.</li>"
          "<li><b><a href=\"{P:/features/drivers/}\">Centrum sterowników</a>:</b> sterowniki z Windows Update i sprawdzony punkt przywracania.</li>"
          "<li><b><a href=\"{P:/features/overlay/}\">Kreator nakładki w grze</a>:</b> Twoje sekcje w Twojej kolejności, z pingiem, dyskami i Vcore.</li>"
          "<li><b><a href=\"{P:/features/deepmonitor/}\">DeepMonitor na dni</a>:</b> min, maks i średnia z 3 dni, tygodnia albo miesiąca.</li>"
+         "<li><b><a href=\"{P:/features/learning/}\">Monitoring i nauka</a>:</b> temperatura i obciążenie na jednej osi czasu oraz zapas do granicy.</li>"
+         "<li><b><a href=\"{P:/features/overclock/}#v2\">Mapa zegara</a>:</b> jak szybko naprawdę chodzą Twoja karta i procesor przy danej mocy.</li>"
          "<li><b><a href=\"{P:/features/fan-dashboard/}\">Fan Dashboard</a>:</b> jeden kafelek na wentylator, każda liczba oznaczona jako zmierzona albo planowana.</li></ul>"),
         ("safe", "Safer by design", "Bezpieczniej z założenia",
          "<p>Every temporary change is written down before it happens and one button takes it all back, also after a crash. Administrator rights only when you allow them. <a href=\"{P:/features/safety-net/}\">The safety net</a> has its own page.</p>",
@@ -275,18 +290,20 @@ PAGES["pc-workman-2-0"] = dict(
         ("light", "Lighter", "Lżej",
          "<p>PC Workman used to ask Windows about every running program one by one. Now it asks once for the whole list. Measured on the built program with its window open, on the same PC: 0.65 of one processor core in 1.9.8, 0.26 in 2.0.0.</p>",
          "<p>PC Workman pytał Windows o każdy działający program z osobna. Teraz pyta raz o całą listę. Zmierzone na gotowym programie z otwartym oknem, na tym samym komputerze: 0,65 jednego rdzenia procesora w 1.9.8 i 0,26 w 2.0.0.</p>"),
-        ("when", "When", "Kiedy",
-         "<p>It is built, and more than {TESTS} automated tests run on it. Now it lives on real PCs and on virtual machines, where we break it on purpose. That part takes as long as it takes, so there is no date here. You will find it on the <a href=\"{P:/download/}\">download page</a>; until then the version there is 1.9.8, and your history and settings carry over.</p>",
-         "<p>Jest zbudowane i przechodzi ponad {TESTS} automatycznych testów. Teraz działa na prawdziwych komputerach i na maszynach wirtualnych, gdzie celowo je psujemy. Ta część potrwa tyle, ile potrzeba, więc daty tu nie ma. Znajdziesz je na <a href=\"{P:/download/}\">stronie pobierania</a>; do tego czasu jest tam wersja 1.9.8, a Twoja historia i ustawienia przejdą dalej.</p>"),
+        ("get", "It is here", "Już jest",
+         "<p>PC Workman 2.0.0 came out on 22 December 2026, one year after the night when its first big dashboard was written. It is on the <a href=\"{P:/download/}\">download page</a>, and more than {TESTS} automated tests run on it. It also spent days on virtual machines, where it was broken on purpose.</p>"
+         "<ol><li>Download it and unpack it into a new folder.</li><li>Start it. The welcome window shows where things are and asks before anything is sent.</li><li>Coming from 1.9.8? Close it and copy its <b>data</b> and <b>settings</b> folders into the new one before the first start, and your history goes with you.</li></ol>",
+         "<p>PC Workman 2.0.0 wyszedł 22 grudnia 2026, rok po nocy, w której powstał jego pierwszy duży dashboard. Czeka na <a href=\"{P:/download/}\">stronie pobierania</a> i przechodzi ponad {TESTS} automatycznych testów. Spędził też dni na maszynach wirtualnych, gdzie był celowo psuty.</p>"
+         "<ol><li>Pobierz i rozpakuj do nowego folderu.</li><li>Uruchom. Okno powitania pokaże, gdzie co jest, i zapyta, zanim cokolwiek zostanie wysłane.</li><li>Masz 1.9.8? Zamknij ją i skopiuj jej foldery <b>data</b> i <b>settings</b> do nowego folderu przed pierwszym startem, a historia pójdzie z Tobą.</li></ol>"),
     ],
     faq=[("Is 2.0.0 free?", "Yes. PC Workman is free and open source under GPL-3.0, with no account.",
           "Czy 2.0.0 jest darmowe?", "Tak. PC Workman jest darmowy i otwarty na licencji GPL-3.0, bez konta."),
-         ("Will I lose my history when I update?", "No. 2.0.0 reads the history and settings of 1.9.8, and from then on keeps daily copies of the history.",
-          "Czy po aktualizacji stracę historię?", "Nie. 2.0.0 czyta historię i ustawienia z 1.9.8, a od tej chwili robi codzienne kopie historii."),
+         ("Will I lose my history when I update?", "No. 2.0.0 reads the history of 1.9.8. The ZIP version keeps it in the data and settings folders next to the program, so copy those two into the new folder; the Microsoft Store version updates in place. From then on it keeps daily copies of the history.",
+          "Czy po aktualizacji stracę historię?", "Nie. 2.0.0 czyta historię z 1.9.8. Wersja ZIP trzyma ją w folderach data i settings obok programu, więc skopiuj te dwa do nowego folderu; wersja ze Sklepu Microsoft aktualizuje się w miejscu. Od tej chwili historia ma codzienne kopie."),
          ("Does the assistant need the internet?", "No. The answers, the games and the lists of parts ship with the program.",
           "Czy asystent potrzebuje internetu?", "Nie. Odpowiedzi, gry i listy podzespołów są w programie.")],
     open=None,
-    related=["why-it-turned-off", "game-verdict", "can-i-run-it", "safety-net"],
+    related=["my-pc", "guides", "benchmark", "why-it-turned-off", "safety-net"],
     quote=("This is the version I wanted to have when I started. Your reports helped me get here. Thank you :)",
            "To wersja, którą chciałem mieć, gdy zaczynałem. Dojść tu pomogły mi Wasze zgłoszenia. Dziękuję :)"),
-    img=("why-it-turned-off/why-it-turned-off", 760, 591))
+    img=("my-pc/my-pc", 1104, 664))

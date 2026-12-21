@@ -21,23 +21,29 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "scripts")]
 DOCS = os.path.join(ROOT, "docs")
-RELEASED = False
+RELEASED = True
 NOW = "1.9.8"                  # the version people can download today
 NEXT_V = "2.0.0"
-TESTS = {"en": "1,600", "pl": "1600"}
-DATE = "2026-12-13"
+TESTS = {"en": "1,900", "pl": "1900"}
+DATE = "2026-12-22"
 STAMP = DATE + "T00:00:00+01:00"
 SITE = "https://pcworkman.dev"
 
+from feature_v2_new import NEW  # noqa: E402
 from feature_v2_pages import PAGES  # noqa: E402
-from feature_v2_text import NEXT, SECTION  # noqa: E402
+from feature_v2_text import NEXT, SECTION, SHOTS  # noqa: E402
+
+FIRST = {k: "2026-12-13T00:00:00+01:00" for k in PAGES}        # the day a page was first published
+FIRST["stability-tests"] = "2026-11-22T00:00:00+01:00"
+PAGES.update(NEW)
 
 LABEL = {"en": "NEW IN 2.0.0" if RELEASED else "READY IN 2.0.0, COMING SOON",
          "pl": "NOWE W 2.0.0" if RELEASED else "GOTOWE W 2.0.0, WKRÓTCE"}
 NAMES = {  # existing pages the new ones link to
     "games": ("Games", "Gry"), "upgrade-readiness": ("Upgrade Readiness", "Gotowość do ulepszeń"),
     "time-travel": ("Activity Memory", "Pamięć aktywności"), "health-report": ("Health Report", "Raport zdrowia"),
-    "stability-tests": ("Stability Tests", "Testy stabilności"), "overlay": ("Game overlay", "Nakładka w grze"),
+    "learning": ("Monitoring & Learning", "Monitoring i nauka"), "overclock": ("Overclock Headroom Lab", "Overclock Headroom Lab"),
+    "cleanup": ("Cleanup", "Oczyszczanie"), "pc-map": ("PC Map", "Mapa PC"), "overlay": ("Game overlay", "Nakładka w grze"),
     "turbo": ("TURBO", "TURBO"), "optimization-guide": ("Optimization Guide", "Przewodnik optymalizacji"),
     "services-manager": ("Services Manager", "Menedżer usług"),
 }
@@ -70,6 +76,19 @@ def existing(slug, lang):
     s = re.sub(r"\n{3,}(?=[ \t]*<(?:div class=\"toc\"|h2 id=\"faq\"))", "\n\n", s)
     toc = re.search(r'[ \t]*<div class="toc">', s)
     s = s[:toc.start()] + "        " + strip_html(slug, lang) + "\n\n" + s[toc.start():]
+    if RELEASED:
+        s = re.sub(r'("softwareVersion": ")[^"]+', r"\g<1>" + NEXT_V, s)
+        s = re.sub(r"(<span>PC Workman )\d+\.\d+\.\d+(</span>)", r"\g<1>" + NEXT_V + r"\2", s)
+    if slug in SHOTS and RELEASED:
+        path, w, h, a_en, a_pl, c_en, c_pl = SHOTS[slug]
+        small = os.path.exists(os.path.join(DOCS, f"assets/images/features/{path}-{lang}-600.webp"))
+        base = f"/assets/images/features/{path}-{lang}"
+        fig = (f'<figure class="ft-shot wide">\n            <picture>\n                <source type="image/webp" srcset="'
+               + (f"{base}-600.webp 600w, " if small else "") + f'{base}-{w}.webp {w}w" sizes="(min-width: 1000px) 1000px, 100vw">\n'
+               f'                <img src="{base}-{w}.webp" width="{w}" height="{h}" alt="{html.escape(a_en if en else a_pl, quote=True)}" fetchpriority="high">\n'
+               f'            </picture>\n            <figcaption>{c_en if en else c_pl}</figcaption>\n        </figure>')
+        s, k = re.subn(r'<figure class="ft-shot[^"]*">.*?</figure>', lambda _: fig, s, count=1, flags=re.S)
+        assert k == 1, slug
     if slug in SECTION:
         t_en, t_pl, b_en, b_pl = SECTION[slug]
         title, body = (t_en, b_en) if en else (t_pl, b_pl)
@@ -89,6 +108,16 @@ HUB = [  # slug, size, what it answers (EN, PL), instead of (EN, PL)
      "Każde nagłe wyłączenie z ostatnich 60 dni z przyczyną, jej pewnością i jedną rzeczą do zrobienia.", "Instead of reading Event Viewer", "Zamiast czytania Podglądu zdarzeń"),
     ("game-verdict", "game-verdict/what-held-it-back", 708, 205, "After a game, one sentence: card, processor, VRAM, RAM, heat or a frame limit, and what will not help.",
      "Po grze jedno zdanie: karta, procesor, VRAM, RAM, ciepło albo limit klatek, i co nie pomoże.", "Instead of bottleneck calculators", "Zamiast kalkulatorów wąskiego gardła"),
+    ("benchmark", "benchmark/benchmark", 1104, 664, "Your PC against itself: did the driver, the cooler or XMP change anything? Points, a warm run and what was different last time.",
+     "Twój komputer na tle samego siebie: czy coś zmienił sterownik, chłodzenie albo XMP? Punkty, próba na ciepło i to, co ostatnio było inne.", "Next to 3DMark and Cinebench, not instead", "Obok 3DMarka i Cinebencha, nie zamiast"),
+    ("guides", "guides/guides", 1104, 664, "Five guides, 76 steps. The program checks 56 of them on your PC, starts you with three and shows before and after.",
+     "Pięć poradników, 76 kroków. Program sam sprawdza 56 z nich, zaczyna od trzech i pokazuje przed i po.", "Instead of tweak lists from the internet", "Zamiast list sztuczek z internetu"),
+    ("whats-changed", "whats-changed/whats-changed", 1079, 217, "It worked yesterday. One question compares the last 24 hours with this PC's normal: drivers, startup, new programs, heat, space.",
+     "Wczoraj działało. Jedno pytanie porównuje ostatnią dobę z normą komputera: sterowniki, autostart, nowe programy, temperatury, miejsce.", "No equivalent in other monitors", "Bez odpowiednika w innych monitorach"),
+    ("upgrade-readiness#v2", "upgrade-readiness/gives-the-most", 544, {"en": 194, "pl": 226}, "What to do first on this PC, free things before the ones you pay for, each with a reason and a way to check it.",
+     "Od czego zacząć na tym komputerze: najpierw to, co za darmo, potem to, za co się płaci, zawsze z powodem i sposobem sprawdzenia.", "Instead of a shopping list", "Zamiast listy zakupów"),
+    ("my-pc", "my-pc/my-pc", 1104, 664, "The whole computer on one screen: thirteen places in colour, each with a line that is true right now.",
+     "Cały komputer na jednym ekranie: trzynaście kolorowych miejsc, każde ze zdaniem prawdziwym w tej chwili.", "Instead of a wall of tabs", "Zamiast ściany zakładek"),
     ("can-i-run-it", "can-i-run-it/helldivers", 1102, 270, "{N} games to check on the page today, 778 in the program, where your PC is already known.",
      "{N} gier do sprawdzenia na stronie już dziś, 778 w programie, który zna Twój komputer.", "Instead of Can You RUN It", "Zamiast Can You RUN It"),
     ("safety-net", "safety-net/changed-right-now", 820, 591, "One button takes back everything PC Workman changed, also after a crash or a power cut.",
@@ -106,6 +135,7 @@ def hub(lang, n):
     s = re.sub(r"[ \t]*" + re.escape(S1) + r".*?" + re.escape(S2) + r"\n*", "", s, flags=re.S)
     i, cards = 0 if en else 1, []
     for slug, img, w, h, e, p, ve, vp in HUB:
+        h = h[lang] if isinstance(h, dict) else h
         slug, _, frag = slug.partition("#")
         u = links(f"{{P:/features/{slug}/}}", lang) + ("#" + frag if frag else "")
         name = SECTION[slug][i] if frag else PAGES[slug]["crumb"][i]
@@ -129,7 +159,7 @@ def hub(lang, n):
         s = s.replace('            <a href="#g-monitor">', f'            <a href="#g-new">{"New in 2.0.0" if en else "Nowe w 2.0.0"}</a>\n            <a href="#g-monitor">', 1)
     # the same pages in the machine-readable list of features
     s = re.sub(r',\n[^\n]*"position": 1\d\d,[^\n]*?(?=,?\n)', "", s)
-    rows = [f'          {{ "@type": "ListItem", "position": {101 + j}, "name": "{PAGES[c[0]]["crumb"][i]} (2.0.0)", "url": "https://pcworkman.dev/features/{c[0]}/{"" if en else "index_pl"}" }}'
+    rows = [f'          {{ "@type": "ListItem", "position": {101 + j}, "name": "{PAGES[c[0]]["crumb"][i]}", "url": "https://pcworkman.dev/features/{c[0]}/{"" if en else "index_pl"}" }}'
             for j, c in enumerate(c for c in HUB if "#" not in c[0])]
     items = list(re.finditer(r'"@type": "ListItem", "position": \d+, "name": "[^"]+", "url"[^\n]*', s))
     k = items[-1].end()
@@ -321,7 +351,7 @@ def page(slug, lang, games):
     plain = lambda s: html.unescape(re.sub(r"<[^>]+>", "", s))  # noqa: E731
     ld = [
         {"@context": "https://schema.org", "@type": "TechArticle", "headline": h1, "description": desc, "url": here,
-         "datePublished": STAMP, "dateModified": STAMP, "inLanguage": lang, "isAccessibleForFree": True, "image": SITE + image,
+         "datePublished": FIRST.get(slug, STAMP), "dateModified": STAMP, "inLanguage": lang, "isAccessibleForFree": True, "image": SITE + image,
          "about": {"@type": "SoftwareApplication", "@id": SITE + "/#software", "name": "PC Workman", "applicationCategory": "UtilitiesApplication",
                    "operatingSystem": "Windows 10, Windows 11", "softwareVersion": NEXT_V if RELEASED else NOW,
                    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "downloadUrl": SITE + "/download/"},
@@ -370,7 +400,7 @@ def page(slug, lang, games):
     <meta property="og:locale:alternate" content="{"pl_PL" if en else "en_US"}">
     <meta property="og:image" content="{SITE}{image}">
     <meta property="og:site_name" content="PC Workman">
-    <meta property="article:published_time" content="{STAMP}">
+    <meta property="article:published_time" content="{FIRST.get(slug, STAMP)}">
     <meta property="article:modified_time" content="{STAMP}">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">

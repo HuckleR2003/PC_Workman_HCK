@@ -18,16 +18,16 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 DOCS = os.path.join(ROOT, "docs")
 SITE = "https://pcworkman.dev"
-CARD = {"tool": "temp", "guide": "tools", "facts": "facts"}          # share images: HCK_Labs/scripts/guides/og_answers.py
+CARD = {"tool": "temp", "guide": "tools", "facts": "facts", "tested": "tested"}          # share images: HCK_Labs/scripts/guides/og_answers.py
 BORN = "2026-12-19T00:00:00+01:00"
 DATE = "2026-12-19"
 STAMP = DATE + "T00:00:00+01:00"
-V = "20261219"
+V = "20261222"
 
 import answer_pages_text as T  # noqa: E402
 from feature_v2 import RELEASED  # noqa: E402
 
-VERSION = (("2.0.0", "2.0.0") if RELEASED else
+VERSION = (("2.0.0, released 22 December 2026", "2.0.0, wydana 22 grudnia 2026") if RELEASED else
            ("1.9.8, released 29 November 2026. Version 2.0.0 is built and being tested",
             "1.9.8, wydana 29 listopada 2026. Wersja 2.0.0 jest zbudowana i w testach"))
 SOFTWARE = {"@type": "SoftwareApplication", "@id": SITE + "/#software", "name": "PC Workman", "alternateName": ["PC_Workman_HCK", "PC Workman HCK"],
@@ -73,12 +73,14 @@ def page(slug, i):
     rel = f"{slug}/index{'' if i == 0 else '_pl'}.html"
     url, url_pl = f"{SITE}/{slug}/", f"{SITE}/{slug}/index_pl"
     here = (url, url_pl)[i]
+    BORN, DATE = P.get("born", globals()["BORN"]), P.get("date", globals()["DATE"])
+    STAMP = DATE + "T00:00:00+01:00"
     esc = lambda s: html.escape(html.unescape(s), quote=True)  # noqa: E731
 
     def put(s):
         s = s.replace("{TEMP}", temp_tool(i) if "{TEMP}" in s else "").replace("{RANGES}", T.ranges_table(i)).replace("{LIMITS}", T.limits_table(i))
         s = s.replace("{TOOLS}", T.tools_table(i)).replace("{FACTS}", T.facts_table(i, VERSION[i])).replace("{QUESTIONS}", T.questions_table(i))
-        s = s.replace("{CHECKED}", T.CHECKED[i]).replace("{VERSION}", VERSION[i])
+        s = s.replace("{CHECKED}", T.CHECKED[i]).replace("{DRILLS}", T.drills_table(i)).replace("{SEC}", ("/SECURITY_report.html", "/SECURITY_report_pl.html")[i]).replace("{VERSION}", VERSION[i])
         return re.sub(r"\{P:([^}]+)\}", lambda m: link(m.group(1), i), s)
 
     title, h1, desc, tag, quick = (put(P[k][i]) for k in ("title", "h1", "desc", "tagline", "quick"))
@@ -103,7 +105,7 @@ def page(slug, i):
     main = {"@context": "https://schema.org", "@type": "AboutPage" if P["kind"] == "facts" else "TechArticle", "headline": h1, "description": html.unescape(desc), "url": here,
             "datePublished": BORN, "dateModified": STAMP, "inLanguage": lang, "isAccessibleForFree": True, "image": f'{SITE}/assets/images/og/answer-{CARD[P["kind"]]}-{lang}.png',
             "author": author, "publisher": publisher}
-    main["mainEntity" if P["kind"] == "facts" else "mentions"] = SOFTWARE
+    main[{"facts": "mainEntity", "tested": "about"}.get(P["kind"], "mentions")] = SOFTWARE
     ld = [main, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": steps},
           {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": plain(a)}} for q, a in faq]}]
     if P["kind"] == "tool":

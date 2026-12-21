@@ -49,8 +49,8 @@ def home(lang, fresh):
          ("What PC Workman has learned: temperature ranges for every kind of load", "Czego PC Workman się nauczył: zakresy temperatur dla każdego obciążenia")),
         ("upgrade-readiness", "upgrade-readiness/upgrade-readiness", 1095, 520,
          ("Will this part fit?", "Czy ta część będzie pasować?"),
-         ("Type the part before you buy it. The answer is short: it fits, it needs a BIOS update, or it is the wrong socket. 264 processors and 147 graphics cards, checked without the internet.",
-          "Wpisz część, zanim ją kupisz. Odpowiedź jest krótka: pasuje, wymaga aktualizacji BIOS-u albo to zła podstawka. 264 procesory i 147 kart graficznych, sprawdzane bez internetu."),
+         ("Type the part before you buy it. The answer is short: it fits, it needs a BIOS update, or it is the wrong socket. 345 processors and 175 graphics cards, checked without the internet.",
+          "Wpisz część, zanim ją kupisz. Odpowiedź jest krótka: pasuje, wymaga aktualizacji BIOS-u albo to zła podstawka. 345 procesorów i 175 kart graficznych, sprawdzane bez internetu."),
          ("Upgrade Readiness: type a part and see whether it fits", "Upgrade Readiness: wpisz część i sprawdź, czy pasuje")))):
         src = f"{F}/{img}-{lang}"
         rows += f'''
@@ -76,7 +76,7 @@ def home(lang, fresh):
           "Asystent działa na twoim komputerze. Bez konta, bez klucza API i bez modelu w chmurze."))))
 
     layers = "".join(f"<li><b>{t(*a)}</b> {t(*b)}</li>" for a, b in (
-        (("Understands the question.", "Rozumie pytanie."), ("244 intents in Polish and English: 119 in a trained classifier, the rest by rules.", "244 intencje po polsku i angielsku: 119 w wytrenowanym klasyfikatorze, reszta z reguł.")),
+        (("Understands the question.", "Rozumie pytanie."), ("335 kinds of question in Polish and English, through written rules and a small classifier trained for this job.", "335 rodzajów pytań po polsku i angielsku, z pisanych reguł i małego klasyfikatora wytrenowanego do tego zadania.")),
         (("Checks what the PC is doing.", "Sprawdza, co robi komputer."), ("A game, work or idle.", "Gra, praca czy spoczynek.")),
         (("Reads live values.", "Czyta wartości na żywo."), ("Temperatures, load, memory and processes.", "Temperatury, obciążenie, pamięć i procesy.")),
         (("Compares with history.", "Porównuje z historią."), ("This session, earlier anomalies and the range learned on this PC.", "Ta sesja, wcześniejsze anomalie i zakres wyuczony na tym komputerze.")),
@@ -91,9 +91,9 @@ def home(lang, fresh):
         ("hwmonitor", "HWMonitor", ("tiny, instant, wide sensor support", "malutki, natychmiastowy, szerokie wsparcie czujników"), ("the same readings with an explanation and history", "te same odczyty z wyjaśnieniem i historią"))))
 
     rel = "".join(f'<li><a href="{u}"><b>{v}</b> {t(*x)}</a></li>' for v, u, x in (
+        ("2.0.0", feat("pc-workman-2-0"), ("It tells you why: the largest step so far, with a way back from every change", "Mówi dlaczego: największy krok do tej pory, z drogą powrotną z każdej zmiany")),
         ("1.9.8", f"/blog/pc-workman-1-9-8-what-it-learned/{ix}", ("What it learned: your day, your games and your normal in one panel", "Czego się nauczył: twój dzień, gry i twoja norma w jednym panelu")),
-        ("1.9.7", f"/blog/pc-workman-1-9-7-know-your-pc/{ix}", ("Know Your PC: one health score, and parts read from their numbers", "Know Your PC: jedna ocena zdrowia i części odczytane z numerów")),
-        ("1.9.3", feat("cleanup"), ("Cleanup 2.0 and stability tests with a verdict", "Oczyszczanie 2.0 i testy stabilności z werdyktem"))))
+        ("1.9.7", f"/blog/pc-workman-1-9-7-know-your-pc/{ix}", ("Know Your PC: one health score, and parts read from their numbers", "Know Your PC: jedna ocena zdrowia i części odczytane z numerów"))))
 
     return f'''<!-- HOME:START (written by scripts/home_page.py from scripts/home_sections.py, do not edit here) -->
         <section id="fix-now" class="fixnow-section">
@@ -137,7 +137,7 @@ def home(lang, fresh):
                     </div>
                     <div class="hp-get">
                         <strong>{t("Check your own PC", "Sprawdź swój komputer")}</strong>
-                        <a href="/download/{ix}" class="cta-button primary"><span class="cta-icon-shape"></span>{t("Download v1.9.8, free", "Pobierz v1.9.8 za darmo")}</a>
+                        <a href="/download/{ix}" class="cta-button primary"><span class="cta-icon-shape"></span>{t("Download v2.0.0, free", "Pobierz v2.0.0 za darmo")}</a>
                         <p>{t("Microsoft Store or ZIP. Windows 10 and 11, about 100 MB, no account.", "Microsoft Store albo ZIP. Windows 10 i 11, około 100 MB, bez konta.")}</p>
                         <a class="hp-more" href="/SECURITY_report{"_pl" if pl else ""}.html">{t("Is it safe? Check it yourself", "Czy to bezpieczne? Sprawdź sam")} &rarr;</a>
                     </div>
@@ -210,8 +210,8 @@ def home(lang, fresh):
 
 FAQ = (
     (("What can I ask hck_GPT?", "O co mogę zapytać hck_GPT?"),
-     ("Anything about this PC, in Polish or English: why it is slow, what is loading the processor, whether a temperature is fine, what to upgrade. It recognises 244 kinds of question and reads the answer from your PC and its history. For open questions you can add a local Ollama model. No cloud and no API key.",
-      "O wszystko, co dotyczy tego komputera, po polsku albo po angielsku: czemu działa wolno, co obciąża procesor, czy temperatura jest w porządku, co warto wymienić. Rozpoznaje 244 rodzaje pytań i czyta odpowiedź z twojego komputera i jego historii. Do pytań otwartych możesz dołożyć lokalny model Ollama. Bez chmury i bez klucza API.")),
+     ("Anything about this PC, in Polish or English: why it is slow, what is loading the processor, whether a temperature is fine, what to upgrade. It has its own answer to 335 kinds of question and reads the answer from your PC and its history. For open questions you can add a local Ollama model. No cloud and no API key.",
+      "O wszystko, co dotyczy tego komputera, po polsku albo po angielsku: czemu działa wolno, co obciąża procesor, czy temperatura jest w porządku, co warto wymienić. Ma własną odpowiedź na 335 rodzajów pytań i czyta odpowiedź z twojego komputera i jego historii. Do pytań otwartych możesz dołożyć lokalny model Ollama. Bez chmury i bez klucza API.")),
     (("What exactly does TURBO do?", "Co dokładnie robi TURBO?"),
      ("Four things, and you choose which: frees memory (with your exclusions), switches to a faster power plan, stops services you do not need (Gaming, Economy or your own list) and calms idle background programs. All of it can be undone, and anti-cheat processes are never suspended or trimmed.",
       "Cztery rzeczy, a ty wybierasz które: zwalnia pamięć (z twoimi wyjątkami), włącza szybszy plan zasilania, zatrzymuje zbędne usługi (Gaming, Economy albo własna lista) i uspokaja bezczynne programy w tle. Wszystko da się cofnąć, a procesów anty-cheat nigdy nie zawiesza ani nie przycina.")),

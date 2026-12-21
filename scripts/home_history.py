@@ -3,7 +3,7 @@ and the time travel through the making of PC Workman, from before the first comm
 
 Sources, so nothing here is written from memory: CHANGELOG.md (versions, numbers), the repository dates on GitHub,
 and the articles /blog/before-the-app/, /blog/fourteen-months/, /blog/from-taxi-to-developer/.
-Pictures: docs/assets/images/history/ (real windows of 1.5.0, 1.7.1, 1.8.0 and 1.9.8, title bars cut off)."""
+Pictures: docs/assets/images/history/ (real windows of 1.5.0, 1.7.1, 1.8.0, 1.9.8 and 2.0.0, title bars cut off; {l} = language)."""
 
 IMG = "/assets/images/history"
 
@@ -32,7 +32,27 @@ def gems(lang):
                     <a class="gm-c" href="{f("games")}">
                         <div class="gm-toast" aria-hidden="true"><b>{t("Good luck at the tournament!", "Powodzenia na turnieju!")}</b><span>{t("CS2 launched.", "CS2 uruchomione.")}</span></div>
                         <h3>{t("It says hello to your game", "Wita się z twoją grą")}</h3>
-                        <p>{t("313 games, and every one has its own greeting. Planet Zoo asks if you are breeding an albino today.", "313 gier i każda ma własne powitanie. Planet Zoo pyta, czy wyhodujesz dziś albinoska.")}</p>
+                        <p>{t("It knows 1,300 games, and many have a greeting of their own. Planet Zoo asks if you are breeding an albino today.", "Zna 1300 gier, a wiele z nich ma własne powitanie. Planet Zoo pyta, czy wyhodujesz dziś albinoska.")}</p>
+                    </a>
+                    <a class="gm-c" href="{f("hck-gpt")}">
+                        <div class="gm-term" aria-hidden="true"><i>{t("How much RAM does Opera take?", "Ile RAM-u bierze Opera?")}</i><i>{t("what about Discord?", "a Discord?")}</i><i>{t("why?", "czemu?")}</i><span class="ok">{t("can I close it?", "mogę go zamknąć?")}</span></div>
+                        <h3>{t("It knows what you were talking about", "Wie, o czym rozmawialiście")}</h3>
+                        <p>{t("One word is enough. Each short question belongs to the one before it, and after 20 minutes it lets the subject go.", "Wystarczy jedno słowo. Każde krótkie pytanie należy do poprzedniego, a po 20 minutach asystent odpuszcza temat.")}</p>
+                    </a>
+                    <a class="gm-c" href="{f("guides")}">
+                        <div class="gm-rec" aria-hidden="true"><b>{t("GUIDE: RAM", "PORADNIK: RAM")}</b><span><i>{t("checked by the program", "sprawdził program")}</i><i>7</i></span><span><i>{t("ticked by you", "odhaczone przez Ciebie")}</i><i>7</i></span><span><i>{t("to do", "do zrobienia")}</i><i>3</i></span><em>{t("my PC", "mój PC")}</em></div>
+                        <h3>{t("The guide has done part of the work", "Poradnik zrobił już część roboty")}</h3>
+                        <p>{t("It looks at your PC first and ticks the steps that are already fine. You start with what is left.", "Najpierw patrzy na Twój komputer i odhacza kroki, które są już w porządku. Zaczynasz od tego, co zostało.")}</p>
+                    </a>
+                    <a class="gm-c" href="{f("benchmark")}">
+                        <div class="gm-zero" aria-hidden="true"><b>0</b><span>{t("strangers to compare with", "obcych do porównania")}</span></div>
+                        <h3>{t("A benchmark that refuses to rank you", "Benchmark, który nie robi rankingu")}</h3>
+                        <p>{t("Your PC against itself from last month. If the new driver made it slower, you will read it here.", "Twój komputer kontra on sam sprzed miesiąca. Jeśli nowy sterownik go spowolnił, przeczytasz to tutaj.")}</p>
+                    </a>
+                    <a class="gm-c" href="{f("hck-gpt")}">
+                        <div class="gm-toast" aria-hidden="true"><b>{t("Give me a riddle", "Daj zagadkę")}</b><span>{t("How many processes run right now? A, B or C", "Ile procesów działa teraz? A, B czy C")}</span></div>
+                        <h3>{t("Ask it for a riddle", "Poproś go o zagadkę")}</h3>
+                        <p>{t("Made from the numbers of your own PC. You answer with one letter, and it tells you how close you were.", "Ułożoną z liczb Twojego własnego komputera. Odpowiadasz jedną literą, a on mówi, czy trafiłeś.")}</p>
                     </a>
                     <a class="gm-c" href="{f("overclock")}">
                         <div class="gm-zero" aria-hidden="true"><b>0</b><span>{t("settings written, ever", "zapisanych ustawień, nigdy")}</span></div>
@@ -67,6 +87,9 @@ VERSIONS = (
     ("1.9.8", "pcw-1-9-8", 1296, 640, ("29 November 2026", "29 listopada 2026"),
      ("The same idea, a different program: 1,003 tests, 313 games, 648 processes explained and an assistant that answers in two languages.",
       "Ten sam pomysł, inny program: 1003 testy, 313 gier, 648 opisanych procesów i asystent, który odpowiada w dwóch językach.")),
+    ("2.0.0", "pcw-2-0-0-{l}", 1296, 662, ("22 December 2026", "22 grudnia 2026"),
+     ("The largest step so far. The whole PC on one screen, guides that check their own steps, an answer to “why did it turn off?”, and a way back from every change. 1,900 tests, 1,300 games, 1,834 programs described.",
+      "Największy krok do tej pory. Cały komputer na jednym ekranie, poradniki, które same sprawdzają kroki, odpowiedź na „dlaczego się wyłączył?” i droga powrotna z każdej zmiany. 1900 testów, 1300 gier, 1834 opisane programy.")),
 )
 
 # kind: life (red), code (green), sign (yellow)
@@ -94,8 +117,8 @@ ACTS = (
          ("That is how the first version looked. Emoji everywhere, endless scrolling. It worked and I was proud of it for two weeks, until I used it like a normal person.",
           "Tak wyglądała pierwsza wersja. Wszędzie emoji i przewijanie bez końca. Działała i byłem z niej dumny przez dwa tygodnie, aż użyłem jej jak normalny człowiek.")),
         ("code", ("Autumn 2025", "Jesień 2025"), ("29 features nobody ever saw", "29 funkcji, których nikt nie zobaczył"),
-         ("Built and thrown away. 39,000 lines became 24,000. One of them drove the fans by itself: one bad curve can damage hardware, so I deleted it all. That is why the Fan Dashboard only plans today.",
-          "Zbudowane i wyrzucone. Z 39 000 linii zostało 24 000. Jedna z nich sama sterowała wentylatorami: zła krzywa może uszkodzić sprzęt, więc skasowałem całość. Dlatego Wentylatory dziś tylko planują.")),
+         ("Built and thrown away. 39,000 lines became 24,000. One of them drove the fans by itself: one bad curve can damage hardware, so I deleted it all. That is why the fan page came back as a planner, and why driving a fan is still off by default.",
+          "Zbudowane i wyrzucone. Z 39 000 linii zostało 24 000. Jedna z nich sama sterowała wentylatorami: zła krzywa może uszkodzić sprzęt, więc skasowałem całość. Dlatego Wentylatory wróciły jako planer, a samo sterowanie jest do dziś domyślnie wyłączone.")),
         ("code", ("27 October 2025", "27 października 2025"), ("PC Workman 1.0.0", "PC Workman 1.0.0"),
          ("The first entry in the changelog. The numbers on the screen were still made up, and the changelog says so.",
           "Pierwszy wpis w dzienniku zmian. Liczby na ekranie były jeszcze udawane i dziennik mówi o tym wprost.")),
@@ -119,7 +142,7 @@ ACTS = (
         ("sign", ("1 July 2026", "1 lipca 2026"), ("Microsoft Store", "Microsoft Store"),
          ("A year earlier this was the last line of a roadmap, written by someone who did not believe it.",
           "Rok wcześniej to była ostatnia linijka planu, napisana przez kogoś, kto w nią nie wierzył.")))),
-    (("Today", "Dziś"), "VII - XII 2026", "taxi", 700, 640,
+    (("Between shifts", "Między zmianami"), "VII - XII 2026", "taxi", 700, 640,
      ("3:37 in the taxi. The code came after.", "3:37 w taksówce. Kod był potem."), (
         ("life", ("28 July 2026", "28 lipca 2026"), ("Behind the wheel", "Za kierownicą"),
          ("A taxi in Radom, ten to twelve hours a day. The program gets what is left of the night.",
@@ -132,7 +155,24 @@ ACTS = (
           "Oczyszczanie napisane od nowa, jeden panel z tym, czego się nauczył, jedna ocena zdrowia komputera. Sześć wydań w dwa tygodnie.")),
         ("sign", ("1 December 2026", "1 grudnia 2026"), ("The train to Warsaw", "Pociąg do Warszawy"),
          ("My first contract as a junior developer, signed. I come home with a work laptop in my backpack, and in the evenings I sit down to PC Workman, as always.",
-          "Pierwsza umowa programisty, podpisana. Wracam z laptopem służbowym w plecaku, a wieczorami siadam do PC Workmana, jak zawsze.")),
+          "Pierwsza umowa programisty, podpisana. Wracam z laptopem służbowym w plecaku, a wieczorami siadam do PC Workmana, jak zawsze.")))),
+    (("Today: 2.0.0", "Dziś: 2.0.0"), "XII 2026", "two-zero-{l}", 670, 416,
+     ("2.0.0: a guide that has already checked half of its steps", "2.0.0: poradnik, który połowę kroków już sprawdził"), (
+        ("code", ("Early December 2026", "Początek grudnia 2026"), ("180 messages in six days", "180 wiadomości w sześć dni"),
+         ("I counted how often my own assistant spoke to me without being asked: 180 times in six days, once 47 times in a single day. In 2.0.0 it is about twenty a day, and the urgent ones always get through.",
+          "Policzyłem, ile razy mój własny asystent odezwał się do mnie bez pytania: 180 razy w sześć dni, a jednego dnia 47. W 2.0.0 to około dwudziestu dziennie, a pilne zawsze przechodzą.")),
+        ("code", ("8 December 2026", "8 grudnia 2026"), ("No small release", "Żadnego małego wydania"),
+         ("After six releases in two weeks I stop. The next version will not be another list of fixes. It will be the program I wanted at the beginning, the one that says why.",
+          "Po sześciu wydaniach w dwa tygodnie się zatrzymuję. Następna wersja nie będzie kolejną listą poprawek. Ma być programem, którego chciałem na początku: takim, który mówi dlaczego.")),
+        ("code", ("18 and 19 December 2026", "18 i 19 grudnia 2026"), ("Ten steps", "Dziesięć kroków"),
+         ("Monitoring, the guides, the benchmark, My PC: almost every page is built again. In one of the steps My PC loses its strong colours. I look at it and ask for them back. They are back.",
+          "Monitoring, poradniki, benchmark, Mój PC: prawie każda strona powstaje od nowa. W jednym z kroków Mój PC traci swoje mocne kolory. Patrzę na to i proszę, żeby wróciły. Wróciły.")),
+        ("sign", ("20 December 2026", "20 grudnia 2026"), ("Two computers to break", "Dwa komputery do psucia"),
+         ("Two clean copies of Windows, on virtual machines, run it day and night. They are there so that something can go wrong: I even cut the power in the middle, to see what comes back.",
+          "Dwie czyste kopie Windows na maszynach wirtualnych pracują z nim dzień i noc. Są po to, żeby coś mogło pójść źle: odcinam nawet prąd w środku pracy, żeby zobaczyć, co wróci.")),
+        ("sign", ("22 December 2026", "22 grudnia 2026"), ("PC Workman 2.0.0", "PC Workman 2.0.0"),
+         ('Exactly one year after the night with the toast and the energy drink. The largest step it has ever made: <a href="/features/pc-workman-2-0/">everything new, on one page</a>.',
+          'Dokładnie rok po nocy z tostami i energetykiem. Największy krok, jaki ten program zrobił: <a href="/features/pc-workman-2-0/index_pl.html">wszystkie nowości na jednej stronie</a>.')),
         ("life", ("22 December 2026", "22 grudnia 2026"), ("One year since that night", "Rok od tamtej nocy"),
          ('I opened the records and read what I did on the 22nd of every month in between. Some of the dates are empty. <a href="/blog/a-year-after-losing-my-job/">The twelve dates</a>.',
           'Otworzyłem zapisy i sprawdziłem, co robiłem 22. dnia każdego miesiąca po drodze. Niektóre daty są puste. <a href="/blog/a-year-after-losing-my-job/index_pl.html">Dwanaście dat</a>.')))),
@@ -147,14 +187,14 @@ def history(lang):
     radios = "".join(f'<input type="radio" name="ver" id="ver{k}" class="vr-r"{" checked" if k == last else ""}>' for k in range(len(VERSIONS)))
     stops = "".join(f'<label for="ver{k}"><b>{v[0]}</b><span>{v[4][i]}</span></label>' for k, v in enumerate(VERSIONS))
     shots = "".join(f'''
-                        <figure class="vr-s"><img src="{IMG}/{v[1]}.webp" width="{v[2]}" height="{v[3]}" alt="PC Workman {v[0]}, {v[4][i]}" loading="lazy" decoding="async"><figcaption>{v[5][i]}</figcaption></figure>''' for v in VERSIONS)
+                        <figure class="vr-s"><img src="{IMG}/{v[1].format(l=lang)}.webp" width="{v[2]}" height="{v[3]}" alt="PC Workman {v[0]}, {v[4][i]}" loading="lazy" decoding="async"><figcaption>{v[5][i]}</figcaption></figure>''' for v in VERSIONS)
     acts = ""
     for (title, years, img, w, h, alt, items) in ACTS:
         li = "".join(f'''
                             <li class="{k}"><time>{d[i]}</time><h4>{n[i]}</h4><p>{x[i]}</p></li>''' for k, d, n, x in items)
         acts += f'''
                     <div class="tv-act">
-                        <div class="tv-side"><div class="tv-pin"><span class="tv-y">{years}</span><h3>{title[i]}</h3><figure><img src="{IMG}/{img}.webp" width="{w}" height="{h}" alt="{alt[i]}" loading="lazy" decoding="async"><figcaption>{alt[i]}</figcaption></figure></div></div>
+                        <div class="tv-side"><div class="tv-pin"><span class="tv-y">{years}</span><h3>{title[i]}</h3><figure><img src="{IMG}/{img.format(l=lang)}.webp" width="{w}" height="{h}" alt="{alt[i]}" loading="lazy" decoding="async"><figcaption>{alt[i]}</figcaption></figure></div></div>
                         <ol class="tv-l">{li}
                         </ol>
                     </div>'''
@@ -176,7 +216,7 @@ def history(lang):
                 </div>
                 <div class="tv-end">
                     <p>{t("From October 2025 on, you can check every version in the changelog. The earlier dates are from my memory, and I would rather say so.", "Od października 2025 każdą wersję sprawdzisz w dzienniku zmian. Wcześniejsze daty mam z pamięci i wolę to napisać wprost.")}</p>
-                    <p><a class="hp-more" href="/blog/fourteen-months/{ix}">{t("Month by month, with the costs", "Miesiąc po miesiącu, razem z kosztami")} &rarr;</a><a class="hp-more" href="/blog/before-the-app/{ix}">{t("The shop that is gone", "Sklep, którego już nie ma")} &rarr;</a><a class="hp-more" href="/roadmap/{ix}">{t("What comes next: 2.0.0", "Co dalej: 2.0.0")} &rarr;</a></p>
+                    <p><a class="hp-more" href="/blog/fourteen-months/{ix}">{t("Month by month, with the costs", "Miesiąc po miesiącu, razem z kosztami")} &rarr;</a><a class="hp-more" href="/blog/before-the-app/{ix}">{t("The shop that is gone", "Sklep, którego już nie ma")} &rarr;</a><a class="hp-more" href="/roadmap/{ix}">{t("What comes next: 2.1", "Co dalej: 2.1")} &rarr;</a></p>
                 </div>
             </div>
         </section>'''

@@ -4,8 +4,14 @@ A page does not need an entry here: its title, description and headings are alwa
 Add words only when people describe the problem with words the page does not use."""
 
 EN = {
+    "features/benchmark": "benchmark pc test my computer score points performance test cinebench 3dmark alternative slower after driver update stress test compare results before after wydajnosc test komputera punkty wolniejszy po aktualizacji",
+    "features/guides": "optimization steps checklist ram cpu gpu ssd xmp step by step guide what to do first lista krokow optymalizacja komputera krok po kroku odhaczanie poradnik",
+    "features/my-pc": "my pc overview central panel everything in one place dashboard my computer specs health moj komputer przeglad wszystko w jednym miejscu panel",
+    "features/whats-changed": "what changed on my pc since yesterday new programs driver update history of changes worked yesterday slow today co sie zmienilo od wczoraj wczoraj dzialalo dzis wolno historia zmian",
+    "features/pc-workman-2-0": "2.0.0 new version what is new release notes changelog update celebration nowa wersja co nowego nowosci wydanie aktualizacja",
     "guides/is-my-temperature-normal": "is 80 degrees safe cpu 90c gpu hot spot junction temp checker calculator ssd nvme 70 idle gaming too hot overheating tjmax limit celsius laptop",
     "guides/best-free-tools-to-find-out-why-your-pc-is-slow": "best free software slow computer diagnose bottleneck open source tool program monitor hwinfo process explorer autoruns latencymon crystaldiskinfo comparison what to use",
+    "how-pc-workman-is-tested": "tests testing quality virtual machines vm hyper-v safe proven one developer solo risk undo crash power cut full disk release reliability",
     "what-is-pc-workman": "what is pc workman about facts version size license price who made it limits does not do legit safe free open source",
     "guides/do-i-need-a-copilot-pc": "copilot plus pc worth it requirements 40 tops 16gb 256gb recall studio effects live captions cocreator buy ai laptop or not upgrade wait local model",
     "guides/does-an-npu-save-battery": "npu battery life measure discharge rate mw powercfg batteryreport energy report laptop power draw watts studio effects copilot plus test",
@@ -94,6 +100,7 @@ EN = {
 PL = {
     "guides/is-my-temperature-normal": "czy 80 stopni to dużo procesor 90 karta graficzna hot spot junction kalkulator temperatur dysk ssd nvme 70 w grach przegrzewa się za gorący limit laptop",
     "guides/best-free-tools-to-find-out-why-your-pc-is-slow": "najlepszy darmowy program wolny komputer diagnoza wąskie gardło open source narzędzie hwinfo process explorer autoruns latencymon crystaldiskinfo porównanie czego użyć",
+    "how-pc-workman-is-tested": "testy jak testujemy maszyny wirtualne vm hyper-v bezpieczny sprawdzony jeden programista solo ryzyko cofanie undo awaria prąd pełny dysk wydanie jakość",
     "what-is-pc-workman": "co to jest pc workman informacje fakty wersja rozmiar licencja cena kto zrobił czego nie robi bezpieczny darmowy otwarty kod",
     "guides/amd-driver-timeout": "przekroczono limit czasu sterownika radeon adrenalin czarny ekran gra się wyłącza karta amd",
     "guides/are-pc-cleaners-safe": "ccleaner czyszczenie rejestru bezpieczne śmieci optymalizator oszustwo przyspieszacz ram",
