@@ -13,6 +13,7 @@ import tkinter as tk
 from tkinter import messagebox
 
 from utils.fonts import UI as _BODY, MONO as _MONO
+from utils.win_tools import win_tool
 
 BG = "#0a0e14"
 PANEL = "#0f141c"
@@ -99,7 +100,8 @@ class DuplicatesWindow:
         mid = tk.Frame(self.w, bg=BG)
         mid.pack(fill="both", expand=True, padx=14)
         self.cv = tk.Canvas(mid, bg=BG, highlightthickness=0)
-        sb = tk.Scrollbar(mid, orient="vertical", command=self.cv.yview)
+        from ui.components.slim_scroll import SlimScroll
+        sb = SlimScroll(mid, self.cv.yview, bg=self.cv.cget("bg"))
         self.body = tk.Frame(self.cv, bg=BG)
         win = self.cv.create_window((0, 0), window=self.body, anchor="nw")
         self.cv.bind("<Configure>", lambda e=None: self.cv.itemconfigure(win, width=e.width if e is not None else self.cv.winfo_width()))
@@ -214,7 +216,7 @@ class DuplicatesWindow:
     def _show(self, path):
         try:
             import subprocess
-            subprocess.Popen(["explorer", "/select,", path])
+            subprocess.Popen([win_tool("explorer"), "/select,", path])
         except Exception:
             pass
 
@@ -249,7 +251,13 @@ class DuplicatesWindow:
                 parent=self.w):
             return
         from core.cleanup import to_recycle_bin
-        done = to_recycle_bin([p for p, _s in ch])
+        # the list may be hours old: look at every file once more
+        picked = {p for p, _s in ch}
+        ready = [p for g in self.result["groups"]
+                 for p in self.dup.still_safe(g, [f["path"] for f in g["files"] if f["path"] in picked])]
+        done = to_recycle_bin(ready)
+        total = sum(s for p, s in ch if not os.path.exists(p))
+        left = len(ch) - done
         try:
             from core.opt_receipts import record as _receipt
             _receipt("Duplicates to Recycle Bin", detail=f"{done} files, {_size(total)}")
@@ -262,8 +270,12 @@ class DuplicatesWindow:
         self.result["groups"] = [g for g in self.result["groups"] if len(g["files"]) > 1]
         self.ticked -= gone
         self._draw()
-        self.status.config(text=_t(f"✓ {len(gone)} kopii w Koszu ({_size(total)}).",
-                                   f"✓ {len(gone)} copies in the Recycle Bin ({_size(total)})."), fg=GREEN)
+        text = _t(f"✓ {len(gone)} kopii w Koszu ({_size(total)}).",
+                  f"✓ {len(gone)} copies in the Recycle Bin ({_size(total)}).")
+        if left > 0:
+            text += _t(f" Zostawione, bo zmieniły się od skanu albo są w użyciu: {left}.",
+                       f" Left alone, changed since the scan or in use: {left}.")
+        self.status.config(text=text, fg=GREEN)
 
     def _alive(self):
         try:

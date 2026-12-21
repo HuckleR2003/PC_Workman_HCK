@@ -1,18 +1,17 @@
 """
-ui/pages/monitoring_known.py - "What I know about this PC" on the Monitoring page (2026-11-28).
+ui/pages/monitoring_known.py - the cards of the learned panel (2026-11-28, refreshed 2026-12-18).
 
-Marcin: the program should show much more of what it learned. The page
-showed one thing (temperature per workload) while the recorded data held
-five more answers, computed in core/learned_profile.py:
+Marcin: the program should show much more of what it learned. Computed in
+core/learned_profile.py and core/monitor_facts.py, drawn here:
 
-    1. Your typical day     hours x weekdays, hours a day, usual sleep
-    2. Normal per workload  CPU / RAM / GPU and temperatures, what is unseen
-    3. Your games           sessions, time, load, temperature, what holds it back
-    4. Always running       programs seen on most days, and the new ones
-    5. Stability, changes   sleeps, sudden shutdowns, Windows and driver changes
+    Your typical day     hours x weekdays, hours a day, usual sleep
+    Today                beside it: today against a usual day
+    Your games           sessions, time, load, temperature, what holds it back
+    Always running       the programs seen on most days; all of them in a
+                         window (ui/components/daily_window.py)
 
-Everything is read on a worker thread (ui/bg.py); each card says where its
-numbers come from and over how many days.
+Stability has its own file (monitoring_stability.py), the normal of each
+workload sits in the learning centre (monitoring_learn.py).
 """
 from __future__ import annotations
 
@@ -36,9 +35,7 @@ OK_C = "#22c55e"
 WARN_C = "#f59e0b"
 BAD_C = "#ef4444"
 GRID0 = "#111827"
-
-_WORKLOAD_DEFAULT = {"idle": "Idle", "light": "Light", "medium": "Medium", "heavy": "Heavy", "gaming": "Gaming"}
-
+ROWS = ("#0d121b", "#161e2b")
 
 def _hm(hours) -> str:
     if hours is None:
@@ -60,68 +57,13 @@ def _minutes(m) -> str:
     return _t("monitoring.known.min", default="{m} min", m=int(m))
 
 
-def build_known_section(parent):
-    """The section frame; filled when the worker thread returns."""
-    section = tk.Frame(parent, bg=PANEL)
-    section.pack(fill="x", padx=15, pady=(0, 8))
-    tk.Frame(section, bg=ACCENT, height=2).pack(fill="x")
-    hdr = tk.Frame(section, bg=PANEL)
-    hdr.pack(fill="x", padx=14, pady=(10, 2))
-    tk.Label(hdr, text="🔎", font=(_BODY, 13), bg=PANEL).pack(side="left")
-    tk.Label(hdr, text=" " + _t("monitoring.known.header", default="WHAT I KNOW ABOUT THIS PC"),
-             font=(_HDR, 13, "bold"), bg=PANEL, fg="#a5f3fc").pack(side="left")
-    tk.Label(section, text=_t("monitoring.known.sub",
-                              default="Read from what PC Workman recorded on this PC: minutes, game sessions, "
-                                      "processes and the Windows log. Each card says over how many days."),
-             font=(_BODY, 8), bg=PANEL, fg=MUTED, anchor="w", justify="left",
-             wraplength=900).pack(fill="x", padx=14, pady=(0, 6))
-    body = tk.Frame(section, bg=PANEL)
-    body.pack(fill="x", padx=12, pady=(0, 10))
-    loading = tk.Label(body, text=_t("monitoring.ui.collecting", default="Collecting data…"),
-                       font=(_BODY, 9), bg=PANEL, fg=DIM)
-    loading.pack(anchor="w", padx=4, pady=8)
-
-    def _work():
-        from core.learned_profile import collect
-        return collect()
-
-    def _done(data):
-        try:
-            if not body.winfo_exists():
-                return
-        except Exception:
-            return
-        try:
-            loading.destroy()
-        except Exception:
-            pass
-        render(body, data or {})
-
-    try:
-        from ui import bg as _bg_ui
-        _bg_ui.run(section, _work, _done, name="known-pc")
-    except Exception:
-        _done(_work())
-    return section
-
-
 def render(body, data: dict) -> None:
-    """Draw the five cards (also used by tests with made-up data)."""
+    """The cards one under the other (the tests draw them with made-up data)."""
     if not data:
         tk.Label(body, text=_t("monitoring.known.empty", default="Nothing recorded yet. Give it a day."),
                  font=(_BODY, 9), bg=PANEL, fg=DIM).pack(anchor="w", padx=4, pady=8)
         return
-    _rhythm_card(body, data.get("rhythm") or {})
-    row = tk.Frame(body, bg=PANEL)
-    row.pack(fill="x")
-    row.grid_columnconfigure(0, weight=1, uniform="k")
-    row.grid_columnconfigure(1, weight=1, uniform="k")
-    left = tk.Frame(row, bg=PANEL)
-    left.grid(row=0, column=0, sticky="nsew", padx=(0, 6))
-    right = tk.Frame(row, bg=PANEL)
-    right.grid(row=0, column=1, sticky="nsew", padx=(6, 0))
-    _norms_card(left, data.get("norms") or {})
-    _stability_card(right, data.get("stability") or {})
+    day_view(body, data.get("rhythm") or {}, data.get("today") or {})
     _games_card(body, data.get("games") or [])
     _programs_card(body, data.get("programs") or {})
 
@@ -139,8 +81,8 @@ def _card(parent, title: str, note: str = "") -> tk.Frame:
     return inner
 
 
-def _line(parent, text, fg=TEXT, font=None, pady=(2, 0)):
-    lb = tk.Label(parent, text=text, font=font or (_BODY, 9), bg=CARD, fg=fg, anchor="w",
+def _line(parent, text, fg=TEXT, font=None, pady=(2, 0), bg=CARD):
+    lb = tk.Label(parent, text=text, font=font or (_BODY, 9), bg=bg, fg=fg, anchor="w",
                   justify="left", wraplength=400)
     lb.pack(fill="x", pady=pady)
     try:
@@ -186,9 +128,83 @@ def _rhythm_card(parent, r: dict) -> None:
             v = grid[d][hr]
             x = left_w + hr * (cell + gap)
             cv.create_rectangle(x, y, x + cell, y + cell, outline="", fill=_heat(v / peak if v else 0.0))
-    _line(inner, _t("monitoring.known.rhythm_legend",
-                    default="Each square is one hour of one weekday; the brighter, the more minutes the PC was on then."),
-          DIM, (_BODY, 7), (4, 0))
+    legend = _t("monitoring.known.rhythm_legend",
+                default="Each square is one hour of one weekday; the brighter, the more minutes the PC was on then.")
+    foot = _line(inner, legend, DIM, (_BODY, 8), (4, 0))
+
+    def _hover(e=None):
+        d = hr = -1
+        if e is not None and e.x >= left_w and e.y >= top_h:
+            hr, d = int((e.x - left_w) // (cell + gap)), int((e.y - top_h) // (cell + gap))
+        cv.delete("hot")
+        if not (0 <= d < 7 and 0 <= hr < 24):
+            foot.config(text=legend, fg=DIM)
+            return
+        x, y = left_w + hr * (cell + gap), top_h + d * (cell + gap)
+        cv.create_rectangle(x, y, x + cell - 1, y + cell - 1, outline="#f8fafc", tags="hot")
+        foot.config(text=_t("monitoring.known.rhythm_cell", default="{d} {h}:00 - {h}:59: {m} with the PC on", d=names[d],
+                            h=f"{hr:02d}", m=_minutes(grid[d][hr])), fg=TEXT)
+    cv.bind("<Motion>", _hover)
+    cv.bind("<Leave>", lambda e=None: _hover(None))
+
+
+def day_view(parent, rhythm: dict, today: dict) -> None:
+    """The typical day, and in the room beside it today against a usual one."""
+    from ui.pages.monitoring_deck import side_by_side
+    box = tk.Frame(parent, bg=PANEL)
+    box.pack(fill="x")
+    left, right = tk.Frame(box, bg=PANEL), tk.Frame(box, bg=PANEL)
+    side_by_side(box, left, right, stretch=False, at=900)
+    _rhythm_card(left, rhythm)
+    _today_card(right, today)
+
+
+def _today_card(parent, d: dict) -> None:
+    """Today against a usual day: a bar for today, a notch for the usual one."""
+    inner = _card(parent, _t("monitoring.known.today_title", default="TODAY AGAINST A USUAL DAY"),
+                  _t("monitoring.known.last_days", default="last {n} days with records", n=d.get("days", 0))
+                  if d.get("days") else "")
+    parts = d.get("parts") or {}
+    if not parts:
+        _line(inner, _t("monitoring.known.today_empty", default="Nothing recorded today yet."), DIM)
+        return
+    usual_h = d.get("usual_hours")
+    rows = [(_t("monitoring.known.today_on", default="PC on"), d["hours"], usual_h,
+             max(usual_h * 1.5, d["hours"]) if usual_h else 24.0, "#a5b4fc", " h")]
+    for key, name, col in (("cpu", "CPU", "#3b82f6"), ("ram", "RAM", "#fbbf24"), ("gpu", "GPU", "#10b981")):
+        if key in parts:
+            rows.append((name, parts[key][0], parts[key][1], 100.0, col, "%"))
+    for name, v, usual, top, col, unit in rows:
+        _against(inner, name, v, usual, top, col, unit)
+    pk = d.get("peak") or {}
+    if pk:
+        load, part = max((pk.get("gpu") or 0, "GPU"), (pk.get("cpu") or 0, "CPU"))
+        _line(inner, _t("monitoring.known.today_peak", default="Hardest hour: {h}, {p} {v}% on average.",
+                        h=f"{datetime.fromtimestamp(pk['ts']):%H:00}", p=part, v=f"{load:.0f}")
+              + (f" {pk['who']}." if pk.get("who") else ""), "#c4cfdf", (_BODY, 9), (10, 0))
+
+
+def _against(inner, name, v, usual, top, col, unit) -> None:
+    line = tk.Frame(inner, bg=CARD)
+    line.pack(fill="x", pady=(6, 0))
+    nd = 1 if unit == " h" else 0
+    tk.Label(line, text=name, font=(_BODY, 9), bg=CARD, fg=MUTED).pack(side="left")
+    tk.Label(line, text=_num(v, unit, nd), font=(_HDR, 11, "bold"), bg=CARD, fg=TEXT).pack(side="right")
+    if usual is not None:
+        tk.Label(line, text=_t("monitoring.known.today_usual", default="usually {v}", v=_num(usual, unit, nd)),
+                 font=(_BODY, 8), bg=CARD, fg=DIM).pack(side="right", padx=(0, 8))
+    bar = tk.Canvas(inner, height=10, width=120, bg=CARD, highlightthickness=0)
+    bar.pack(fill="x", pady=(2, 0))
+
+    def draw(e=None):
+        bar.delete("all")
+        w = max(bar.winfo_width(), 20)
+        bar.create_rectangle(0, 3, w, 8, fill="#1b2230", outline="")
+        bar.create_rectangle(0, 3, max(2, w * min(1.0, v / top)), 8, fill=col, outline="")
+        if usual is not None:
+            x = min(w - 2, w * min(1.0, usual / top))
+            bar.create_rectangle(x - 1, 0, x + 1, 10, fill="#f8fafc", outline="")
+    bar.bind("<Configure>", draw)
 
 
 def _heat(k: float) -> str:
@@ -207,43 +223,21 @@ def _is_pl() -> bool:
         return False
 
 
-# ── 2. normal per workload ────────────────────────────────────────────────────
-def _norms_card(parent, norms: dict) -> None:
-    inner = _card(parent, _t("monitoring.known.norms_title", default="NORMAL FOR EACH WORKLOAD"),
-                  _t("monitoring.known.last_30", default="last 30 days"))
-    head = tk.Frame(inner, bg=CARD)
-    head.pack(fill="x")
-    cols = [("", 10), (_t("monitoring.known.col_time", default="time"), 12), ("CPU", 6), ("RAM", 6), ("GPU", 6),
-            (_t("monitoring.known.col_gpu_temp", default="GPU °C"), 9)]
-    for txt, wd in cols:
-        tk.Label(head, text=txt, font=(_MONO, 7, "bold"), bg=CARD, fg=DIM, width=wd, anchor="w").pack(side="left")
-    unseen = []
-    for wk in ("idle", "light", "medium", "heavy", "gaming"):
-        n = norms.get(wk) or {}
-        name = _t(f"monitoring.learn.bucket.{wk}", default=_WORKLOAD_DEFAULT[wk])
-        if not n.get("minutes"):
-            unseen.append(name)
-            continue
-        row = tk.Frame(inner, bg=CARD)
-        row.pack(fill="x")
-        temp = (f"{_num(n.get('gpu_temp'))}/{_num(n.get('gpu_temp_max'))}" if n.get("gpu_temp") is not None else "--")
-        vals = [(name, 10, TEXT), (_minutes(n["minutes"]), 12, MUTED), (_num(n.get("cpu"), "%"), 6, "#60a5fa"),
-                (_num(n.get("ram"), "%"), 6, "#fbbf24"), (_num(n.get("gpu"), "%"), 6, "#34d399"), (temp, 9, "#fb923c")]
-        for txt, wd, fg in vals:
-            tk.Label(row, text=txt, font=(_MONO, 8), bg=CARD, fg=fg, width=wd, anchor="w").pack(side="left")
-    _line(inner, _t("monitoring.known.norms_note",
-                    default="Average of the minutes in each workload; GPU °C is average / highest. A minute of a detected game counts as gaming."),
-          DIM, (_BODY, 7), (6, 0))
-    if unseen:
-        _line(inner, _t("monitoring.known.unseen", default="Not seen yet: {l}.", l=", ".join(unseen)), WARN_C, (_BODY, 8))
-
-
-# ── 3. games ──────────────────────────────────────────────────────────────────
+# ── 2. games ──────────────────────────────────────────────────────────────────
 _HELD = {"ram": ("monitoring.known.held_ram", "the memory (RAM over 85% on average)", BAD_C),
          "gpu": ("monitoring.known.held_gpu", "the graphics card (over 90% on average)", WARN_C),
          "cpu": ("monitoring.known.held_cpu", "the processor (over 85% on average)", WARN_C),
          "none": ("monitoring.known.held_none", "nothing, there is room to spare", OK_C),
          "unknown": ("monitoring.known.held_unknown", "not measured", DIM)}
+# measured in the game itself, every few seconds (core/game_verdict.py)
+_HELD_PLAY = {"ram": ("monitoring.known.play_ram", "memory (RAM)", BAD_C),
+              "vram": ("monitoring.known.play_vram", "the card's memory (VRAM)", WARN_C),
+              "gpu": ("monitoring.known.play_gpu", "the graphics card, as it should be", OK_C),
+              "cpu": ("monitoring.known.play_cpu", "the processor", WARN_C),
+              "heat": ("monitoring.known.play_heat", "heat", BAD_C),
+              "cap": ("monitoring.known.play_cap", "a frame limit, not the hardware", OK_C),
+              "mixed": ("monitoring.known.play_mixed", "sometimes the card, sometimes the processor", OK_C),
+              "none": _HELD["none"]}
 
 
 def _games_card(parent, games: list) -> None:
@@ -252,77 +246,85 @@ def _games_card(parent, games: list) -> None:
     if not games:
         _line(inner, _t("monitoring.known.games_empty", default="No game sessions recorded yet."), DIM)
         return
-    for g in games[:8]:
-        row = tk.Frame(inner, bg=CARD)
-        row.pack(fill="x", pady=(4, 0))
-        tk.Label(row, text=g["name"], font=(_BODY, 9, "bold"), bg=CARD, fg=TEXT, anchor="w").pack(side="left")
+    for i, g in enumerate(games[:8]):
+        base = ROWS[i % 2]          # every other game on a lighter ground
+        box = tk.Frame(inner, bg=base)
+        box.pack(fill="x")
+        cell = tk.Frame(box, bg=base)
+        cell.pack(fill="x", padx=10, pady=6)
+        row = tk.Frame(cell, bg=base)
+        row.pack(fill="x")
+        tk.Label(row, text=g["name"], font=(_BODY, 10, "bold"), bg=base, fg=TEXT, anchor="w").pack(side="left")
         tk.Label(row, text="  " + _t("monitoring.known.game_time", default="{s} sessions · {t}",
                                      s=g["sessions"], t=_minutes(g["minutes"])),
-                 font=(_BODY, 8), bg=CARD, fg=MUTED).pack(side="left")
-        key, default, col = _HELD.get(g.get("held_back", "unknown"), _HELD["unknown"])
+                 font=(_BODY, 8), bg=base, fg=MUTED).pack(side="left")
+        key, default, col = (_HELD_PLAY if g.get("held_from") == "play" else _HELD).get(
+            g.get("held_back", "unknown"), _HELD["unknown"])
         stats = _t("monitoring.known.game_stats",
                    default="RAM {r} (peak {rp}) · GPU {g} · CPU {c} · GPU {t} (max {tm})",
                    r=_num(g.get("ram"), "%"), rp=_num(g.get("ram_peak"), "%"), g=_num(g.get("gpu"), "%"),
                    c=_num(g.get("cpu"), "%"), t=_num(g.get("gpu_temp"), " °C"), tm=_num(g.get("gpu_temp_max"), " °C"))
-        _line(inner, stats, "#9fb1c7", (_MONO, 8), (0, 0))
-        _line(inner, _t("monitoring.known.held_by", default="Held back by: {x}", x=_t(key, default=default)), col,
-              (_BODY, 8), (0, 2))
+        _line(cell, stats, "#9fb1c7", (_MONO, 8), (1, 0), base)
+        _line(cell, _t("monitoring.known.held_by", default="Held back by: {x}", x=_t(key, default=default)), col,
+              (_BODY, 8), (0, 0), base)
 
 
-# ── 4. always running ─────────────────────────────────────────────────────────
-def _programs_card(parent, p: dict) -> None:
+# ── 3. always running ─────────────────────────────────────────────────────────
+def _programs_card(parent, p: dict, app=None) -> None:
+    """The heaviest few in two columns; the whole list is in its window."""
     inner = _card(parent, _t("monitoring.known.progs_title", default="ALWAYS RUNNING"),
                   _t("monitoring.known.last_days", default="last {n} days with records", n=p.get("days", 0)))
     daily = p.get("daily") or []
     if not daily:
         _line(inner, _t("monitoring.known.progs_empty", default="Not enough days recorded yet."), DIM)
-    else:
-        _line(inner, _t("monitoring.known.progs_line",
-                        default="Programs seen on most days (Windows itself and games left out), with what each process usually takes:"),
-              MUTED, (_BODY, 8))
-        for r in daily:
-            row = tk.Frame(inner, bg=CARD)
-            row.pack(fill="x")
-            tk.Label(row, text=r["name"][:34], font=(_BODY, 9), bg=CARD, fg=TEXT, width=34, anchor="w").pack(side="left")
-            tk.Label(row, text=_t("monitoring.known.prog_days", default="{d} days", d=r["days"]), font=(_MONO, 8),
-                     bg=CARD, fg=MUTED, width=9, anchor="w").pack(side="left")
-            tk.Label(row, text=f"RAM {r['ram_mb']} MB", font=(_MONO, 8), bg=CARD, fg="#fbbf24", width=13,
-                     anchor="w").pack(side="left")
-            tk.Label(row, text=f"CPU {r['cpu']:.1f}%", font=(_MONO, 8), bg=CARD, fg="#60a5fa", anchor="w").pack(side="left")
+        return
+    _line(inner, _t("monitoring.known.progs_line",
+                    default="Programs seen on most days (Windows itself and games left out), with what each process usually takes:"),
+          MUTED, (_BODY, 8))
+    grid = tk.Frame(inner, bg=CARD)
+    grid.pack(fill="x", pady=(4, 0))
+    for c in (0, 1):
+        grid.grid_columnconfigure(c, weight=1, uniform="pr")
+    top = daily[:8]
+    most = max(r["ram_mb"] for r in top) or 1
+    half = (len(top) + 1) // 2
+    for i, r in enumerate(top):
+        _program_row(grid, r, i % half, i // half, r["ram_mb"] / most, app)
+
+    def more(e=None):
+        from ui.components.daily_window import open_daily
+        open_daily(inner.winfo_toplevel(), p, app)
+    foot = tk.Frame(inner, bg=CARD)
+    foot.pack(fill="x", pady=(8, 0))
+    go = tk.Label(foot, text=_t("monitoring.known.progs_more", default="All {n} with details",
+                                n=len(p.get("all") or daily)) + "  ›",
+                  font=(_BODY, 9, "bold"), bg="#1d1b3a", fg="#c7d2fe", padx=14, pady=5, cursor="hand2")
+    go.pack(side="right")
+    go.bind("<Button-1>", more)
+    go.bind("<Enter>", lambda e=None: go.config(bg="#312e81"))
+    go.bind("<Leave>", lambda e=None: go.config(bg="#1d1b3a"))
+    left = tk.Frame(foot, bg=CARD)
+    left.pack(side="left", fill="x", expand=True)
     new = p.get("new") or []
     if new:
-        _line(inner, _t("monitoring.known.progs_new", default="New this week: {l}.",
-                        l=", ".join(n["name"] for n in new)), WARN_C, (_BODY, 8), (6, 0))
-    elif daily:
-        _line(inner, _t("monitoring.known.progs_no_new", default="Nothing new started running this week."),
-              DIM, (_BODY, 8), (6, 0))
+        _line(left, _t("monitoring.known.progs_new", default="New this week: {l}.", l=", ".join(n["name"] for n in new)),
+              WARN_C, (_BODY, 8))
+    else:
+        _line(left, _t("monitoring.known.progs_no_new", default="Nothing new started running this week."), DIM, (_BODY, 8))
 
 
-# ── 5. stability and changes ──────────────────────────────────────────────────
-def _stability_card(parent, s: dict) -> None:
-    inner = _card(parent, _t("monitoring.known.stab_title", default="STABILITY AND CHANGES"),
-                  _t("monitoring.known.last_n", default="last {n} days", n=s.get("days", 14)))
-    if "error" in s:
-        _line(inner, _t("monitoring.known.stab_empty", default="The Windows log could not be read."), DIM)
-        return
-    _line(inner, _t("monitoring.known.stab_sleep", default="Sleeps: {n} ({h} h asleep). Normal shutdowns: {o}.",
-                    n=s.get("sleeps", 0), h=_num(s.get("sleep_hours"), "", 0), o=s.get("offs", 0)))
-    crashes = s.get("crashes") or []
-    if crashes:
-        when = ", ".join(datetime.fromtimestamp(ts).strftime("%d.%m %H:%M") for ts in crashes[-6:])
-        _line(inner, _t("monitoring.known.stab_crash",
-                        default="Sudden shutdowns: {n} ({w}). Windows started without having shut down: power loss, a freeze or a reset.",
-                        n=len(crashes), w=when), BAD_C if len(crashes) >= 3 else WARN_C)
-        if len(crashes) >= 3:
-            _line(inner, _t("monitoring.known.stab_crash_tip",
-                            default="Several in two weeks: check the power supply and temperatures first; ask hck_GPT \"why does my PC restart\"."),
-                  MUTED, (_BODY, 8))
-    else:
-        _line(inner, _t("monitoring.known.stab_no_crash", default="No sudden shutdowns."), OK_C)
-    changes = s.get("changes") or []
-    if changes:
-        for c in changes[:4]:
-            _line(inner, f"{datetime.fromtimestamp(c['ts']).strftime('%d.%m')}  {c['text']}", "#c4b5fd", (_BODY, 8))
-    else:
-        _line(inner, _t("monitoring.known.stab_no_changes", default="No Windows or graphics driver updates in this period."),
-              DIM, (_BODY, 8))
+def _program_row(grid, r, row, col, share, app) -> None:
+    from ui.components import process_ref
+    base = ROWS[row % 2]
+    f = tk.Frame(grid, bg=base)
+    f.grid(row=row, column=col, sticky="ew", padx=(0, 4) if col == 0 else (4, 0))
+    cpu = tk.Label(f, text=f"{r['cpu']:.1f}%", font=(_MONO, 8), bg=base, fg="#60a5fa", width=6, anchor="e")
+    cpu.pack(side="right", padx=(0, 8))
+    ram = tk.Label(f, text=f"{r['ram_mb']} MB", font=(_MONO, 8), bg=base, fg="#fbbf24", width=8, anchor="e")
+    ram.pack(side="right")
+    name = tk.Label(f, text=r["name"], font=(_BODY, 9), bg=base, fg=TEXT, anchor="w")
+    name.pack(fill="x", padx=(8, 4), pady=(4, 0))
+    bar = tk.Frame(f, bg="#1e2736", height=3)
+    bar.pack(fill="x", padx=8, pady=(2, 5))
+    tk.Frame(bar, bg="#b58a1a", height=3).place(x=0, y=0, relwidth=max(0.02, share), relheight=1)
+    process_ref.bind([f, name, ram, cpu], r.get("exe") or r["name"], app)

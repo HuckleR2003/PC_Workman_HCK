@@ -65,6 +65,7 @@ WINE = "#8b1e3f"          # the bordeaux accent of this page family
 WINE_SOFT = "#2a0f19"
 TEMP_COL = "#f97316"
 UP_COL = "#ef4444"
+GAME_COL = "#8b5cf6"      # a game session: its own soft violet band (2026-12-18)
 SYS_COL = "#a78bfa"   # Windows / driver change (core/system_changes.py)
 DOWN_COL = "#10b981"
 
@@ -342,6 +343,28 @@ def gap_at(pieces, x):
     return None
 
 
+HW_SETTING = "activity_hw_lines"
+
+
+def _hw_choice(app) -> list:
+    """Which of CPU, RAM, GPU the hardware chart shows; all of them at first."""
+    try:
+        from utils.prefs_io import load_json
+        v = (load_json(app._app_settings_file(), {}) or {}).get(HW_SETTING)
+        v = [c for c in HW_COMPS if c in (v or [])]
+        return v or list(HW_COMPS)
+    except Exception:
+        return list(HW_COMPS)
+
+
+def _save_hw_choice(app, on: list) -> None:
+    try:
+        from utils.prefs_io import update_json
+        update_json(app._app_settings_file(), **{HW_SETTING: list(on)})
+    except Exception:
+        pass
+
+
 # ── timeline chart ────────────────────────────────────────────────────────────
 
 class TimelineChart:
@@ -515,9 +538,46 @@ class TimelineChart:
         return [(_blend(GAP_BG[kind], TEXT, 0.4), t("activity.gap_" + kind)),
                 (MUTED, span),
                 (DIM, t("activity.gap_tip_" + kind)),
-                (DIM, t("activity.gap_tip_squeezed"))]
+                (TEXT, t("activity.gap_tip_why")) if kind == "crash"
+                else (DIM, t("activity.gap_tip_squeezed"))]
+
+    def _band(self, cv, item, PL, PR, PT, cw, ch, W, fill, edge, top):
+        """One stretch of time behind the data, its name on it when it fits."""
+        x0 = max(PL, self._x(item["timestamp"], PL, cw))
+        x1 = min(W - PR, self._x(item["end"], PL, cw))
+        if x1 - x0 < 1:
+            if not PL <= x0 <= W - PR:
+                return
+            x1 = x0 + 2
+        cv.create_rectangle(x0, PT, x1, PT + ch, fill=fill, outline="")
+        y = PT if top else PT + ch - 1
+        cv.create_line(x0, y, x1, y, fill=edge, width=3 if top else 2)
+        who = item.get("process_name") or ""
+        if who and x1 - x0 > max(70, len(who) * _sc(5)):
+            cv.create_text(x0 + 5, PT + 6 if top else PT + ch - 6, text=who,
+                           anchor="nw" if top else "sw",
+                           font=(_BODY, 7, "bold") if top else (_BODY, 7), fill=_blend(edge, TEXT, 0.45))
+
+    def _draw_bands(self, cv, PL, PR, PT, cw, ch, W):
+        """Games in soft violet with the name at the bottom (a light game like
+        Stardew shows up too), heavy stretches in bordeaux with a line on top.
+        Two colours since 2026-12-18: both were bordeaux and read as one."""
+        for ses in getattr(self, "sessions", []):
+            self._band(cv, ses, PL, PR, PT, cw, ch, W, _blend(GAME_COL, PANEL, 0.16),
+                       _blend(GAME_COL, PANEL, 0.75), False)
+        games = {(s.get("process_name") or "").lower() for s in getattr(self, "sessions", [])}
+        for per in getattr(self, "periods", []):
+            mine = (per.get("process_name") or "").lower() in games
+            # a game under load is already named by its own band: only the line
+            self._band(cv, {**per, "process_name": "" if mine else per.get("process_name")},
+                       PL, PR, PT, cw, ch, W, _blend(WINE, _blend(GAME_COL, PANEL, 0.16), 0.16) if mine
+                       else _blend(WINE, PANEL, 0.22), WINE, True)
 
     # drawing
+    def _yaxis(self):
+        """(lowest, highest, unit, values with a grid line)."""
+        return 0.0, 100.0, "%", (0, 25, 50, 75, 100)
+
     def draw(self):
         cv = self.cv
         try:
@@ -526,6 +586,7 @@ class TimelineChart:
         except Exception:
             return
         cv.delete("all")
+        self._hover_args = None
         W, H, PL, PR, PT, PB = self._geom()
         cw, ch = W - PL - PR, H - PT - PB
         self._make_axis(cw)
@@ -533,14 +594,16 @@ class TimelineChart:
             cv.create_text(PL, 2, anchor="nw", text=self.title,
                            font=(_HDR, 8), fill=self.accent)
 
-        def vy(v):
-            return PT + ch * (1 - max(0.0, min(100.0, v)) / 100.0)
+        lo, hi, unit, marks = self._yaxis()
 
-        for v in (0, 25, 50, 75, 100):
+        def vy(v):
+            return PT + ch * (1 - (max(lo, min(hi, v)) - lo) / max(hi - lo, 1e-9))
+
+        for v in marks:
             y = vy(v)
-            cv.create_line(PL, y, W - PR, y, fill=GRID if v else LINE,
-                           dash=() if v in (0, 100) else (2, 4))
-            cv.create_text(PL - 8, y, text=f"{v}%", anchor="e",
+            cv.create_line(PL, y, W - PR, y, fill=LINE if v == lo else GRID,
+                           dash=() if v in (lo, hi) else (2, 4))
+            cv.create_text(PL - 8, y, text=f"{v:.0f}{unit}", anchor="e",
                            font=(_MONO, 8), fill=DIM)
 
         a, b = self._view()
@@ -583,43 +646,15 @@ class TimelineChart:
                            font=(_BODY, 8), fill=DIM, width=max(cw - 40, 100))
             return
 
-        # game sessions: the same band about 40 % more transparent, so a
-        # light game (Stardew, PlateUp) shows up next to the heavy stretches
-        sess_bg = _blend(WINE, PANEL, 0.13)
-        for ses in getattr(self, "sessions", []):
-            x0 = max(PL, self._x(ses["timestamp"], PL, cw))
-            x1 = min(W - PR, self._x(ses["end"], PL, cw))
-            if x1 - x0 < 1:
-                if PL <= x0 <= W - PR:
-                    x1 = x0 + 2
-                else:
-                    continue
-            cv.create_rectangle(x0, PT, x1, PT + ch, fill=sess_bg, outline="")
-            cv.create_line(x0, PT + ch - 1, x1, PT + ch - 1, fill=_blend(WINE, PANEL, 0.6), width=2)
-            who = ses.get("process_name") or ""
-            if who and x1 - x0 > 70:
-                cv.create_text(x0 + 5, PT + ch - 6, text=who, anchor="sw",
-                               font=(_BODY, 7), fill=_blend(WINE, TEXT, 0.35))
-
-        # load periods: a bordeaux band behind the data, the game on top
-        band_bg = _blend(WINE, PANEL, 0.22)
-        for per in getattr(self, "periods", []):
-            x0 = max(PL, self._x(per["timestamp"], PL, cw))
-            x1 = min(W - PR, self._x(per["end"], PL, cw))
-            if x1 - x0 < 1:
-                if PL <= x0 <= W - PR:
-                    x1 = x0 + 2
-                else:
-                    continue
-            cv.create_rectangle(x0, PT, x1, PT + ch, fill=band_bg, outline="")
-            cv.create_line(x0, PT, x1, PT, fill=WINE, width=3)
-            who = per.get("process_name") or ""
-            if who and x1 - x0 > 70:
-                cv.create_text(x0 + 5, PT + 6, text=who, anchor="nw",
-                               font=(_BODY, 7, "bold"), fill=_blend(WINE, TEXT, 0.45))
+        self._draw_bands(cv, PL, PR, PT, cw, ch, W)
 
         half = STEP[self.resolution] / 2
         x = lambda ts: self._x(ts + half, PL, cw)  # noqa: E731
+        self._draw_lines(cv, W, PL, PR, PT, cw, ch, vy, x)
+        self._hover_args = (W, H, PL, PR, PT, ch, cw, vy, x)
+        self._paint_hover()
+
+    def _draw_lines(self, cv, W, PL, PR, PT, cw, ch, vy, x):
         segs = segments(self.points, self.resolution)
         for seg in segs:
             if len(seg) == 1:
@@ -662,8 +697,19 @@ class TimelineChart:
                 cv.create_polygon(ex - 4, PT - 1, ex + 4, PT - 1, ex, PT + 6,
                                   fill=UP_COL, outline="")
 
-        if self.hover_x is not None and self._drag_x0 is None:
-            self._draw_hover(cv, W, H, PL, PR, PT, ch, cw, vy, x)
+    def _paint_hover(self):
+        """The crosshair and its box on their own layer: moving the mouse used
+        to redraw the whole chart, up to 900 points, for every pixel."""
+        cv = self.cv
+        cv.delete("hover")
+        args = getattr(self, "_hover_args", None)
+        if args is None or self.hover_x is None or self._drag_x0 is not None:
+            return
+        first = cv.create_line(0, 0, 0, 0, state="hidden")
+        self._draw_hover(cv, *args)
+        last = cv.create_line(0, 0, 0, 0, state="hidden")
+        for i in range(first, last + 1):
+            cv.addtag_withtag("hover", i)
 
     def _temp_scale(self):
         temps = [p["temp"] for p in self.points if p.get("temp") is not None]
@@ -734,7 +780,7 @@ class TimelineChart:
     # interaction
     def _set_hover(self, x):
         self.hover_x = x
-        self.draw()
+        self._paint_hover()
 
     def _motion(self, e=None):
         if e is not None:
@@ -763,6 +809,12 @@ class TimelineChart:
         else:
             self.shift = 0.0
             self.draw()
+            # a click on a red band: why did it turn off (2026-12-12)
+            if e is not None:
+                g = self._gap_for(e.x, self._geom()[2])
+                if g is not None and g["kind"] == "crash":
+                    from ui.components.shutdown_window import open_shutdowns
+                    open_shutdowns(self.cv.winfo_toplevel(), g["end"])
 
     def _double(self, e=None):
         if e is not None:
@@ -820,7 +872,7 @@ class OverviewStrip:
         def x(ts):
             return PL + (ts - a) / max(b - a, 1) * cw
         cv.create_rectangle(PL, top, W - PR, bot, fill=PANEL, outline=LINE)
-        cv.create_text(PL - 8, (top + bot) / 2, text=t("activity.all_short"),
+        cv.create_text(PL - 4, (top + bot) / 2, text=t("activity.all_short"),
                        anchor="e", font=(_BODY, 7, "bold"), fill=DIM)
         bw = max(cw / max((b - a) / 86400, 1), 1)
         dim = _blend(self.accent, PANEL, 0.45)
@@ -926,7 +978,95 @@ def _hardware_name(app, comp: str) -> str:
         return ""
 
 
-class ActivityMemoryPage:
+class TimeNav:
+    """Range, pan, zoom and "now" of a page with time charts. Moved out of the
+    page (2026-12-18) so Monitoring & Learning moves in time by the same rules.
+
+    The page sets: h (hck_stats_engine.history), span_label, end (None = follow
+    now), _first_ts; and has load() and _paint_chips()."""
+
+    def _remember(self, label):
+        """Keep the chosen range for next time (the page decides where)."""
+
+    def _span_s(self, label=None):
+        label = label or self.span_label
+        s = self.h.RANGES[label] if label in self.h.RANGES else WHEEL_SPANS.get(label, 86400)
+        if s is None:
+            first = self._first_ts or (time.time() - 30 * 86400)
+            s = max(time.time() - first, 86400)
+        return s
+
+    def _window(self):
+        span = self._span_s()
+        end = time.time() if self.end is None else self.end
+        return end - span, end
+
+    def _set_end(self, end):
+        now = time.time()
+        if end is None or end >= now - 30:
+            self.end = None
+        else:
+            # the window never starts before the first record (it allowed
+            # three quarters of empty chart, easy to get lost in)
+            first = self._first_ts or (now - 365 * 86400)
+            self.end = max(end, first + self._span_s())
+            if self.end >= now - 30:
+                self.end = None
+        self.load()
+
+    def _set_span(self, label, center=None):
+        if label == self.span_label and center is None and self.end is None:
+            return                 # already showing the latest period
+        # (clicking the chip that is already lit, after scrolling back, used
+        # to return here and change nothing)
+        self.span_label = label
+        if label in ZOOM_ORDER:
+            self._remember(label)
+        if label == "ALL" or center is None:
+            # a range chip (1H, 24H...) shows the latest period, like
+            # "Now ->": it kept the old end, so 1H after scrolling back often
+            # showed an empty hour (Marcin, 2026-11-28). The wheel and the
+            # double click pass a centre and still zoom where the cursor is.
+            self.end = None
+        else:
+            self.end = center + self._span_s() / 2
+        self._paint_chips()
+        self._set_end(self.end)
+
+    def _step(self, direction):
+        a, b = self._window()
+        self._set_end(b + direction * (b - a))
+
+    def _to_now(self):
+        self._set_end(None)
+
+    def _pan(self, shift):
+        a, b = self._window()
+        self._set_end(b + shift)
+
+    def _zoom(self, ts, direction):
+        cur = self.span_label if self.span_label in WHEEL_ORDER else "24H"
+        i = WHEEL_ORDER.index(cur) + direction
+        if i >= len(WHEEL_ORDER) - 1 and direction > 0:
+            # zooming out past "everything" resets the view: the whole
+            # history, nothing off to the side (Marcin, 2026-11-20)
+            self.span_label = "ALL"
+            self._remember("ALL")
+            self.end = None
+            self._paint_chips()
+            self.load()
+            return
+        if 0 <= i < len(WHEEL_ORDER):
+            self._set_span(WHEEL_ORDER[i], center=ts)
+
+    def _drill(self, ts):
+        self._zoom(ts, -1)
+
+    def _jump_to(self, ts):
+        self._set_end(ts + self._span_s() / 2)
+
+
+class ActivityMemoryPage(TimeNav):
     def __init__(self, app, parent, comp: str):
         from hck_stats_engine import history
         self.h = history
@@ -936,7 +1076,9 @@ class ActivityMemoryPage:
         st = getattr(app, "_activity_state", None) or {}
         self.span_label = st.get("span") or _saved_range(app)
         self.end = st.get("end")          # None = follow "now"
-        self.show_temp = st.get("temp", True)
+        # Hardware: the big chart gets the room; the temperatures open with °C
+        # (2026-12-18: with both open the lines had 90 px in the small window)
+        self.show_temp = st.get("temp", True) if not self.hw else st.get("hw_temp", app.root.winfo_height() > 800)
         self._gen = 0
         self._result = None
         self._overview_loaded = False
@@ -954,25 +1096,44 @@ class ActivityMemoryPage:
                                       self.accent, self._jump_to)
         chart_box = self._wrap(pady=(8, 0), side="top", expand=True)
         if self.hw:
-            # three charts, one time axis: pan and zoom move all of them
-            self.charts = {}
-            for c in HW_COMPS:
-                f = tk.Frame(chart_box, bg=BG)
-                f.pack(fill="both", expand=True, pady=(0, 4))
-                self.charts[c] = TimelineChart(f, ACCENT[c], self._pan, self._zoom,
-                                               self._drill, title=c.upper())
-                # a small asked-for height, so "expand" shares the room in
-                # three equal parts (Tk's default canvas height let CPU take
-                # it all and pushed GPU off the page)
-                self.charts[c].cv.config(height=40)
-                self.charts[c].fixed_pr = 48     # same x axis on all three
-                f.pack_propagate(False)
-                f.config(height=40)
-            self.chart = self.charts["cpu"]
+            # one big chart with CPU, RAM and GPU to tick (2026-12-18: three
+            # small ones left each a strip too thin to read), and under it the
+            # measured temperatures on the same time axis
+            from ui.components.multi_timeline import MultiTimeline, SeriesPicker
+            lines = [(c, c.upper(), ACCENT[c]) for c in HW_COMPS]
+            self._hw_pick = _hw_choice(self.app)
+            bar = tk.Frame(self._hint_row, bg=BG)
+            bar.pack(side="left", padx=(18, 0))
+            f = tk.Frame(chart_box, bg=BG, height=_sc(200))
+            f.pack(fill="both", expand=True)
+            f.pack_propagate(False)
+            self._chart_frame = f
+            self.chart = MultiTimeline(f, lines, self._pan, self._zoom, self._drill)
+            self._temp_frame = tk.Frame(chart_box, bg=BG, height=_sc(84))
+            self._temp_frame.pack_propagate(False)
+            self.temp_chart = MultiTimeline(
+                self._temp_frame, [(c, c.upper(), ACCENT[c]) for c in ("cpu", "gpu")],
+                self._pan, self._zoom, self._drill, field="temp", title="°C")
+            self.chart.link(self.temp_chart)
+
+            def picked(on):
+                self._hw_pick = on
+                _save_hw_choice(self.app, on)
+                self.chart.show(on)
+                self.temp_chart.show(on)
+            self.picker = SeriesPicker(bar, lines, picked, on=self._hw_pick)
+            picked(self._hw_pick)
+            from ui.components.fit import show_only_if_fits
+            show_only_if_fits(self._hint_lbl, self._hint_row, [w for w in self._hint_row.winfo_children() if w is not self._hint_lbl],
+                              margin=50, side="right")
+            self._place_temp()
         else:
             self.chart = TimelineChart(chart_box, self.accent, self._pan,
                                        self._zoom, self._drill)
         self.load()
+
+    def _remember(self, label):
+        _remember_range(self.app, label)
 
     # layout helpers
     def _wrap(self, pady=(0, 0), side="top", expand=False):
@@ -1071,8 +1232,17 @@ class ActivityMemoryPage:
         self.res_lbl = tk.Label(hint, text="", font=(_BODY, 7), bg=BG, fg=DIM,
                                 anchor="w")
         self.res_lbl.pack(side="left")
-        tk.Label(hint, text=t("activity.hint"), font=(_BODY, 7), bg=BG, fg=DIM,
-                 anchor="e").pack(side="right")
+        # in this row and not among the chips: there it pushed ▶ off the bar
+        why = tk.Label(hint, text=t("activity.why_off") + "  →", font=(_BODY, 8, "bold"), bg=BG, fg="#fca5a5", cursor="hand2")
+        why.pack(side="left", padx=(14, 0))
+        why.bind("<Button-1>", lambda e=None: self._why_off())
+        self._hint_row = hint
+        self._hint_lbl = tk.Label(hint, text=t("activity.hint"), font=(_BODY, 7), bg=BG, fg=DIM, anchor="e")
+        self._hint_lbl.pack(side="right")
+
+    def _why_off(self, boot=None):
+        from ui.components.shutdown_window import open_shutdowns
+        open_shutdowns(self.period_lbl.winfo_toplevel(), boot)
 
     def _paint_chips(self):
         for lab, lb in self._chips.items():
@@ -1110,96 +1280,27 @@ class ActivityMemoryPage:
         box = self._wrap(pady=(8, 10), side="bottom")
         box.grid_columnconfigure(0, weight=3, uniform="b")
         box.grid_columnconfigure(1, weight=2, uniform="b")
-        self.proc_box = tk.Frame(box, bg=PANEL, height=_sc(112),
+        self.proc_box = tk.Frame(box, bg=PANEL, height=_sc(118),
                                  highlightthickness=1, highlightbackground=LINE)
         self.proc_box.grid(row=0, column=0, sticky="nsew", padx=(0, 6))
         self.proc_box.pack_propagate(False)
-        self.ev_box = tk.Frame(box, bg=PANEL, height=_sc(112),
+        self.ev_box = tk.Frame(box, bg=PANEL, height=_sc(118),
                                highlightthickness=1, highlightbackground=LINE)
         self.ev_box.grid(row=0, column=1, sticky="nsew")
         self.ev_box.pack_propagate(False)
 
-    # navigation inside the page
-    def _span_s(self, label=None):
-        label = label or self.span_label
-        s = self.h.RANGES[label] if label in self.h.RANGES else WHEEL_SPANS.get(label, 86400)
-        if s is None:
-            first = self._first_ts or (time.time() - 30 * 86400)
-            s = max(time.time() - first, 86400)
-        return s
-
-    def _window(self):
-        span = self._span_s()
-        end = time.time() if self.end is None else self.end
-        return end - span, end
-
-    def _set_end(self, end):
-        now = time.time()
-        if end is None or end >= now - 30:
-            self.end = None
+    def _place_temp(self):
+        """The temperature strip of the hardware view, shown with the °C chip."""
+        if self.show_temp:
+            self._temp_frame.pack(side="bottom", fill="x", pady=(4, 0), before=self._chart_frame)
         else:
-            # the window never starts before the first record (it allowed
-            # three quarters of empty chart, easy to get lost in)
-            first = self._first_ts or (now - 365 * 86400)
-            self.end = max(end, first + self._span_s())
-            if self.end >= now - 30:
-                self.end = None
-        self.load()
-
-    def _set_span(self, label, center=None):
-        if label == self.span_label and center is None and self.end is None:
-            return                 # already showing the latest period
-        # (clicking the chip that is already lit, after scrolling back, used
-        # to return here and change nothing)
-        self.span_label = label
-        if label in ZOOM_ORDER:
-            _remember_range(self.app, label)
-        if label == "ALL" or center is None:
-            # a range chip (1H, 24H...) shows the latest period, like
-            # "Now ->": it kept the old end, so 1H after scrolling back often
-            # showed an empty hour (Marcin, 2026-11-28). The wheel and the
-            # double click pass a centre and still zoom where the cursor is.
-            self.end = None
-        else:
-            self.end = center + self._span_s() / 2
-        self._paint_chips()
-        self._set_end(self.end)
-
-    def _step(self, direction):
-        a, b = self._window()
-        self._set_end(b + direction * (b - a))
-
-    def _to_now(self):
-        self._set_end(None)
-
-    def _pan(self, shift):
-        a, b = self._window()
-        self._set_end(b + shift)
-
-    def _zoom(self, ts, direction):
-        cur = self.span_label if self.span_label in WHEEL_ORDER else "24H"
-        i = WHEEL_ORDER.index(cur) + direction
-        if i >= len(WHEEL_ORDER) - 1 and direction > 0:
-            # zooming out past "everything" resets the view: the whole
-            # history, nothing off to the side (Marcin, 2026-11-20)
-            self.span_label = "ALL"
-            _remember_range(self.app, "ALL")
-            self.end = None
-            self._paint_chips()
-            self.load()
-            return
-        if 0 <= i < len(WHEEL_ORDER):
-            self._set_span(WHEEL_ORDER[i], center=ts)
-
-    def _drill(self, ts):
-        self._zoom(ts, -1)
-
-    def _jump_to(self, ts):
-        self._set_end(ts + self._span_s() / 2)
+            self._temp_frame.pack_forget()
 
     def _toggle_temp(self):
         self.show_temp = not self.show_temp
         self._paint_chips()
+        if self.hw:
+            self._place_temp()
         self._save_state()
         if self._result:
             self._apply(self._result)
@@ -1219,8 +1320,9 @@ class ActivityMemoryPage:
             pass
 
     def _save_state(self):
-        self.app._activity_state = {"span": self.span_label, "end": self.end,
-                                    "temp": self.show_temp}
+        old = getattr(self.app, "_activity_state", None) or {}
+        self.app._activity_state = {**{k: old[k] for k in ("temp", "hw_temp") if k in old}, "span": self.span_label,
+                                    "end": self.end, "hw_temp" if self.hw else "temp": self.show_temp}
 
     # data
     def load(self):
@@ -1230,9 +1332,9 @@ class ActivityMemoryPage:
         start, end = self._window()
         self.period_lbl.config(text=fmt_period(start, end))
         self._next_chip.config(fg=DIM if self.end is None else MUTED)
-        for _c in (self.charts.values() if self.hw and hasattr(self, "charts")
-                   else ([self.chart] if hasattr(self, "chart") else [])):
-            _c.set_loading()
+        for _c in (getattr(self, "chart", None), getattr(self, "temp_chart", None)):
+            if _c is not None:
+                _c.set_loading()
         want_overview = not self._overview_loaded
         comp, h = self.comp, self.h
         if self.hw:
@@ -1366,15 +1468,12 @@ class ActivityMemoryPage:
     def _apply_hw(self, r):
         hw = r.get("hw") or {}
         empty = {"points": [], "resolution": "minute"}
-        for c, chart in self.charts.items():
-            s = (hw.get(c) or {}).get("series") or empty
-            chart.set_data(s["points"], r["start"], r["end"], s["resolution"], [],
-                           show_temp=self.show_temp and c != "ram",
-                           periods=(r.get("periods_by") or {}).get(c, []),
-                           sessions=(r.get("sessions") or []) if c != "ram" else [],
-                           sleeps=r.get("sleeps") or [],
-                           power=r.get("power") or [])
         s = (hw.get("cpu") or {}).get("series") or empty
+        lines = {c: ((hw.get(c) or {}).get("series") or empty)["points"] for c in HW_COMPS}
+        for chart in (self.chart, self.temp_chart):
+            chart.set_series(lines, r["start"], r["end"], s["resolution"],
+                             periods=r.get("periods") or [], sessions=r.get("sessions") or [],
+                             sleeps=r.get("sleeps") or [], power=r.get("power") or [])
         self.overview.set_data(getattr(self, "_days", []), self._first_ts,
                                (r["start"], r["end"]))
         self.res_lbl.config(text=t(f"activity.res_{s['resolution']}"))
@@ -1599,7 +1698,15 @@ def _sys_change_text(ev) -> str:
     what = ev.get("process_name") or ""
     desc = ev.get("description") or ""
     change = desc.split(": ", 1)[1] if ": " in desc else desc
-    label = t("activity.sys_" + what) if what in ("windows", "gpu_driver") else ""
+    label = t("activity.sys_" + what) if what in ("windows", "gpu_driver", "memory_integrity") else ""
+    if what == "memory_integrity":
+        try:
+            from utils.i18n import get_lang
+            if get_lang() == "pl":
+                word = {"on": "włączona", "off": "wyłączona"}
+                change = " → ".join(word.get(x.strip(), x.strip()) for x in change.split("→"))
+        except Exception:
+            pass
     return f"{label}: {change}" if label else desc
 
 

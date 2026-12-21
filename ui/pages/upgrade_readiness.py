@@ -16,13 +16,31 @@ from utils.fonts import UI as _FONT_UI, HDR as _FONT_HDR, HEAVY as _FONT_HEAVY, 
 import threading
 import tkinter as tk
 
+from ui.components.fit import wrap_to_width
+
+try:
+    from utils.i18n import t as _t_i18n
+except Exception:
+    def _t_i18n(key, default=None, **kw):
+        return default if default is not None else key
+
+
+def _L(pl: str, en: str) -> str:
+    """Polish or English by the interface language (2026-12-06, audit 2.0 K10:
+    the whole page was English in the Polish interface)."""
+    try:
+        from utils.i18n import get_lang
+        return en if get_lang() == "en" else pl
+    except Exception:
+        return en
+
 try:
     from utils.fonts import UI as _UIF, MONO as _MONOF
 except ImportError:
     _UIF, _MONOF = _FONT_UI, "Consolas"
 _HDR = _FONT_HDR
 _BODY = _UIF
-_MONO = _MONOF
+_MONO = _UIF                # one family since 2.0.0
 
 BG = "#0a0e14"
 CARD = "#10141d"
@@ -37,6 +55,7 @@ _VERDICT_COLOR = {
     "incompatible": "#ef4444",
     "unknown_part": "#64748b", "unknown_current": "#64748b",
 }
+
 
 # verdict -> loud status badge on the verdict card (one-glance answer)
 _VERDICT_BADGE = {
@@ -63,14 +82,14 @@ def build_upgrade_readiness_page(win, parent, focus=None):
     plat_card.pack(fill="x")
     plat_head = tk.Frame(plat_card, bg=CARD)
     plat_head.pack(fill="x", padx=12, pady=(8, 2))
-    tk.Label(plat_head, text="YOUR PLATFORM", font=(_MONO, 8, "bold"),
+    tk.Label(plat_head, text=_L("TWOJA PLATFORMA", "YOUR PLATFORM"), font=(_MONO, 8, "bold"),
              bg=CARD, fg="#8a97ab").pack(side="left")
     plat_line = tk.Label(plat_head, text="", font=(_MONO, 8, "bold"),
                          bg=CARD, fg="#10b981")
     plat_line.pack(side="right")
     plat_body = tk.Frame(plat_card, bg=CARD)
     plat_body.pack(fill="x", padx=12, pady=(0, 8))
-    loading = tk.Label(plat_body, text="Reading your hardware...",
+    loading = tk.Label(plat_body, text=_L("Odczytuję Twój sprzęt...", "Reading your hardware..."),
                        font=(_BODY, 9), bg=CARD, fg="#8d97a8")
     loading.pack(anchor="w")
 
@@ -110,8 +129,8 @@ def build_upgrade_readiness_page(win, parent, focus=None):
         board_bits = " / ".join(filter(None, [plat.get("chipset"), plat.get("socket")]))
         if brec:
             name = (plat.get("board") or "").split("(")[0].strip()[:30]
-            board_bits = f"{name or brec['chipset']} · {brec['form']}, {brec['slots']} RAM slots"
-        _plat_cell(row, "MOTHERBOARD", board_bits)
+            board_bits = f"{name or brec['chipset']} · {brec['form']}, {brec['slots']} " + _L("sloty RAM", "RAM slots")
+        _plat_cell(row, _L("PŁYTA GŁÓWNA", "MOTHERBOARD"), board_bits)
         _plat_cell(row, "GPU", gpu["label"] if gpu
                    else (plat.get("gpu_name") or "").strip()[:30])
         ram_bits = [plat.get("ram_actual") or plat.get("ram_type") or ""]
@@ -120,7 +139,7 @@ def build_upgrade_readiness_page(win, parent, focus=None):
         try:
             f = hc.ram_facts(plat)
             if f.get("xmp_off") and f.get("rated"):
-                ram_bits.append(f"(rated {f['rated']})")
+                ram_bits.append(_L(f"(znamionowo {f['rated']})", f"(rated {f['rated']})"))
         except Exception:
             pass
         _plat_cell(row, "RAM", " ".join(b for b in ram_bits if b).strip())
@@ -147,7 +166,7 @@ def build_upgrade_readiness_page(win, parent, focus=None):
                      insertbackground="#10b981", relief="flat", bd=0)
     entry.pack(fill="x", padx=10, ipady=7)
 
-    btn = tk.Label(search, text="CHECK", font=(_MONO, 10, "bold"),
+    btn = tk.Label(search, text=_L("SPRAWDŹ", "CHECK"), font=(_MONO, 10, "bold"),
                    bg="#10b981", fg="#04110b", padx=18, pady=8,
                    cursor="hand2")
     btn.pack(side="left", padx=(8, 0))
@@ -158,10 +177,14 @@ def build_upgrade_readiness_page(win, parent, focus=None):
     suggest_box = tk.Frame(page, bg=BG)
     suggest_box.pack(fill="x")
 
-    tk.Label(page, text="Type the part you plan to buy - a CPU "
-                        "(i5 11400F, Ryzen 7 5800X3D), a GPU (RTX 4070, "
-                        "RX 7800 XT) or RAM (DDR5 6000). Start typing a model "
-                        "and pick it from the list.",
+    tk.Label(page, text=_L(
+                 "Wpisz część, którą chcesz kupić: procesor (i5 11400F, Ryzen 7 5800X3D), "
+                 "kartę graficzną (RTX 4070, RX 7800 XT) albo RAM (DDR5 6000). "
+                 "Zacznij pisać model i wybierz go z listy.",
+                 "Type the part you plan to buy - a CPU "
+                 "(i5 11400F, Ryzen 7 5800X3D), a GPU (RTX 4070, "
+                 "RX 7800 XT) or RAM (DDR5 6000). Start typing a model "
+                 "and pick it from the list."),
              font=(_BODY, 8), bg=BG, fg="#8d97a8", anchor="w",
              wraplength=820, justify="left").pack(fill="x", pady=(4, 0))
 
@@ -193,7 +216,7 @@ def build_upgrade_readiness_page(win, parent, focus=None):
         if focus in order:                      # arrived from a specific part
             order.remove(focus)
             order.insert(0, focus)
-        tk.Label(chips_row, text="TRY:", font=(_MONO, 8, "bold"),
+        tk.Label(chips_row, text=_L("NA PRZYKŁAD:", "TRY:"), font=(_MONO, 8, "bold"),
                  bg=BG, fg="#7b8597").pack(side="left", padx=(0, 8))
         shown = 0
         for kind in order:
@@ -219,32 +242,97 @@ def build_upgrade_readiness_page(win, parent, focus=None):
         and what the check actually looks at."""
         for w in result.winfo_children():
             w.destroy()
-        card = tk.Frame(result, bg=CARD, highlightbackground=LINE,
+        both = tk.Frame(result, bg=BG)
+        both.pack(fill="x")
+        for c in (0, 1):
+            both.grid_columnconfigure(c, weight=1, uniform="ur")
+        _advice_card(both).grid(row=0, column=0, sticky="nsew", padx=(0, 5))
+        card = tk.Frame(both, bg=CARD, highlightbackground=LINE,
                         highlightthickness=1)
-        card.pack(fill="x")
+        card.grid(row=0, column=1, sticky="nsew", padx=(5, 0))
         inner = tk.Frame(card, bg=CARD)
         inner.pack(fill="x", padx=14, pady=12)
-        tk.Label(inner, text="WHAT THE CHECK LOOKS AT", font=(_MONO, 8, "bold"),
+        tk.Label(inner, text=_L("CO SPRAWDZAM", "WHAT THE CHECK LOOKS AT"), font=(_MONO, 8, "bold"),
                  bg=CARD, fg="#8a97ab", anchor="w").pack(fill="x")
         for dot, name, desc in (
-                ("#10b981", "Fits",
-                 "same socket, your chipset runs it, drops straight in"),
-                ("#f59e0b", "One step",
-                 "same socket but needs a BIOS update, or verify the vendor list"),
-                ("#ef4444", "Won't fit",
-                 "different socket or chipset-blocked - plan a new board")):
+                ("#10b981", _L("Pasuje", "Fits"),
+                 _L("to samo gniazdo, Twój chipset go obsłuży, wkładasz i działa",
+                    "same socket, your chipset runs it, drops straight in")),
+                ("#f59e0b", _L("Jeden krok", "One step"),
+                 _L("to samo gniazdo, ale potrzebna aktualizacja BIOS-u albo sprawdzenie listy producenta",
+                    "same socket but needs a BIOS update, or verify the vendor list")),
+                ("#ef4444", _L("Nie pasuje", "Won't fit"),
+                 _L("inne gniazdo albo chipset blokuje: potrzebna nowa płyta",
+                    "different socket or chipset-blocked - plan a new board"))):
             row = tk.Frame(inner, bg=CARD)
             row.pack(fill="x", pady=(6, 0))
             tk.Label(row, text=" ", bg=dot, width=2).pack(side="left")
             tk.Label(row, text=f"  {name}", font=(_HDR, 9, "bold"), bg=CARD,
                      fg=dot, anchor="w", width=10).pack(side="left")
-            tk.Label(row, text=desc, font=(_BODY, 8), bg=CARD, fg="#8593a8",
-                     anchor="w").pack(side="left")
-        tk.Label(inner, text="A CPU check reads socket, chipset, RAM carry-over "
-                             "and cooler mount. A GPU check reads the class "
-                             "delta, VRAM, and recommended PSU. All offline.",
+            d = tk.Label(row, text=desc, font=(_BODY, 8), bg=CARD, fg="#8593a8", anchor="w", justify="left", width=1)
+            d.pack(side="left", fill="x", expand=True)
+            wrap_to_width(d, d, 4)
+        more = tk.Label(inner, text=_L(
+                 "Przy procesorze sprawdzam gniazdo, chipset, czy RAM zostaje i mocowanie chłodzenia. "
+                 "Przy karcie graficznej: różnicę klasy, VRAM i zalecany zasilacz. Wszystko offline.",
+                 "A CPU check reads socket, chipset, RAM carry-over "
+                 "and cooler mount. A GPU check reads the class "
+                 "delta, VRAM, and recommended PSU. All offline."),
                  font=(_BODY, 8), bg=CARD, fg="#8d97a8", anchor="w",
-                 wraplength=800, justify="left").pack(fill="x", pady=(10, 0))
+                 justify="left", width=1)
+        more.pack(fill="x", pady=(10, 0))
+        wrap_to_width(more, inner, 4)
+
+    def _advice_card(parent_):
+        """What would give the most here, with the numbers (core/upgrade_advice.py)."""
+        card = tk.Frame(parent_, bg=CARD, highlightbackground="#14532d", highlightthickness=1)
+        box = tk.Frame(card, bg=CARD)
+        box.pack(fill="x", padx=14, pady=12)
+        tk.Label(box, text=_L("CO DA NAJWIĘCEJ NA TYM PC", "WHAT GIVES THE MOST ON THIS PC"), font=(_BODY, 8, "bold"),
+                 bg=CARD, fg="#34d399", anchor="w").pack(fill="x")
+        wait = tk.Label(box, text=_L("Czytam Twoje 14 dni…", "Reading your 14 days…"), font=(_BODY, 9), bg=CARD, fg="#8593a8", anchor="w")
+        wait.pack(fill="x", pady=(8, 0))
+
+        def _draw(got):
+            from core.upgrade_advice import advise
+            from utils.i18n import get_lang
+            wait.destroy()
+            rows = advise(*got, lang=get_lang())
+            if not rows:
+                enough = int((got[1] or {}).get("days_with_data") or 0) >= 3
+                _said(box, _L("Nic nie prosi się o wymianę", "Nothing asks to be replaced") if enough else
+                      _L("Za mało historii", "Not enough history yet"),
+                      _L("Żadna część nie stoi pod ścianą w ostatnich dwóch tygodniach.",
+                         "No part was against the wall in the last two weeks.") if enough else
+                      _L("Wróć po kilku dniach zwykłej pracy przy komputerze.", "Come back after a few days of normal use."),
+                      "#34d399", None)
+            for r in rows:
+                free = r["kind"] == "free"
+                _said(box, r["title"], r["why"], "#34d399" if free else "#fbbf24",
+                      r["check"], _L("za darmo", "free") if free else "")
+        from ui import bg as _bg
+        from core.upgrade_advice import gather
+        _bg.run(card, gather, _draw, name="upgrade-advice")
+        return card
+
+    def _said(box, head, why, col, check, tag=""):
+        f = tk.Frame(box, bg=CARD)
+        f.pack(fill="x", pady=(8, 0))
+        tk.Frame(f, bg=col, width=3).pack(side="left", fill="y", padx=(0, 9))
+        w = tk.Frame(f, bg=CARD)
+        w.pack(side="left", fill="x", expand=True)
+        top = tk.Frame(w, bg=CARD)
+        top.pack(fill="x")
+        if check:
+            go = tk.Label(top, text=_L("Pokaż jak ›", "Show how ›") if check == "xmp" else _L("Sprawdź ›", "Check ›"),
+                          font=(_BODY, 8, "bold"), bg=CARD, fg="#93c5fd", cursor="hand2")
+            go.pack(side="right")
+            go.bind("<Button-1>", lambda e=None: win.open_step_guide("xmp") if check == "xmp" else
+                    entry.focus_set() if check in ("cpu", "gpu") else _run_check(check))
+        tk.Label(top, text=head + (f"  ·  {tag}" if tag else ""), font=(_HDR, 10, "bold"), bg=CARD, fg="#e8edf6", anchor="w").pack(side="left")
+        y = tk.Label(w, text=why, font=(_BODY, 8), bg=CARD, fg="#a9b7ca", anchor="w", justify="left", width=1)
+        y.pack(fill="x")
+        wrap_to_width(y, w, 4)
 
     def _render_verdict(v):
         for w in result.winfo_children():
@@ -281,7 +369,9 @@ def build_upgrade_readiness_page(win, parent, focus=None):
         head_row.pack(fill="x", pady=(4, 6))
         tk.Label(head_row, text=v.get("headline", ""), font=(_HDR, 13, "bold"),
                  bg=CARD, fg=color, anchor="w").pack(side="left")
-        badge_txt = _VERDICT_BADGE.get(v.get("verdict"), "RESULT")
+        _vk = v.get("verdict")
+        badge_txt = _t_i18n(f"upgrade_readiness.badge_{_vk}",
+                            _VERDICT_BADGE.get(_vk, "RESULT")) if _vk in _VERDICT_BADGE             else _L("WYNIK", "RESULT")
         badge_fg = "#ffffff" if color == "#ef4444" else "#081018"
         tk.Label(head_row, text=f" {badge_txt} ", font=(_MONO, 9, "bold"),
                  bg=color, fg=badge_fg, padx=8, pady=3).pack(side="right")
@@ -370,12 +460,18 @@ def build_upgrade_readiness_page(win, parent, focus=None):
     # ── Footer ───────────────────────────────────────────────────────────
     try:
         s = hc.db_stats()
-        foot = (f"Offline library v{s['version']}: {s['cpus']} CPUs · "
-                f"{s['gpus']} GPUs · {s['chipsets']} chipsets · {s.get('boards', 0)} boards · "
-                f"{s.get('ram_kits', 0)} RAM kits. Guidance only - "
-                "always cross-check the board vendor's CPU support list.")
+        foot = _L(
+            f"Biblioteka offline v{s['version']}: {s['cpus']} procesorów · "
+            f"{s['gpus']} kart · {s['chipsets']} chipsetów · {s.get('boards', 0)} płyt · "
+            f"{s.get('ram_kits', 0)} zestawów RAM. To wskazówka: zawsze sprawdź listę "
+            "procesorów obsługiwanych przez producenta płyty.",
+            f"Offline library v{s['version']}: {s['cpus']} CPUs · "
+            f"{s['gpus']} GPUs · {s['chipsets']} chipsets · {s.get('boards', 0)} boards · "
+            f"{s.get('ram_kits', 0)} RAM kits. Guidance only - "
+            "always cross-check the board vendor's CPU support list.")
     except Exception:
-        foot = "Offline library. Cross-check the board vendor's support list."
+        foot = _L("Biblioteka offline. Sprawdź listę producenta płyty.",
+                  "Offline library. Cross-check the board vendor's support list.")
     tk.Label(page, text=foot, font=(_BODY, 7), bg=BG,
              fg="#7b8597", anchor="w").pack(fill="x", side="bottom",
                                             pady=(6, 0))

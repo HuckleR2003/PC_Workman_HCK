@@ -46,6 +46,13 @@ _TX = {
                   "en": "Gaming: {n} of the {t} minutes for a full normal ({p}%)."},
     "learn_none": {"pl": "Jeszcze nie widziałem grania na tym komputerze.",
                    "en": "I have not seen any gaming on this PC yet."},
+    "last": {"pl": "CO HAMOWAŁO GRĘ", "en": "WHAT HELD THE GAME BACK"},
+    "last_none": {"pl": "Zagraj co najmniej dwie minuty z włączonym PC Workmanem, a powiem, czy granicą była karta, procesor, VRAM czy RAM.",
+                  "en": "Play for at least two minutes with PC Workman running and I will say whether the card, the processor, VRAM or RAM was the limit."},
+    "last_when": {"pl": "{d}  ·  {m} min w grze", "en": "{d}  ·  {m} min in the game"},
+    "s_gpu": {"pl": "karta na granicy {v}%", "en": "card at its limit {v}%"},
+    "s_cpu": {"pl": "procesor na granicy {v}%", "en": "processor at its limit {v}%"},
+    "s_free": {"pl": "zapas {v}%", "en": "room to spare {v}%"},
     "games": {"pl": "NAJCIĘŻSZE GRY", "en": "HEAVIEST GAMES"},
     "game_row": {"pl": "{h} h  ·  GPU śr. {a}%", "en": "{h} h  ·  GPU avg {a}%"},
     "procs": {"pl": "NAJCIĘŻSZE PROCESY, 7 DNI", "en": "HEAVIEST PROCESSES, 7 DAYS"},
@@ -90,7 +97,13 @@ def gaming_summary(now: float | None = None) -> dict:
     """What the history knows about gaming on this PC."""
     now = now or time.time()
     out = {"learn_n": 0, "learn_t": 180, "learn_pct": 0, "games": [], "procs": [],
-           "gpu_t": None, "cpu_t": None, "state": {}}
+           "gpu_t": None, "cpu_t": None, "state": {}, "verdicts": []}
+    try:
+        from core.game_verdict import last
+        seen = set()
+        out["verdicts"] = [v for v in last(30) if not (v["game"] in seen or seen.add(v["game"]))][:4]
+    except Exception:
+        pass
     try:
         from core.thermal_baseline import thermal_baseline as tb, T_TRAINED
         out["learn_t"] = T_TRAINED
@@ -117,8 +130,10 @@ def gaming_summary(now: float | None = None) -> dict:
                 "SELECT process_name, SUM(COALESCE(resolved_at, timestamp) - timestamp) s, "
                 "AVG(baseline) FROM events WHERE event_type IN ('game_session', 'load_period') "
                 "AND metric IN ('game', 'gpu') AND process_name IS NOT NULL AND process_name != '' "
-                "GROUP BY lower(process_name) ORDER BY s DESC LIMIT 3").fetchall()
-            out["games"] = [(r[0], (r[1] or 0) / 3600, r[2]) for r in rows if (r[1] or 0) >= 300]
+                "GROUP BY lower(process_name) ORDER BY s DESC LIMIT 20").fetchall()
+            from core.game_detect import is_helper
+            out["games"] = [(r[0], (r[1] or 0) / 3600, r[2]) for r in rows
+                            if (r[1] or 0) >= 300 and not is_helper(r[0])][:3]
         except Exception:
             pass
     try:
@@ -241,9 +256,70 @@ def _caption(parent, text):
              anchor="w").pack(fill="x", padx=14, pady=(12, 4))
 
 
+def _verdict_box(parent, rows):
+    """The last games, one open: the limit, a bar of where the time went, one
+    thing to do (core/game_verdict.py)."""
+    from core.game_verdict import tell
+    from ui.components.fit import wrap_to_width
+    box = tk.Frame(parent, bg=PANEL)
+    box.pack(fill="x")
+    _caption(box, _tx("last"))
+
+    def _text(p, text, fg, font, pady=(2, 0)):
+        lb = tk.Label(p, text=text, font=font, bg=PANEL, fg=fg, anchor="w", justify="left", wraplength=420)
+        lb.pack(fill="x", padx=14, pady=pady)
+        wrap_to_width(lb, p, pad=34)
+        return lb
+    if not rows:
+        _text(box, _tx("last_none"), MUTED, (_BODY, 9))
+        return box
+    chips = tk.Frame(box, bg=PANEL)
+    chips.pack(fill="x", padx=14, pady=(0, 2))
+    view = tk.Frame(box, bg=PANEL)
+    view.pack(fill="x")
+    marks = []
+
+    def _show(i):
+        for k, c in enumerate(marks):
+            c.config(bg=HOT if k == i else PANEL2, fg="#ffffff" if k == i else MUTED)
+        for w in view.winfo_children():
+            w.destroy()
+        g, v = rows[i], rows[i]["verdict"]
+        t = tell(v, _lang())
+        _text(view, t["head"], "#ffffff", (_HDR, 12, "bold"), (3, 0))
+        sh = v["share"]
+        bar = tk.Frame(view, bg=PANEL2, height=8)
+        bar.pack(fill="x", padx=14, pady=(5, 3))
+        x, words = 0.0, []
+        for key, col in (("gpu", COMP_COL["gpu"]), ("cpu", COMP_COL["cpu"]), ("free", "#475569")):
+            part = sh.get(key) or 0
+            if part > 0.004 and v["kind"] != "unknown":
+                tk.Frame(bar, bg=col, height=8).place(relx=x, relwidth=part, relheight=1)
+                x += part
+                words.append((_tx("s_" + key, v=f"{part * 100:.0f}"), col if key != "free" else MUTED))
+        line = tk.Frame(view, bg=PANEL)
+        line.pack(fill="x", padx=14)
+        for w, col in words:
+            tk.Label(line, text="■ " + w, font=(_BODY, 8), bg=PANEL, fg=col).pack(side="left", padx=(0, 12))
+        tk.Label(line, text=_tx("last_when", d=time.strftime("%d.%m %H:%M", time.localtime(g["end"])),
+                                m=max(1, round(v["n"] * 3 / 60))), font=(_BODY, 8), bg=PANEL, fg=DIM).pack(side="right")
+        for a in t["also"]:
+            _text(view, a, "#fbbf24", (_BODY, 9))
+        _text(view, t["todo"], "#a7f3d0", (_BODY, 9), (3, 0))
+    for i, g in enumerate(rows):
+        c = tk.Label(chips, text=g["game"][:26], font=(_BODY, 8, "bold"), bg=PANEL2, fg=MUTED, padx=8, pady=3, cursor="hand2")
+        c.pack(side="left", padx=(0, 4))
+        c.bind("<Button-1>", lambda e=None, k=i: _show(k))
+        marks.append(c)
+    _show(0)
+    box.show = _show
+    return box
+
+
 def _fill(win, left, right, s):
     for w in left.winfo_children():
         w.destroy()
+    _verdict_box(left, s.get("verdicts") or [])
     _caption(left, _tx("learn"))
     if s.get("learn_n"):
         bar = tk.Frame(left, bg=PANEL2, height=8)
@@ -266,9 +342,10 @@ def _fill(win, left, right, s):
         for name, hours, avg in s["games"]:
             r = tk.Frame(gcol, bg=PANEL)
             r.pack(fill="x", padx=14, pady=2)
-            tk.Label(r, text=name, font=(_BODY, 9, "bold"), bg=PANEL, fg=TEXT, anchor="w").pack(fill="x")
+            # one line, as the processes beside it; the numbers keep their place
             tk.Label(r, text=_tx("game_row", h=_num(hours), a=_num(avg or 0, 0)), font=(_BODY, 8),
-                     bg=PANEL, fg=MUTED, anchor="w").pack(fill="x")
+                     bg=PANEL, fg=MUTED).pack(side="right")
+            tk.Label(r, text=name, font=(_BODY, 9, "bold"), bg=PANEL, fg=TEXT, anchor="w").pack(side="left")
     else:
         tk.Label(gcol, text=_tx("none"), font=(_BODY, 8), bg=PANEL, fg=DIM, anchor="w").pack(fill="x", padx=14)
     _caption(pcol, _tx("procs"))

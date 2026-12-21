@@ -2,6 +2,7 @@ from utils.fonts import UI as _FONT_UI, HDR as _FONT_HDR, HEAVY as _FONT_HEAVY, 
 import tkinter as tk
 from tkinter import messagebox
 import threading, subprocess, os, json, ctypes
+from utils.win_tools import win_tool
 
 # Single source of truth for mode -> service stop-lists (synced with Features).
 try:
@@ -91,6 +92,18 @@ _CAT_META = {
 }
 _CAT_ORDER = ["essential", "recommended", "optional", "unnecessary"]
 
+
+def _L(pl: str, en: str) -> str:
+    """Polish or English by the interface language (2026-12-06, audit 2.0 K10)."""
+    try:
+        from utils.i18n import get_lang
+        return en if get_lang() == "en" else pl
+    except Exception:
+        return en
+
+
+
+
 _CATALOGUE: list[tuple[str, str, str, str]] = [
     ("wuauserv",        "Windows Update",                  "essential",   "Keeps Windows patched and secure"),
     ("Windefend",       "Windows Defender Antivirus",      "essential",   "Real-time malware protection"),
@@ -148,10 +161,14 @@ _SVC_LOG     = os.path.join(_APP_DIR, "data", "logs", "service_changes.log")
 
 
 from utils.admin import is_admin as _is_admin  # single source of truth
+from core.protected_services import allowed as _svc_allowed, is_protected_service
 
 def _sc_run(args: list[str]) -> tuple[bool, str]:
+    if not _svc_allowed(args):
+        return False, _L("usługa chroniona, PC Workman jej nie zatrzymuje",
+                         "protected service, PC Workman does not stop it")
     try:
-        r = subprocess.run(["sc"] + args, capture_output=True, text=True,
+        r = subprocess.run([win_tool("sc")] + args, capture_output=True, text=True,
                            errors="replace",
                            creationflags=subprocess.CREATE_NO_WINDOW, timeout=10)
         return r.returncode == 0, r.stdout.strip()
@@ -161,7 +178,7 @@ def _sc_run(args: list[str]) -> tuple[bool, str]:
 def _get_start_type(name: str) -> str:
     """Return start type for a single service via 'sc qc': auto/manual/disabled/unknown."""
     try:
-        r = subprocess.run(["sc", "qc", name],
+        r = subprocess.run([win_tool("sc"), "qc", name],
                            capture_output=True, text=True, errors="replace",
                            creationflags=subprocess.CREATE_NO_WINDOW, timeout=8)
         for line in r.stdout.splitlines():
@@ -179,7 +196,7 @@ def _get_start_type(name: str) -> str:
 def _get_statuses_batch(names: list[str]) -> dict[str, str]:
     """Returns dict: service_name_lower -> 'running'|'stopped'|'paused'|'disabled'|'unknown'"""
     try:
-        r = subprocess.run(["sc", "query", "type=", "all", "state=", "all"],
+        r = subprocess.run([win_tool("sc"), "query", "type=", "all", "state=", "all"],
                            capture_output=True, text=True, errors="replace",
                            creationflags=subprocess.CREATE_NO_WINDOW, timeout=20)
         lines = r.stdout.splitlines()
@@ -234,6 +251,46 @@ def _load_quick() -> dict:
 def _save_quick(data: dict):
     from utils.prefs_io import save_json
     save_json(_QUICK_PATH, data)
+
+
+_WIN_NAMES: dict = {}
+
+
+def _read_windows_names(names) -> None:
+    """The name Windows itself gives a service ("Bufor wydruku" on a Polish
+    Windows), so the list can be compared with services.msc. The English
+    interface keeps the catalogue's names. Runs on the scan's thread."""
+    if _WIN_NAMES:
+        return
+    try:
+        import psutil
+    except ImportError:
+        return
+    for n in names:
+        try:
+            shown = psutil.win_service_get(n).display_name().strip()
+        except Exception:
+            continue                                  # not on this Windows
+        if shown and not shown.startswith("@"):
+            _WIN_NAMES[n] = shown
+
+
+def _shorter(name: str, most: int = 46) -> str:
+    """Some of Windows' names are a whole sentence; the row has two lines."""
+    return name if len(name) <= most else name[:most].rsplit(" ", 1)[0] + "…"
+
+
+def search_entries(entries: list, query: str) -> list:
+    """Services with every word of the query in the name people see, the
+    catalogue's English name, the key or the description."""
+    from ui.components.settings_search import fold
+    words = fold(query).split()
+    out = []
+    for e in entries:
+        text = fold(" ".join((e["name"], e["display"], e.get("full", ""), e.get("english", ""), e["desc"])))
+        if words and all(w in text for w in words):
+            out.append(e)
+    return out
 
 
 def _log_change(svc: str, action: str, ok: bool):
@@ -298,8 +355,8 @@ def _scrollable(parent, bg=BG):
     outer = tk.Frame(parent, bg=bg)
     outer.pack(fill="both", expand=True)
     cv = tk.Canvas(outer, bg=bg, highlightthickness=0, bd=0)
-    sb = tk.Scrollbar(outer, orient="vertical", command=cv.yview,
-                      bg=bg, troughcolor=bg, highlightthickness=0, bd=0, width=5)
+    from ui.components.slim_scroll import SlimScroll
+    sb = SlimScroll(outer, cv.yview, bg=cv.cget("bg"))
     inner = tk.Frame(cv, bg=bg)
     wid = cv.create_window((0, 0), window=inner, anchor="nw")
     cv.bind("<Configure>", lambda e=None: cv.itemconfig(wid, width=e.width))
@@ -337,10 +394,10 @@ def _scrollable(parent, bg=BG):
 
 def _pill_status(parent, status: str, bg: str) -> tk.Label:
     cfg = {
-        "running": (GREEN,  "#0a1f10", "● Running"),
-        "stopped": (MUTED,  "#111520", "○ Stopped"),
-        "paused":  (AMBER,  "#1c1000", "◐ Paused"),
-        "unknown": (MUTED,  "#111520", "? Unknown"),
+        "running": (GREEN,  "#0a1f10", _L("● Działa", "● Running")),
+        "stopped": (MUTED,  "#111520", _L("○ Zatrzymana", "○ Stopped")),
+        "paused":  (AMBER,  "#1c1000", _L("◐ Wstrzymana", "◐ Paused")),
+        "unknown": (MUTED,  "#111520", _L("? Nieznany", "? Unknown")),
     }
     fg, pbg, txt = cfg.get(status, cfg["unknown"])
     return tk.Label(parent, text=txt, font=(_F, 8), bg=pbg, fg=fg, padx=7, pady=2)
@@ -400,12 +457,12 @@ def _section_header(parent, cat: str, count: int, collapsed_var: tk.BooleanVar, 
     icon_lbl.pack(side="left", padx=(0, 8))
     icon_lbl.bind("<Button-1>", lambda e=None: toggle_fn())
 
-    name_lbl = tk.Label(left, text=meta["label"], font=(_F, 9, "bold"),
+    name_lbl = tk.Label(left, text=_L({"essential": "NIEZBĘDNE", "recommended": "ZALECANE", "optional": "OPCJONALNE", "unnecessary": "ZBĘDNE"}.get(cat, meta["label"]), meta["label"]), font=(_F, 9, "bold"),
                         bg=BG, fg=color, cursor="hand2")
     name_lbl.pack(side="left")
     name_lbl.bind("<Button-1>", lambda e=None: toggle_fn())
 
-    desc_lbl = tk.Label(left, text=f"  -  {meta['desc']}",
+    desc_lbl = tk.Label(left, text=f"  -  {_t(f'services_manager.cat_{cat}', meta['desc'])}",
                         font=(_F, 8), bg=BG, fg=MUTED, cursor="hand2")
     desc_lbl.pack(side="left")
     desc_lbl.bind("<Button-1>", lambda e=None: toggle_fn())
@@ -491,7 +548,7 @@ def _service_row(parent, entry: dict, statuses: dict, mode_sets: dict,
                          fg="#16a34a", anchor="w").pack(anchor="w")
 
         all_labels = [body, name_row, name_lbl, svc_key, desc_lbl]
-        _Tooltip(name_lbl, f"{dname}\n\n{desc}\n\nService key: {name}")
+        _Tooltip(name_lbl, f"{entry.get('full', dname)}\n\n{desc}\n\n" + _L("Klucz usługi", "Service key") + f": {name}")
 
         all_labels.append(right)
 
@@ -503,17 +560,21 @@ def _service_row(parent, entry: dict, statuses: dict, mode_sets: dict,
 
         if status == "disabled":
             # Disabled at system level - nothing to queue.
-            dis_lbl = tk.Label(right, text="DISABLED", font=(_M, 7, "bold"),
+            dis_lbl = tk.Label(right, text=_L("WYŁĄCZONA", "DISABLED"), font=(_M, 7, "bold"),
                                bg=SURFACE, fg="#7b8597")
             dis_lbl.pack(side="left", padx=(0, 8))
-            _Tooltip(dis_lbl, "This service is disabled at the system level.\n"
-                              "Start it first before enabling here.")
+            _Tooltip(dis_lbl, _L("Ta usługa jest wyłączona w samym Windows.\n"
+                                 "Włącza się ją w jego oknie Usługi.",
+                                 "This service is disabled in Windows itself.\n"
+                                 "It is enabled in the Windows Services window."))
             all_labels.append(dis_lbl)
-        elif locked:
-            # Essential - never queued for stopping.
+        elif locked or (status == "running" and is_protected_service(name)):
+            # Essential - never queued for stopping. A protected one that is
+            # already stopped can still be started from here.
             lock = tk.Label(right, text="⛒", font=(_F, 10), bg=SURFACE, fg=LOCK)
             lock.pack(side="left", padx=4)
-            _Tooltip(lock, "Essential service - cannot be stopped safely.")
+            _Tooltip(lock, _L("Ważna usługa: zatrzymanie jej nie jest bezpieczne.",
+                               "Essential service: stopping it is not safe."))
             all_labels.append(lock)
         else:
             running  = (status == "running")
@@ -654,9 +715,9 @@ def _recommended_strip(parent, on_answer):
         bar = tk.Frame(banner, bg="#0c1a12", height=22)
         bar.pack(fill="x")
         bar.pack_propagate(False)
-        tk.Label(bar, text="✓  QUICK SETUP CONFIGURED", font=(_F, 8, "bold"),
+        tk.Label(bar, text=_L("✓  SZYBKA KONFIGURACJA GOTOWA", "✓  QUICK SETUP CONFIGURED"), font=(_F, 8, "bold"),
                  bg="#0c1a12", fg=GREEN).pack(side="left", padx=12)
-        chg = tk.Label(bar, text="CHANGE", font=(_F, 7, "bold"), bg="#0c1a12",
+        chg = tk.Label(bar, text=_L("ZMIEŃ", "CHANGE"), font=(_F, 7, "bold"), bg="#0c1a12",
                        fg=SUB, cursor="hand2", padx=10)
         chg.pack(side="left")
         chg.bind("<Button-1>", lambda e=None: _show_cards())
@@ -696,7 +757,7 @@ def _modes_panel(parent, mode_sets: dict, get_active, set_active, before=None):
         panel.pack(fill="x", side="bottom")
     row = tk.Frame(panel, bg=TURBO_BG)
     row.pack(fill="x", padx=14, pady=6)
-    tk.Label(row, text="MODES", font=(_F, 8, "bold"),
+    tk.Label(row, text=_L("TRYBY", "MODES"), font=(_F, 8, "bold"),
              bg=TURBO_BG, fg=TEXT).pack(side="left", padx=(0, 12))
 
     active = {"key": get_active()}
@@ -706,7 +767,7 @@ def _modes_panel(parent, mode_sets: dict, get_active, set_active, before=None):
     cur_lbl.pack(side="right")
 
     def _cur_text():
-        return f"Current profile: {active['key'].upper()}"
+        return _L("Aktywny profil: ", "Current profile: ") + active['key'].upper()
 
     def _paint():
         for mkey, (fr, cl) in chips.items():
@@ -745,10 +806,10 @@ def _modes_panel(parent, mode_sets: dict, get_active, set_active, before=None):
         def flash(self):
             if not cur_lbl.winfo_exists():
                 return
-            cur_lbl.config(text="Saving…", fg=AMBER)
+            cur_lbl.config(text=_L("Zapisuję…", "Saving…"), fg=AMBER)
             def _saved():
                 if cur_lbl.winfo_exists():
-                    cur_lbl.config(text="Saved!", fg=GREEN)
+                    cur_lbl.config(text=_L("Zapisane!", "Saved!"), fg=GREEN)
             def _restore():
                 if cur_lbl.winfo_exists():
                     cur_lbl.config(text=_cur_text(), fg=VIOLET)
@@ -773,12 +834,16 @@ def build_services_manager_page(host, parent: tk.Frame):
         warn.pack(fill="x")
         warn.pack_propagate(False)
         from ui.components.page_titles import text as _ptx
+        from ui.components import admin_button
+        _b = admin_button.add(warn, "services_manager")
+        if _b is not None:
+            _b.pack(side="right", padx=8, pady=2)
         tk.Label(warn, text="  ⚠  " + _ptx("svc_not_admin"),
                  font=(_F, 8, "bold"), bg="#1a0f00", fg=AMBER,
                  padx=10).pack(side="left", fill="y")
 
     names = [e[0] for e in _CATALOGUE]
-    spin  = tk.Label(page, text="Loading Windows services…",
+    spin  = tk.Label(page, text=_L("Wczytuję usługi Windows…", "Loading Windows services…"),
                      font=(_F, 10), bg=BG, fg=SUB)
     spin.pack(pady=60)
 
@@ -796,6 +861,7 @@ def build_services_manager_page(host, parent: tk.Frame):
         # the scan inside the after() callback, so the "background" thread
         # only scheduled it and the scan itself ran on the UI thread: the
         # window froze for as long as `sc` took.
+        _read_windows_names(names)
         result["statuses"] = _get_statuses_batch(names)
 
     # The worker only stores the result; the UI thread picks it up. Calling
@@ -827,7 +893,10 @@ def _render(page: tk.Frame, statuses: dict, is_admin: bool):
     for name, display, cat, desc in _CATALOGUE:
         if name in seen: continue
         seen.add(name)
-        entries_by_cat[cat].append({"name": name, "display": display, "cat": cat, "desc": desc})
+        english, full = display, _L(_WIN_NAMES.get(name, display), display)
+        entries_by_cat[cat].append({"name": name, "display": _shorter(full), "cat": cat,
+                                     "english": english, "full": full,
+                                     "desc": _t(f"services_manager.desc_{name}", desc)})
 
     running = sum(1 for s in statuses.values() if s == "running")
     total   = len(seen)
@@ -1140,29 +1209,63 @@ def _render(page: tk.Frame, statuses: dict, is_admin: bool):
     modes = _modes_panel(page, mode_sets, active_get, active_set,
                          before=content_wrap)
 
-    def _apply_search(*_):
-        q = search_var.get().lower().strip()
-        if q == placeholder.lower() or not q:
-            for cat in _CAT_ORDER:
-                b = section_bodies.get(cat)
-                if b: b.pack(fill="x")
+    # The old search read only the labels lying directly on a row, where there
+    # are none, so every word hid the whole list; a service behind "Show more"
+    # was not looked at, and clearing the box did not bring the rows back.
+    # Now the rows that match are built anew from the catalogue (2026-12-13).
+    found: dict = {}                    # tier -> what was packed before searching
+    old_apis: dict = {}
+    waiting = [None]
+
+    def _forget_found():
+        for cat, (was_open, packed, frame) in found.items():
+            body = section_bodies[cat]
+            frame.destroy()
+            for w, how in packed:
+                w.pack(**how)
+            body.pack(fill="x") if was_open else body.pack_forget()
+        found.clear()
+        for name, api in old_apis.items():
+            if api is None:
+                row_apis.pop(name, None)
+            else:
+                row_apis[name] = api
+                api["refresh"]()        # the state may have changed meanwhile
+        old_apis.clear()
+
+    def _search_now():
+        waiting[0] = None
+        if not page.winfo_exists():
             return
-        for cat in _CAT_ORDER:
-            b = section_bodies.get(cat)
-            if not b: continue
-            any_visible = False
-            for child in b.winfo_children():
-                if not isinstance(child, tk.Frame): continue
-                match = q in child.winfo_name().lower()
-                for w in child.winfo_children():
-                    try:
-                        if q in (w.cget("text") or "").lower():
-                            match = True; break
-                    except Exception: pass
-                if match: child.pack(fill="x"); any_visible = True
-                else:     child.pack_forget()
-            if any_visible: b.pack(fill="x")
-            else:            b.pack_forget()
+        _forget_found()
+        q = search_var.get().strip()
+        if q and q != placeholder:
+            for cat, body in section_bodies.items():
+                packed = []
+                for w in body.pack_slaves():
+                    how = w.pack_info()
+                    how.pop("in", None)
+                    packed.append((w, how))
+                was_open = bool(body.winfo_manager())
+                for w, _how in packed:
+                    w.pack_forget()
+                frame = tk.Frame(body, bg=BG)
+                frame.pack(fill="x")
+                found[cat] = (was_open, packed, frame)
+                hits = search_entries(entries_by_cat[cat], q)
+                for entry in hits:
+                    old_apis[entry["name"]] = row_apis.get(entry["name"])
+                    _service_row(frame, entry, statuses, mode_sets,
+                                 locked=(cat == "essential"), is_admin=is_admin,
+                                 on_mode_toggle=on_mode_toggle,
+                                 queue_toggle=queue_toggle, is_queued=is_queued,
+                                 svc_prefs=svc_prefs, row_apis=row_apis)
+                body.pack(fill="x") if hits else body.pack_forget()
         inner.event_generate("<Configure>")
+
+    def _apply_search(*_):
+        if waiting[0]:
+            page.after_cancel(waiting[0])
+        waiting[0] = page.after(180, _search_now)
 
     search_var.trace_add("write", _apply_search)

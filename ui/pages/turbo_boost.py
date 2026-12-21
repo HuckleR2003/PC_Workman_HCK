@@ -19,6 +19,13 @@ once, and starts it with one button.
 
 Every option is the same pref the Optimization Center's cards use
 (optimization_services.turbo_options / set_turbo_option): no second copy.
+
+2.0.0 (2026-12-07), the modern tab from Marcin's list: one big PLAY in the
+middle (a click turns TURBO on, the same button turns it off), under it the
+folded list of what TURBO will do and "More in Features", and the
+measurement: RAM, CPU and active processes before and 30 s after. When
+nothing moved by more than noise it says "no measurable change": a "faster"
+we cannot show is the snake oil the research warned about.
 """
 from __future__ import annotations
 
@@ -73,10 +80,24 @@ _TX = {
                  "en": "The chosen apps sleep while Turbo is on and wake up when it goes off."},
     "svc_note": {"pl": "Usługi z profilu zatrzymują się na czas Turbo i wracają po wyłączeniu. Wymaga praw administratora.",
                  "en": "The profile's services stop while Turbo is on and come back afterwards. Needs administrator rights."},
-    "receipt": {"pl": "OSTATNI PARAGON TURBO", "en": "THE LAST TURBO RECEIPT"},
-    "receipt_none": {"pl": "Jeszcze nie było. Po Launch PC Workman zmierzy RAM i procesor przed i 30 s po.",
-                     "en": "None yet. After a Launch PC Workman measures the RAM and CPU before and 30 s after."},
+    "receipt": {"pl": "OSTATNI POMIAR TURBO", "en": "THE LAST TURBO MEASUREMENT"},
+    "receipt_none": {"pl": "Jeszcze nie było. Po włączeniu PC Workman zmierzy RAM, procesor i aktywne procesy przed i 30 s po.",
+                     "en": "None yet. After a launch PC Workman measures the RAM, CPU and active processes before and 30 s after."},
     "measuring": {"pl": "mierzę…", "en": "measuring…"},
+    "measuring_long": {"pl": "Mierzę: wynik 30 s po włączeniu.", "en": "Measuring: the result 30 s after the launch."},
+    "no_change": {"pl": "Brak mierzalnej zmiany: RAM, procesor i aktywne procesy są jak przed TURBO.",
+                  "en": "No measurable change: the RAM, CPU and active processes are as they were before TURBO."},
+    "changed": {"pl": "Zmierzona zmiana 30 s po włączeniu.", "en": "A measured change 30 s after the launch."},
+    "row_ram": {"pl": "RAM", "en": "RAM"},
+    "row_cpu": {"pl": "Procesor", "en": "CPU"},
+    "row_procs": {"pl": "Aktywne procesy", "en": "Active processes"},
+    "play_off": {"pl": "Kliknij, aby włączyć", "en": "Click to turn on"},
+    "play_on": {"pl": "Kliknij, aby wyłączyć", "en": "Click to turn off"},
+    "will_fold": {"pl": "Co TURBO zrobi ({n})", "en": "What TURBO will do ({n})"},
+    "more": {"pl": "Więcej w Features ›", "en": "More in Features ›"},
+    "settings": {"pl": "USTAWIENIA FUNKCJI", "en": "FEATURE SETTINGS"},
+    "sub2": {"pl": "Jeden przycisk włącza wszystko, co zaznaczysz po prawej. Drugi klik przywraca komputer do zwykłego stanu.",
+             "en": "One button turns on everything you tick on the right. A second click puts the PC back as it was."},
     "fired": {"pl": "✓ Turbo włączone: {x}", "en": "✓ Turbo on: {x}"},
     "nothing": {"pl": "Turbo włączone, ale żadna funkcja nie jest uzbrojona: zaznacz coś poniżej.",
                 "en": "Turbo is on, but no feature is armed: tick something below."},
@@ -127,10 +148,9 @@ def last_turbo_receipt():
 
 def build_turbo_boost_page(app, parent):
     lang = _lang()
-    pl = lang == "pl"
     root = tk.Frame(parent, bg=BG)
     root.pack(fill="both", expand=True)
-    state = {"open": None, "plan_exists": None}
+    state = {"open": None, "plan_exists": None, "will_open": False, "hover": False}
     refs = {}
 
     def _go_features():
@@ -140,7 +160,7 @@ def build_turbo_boost_page(app, parent):
         except Exception:
             pass
 
-    def _launch():
+    def _launch(e=None):
         osv = _osv()
         on = not osv.is_turbo_active()
         res = osv.launch_turbo(on)
@@ -156,21 +176,58 @@ def build_turbo_boost_page(app, parent):
         _refresh(msg)
 
     from ui.components.hero_banner import hero_banner, nav_crumbs
-    hero = hero_banner(root, _tx("title", lang), _tx("sub", lang),
-                       stops=["#7f1d1d", "#b45309", "#6d28d9"], height=118,
-                       crumbs=nav_crumbs(app, _tx("title", lang)),
-                       buttons=[(_tx("launch", lang), _launch, True), (_tx("all", lang), _go_features, False)])
-    refs["launch_btn"] = (getattr(hero, "hero_buttons", None) or [None])[0]
+    hero_banner(root, _tx("title", lang), _tx("sub2", lang),
+                stops=["#7f1d1d", "#b45309", "#6d28d9"], height=104,
+                crumbs=nav_crumbs(app, _tx("title", lang)))
 
-    # ── status strip ──────────────────────────────────────────────────────────
-    strip = tk.Frame(root, bg=BG)
-    strip.pack(fill="x", padx=16, pady=(8, 2))
-    refs["state"] = tk.Label(strip, text="", font=(_HDR, 11, "bold"), bg=BG, fg=MUTED)
-    refs["state"].pack(side="left")
-    refs["armed"] = tk.Label(strip, text="", font=(_BODY, 9), bg=BG, fg=MUTED)
-    refs["armed"].pack(side="left", padx=(12, 0))
-    game = tk.Frame(strip, bg=BG, cursor="hand2")
-    game.pack(side="right")
+    body = tk.Frame(root, bg=BG)
+    body.pack(fill="both", expand=True, padx=16, pady=(8, 10))
+    right = tk.Frame(body, bg=BG)
+    right.pack(side="right", fill="y", padx=(12, 0))
+    left = tk.Frame(body, bg=BG)
+    left.pack(side="left", fill="both", expand=True)
+    center = tk.Frame(left, bg=BG)
+    center.pack(anchor="n")
+
+    # ── the big PLAY ──────────────────────────────────────────────────────────
+    play = tk.Canvas(center, width=PLAY, height=PLAY, bg=BG, highlightthickness=0, cursor="hand2")
+    play.pack(pady=(4, 2))
+    play.bind("<Button-1>", _launch)
+    play.bind("<Enter>", lambda e=None: (state.update(hover=True), _draw_play(play, _osv().is_turbo_active(), True)))
+    play.bind("<Leave>", lambda e=None: (state.update(hover=False), _draw_play(play, _osv().is_turbo_active(), False)))
+    refs["play"] = play
+    refs["state"] = tk.Label(center, text="", font=(_HDR, 13, "bold"), bg=BG, fg=MUTED)
+    refs["state"].pack()
+    refs["armed"] = tk.Label(center, text="", font=(_BODY, 9), bg=BG, fg=MUTED)
+    refs["armed"].pack()
+    refs["msg"] = tk.Label(center, text="", font=(_BODY, 8, "bold"), bg=BG, fg=GREEN,
+                           wraplength=460, justify="center")
+    refs["msg"].pack(pady=(2, 0))
+
+    # ── folded "what TURBO will do" + More in Features ───────────────────────
+    fold = tk.Frame(center, bg=BG)
+    fold.pack(fill="x", pady=(8, 0))
+    links = tk.Frame(fold, bg=BG)
+    links.pack()
+    refs["will_head"] = tk.Label(links, text="", font=(_BODY, 9, "bold"), bg=BG, fg=TEXT, cursor="hand2")
+    refs["will_head"].pack(side="left")
+    tk.Label(links, text="   ·   ", font=(_BODY, 9), bg=BG, fg=DIM).pack(side="left")
+    more = tk.Label(links, text=_tx("more", lang), font=(_BODY, 9, "bold"), bg=BG, fg="#a78bfa", cursor="hand2")
+    more.pack(side="left")
+    more.bind("<Button-1>", lambda e=None: _go_features())
+    will_wrap = tk.Frame(fold, bg=PANEL, highlightthickness=1, highlightbackground=LINE)
+    refs["will_wrap"] = will_wrap
+    will_box = tk.Frame(will_wrap, bg=PANEL)
+    will_box.pack(fill="x", padx=12, pady=8)
+    refs["will_box"] = will_box
+
+    def _toggle_will(e=None):
+        state["will_open"] = not state["will_open"]
+        _refresh()
+    refs["will_head"].bind("<Button-1>", _toggle_will)
+
+    game = tk.Frame(center, bg=BG, cursor="hand2")
+    game.pack(pady=(8, 0))
     refs["game_box"] = tk.Label(game, text="", font=(_BODY, 10, "bold"), bg=BG, fg=MUTED)
     refs["game_box"].pack(side="left")
     gl = tk.Label(game, text=_tx("auto_game", lang), font=(_BODY, 9), bg=BG, fg=TEXT)
@@ -181,20 +238,9 @@ def build_turbo_boost_page(app, parent):
         _refresh()
     for w in (game, refs["game_box"], gl):
         w.bind("<Button-1>", _toggle_game)
-    refs["msg"] = tk.Label(root, text="", font=(_BODY, 8, "bold"), bg=BG, fg=GREEN, anchor="w")
-    refs["msg"].pack(fill="x", padx=16)
 
-    body = tk.Frame(root, bg=BG)
-    body.pack(fill="both", expand=True, padx=16, pady=(4, 10))
-    left = tk.Frame(body, bg=BG)
-    left.pack(side="left", fill="both", expand=True)
-    right = tk.Frame(body, bg=BG, width=330)
-    right.pack(side="left", fill="y", padx=(10, 0))
-
-    feat_box = _section(left, _tx("features", lang))
+    feat_box = _section(right, _tx("settings", lang))
     refs["feat_box"] = feat_box
-    will_box = _section(right, _tx("will", lang))
-    refs["will_box"] = will_box
     rec_box = _section(right, _tx("receipt", lang))
     refs["rec_box"] = rec_box
 
@@ -215,6 +261,7 @@ def build_turbo_boost_page(app, parent):
         osv = _osv()
         on = osv.is_turbo_active()
         armed = osv.turbo_armed_summary()
+        _draw_play(refs["play"], on, state["hover"])
         refs["state"].config(text=_tx("state_on" if on else "state_off", lang),
                              fg=WINE_L if on else MUTED)
         txt = _tx("armed", lang, a=sum(1 for _, a in armed if a), n=len(armed))
@@ -225,19 +272,22 @@ def build_turbo_boost_page(app, parent):
                 txt += "  ·  " + _tx("by_game", lang, g=g)
         except Exception:
             pass
-        refs["armed"].config(text=txt)
-        if refs.get("launch_btn") is not None:
-            try:
-                refs["launch_btn"].config(text=_tx("stop" if on else "launch", lang))
-            except Exception:
-                pass
+        refs["armed"].config(text=txt + "  ·  " + _tx("play_on" if on else "play_off", lang))
         opts = osv.turbo_options()
         refs["game_box"].config(text="☑" if opts["auto_on_game"] else "☐",
                                 fg=GREEN if opts["auto_on_game"] else MUTED)
         if msg is not None:
             refs["msg"].config(text=msg)
-        _draw_will(refs["will_box"], osv.turbo_preview(lang), lang)
-        _draw_features(refs["feat_box"], opts, osv.turbo_preview(lang), state, lang, _refresh, _go_features)
+        preview = osv.turbo_preview(lang)
+        n = sum(1 for p in preview if p["armed"])
+        refs["will_head"].config(text=("▾ " if state["will_open"] else "▸ ") + _tx("will_fold", lang, n=n))
+        if state["will_open"]:
+            _draw_will(refs["will_box"], preview, lang)
+            if not refs["will_wrap"].winfo_manager():
+                refs["will_wrap"].pack(fill="x", pady=(6, 0))
+        else:
+            refs["will_wrap"].pack_forget()
+        _draw_features(refs["feat_box"], opts, preview, state, lang, _refresh, _go_features)
         _draw_receipt(refs["rec_box"], last_turbo_receipt(), lang)
 
     def _tick():
@@ -251,13 +301,45 @@ def build_turbo_boost_page(app, parent):
             _refresh()
         else:
             _draw_receipt(refs["rec_box"], last_turbo_receipt(), lang)
-        root.after(2000, _tick)
+        state["after"] = root.after(2000, _tick)
 
+    def _cancel(e=None):
+        if e is not None and e.widget is not root:
+            return
+        try:
+            root.after_cancel(state.get("after"))
+        except Exception:
+            pass
+    root.bind("<Destroy>", _cancel, add="+")
     _refresh()
-    root.after(400, _tick)
+    state["after"] = root.after(400, _tick)
     root.turbo_refresh = _refresh           # tests
     root.turbo_state = state
+    root.turbo_launch = _launch
+    refs["toggle_will"], refs["more"], refs["go_features"] = _toggle_will, more, _go_features
+    root.turbo_refs = refs
     return root
+
+
+PLAY = 132
+
+
+def _draw_play(cv, on, hover):
+    """The big round button: PLAY when off, STOP when on."""
+    try:
+        cv.delete("all")
+    except Exception:
+        return
+    s = PLAY
+    m = s / 2
+    ring = WINE_L if on else ("#f59e0b" if hover else "#b45309")
+    fill = ("#b91c1c" if hover else "#991b1b") if on else ("#9f1d1d" if hover else WINE)
+    cv.create_oval(3, 3, s - 3, s - 3, outline=ring, width=2)
+    cv.create_oval(13, 13, s - 13, s - 13, fill=fill, outline="")
+    if on:
+        cv.create_rectangle(m - 15, m - 15, m + 15, m + 15, fill="#fee2e2", outline="")
+    else:
+        cv.create_polygon(m - 11, m - 21, m - 11, m + 21, m + 23, m, fill="#fee2e2", outline="")
 
 
 # ── drawing ───────────────────────────────────────────────────────────────────
@@ -291,10 +373,10 @@ def _draw_will(box, preview, lang):
                  fg=AMBER if p["blocked"] else WINE_L).pack(side="left", anchor="n")
         t = f"{name}: {p['text']}" + (f" ({p['blocked']})" if p["blocked"] else "")
         tk.Label(row, text=t, font=(_BODY, 8), bg=PANEL, fg=TEXT, anchor="w", justify="left",
-                 wraplength=290).pack(side="left", fill="x", padx=(5, 0))
+                 wraplength=360).pack(side="left", fill="x", padx=(5, 0))
     if not any_armed:
         tk.Label(box, text=_tx("nothing", lang), font=(_BODY, 8), bg=PANEL, fg=MUTED,
-                 wraplength=300, justify="left", anchor="w").pack(fill="x")
+                 wraplength=360, justify="left", anchor="w").pack(fill="x")
 
 
 def _chip(parent, text, on, enabled, cmd):
@@ -387,12 +469,21 @@ def _feature_options(f, key, opts, armed, p, state, lang, refresh, go_features):
         if p.get("blocked"):
             tk.Label(f, text=_tx("plan_admin", lang), font=(_BODY, 8), bg=PANEL2, fg=AMBER,
                      anchor="w").pack(fill="x", pady=(4, 0))
+            _admin_btn(f)
     elif key == "App Hibernation":
         tk.Label(f, text=_tx("hib_note", lang) + ("  " + p["text"] if armed else ""), font=(_BODY, 8),
-                 bg=PANEL2, fg=TEXT, anchor="w", justify="left", wraplength=560).pack(fill="x", pady=(6, 0))
+                 bg=PANEL2, fg=TEXT, anchor="w", justify="left", wraplength=330).pack(fill="x", pady=(6, 0))
     elif key == "Service Stop":
         tk.Label(f, text=_tx("svc_note", lang) + ("  " + p["text"] if armed else ""), font=(_BODY, 8),
-                 bg=PANEL2, fg=TEXT, anchor="w", justify="left", wraplength=560).pack(fill="x", pady=(6, 0))
+                 bg=PANEL2, fg=TEXT, anchor="w", justify="left", wraplength=330).pack(fill="x", pady=(6, 0))
+        _admin_btn(f)
+
+
+def _admin_btn(parent):
+    from ui.components import admin_button
+    b = admin_button.add(parent, "turbo_boost")
+    if b is not None:
+        b.pack(anchor="w", pady=(6, 0))
 
 
 def _draw_receipt(box, r, lang):
@@ -403,24 +494,34 @@ def _draw_receipt(box, r, lang):
     _clear(box)
     if not r:
         tk.Label(box, text=_tx("receipt_none", lang), font=(_BODY, 8), bg=PANEL, fg=MUTED,
-                 wraplength=300, justify="left", anchor="w").pack(fill="x")
+                 wraplength=360, justify="left", anchor="w").pack(fill="x")
         return
+    from core.opt_receipts import compare
+    c = compare(r)
     when = time.strftime("%d.%m %H:%M", time.localtime(r.get("ts", 0)))
-    tk.Label(box, text=f"{when}" + (f"  ·  {r['detail']}" if r.get("detail") else ""),
-             font=(_BODY, 8), bg=PANEL, fg=MUTED, anchor="w", wraplength=300,
+    detail = ", ".join(feature_name(x.strip(), lang) for x in str(r.get("detail") or "").split(",") if x.strip())
+    tk.Label(box, text=f"{when}" + (f"  ·  {detail}" if detail else ""),
+             font=(_BODY, 8), bg=PANEL, fg=MUTED, anchor="w", wraplength=360,
              justify="left").pack(fill="x")
-    b, a = r.get("before") or {}, r.get("after")
-    for key, label in (("ram_pct", "RAM"), ("cpu_load", "CPU")):
+    label = {"ram_pct": _tx("row_ram", lang), "cpu_load": _tx("row_cpu", lang),
+             "procs": _tx("row_procs", lang)}
+    for key, bv, av, better in c["rows"]:
         row = tk.Frame(box, bg=PANEL)
         row.pack(fill="x", pady=(2, 0))
-        tk.Label(row, text=label, font=(_BODY, 9, "bold"), bg=PANEL, fg=TEXT, width=5,
+        tk.Label(row, text=label[key], font=(_BODY, 9, "bold"), bg=PANEL, fg=TEXT, width=15,
                  anchor="w").pack(side="left")
-        bv = b.get(key, -1)
-        if a is None:
-            val = f"{bv:.0f}% → " + _tx("measuring", lang)
-            col = MUTED
+        unit = "" if key == "procs" else "%"
+        if av is None:
+            val, col = f"{bv:.0f}{unit} → " + _tx("measuring", lang), MUTED
         else:
-            av = a.get(key, -1)
-            val = f"{bv:.0f}% → {av:.0f}%"
-            col = GREEN if av < bv else MUTED
+            val = f"{bv:.0f}{unit} → {av:.0f}{unit}"
+            col = GREEN if better else MUTED
         tk.Label(row, text=val, font=(_HDR, 9, "bold"), bg=PANEL, fg=col).pack(side="left")
+    if not c["done"]:
+        verdict, col = _tx("measuring_long", lang), MUTED
+    elif c["changed"]:
+        verdict, col = _tx("changed", lang), GREEN
+    else:
+        verdict, col = _tx("no_change", lang), AMBER
+    tk.Label(box, text=verdict, font=(_BODY, 8, "bold"), bg=PANEL, fg=col, anchor="w",
+             wraplength=360, justify="left").pack(fill="x", pady=(4, 0))

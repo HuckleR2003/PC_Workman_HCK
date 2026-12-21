@@ -7,16 +7,17 @@ from ui import bg as _bg_ui   # worker threads never call Tk (2026-11-21)
 import os
 import json
 import time
+from utils.win_tools import win_tool
 
 try:
     from core.turbo_manager import (
-        turbo_services, turbo_processes, turbo_power,
+        turbo_services, turbo_processes,
         PROFILES, _SVC_LABELS, IDLE_SECONDS_DEFAULT,
     )
     _TURBO_MGR_OK = True
 except Exception:
     _TURBO_MGR_OK = False
-    turbo_services = turbo_processes = turbo_power = None
+    turbo_services = turbo_processes = None
     PROFILES = {}
     _SVC_LABELS = {}
     IDLE_SECONDS_DEFAULT = 300
@@ -46,13 +47,13 @@ _ARMED_UI: dict = {"refresh": None}   # Quick Actions TURBO panel refresher
 
 
 def _refresh_armed_ui() -> None:
-    """Ping the TURBO armed panel after an ON TURBO pill changes."""
-    fn = _ARMED_UI.get("refresh")
-    if fn:
-        try:
-            fn()
-        except Exception:
-            pass
+    """Ping the TURBO armed panel and the tiles after an ON TURBO pill changes."""
+    for fn in [_ARMED_UI.get("refresh")] + list(_ARMED_UI.get("tiles") or []):
+        if fn:
+            try:
+                fn()
+            except Exception:
+                pass
 
 # ── Palette ───────────────────────────────────────────────────────────────────
 BG      = "#080b10"
@@ -128,7 +129,7 @@ try:
     from core.protected_processes import is_protected as _is_protected
 except Exception:
     def _is_protected(name, exe=""):   # noqa: E704
-        return False
+        return True                    # no guard, no trimming
 
 # ── RAM Flush exclusion list - exe names (lowercase) that are never flushed ──
 _RAM_EXCLUDE: set = set()
@@ -205,14 +206,19 @@ def is_turbo_active() -> bool:
     return bool(_load_prefs().get("turbo_active", False))
 
 
-def set_turbo_active(on: bool) -> dict:
+def set_turbo_active(on: bool, first=None) -> dict:
     """Master TURBO switch. Persists the flag and directly activates / restores
     every feature the user set to fire on TURBO - works whether or not the
     Optimization page is open (idempotent; safe to call repeatedly).
 
     Returns {'on': bool, 'applied': [(feature, ok), ...], 'admin': bool}.
+    first: called on the worker thread before anything changes (the TURBO
+    receipt's BEFORE, which takes ~0.4 s to count processes; 2026-12-07).
     """
     on = bool(on)
+    from core import safe_mode
+    if safe_mode.active and on:
+        return {"on": False, "applied": [], "admin": _is_admin()}
     _set_turbo_flag(on)
     applied: list[tuple[str, bool]] = []
     o = _load_prefs().get("optimization", {})
@@ -253,6 +259,11 @@ def set_turbo_active(on: bool) -> dict:
     # of 2026-07-18: apply_turbo_behaviors suspends every matching process;
     # on the UI thread that stalls the whole app. The switch stays instant.)
     def _turbo_workers(_on=on):
+        if first is not None:
+            try:
+                first()
+            except Exception:
+                pass
         if tpp_armed:
             try:
                 if _on and not _tpp_is_active():
@@ -414,15 +425,18 @@ def turbo_preview(lang: str = "pl") -> list:
 
 def launch_turbo(on: bool) -> dict:
     """The Turbo Boost page's Launch: the master switch plus a before/after
-    receipt of what it did (core/opt_receipts), so "faster" has numbers."""
-    res = set_turbo_active(on)
-    if on and res.get("applied"):
-        try:
+    receipt of what it did (core/opt_receipts), so "faster" has numbers.
+    BEFORE is taken on TURBO's worker before any feature acts (it used to be
+    taken after the switch, racing the workers), with the number of active
+    processes; AFTER 30 s later (2026-12-07)."""
+    first = None
+    names = {"v": None}
+    if on and any(a for _, a in turbo_armed_summary()):
+        def first():
             from core.opt_receipts import record as _receipt
-            names = ", ".join(n for n, ok in res["applied"] if ok)
-            _receipt("Turbo Boost", delay=30.0, detail=names or None)
-        except Exception:
-            pass
+            _receipt("Turbo Boost", delay=30.0, detail=lambda: names["v"], procs=True)
+    res = set_turbo_active(on, first=first)
+    names["v"] = ", ".join(n for n, ok in res.get("applied", []) if ok) or None
     return res
 
 
@@ -444,65 +458,24 @@ def _hex(r, g, b):
 def _sep(parent, color=LINE):
     tk.Frame(parent, bg=color, height=1).pack(fill="x")
 
-def _ico_power(c, s, p=None, bg=CARD):
-    cv = tk.Canvas(p, width=s, height=s, bg=bg, highlightthickness=0)
-    m = s // 2
-    cv.create_arc(2, 2, s-2, s-2, start=45, extent=270, style="arc",
-                  outline=c, width=1)
-    cv.create_line(m, 1, m, m+1, fill=c, width=1)
-    return cv
-
-def _ico_globe(c, s, p=None, bg=CARD):
-    cv = tk.Canvas(p, width=s, height=s, bg=bg, highlightthickness=0)
-    cv.create_oval(1, 1, s-1, s-1, outline=c, width=1)
-    cv.create_line(1, s//2, s-1, s//2, fill=c, width=1)
-    cv.create_line(s//2, 1, s//2, s-1, fill=c, width=1)
-    return cv
-
-def _ico_trash(c, s, p=None, bg=CARD):
-    cv = tk.Canvas(p, width=s, height=s, bg=bg, highlightthickness=0)
-    m = s // 2
-    cv.create_rectangle(3, 4, s-3, s-1, outline=c, width=1)
-    cv.create_line(1, 3, s-1, 3, fill=c, width=1)
-    cv.create_line(m, 1, m, 4, fill=c, width=1)
-    return cv
-
-def _ico_arrow(c, s, p=None, bg=CARD):
-    cv = tk.Canvas(p, width=s, height=s, bg=bg, highlightthickness=0)
-    m = s // 2
-    cv.create_line(m, 1, m, s-2, fill=c, width=2)
-    cv.create_line(m, 1, 2, m, fill=c, width=1)
-    cv.create_line(m, 1, s-2, m, fill=c, width=1)
-    return cv
-
-def _ico_ram(c, s, p=None, bg=CARD):
-    cv = tk.Canvas(p, width=s, height=s, bg=bg, highlightthickness=0)
-    cv.create_rectangle(1, 3, s-1, s-3, outline=c, width=1)
-    for x in [3, 6, 9]:
-        cv.create_rectangle(x, 1, x+2, 3, fill=c, outline="")
-    return cv
-
-def _ico_bolt(c, s, p=None, bg=CARD):
-    cv = tk.Canvas(p, width=s, height=s, bg=bg, highlightthickness=0)
-    pts = [s*0.6, 1, 3, s*0.55, s*0.5, s*0.55, s*0.9, s-1, s*0.4, s*0.5, s*0.55, s*0.5]
-    cv.create_polygon(pts, fill=c, outline="")
-    return cv
-
-def _icv(parent, fn, bg=CARD, size=13):
-    """Create icon widget directly in *parent* with correct bg."""
-    return fn(MUTED, size, p=parent, bg=bg)
-
 def _pill_cv(cv, active: bool, W: int, H: int, on_color=EMERALD):
+    """A switch: a round track with a knob (anti-aliased, 2026-12-18)."""
+    from ui.components.app_icons import photo
+
+    def _make():
+        from PIL import Image, ImageDraw
+        k = 4
+        im = Image.new("RGBA", (W * k, H * k), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        d.rounded_rectangle([0, 0, W * k - 1, H * k - 1], radius=H * k // 2,
+                            fill=_blend_hex(on_color, "#0d1520", 0.45) if active else "#263042")
+        x = (W - H if active else 0) * k
+        d.ellipse([x + 2 * k, 2 * k, x + (H - 2) * k, (H - 2) * k], fill="#ffffff" if active else "#94a3b8")
+        return im.resize((W, H), Image.LANCZOS)
     cv.delete("all")
-    r = H // 2
-    track = "#0d1520" if not active else "#052014"
-    cv.create_arc(0, 0, H, H, start=90, extent=180, fill=track, outline="")
-    cv.create_arc(W-H, 0, W, H, start=270, extent=180, fill=track, outline="")
-    cv.create_rectangle(r, 0, W-r, H, fill=track, outline="")
-    knob_x = W - r - 2 if active else r + 2
-    knob_col = on_color if active else MUTED
-    cv.create_oval(knob_x - r + 2, 2, knob_x + r - 2, H - 2,
-                   fill=knob_col, outline="")
+    img = photo(cv, ("switch", active, W, H, on_color), _make)
+    if img is not None:
+        cv.create_image(0, 0, image=img, anchor="nw")
 
 def _section_label(parent, text):
     row = tk.Frame(parent, bg=BG)
@@ -551,7 +524,7 @@ def _build_hero_header(parent, back_fn=None):
                           font=(_M, 7), fill=DIM)
         # Back link - quiet, bottom-right (only when back_fn provided)
         if back_fn:
-            hero.create_text(W - 10, 57, text="‹ Dashboard",
+            hero.create_text(W - 10, 57, text="‹ " + t("nav.back_dashboard"),
                              anchor="e", font=(_F, 7), fill="#6b7a90",
                              tags="back_nav")
 
@@ -663,16 +636,16 @@ def _build_quick_actions(parent, nav_callback=None):
     #    turbo_armed_summary(). Refreshes when the ON TURBO pills change.
     tw = tk.Frame(parent, bg="#120a10",
                   highlightbackground=BORD_L, highlightthickness=1)
-    tw.pack(fill="x", pady=(4, 6))
+    tw.pack(fill="x", pady=(0, 5))
     thead = tk.Frame(tw, bg="#120a10")
-    thead.pack(fill="x", padx=10, pady=(7, 2))
-    tk.Label(thead, text="⚡ TURBO", font=(_M, 8, "bold"),
+    thead.pack(fill="x", padx=10, pady=(4, 0))
+    tk.Label(thead, text="TURBO", font=(_HDR, 9, "bold"),
              bg="#120a10", fg=BORD_L).pack(side="left")
-    armed_lbl = tk.Label(thead, text="", font=(_M, 9, "bold"),
+    armed_lbl = tk.Label(thead, text="", font=(_F, 8, "bold"),
                          bg="#120a10", fg=MUTED)
     armed_lbl.pack(side="right")
     trows = tk.Frame(tw, bg="#120a10")
-    trows.pack(fill="x", padx=10, pady=(0, 7))
+    trows.pack(fill="x", padx=10, pady=(0, 4))
 
     def _refresh_armed():
         try:
@@ -708,25 +681,33 @@ def _build_quick_actions(parent, nav_callback=None):
     status_lbl = tk.Label(wrap, text="",
                           font=(_M, 7), bg="#0a0d14", fg=MUTED,
                           pady=2, padx=8, anchor="w")
-    status_lbl.pack(fill="x")
+
+    def _say(text, color=MUTED):
+        """The line is there only when it has something to say (it used to be
+        an empty strip above the actions)."""
+        try:
+            status_lbl.config(text=text, fg=color)
+            status_lbl.pack(fill="x", side="bottom")
+        except Exception:
+            pass
 
     # ── Action definitions ────────────────────────────────────────────────────
     #   kind: "nav" | "run" | "report"
     _QA = [
         {"key": "startup", "label": "Startup Apps",  "sub": "Manager",
-         "color": EMERALD, "icon": _ico_arrow,
+         "color": EMERALD, "icon": "up",
          "kind": "nav",  "page": "startup_manager", "btn": "OPEN"},
 
         {"key": "services", "label": "Services",     "sub": "Manager",
-         "color": VIOLET,  "icon": _ico_power,
+         "color": VIOLET,  "icon": "stack",
          "kind": "nav",  "page": "services_manager", "btn": "OPEN"},
 
         {"key": "defrag",   "label": "Disk",         "sub": "Defragmenter",
-         "color": "#6b7a8d", "icon": _ico_trash,
+         "color": "#6b7a8d", "icon": "disk",
          "kind": "run",  "fn": _run_defrag, "btn": "RUN"},
 
         {"key": "report",   "label": "Weekly Performance", "sub": "Report",
-         "color": EMERALD,  "icon": _ico_arrow,
+         "color": EMERALD,  "icon": "receipt",
          "kind": "report", "btn": "VIEW",
          "row_bg": "#081410"},   # dark green background
     ]
@@ -744,12 +725,9 @@ def _build_quick_actions(parent, nav_callback=None):
         sub   = t(f"optimization.quick_actions.{qa['key']}.sub",  default=qa["sub"])
         btn_t = t(f"optimization.btn_{qa['btn'].lower()}",         default=qa["btn"])
 
-        # ── Left accent bar (4 px - 70 % wider than original 2 px) ───────────
-        tk.Frame(row, bg=col, width=4).pack(side="left", fill="y")
-
-        # Icon
-        _icv(row, qa["icon"], bg=row_bg, size=11).pack(
-            side="left", padx=(7, 5), pady=7)
+        from ui.components import app_icons as _ic
+        tk.Label(row, image=_ic.icon(qa["icon"], 18, _blend_hex(col, "#ffffff", 0.25), master=row), bg=row_bg).pack(
+            side="left", padx=(9, 7), pady=7)
 
         # RUN / OPEN / VIEW button, packed BEFORE the text so the text is
         # what gives way (the button was cut to "VI" once fonts grew)
@@ -766,12 +744,12 @@ def _build_quick_actions(parent, nav_callback=None):
         _lab = tk.Label(txt, text=label, font=(_HDR, 9),
                         bg=row_bg, fg="#a0b4cc" if row_bg == CARD else "#4aaa70",
                         anchor="w", justify="left")
-        _lab.pack(anchor="w", fill="x", pady=(4, 0))
+        _lab.pack(anchor="w", fill="x", pady=(1, 0))
         _wrap_to_width(_lab, txt)
         if sub:
             _sl = tk.Label(txt, text=sub, font=(_F, 8), bg=row_bg,
                            fg="#9fb0c6", anchor="w", justify="left")
-            _sl.pack(anchor="w", fill="x", pady=(0, 4))
+            _sl.pack(anchor="w", fill="x", pady=(0, 1))
             _wrap_to_width(_sl, txt)
 
         # ── Bind action ───────────────────────────────────────────────────────
@@ -785,8 +763,7 @@ def _build_quick_actions(parent, nav_callback=None):
                         nav_callback(pid)
                     else:
                         # Fallback: show page id in status
-                        if status_lbl.winfo_exists():
-                            status_lbl.config(text=f"Navigate -> {pid}")
+                        _say(f"Navigate -> {pid}")
                 return _h
             btn.bind("<Button-1>", _mk_nav(page_id, btn, col, row_bg))
 
@@ -802,8 +779,7 @@ def _build_quick_actions(parent, nav_callback=None):
                         t2, c2 = ("DONE", EMERALD) if ok else ("FAIL", RED)
                         b.config(text=t2, fg=c2, highlightbackground=c2,
                                  bg="#0a1a10" if ok else "#1a0a0a")
-                        if status_lbl.winfo_exists():
-                            status_lbl.config(text=msg, fg=c2)
+                        _say(msg, c2)
                         _bg_ui.later(b, 3, lambda: b.config(
                             text=orig_lbl, fg=c, bg=CARD, highlightbackground=c))
                     # f runs on a thread and touches no Tk (ui/bg.py)
@@ -843,21 +819,21 @@ def _build_live_mini(parent):
         if idx:
             _sep(wrap, LINE)
         row = tk.Frame(wrap, bg=CARD)
-        row.pack(fill="x", padx=8, pady=(5, 0))
+        row.pack(fill="x", padx=8, pady=(2, 0))
 
         # Label row: name  •••  value
         hdr = tk.Frame(row, bg=CARD)
         hdr.pack(fill="x")
         tk.Label(hdr, text=name, font=(_F, 7, "bold"),
                  bg=CARD, fg="#9fb0c6").pack(side="left")
-        vl = tk.Label(hdr, text="-", font=(_M, 7),
+        vl = tk.Label(hdr, text="-", font=(_F, 8, "bold"),
                       bg=CARD, fg=col)
         vl.pack(side="right")
         _val_lbls[name] = vl
 
         # Thin progress bar
         bar_bg = tk.Frame(row, bg=BORDER, height=2)
-        bar_bg.pack(fill="x", pady=(2, 5))
+        bar_bg.pack(fill="x", pady=(1, 3))
         barcv = tk.Canvas(bar_bg, bg=BORDER, height=2, highlightthickness=0)
         barcv.pack(fill="x")
         _bar_cvs[name] = (barcv, col)
@@ -871,6 +847,8 @@ def _build_live_mini(parent):
             try:
                 from hck_gpt.data.live_sensors import get as _ls_get
                 gpu_p = float(_ls_get("gpu_load") or 0)
+                if gpu_p < 0:                   # the sensor table was not opened yet: the monitor's own reading
+                    gpu_p = float(_NAV["win"].monitor.read_snapshot().get("gpu_percent") or 0)
             except Exception:
                 pass
             vals = {"CPU": cpu_p, "RAM": ram_p, "GPU": gpu_p}
@@ -912,14 +890,14 @@ def _build_svc_expand(parent: tk.Frame, card: tk.Frame) -> None:
     # ── Profile selector ──────────────────────────────────────────────────────
     top = tk.Frame(parent, bg=_BG)
     top.pack(fill="x", padx=10, pady=(8, 4))
-    tk.Label(top, text="PROFILE", font=(_HDR, 7),
+    tk.Label(top, text=_w("PROFILE"), font=(_HDR, 8),
              bg=_BG, fg=_MUT).pack(side="left", padx=(0, 8))
 
     _sel   = {"key": "gaming"}
     _chips: dict = {}
 
     svc_rows:  dict = {}   # svc -> status Label
-    count_lbl = tk.Label(parent, text="", font=(_HDR, 7),
+    count_lbl = tk.Label(parent, text="", font=(_HDR, 8),
                          bg=_BG, fg=_MUT, anchor="w")
     count_lbl.pack(anchor="w", padx=10, pady=(0, 2))
 
@@ -936,7 +914,7 @@ def _build_svc_expand(parent: tk.Frame, card: tk.Frame) -> None:
         svcs = (turbo_services.get_profile_services(pkey)
                 if (_TURBO_MGR_OK and turbo_services) else [])
         pcolor = PROFILES.get(pkey, {}).get("color", BORD_L) if _TURBO_MGR_OK else BORD_L
-        count_lbl.config(text=f"{len(svcs)} services  ->  will stop",
+        count_lbl.config(text=_w("{n} services will stop", n=len(svcs)),
                          fg=pcolor)
         for svc in svcs[:9]:
             row = tk.Frame(list_frame, bg=_DARK)
@@ -944,19 +922,19 @@ def _build_svc_expand(parent: tk.Frame, card: tk.Frame) -> None:
             tk.Label(row, text="─", font=(_BODY, 7),
                      bg=_DARK, fg=_BD).pack(side="left")
             friendly = _SVC_LABELS.get(svc, svc)
-            tk.Label(row, text=friendly, font=(_F, 7),
+            tk.Label(row, text=friendly, font=(_F, 8),
                      bg=_DARK, fg="#7f93ad", anchor="w",
                      ).pack(side="left", padx=(4, 0), fill="x", expand=True)
-            sl = tk.Label(row, text="", font=(_F, 7), bg=_DARK, fg=_MUT)
+            sl = tk.Label(row, text="", font=(_F, 8), bg=_DARK, fg=_MUT)
             sl.pack(side="right", padx=4)
             svc_rows[svc] = sl
         if len(svcs) > 9:
-            tk.Label(list_frame, text=f"  + {len(svcs) - 9} more services…",
-                     font=(_F, 7), bg=_DARK, fg=_MUT, anchor="w",
+            tk.Label(list_frame, text=_w("  + {n} more services…", n=len(svcs) - 9),
+                     font=(_F, 8), bg=_DARK, fg=_MUT, anchor="w",
                      pady=2).pack(anchor="w", padx=6)
         elif not svcs:
-            tk.Label(list_frame, text="  (turbo_manager not available)",
-                     font=(_F, 7), bg=_DARK, fg=_MUT, pady=4).pack(anchor="w", padx=6)
+            tk.Label(list_frame, text=_w("  (turbo_manager not available)"),
+                     font=(_F, 8), bg=_DARK, fg=_MUT, pady=4).pack(anchor="w", padx=6)
         card.update_idletasks()
 
     def _sel_profile(pkey):
@@ -984,7 +962,7 @@ def _build_svc_expand(parent: tk.Frame, card: tk.Frame) -> None:
         pcol = pdata["color"]
         is_mgr = (pkey == "manager")
         ch = tk.Label(top, text=pdata["label"].upper(),
-                      font=(_HDR, 7), cursor="hand2", padx=9, pady=3,
+                      font=(_HDR, 8), cursor="hand2", padx=9, pady=3,
                       bg="#f5f5f5" if is_mgr else _BG,
                       fg="#0a0a0a" if is_mgr else _MUT,
                       highlightbackground="#cfd2d6" if is_mgr else _BD,
@@ -994,7 +972,7 @@ def _build_svc_expand(parent: tk.Frame, card: tk.Frame) -> None:
         ch.bind("<Button-1>", lambda e=None, k=pkey: _sel_profile(k))
         if is_mgr:
             # Clickable info badge - jumps to the Services Manager configurator
-            info = tk.Label(top, text="ⓘ", font=(_HDR, 7, "bold"), bg=_BG,
+            info = tk.Label(top, text="ⓘ", font=(_HDR, 8, "bold"), bg=_BG,
                             fg="#8b5cf6", cursor="hand2")
             info.pack(side="left", padx=(0, 2))
             info.bind("<Button-1>",
@@ -1010,18 +988,18 @@ def _build_svc_expand(parent: tk.Frame, card: tk.Frame) -> None:
     btn_row.pack(fill="x", padx=10, pady=(0, 4))
 
     act_lbl = tk.Label(btn_row, text="",
-                       font=(_F, 7), bg=_BG, fg=_MUT, anchor="w")
+                       font=(_F, 8), bg=_BG, fg=_MUT, anchor="w")
     act_lbl.pack(side="left", fill="x", expand=True)
 
-    restore_btn = tk.Label(btn_row, text="RESTORE  ALL",
-                           font=(_HDR, 7),
+    restore_btn = tk.Label(btn_row, text=_w("RESTORE  ALL"),
+                           font=(_HDR, 8),
                            bg=_BG, fg=_MUT, cursor="hand2",
                            padx=8, pady=3,
                            highlightbackground=_BD, highlightthickness=1)
     restore_btn.pack(side="right", padx=(4, 0))
 
-    stop_btn = tk.Label(btn_row, text="STOP  PROFILE",
-                        font=(_HDR, 7),
+    stop_btn = tk.Label(btn_row, text=_w("STOP  PROFILE"),
+                        font=(_HDR, 8),
                         bg="#130508", fg=BORD_L, cursor="hand2",
                         padx=8, pady=3,
                         highlightbackground=BORD, highlightthickness=1)
@@ -1029,21 +1007,25 @@ def _build_svc_expand(parent: tk.Frame, card: tk.Frame) -> None:
 
     if not (_TURBO_MGR_OK and turbo_services and turbo_services.is_admin):
         tk.Label(parent,
-                 text="⚠  Requires Administrator - restart PC Workman as Admin",
-                 font=(_F, 7), bg=_BG, fg=AMBER, anchor="w",
+                 text=_w("⚠  Requires Administrator"),
+                 font=(_F, 8), bg=_BG, fg=AMBER, anchor="w",
                  ).pack(anchor="w", padx=10, pady=(0, 6))
+        from ui.components import admin_button
+        _ab = admin_button.add(parent, "optimization")
+        if _ab is not None:
+            _ab.pack(anchor="w", padx=10, pady=(0, 6))
     else:
         tk.Frame(parent, bg=_BD, height=1).pack(fill="x", padx=10, pady=(0, 6))
 
     # Wire buttons
     def _do_stop(e=None):
         if not (_TURBO_MGR_OK and turbo_services):
-            act_lbl.config(text="turbo_manager unavailable", fg=RED)
+            act_lbl.config(text=_w("turbo_manager unavailable"), fg=RED)
             return
         if not turbo_services.is_admin:
-            act_lbl.config(text="Needs Administrator rights", fg=AMBER)
+            act_lbl.config(text=_w("Needs Administrator rights"), fg=AMBER)
             return
-        stop_btn.config(text="stopping…", fg=MUTED)
+        stop_btn.config(text=_w("stopping…"), fg=MUTED)
         key = _sel["key"]
 
         def _work(key=key):
@@ -1055,33 +1037,33 @@ def _build_svc_expand(parent: tk.Frame, card: tk.Frame) -> None:
                 _receipt(f"TURBO services: {key}")
             except Exception:
                 pass
-            return turbo_services.stop_profile(key)
+            return turbo_services.stop_profile(key, by="manual")
 
         def _done(results):
             ok_n = sum(1 for _, ok, _ in results if ok)
             for svc, sl in svc_rows.items():
                 hit = next((ok for s, ok, _ in results if s == svc), None)
                 if sl.winfo_exists():
-                    sl.config(text="✓ stopped" if hit else "", fg=BORD_L if hit else _MUT)
-            stop_btn.config(text="STOP  PROFILE", fg=BORD_L)
+                    sl.config(text=_w("✓ stopped") if hit else "", fg=BORD_L if hit else _MUT)
+            stop_btn.config(text=_w("STOP  PROFILE"), fg=BORD_L)
             if act_lbl.winfo_exists():
-                act_lbl.config(text=f"{ok_n} services stopped", fg=BORD_L if ok_n > 0 else MUTED)
+                act_lbl.config(text=_w("{n} services stopped", n=ok_n), fg=BORD_L if ok_n > 0 else MUTED)
         _bg_ui.run(stop_btn, _work, _done, name="turbo-stop")
 
     def _do_restore(e=None):
         if not (_TURBO_MGR_OK and turbo_services):
             return
-        restore_btn.config(text="restoring…", fg=MUTED)
+        restore_btn.config(text=_w("restoring…"), fg=MUTED)
 
         def _done(results):
             ok_n = sum(1 for _, ok, _ in results if ok)
             for sl in svc_rows.values():
                 if sl.winfo_exists():
                     sl.config(text="")
-            restore_btn.config(text="RESTORE  ALL", fg=_MUT)
+            restore_btn.config(text=_w("RESTORE  ALL"), fg=_MUT)
             if act_lbl.winfo_exists():
-                act_lbl.config(text=(f"{ok_n} services restored" if ok_n
-                                     else "Nothing to restore - already running"),
+                act_lbl.config(text=(_w("{n} services restored", n=ok_n) if ok_n
+                                     else _w("Nothing to restore - already running")),
                                fg=EMERALD if ok_n else _MUT)
         _bg_ui.run(restore_btn, turbo_services.restore_all, _done, name="turbo-restore")
 
@@ -1103,7 +1085,7 @@ def _build_guard_expand(parent: tk.Frame, card: tk.Frame) -> None:
     # ── Idle threshold chips ──────────────────────────────────────────────────
     thr_row = tk.Frame(parent, bg=_BG)
     thr_row.pack(fill="x", padx=10, pady=(8, 4))
-    tk.Label(thr_row, text="IDLE THRESHOLD", font=(_HDR, 7),
+    tk.Label(thr_row, text=_w("IDLE THRESHOLD"), font=(_HDR, 8),
              bg=_BG, fg=_MUT).pack(side="left", padx=(0, 8))
 
     _thr_chips: dict = {}
@@ -1126,7 +1108,7 @@ def _build_guard_expand(parent: tk.Frame, card: tk.Frame) -> None:
             )
 
     for lbl, secs in [("3 MIN", 180), ("5 MIN", 300), ("10 MIN", 600)]:
-        ch = tk.Label(thr_row, text=lbl, font=(_HDR, 7),
+        ch = tk.Label(thr_row, text=lbl, font=(_HDR, 8),
                       bg=_BG, fg=_MUT, cursor="hand2",
                       padx=8, pady=3,
                       highlightbackground=_BD, highlightthickness=1)
@@ -1139,10 +1121,41 @@ def _build_guard_expand(parent: tk.Frame, card: tk.Frame) -> None:
         _saved_secs = 300
     _sel_thr(_saved_secs if _saved_secs in _thr_chips else 300, save=False)
 
+    # ── What an idle app gets (2026-12-12) ────────────────────────────────────
+    mode_row = tk.Frame(parent, bg=_BG)
+    mode_row.pack(fill="x", padx=10, pady=(0, 4))
+    tk.Label(mode_row, text=_w("WHEN IDLE"), font=(_HDR, 8),
+             bg=_BG, fg=_MUT).pack(side="left", padx=(0, 8))
+    _mode_chips: dict = {}
+    mode_hint = tk.Label(mode_row, text="", font=(_F, 8), bg=_BG, fg=_MUT)
+
+    def _sel_mode(mode, save=True):
+        if _TURBO_MGR_OK and turbo_processes:
+            turbo_processes.mode = mode
+        if save:
+            _set_app_setting(turbo_guard_mode=mode)
+        for m, ch in _mode_chips.items():
+            on = (m == mode)
+            ch.config(bg="#0d1128" if on else _BG, fg=VIOLET if on else _MUT,
+                      highlightbackground=VIOLET if on else _BD)
+        mode_hint.config(text=t("optimization.guard_hint_" + mode, {
+            "slow": "keeps working on less power",
+            "pause": "stops until you open it, 30 min at most"}[mode]))
+
+    for _m, _lbl in (("slow", "SLOW DOWN"), ("pause", "FULL PAUSE")):
+        ch = tk.Label(mode_row, text=_w(_lbl), font=(_HDR, 8), bg=_BG, fg=_MUT,
+                      cursor="hand2", padx=8, pady=3,
+                      highlightbackground=_BD, highlightthickness=1)
+        ch.pack(side="left", padx=2)
+        ch.bind("<Button-1>", lambda e=None, m=_m: _sel_mode(m))
+        _mode_chips[_m] = ch
+    mode_hint.pack(side="left", padx=(8, 0))
+    _sel_mode("pause" if _app_setting("turbo_guard_mode", "slow") == "pause" else "slow", save=False)
+
     # ── AUTO toggle row ───────────────────────────────────────────────────────
     auto_row = tk.Frame(parent, bg=_BG)
     auto_row.pack(fill="x", padx=10, pady=(0, 6))
-    tk.Label(auto_row, text="AUTO SUSPEND", font=(_HDR, 7),
+    tk.Label(auto_row, text=_w("AUTO"), font=(_HDR, 8),
              bg=_BG, fg=_MUT).pack(side="left", padx=(0, 8))
 
     auto_pill = tk.Canvas(auto_row, width=32, height=15,
@@ -1150,15 +1163,15 @@ def _build_guard_expand(parent: tk.Frame, card: tk.Frame) -> None:
     auto_pill.pack(side="left")
     _pill_cv(auto_pill, False, 32, 15, VIOLET)
 
-    mon_lbl = tk.Label(auto_row, text="inactive",
-                       font=(_F, 7), bg=_BG, fg=_MUT)
+    mon_lbl = tk.Label(auto_row, text=_w("inactive"),
+                       font=(_F, 8), bg=_BG, fg=_MUT)
     mon_lbl.pack(side="left", padx=(8, 0))
 
     tk.Frame(auto_row, bg=_BD, width=1).pack(side="left", fill="y", padx=10)
 
     # Security notice
-    sec_lbl = tk.Label(auto_row, text="✓ anti-spoof check",
-                       font=(_F, 7), bg=_BG, fg="#5fae7e")
+    sec_lbl = tk.Label(auto_row, text=_w("✓ anti-spoof check"),
+                       font=(_F, 8), bg=_BG, fg="#5fae7e")
     sec_lbl.pack(side="left")
 
     # ── Process list ──────────────────────────────────────────────────────────
@@ -1166,12 +1179,12 @@ def _build_guard_expand(parent: tk.Frame, card: tk.Frame) -> None:
 
     list_hdr = tk.Frame(parent, bg=_BG)
     list_hdr.pack(fill="x", padx=10, pady=(4, 0))
-    count_lbl = tk.Label(list_hdr, text="0 processes suspended",
-                         font=(_HDR, 7), bg=_BG, fg=_MUT)
+    count_lbl = tk.Label(list_hdr, text=_w("{n} slowed or paused", n=0),
+                         font=(_HDR, 8), bg=_BG, fg=_MUT)
     count_lbl.pack(side="left")
 
-    resume_all_btn = tk.Label(list_hdr, text="RESUME ALL",
-                              font=(_HDR, 7),
+    resume_all_btn = tk.Label(list_hdr, text=_w("RESUME ALL"),
+                              font=(_HDR, 8),
                               bg=_BG, fg=_MUT, cursor="hand2",
                               padx=6, pady=2,
                               highlightbackground=_BD, highlightthickness=1)
@@ -1182,8 +1195,8 @@ def _build_guard_expand(parent: tk.Frame, card: tk.Frame) -> None:
     proc_frame.pack(fill="x", padx=10, pady=(2, 8))
 
     tk.Label(proc_frame,
-             text="  No suspended processes   -   toggle AUTO SUSPEND to begin",
-             font=(_F, 7), bg=_DARK, fg=_MUT, anchor="w", pady=5
+             text=_w("  Nothing slowed or paused   -   switch AUTO on to begin"),
+             font=(_F, 8), bg=_DARK, fg=_MUT, anchor="w", pady=5
              ).pack(fill="x")
 
     def _refresh():
@@ -1192,12 +1205,12 @@ def _build_guard_expand(parent: tk.Frame, card: tk.Frame) -> None:
         procs = turbo_processes.suspended_list if (_TURBO_MGR_OK and turbo_processes) else []
         n = len(procs)
         count_lbl.config(
-            text=f"{n} process{'es' if n != 1 else ''}  suspended",
+            text=_w("{n} slowed or paused", n=n),
             fg=VIOLET if n else _MUT)
         if not procs:
             tk.Label(proc_frame,
-                     text="  No suspended processes   -   toggle AUTO SUSPEND to begin",
-                     font=(_F, 7), bg=_DARK, fg=_MUT, anchor="w", pady=5
+                     text=_w("  Nothing slowed or paused   -   switch AUTO on to begin"),
+                     font=(_F, 8), bg=_DARK, fg=_MUT, anchor="w", pady=5
                      ).pack(fill="x")
             return
         for info in procs[:8]:
@@ -1210,17 +1223,17 @@ def _build_guard_expand(parent: tk.Frame, card: tk.Frame) -> None:
             dot_c = AMBER if susp else VIOLET
             tk.Label(row, text="●", font=(_BODY, 7),
                      bg=_DARK, fg=dot_c).pack(side="left")
-            nm_lbl = tk.Label(row, text=name, font=(_F, 7),
+            nm_lbl = tk.Label(row, text=name, font=(_F, 8),
                               bg=_DARK, fg="#7f93ad", anchor="w")
             nm_lbl.pack(side="left", padx=(3, 0), fill="x", expand=True)
             if susp:
                 tk.Label(row, text="⚠", font=(_BODY, 7),
                          bg=_DARK, fg=AMBER).pack(side="left", padx=2)
             idle_m = max(0, idle) // 60
-            tk.Label(row, text=f"{idle_m}m idle",
-                     font=(_F, 7), bg=_DARK, fg=_MUT).pack(side="left", padx=4)
-            rb = tk.Label(row, text="▶ RESUME",
-                          font=(_HDR, 7),
+            tk.Label(row, text=_w("paused" if info.get("mode") == "pause" else "slowed") + f" {idle_m}m",
+                     font=(_F, 8), bg=_DARK, fg=_MUT).pack(side="left", padx=4)
+            rb = tk.Label(row, text=_w("▶ RESUME"),
+                          font=(_HDR, 8),
                           bg=_DARK, fg=VIOLET, cursor="hand2",
                           padx=5, pady=1,
                           highlightbackground=VIOLET, highlightthickness=1)
@@ -1230,8 +1243,8 @@ def _build_guard_expand(parent: tk.Frame, card: tk.Frame) -> None:
             rb.bind("<Enter>", lambda e=None, b=rb: b.config(fg="#ffffff"))
             rb.bind("<Leave>", lambda e=None, b=rb: b.config(fg=VIOLET))
         if len(procs) > 8:
-            tk.Label(proc_frame, text=f"  + {len(procs) - 8} more…",
-                     font=(_F, 7), bg=_DARK, fg=_MUT, anchor="w"
+            tk.Label(proc_frame, text=_w("  + {n} more…", n=len(procs) - 8),
+                     font=(_F, 8), bg=_DARK, fg=_MUT, anchor="w"
                      ).pack(anchor="w", padx=6)
         card.update_idletasks()
 
@@ -1240,7 +1253,7 @@ def _build_guard_expand(parent: tk.Frame, card: tk.Frame) -> None:
 
     def _toggle_auto(e=None):
         if not (_TURBO_MGR_OK and turbo_processes):
-            mon_lbl.config(text="unavailable", fg=RED)
+            mon_lbl.config(text=_w("unavailable"), fg=RED)
             return
         _auto["on"] = not _auto["on"]
         _pill_cv(auto_pill, _auto["on"], 32, 15, VIOLET)
@@ -1256,7 +1269,7 @@ def _build_guard_expand(parent: tk.Frame, card: tk.Frame) -> None:
                 _receipt(
                     "TURBO process suspension",
                     delay=_secs + 30,
-                    detail=lambda: "%d processes suspended"
+                    detail=lambda: "%d processes slowed or paused"
                                    # suspended_list is a property: calling
                                    # it raised TypeError, so this receipt
                                    # never recorded its result
@@ -1264,12 +1277,12 @@ def _build_guard_expand(parent: tk.Frame, card: tk.Frame) -> None:
                 )
             except Exception:
                 pass
-            mon_lbl.config(text="monitoring…", fg=VIOLET)
+            mon_lbl.config(text=_w("monitoring…"), fg=VIOLET)
             sec_lbl.config(fg=EMERALD)
             _tick()
         else:
             turbo_processes.stop()
-            mon_lbl.config(text="inactive", fg=_MUT)
+            mon_lbl.config(text=_w("inactive"), fg=_MUT)
             sec_lbl.config(fg="#5fae7e")
             _refresh()
 
@@ -1287,7 +1300,7 @@ def _build_guard_expand(parent: tk.Frame, card: tk.Frame) -> None:
         if _TURBO_MGR_OK and turbo_processes:
             n = turbo_processes.resume_all()
             _refresh()
-            count_lbl.config(text=f"{n} resumed ✓", fg=EMERALD)
+            count_lbl.config(text=_w("{n} resumed ✓", n=n), fg=EMERALD)
 
     auto_pill.bind("<Button-1>", _toggle_auto)
     resume_all_btn.bind("<Button-1>", _resume_all)
@@ -1343,11 +1356,11 @@ def _build_hibernation_expand(parent: tk.Frame, card: tk.Frame) -> None:
     # ── Threshold chips ───────────────────────────────────────────────────────
     thr_row = tk.Frame(parent, bg=_BG)
     thr_row.pack(fill="x", padx=10, pady=(8, 4))
-    tk.Label(thr_row, text="INACTIVE SINCE", font=(_HDR, 7),
+    tk.Label(thr_row, text=_w("INACTIVE SINCE"), font=(_HDR, 8),
              bg=_BG, fg=_MUT).pack(side="left", padx=(0, 8))
 
     for lbl, mins in [("10 MIN", 10), ("15 MIN", 15), ("30 MIN", 30)]:
-        ch = tk.Label(thr_row, text=lbl, font=(_HDR, 7),
+        ch = tk.Label(thr_row, text=lbl, font=(_HDR, 8),
                       bg=_BG, fg=_MUT, cursor="hand2",
                       padx=8, pady=3,
                       highlightbackground=_BD, highlightthickness=1)
@@ -1363,10 +1376,10 @@ def _build_hibernation_expand(parent: tk.Frame, card: tk.Frame) -> None:
     # ── TURBO Configure button ─────────────────────────────────────────────────
     turbo_cfg_btn = tk.Label(
         thr_row,
-        text="TURBO Configure",
-        font=(_HDR, 7),
+        text=_w("TURBO Configure"),
+        font=(_HDR, 8),
         bg=_BG,
-        fg=BORD,
+        fg=BORD_L,
         cursor="hand2",
         padx=8, pady=3,
         highlightbackground=BORD, highlightthickness=1,
@@ -1405,7 +1418,7 @@ def _build_hibernation_expand(parent: tk.Frame, card: tk.Frame) -> None:
         for n, btn in _tab_btns.items():
             btn.config(
                 fg=_TEAL if n == name else _MUT,
-                font=(_HDR, 7) if n == name else (_F, 7),
+                font=(_HDR, 8) if n == name else (_F, 8),
             )
         for n, pg in tab_pages.items():
             if n == name:
@@ -1418,7 +1431,7 @@ def _build_hibernation_expand(parent: tk.Frame, card: tk.Frame) -> None:
             _refresh_ignored()
 
     for tab_id, tab_lbl in [("unused", "Unused Apps"), ("ignored", "Ignored")]:
-        btn = tk.Label(tab_row, text=tab_lbl, font=(_F, 7),
+        btn = tk.Label(tab_row, text=_w(tab_lbl), font=(_F, 8),
                        bg=_BG, fg=_MUT, cursor="hand2",
                        padx=10, pady=5)
         btn.pack(side="left")
@@ -1426,7 +1439,7 @@ def _build_hibernation_expand(parent: tk.Frame, card: tk.Frame) -> None:
         btn.bind("<Button-1>", lambda e=None, n=tab_id: _switch_tab(n))
 
     # Refresh button (right side of tab bar)
-    ref_btn = tk.Label(tab_row, text="↻ REFRESH", font=(_HDR, 7),
+    ref_btn = tk.Label(tab_row, text=_w("↻ REFRESH"), font=(_HDR, 8),
                        bg=_BG, fg=_MUT, cursor="hand2",
                        padx=6, pady=3,
                        highlightbackground=_BD, highlightthickness=1)
@@ -1445,7 +1458,7 @@ def _build_hibernation_expand(parent: tk.Frame, card: tk.Frame) -> None:
                            text=t("optimization.hib_unused_hint",
                                   "Apps idle for a long time - put them to sleep "
                                   "or set their Turbo behaviour."),
-                           font=(_F, 7), bg=_BG, fg=_SOFT,
+                           font=(_F, 8), bg=_BG, fg=_SOFT,
                            anchor="w", justify="left")
     summary_lbl.pack(fill="x", padx=10, pady=(4, 2))
 
@@ -1454,7 +1467,7 @@ def _build_hibernation_expand(parent: tk.Frame, card: tk.Frame) -> None:
     col_hdr.pack(fill="x", padx=10, pady=(0, 2))
     for col_txt in [t("optimization.hib_col_app", "APP"),
                     t("optimization.hib_col_idle", "IDLE"), "RAM", "CPU"]:
-        tk.Label(col_hdr, text=col_txt, font=(_HDR, 7),
+        tk.Label(col_hdr, text=col_txt, font=(_HDR, 8),
                  bg=_BG, fg="#7f93ad",
                  anchor="w").pack(side="left", padx=(0, 8))
 
@@ -1468,8 +1481,8 @@ def _build_hibernation_expand(parent: tk.Frame, card: tk.Frame) -> None:
 
         if not _tracker or not _hibm:
             tk.Label(list_frame,
-                     text="  Hibernation system unavailable",
-                     font=(_F, 7), bg=_DARK, fg=RED, anchor="w", pady=5
+                     text=_w("  Hibernation system unavailable"),
+                     font=(_F, 8), bg=_DARK, fg=RED, anchor="w", pady=5
                      ).pack(fill="x")
             return
 
@@ -1481,7 +1494,7 @@ def _build_hibernation_expand(parent: tk.Frame, card: tk.Frame) -> None:
                      text="  " + t("optimization.hib_none_idle",
                                    "No apps idle for {min}+ minutes",
                                    min=_thresh['min']),
-                     font=(_F, 7), bg=_DARK, fg=_SOFT, anchor="w", pady=6
+                     font=(_F, 8), bg=_DARK, fg=_SOFT, anchor="w", pady=6
                      ).pack(fill="x")
             try:
                 card.update_idletasks()
@@ -1509,18 +1522,18 @@ def _build_hibernation_expand(parent: tk.Frame, card: tk.Frame) -> None:
                      bg=_DARK, fg=dot_color).pack(side="left", padx=(2, 0))
 
             # ── Process name ────────────────────────────────────────────────
-            tk.Label(row, text=name, font=(_F, 7),
+            tk.Label(row, text=name, font=(_F, 8),
                      bg=_DARK, fg="#8a9cb5", anchor="w", width=16
                      ).pack(side="left", padx=(3, 0))
 
             # ── Metrics ─────────────────────────────────────────────────────
-            tk.Label(row, text=f"{idle_min}m", font=(_M, 7),
+            tk.Label(row, text=f"{idle_min}m", font=(_M, 8),
                      bg=_DARK, fg=_SOFT, width=4, anchor="center"
                      ).pack(side="left", padx=1)
-            tk.Label(row, text=f"{ram_mb}MB", font=(_M, 7),
+            tk.Label(row, text=f"{ram_mb}MB", font=(_M, 8),
                      bg=_DARK, fg=AMBER if ram_mb > 300 else _SOFT, width=5, anchor="center"
                      ).pack(side="left", padx=1)
-            tk.Label(row, text=f"{cpu_avg:.1f}%", font=(_M, 7),
+            tk.Label(row, text=f"{cpu_avg:.1f}%", font=(_M, 8),
                      bg=_DARK, fg=_SOFT, width=4, anchor="center"
                      ).pack(side="left", padx=1)
 
@@ -1530,8 +1543,8 @@ def _build_hibernation_expand(parent: tk.Frame, card: tk.Frame) -> None:
 
             if in_turbo_cfg:
                 # ── TURBO Configure mode: show behaviour selector ────────────
-                tk.Label(btn_f, text="Behaviour on TURBO:",
-                         font=(_F, 7), bg=_DARK, fg=BORD_L,
+                tk.Label(btn_f, text=_w("Behaviour on TURBO:"),
+                         font=(_F, 8), bg=_DARK, fg=BORD_L,
                          ).pack(side="left", padx=(0, 4))
 
                 current_beh = _hibm.get_turbo_behavior(exe)
@@ -1554,7 +1567,7 @@ def _build_hibernation_expand(parent: tk.Frame, card: tk.Frame) -> None:
                         "low":    "#041412" if is_active else _DARK,
                         "freeze": "#1a0508" if is_active else _DARK,
                     }[value]
-                    btn = tk.Label(parent, text=label, font=(_HDR, 7),
+                    btn = tk.Label(parent, text=_w(label), font=(_HDR, 8),
                                    bg=_bg, fg=_fg, cursor="hand2",
                                    padx=5, pady=1,
                                    highlightbackground=_bd, highlightthickness=1)
@@ -1577,8 +1590,8 @@ def _build_hibernation_expand(parent: tk.Frame, card: tk.Frame) -> None:
 
             elif is_sleeping:
                 # ── Sleeping: show WAKE ──────────────────────────────────────
-                wake_btn = tk.Label(btn_f, text="▶ WAKE",
-                                    font=(_HDR, 7),
+                wake_btn = tk.Label(btn_f, text=_w("▶ WAKE"),
+                                    font=(_HDR, 8),
                                     bg=_DARK, fg=_TEAL, cursor="hand2",
                                     padx=5, pady=1,
                                     highlightbackground=_TEALM, highlightthickness=1)
@@ -1597,8 +1610,8 @@ def _build_hibernation_expand(parent: tk.Frame, card: tk.Frame) -> None:
 
             else:
                 # ── Normal mode: SLEEP + IGNORE ──────────────────────────────
-                ign_btn = tk.Label(btn_f, text="IGNORE",
-                                   font=(_HDR, 7),
+                ign_btn = tk.Label(btn_f, text=_w("IGNORE"),
+                                   font=(_HDR, 8),
                                    bg=_DARK, fg=_MUT, cursor="hand2",
                                    padx=5, pady=1,
                                    highlightbackground=_BD, highlightthickness=1)
@@ -1613,8 +1626,8 @@ def _build_hibernation_expand(parent: tk.Frame, card: tk.Frame) -> None:
                 ign_btn.bind("<Enter>", lambda e=None, b=ign_btn: b.config(fg=AMBER))
                 ign_btn.bind("<Leave>", lambda e=None, b=ign_btn: b.config(fg=_MUT))
 
-                slp_btn = tk.Label(btn_f, text="SLEEP",
-                                   font=(_HDR, 7),
+                slp_btn = tk.Label(btn_f, text=_w("SLEEP"),
+                                   font=(_HDR, 8),
                                    bg=_DARK, fg=_TEAL, cursor="hand2",
                                    padx=5, pady=1,
                                    highlightbackground=_TEALM, highlightthickness=1)
@@ -1624,9 +1637,17 @@ def _build_hibernation_expand(parent: tk.Frame, card: tk.Frame) -> None:
                     beh = _hibm.get_turbo_behavior(ex) if _hibm else "low"
                     if beh == "none":
                         beh = "low"
-                    if _hibm:
-                        _hibm.sleep_app(p, n, ex, beh)
+                    ok = _hibm.sleep_app(p, n, ex, beh) if _hibm else False
+                    why = getattr(_hibm, "last_refusal", "") if not ok else ""
                     _refresh_unused()
+                    if why:                # say why it was left alone
+                        from core.in_use import text as _why
+                        from utils.i18n import get_lang
+                        rows = list_frame.winfo_children()
+                        tk.Label(list_frame, text=f"  {n} {_why(why, get_lang())}: " + t(
+                            "optimization.hib_left_alone", "left alone"), font=(_F, 8),
+                            bg=_DARK, fg=AMBER, anchor="w").pack(
+                            fill="x", padx=6, pady=2, **({"before": rows[0]} if rows else {}))
 
                 slp_btn.bind("<Button-1>", _do_sleep)
                 slp_btn.bind("<Enter>", lambda e=None, b=slp_btn: b.config(fg="#ffffff"))
@@ -1634,7 +1655,7 @@ def _build_hibernation_expand(parent: tk.Frame, card: tk.Frame) -> None:
 
         if len(apps) > 10:
             tk.Label(list_frame, text=f"  + {len(apps) - 10} " + t("optimization.more", "more") + "…",
-                     font=(_F, 7), bg=_DARK, fg=_SOFT, anchor="w"
+                     font=(_F, 8), bg=_DARK, fg=_SOFT, anchor="w"
                      ).pack(anchor="w", padx=6, pady=2)
 
         try:
@@ -1649,7 +1670,7 @@ def _build_hibernation_expand(parent: tk.Frame, card: tk.Frame) -> None:
                           text=t("optimization.hib_ignored_hint",
                                  "Apps marked as ignored - they will not be "
                                  "suggested for sleep."),
-                          font=(_F, 7), bg=_BG, fg=_SOFT,
+                          font=(_F, 8), bg=_BG, fg=_SOFT,
                           anchor="w", justify="left")
     ign_header.pack(fill="x", padx=10, pady=(4, 2))
 
@@ -1662,8 +1683,8 @@ def _build_hibernation_expand(parent: tk.Frame, card: tk.Frame) -> None:
             w.destroy()
         ignored = _hibm.ignored if _hibm else set()
         if not ignored:
-            tk.Label(ign_frame, text="  Ignore list is empty",
-                     font=(_F, 7), bg=_DARK, fg=_SOFT,
+            tk.Label(ign_frame, text=_w("  Ignore list is empty"),
+                     font=(_F, 8), bg=_DARK, fg=_SOFT,
                      anchor="w", pady=5).pack(fill="x")
             return
         for exe_name in sorted(ignored):
@@ -1671,11 +1692,11 @@ def _build_hibernation_expand(parent: tk.Frame, card: tk.Frame) -> None:
             row.pack(fill="x", padx=4, pady=2)
             tk.Label(row, text="◌", font=(_BODY, 7),
                      bg=_DARK, fg=_MUT).pack(side="left")
-            tk.Label(row, text=exe_name, font=(_F, 7),
+            tk.Label(row, text=exe_name, font=(_F, 8),
                      bg=_DARK, fg=_SOFT, anchor="w"
                      ).pack(side="left", padx=(3, 0), fill="x", expand=True)
-            rm_btn = tk.Label(row, text="REMOVE",
-                              font=(_HDR, 7),
+            rm_btn = tk.Label(row, text=_w("REMOVE"),
+                              font=(_HDR, 8),
                               bg=_DARK, fg=_MUT, cursor="hand2",
                               padx=5, pady=1,
                               highlightbackground=_BD, highlightthickness=1)
@@ -1822,11 +1843,7 @@ def _build_upgrade_advisor_expand(parent: tk.Frame, card: tk.Frame) -> None:
 
 
 def _build_features_grid(parent):
-    """
-    Build feature cards in a 2-column responsive grid.
-    Each card has:  accent bar | title + desc | [i] button
-    Clicking [i] expands the card to show: info text + RUN btn + AUTO + ON TURBO sliders
-    """
+    """The features as tiles: an icon, a name, one sentence, one button."""
     # ── Header row ────────────────────────────────────────────────────────────
     hdr_row = tk.Frame(parent, bg=BG)
     hdr_row.pack(fill="x", pady=(0, 8))
@@ -1844,7 +1861,6 @@ def _build_features_grid(parent):
             "title":   "Auto RAM Flush",
             "desc":    t("optimization.features.ram_flush.desc", default="Free working-set memory when usage is high"),
             "color":   VIOLET,
-            "icon":    _ico_ram,
             "ready":   True,
             "info":    t("optimization.features.ram_flush.info"),
             "run_label": "FLUSH  RAM",
@@ -1855,7 +1871,6 @@ def _build_features_grid(parent):
             "title":   "Turbo Power Plan",
             "desc":    t("optimization.features.turbo_pp.desc", default="Auto-switch to custom 'Turbo PC' plan on demand"),
             "color":   BORD_L,
-            "icon":    _ico_bolt,
             "ready":   True,
             "info":    t("optimization.features.turbo_pp.info"),
             "run_label": "ACTIVATE",
@@ -1867,7 +1882,6 @@ def _build_features_grid(parent):
             "title": "TURBO Service Stop",
             "desc":  t("optimization.features.turbo_svc.desc", default="Kill non-essential services by profile"),
             "color": BORD_L,
-            "icon":  _ico_power,
             "ready": True,
             "info":  "",
             "run_label": "",
@@ -1879,7 +1893,6 @@ def _build_features_grid(parent):
             "title": "Process Guard",
             "desc":  t("optimization.features.proc_guard.desc", default="Suspend idle background processes"),
             "color": VIOLET,
-            "icon":  _ico_globe,
             "ready": True,
             "info":  "",
             "run_label": "",
@@ -1891,7 +1904,6 @@ def _build_features_grid(parent):
             "title": "App Hibernation",
             "desc":  t("optimization.features.app_hibernation.desc", default="Sleep apps unused for X minutes"),
             "color": "#14b8a6",
-            "icon":  _ico_power,
             "ready": True,
             "info":  "",
             "run_label": "",
@@ -1904,7 +1916,6 @@ def _build_features_grid(parent):
             "desc":  t("optimization.features.upgrade_advisor.desc",
                        default="What to upgrade, read from your own load history"),
             "color": EMERALD,
-            "icon":  _ico_arrow,
             "ready": True,
             "info":  "",
             "run_label": "",
@@ -1917,38 +1928,48 @@ def _build_features_grid(parent):
             "desc":  t("optimization.features.receipts.desc",
                        default="Before/after proof for every action - no snake oil"),
             "color": "#a3e635",
-            "icon":  _ico_arrow,
             "ready": True,
             "info":  "",
             "run_label": "",
             "run_color": "#a3e635",
             "custom_expand": _build_receipts_expand,
         },
+        {
+            "key":   "step_guides",
+            "title": _gtx({"pl": "Kroki optymalizacyjne", "en": "Optimization steps"}),
+            "desc":  _gtx({"pl": "Poradniki z pełnym researchem i testami, pod konkretne problemy",
+                           "en": "Guides with thorough research and tests, for concrete problems"}),
+            "color": EMERALD,
+            "ready": True,
+            "info":  "",
+            "run_label": "",
+            "run_color": EMERALD,
+        },
         # ── SOON (2026-07 research pass: leaders' lessons, safe-first) ────────
         # LIVE: opens the OVERCLOCK Headroom Lab (the investigator itself).
         {"key": "cpu_throttle", "title": "Thermal Throttle Investigator",
          "desc": t("optimization.features.cpu_throttle.desc", default="Is it thermal, power or headroom? Live verdict in OVERCLOCK"),
-         "color": AMBER,   "icon": _ico_power, "ready": True,
+         "color": AMBER, "ready": True,
          "info": t("optimization.features.cpu_throttle.info"),
          "run_label": "OPEN", "run_color": AMBER},
         # large files and duplicates now live in Cleanup (2026-11-22); only
         # the old installers finder is still to come
         {"key": "browser_cache", "title": t("optimization.features.browser_cache.title", default="Old Installers Finder"),
          "desc": t("optimization.features.browser_cache.desc", default="Setup files left in Downloads - preview before delete"),
-         "color": BLUE,    "icon": _ico_glob_feat, "ready": False,
+         "color": BLUE, "ready": False,
          "info": t("optimization.features.browser_cache.info"),
          "run_label": "RUN", "run_color": BLUE},
         # startup_opt -> moved to Quick Actions (Startup Manager)
         # Merges the old Background Limiter idea with Process Guard (one tile).
         {"key": "bg_limiter",   "title": "Responsiveness Guard",
          "desc": t("optimization.features.bg_limiter.desc", default="Gently deprioritize background hogs under pressure, auto-restore"),
-         "color": VIOLET,  "icon": _ico_arrow, "ready": False,
+         "color": VIOLET, "ready": False,
          "info": t("optimization.features.bg_limiter.info"),
          "run_label": "RUN", "run_color": VIOLET},
         # defrag_mon -> moved to Quick Actions (Disk Defragmenter)
         {"key": "net_reset",    "title": "Network Adapter Reset",
          "desc": t("optimization.features.net_reset.desc", default="Reset adapter stack on connectivity issues"),
-         "color": BLUE,    "icon": _ico_glob_feat, "ready": False,
+         "color": BLUE, "ready": False,
          "info": t("optimization.features.net_reset.info"),
          "run_label": "RUN", "run_color": BLUE},
         # Registry Junk Cleaner REMOVED (2026-07): Microsoft officially
@@ -1956,198 +1977,114 @@ def _build_features_grid(parent):
         # traces of ONE uninstalled app, always with a preview.
         {"key": "reg_clean",    "title": "App Leftover Scanner",
          "desc": t("optimization.features.reg_clean.desc", default="Find leftovers of an uninstalled app - preview, never blind-delete"),
-         "color": RED,     "icon": _ico_trash, "ready": False,
+         "color": RED, "ready": False,
          "info": t("optimization.features.reg_clean.info"),
          "run_label": "RUN", "run_color": RED},
         {"key": "gpu_watchdog", "title": "GPU Driver Watchdog",
          "desc": t("optimization.features.gpu_watchdog.desc", default="Detect and restart hung GPU driver"),
-         "color": AMBER,   "icon": _ico_power, "ready": False,
+         "color": AMBER, "ready": False,
          "info": t("optimization.features.gpu_watchdog.info"),
          "run_label": "RUN", "run_color": AMBER},
         # Log rotation became silent internal maintenance - its tile slot now
         # belongs to the most-requested history feature from the research.
         {"key": "log_rotate",   "title": "What Changed?",
          "desc": t("optimization.features.log_rotate.desc", default="Correlate slowdowns with new startup apps, services and drivers"),
-         "color": "#6b7280", "icon": _ico_trash, "ready": False,
+         "color": "#6b7280", "ready": False,
          "info": t("optimization.features.log_rotate.info"),
          "run_label": "RUN", "run_color": "#6b7280"},
         {"key": "dns_nightly",  "title": "DNS Auto-Flush",
          "desc": t("optimization.features.dns_nightly.desc", default="Nightly DNS cache flush on schedule"),
-         "color": BLUE,    "icon": _ico_glob_feat, "ready": False,
+         "color": BLUE, "ready": False,
          "info": t("optimization.features.dns_nightly.info"),
          "run_label": "RUN", "run_color": BLUE},
         # perf_report -> moved to Quick Actions (Weekly Perf Report)
         {"key": "fw_monitor",   "title": "Firewall Health",
          "desc": t("optimization.features.fw_monitor.desc", default="Verify Windows Firewall is active and healthy"),
-         "color": RED,     "icon": _ico_power, "ready": False,
+         "color": RED, "ready": False,
          "info": t("optimization.features.fw_monitor.info"),
          "run_label": "RUN", "run_color": RED},
     ]
 
-    # ── Scrollable area ───────────────────────────────────────────────────────
+    # ── The grid ──────────────────────────────────────────────────────────────
     outer = tk.Frame(parent, bg=BG)
     outer.pack(fill="both", expand=True)
-
     canvas = tk.Canvas(outer, bg=BG, highlightthickness=0)
-    sb = tk.Scrollbar(outer, orient="vertical", command=canvas.yview,
-                      bg="#000", troughcolor=BG, width=7)
+    from ui.components.slim_scroll import SlimScroll
+    sb = SlimScroll(outer, canvas.yview, bg=BG)
     grid_frame = tk.Frame(canvas, bg=BG)
-
     _cwin = canvas.create_window((0, 0), window=grid_frame, anchor="nw")
-    # Keep grid_frame as wide as the canvas so columns fill properly
-    canvas.bind("<Configure>",
-        lambda e=None: canvas.itemconfigure(_cwin, width=e.width))
-    # Update scroll region whenever grid_frame height changes
-    grid_frame.bind("<Configure>",
-        lambda e=None: canvas.configure(scrollregion=canvas.bbox("all")))
     canvas.configure(yscrollcommand=sb.set)
+    grid_frame.bind("<Configure>",
+                    lambda e=None: canvas.configure(scrollregion=(0, 0, 1, grid_frame.winfo_reqheight())))
 
     # Page-level wheel binding WITHOUT add="+": overwrites the previous page's
-    # handler instead of stacking a new global one per visit (the old
-    # bind_all(add="+") accumulated dead handlers for the whole session).
+    # handler instead of stacking a new global one per visit.
     def _on_wheel(e):
         try:
-            if canvas.winfo_exists():
-                canvas.yview_scroll(int(-1 * e.delta / 120), "units")
+            if canvas.winfo_exists() and grid_frame.winfo_reqheight() > canvas.winfo_height():
+                canvas.yview_scroll(int(-1 * e.delta / 120) * 2, "units")
         except Exception:
             pass
     canvas.bind_all("<MouseWheel>", _on_wheel)
-
+    sb.pack(side="right", fill="y", padx=(3, 0))
     canvas.pack(side="left", fill="both", expand=True)
-    sb.pack(side="right", fill="y")
-
     TOUR["canvas"], TOUR["grid"], TOUR["cards"] = canvas, grid_frame, []
 
-    # ── Build pairs ───────────────────────────────────────────────────────────
-    grid_frame.columnconfigure(0, weight=1, uniform="feat")
-    grid_frame.columnconfigure(1, weight=1, uniform="feat")
-
-    # Expanding a card makes it span BOTH columns (takes the neighbour's slot) and
-    # the rest re-flow around it - far more room for the expanded content.
-    _cards: list = []
-
-    _bands, _band_tint = {}, {}
+    # 2026-12-18 (Marcin, after a cleaner with big tiles: as clear as that,
+    # calmer, nothing that frightens): the groups lie one under another, each
+    # with one line of words, and the colour stays in the icon and the button.
+    items, cols = [], {"n": 0}
 
     def _relayout():
-        # Expanding a card makes it span BOTH columns and its pair-neighbour
-        # reflows below it. The old code only did this cleanly for LEFT-column
-        # cards; a RIGHT-column (c==1) expand jumped to a fresh row and left an
-        # empty col-1 slot beside the lone left card - the "big gap" the user
-        # saw. Now a right-column expand claims its OWN row full-width and
-        # bumps the lone left card down, so both columns behave identically.
-        r = c = 0
-        last_closed = None            # (outer,) most recent lone col-0 card
-        g_rows = {}                   # group -> [first row, last row] (2026-11-22)
+        if cols["n"]:
+            _layout_tiles([it for it in items if not it[1].get("hidden")], cols["n"])
 
-        def _mark(state, row):
-            g = state.get("group")
-            if g is not None:
-                lo_hi = g_rows.setdefault(g, [row, row])
-                lo_hi[0], lo_hi[1] = min(lo_hi[0], row), max(lo_hi[1], row)
+    def _width(e=None):
+        w = canvas.winfo_width()
+        if w > 1:
+            canvas.itemconfigure(_cwin, width=w)
+        n = 2 if 1 < w < 860 else 3             # 1: not on the screen yet
+        if n != cols["n"]:
+            for c in range(3):
+                grid_frame.columnconfigure(c, weight=1 if c < n else 0, uniform="feat" if c < n else "")
+            cols["n"] = n
+            _relayout()
+    canvas.bind("<Configure>", _width)
 
-        def _px(state, col, full=False):
-            if state.get("group") is None:
-                return 0 if full else ((0, 4) if col == 0 else 0)
-            return (10, 10) if full else ((10, 4) if col == 0 else (0, 10))
-
-        for outer, state in _cards:
-            if state.get("header") or state.get("slim"):
-                # 2026-07 redesign: SOON rows (and the divider) are quiet
-                # full-width strips below the featured grid - finish an
-                # unfinished card pair first, then take a whole row.
-                if c == 1:
-                    r += 1; c = 0
-                outer.grid(row=r, column=0, columnspan=2, sticky="nsew",
-                           padx=0,
-                           pady=(10, 2) if state.get("header") else 1)
-                _mark(state, r)
-                r += 1
-                last_closed = None
-                continue
-            if state["open"]:
-                if c == 1 and last_closed is not None:
-                    # A lone closed card sits at (r, 0): give this open card that
-                    # whole row and drop the lone card to the next row.
-                    outer.grid(row=r, column=0, columnspan=2,
-                               sticky="nsew", padx=_px(state, 0, True), pady=4)
-                    _mark(state, r)
-                    r += 1
-                    last_closed.grid(row=r, column=0, columnspan=1,
-                                     sticky="nsew", padx=_px(state, 0), pady=4)
-                    _mark(state, r)
-                    c = 1             # next closed card fills (r, 1)
-                else:
-                    outer.grid(row=r, column=0, columnspan=2,
-                               sticky="nsew", padx=_px(state, 0, True), pady=4)
-                    _mark(state, r)
-                    r += 1; c = 0
-                    last_closed = None
-            else:
-                outer.grid(row=r, column=c, columnspan=1, sticky="nsew",
-                           padx=_px(state, c), pady=4)
-                _mark(state, r)
-                last_closed = outer if c == 0 else None
-                c += 1
-                if c == 2:
-                    c = 0; r += 1
-        # each category sits on a band of its own colour, about a quarter
-        # strength over the page (2026-11-22, Marcin's request); the band is
-        # one frame behind the header and the cards of that group
-        for g, (r0, r1) in g_rows.items():
-            band = _bands.get(g)
-            if band is None:
-                band = tk.Frame(grid_frame, bg=_band_tint[g])
-                _bands[g] = band
-            band.grid(row=r0, column=0, columnspan=2, rowspan=r1 - r0 + 1, sticky="nsew",
-                      pady=(6, 0))
-            band.lower()
-
-    # 2026-11-20 redesign: the ready features come in groups with a line
-    # that says what the group is for, one colour per group (there were
-    # eight colours for nine cards); "coming next" stays below them.
+    _ARMED_UI["tiles"] = []
     by_key = {f["key"]: f for f in features}
-    placed = set()
-    for gi, (title, desc, color, keys) in enumerate(_FEATURE_GROUPS):
+    for title, _desc, color, keys in _FEATURE_GROUPS:
         group = [by_key[k] for k in keys if k in by_key and by_key[k]["ready"]]
         if not group:
             continue
-        tint = _blend_hex(color, BG, 0.75)      # 25 % of the category colour over the page
-        _band_tint[gi] = tint
-        hdr = tk.Frame(grid_frame, bg=tint)
-        top = tk.Frame(hdr, bg=tint)
-        top.pack(fill="x", padx=10, pady=(8, 0))
-        tk.Frame(top, bg=color, width=3, height=14).pack(side="left", padx=(0, 6))
-        tk.Label(top, text=_gtx(title), font=(_HDR, 9, "bold"), bg=tint,
-                 fg=TEXT).pack(side="left")
-        tk.Label(top, text="  " + _gtx(desc), font=(_F, 8), bg=tint,
-                 fg="#c3cad6").pack(side="left")
-        _cards.append((hdr, {"open": False, "header": True, "group": gi}))
+        # the group is a word on each of its tiles: with a headline of their own
+        # the eight features took a screen and a half (2026-12-19)
         for feat in group:
-            feat["color"] = color
-            if feat.get("run_label"):
-                feat["run_color"] = color
-            outer, state = _build_feature_card(grid_frame, feat, _relayout)
-            state["group"] = gi
-            _cards.append((outer, state))
-            TOUR["cards"].append((outer, feat))
-            placed.add(feat["key"])
-    features = [f for f in features if f["key"] not in placed]
+            feat["color"], feat["group"] = color, _gtx(title)
+            tile, state = _build_feature_tile(grid_frame, feat, _relayout)
+            items.append((tile, state))
+            TOUR["cards"].append((tile, feat))
 
-    _soon_started = False
-    for feat in features:
-        if not feat["ready"] and not _soon_started:
-            # Divider between the featured grid and the quiet SOON list
-            _soon_started = True
-            hdr = tk.Frame(grid_frame, bg=BG)
-            tk.Label(hdr, text=t("optimization.features.coming_next",
-                                 default="COMING NEXT"),
-                     font=(_HDR, 7, "bold"), bg=BG, fg="#808da4"
-                     ).pack(anchor="w", padx=2)
-            tk.Frame(hdr, bg="#1a2130", height=1).pack(fill="x", pady=(2, 0))
-            _cards.append((hdr, {"open": False, "header": True}))
-        outer, state = _build_feature_card(grid_frame, feat, _relayout)
-        _cards.append((outer, state))
-    _relayout()
+    # what is being prepared: one line, the names on a click
+    soon = [f for f in features if not f["ready"]]
+    rows = []
+    line = tk.Label(grid_frame, font=(_F, 9, "bold"), bg=BG, fg="#8492a7", anchor="w", cursor="hand2")
+
+    def _soon(show):
+        line.config(text=("▾  " if show else "▸  ") + t("optimization.features.coming_next", default="COMING NEXT")
+                    + f" ({len(soon)})")
+        for w, st in rows:
+            st["hidden"] = not show
+            if not show:
+                w.grid_forget()
+        _relayout()
+    items.append((line, {"kind": "wide", "open": False, "pady": (14, 4)}))
+    for f in soon:
+        rows.append((_build_soon_row(grid_frame, f), {"kind": "wide", "open": False, "hidden": True, "pady": 1}))
+    items.extend(rows)
+    line.bind("<Button-1>", lambda e=None: _soon(rows[0][1]["hidden"]) if rows else None)
+    _width()
+    _soon(False)
 
 
 _FEATURE_GROUPS = [
@@ -2166,16 +2103,20 @@ _FEATURE_GROUPS = [
     ({"pl": "DOWODY I PORADY", "en": "PROOF AND ADVICE"},
      {"pl": "co dała każda akcja i co warto wymienić",
       "en": "what each action gained and what is worth upgrading"},
-     EMERALD, ["receipts", "upgrade_advisor"]),
+     EMERALD, ["receipts", "upgrade_advisor", "step_guides"]),
 ]
 
 
 # the action chips on the cards, in the interface language (2026-11-20)
 _RUN_TX = {
-    "FLUSH  RAM": {"pl": "OCZYŚĆ RAM", "en": "FLUSH RAM"},
-    "ACTIVATE": {"pl": "WŁĄCZ", "en": "ACTIVATE"},
-    "OPEN": {"pl": "OTWÓRZ", "en": "OPEN"},
-    "SOON": {"pl": "WKRÓTCE", "en": "SOON"},
+    "FLUSH  RAM": {"pl": "Oczyść RAM", "en": "Flush RAM"},
+    "ACTIVATE": {"pl": "Włącz", "en": "Turn on"},
+    "OPEN": {"pl": "Otwórz", "en": "Open"},
+    "DEACTIVATE": {"pl": "Wyłącz", "en": "Turn off"},
+    "SET UP": {"pl": "Ustaw", "en": "Set up"},
+    "SHOW": {"pl": "Pokaż", "en": "Show"},
+    "CLOSE": {"pl": "Zwiń", "en": "Close"},
+    "DONE": {"pl": "Gotowe", "en": "Done"},
 }
 
 
@@ -2188,21 +2129,77 @@ def _run_label(label, default="OPEN") -> str:
     return _gtx(d) if d else label
 
 
+# words of the opened details; English is the key
+_PANEL = {"pl": {
+    "Show all ({n})": "Pokaż wszystkie ({n})",
+    "Show fewer": "Pokaż mniej",
+    "RESTORE  ALL": "PRZYWRÓĆ WSZYSTKO",
+    "STOP  PROFILE": "ZATRZYMAJ PROFIL",
+    "PROFILE": "PROFIL",
+    "{n} services will stop": "{n} usług do zatrzymania",
+    "turbo_manager unavailable": "Moduł TURBO niedostępny",
+    "Needs Administrator rights": "Potrzebne uprawnienia administratora",
+    "⚠  Requires Administrator": "⚠  Wymaga uprawnień administratora",
+    "{n} services stopped": "Zatrzymane usługi: {n}",
+    "Nothing to restore - already running": "Nie ma czego przywracać, usługi działają",
+    "  + {n} more services…": "  + jeszcze {n}…",
+    "  (turbo_manager not available)": "  (moduł TURBO niedostępny)",
+    "✓ stopped": "✓ zatrzymana",
+    "{n} services restored": "Przywrócone usługi: {n}",
+    "stopping…": "zatrzymuję…",
+    "restoring…": "przywracam…",
+    "IDLE THRESHOLD": "BEZCZYNNY OD",
+    "WHEN IDLE": "CO ZROBIĆ",
+    "SLOW DOWN": "SPOWOLNIJ",
+    "FULL PAUSE": "WSTRZYMAJ",
+    "AUTO": "AUTOMATYCZNIE",
+    "inactive": "wyłączone",
+    "monitoring…": "pilnuję…",
+    "unavailable": "niedostępne",
+    "✓ anti-spoof check": "✓ sprawdza podszywanie się pod procesy",
+    "{n} slowed or paused": "Spowolnione lub wstrzymane: {n}",
+    "RESUME ALL": "WZNÓW WSZYSTKIE",
+    "  Nothing slowed or paused   -   switch AUTO on to begin": "  Nic nie jest spowolnione. Włącz automat, żeby zacząć.",
+    "▶ RESUME": "▶ WZNÓW",
+    "{n} resumed ✓": "Wznowione: {n} ✓",
+    "paused": "wstrzymany",
+    "slowed": "spowolniony",
+    "  + {n} more…": "  + jeszcze {n}…",
+    "INACTIVE SINCE": "NIEUŻYWANE OD",
+    "TURBO Configure": "Ustaw dla TURBO",
+    "Unused Apps": "Nieużywane",
+    "Ignored": "Ignorowane",
+    "↻ REFRESH": "↻ ODŚWIEŻ",
+    "  Hibernation system unavailable": "  Usypianie jest teraz niedostępne",
+    "Behaviour on TURBO:": "Gdy działa TURBO:",
+    "LOW PRIORITY": "NISKI PRIORYTET",
+    "FREEZE": "ZAMROŹ",
+    "▶ WAKE": "▶ OBUDŹ",
+    "IGNORE": "IGNORUJ",
+    "SLEEP": "UŚPIJ",
+    "  Ignore list is empty": "  Lista jest pusta",
+    "REMOVE": "USUŃ",
+    "LEFT IN PEACE  ·  {n}": "ZOSTAWIANE W SPOKOJU  ·  {n}",
+    "↺ Refresh": "↺ Odśwież",
+    "  Click a program to leave its memory alone. Click again to undo.": "  Kliknij program, żeby nie ruszać jego pamięci. Drugie kliknięcie cofa.",
+    "PROTECTED": "CHRONIONY",
+    "● running": "● działa",
+    "PROTECTED · offline": "CHRONIONY · nie działa",
+    "  No processes detected. Click Refresh.": "  Nie widzę procesów. Kliknij Odśwież.",
+}}
+
+
+def _w(en: str, **kw) -> str:
+    s = _gtx({"pl": _PANEL["pl"].get(en, en), "en": en})
+    return s.format(**kw) if kw else s
+
+
 def _gtx(d) -> str:
     try:
         from utils.i18n import get_lang
         return d["en"] if get_lang() == "en" else d["pl"]
     except Exception:
         return d["pl"]
-
-
-def _ico_glob_feat(c, s, p=None, bg=CARD2):
-    """Globe icon - same as _ico_globe but with CARD2 default bg."""
-    cv = tk.Canvas(p, width=s, height=s, bg=bg, highlightthickness=0)
-    cv.create_oval(1, 1, s-1, s-1, outline=c, width=1)
-    cv.create_line(1, s//2, s-1, s//2, fill=c, width=1)
-    cv.create_line(s//2, 1, s//2, s-1, fill=c, width=1)
-    return cv
 
 
 def _build_receipts_expand(expand_frame, card):
@@ -2215,7 +2212,7 @@ def _build_receipts_expand(expand_frame, card):
     tk.Label(wrap,
              text=t("optimization.features.receipts.head",
                     default="Every action gets a receipt: BEFORE at trigger, AFTER once the action has had time to work."),
-             font=(_F, 7), bg=_RBG, fg="#7a9cbf", anchor="w",
+             font=(_F, 8), bg=_RBG, fg="#7a9cbf", anchor="w",
              wraplength=520, justify="left").pack(anchor="w", pady=(0, 5))
 
     rows_frame = tk.Frame(wrap, bg=_RBG)
@@ -2248,7 +2245,7 @@ def _build_receipts_expand(expand_frame, card):
             tk.Label(rows_frame,
                      text=t("optimization.features.receipts.empty",
                             default="No receipts yet - run FLUSH RAM or switch on TURBO and the first one appears here."),
-                     font=(_M, 7), bg=_RBG, fg="#808da4", anchor="w"
+                     font=(_M, 8), bg=_RBG, fg="#808da4", anchor="w"
                      ).pack(anchor="w")
             return
         import datetime as _dt
@@ -2258,16 +2255,16 @@ def _build_receipts_expand(expand_frame, card):
             row = tk.Frame(rows_frame, bg=_RBG)
             row.pack(fill="x", pady=1)
             tk.Label(row, text=f"{e.get('action','?')} · {when}",
-                     font=(_M, 7, "bold"), bg=_RBG, fg="#9fb3cc", width=16,
+                     font=(_M, 8, "bold"), bg=_RBG, fg="#9fb3cc", width=34,
                      anchor="w").pack(side="left")
             if a is None:
                 tk.Label(row, text=t("optimization.features.receipts.pending",
                                      default="measuring..."),
-                         font=(_M, 7), bg=_RBG, fg="#808da4").pack(side="left")
+                         font=(_M, 8), bg=_RBG, fg="#808da4").pack(side="left")
             else:
                 txt = (f"RAM {_fmt(b.get('ram_pct'))} → {_fmt(a.get('ram_pct'))}"
                        f"   CPU {_fmt(b.get('cpu_load'))} → {_fmt(a.get('cpu_load'))}")
-                tk.Label(row, text=txt, font=(_M, 7), bg=_RBG,
+                tk.Label(row, text=txt, font=(_M, 8), bg=_RBG,
                          fg=_delta_col(b.get("ram_pct"), a.get("ram_pct"))
                          ).pack(side="left")
                 # What the action actually touched, measured at AFTER time.
@@ -2275,10 +2272,10 @@ def _build_receipts_expand(expand_frame, card):
                 # the reason, and a receipt without the reason is half a proof.
                 det = e.get("detail")
                 if det:
-                    tk.Label(row, text=f"  ({det})", font=(_M, 7), bg=_RBG,
+                    tk.Label(row, text=f"  ({det})", font=(_M, 8), bg=_RBG,
                              fg="#808da4").pack(side="left")
 
-    refresh = tk.Label(wrap, text="↻ REFRESH", font=(_M, 7, "bold"),
+    refresh = tk.Label(wrap, text=_w("↻ REFRESH"), font=(_M, 8, "bold"),
                        bg="#0e1520", fg="#a3e635", cursor="hand2",
                        padx=8, pady=3,
                        highlightbackground="#3f6212", highlightthickness=1)
@@ -2287,221 +2284,205 @@ def _build_receipts_expand(expand_frame, card):
     _render()
 
 
-def _build_feature_card(parent, feat: dict, relayout=None):
-    """
-    One feature card with:
-      - compact view: accent | icon | title + desc | [i]
-      - expanded view: adds info text + RUN btn + AUTO + ON TURBO sliders
-    Returns (outer_frame, expanded_state). The caller's _relayout() grids it:
-    an expanded card spans both columns (takes the neighbour's slot).
-    """
-    key        = feat["key"]
-    title      = t(f"optimization.features.{key}.title", default=feat["title"])
-    desc       = t(f"optimization.features.{key}.desc",  default=feat["desc"])
-    color      = feat["color"]
-    icon_fn    = feat["icon"]
-    ready      = feat["ready"]
-    info_text  = feat["info"]
-    run_label  = feat["run_label"]
-    run_color  = feat["run_color"]
+# features whose button does the thing itself; the rest opens their settings
+_TILE_ICONS = {"ram_flush": "ram", "app_hibernation": "moon", "turbo_pp": "plug", "proc_guard": "shield",
+               "cpu_throttle": "gauge", "turbo_svc": "stack", "receipts": "receipt", "upgrade_advisor": "up",
+               "step_guides": "steps"}
+_TILE_BUTTON = {"ram_flush": "FLUSH  RAM", "turbo_pp": "ACTIVATE", "cpu_throttle": "OPEN", "receipts": "SHOW",
+                "upgrade_advisor": "SHOW", "step_guides": "OPEN"}
+_TILE_PAGE = {"cpu_throttle": "overclock", "step_guides": "step_guides"}      # these only lead to a page
+_TILE_TURBO = {"turbo_pp": 0, "ram_flush": 1, "turbo_svc": 2, "app_hibernation": 3}   # place in turbo_armed_summary()
 
-    # Outer wrapper - padded cell. The caller's _relayout() does the gridding
-    # (a card spans both columns when expanded, otherwise sits in its 2-col slot).
-    outer = tk.Frame(parent, bg=BG)
-    outer.columnconfigure(0, weight=1)
 
-    # ── Two visual tiers (2026-07 redesign) ───────────────────────────────────
-    # READY features are the stars: 3px accent, colored bold title, an always-
-    # visible action chip + chevron, and the WHOLE row is clickable.
-    # SOON features are quiet slim rows - present, but never shouting.
-    if ready:
-        card_bg = CARD2
-        card = tk.Frame(outer, bg=card_bg,
-                        highlightbackground=BORDER, highlightthickness=1)
-        card.pack(fill="both", expand=True, padx=0)
-        tk.Frame(card, bg=color, height=3).pack(fill="x")
+def _build_feature_tile(parent, feat: dict, relayout=None):
+    """A ready feature (2026-12-18): an icon, a name, one sentence, one button.
 
-        compact = tk.Frame(card, bg=card_bg)
-        compact.pack(fill="x", padx=8, pady=(7, 6))
-        tk.Frame(compact, bg=color, width=2).pack(side="left", fill="y",
-                                                  padx=(0, 7))
-        ic = icon_fn(color, 12, p=compact, bg=card_bg)
-        ic.pack(side="left", padx=(0, 6))
+    The button does what it says: it frees the RAM, switches the power plan or
+    opens the page. A feature that is a set of choices has "Set up", which opens
+    its details under the tile, over the whole width. The details are built when
+    they are opened for the first time: the process lists in them used to be made
+    on every visit of the page, unseen. Returns (tile, state)."""
+    from ui.components import app_icons as _ic
+    from ui.components import soft_tile as _st
+    key, color, custom_fn = feat["key"], feat["color"], feat.get("custom_expand")
+    tile = _st.Plate(parent, color, bg=BG, pad=11, stretch=True)
+    FACE = _st.Plate.FACE
+    box = tile.inside
+    head = tk.Frame(box, bg=FACE)
+    head.pack(fill="x", pady=(1, 0))
+    ico = tk.Label(head, bg=FACE, image=_ic.photo(tile, ("key", 34, color, _TILE_ICONS[key], "q"),
+                                                  lambda: _st.key(34, color, _TILE_ICONS[key], quiet=True)))
+    ico.pack(side="left", anchor="n", padx=(0, 10), pady=(2, 0))
+    words = tk.Frame(head, bg=FACE)
+    words.pack(side="left", fill="both", expand=True)
+    group = tk.Label(words, text=feat.get("group", ""), font=(_F, 7, "bold"), bg=FACE,
+                     fg=_blend_hex(color, "#ffffff", 0.45), anchor="w")
+    if feat.get("group"):
+        group.pack(fill="x")
+    title = tk.Label(words, text=t(f"optimization.features.{key}.title", default=feat["title"]),
+                     font=(_HDR, 11, "bold"), bg=FACE, fg="#f1f5f9", anchor="w", justify="left")
+    title.pack(fill="x")
+    desc = tk.Label(words, text=t(f"optimization.features.{key}.desc", default=feat["desc"]), font=(_F, 9),
+                    bg=FACE, fg="#9fb0c6", anchor="w", justify="left")
+    desc.pack(fill="x", pady=(1, 0))
+    _wrap_to_width(title, words)
+    _wrap_to_width(desc, words)
 
-        # The two controls are packed BEFORE the text (2026-11-15). pack()
-        # hands out space in packing order: with the long description first,
-        # the action chip got what was left and read "FLUSH RA", "TIV", "OPE".
-        # Chevron - the expander users could never find is now unmissable
-        info_btn = tk.Label(compact, text="▾", font=(_HDR, 10, "bold"),
-                            bg="#10141f", fg=color,
-                            cursor="hand2", padx=7, pady=2,
-                            highlightbackground=color, highlightthickness=1)
-        info_btn.pack(side="right", padx=(6, 0))
+    state = {"open": False, "built": False}
+    details = tk.Frame(box, bg="#090c14")
+    foot = tk.Frame(box, bg=FACE)
+    foot.pack(side="bottom", fill="x", pady=(6, 2))
+    act = _TILE_BUTTON.get(key, "SET UP")
+    btn = _st.PillButton(foot, _run_label(act), fill=_blend_hex(color, "#141b28", 0.45), hot=color)
+    btn.pack(side="left")
+    more = None
+    if act not in ("OPEN", "SET UP", "SHOW"):           # the tile acts; its choices are one click away
+        more = tk.Label(foot, text=_run_label("SET UP"), font=(_F, 8, "bold"), bg=FACE, fg="#9fb0c6", cursor="hand2",
+                        padx=9)
+        more.pack(side="left")
+    note = tk.Label(foot, text="", font=(_F, 8), bg=FACE, fg=MUTED, anchor="e")
+    note.pack(side="right", fill="x", expand=True)
 
-        # Action chip - names the feature's action right on the card
-        quick_btn = tk.Label(compact, text=_run_label(run_label),
-                             font=(_M, 7, "bold"),
-                             bg="#0e1520", fg=color, cursor="hand2",
-                             padx=8, pady=3,
-                             highlightbackground=color, highlightthickness=1)
-        quick_btn.pack(side="right", padx=(6, 0))
+    def _armed():
+        """"in TURBO" while the feature goes on together with it."""
+        n = _TILE_TURBO.get(key)
+        try:
+            on = n is not None and turbo_armed_summary()[n][1]
+            if note.winfo_exists():
+                note.config(text=("● " + _gtx({"pl": "w TURBO", "en": "in TURBO"})) if on else "", fg=EMERALD)
+        except Exception:
+            pass
+    _ARMED_UI.setdefault("tiles", []).append(_armed)
+    _armed()
 
-        txt_frame = tk.Frame(compact, bg=card_bg)
-        txt_frame.pack(side="left", fill="both", expand=True)
-        title_lbl = tk.Label(txt_frame, text=title, font=(_HDR, 10, "bold"),
-                             bg=card_bg, fg=color, anchor="w", cursor="hand2")
-        title_lbl.pack(anchor="w", fill="x")
-        desc_lbl = tk.Label(txt_frame, text=desc, font=(_F, 8),
-                            bg=card_bg, fg="#9fb3cc", anchor="w",
-                            cursor="hand2")
-        desc_lbl.pack(anchor="w", fill="x")
-        # the description gives way: it wraps instead of pushing the chip out
-        _wrap_to_width(desc_lbl, txt_frame)
-        _wrap_to_width(title_lbl, txt_frame)
-    else:
-        card_bg = "#0a0d15"
-        card = tk.Frame(outer, bg=card_bg,
-                        highlightbackground="#141a28", highlightthickness=1)
-        card.pack(fill="both", expand=True, padx=0)
+    ctl = {}
 
-        compact = tk.Frame(card, bg=card_bg)
-        compact.pack(fill="x", padx=8, pady=(3, 3))
-        tk.Frame(compact, bg="#232b3b", width=2).pack(side="left", fill="y",
-                                                      padx=(0, 7))
-        txt_frame = tk.Frame(compact, bg=card_bg)
-        txt_frame.pack(side="left", fill="both", expand=True)
-        title_lbl = tk.Label(txt_frame, text=title, font=(_HDR, 8),
-                             bg=card_bg, fg="#8492a7", anchor="w",
-                             cursor="hand2")
-        title_lbl.pack(side="left")
-        desc_lbl = tk.Label(txt_frame, text="· " + desc, font=(_F, 7),
-                            bg=card_bg, fg="#707b8f", anchor="w",
-                            cursor="hand2")
-        desc_lbl.pack(side="left", padx=(6, 0))
+    def _build_details():
+        state["built"] = True
+        if custom_fn:
+            custom_fn(details, tile)
+            return
+        _l = tk.Label(details, text=" ".join(t(f"optimization.features.{key}.info", default=feat["info"]).split()), font=(_F, 9), bg="#090c14", fg="#9fb0c6", justify="left", anchor="w")
+        _l.pack(fill="x", padx=12, pady=(10, 4))
+        _wrap_to_width(_l, details, 28)
+        if key not in ("ram_flush", "turbo_pp"):
+            return
+        row = tk.Frame(details, bg="#090c14")
+        row.pack(fill="x", padx=12, pady=(4, 10))
+        for name, text, col in (("auto", _gtx({"pl": "Sam, gdy trzeba", "en": "By itself when needed"}), EMERALD),
+                                ("turbo", _gtx({"pl": "Razem z TURBO", "en": "Together with TURBO"}), EMERALD)):
+            p = tk.Canvas(row, width=32, height=15, bg="#090c14", highlightthickness=0, cursor="hand2")
+            p.pack(side="left")
+            _pill_cv(p, False, 32, 15, col)
+            tk.Label(row, text=text, font=(_F, 9), bg="#090c14", fg=TEXT).pack(side="left", padx=(7, 22))
+            ctl[name] = p
 
-        tk.Label(compact, text=_run_label("SOON"), font=(_M, 7, "bold"),
-                 bg=card_bg, fg="#808da4", padx=5, pady=1,
-                 highlightbackground="#232b3b", highlightthickness=1
-                 ).pack(side="right", padx=(6, 0))
-        info_btn = tk.Label(compact, text="▾", font=(_HDR, 8, "bold"),
-                            bg=card_bg, fg="#808da4",
-                            cursor="hand2", padx=5, pady=1)
-        info_btn.pack(side="right")
-        quick_btn = None
-
-    # ── Expansion panel ───────────────────────────────────────────────────────
-    expand_frame = tk.Frame(card, bg="#090c14")
-    sep_line     = tk.Frame(card, bg=BORDER2, height=1)
-
-    custom_fn = feat.get("custom_expand")
-
-    if custom_fn:
-        # Custom cards build their own content; no generic widgets needed
-        custom_fn(expand_frame, card)
-        auto_pill = turbo_pill = run_btn = status_lbl = None
-        auto_state = turbo_state = {}
-    else:
-        # Standard expand: info text + AUTO/TURBO sliders + RUN button
-        info_inner = tk.Frame(expand_frame, bg="#090c14")
-        info_inner.pack(fill="x", padx=10, pady=(8, 4))
-        tk.Label(info_inner, text=info_text,
-                 font=(_F, 7), bg="#090c14", fg="#7a9cbf",
-                 justify="left", anchor="w",
-                 wraplength=260).pack(anchor="w")
-
-        ctrl = tk.Frame(expand_frame, bg="#090c14")
-        ctrl.pack(fill="x", padx=10, pady=(4, 10))
-
-        auto_state = {"on": False}
-        auto_frame = tk.Frame(ctrl, bg="#090c14")
-        auto_frame.pack(side="left")
-        tk.Label(auto_frame, text="AUTO", font=(_HDR, 7),
-                 bg="#090c14", fg=MUTED).pack(side="left", padx=(0, 3))
-        auto_pill = tk.Canvas(auto_frame, width=32, height=15,
-                              bg="#090c14", highlightthickness=0,
-                              cursor="hand2" if ready else "arrow")
-        auto_pill.pack(side="left")
-        _pill_cv(auto_pill, False, 32, 15, EMERALD)
-
-        tk.Frame(ctrl, bg=BORDER, width=1).pack(side="left", fill="y", padx=8)
-        turbo_state = {"on": False}
-        turbo_frame = tk.Frame(ctrl, bg="#090c14")
-        turbo_frame.pack(side="left")
-        tk.Label(turbo_frame, text="ON  TURBO", font=(_HDR, 7),
-                 bg="#090c14", fg=MUTED).pack(side="left", padx=(0, 3))
-        turbo_pill = tk.Canvas(turbo_frame, width=32, height=15,
-                               bg="#090c14", highlightthickness=0,
-                               cursor="hand2" if ready else "arrow")
-        turbo_pill.pack(side="left")
-        _pill_cv(turbo_pill, False, 32, 15, BORD_L)
-
-        status_lbl = tk.Label(ctrl, text="",
-                              font=(_M, 7), bg="#090c14", fg=MUTED,
-                              anchor="w")
-        status_lbl.pack(side="left", fill="x", expand=True, padx=(8, 0))
-
-        run_btn = tk.Label(ctrl,
-                           text=_run_label(run_label, None) if ready else _run_label("SOON"),
-                           font=(_M, 7, "bold"),
-                           bg="#0e1520" if ready else "#0a0d14",
-                           fg=run_color if ready else DIM,
-                           cursor="hand2" if ready else "arrow",
-                           padx=10, pady=4,
-                           highlightbackground=run_color if ready else BORDER,
-                           highlightthickness=1)
-        run_btn.pack(side="right")
-
-    # ── State toggle logic ────────────────────────────────────────────────────
-    # "slim": SOON rows render as quiet full-width strips (2026-07 redesign)
-    _expanded = {"open": False, "slim": not ready}
-
-    def _toggle_expand(e=None):
-        if _expanded["open"]:
-            sep_line.pack_forget()
-            expand_frame.pack_forget()
-            info_btn.config(text="▾")
+    def _toggle(e=None):
+        state["open"] = not state["open"]
+        tile.stretch = not state["open"]
+        if state["open"]:
+            if not state["built"]:
+                _build_details()
+                _wire_details()
+            # the button stays right under the name, the details below it
+            foot.pack_configure(side="top", after=head)
+            details.pack(fill="x", pady=(2, 8), after=foot)
         else:
-            sep_line.pack(fill="x")
-            expand_frame.pack(fill="x")
-            info_btn.config(text="▴")
-        _expanded["open"] = not _expanded["open"]
-        # Re-flow the grid: an open card spans both columns (neighbour's slot)
+            details.pack_forget()
+            foot.pack_configure(side="bottom", after=head)
+        if more is None and act != "OPEN":
+            btn.set(_run_label("CLOSE" if state["open"] else act))
+        elif more is not None:
+            more.config(text=_run_label("CLOSE" if state["open"] else "SET UP"))
         if relayout:
             relayout()
-        # Force grid_frame to recalculate so canvas scrollregion updates
-        card.update_idletasks()
 
-    info_btn.bind("<Button-1>", _toggle_expand)
-    _idle_fg = info_btn.cget("fg")
-    info_btn.bind("<Enter>", lambda e=None: info_btn.config(fg="#e2e8f0"))
-    info_btn.bind("<Leave>", lambda e=None: info_btn.config(fg=_idle_fg))
-    # 2026-07 redesign: the WHOLE compact row expands the card - no more
-    # hunting for a tiny grey "i".
-    for _w in (compact, title_lbl, desc_lbl):
-        _w.bind("<Button-1>", _toggle_expand)
-    if quick_btn is not None:
-        quick_btn.bind("<Button-1>", _toggle_expand)
-
-    # ── Feature-specific logic (only for standard expand cards) ──────────────
-    if not custom_fn:
+    def _wire_details():
         if key == "ram_flush":
-            _wire_ram_flush(run_btn, auto_pill, auto_state,
-                            turbo_pill, turbo_state, status_lbl, run_color,
-                            expand_frame)
+            _wire_ram_choices(ctl["auto"], ctl["turbo"], details)
         elif key == "turbo_pp":
-            _wire_turbo_pp(run_btn, auto_pill, auto_state,
-                           turbo_pill, turbo_state, status_lbl, run_color)
-        elif key == "cpu_throttle":
-            # Thermal Throttle Investigator IS the OVERCLOCK Headroom Lab -
-            # the tile navigates there (read-only diagnosis, no automation).
-            run_btn.bind("<Button-1>",
-                         lambda e=None: _NAV["cb"]("overclock") if _NAV.get("cb") else None)
-            if quick_btn is not None:
-                # The compact-row chip goes straight there too (no expand hop)
-                quick_btn.bind("<Button-1>",
-                               lambda e=None: _NAV["cb"]("overclock") if _NAV.get("cb") else None)
+            _wire_tpp_choices(ctl["auto"], ctl["turbo"])
 
-    return outer, _expanded
+    if key == "ram_flush":
+        _wire_ram_flush(btn, note, _armed, color)
+    elif key == "turbo_pp":
+        _wire_turbo_pp(btn, note, _armed, color)
+    elif key in _TILE_PAGE:
+        btn.command = lambda: _NAV["cb"](_TILE_PAGE[key]) if _NAV.get("cb") else None
+    else:
+        btn.command = _toggle
+    if more is not None:
+        more.bind("<Button-1>", _toggle)
+        more.bind("<Enter>", lambda e=None: more.config(fg="#ffffff"), add="+")
+        more.bind("<Leave>", lambda e=None: more.config(fg="#9fb0c6"), add="+")
+
+    quiet = [w for w in (box, head, ico, words, group, title, desc, foot, more, note) if w is not None]
+
+    def _hot(on):
+        face = _st.Plate.FACE_HOT if on else FACE
+        for w in quiet:
+            w.config(bg=face)
+        btn.ground(face)
+        tile.paint(hot=on)
+
+    def _leave(e=None):
+        x, y = tile.winfo_pointerxy()
+        if not (tile.winfo_rootx() <= x < tile.winfo_rootx() + tile.winfo_width()
+                and tile.winfo_rooty() <= y < tile.winfo_rooty() + tile.winfo_height()):
+            _hot(False)
+    for w in [tile, btn] + quiet:
+        w.bind("<Enter>", lambda e=None: _hot(True), add="+")
+        w.bind("<Leave>", _leave, add="+")
+    for w in (tile, box, head, ico, words, group, title, desc, foot, note):
+        w.config(cursor="hand2")
+        w.bind("<Button-1>", _toggle if key not in _TILE_PAGE else lambda e=None: btn.command())
+    head.bind("<Configure>", lambda e=None: tile._size(), add="+")      # its text took one more line
+    tile.button, tile.toggle = btn, _toggle             # tests and the feature tour
+    return tile, state
+
+
+def _build_soon_row(parent, feat: dict):
+    """A feature that is not ready: a quiet line, nothing to press."""
+    row = tk.Frame(parent, bg=BG)
+    tk.Label(row, text="·", font=(_F, 9), bg=BG, fg="#5b6780").pack(side="left", padx=(10, 6))
+    tk.Label(row, text=t(f"optimization.features.{feat['key']}.title", default=feat["title"]), font=(_F, 9, "bold"),
+             bg=BG, fg="#9fb0c6").pack(side="left")
+    tk.Label(row, text=t(f"optimization.features.{feat['key']}.desc", default=feat["desc"]), font=(_F, 9),
+             bg=BG, fg="#76849a").pack(side="left", padx=(8, 0))
+    return row
+
+
+def _layout_tiles(items, cols: int) -> None:
+    """Grid the tiles: `cols` beside each other, an open one over the whole
+    width right under the row it belongs to, so nothing else changes places.
+    items: [(widget, state)], state["kind"] tile | wide."""
+    row, line, later = 0, [], []
+
+    def flush():
+        nonlocal row, line, later
+        if line:
+            for c, w in enumerate(line):
+                w.grid(row=row, column=c, columnspan=1, sticky="nsew", padx=(0 if c == 0 else 4, 0 if c == cols - 1 else 4), pady=4)
+            row += 1
+        for w in later:
+            w.grid(row=row, column=0, columnspan=cols, sticky="nsew", padx=0, pady=4)
+            row += 1
+        line, later = [], []
+    for w, st in items:
+        if st.get("kind") == "wide":
+            flush()
+            w.grid(row=row, column=0, columnspan=cols, sticky="ew", padx=0, pady=st.get("pady", 0))
+            row += 1
+            continue
+        if st["open"]:
+            later.append(w)
+            if not line:
+                flush()
+            continue
+        line.append(w)
+        if len(line) == cols:
+            flush()
+    flush()
 
 
 def _build_exclusion_panel(parent):
@@ -2524,19 +2505,19 @@ def _build_exclusion_panel(parent):
     hdr = tk.Frame(wrap, bg=_EX_HDR)
     hdr.pack(fill="x")
 
-    count_lbl = tk.Label(hdr, text=f"PROCESS EXCLUSIONS  ·  {len(_RAM_EXCLUDE)} protected",
-                         font=(_HDR, 7), bg=_EX_HDR, fg=MUTED, anchor="w",
+    count_lbl = tk.Label(hdr, text=_w("LEFT IN PEACE  ·  {n}", n=len(_RAM_EXCLUDE)),
+                         font=(_HDR, 8), bg=_EX_HDR, fg=MUTED, anchor="w",
                          padx=8, pady=4)
     count_lbl.pack(side="left", fill="x", expand=True)
 
-    refresh_btn = tk.Label(hdr, text="↺ Refresh",
-                           font=(_MONO, 7), bg=_EX_HDR, fg="#6f8093",
+    refresh_btn = tk.Label(hdr, text=_w("↺ Refresh"),
+                           font=(_MONO, 8), bg=_EX_HDR, fg="#6f8093",
                            cursor="hand2", padx=8, pady=4)
     refresh_btn.pack(side="right")
 
     hint = tk.Label(wrap,
-                    text="  Click a process to protect it from flush. Click again to unprotect.",
-                    font=(_F, 7), bg=_EX_BG, fg=MUTED, anchor="w", pady=2)
+                    text=_w("  Click a program to leave its memory alone. Click again to undo."),
+                    font=(_F, 8), bg=_EX_BG, fg=MUTED, anchor="w", pady=2)
     hint.pack(fill="x")
 
     # ── Scrollable process list ──────────────────────────────────
@@ -2544,6 +2525,8 @@ def _build_exclusion_panel(parent):
     list_frame.pack(fill="x", padx=4, pady=(0, 4))
 
     _row_widgets: dict = {}
+
+    _all = {"on": False}
 
     def _refresh_list():
         for w in list_frame.winfo_children():
@@ -2572,7 +2555,10 @@ def _build_exclusion_panel(parent):
         ordered = [(nm, True) for nm in excluded_names] + \
                   [(nm, False) for nm in running_names]
 
-        for exe_lower, is_excluded in ordered:
+        # a dozen is enough to look at; the rest is one click away
+        short = len(_RAM_EXCLUDE) + 12
+        hidden = 0 if _all["on"] else max(0, len(ordered) - short)
+        for exe_lower, is_excluded in ordered[:len(ordered) - hidden]:
             display_name = procs.get(exe_lower, exe_lower)
             is_running   = exe_lower in procs
 
@@ -2592,20 +2578,20 @@ def _build_exclusion_panel(parent):
             # Process name
             name_col = BORD_L if is_excluded else (TEXT if is_running else MUTED)
             name_lbl = tk.Label(row, text=display_name[:36],
-                                font=(_F, 7), bg=row_bg, fg=name_col,
+                                font=(_F, 8), bg=row_bg, fg=name_col,
                                 anchor="w")
             name_lbl.pack(side="left", fill="x", expand=True, pady=3)
 
             # Running / saved badge
             if is_running:
                 badge_fg  = BORD_L if is_excluded else EMERALD
-                badge_txt = "PROTECTED" if is_excluded else "● running"
+                badge_txt = _w("PROTECTED") if is_excluded else _w("● running")
             else:
                 badge_fg  = BORD_L
-                badge_txt = "PROTECTED · offline"
+                badge_txt = _w("PROTECTED · offline")
 
             badge = tk.Label(row, text=badge_txt,
-                             font=(_MONO, 7, "bold"), bg=row_bg,
+                             font=(_MONO, 8, "bold"), bg=row_bg,
                              fg=badge_fg, padx=6)
             badge.pack(side="right", pady=3)
 
@@ -2618,7 +2604,7 @@ def _build_exclusion_panel(parent):
                     _RAM_EXCLUDE.add(k)
                 _save_exclude()
                 count_lbl.config(
-                    text=f"PROCESS EXCLUSIONS  ·  {len(_RAM_EXCLUDE)} protected")
+                    text=_w("LEFT IN PEACE  ·  {n}", n=len(_RAM_EXCLUDE)))
                 _refresh_list()
 
             for w in (row, mark, name_lbl, badge):
@@ -2639,10 +2625,15 @@ def _build_exclusion_panel(parent):
             row.bind("<Enter>", _on_enter)
             row.bind("<Leave>", _on_leave)
 
+        if hidden or _all["on"]:
+            lnk = tk.Label(list_frame, font=(_F, 9, "bold"), bg=_EX_BG, fg="#9fb0c6", cursor="hand2", pady=5,
+                           text=_w("Show all ({n})", n=len(ordered)) if hidden else _w("Show fewer"))
+            lnk.pack(fill="x")
+            lnk.bind("<Button-1>", lambda e=None: (_all.update(on=not _all["on"]), _refresh_list()))
         if not ordered:
             tk.Label(list_frame,
-                     text="  No processes detected. Click Refresh.",
-                     font=(_F, 7), bg=_EX_BG, fg=MUTED, pady=6
+                     text=_w("  No processes detected. Click Refresh."),
+                     font=(_F, 8), bg=_EX_BG, fg=MUTED, pady=6
                      ).pack(fill="x")
 
     refresh_btn.bind("<Button-1>", lambda e=None: _refresh_list())
@@ -2655,54 +2646,22 @@ def _build_exclusion_panel(parent):
     return wrap
 
 
-def _wire_ram_flush(run_btn, auto_pill, auto_state,
-                    turbo_pill, turbo_state, status_lbl, run_color,
-                    expand_frame=None):
-    """Wire RAM flush card controls."""
-    prefs = _load_prefs().get("optimization", {})
-    auto_state["on"] = bool(prefs.get("ram_auto", False))
-    _pill_cv(auto_pill, auto_state["on"], 32, 15, EMERALD)
-    # ON TURBO pill: was drawn but never bound (2026-07-18 audit) - clicking
-    # it did nothing and ram_on_turbo could never be set from the UI.
-    turbo_state["on"] = bool(prefs.get("ram_on_turbo", False))
-    _pill_cv(turbo_pill, turbo_state["on"], 32, 15, BORD_L)
-
-    def _toggle_ram_turbo(e=None):
-        turbo_state["on"] = not turbo_state["on"]
-        _pill_cv(turbo_pill, turbo_state["on"], 32, 15, BORD_L)
-        _save_opt(ram_on_turbo=turbo_state["on"])
-        try:
-            from core.auto_optimizer import auto_optimizer
-            auto_optimizer.set_ram_on_turbo(turbo_state["on"])
-        except Exception:
-            pass
-        _refresh_armed_ui()
-    turbo_pill.bind("<Button-1>", _toggle_ram_turbo)
-
-    def _run(e=None):
-        run_btn.config(text="...", fg=MUTED, bg="#0a0d14")
+def _wire_ram_flush(btn, note, idle, color):
+    """The tile's button frees the RAM; the note says how much."""
+    def _run():
+        btn.set("...")
 
         def _done(res):
             ok, msg, before, after = res
             freed = after - before
-            col = EMERALD if ok else RED
-            run_btn.config(text="DONE", fg=col, bg="#061210", highlightbackground=col)
-            if status_lbl.winfo_exists():
-                status_lbl.config(text=f"Freed {freed} MB" if freed > 0 else msg, fg=col)
-            _bg_ui.later(run_btn, 3, lambda: run_btn.config(
-                text="FLUSH  RAM", fg=run_color, bg="#0e1520", highlightbackground=run_color))
-        _bg_ui.run(run_btn, _do_ram_flush, _done, name="ram-flush")
+            btn.set(_run_label("DONE"), fill=_blend_hex(EMERALD if ok else RED, "#141b28", 0.45))
+            note.config(text=_gtx({"pl": f"Zwolniono {freed} MB", "en": f"Freed {freed} MB"}) if freed > 0 else msg,
+                        fg=EMERALD if ok else RED)
+            _bg_ui.later(btn, 3, lambda: btn.set(_run_label("FLUSH  RAM"), fill=_blend_hex(color, "#141b28", 0.45)))
+        _bg_ui.run(btn, _do_ram_flush, _done, name="ram-flush")
+    btn.command = _run
 
-    def _toggle_auto(e=None):
-        auto_state["on"] = not auto_state["on"]
-        _pill_cv(auto_pill, auto_state["on"], 32, 15, EMERALD)
-        _save_opt(ram_auto=auto_state["on"])
-        # Tell the always-on daemon - it owns the watcher now, so AUTO keeps
-        # running after this page (or the whole app) is reopened.
-        from core.auto_optimizer import auto_optimizer
-        auto_optimizer.set_ram_auto(auto_state["on"])
-
-    # Live status from the daemon -> the card's label. The daemon calls the
+    # Live status from the daemon -> the tile's note. The daemon calls the
     # listener on its own thread, so the listener only fills a mailbox; the
     # label takes it on the UI thread and unhooks itself when it is gone.
     try:
@@ -2710,102 +2669,106 @@ def _wire_ram_flush(run_btn, auto_pill, auto_state,
         _box = _bg_ui.Mailbox()
         _on_status = _bg_ui.listener(_box)
         _ao.register_status_listener(_on_status)
-        _bg_ui.watch(status_lbl, _box,
-                     lambda t: status_lbl.config(text=t, fg=AMBER if "high" in t else EMERALD),
+        _bg_ui.watch(note, _box,
+                     lambda t: note.config(text=t, fg=AMBER if "high" in t else EMERALD),
                      on_close=lambda: _ao.unregister_status_listener(_on_status))
     except Exception:
         pass
 
-    run_btn.bind("<Button-1>", _run)
-    auto_pill.bind("<Button-1>", _toggle_auto)
 
-    # Append exclusion panel to the card's expand frame
-    if expand_frame is not None:
+def _switch(pill, on: bool, color, save):
+    """One pill of a tile's details: drawn, bound, saved."""
+    st = {"on": bool(on)}
+    _pill_cv(pill, st["on"], 32, 15, color)
+
+    def _flip(e=None):
+        st["on"] = not st["on"]
+        _pill_cv(pill, st["on"], 32, 15, color)
+        save(st["on"])
+        _refresh_armed_ui()
+    pill.bind("<Button-1>", _flip)
+
+
+def _wire_ram_choices(auto_pill, turbo_pill, details):
+    prefs = _load_prefs().get("optimization", {})
+
+    def _auto(v):
+        _save_opt(ram_auto=v)
+        # the always-on daemon owns the watcher, so it keeps running after
+        # this page (or the whole app) is reopened
+        from core.auto_optimizer import auto_optimizer
+        auto_optimizer.set_ram_auto(v)
+
+    def _turbo(v):
+        _save_opt(ram_on_turbo=v)
         try:
-            _build_exclusion_panel(expand_frame)
+            from core.auto_optimizer import auto_optimizer
+            auto_optimizer.set_ram_on_turbo(v)
         except Exception:
             pass
+    _switch(auto_pill, prefs.get("ram_auto", False), EMERALD, _auto)
+    _switch(turbo_pill, prefs.get("ram_on_turbo", False), EMERALD, _turbo)
+    try:
+        _build_exclusion_panel(details)
+    except Exception:
+        pass
 
 
-def _wire_turbo_pp(run_btn, auto_pill, auto_state,
-                   turbo_pill, turbo_state, status_lbl, run_color):
-    """Wire Turbo Power Plan card controls.
+def _wire_turbo_pp(btn, note, idle, color):
+    """The tile's button switches the plan on and off.
 
-    The card is a CONFIGURATOR only: the reconcile loop lives in
-    core.auto_optimizer (one always-on daemon). The old page-bound monitor
-    spawned a new infinite thread on every page visit, each polling a
-    destroyed widget from a background thread - the root cause of the
-    "UI freezes after wandering the sidebar" report."""
+    The reconcile loop lives in core.auto_optimizer (one always-on daemon). The
+    old page-bound monitor started a new infinite thread on every visit, each
+    polling a destroyed widget: the "UI freezes after wandering the sidebar"
+    report."""
     try:
         from core.auto_optimizer import auto_optimizer as _ao
     except Exception:
         _ao = None
+    rest, lit = _blend_hex(color, "#141b28", 0.45), _blend_hex(EMERALD, "#141b28", 0.45)
 
-    o = _load_prefs().get("optimization", {})
-    auto_state["on"]  = bool(o.get("tpp_auto", False))
-    turbo_state["on"] = bool(o.get("tpp_on_turbo", False))
-    _pill_cv(auto_pill,  auto_state["on"],  32, 15, EMERALD)
-    _pill_cv(turbo_pill, turbo_state["on"], 32, 15, BORD_L)
-
-    # Reflect a plan the daemon may have activated before this page opened
+    def _face(on):
+        btn.set(_run_label("DEACTIVATE" if on else "ACTIVATE"), fill=lit if on else rest)
+    # a plan the daemon may have switched on before this page opened
     if _ao and _ao.tpp_is_active():
-        run_btn.config(text="DEACTIVATE", fg=EMERALD,
-                       highlightbackground=EMERALD, bg="#061210")
+        _face(True)
 
-    def _run(e=None):
-        if _tpp_is_active():
-            run_btn.config(text="...", fg=MUTED)
+    def _run():
+        was = _tpp_is_active()
+        btn.set("...")
 
-            def _restored(res):
-                ok, msg = res
-                run_btn.config(text="ACTIVATE", fg=run_color,
-                               highlightbackground=run_color, bg="#0e1520")
-                if status_lbl.winfo_exists():
-                    status_lbl.config(text=msg, fg=MUTED)
-            _bg_ui.run(run_btn, _tpp_restore, _restored, name="tpp-restore")
-        else:
-            run_btn.config(text="...", fg=MUTED)
+        def _after(res):
+            ok, msg = res
+            _face(not was and ok)
+            note.config(text=msg, fg=MUTED if was else EMERALD if ok else RED)
+        _bg_ui.run(btn, _tpp_restore if was else _tpp_run, _after, name="tpp-restore" if was else "tpp-activate")
+    btn.command = _run
 
-            def _activated(res):
-                ok, msg = res
-                col = EMERALD if ok else RED
-                run_btn.config(text="DEACTIVATE" if ok else "ACTIVATE", fg=col,
-                               highlightbackground=col, bg="#061210" if ok else "#1a0a0a")
-                if status_lbl.winfo_exists():
-                    status_lbl.config(text=msg, fg=col)
-            _bg_ui.run(run_btn, _tpp_run, _activated, name="tpp-activate")
-
-    def _toggle_auto(e=None):
-        auto_state["on"] = not auto_state["on"]
-        _pill_cv(auto_pill, auto_state["on"], 32, 15, EMERALD)
-        _save_opt(tpp_auto=auto_state["on"])
-        if _ao:
-            _ao.set_tpp_auto(auto_state["on"])
-
-    def _toggle_turbo(e=None):
-        turbo_state["on"] = not turbo_state["on"]
-        _pill_cv(turbo_pill, turbo_state["on"], 32, 15, BORD_L)
-        _save_opt(tpp_on_turbo=turbo_state["on"])
-        if _ao:
-            _ao.set_tpp_on_turbo(turbo_state["on"])
-        _refresh_armed_ui()
-
-    # Live status from the daemon -> the card's label, through a mailbox
-    # (the daemon's thread never touches Tk; auto-unhooked with the label)
+    # Live status from the daemon -> the note, through a mailbox (the daemon's
+    # thread never touches Tk; unhooked together with the label)
     if _ao:
         _tbox = _bg_ui.Mailbox()
         _on_tpp_status = _bg_ui.listener(_tbox)
         _ao.register_status_listener(_on_tpp_status, kind="tpp")
-        _bg_ui.watch(status_lbl, _tbox,
-                     lambda t: status_lbl.config(text=t, fg=EMERALD if "active" in t else MUTED),
+        _bg_ui.watch(note, _tbox,
+                     lambda t: note.config(text=t, fg=EMERALD if "active" in t else MUTED),
                      on_close=lambda: _ao.unregister_status_listener(_on_tpp_status))
 
-    run_btn.bind("<Button-1>", _run)
-    auto_pill.bind("<Button-1>", _toggle_auto)
-    turbo_pill.bind("<Button-1>", _toggle_turbo)
-    run_btn.bind("<Enter>", lambda e=None: run_btn.config(fg="#ffffff"))
-    run_btn.bind("<Leave>", lambda e=None: run_btn.config(
-        fg=EMERALD if _tpp_is_active() else run_color))
+
+def _wire_tpp_choices(auto_pill, turbo_pill):
+    o = _load_prefs().get("optimization", {})
+
+    def _set(pref, setter):
+        def _save(v):
+            _save_opt(**{pref: v})
+            try:
+                from core.auto_optimizer import auto_optimizer
+                getattr(auto_optimizer, setter)(v)
+            except Exception:
+                pass
+        return _save
+    _switch(auto_pill, o.get("tpp_auto", False), EMERALD, _set("tpp_auto", "set_tpp_auto"))
+    _switch(turbo_pill, o.get("tpp_on_turbo", False), EMERALD, _set("tpp_on_turbo", "set_tpp_on_turbo"))
 
 
 # ═════════════════════════════════════════════════════════════════════════════
@@ -2941,7 +2904,7 @@ def _run_defrag() -> tuple[bool, str]:
     """Open Windows Disk Defragmenter GUI."""
     try:
         subprocess.Popen(
-            ["dfrgui"],
+            [win_tool("dfrgui")],
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
         return True, "Disk Defragmenter opened"
@@ -3443,9 +3406,11 @@ def _show_weekly_report(root_win) -> None:
 
     def _load_daily_from_csv() -> list:
         """Read minute_avg.csv and return list of {date_str, cpu_avg, ram_avg, gpu_avg}."""
-        _base = os.path.normpath(
-            os.path.join(os.path.dirname(__file__), "..", "..")
-        )
+        try:
+            from utils.paths import APP_DIR as _base
+        except Exception:
+            _base = os.path.normpath(
+                os.path.join(os.path.dirname(__file__), "..", ".."))
         path = os.path.join(_base, "data", "logs", "minute_avg.csv")
         if not os.path.exists(path):
             return []

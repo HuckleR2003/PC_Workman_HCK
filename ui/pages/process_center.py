@@ -24,6 +24,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from utils.fonts import UI as _BODY, HDR as _HDR, MONO as _MONO
+from utils.win_tools import win_tool
 
 BG = "#0a0e14"
 PANEL = "#0f141c"
@@ -265,6 +266,9 @@ class ProcessCenterPage:
                      rowheight=22, borderwidth=0, font=(_BODY, 8))
         st.configure("PC.Treeview.Heading", background=PANEL2, foreground=MUTED,
                      borderwidth=0, relief="flat", font=(_BODY, 7, "bold"))
+        # no white line round the table: clam draws a field border of its own
+        st.configure("PC.Treeview", bordercolor=LINE, lightcolor=PANEL, darkcolor=PANEL, relief="flat")
+        st.layout("PC.Treeview", [("Treeview.treearea", {"sticky": "nswe"})])
         st.map("PC.Treeview", background=[("selected", "#2a2244")],
                foreground=[("selected", "#ffffff")])
         st.map("PC.Treeview.Heading", background=[("active", "#1c2433")])
@@ -279,7 +283,8 @@ class ProcessCenterPage:
         self.tree.tag_configure("odd", background=PANEL2)
         self.tree.tag_configure("check", foreground=AMBER)
         self.tree.tag_configure("consider", foreground="#fde68a")
-        sb = ttk.Scrollbar(left, orient="vertical", command=self.tree.yview)
+        from ui.components.slim_scroll import SlimScroll
+        sb = SlimScroll(left, self.tree.yview, bg=BG)
         self.tree.configure(yscrollcommand=sb.set)
         sb.pack(side="right", fill="y")
         self.tree.pack(side="left", fill="both", expand=True)
@@ -395,6 +400,8 @@ class ProcessCenterPage:
             row = self._row(self.selected) if self.selected else None
             if row is not None:
                 self._draw_card(row, keep_extra=True)
+            elif not self.selected:
+                self._draw_card(None)
         self.root.after(REFRESH_MS, self._refresh)
 
     # ── filling ──────────────────────────────────────────────────────────
@@ -472,7 +479,11 @@ class ProcessCenterPage:
         except Exception:
             return
         pts = self._series
-        if len(pts) < 2:
+        empty = len(pts) < 2
+        if H != (22 if empty else 62):                  # nothing to draw: the table gets the room
+            cv.config(height=22 if empty else 62)
+            H = 22 if empty else 62
+        if empty:
             cv.create_text(W / 2, H / 2, fill=DIM, font=(_BODY, 8), text=L(
                 "PC Workman zaczął zapisywać liczbę procesów w tej wersji. Wykres wypełni się w ciągu godziny.",
                 "PC Workman started recording the number of processes in this version. The chart fills within an hour."))
@@ -516,9 +527,7 @@ class ProcessCenterPage:
             w.destroy()
         self._card_for = r["name"] if r else None
         if r is None:
-            tk.Label(card, text=L("Wybierz proces z tabeli,\nby zobaczyć jego kartę.",
-                                  "Pick a process in the table\nto see its card."),
-                     font=(_BODY, 9), bg=PANEL, fg=MUTED, justify="center").pack(expand=True)
+            self._draw_summary(card)
             return
         pad = {"padx": 14}
         tk.Frame(card, bg=VIOLET, height=3).pack(fill="x")
@@ -527,15 +536,21 @@ class ProcessCenterPage:
         btns = tk.Frame(card, bg=PANEL)
         btns.pack(side="bottom", fill="x", pady=(6, 10), **pad)
 
+        pair = tk.Frame(btns, bg=PANEL)           # the two smaller ones share a row
+        pair.pack(side="bottom", fill="x")
+
         def button(text, cmd, primary=False):
             bg, fg = ("#2a2244", "#ffffff") if primary else (PANEL2, TEXT)
-            b = tk.Label(btns, text=text, font=(_BODY, 8, "bold"), bg=bg, fg=fg, pady=6, cursor="hand2")
-            b.pack(fill="x", pady=(4, 0))
+            b = tk.Label(btns if primary else pair, text=text, font=(_BODY, 8, "bold"), bg=bg, fg=fg, pady=6, cursor="hand2")
+            if primary:
+                b.pack(fill="x", pady=(4, 0))
+            else:
+                b.pack(side="left", fill="x", expand=True, pady=(4, 0), padx=(0 if len(pair.winfo_children()) == 1 else 4, 0))
             b.bind("<Button-1>", lambda e=None: cmd())
         button(L("Zapytaj hck_GPT", "Ask hck_GPT"), lambda: self._ask(r), primary=True)
         if r["action"] in ("startup_off", "delay"):
-            button(L("Otwórz Autostart", "Open Startup Manager"), lambda: self._nav("startup_manager"))
-        button(L("Otwórz lokalizację pliku", "Open file location"), lambda: self._open_location(r))
+            button(L("Autostart", "Startup"), lambda: self._nav("startup_manager"))
+        button(L("Folder pliku", "File folder"), lambda: self._open_location(r))
         tk.Label(card, text=r["display"], font=(_HDR, 13, "bold"), bg=PANEL, fg=TEXT,
                  anchor="w", wraplength=270, justify="left").pack(fill="x", pady=(10, 0), **pad)
         tk.Label(card, text=r["name"] + (f"   ·   {r['instances']} " + L("procesów", "processes")
@@ -546,33 +561,32 @@ class ProcessCenterPage:
                                   "Not running now. Below is what the history recorded."),
                      font=(_BODY, 7, "bold"), bg=PANEL, fg=AMBER, anchor="w",
                      wraplength=270, justify="left").pack(fill="x", pady=(4, 0), **pad)
-        info = None
-        try:
-            from hck_gpt.process_library import process_library
-            info = process_library.get_process_info(r["name"])
-        except Exception:
-            pass
-        desc = (info or {}).get("description") or L("Nie ma go jeszcze w bazie procesów.",
-                                                     "Not in the process library yet.")
-        tk.Label(card, text=desc, font=(_BODY, 8), bg=PANEL, fg=TEXT, anchor="w",
+        # the same words as on the hover card (core/what_is.py)
+        from core.what_is import look
+        from ui.components.process_ref import LEVEL_COL
+        about = look(r["name"], lang="pl" if _pl() else "en")
+        tk.Label(card, text=about["what"], font=(_BODY, 8), bg=PANEL, fg=TEXT, anchor="w",
                  justify="left", wraplength=270).pack(fill="x", pady=(8, 0), **pad)
-        if (info or {}).get("vendor"):
-            tk.Label(card, text=info["vendor"], font=(_BODY, 7), bg=PANEL, fg=MUTED,
+        if about["vendor"]:
+            tk.Label(card, text=about["vendor"], font=(_BODY, 7), bg=PANEL, fg=MUTED,
                      anchor="w").pack(fill="x", **pad)
+        # before the numbers: on a short window the bottom of the card is cut
+        tk.Label(card, text=about["verdict"], font=(_BODY, 8, "bold"), bg=PANEL, fg=LEVEL_COL[about["level"]],
+                 anchor="w", justify="left", wraplength=270).pack(fill="x", pady=(6, 0), **pad)
 
         grid = tk.Frame(card, bg=PANEL)
-        grid.pack(fill="x", pady=(10, 0), **pad)
+        grid.pack(fill="x", pady=(6, 0), **pad)
         self._card_vals = {}
         for i, (key, cap) in enumerate([("cpu", L("CPU teraz", "CPU now")),
                                         ("ram", L("RAM teraz", "RAM now")),
-                                        ("cpu_7d", L("CPU, 7 dni", "CPU, 7 days")),
-                                        ("ram_7d", L("RAM, 7 dni", "RAM, 7 days"))]):
+                                        ("cpu_7d", L("CPU, 7 dni", "CPU, 7d")),
+                                        ("ram_7d", L("RAM, 7 dni", "RAM, 7d"))]):
             f = tk.Frame(grid, bg=PANEL2)
-            f.grid(row=i // 2, column=i % 2, sticky="ew", padx=(0, 6) if i % 2 == 0 else 0, pady=3)
-            grid.columnconfigure(i % 2, weight=1)
-            tk.Label(f, text=cap, font=(_BODY, 7), bg=PANEL2, fg=MUTED, anchor="w").pack(fill="x", padx=8, pady=(4, 0))
-            v = tk.Label(f, text="", font=(_HDR, 11, "bold"), bg=PANEL2, fg=TEXT, anchor="w")
-            v.pack(fill="x", padx=8, pady=(0, 4))
+            f.grid(row=0, column=i, sticky="ew", padx=(0, 4) if i < 3 else 0, pady=3)
+            grid.columnconfigure(i, weight=1, uniform="n")
+            tk.Label(f, text=cap, font=(_BODY, 7), bg=PANEL2, fg=MUTED, anchor="w").pack(fill="x", padx=5, pady=(4, 0))
+            v = tk.Label(f, text="", font=(_HDR, 9, "bold"), bg=PANEL2, fg=TEXT, anchor="w")
+            v.pack(fill="x", padx=5, pady=(0, 4))
             self._card_vals[key] = v
 
         def line(cap, val, col=TEXT):
@@ -587,11 +601,50 @@ class ProcessCenterPage:
                       "pl" if _pl() else "en"))
         col = {"trusted": GREEN, "check": AMBER}.get(r["safety"], MUTED)
         line(L("BEZPIECZEŃSTWO", "SAFETY"), _safety_text(r["safety"]).capitalize(), col)
-        line(L("REKOMENDACJA", "ADVICE"),
-             _action_text(r["action"]).capitalize() + (f". {r['why']}" if r["why"] else ""),
-             AMBER if r["action"] in ("startup_off", "delay", "close_ok") else TEXT)
 
         self._card_live(r)
+
+    def _draw_summary(self, card):
+        """No process picked: what takes the most right now (2026-12-19; it
+        was an empty card with one sentence)."""
+        tk.Frame(card, bg=VIOLET, height=3).pack(fill="x")
+
+        def part(cap, rows, val, col):
+            if not rows:
+                return
+            tk.Label(card, text=cap, font=(_BODY, 7, "bold"), bg=PANEL, fg=MUTED, anchor="w").pack(
+                fill="x", padx=14, pady=(9, 2))
+            for r in rows:
+                f = tk.Frame(card, bg=PANEL, cursor="hand2")
+                f.pack(fill="x", padx=8)
+                b = tk.Label(f, text=val(r), font=(_HDR, 9, "bold"), bg=PANEL, fg=col, padx=6, cursor="hand2")
+                b.pack(side="right")
+                a = tk.Label(f, text=r["display"], font=(_BODY, 9), bg=PANEL, fg=TEXT, anchor="w", width=1, padx=6, pady=2, cursor="hand2")
+                a.pack(side="left", fill="x", expand=True)
+                for w in (f, a, b):
+                    w.bind("<Button-1>", lambda e=None, n=r["name"]: self._pick(n))
+                    w.bind("<Enter>", lambda e=None, ws=(f, a, b): [x.config(bg="#1c2433") for x in ws])
+                    w.bind("<Leave>", lambda e=None, ws=(f, a, b): [x.config(bg=PANEL) for x in ws])
+        if not self.rows:
+            tk.Label(card, text=L("Czytam procesy…", "Reading the processes…"), font=(_BODY, 9), bg=PANEL,
+                     fg=MUTED).pack(expand=True)
+            return
+        part(L("NAJWIĘCEJ PAMIĘCI TERAZ", "MOST MEMORY NOW"),
+             sorted(self.rows, key=lambda r: -r["ram_mb"])[:3], lambda r: _fmt_mb(r["ram_mb"]), BLUE)
+        part(L("NAJWIĘCEJ PROCESORA, 7 DNI", "MOST CPU, 7 DAYS"),
+             sorted((r for r in self.rows if (r["cpu_7d"] or 0) >= 1), key=lambda r: -r["cpu_7d"])[:3],
+             lambda r: f"{r['cpu_7d']:.1f}%", AMBER)
+        part(L("DO ROZWAŻENIA", "WORTH A LOOK"),
+             [r for r in self.rows if r["action"] in ("startup_off", "delay", "close_ok")][:3],
+             lambda r: _action_text(r["action"]), "#fde68a")
+
+    def _pick(self, name):
+        """A program from the summary: the same as a click in the table."""
+        self.selected = name
+        if self.tree.exists(name):
+            self.tree.selection_set(name)
+            self.tree.see(name)
+        self._draw_card(self._row(name))
 
     def _card_live(self, r):
         vals = getattr(self, "_card_vals", {})
@@ -618,7 +671,7 @@ class ProcessCenterPage:
                     continue
                 if exe and os.path.exists(exe):
                     import subprocess
-                    subprocess.Popen(["explorer", "/select,", exe])
+                    subprocess.Popen([win_tool("explorer"), "/select,", exe])
                     return
         except Exception:
             pass

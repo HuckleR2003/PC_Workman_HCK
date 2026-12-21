@@ -13,6 +13,17 @@ import os
 import json
 import subprocess
 from datetime import datetime, date
+from utils.win_tools import win_tool
+
+
+def _L(pl: str, en: str) -> str:
+    """Polish or English by the interface language (2026-12-06, audit 2.0 K10)."""
+    try:
+        from utils.i18n import get_lang
+        return en if get_lang() == "en" else pl
+    except Exception:
+        return en
+
 
 try:
     import psutil
@@ -34,7 +45,7 @@ except ImportError:
     _UIF, _MONOF = _FONT_UI, "Consolas"
 _HDR  = _FONT_HDR
 _BODY = _UIF
-_MONO = _MONOF
+_MONO = _UIF                # one family since 2.0.0, numbers included
 
 try:
     from utils.i18n import t as _t
@@ -44,7 +55,7 @@ except Exception:                                   # pragma: no cover
 
 from ui.components.fit import (
     fixed_width_natural_height as _fixed_width_natural_height,
-    show_only_if_fits as _show_only_if_fits)
+    show_only_if_fits as _show_only_if_fits, wrap_to_width as _wrap_to_width)
 
 # ─── Palette ──────────────────────────────────────────────────────────────────
 BG     = "#0a0e14"
@@ -70,12 +81,12 @@ CHECKLIST_PATH = os.path.join(_APP_DIR, "data", "cache", "setup_checklist.json")
 
 # ─── Checklist definition ─────────────────────────────────────────────────────
 _CHECKLIST = [
-    ("windows_update",  "Windows Update checked"),
-    ("antivirus",       "Antivirus active"),
-    ("gpu_driver",      "GPU driver verified"),
-    ("startup",         "Startup programs reviewed"),
-    ("privacy",         "Privacy settings tuned"),
-    ("disk_smart",      "Disk health checked"),
+    ("windows_update",  _L("Windows Update sprawdzony", "Windows Update checked")),
+    ("antivirus",       _L("Antywirus włączony", "Antivirus active")),
+    ("gpu_driver",      _L("Sterownik GPU sprawdzony", "GPU driver verified")),
+    ("startup",         _L("Autostart przejrzany", "Startup programs reviewed")),
+    ("privacy",         _L("Prywatność ustawiona", "Privacy settings tuned")),
+    ("disk_smart",      _L("Stan dysku sprawdzony", "Disk health checked")),
 ]
 
 # ─── Skip keywords for virtual/software adapters ─────────────────────────────
@@ -137,14 +148,14 @@ def _age_info(days, dev=None):
     if _is_inbox(dev):
         return "WINDOWS",    GREEN,  "#064e3b", GREEN,     "#065f46"
     if days is None:
-        return "UNKNOWN",    MUTED,  "#1f2937", "#374151", BORDER
+        return _L("NIEZNANY", "UNKNOWN"),    MUTED,  "#1f2937", "#374151", BORDER
     cur, old = _age_limits(dev)
     if days < cur:
-        return "CURRENT",    GREEN,  "#064e3b", GREEN,     "#065f46"
+        return _L("AKTUALNY", "CURRENT"),    GREEN,  "#064e3b", GREEN,     "#065f46"
     mo = days // 30
     if days < old:
-        return f"{mo}mo OLD", AMBER, "#451a03", AMBER,    "#78350f"
-    return f"{mo}mo OLD",    RED,    "#450a0a", RED,       "#7f1d1d"
+        return _L(f"{mo} MIES.", f"{mo}mo OLD"), AMBER, "#451a03", AMBER,    "#78350f"
+    return _L(f"{mo} MIES.", f"{mo}mo OLD"),    RED,    "#450a0a", RED,       "#7f1d1d"
 
 
 def _score_color(score):
@@ -152,10 +163,10 @@ def _score_color(score):
 
 
 def _score_grade(score):
-    if score >= 85: return "EXCELLENT"
-    if score >= 70: return "GOOD"
-    if score >= 50: return "FAIR"
-    return "NEEDS WORK"
+    if score >= 85: return _L("ŚWIETNIE", "EXCELLENT")
+    if score >= 70: return _L("DOBRZE", "GOOD")
+    if score >= 50: return _L("ŚREDNIO", "FAIR")
+    return _L("DO POPRAWY", "NEEDS WORK")
 
 
 def _fmt_date(date_str):
@@ -163,8 +174,10 @@ def _fmt_date(date_str):
     try:
         parts = date_str.replace("/", "-").split("-")
         if len(parts) == 3 and len(parts[2]) == 4:
-            mon = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-                   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+            mon = _L(["", "sty", "lut", "mar", "kwi", "maj", "cze",
+                      "lip", "sie", "wrz", "paź", "lis", "gru"],
+                     ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"])
             return f"{mon[int(parts[0])]} {parts[2]}"
     except Exception:
         pass
@@ -263,7 +276,7 @@ def _get_pnp_connected_names(class_guid: str) -> set:
     """
     try:
         result = subprocess.run(
-            ["pnputil", "/enum-devices", "/class", class_guid, "/connected"],
+            [win_tool("pnputil"), "/enum-devices", "/class", class_guid, "/connected"],
             capture_output=True, timeout=8,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
@@ -291,7 +304,7 @@ def _enum_pnp_class(class_guid: str) -> list:
     """
     try:
         result = subprocess.run(
-            ["pnputil", "/enum-devices", "/class", class_guid],
+            [win_tool("pnputil"), "/enum-devices", "/class", class_guid],
             capture_output=True, timeout=8,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
@@ -358,7 +371,7 @@ def _remove_pnp_device(instance_id: str) -> tuple:
         return False, "Cannot verify admin rights."
     try:
         result = subprocess.run(
-            ["pnputil", "/remove-device", instance_id, "/subtree"],
+            [win_tool("pnputil"), "/remove-device", instance_id, "/subtree"],
             capture_output=True, timeout=15,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
@@ -392,7 +405,7 @@ def _open_ghost_dialog(root, dev: dict, pnp_entry: dict, category: str,
 
     hdr = tk.Frame(win, bg="#150508")
     hdr.pack(fill="x", pady=(0, 0))
-    tk.Label(hdr, text=f"  ⚠  {category} - Ghost Driver Detected",
+    tk.Label(hdr, text=_L(f"  ⚠  {category} - sterownik-widmo", f"  ⚠  {category} - Ghost Driver Detected"),
              font=(_HDR, 10), bg="#150508", fg=GHOST_MARK, pady=8).pack(side="left")
 
     body = tk.Frame(win, bg=_W)
@@ -415,12 +428,12 @@ def _open_ghost_dialog(root, dev: dict, pnp_entry: dict, category: str,
     if days:
         mo = days // 30
         col = RED if _is_old(dev, days) else AMBER
-        tk.Label(meta, text=f"  ·  {mo} months old", font=(_MONO, 7, "bold"),
+        tk.Label(meta, text=_L(f"  ·  {mo} mies.", f"  ·  {mo} months old"), font=(_MONO, 7, "bold"),
                  bg=_W, fg=col).pack(side="left")
 
     tk.Frame(body, bg=_B, height=1).pack(fill="x", pady=(0, 8))
 
-    certainty = "100% Unused driver." if confirmed_unused else "Likely unused driver."
+    certainty = _L("Sterownik na pewno nieużywany.", "100% Unused driver.") if confirmed_unused else _L("Sterownik prawdopodobnie nieużywany.", "Likely unused driver.")
     tk.Label(body, text=f"{'🔴' if confirmed_unused else '⚠'}  {certainty}",
              font=(_HDR, 9, "bold"), bg=_W, fg=RED if confirmed_unused else AMBER).pack(anchor="w")
 
@@ -444,10 +457,10 @@ def _open_ghost_dialog(root, dev: dict, pnp_entry: dict, category: str,
     btn_row.pack(fill="x")
 
     def _do_dm(e=None):
-        try: subprocess.Popen(["devmgmt.msc"], shell=True)
+        try: os.startfile(win_tool("devmgmt.msc"))
         except Exception: pass
 
-    dm_btn = tk.Label(btn_row, text="Open Device Manager",
+    dm_btn = tk.Label(btn_row, text=_L("Otwórz Menedżer urządzeń", "Open Device Manager"),
                       font=(_MONO, 8), bg="#0d1117", fg="#8593a8",
                       cursor="hand2", padx=10, pady=5,
                       highlightbackground="#1f2937", highlightthickness=1)
@@ -466,12 +479,12 @@ def _open_ghost_dialog(root, dev: dict, pnp_entry: dict, category: str,
                 parent=win
             ):
                 return
-            status_lbl.config(text="Removing…", fg=AMBER)
+            status_lbl.config(text=_L("Usuwam…", "Removing…"), fg=AMBER)
             win.update()
             ok, msg = _remove_pnp_device(inst_id)
             status_lbl.config(text=msg, fg=GREEN if ok else RED)
 
-        rm_btn = tk.Label(btn_row, text="🗑 Remove Driver",
+        rm_btn = tk.Label(btn_row, text=_L("🗑 Usuń sterownik", "🗑 Remove Driver"),
                           font=(_MONO, 8, "bold"), bg="#1a0508", fg=GHOST_MARK,
                           cursor="hand2", padx=10, pady=5,
                           highlightbackground=GHOST_BD, highlightthickness=1)
@@ -480,7 +493,7 @@ def _open_ghost_dialog(root, dev: dict, pnp_entry: dict, category: str,
         rm_btn.bind("<Enter>", lambda e=None: rm_btn.config(fg="#ffffff"))
         rm_btn.bind("<Leave>", lambda e=None: rm_btn.config(fg=GHOST_MARK))
 
-    close_btn = tk.Label(btn_row, text="Close", font=(_MONO, 8),
+    close_btn = tk.Label(btn_row, text=_L("Zamknij", "Close"), font=(_MONO, 8),
                          bg="#0d1117", fg=MUTED, cursor="hand2",
                          padx=10, pady=5,
                          highlightbackground="#1f2937", highlightthickness=1)
@@ -619,7 +632,7 @@ def _build_see_outdated_view(parent, all_lists: list, ghost_sets: list,
 
     if not aged:
         tk.Label(wrap,
-                 text="  No driver is past its age limit (graphics 1 year, network 3, audio and USB 5).",
+                 text=_L("  Żaden sterownik nie przekroczył limitu wieku (grafika 1 rok, sieć 3, audio i USB 5).", "  No driver is past its age limit (graphics 1 year, network 3, audio and USB 5)."),
                  font=(_BODY, 8), bg=PANEL2, fg=MUTED, pady=12).pack(fill="x")
         return wrap
 
@@ -654,7 +667,7 @@ def _build_see_outdated_view(parent, all_lists: list, ghost_sets: list,
                  fg=RED, padx=5, pady=2).pack()
 
         if is_g:
-            lbl_t = "100% UNUSED" if d2["_confirmed_unused"] else "⚠ GHOST"
+            lbl_t = _L("100% NIEUŻYWANY", "100% UNUSED") if d2["_confirmed_unused"] else _L("⚠ WIDMO", "⚠ GHOST")
             issue = tk.Label(right, text=lbl_t,
                              font=(_MONO, 7, "bold"), bg="#1a0508", fg=GHOST_MARK,
                              cursor="hand2", padx=5, pady=2,
@@ -704,31 +717,11 @@ def _get_windows_info():
 
 
 def _get_startup_programs():
-    programs = []
-    if not _HAS_WINREG:
-        return programs
-    paths = [
-        (winreg.HKEY_CURRENT_USER,  r"SOFTWARE\Microsoft\Windows\CurrentVersion\Run",             "User"),
-        (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Run",             "System"),
-        (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run", "System"),
-    ]
-    seen = set()
-    for hive, path, src in paths:
-        try:
-            with winreg.OpenKey(hive, path) as k:
-                for i in range(min(winreg.QueryInfoKey(k)[1], 20)):
-                    try:
-                        name, val, _ = winreg.EnumValue(k, i)
-                        if name in seen:
-                            continue
-                        seen.add(name)
-                        exe = os.path.basename(val.strip().strip('"').split('"')[0])
-                        programs.append({"name": name, "source": src, "exe": exe})
-                    except OSError:
-                        pass
-        except OSError:
-            pass
-    return programs[:10]
+    """What really starts with Windows (core/startup_state.py, 2026-12-18)."""
+    from core.startup_state import clean, on
+    from ui.pages.startup_manager import _src_label
+    return [{"name": clean(e.get("name")), "source": _src_label(e.get("hive", "")), "exe": e.get("exe") or ""}
+            for e in on()]
 
 
 def _compute_score(drivers, startup_count):
@@ -776,8 +769,8 @@ def build_first_setup_page(win_self, parent):
 
     # Scrollable canvas - width bound to canvas so content always fills
     wrap  = tk.Canvas(main, bg=BG, highlightthickness=0)
-    vsb   = tk.Scrollbar(main, orient="vertical", command=wrap.yview,
-                         bg="#000000", troughcolor=BG, width=8, bd=0)
+    from ui.components.slim_scroll import SlimScroll
+    vsb   = SlimScroll(main, wrap.yview, bg=wrap.cget("bg"))
     sf    = tk.Frame(wrap, bg=BG)
     sf.bind("<Configure>", lambda e=None: wrap.configure(scrollregion=wrap.bbox("all")))
     win_id = wrap.create_window((0, 0), window=sf, anchor="nw")
@@ -797,23 +790,19 @@ def build_first_setup_page(win_self, parent):
     wrap.pack(side="left", fill="both", expand=True)
     vsb.pack(side="right", fill="y")
 
-    refs = {}
+    refs = {"win": win_self}
     _build_header(sf, refs)
 
-    # Upgrade Readiness entry (2026-07): this page lists the machine's parts
-    # and drivers, so the compatibility check is one click away.
-    _ur = tk.Frame(sf, bg=BG)
-    _ur.pack(fill="x", padx=16)
-    _lnk = tk.Label(_ur, text="UPGRADE READINESS ->", font=(_MONO, 7, "bold"),
-                    bg=BG, fg="#10b981", cursor="hand2")
-    _lnk.pack(side="right")
-    _lnk.bind("<Enter>", lambda e=None: _lnk.config(fg="#34d399"))
-    _lnk.bind("<Leave>", lambda e=None: _lnk.config(fg="#10b981"))
-    _lnk.bind("<Button-1>", lambda e=None: win_self.open_upgrade_readiness("cpu"))
     _build_hero(sf, refs)
     _build_driver_section(sf, refs)
-    _build_bottom_row(sf, refs)
-    _build_checklist(sf)
+    # the checklist and the shortcuts side by side (2026-12-19). The list of
+    # startup programs is gone: the Startup Manager has it, one click away.
+    both = tk.Frame(sf, bg=BG)
+    both.pack(fill="x", padx=15, pady=(0, 40))
+    both.grid_columnconfigure(0, weight=6, uniform="low")
+    both.grid_columnconfigure(1, weight=5, uniform="low")
+    _build_checklist(both)
+    _build_shortcuts(both, refs)
 
     _start_pulse(refs)
 
@@ -876,7 +865,10 @@ def build_first_setup_page(win_self, parent):
                 h = int((secs % 86400) // 3600)
                 m = int((secs % 3600) // 60)
                 uptime_str    = f"{d}d {h}h" if d > 0 else f"{h}h {m}min"
-                last_boot_str = datetime.fromtimestamp(boot).strftime("%a %H:%M")
+                _bt = datetime.fromtimestamp(boot)
+                last_boot_str = (_L(["pon", "wt", "śr", "czw", "pt", "sob", "nd"],
+                                    ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])[_bt.weekday()]
+                                 + _bt.strftime(" %H:%M"))
             except Exception:
                 pass
 
@@ -900,7 +892,7 @@ def build_first_setup_page(win_self, parent):
         for card in refs.get("cards", []):
             _reset_card(card)
         try:
-            refs["scan_msg"].config(text="  Re-scanning…")
+            refs["scan_msg"].config(text=_L("  Skanuję ponownie…", "  Re-scanning…"))
             refs["scan_dot"].config(fg=AMBER)
             from ui.components.page_titles import text as _ptx
             refs["header_dot"].config(text=_ptx("fs_scanning"), fg=AMBER)
@@ -962,11 +954,11 @@ def _build_header(parent, refs):
     from ui.components.page_titles import title as _pt, text as _ptx
     _fs_title, _fs_tag = _pt("first_setup")
     title_lbl = tk.Label(left, text="  " + _fs_title,
-                         font=(_MONO, 10, "bold"), bg="#0b1220", fg=TEXT)
+                         font=(_HDR, 13, "bold"), bg="#0b1220", fg=TEXT)
     title_lbl.pack(side="left")
     tagline = tk.Label(
         left, text="   ·   " + _fs_tag,
-        font=(_MONO, 7), bg="#0b1220", fg=MUTED)
+        font=(_MONO, 8), bg="#0b1220", fg=MUTED)
     tagline.pack(side="left")
 
     # The tagline is decoration: when the row is too narrow for everything it
@@ -996,7 +988,7 @@ def _build_header(parent, refs):
         except Exception: pass
 
     def _dev_mgr():
-        try: subprocess.Popen(["devmgmt.msc"], shell=True)
+        try: os.startfile(win_tool("devmgmt.msc"))
         except Exception: pass
 
     _make_btn(_ptx("fs_rescan"),  "#374151", _rescan)
@@ -1008,13 +1000,13 @@ def _build_header(parent, refs):
 def _build_hero(parent, refs):
     sec = tk.Frame(parent, bg=PANEL, highlightthickness=1,
                    highlightbackground=BORDER)
-    sec.pack(fill="x", padx=15, pady=(10, 5))
+    sec.pack(fill="x", padx=15, pady=(8, 5))
 
     row = tk.Frame(sec, bg=PANEL)
-    row.pack(fill="x", padx=14, pady=10)
+    row.pack(fill="x", padx=14, pady=5)
 
     # Gauge
-    gf = tk.Frame(row, bg=PANEL, width=116)
+    gf = tk.Frame(row, bg=PANEL, width=116, height=118)
     gf.pack(side="left", fill="y")
     gf.pack_propagate(False)
 
@@ -1023,12 +1015,16 @@ def _build_hero(parent, refs):
     _draw_arc(gc, None)
     refs["gauge"] = gc
 
-    grade_lbl = tk.Label(gf, text="SCANNING", font=(_MONO, 8, "bold"),
+    grade_lbl = tk.Label(gf, text=_L("SKANUJĘ", "SCANNING"), font=(_MONO, 8, "bold"),
                          bg=PANEL, fg=MUTED)
     grade_lbl.pack()
     refs["grade_lbl"] = grade_lbl
 
     tk.Frame(row, bg=BORDER, width=1).pack(side="left", fill="y", padx=(10, 14), pady=6)
+
+    # Check-for-updates card, top right of the first section (packed before
+    # the info block so it keeps its width when the window narrows).
+    _build_driver_center_play(row, refs)
 
     # Info block
     info = tk.Frame(row, bg=PANEL)
@@ -1036,7 +1032,7 @@ def _build_hero(parent, refs):
 
     line1 = tk.Frame(info, bg=PANEL)
     line1.pack(fill="x")
-    win_lbl = tk.Label(line1, text="Scanning system…",
+    win_lbl = tk.Label(line1, text=_L("Skanuję system…", "Scanning system…"),
                        font=(_HDR, 11), bg=PANEL, fg=TEXT)
     win_lbl.pack(side="left")
     build_badge = tk.Label(line1, text="", font=(_MONO, 7, "bold"),
@@ -1048,10 +1044,11 @@ def _build_hero(parent, refs):
     stats = tk.Frame(info, bg=PANEL)
     stats.pack(fill="x", pady=(6, 0))
     for col, (lbl, key) in enumerate([
-        ("UPTIME",    "lbl_uptime"),
-        ("LAST BOOT", "lbl_boot"),
+        (_L("CZAS PRACY", "UPTIME"), "lbl_uptime"),
+        (_L("OSTATNI START", "LAST BOOT"), "lbl_boot"),
         ("BUILD",     "lbl_build"),
-        ("DRIVERS",   "lbl_drv_ok"),
+        (_L("STEROWNIKI", "DRIVERS"), "lbl_drv_ok"),
+        (_L("AUTOSTART  ›", "STARTUP  ›"), "startup_cnt"),
     ]):
         f = tk.Frame(stats, bg=PANEL)
         f.grid(row=0, column=col, sticky="w", padx=(0, 28))
@@ -1059,16 +1056,87 @@ def _build_hero(parent, refs):
         v = tk.Label(f, text="-", font=(_MONO, 8, "bold"), bg=PANEL, fg=TEXT)
         v.pack(anchor="w")
         refs[key] = v
+        if key == "startup_cnt":
+            for w in (f, v, *f.winfo_children()):
+                w.config(cursor="hand2")
+                w.bind("<Button-1>", lambda e=None: refs["win"]._switch_to_page("startup_manager"))
 
     bar_f = tk.Frame(info, bg=PANEL)
     bar_f.pack(fill="x", pady=(8, 0))
     scan_dot = tk.Label(bar_f, text="●", font=(_MONO, 9), bg=PANEL, fg=AMBER)
     scan_dot.pack(side="left")
-    scan_msg = tk.Label(bar_f, text="  Scanning registry for driver information…",
+    scan_msg = tk.Label(bar_f, text=_L("  Szukam sterowników w rejestrze…", "  Scanning registry for driver information…"),
                         font=(_MONO, 7), bg=PANEL, fg=MUTED)
     scan_msg.pack(side="left")
     refs["scan_dot"] = scan_dot
     refs["scan_msg"] = scan_msg
+
+
+# ─── Driver Center entry: big PLAY card ───────────────────────────────────────
+# 2.0.0 (Marcin 08.12): "Check for updates" needed far more attention than a
+# small pill in the drivers header. It is now a card on the right of the first
+# section, next to Windows, uptime and last boot, with a big round PLAY.
+_CTA_BG     = "#0b2a22"
+_CTA_BG_HOV = "#0f3a2e"
+_CTA_EDGE   = "#10b981"
+
+
+def _build_driver_center_play(host, refs):
+    card = tk.Frame(host, bg=_CTA_BG, cursor="hand2", highlightthickness=2,
+                    highlightbackground=_CTA_EDGE, highlightcolor=_CTA_EDGE)
+    card.pack(side="right", fill="y", padx=(12, 0))
+
+    d = 58
+    cv = tk.Canvas(card, width=d, height=d, bg=_CTA_BG, highlightthickness=0,
+                   cursor="hand2")
+    cv.pack(side="left", padx=(14, 10), pady=10)
+
+    txt = tk.Frame(card, bg=_CTA_BG, cursor="hand2")
+    txt.pack(side="left", fill="y", padx=(0, 16), pady=10)
+    title = tk.Label(txt, text=_L("SPRAWDŹ AKTUALIZACJE", "CHECK FOR UPDATES"),
+                     font=(_HDR, 12, "bold"), bg=_CTA_BG, fg="#ecfdf5",
+                     cursor="hand2", anchor="w")
+    title.pack(anchor="w", pady=(4, 0))
+    sub = tk.Label(txt, text=_L("Sterowniki: wersje, wiek, co pobrać",
+                                "Drivers: versions, age, what to download"),
+                   font=(_MONO, 8), bg=_CTA_BG, fg="#6ee7b7", cursor="hand2",
+                   anchor="w")
+    sub.pack(anchor="w", pady=(2, 0))
+    go = tk.Label(txt, text=_L("Otwórz Driver Center  ›", "Open Driver Center  ›"),
+                  font=(_MONO, 8, "bold"), bg=_CTA_BG, fg=GREEN, cursor="hand2",
+                  anchor="w")
+    go.pack(anchor="w", pady=(4, 0))
+
+    parts = (card, cv, txt, title, sub, go)
+
+    def _draw(hover=False):
+        bg = _CTA_BG_HOV if hover else _CTA_BG
+        for w in parts:
+            try:
+                w.config(bg=bg)
+            except tk.TclError:
+                pass
+        cv.delete("all")
+        # soft outer glow ring, then the button itself
+        cv.create_oval(1, 1, d - 1, d - 1, outline="#065f46", width=3)
+        cv.create_oval(6, 6, d - 6, d - 6, fill=GREEN if hover else "#047857",
+                       outline="#34d399", width=2)
+        cx, cy = d / 2 + 2, d / 2
+        cv.create_polygon(cx - 8, cy - 11, cx - 8, cy + 11, cx + 11, cy,
+                          fill="#ffffff", outline="")
+    _draw()
+
+    def _open(e=None):
+        w = refs.get("win")
+        if w is not None and hasattr(w, "open_driver_center"):
+            w.open_driver_center()
+    for w in parts:
+        w.bind("<Button-1>", _open)
+        w.bind("<Enter>", lambda e=None: _draw(True))
+        w.bind("<Leave>", lambda e=None: _draw(False))
+    refs["drv_center_play"] = cv
+    refs["drv_center_card"] = card
+    return cv
 
 
 # ─── Driver cards ─────────────────────────────────────────────────────────────
@@ -1080,13 +1148,13 @@ def _build_driver_section(parent, refs):
     # ── Header with mode-switch buttons ──────────────────────────────────────
     hdr = tk.Frame(sec, bg="#091628")
     hdr.pack(fill="x")
-    tk.Label(hdr, text="  DRIVER HEALTH", font=(_MONO, 9, "bold"),
+    tk.Label(hdr, text=_L("  STAN STEROWNIKÓW", "  DRIVER HEALTH"), font=(_MONO, 9, "bold"),
              bg="#091628", fg=BLUE, pady=5).pack(side="left")
 
     btn_area = tk.Frame(hdr, bg="#091628")
     btn_area.pack(side="right", padx=6, pady=4)
 
-    summ = tk.Label(hdr, text="scanning…", font=(_MONO, 7),
+    summ = tk.Label(hdr, text=_L("skanuję…", "scanning…"), font=(_MONO, 7),
                     bg="#091628", fg=MUTED)
     summ.pack(side="right", padx=12)
     refs["drv_summary"] = summ
@@ -1098,15 +1166,17 @@ def _build_driver_section(parent, refs):
     refs["ext_sec"]    = sec   # needed to attach ext_frame to same container
 
     CATS = [
-        ("GPU",       "Display / Graphics",  "▣", BLUE),
-        ("AUDIO",     "Sound Device",        "◈", PURPLE),
-        ("NETWORK",   "Network Adapter",     "◎", GREEN),
-        ("USB / IN",  "Controllers",         "⬡", "#ec4899"),
+        ("GPU",       _L("Karta graficzna", "Display / Graphics"), "▣", BLUE),
+        ("AUDIO",     _L("Dźwięk", "Sound Device"), "◈", PURPLE),
+        ("NETWORK",   _L("Karta sieciowa", "Network Adapter"), "◎", GREEN),
+        ("USB / IN",  _L("Kontrolery", "Controllers"), "⬡", "#ec4899"),
     ]
     cards = []
-    for cat, sub, icon, color in CATS:
+    for k in (0, 1):
+        body.grid_columnconfigure(k, weight=1, uniform="drv")
+    for i, (cat, sub, icon, color) in enumerate(CATS):
         c = _make_driver_card(body, cat, sub, icon, color)
-        c["frame"].pack(fill="x", pady=2)
+        c["frame"].grid(row=i // 2, column=i % 2, sticky="nsew", padx=3, pady=3)
         cards.append(c)
     refs["cards"] = cards
 
@@ -1144,7 +1214,7 @@ def _build_driver_section(parent, refs):
             for w in btn_area.winfo_children():
                 w.destroy()
             # BACK button
-            back_btn = tk.Label(btn_area, text="← BACK",
+            back_btn = tk.Label(btn_area, text=_L("← WRÓĆ", "← BACK"),
                                 font=(_MONO, 7, "bold"),
                                 bg="#0d1520", fg=BLUE, cursor="hand2",
                                 padx=8, pady=3,
@@ -1177,14 +1247,14 @@ def _build_driver_section(parent, refs):
     refs["_switch_mode"]    = _switch_mode
 
     def _wire_mode_buttons():
-        see_all_btn = _make_mode_btn(btn_area, "SEE EVERYTHING",
+        see_all_btn = _make_mode_btn(btn_area, _L("POKAŻ WSZYSTKO", "SEE EVERYTHING"),
                                      "#0d1520", BLUE, "see_all")
         see_all_btn.bind("<Button-1>", lambda e=None: _switch_mode("everything"))
         see_all_btn.bind("<Enter>",    lambda e=None: see_all_btn.config(fg="#ffffff"))
         see_all_btn.bind("<Leave>",    lambda e=None: see_all_btn.config(fg=BLUE))
 
         out_count = refs.get("drv_outdated_count", 0)
-        lbl = f"SEE OUTDATED  {out_count}" if out_count else "SEE OUTDATED"
+        lbl = _L("STARE", "SEE OUTDATED") + (f"  {out_count}" if out_count else "")
         see_out_btn = _make_mode_btn(btn_area, lbl, "#1a0a0a", RED, "see_out")
         see_out_btn.bind("<Button-1>", lambda e=None: _switch_mode("outdated"))
         see_out_btn.bind("<Enter>",    lambda e=None: see_out_btn.config(fg="#ffffff"))
@@ -1223,9 +1293,10 @@ def _make_driver_card(parent, category, subcategory, icon, accent):
     inf = tk.Frame(row, bg=PANEL2)
     inf.pack(side="left", fill="both", expand=True, padx=(10, 0))
 
-    name_lbl = tk.Label(inf, text="Scanning…",
-                        font=(_HDR, 10), bg=PANEL2, fg=TEXT, anchor="w")
-    name_lbl.pack(anchor="w", pady=(8, 2))
+    name_lbl = tk.Label(inf, text=_L("Skanuję…", "Scanning…"),
+                        font=(_HDR, 10), bg=PANEL2, fg=TEXT, anchor="w", justify="left", width=1)
+    name_lbl.pack(fill="x", pady=(8, 2))
+    _wrap_to_width(name_lbl, inf, 4)
 
     meta = tk.Frame(inf, bg=PANEL2)
     meta.pack(anchor="w")
@@ -1244,15 +1315,15 @@ def _make_driver_card(parent, category, subcategory, icon, accent):
     rf = tk.Frame(row, bg=PANEL2, width=136)
     rf.pack(side="right", fill="y", padx=10)
 
-    badge = tk.Label(rf, text="SCANNING", font=(_MONO, 8, "bold"),
+    badge = tk.Label(rf, text=_L("SKANUJĘ", "SCANNING"), font=(_MONO, 8, "bold"),
                      bg="#1f2937", fg=MUTED, padx=8, pady=3)
     badge.pack(pady=(10, 2))
 
     def _open_dm(e=None):
-        try: subprocess.Popen(["devmgmt.msc"], shell=True)
+        try: os.startfile(win_tool("devmgmt.msc"))
         except Exception: pass
 
-    action = tk.Label(rf, text="⟶ Device Manager",
+    action = tk.Label(rf, text=_L("⟶ Menedżer urządzeń", "⟶ Device Manager"),
                       font=(_MONO, 7), bg=PANEL2, fg="#8593a8",
                       cursor="hand2")
     action.pack()
@@ -1316,123 +1387,58 @@ def _reset_card(card):
     try:
         card["frame"].config(highlightbackground=BORDER)
         card["bar"].config(bg="#374151")
-        card["name"].config(text="Scanning…", fg=TEXT)
+        card["name"].config(text=_L("Skanuję…", "Scanning…"), fg=TEXT)
         card["ver"].config(text="")
         card["date"].config(text="")
-        card["badge"].config(text="SCANNING", bg="#1f2937", fg=MUTED)
+        card["badge"].config(text=_L("SKANUJĘ", "SCANNING"), bg="#1f2937", fg=MUTED)
         card["age_fill"].place(relwidth=0.0)
     except Exception:
         pass
 
 
 # ─── Bottom row: Quick Actions + Startup Programs ────────────────────────────
-def _build_bottom_row(parent, refs):
-    wrap = tk.Frame(parent, bg=BG)
-    wrap.pack(fill="x", padx=15, pady=(0, 5))
+def _build_shortcuts(parent, refs):
+    """Windows' own tools, and what to replace in this PC."""
+    box = tk.Frame(parent, bg=PANEL, highlightthickness=1, highlightbackground=BORDER)
+    box.grid(row=0, column=1, sticky="nsew")
+    hdr = tk.Frame(box, bg="#1a0d2e")
+    hdr.pack(fill="x")
+    tk.Label(hdr, text=_L("  SZYBKIE AKCJE", "  QUICK ACTIONS"), font=(_MONO, 9, "bold"),
+             bg="#1a0d2e", fg=PURPLE, pady=5).pack(side="left")
+    grid = tk.Frame(box, bg=PANEL)
+    grid.pack(fill="both", expand=True, padx=8, pady=8)
 
-    # Quick Actions
-    left = tk.Frame(wrap, bg=PANEL, highlightthickness=1,
-                    highlightbackground=BORDER)
-    left.pack(side="left", fill="both", expand=True, padx=(0, 5))
-
-    hdr_l = tk.Frame(left, bg="#1a0d2e")
-    hdr_l.pack(fill="x")
-    tk.Label(hdr_l, text="  QUICK ACTIONS", font=(_MONO, 9, "bold"),
-             bg="#1a0d2e", fg=PURPLE, pady=4).pack(side="left")
-
-    ACTIONS = [
-        ("↺  Windows Update",  "#1d4ed8", "startfile", "ms-settings:windowsupdate"),
-        ("⊞  Device Manager",  "#0c4a6e", "shell",     "devmgmt.msc"),
-        ("⚙  Services",        "#1e3a5f", "shell",     "services.msc"),
-        ("✦  Task Scheduler",  "#1c1917", "shell",     "taskschd.msc"),
-        ("⬡  System Info",     "#1a2e1a", "shell",     "msinfo32"),
-        ("⚙  MSConfig",        "#1f1d3a", "shell",     "msconfig"),
-    ]
-
-    grid = tk.Frame(left, bg=PANEL)
-    grid.pack(fill="both", expand=True, padx=8, pady=6)
-
-    for idx, (label, bg_, mode, target) in enumerate(ACTIONS):
-        r, c = divmod(idx, 2)
-
-        def _run(m=mode, t=target):
-            try:
-                os.startfile(t) if m == "startfile" else subprocess.Popen([t], shell=True)
-            except Exception:
-                pass
-
-        btn = tk.Label(grid, text=label, font=(_MONO, 8, "bold"),
-                       bg=bg_, fg=TEXT, anchor="w", padx=10, pady=7, cursor="hand2")
-        btn.grid(row=r, column=c, padx=3, pady=2, sticky="ew")
-        grid.columnconfigure(c, weight=1)
-        btn.bind("<Button-1>", lambda e=None, f=_run: f())
-        btn.bind("<Enter>", lambda e=None, b=btn, o=bg_: b.config(bg=_lighten(o)))
-        btn.bind("<Leave>", lambda e=None, b=btn, o=bg_: b.config(bg=o))
-
-    foot_l = tk.Frame(left, bg=PANEL)
-    foot_l.pack(fill="x", padx=8, pady=(0, 6))
-    tk.Label(foot_l, text="⟶ More tools in Optimization tab",
-             font=(_MONO, 7), bg=PANEL, fg="#8593a8").pack(side="right")
-
-    # Startup Programs
-    right = tk.Frame(wrap, bg=PANEL, highlightthickness=1,
-                     highlightbackground=BORDER)
-    right.pack(side="right", fill="both", expand=True)
-
-    hdr_r = tk.Frame(right, bg="#0d1a12")
-    hdr_r.pack(fill="x")
-    tk.Label(hdr_r, text="  STARTUP PROGRAMS", font=(_MONO, 9, "bold"),
-             bg="#0d1a12", fg=GREEN, pady=4).pack(side="left")
-    cnt_lbl = tk.Label(hdr_r, text="scanning…", font=(_MONO, 7),
-                       bg="#0d1a12", fg=MUTED)
-    cnt_lbl.pack(side="right", padx=10)
-    refs["startup_cnt"] = cnt_lbl
-
-    su_body = tk.Frame(right, bg=PANEL)
-    su_body.pack(fill="both", expand=True, padx=8, pady=(4, 0))
-
-    rows = []
-    for _ in range(10):
-        rf = tk.Frame(su_body, bg=PANEL2, highlightthickness=1,
-                      highlightbackground=BORDER)
-        rf.pack(fill="x", pady=1)
-        dot = tk.Label(rf, text="●", font=(_MONO, 8), bg=PANEL2, fg="#74839a")
-        dot.pack(side="left", padx=(6, 4), pady=3)
-        n_l = tk.Label(rf, text="-", font=(_MONO, 8), bg=PANEL2,
-                       fg=MUTED, anchor="w")
-        n_l.pack(side="left", fill="x", expand=True)
-        src = tk.Label(rf, text="", font=(_MONO, 7), bg=PANEL2, fg="#74839a")
-        src.pack(side="right", padx=(0, 8))
-        rf.pack_forget()
-        rows.append({"frame": rf, "dot": dot, "name": n_l, "src": src})
-    refs["startup_rows"] = rows
-
-    foot_r = tk.Frame(right, bg=PANEL)
-    foot_r.pack(fill="x", padx=8, pady=4)
-
-    def _open_startup():
-        try: os.startfile("ms-settings:startupapps")
-        except Exception: pass
-
-    lnk2 = tk.Label(foot_r, text="⟶ Open Startup Settings",
-                    font=(_MONO, 7), bg=PANEL, fg="#8593a8", cursor="hand2")
-    lnk2.pack(side="right")
-    lnk2.bind("<Button-1>", lambda e=None: _open_startup())
-    lnk2.bind("<Enter>", lambda e=None: lnk2.config(fg=GREEN))
-    lnk2.bind("<Leave>", lambda e=None: lnk2.config(fg="#8593a8"))
+    def _tool(name):
+        try:
+            os.startfile(win_tool(name))
+        except Exception:
+            pass
+    rows = ((_L("Co warto wymienić", "What to upgrade"), "#065f46", lambda: refs["win"].open_upgrade_readiness("cpu")),
+            (_L("Usługi", "Services"), "#1e3a5f", lambda: _tool("services.msc")),
+            (_L("Harmonogram zadań", "Task Scheduler"), "#1f2937", lambda: _tool("taskschd.msc")),
+            (_L("Informacje o systemie", "System information"), "#1f2937", lambda: _tool("msinfo32")),
+            (_L("Menedżer urządzeń", "Device Manager"), "#0c4a6e", lambda: _tool("devmgmt.msc")),
+            ("MSConfig", "#1f2937", lambda: _tool("msconfig")))
+    for i, (label, bg_, run) in enumerate(rows):
+        grid.grid_columnconfigure(i % 2, weight=1, uniform="q")
+        b = tk.Label(grid, text=label, font=(_BODY, 9, "bold"), bg=bg_, fg=TEXT, anchor="w", padx=10, pady=7, cursor="hand2")
+        b.grid(row=i // 2, column=i % 2, padx=3, pady=3, sticky="ew")
+        b.bind("<Button-1>", lambda e=None, f=run: f())
+        b.bind("<Enter>", lambda e=None, w=b, c=bg_: w.config(bg=_lighten(c)))
+        b.bind("<Leave>", lambda e=None, w=b, c=bg_: w.config(bg=c))
 
 
 # ─── Setup Checklist ──────────────────────────────────────────────────────────
 def _build_checklist(parent):
     sec = tk.Frame(parent, bg=PANEL, highlightthickness=1,
                    highlightbackground=BORDER)
-    sec.pack(fill="x", padx=15, pady=(0, 14))
+    sec.grid(row=0, column=0, sticky="nsew", padx=(0, 5))
 
     hdr = tk.Frame(sec, bg="#1a1200")
     hdr.pack(fill="x")
-    tk.Label(hdr, text="  SETUP CHECKLIST", font=(_MONO, 9, "bold"),
+    tk.Label(hdr, text=_L("  LISTA PO INSTALACJI", "  SETUP CHECKLIST"), font=(_MONO, 9, "bold"),
              bg="#1a1200", fg=AMBER, pady=5).pack(side="left")
-    tk.Label(hdr, text="  Click any item to mark as done - saved automatically",
+    tk.Label(hdr, text=_L("  kliknij, by odhaczyć", "  click to tick off"),
              font=(_MONO, 7), bg="#1a1200", fg=MUTED).pack(side="left")
 
     state = _load_checklist()
@@ -1491,6 +1497,15 @@ def _build_checklist(parent):
             w.config(cursor="hand2")
 
 
+def _set(refs, name, **cfg):
+    """Change a label of the page if it is there. A stand-in label for a
+    missing one landed on the main window and stayed: 12 more with every visit
+    (2026-12-13)."""
+    w = refs.get(name)
+    if w is not None and w.winfo_exists():
+        w.config(**cfg)
+
+
 # ─── Apply scan results ───────────────────────────────────────────────────────
 def _apply(refs, drivers, all_driver_lists, win_info, startup, score,
            uptime_str, last_boot_str, scan_data=None, outdated_count=0):
@@ -1500,17 +1515,16 @@ def _apply(refs, drivers, all_driver_lists, win_info, startup, score,
         if gc and gc.winfo_exists():
             _draw_arc(gc, score)
         sc = _score_color(score)
-        refs.get("grade_lbl",   tk.Label()).config(text=_score_grade(score), fg=sc)
+        _set(refs, "grade_lbl", text=_score_grade(score), fg=sc)
 
         product = win_info.get("product", "Windows")
         vtag    = win_info.get("version_tag", "")
         build   = win_info.get("build", "")
-        refs.get("win_lbl",     tk.Label()).config(text=product)
-        refs.get("build_badge", tk.Label()).config(
-            text=f" {vtag} " if vtag else f" Build {build} ")
-        refs.get("lbl_uptime",  tk.Label()).config(text=uptime_str or "N/A",    fg=TEXT)
-        refs.get("lbl_boot",    tk.Label()).config(text=last_boot_str or "N/A", fg=TEXT)
-        refs.get("lbl_build",   tk.Label()).config(text=build or "N/A",         fg=TEXT)
+        _set(refs, "win_lbl", text=product)
+        _set(refs, "build_badge", text=f" {vtag} " if vtag else f" Build {build} ")
+        _set(refs, "lbl_uptime", text=uptime_str or "N/A",    fg=TEXT)
+        _set(refs, "lbl_boot", text=last_boot_str or "N/A", fg=TEXT)
+        _set(refs, "lbl_build", text=build or "N/A",         fg=TEXT)
 
         current = sum(
             1 for d in drivers
@@ -1518,17 +1532,13 @@ def _apply(refs, drivers, all_driver_lists, win_info, startup, score,
             and _driver_age_days(d.get("date", "")) < 180
         )
         dv_col = GREEN if current == len(drivers) else AMBER if current > 0 else RED
-        refs.get("lbl_drv_ok",  tk.Label()).config(
-            text=f"{current}/{len(drivers)} current", fg=dv_col)
-        refs.get("drv_summary", tk.Label()).config(
-            text=f"{current} of {len(drivers)} drivers up-to-date", fg=dv_col)
+        _set(refs, "lbl_drv_ok", text=_L(f"{current}/{len(drivers)} aktualne", f"{current}/{len(drivers)} current"), fg=dv_col)
+        _set(refs, "drv_summary", text=_L(f"{current} z {len(drivers)} sterowników aktualne", f"{current} of {len(drivers)} drivers up-to-date"), fg=dv_col)
 
-        refs.get("scan_dot",    tk.Label()).config(fg=GREEN)
-        refs.get("scan_msg",    tk.Label()).config(
-            text=f"  Scan complete  ·  score {score}/100")
+        _set(refs, "scan_dot", fg=GREEN)
+        _set(refs, "scan_msg", text=_L(f"  Skan gotowy  ·  wynik {score}/100", f"  Scan complete  ·  score {score}/100"))
         from ui.components.page_titles import text as _ptx
-        refs.get("header_dot",  tk.Label()).config(
-            text=f"{_ptx('fs_ready')}  {score}/100", fg=_score_color(score))
+        _set(refs, "header_dot", text=f"{_ptx('fs_ready')}  {score}/100", fg=_score_color(score))
 
         ghost_sets = scan_data.get("ghost_sets", []) if scan_data else []
         for i, (card, d, all_devs) in enumerate(
@@ -1546,7 +1556,7 @@ def _apply(refs, drivers, all_driver_lists, win_info, startup, score,
             try:
                 ob = refs.get("drv_btn_see_out")
                 if ob and ob.winfo_exists():
-                    lbl = f"SEE OUTDATED  {outdated_count}" if outdated_count else "SEE OUTDATED"
+                    lbl = _L("STARE", "SEE OUTDATED") + (f"  {outdated_count}" if outdated_count else "")
                     ob.config(text=lbl, fg=RED if outdated_count else MUTED)
             except Exception:
                 pass
@@ -1563,37 +1573,7 @@ def _apply(refs, drivers, all_driver_lists, win_info, startup, score,
 
         cnt   = len(startup)
         c_col = RED if cnt > 12 else AMBER if cnt > 7 else GREEN
-        refs.get("startup_cnt", tk.Label()).config(
-            text=f"{cnt} items detected", fg=c_col)
-        # Build set of running exe names once (lowercase) for O(1) lookup
-        _running_exes: set = set()
-        if _HAS_PSUTIL:
-            try:
-                for _p in psutil.process_iter(["name"]):
-                    try:
-                        _running_exes.add(_p.info["name"].lower())
-                    except Exception:
-                        pass
-            except Exception:
-                pass
-
-        for i, row in enumerate(refs.get("startup_rows", [])):
-            if i < cnt:
-                s = startup[i]
-                row["frame"].pack(fill="x", pady=1)
-                # Dot = is the exe actually running right now?
-                exe_lower = s.get("exe", "").lower()
-                if exe_lower and exe_lower in _running_exes:
-                    dot_color = GREEN   # running now
-                    src_text  = f"{s['source']} · running"
-                else:
-                    dot_color = MUTED   # registered but not running
-                    src_text  = s["source"]
-                row["dot"].config(fg=dot_color)
-                row["name"].config(text=s["name"][:30], fg=TEXT)
-                row["src"].config(text=src_text, fg=MUTED)
-            else:
-                row["frame"].pack_forget()
+        _set(refs, "startup_cnt", text=_L(f"wpisy: {cnt}", f"{cnt} entries"), fg=c_col)
 
     except Exception:
         import traceback
@@ -1615,7 +1595,7 @@ def _fill_card(card, data, ghost_names: set = None):
         if ghost_count > 0:
             card["frame"].config(highlightbackground=GHOST_BD, bg=GHOST_BG)
             card["bar"].config(bg=GHOST_MARK)
-            n = "ghost" if ghost_count == 1 else "ghosts"
+            n = _L("widmo" if ghost_count == 1 else "widma", "ghost" if ghost_count == 1 else "ghosts")
             # Override the main status badge - most visible right-side slot
             card["badge"].config(
                 text=f"  ⚠ {ghost_count} {n}  ",
@@ -1631,7 +1611,7 @@ def _fill_card(card, data, ghost_names: set = None):
             )
 
         card["name"].config(text=name[:50])
-        card["ver"].config(text=f"v{version}" if version else "version unknown")
+        card["ver"].config(text=f"v{version}" if version else _L("wersja nieznana", "version unknown"))
         card["date"].config(text=_fmt_date(date_str))
         card["age_fill"].place(relwidth=age_ratio)
         card["age_fill"].config(bg=bar_col)
@@ -1644,7 +1624,7 @@ def _fill_card(card, data, ghost_names: set = None):
         if gb:
             if ghost_count > 0:
                 # Show driver age as secondary indicator
-                age_txt = f"  {status}  " if status != "UNKNOWN" else "  AGE UNKNOWN  "
+                age_txt = f"  {status}  " if status != "UNKNOWN" else _L("  WIEK NIEZNANY  ", "  AGE UNKNOWN  ")
                 gb.config(text=age_txt,
                           bg="#1a0508", fg="#f87171",
                           highlightbackground=GHOST_BD, highlightthickness=1)
@@ -1682,8 +1662,10 @@ def _fill_expand_panel(card, all_devs: list, ghost_names: set = None):
         btn_lbl = f"▼ {_t('setup.show_all', 'show all')} ({len(all_devs)})"
         btn_fg  = "#8a9db8"
         if ghost_count_in_list:
+            # Red ⚠ alone: "⚠ GHOST" was English in Polish and did not fit
+            # the 136 px column (2026-12-06, audit 2.0 K10).
             btn_lbl = (f"▼ {_t('setup.show_all', 'show all')} "
-                       f"({len(all_devs)})  ⚠ GHOST")
+                       f"({len(all_devs)}) ⚠")
             btn_fg  = GHOST_MARK
         eb.config(text=btn_lbl, fg=btn_fg)
 
@@ -1746,7 +1728,7 @@ def _fill_expand_panel(card, all_devs: list, ghost_names: set = None):
                          font=(_MONO, 7), bg=row_bg, fg=MUTED).pack(
                          side="left", padx=(8, 0))
 
-            badge_txt = "⚠ GHOST" if is_ghost else f" {status} "
+            badge_txt = _L("⚠ WIDMO", "⚠ GHOST") if is_ghost else f" {status} "
             badge_bg  = GHOST_BG  if is_ghost else "#0d1522"
             badge = tk.Label(row, text=badge_txt, font=(_MONO, 7, "bold"),
                              bg=badge_bg, fg=txt_col, padx=4, pady=2)

@@ -60,8 +60,8 @@ _TX = {
     "m_rec": {"pl": "Pierwsze nagranie", "en": "First recording"},
     "m_clean": {"pl": "Porządki", "en": "Tidy-up"},
     "privacy": {"pl": "PRYWATNOŚĆ", "en": "PRIVACY"},
-    "tel_on": {"pl": "Wysyłany jest tylko anonimowy raport o sprzęcie (modele części, ekrany, wersja Windows, czas pracy programu). Nigdy pliki, nazwy ani procesy.",
-               "en": "Only an anonymous hardware snapshot is sent (part models, screens, Windows version, how long the app ran). Never files, names or processes."},
+    "tel_on": {"pl": "Raz dziennie wysyłany jest tylko anonimowy raport o sprzęcie (modele części, ekrany, wersja Windows i programu). Nigdy obciążenie, czas używania, pliki, nazwy ani procesy.",
+               "en": "Once a day, only an anonymous hardware snapshot is sent (part models, screens, Windows and app version). Never load, usage time, files, names or processes."},
     "tel_off": {"pl": "Nic nie jest wysyłane: telemetria jest wyłączona.", "en": "Nothing is sent: telemetry is off."},
     "delete": {"pl": "Usuń moje dane kasuje historię, wyuczone normy, notatki, ustawienia i wiedzę hck_GPT z tego komputera. Program zostaje. Przed tym możesz je wyeksportować.",
                "en": "Delete my data removes the history, the learned normals, notes, settings and hck_GPT's knowledge from this PC. The program stays. Export it first if you like."},
@@ -136,13 +136,15 @@ def profile_stats() -> dict:
         conn = db_manager.get_connection() if db_manager.is_ready else None
         if conn is not None:
             row = conn.execute(
-                "SELECT COUNT(DISTINCT lower(process_name)), "
+                "SELECT lower(process_name), "
                 "SUM(COALESCE(resolved_at, timestamp) - timestamp) FROM events "
                 "WHERE event_type IN ('game_session', 'load_period') AND metric IN ('game', 'gpu') "
-                "AND process_name IS NOT NULL AND process_name != ''").fetchone()
+                "AND process_name IS NOT NULL AND process_name != '' GROUP BY lower(process_name)").fetchall()
+            from core.game_detect import is_helper
+            row = [r for r in row if not is_helper(r[0])]
             if row:
-                out["games"] = int(row[0] or 0)
-                out["game_hours"] = (row[1] or 0) / 3600
+                out["games"] = len(row)
+                out["game_hours"] = sum(r[1] or 0 for r in row) / 3600
     except Exception:
         pass
     try:

@@ -18,6 +18,7 @@ import tkinter as tk
 from tkinter import messagebox
 
 from utils.fonts import UI as _BODY, HDR as _HDR, MONO as _MONO
+from utils.win_tools import win_tool
 
 BG = "#0a0e14"
 PANEL = "#0f141c"
@@ -70,8 +71,10 @@ _TX = {
     "confirm_bin": {"pl": "\nOpróżnienia Kosza nie da się cofnąć.", "en": "\nEmptying the Recycle Bin cannot be undone."},
     "confirm_dl": {"pl": "\nDuże pliki z Pobranych trafią do Kosza.", "en": "\nBig files from Downloads go to the Recycle Bin."},
     "working": {"pl": "Czyszczę…", "en": "Cleaning…"},
-    "done": {"pl": "✓ Zwolniono {s}: {n} plików. Pominięte (w użyciu): {k}.",
-             "en": "✓ Freed {s}: {n} files. Skipped (in use): {k}."},
+    "done": {"pl": "✓ Zwolniono {s}: {n} plików. Pominięte (w użyciu albo zmienione od skanu): {k}.",
+             "en": "✓ Freed {s}: {n} files. Skipped (in use or changed since the scan): {k}."},
+    "stale": {"pl": "Skan był sprzed ponad pół godziny, więc nic nie skasowałem. Skanuję jeszcze raz.",
+              "en": "The scan was over half an hour old, so nothing was deleted. Scanning again."},
     "tips": {"pl": "hck_GPT: CO JESZCZE PRZYSPIESZY KOMPUTER", "en": "hck_GPT: WHAT ELSE SPEEDS THE PC UP"},
     "ask": {"pl": "Zapytaj hck_GPT", "en": "Ask hck_GPT"},
     "ask_q": {"pl": "jak przyspieszyć komputer", "en": "how to speed up my pc"},
@@ -117,6 +120,7 @@ _TX = {
              "en": "I go through the whole drive and say what the folders are and whether they can go. Read only, nothing is deleted. Takes about a minute."},
     "du_go": {"pl": "Analizuj dysk {d}", "en": "Analyze drive {d}"},
     "du_again": {"pl": "Analizuj ponownie", "en": "Analyze again"},
+    "programs": {"pl": "Nieużywane programy", "en": "Unused programs"},
     "dup": {"pl": "Duplikaty…", "en": "Duplicates…"},
     "du_run": {"pl": "Przeszukano {n} plików ({s})…", "en": "Went through {n} files ({s})…"},
     "du_cov": {"pl": "{dt}: {n} plików w {t} s. Policzone {s} z {u} zajętych; resztę trzymają foldery bez dostępu ({x}).",
@@ -255,6 +259,9 @@ _TIP = {
                  "en": "Services show what runs in the background; you turn off only what is safe."},
     "opt": {"pl": "Centrum optymalizacji: plan zasilania, RAM Flush i reszta narzędzi w jednym miejscu.",
             "en": "Optimization Center: the power plan, RAM Flush and the other tools in one place."},
+    "guide": {"pl": "Poradnik dysku: 7 kroków, część sprawdza za Ciebie program.",
+              "en": "The disk guide: 7 steps, some of them checked for you."},
+    "go_guide": {"pl": "Poradnik", "en": "Guide"},
     "go_startup": {"pl": "Autostart", "en": "Startup"},
     "go_services": {"pl": "Usługi", "en": "Services"},
     "go_opt": {"pl": "Otwórz", "en": "Open"},
@@ -327,6 +334,7 @@ def speed_tips(cats, lang="pl", drive=None, free_pct=None, trend=None):
         out.append((t("running", b=", ".join(running)), None))
     if any(c.note == "admin" and visible(c) for c in cats):
         out.append((t("admin"), None))
+    out.append((t("guide"), (t("go_guide"), "step_guides")))
     out.append((t("startup"), (t("go_startup"), "startup_manager")))
     out.append((t("services"), (t("go_services"), "services_manager")))
     out.append((t("opt"), (t("go_opt"), "optimization")))
@@ -436,7 +444,8 @@ class CleanupPage:
         outer = tk.Frame(self.root, bg=BG)
         outer.pack(fill="both", expand=True, padx=16, pady=(10, 12))
         cv = tk.Canvas(outer, bg=BG, highlightthickness=0)
-        sb = tk.Scrollbar(outer, orient="vertical", command=cv.yview)
+        from ui.components.slim_scroll import SlimScroll
+        sb = SlimScroll(outer, cv.yview, bg=cv.cget("bg"))
         body = tk.Frame(cv, bg=BG)
         win = cv.create_window((0, 0), window=body, anchor="nw")
         cv.bind("<Configure>", lambda e=None: cv.itemconfigure(win, width=e.width))
@@ -673,6 +682,11 @@ class CleanupPage:
         tk.Label(q, text=_tx("comp_d") + ("" if admin else "\n" + _tx("comp_admin")), font=(_BODY, 7),
                  bg=PANEL, fg=DIM if admin else AMBER, anchor="w", justify="left",
                  wraplength=LEFT_W - 30).pack(fill="x", pady=(4, 0))
+        if not admin:
+            from ui.components import admin_button
+            ab = admin_button.add(q, "cleanup")
+            if ab is not None:
+                ab.pack(anchor="w", pady=(6, 0))
 
     def _draw_found(self):
         for w in self.found.winfo_children():
@@ -788,6 +802,8 @@ class CleanupPage:
 
     def _go(self, page_id):
         try:
+            if page_id == "step_guides":
+                self.app._guides_open = "disk"
             self.app.current_view = None
             self.app._switch_to_page(page_id)
         except Exception:
@@ -825,7 +841,7 @@ class CleanupPage:
             return
         self.status.config(text=_tx("working"), fg=MUTED)
         self.sh.result = None
-        threading.Thread(target=_clean_worker, args=(self.sh, self.cats), daemon=True,
+        threading.Thread(target=_clean_worker, args=(self.sh, chosen), daemon=True,
                          name="cleanup-run").start()
         self._wait_clean()
 
@@ -836,6 +852,10 @@ class CleanupPage:
             self.root.after(200, self._wait_clean)
             return
         r = self.sh.result
+        if r.get("stale"):
+            self.status.config(text=_tx("stale"), fg=AMBER)
+            self._scan()
+            return
         msg = _tx("done", s=_size(r.get("freed", 0)), n=r.get("files", 0), k=r.get("skipped", 0))
         rc = self._receipt(r)
         if rc:
@@ -843,6 +863,9 @@ class CleanupPage:
         if r.get("per", {}).get("big_downloads"):
             msg += "  " + _tx("done_bin")
         self.status.config(text=msg, fg=GREEN)
+        if r.get("freed", 0) >= 1024 ** 3:
+            from ui.components import review_line
+            review_line.add(self.status.master, BG, fill="x", pady=(2, 0), after=self.status)
         self._show_last()
         self._scan()
         self._load_history()
@@ -1006,6 +1029,10 @@ class CleanupPage:
         from ui.pages.duplicates_window import open_duplicates
         open_duplicates(self.root)
 
+    def _programs(self):
+        from ui.components.programs_window import open_programs
+        open_programs(self.root)
+
     def _du_go(self, folder):
         self.du_dir = folder
         self._draw_space()
@@ -1017,7 +1044,7 @@ class CleanupPage:
             if is_dir:
                 os.startfile(path)
             else:
-                subprocess.Popen(["explorer", "/select,", path])
+                subprocess.Popen([win_tool("explorer"), "/select,", path])
         except Exception as e:
             print(f"[Cleanup] explorer: {e}")
 
@@ -1042,6 +1069,11 @@ class CleanupPage:
                        padx=10, pady=4, cursor="hand2")
         dup.pack(side="right", anchor="n", padx=(0, 6))
         dup.bind("<Button-1>", lambda e=None: self._duplicates())
+        # installed programs by size and last use (2026-12-12)
+        prog = tk.Label(top, text=_tx("programs"), font=(_BODY, 9, "bold"), bg="#1e293b", fg=TEXT,
+                        padx=10, pady=4, cursor="hand2")
+        prog.pack(side="right", anchor="n", padx=(0, 6))
+        prog.bind("<Button-1>", lambda e=None: self._programs())
         r = self.du
         if not r:
             tk.Label(top, text=_tx("du_d"), font=(_BODY, 8), bg=PANEL, fg=MUTED, anchor="w", justify="left",

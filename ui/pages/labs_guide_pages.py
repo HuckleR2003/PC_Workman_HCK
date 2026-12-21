@@ -19,6 +19,7 @@ from __future__ import annotations
 import time
 import tkinter as tk
 
+from ui.components.fit import wrap_to_width as _wrap_to_width
 from utils.fonts import UI as _UI, HDR as _HDR, HEAVY as _HEAVY, LIGHT as _LIGHT
 
 BG = "#070a12"
@@ -59,8 +60,8 @@ def _version() -> tuple:
 # ── building blocks ──────────────────────────────────────────────────────────
 def _scroll_area(parent):
     cv = tk.Canvas(parent, bg=BG, highlightthickness=0)
-    sb = tk.Scrollbar(parent, orient="vertical", command=cv.yview,
-                      bg=BG, troughcolor=BG, width=6)
+    from ui.components.slim_scroll import SlimScroll
+    sb = SlimScroll(parent, cv.yview, bg=cv.cget("bg"))
     sf = tk.Frame(cv, bg=BG)
     sf.bind("<Configure>", lambda e=None: cv.configure(scrollregion=cv.bbox("all")))
     wid = cv.create_window((0, 0), window=sf, anchor="nw")
@@ -123,12 +124,13 @@ def _card(parent, accent, title, body, row, col, cols=3, foot="", on_click=None)
     inner.pack(fill="both", expand=True, padx=1, pady=1)
     tk.Frame(inner, bg=accent, height=3).pack(fill="x")
     body_f = tk.Frame(inner, bg=CARD)
-    body_f.pack(fill="both", expand=True, padx=16, pady=(12, 14))
+    body_f.pack(fill="both", expand=True, padx=14, pady=(8, 10))
     head = tk.Frame(body_f, bg=CARD)
     head.pack(fill="x")
     tk.Frame(head, bg=accent, width=8, height=8).pack(side="left", padx=(0, 8))
-    tk.Label(head, text=title, font=(_HDR, 11, "bold"), bg=CARD, fg=TEXT,
-             anchor="w").pack(side="left")
+    name = tk.Label(head, text=title, font=(_HDR, 11, "bold"), bg=CARD, fg=TEXT, anchor="w", justify="left", width=1)
+    name.pack(side="left", fill="x", expand=True)
+    _wrap_to_width(name, head, 22)
     lab = tk.Label(body_f, text=body, font=(_UI, 9), bg=CARD, fg=DIM, anchor="w",
                    justify="left", wraplength=260)
     lab.pack(anchor="w", pady=(6, 0), fill="x")
@@ -359,18 +361,16 @@ def build_guide_page(win, parent):
     v, rel = _version()
 
     def _hero_text(cv, w):
-        cv.create_text(36, 34, anchor="nw", text=L("PRZEWODNIK", "GUIDE"), font=(_HDR, 9, "bold"),
-                       fill=_mix(TEXT, CYAN, 0.5))
-        cv.create_text(36, 54, anchor="nw", text=L("Poznaj PC Workman", "Get to know PC Workman"),
-                       font=(_LIGHT, 30), fill=TEXT)
-        cv.create_text(38, 104, anchor="nw",
+        cv.create_text(36, 14, anchor="nw", text=L("Poznaj PC Workman", "Get to know PC Workman"),
+                       font=(_LIGHT, 24), fill=TEXT)
+        cv.create_text(38, 58, anchor="nw",
                        text=L("Od wykresów na żywo po rozmowę z hck_GPT. Kliknij pytanie poniżej, a hck_GPT od razu odpowie.",
                               "From live charts to talking with hck_GPT. Click a question below and hck_GPT answers right away."),
                        font=(_UI, 10), fill=DIM, width=max(300, w - 420))
-    _gradient_hero(sf, 160, ["#7c3aed", "#4f46e5", "#0891b2", "#10b981"], _hero_text)
+    _gradient_hero(sf, 88, ["#7c3aed", "#4f46e5", "#0891b2", "#10b981"], _hero_text)
 
     top = tk.Frame(sf, bg=BG)
-    top.pack(fill="x", padx=28, pady=(14, 0))
+    top.pack(fill="x", padx=28, pady=(10, 0))
 
     def _live():
         win._close_overlay()
@@ -385,22 +385,37 @@ def build_guide_page(win, parent):
                    L("Pełna lista: CHANGELOG.md", "The full list: CHANGELOG.md"), accent=EMERALD)
     g = _grid(sf, cols=4)
     news = [
-        # 1.9.8 What It Learned (2026-11-29)
-        (EMERALD, L("Czego się nauczył", "What it learned"),
-         L("Monitoring & Learning: norma każdego obciążenia, Twój dzień, gry, stabilność i programy w jednym panelu z widokami.",
-           "Monitoring & Learning: the normal for each workload, your day, games, stability and programs in one panel with views.")),
-        (BLUE, L("Wykresy i ranking gier", "Charts and top games"),
-         L("Ostatnie 24 h CPU, RAM i GPU pod Centrum nauki, a przy grach ranking najdłużej granych.",
-           "The last 24 h of CPU, RAM and GPU under the Learning centre, and a ranking of the most played games.")),
-        (AMBER, L("Nowy tryb mini", "New Minimal mode"),
-         L("Jeden ekran w rogu: karty z ostatnią minutą, prawdziwe temperatury, co najwięcej zużywa i skróty do pełnego okna.",
-           "One screen in the corner: cards with the last minute, real temperatures, what takes the most and shortcuts to the full window.")),
-        (VIOLET, L("Historia i czat", "History and chat"),
-         L("Przerwy w historii jako banery: wyłączony, uśpiony, nagłe wyłączenie. hck_GPT rozumie dużo więcej pytań i zna 22 nowe tematy.",
-           "Gaps in the history as banners: off, asleep, sudden shutdown. hck_GPT understands many more questions and knows 22 new subjects.")),
+        # 2.0.0 (2026-12-19): each card opens its own place
+        (VIOLET, L("Benchmark: ten PC na tle siebie", "Benchmark: this PC against itself"),
+         L("Procesor, pamięć, dysk i karta. Wynik porównany z poprzednim, nie z cudzym rekordem.",
+           "CPU, memory, disk and card. Compared with the last result, not with somebody's record."), "benchmark"),
+        (EMERALD, L("Poradniki, które sprawdzają same", "Guides that check themselves"),
+         L("RAM, procesor, karta, dysk i XMP krok po kroku. Program sam widzi, co już zrobione.",
+           "RAM, CPU, card, disk and XMP step by step. The program sees by itself what is done."), "step_guides"),
+        (ROSE, L("Overclock: mapa zegarów", "Overclock: the clock map"),
+         L("Gdzie zegar trzyma, co go ogranicza i czy zmiana w BIOS-ie coś dała. Tylko odczyt.",
+           "Where the clock holds, what limits it and whether a BIOS change gave anything. Read only."), "overclock"),
+        (BLUE, L("Monitoring: co się zmieniło", "Monitoring: what changed"),
+         L("Norma tego komputera, zmiany od wczoraj i historia do roku wstecz.",
+           "What is normal here, what changed since yesterday and up to a year of history."), "monitoring_alerts"),
+        (CYAN, L("Oczyszczanie bez strachu", "Cleanup without fear"),
+         L("Najpierw pokazuje, co i ile. Kasuje tylko to, co zaznaczysz.",
+           "First it shows what and how much. Only what you tick is removed."), "cleanup"),
+        (VIOLET, L("Centrum procesów", "Process Center"),
+         L("Każdy program po ludzku: co to jest, od kiedy działa i czy podpis się zgadza.",
+           "Every program in plain words: what it is, since when it runs and whether its signature is right."), "process_center"),
+        (BLUE, L("Centrum sterowników", "Driver Center"),
+         L("Jeden PLAY: Windows Update z punktem przywracania, najnowszy sterownik NVIDII, wiek BIOS-u.",
+           "One PLAY: Windows Update with a restore point, NVIDIA's newest driver, BIOS age."), "driver_center"),
+        (AMBER, L("Zakładka Wentylatory", "The Fan Dashboard"),
+         L("Prawdziwe obroty, krzywe i sterowanie jednym wentylatorem, domyślnie wyłączone.",
+           "Real speeds, curves and control of one case fan, off by default."), "fan_control"),
     ]
-    for i, (col, t, b) in enumerate(news):
-        _card(g, col, t, b, 0, i, cols=4)
+    def _place(page):
+        win._close_overlay()
+        win.root.after(300, lambda: win._switch_to_page(page))
+    for i, (col, t, b, page) in enumerate(news):
+        _card(g, col, t, b, i // 4, i % 4, cols=4, on_click=lambda p=page: _place(p))
 
     # three steps
     _section_title(sf, L("Start w 3 krokach", "Start in 3 steps"), accent=BLUE)
@@ -467,8 +482,8 @@ def build_guide_page(win, parent):
          L("TURBO, RAM Flush, autostart i usługi; każda zmiana z pokwitowaniem przed i po.",
            "TURBO, RAM Flush, startup and services; every change with a before-and-after receipt.")),
         (VIOLET, L("Mój PC", "My PC"),
-         L("Podzespoły, sterowniki, zgodność części przed zakupem, testy stabilności.",
-           "Components, drivers, part compatibility before buying, stability tests.")),
+         L("Podzespoły, sterowniki, zgodność części przed zakupem, benchmark.",
+           "Components, drivers, part compatibility before buying, a benchmark.")),
         (CYAN, L("W grze", "In game"),
          L("Nakładka z FPS, CPU, GPU i temperaturami; podsumowanie każdej sesji gry.",
            "An overlay with FPS, CPU, GPU and temperatures; a summary of every gaming session.")),

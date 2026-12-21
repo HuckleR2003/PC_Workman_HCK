@@ -10,8 +10,18 @@ Redesigned UX:
 """
 from utils.fonts import UI as _FONT_UI, HDR as _FONT_HDR, HEAVY as _FONT_HEAVY, LIGHT as _FONT_LIGHT  # noqa: F401
 import tkinter as tk
+from utils.win_tools import win_tool
+
+
+def _L(pl: str, en: str) -> str:
+    """Polish or English by the interface language (2026-12-06, audit 2.0 K10)."""
+    try:
+        from utils.i18n import get_lang
+        return en if get_lang() == "en" else pl
+    except Exception:
+        return en
 from tkinter import messagebox
-import threading, os, json
+import threading, os, json, time
 
 try:
     import winreg; _HAS_WINREG = True
@@ -148,15 +158,9 @@ from core.recommendations import STARTUP_KNOWN as _KNOWN, STARTUP_NAME_RULES as 
 
 
 def _known_or_guess(exe: str, name: str = ""):
-    """(impact, rec, why) from the file table, else from the name rules."""
-    hit = _KNOWN.get(exe)
-    if hit:
-        return hit
-    key = f"{(name or '').lower()} {(exe or '').lower()}"
-    for frag, impact, rec, why in _NAME_RULES:
-        if frag in key:
-            return impact, rec, why
-    return ("low", "keep", "")
+    """(impact, rec, why), shared with the program card (core/what_is.py)."""
+    from core.recommendations import startup_entry_advice
+    return startup_entry_advice(exe, name)
 
 # ── Registry helpers ──────────────────────────────────────────────────────────
 
@@ -238,7 +242,7 @@ def _read_startup_entries() -> list[dict]:
                             "_enabled": sa_state.get(name.lower(), True)})
         winreg.CloseKey(key)
 
-    # ── Startup folders (.lnk shortcuts) ──────────────────────────────────────
+    # ── Startup folders (shortcuts and scripts) ──────────────────────────────────────
     _startup_dirs = []
     _appdata = os.environ.get("APPDATA", "")
     if _appdata:
@@ -258,24 +262,30 @@ def _read_startup_entries() -> list[dict]:
     for folder_path, hive_label in _startup_dirs:
         if not os.path.isdir(folder_path):
             continue
+        # the on/off flag of Task Manager, kept under the whole file name; it
+        # was not read here, so a shortcut switched off still said ON (2026-12-18)
+        sa_state = _read_startup_approved(hive_label)
         try:
             for fname in os.listdir(folder_path):
-                if not fname.lower().endswith(".lnk"):
-                    continue
                 full_path = os.path.join(folder_path, fname)
-                name = fname[:-4]  # strip .lnk
+                # Windows opens every file in this folder, not only shortcuts
+                if fname.lower() == "desktop.ini" or os.path.isdir(full_path):
+                    continue
+                name, ext = os.path.splitext(fname)
 
                 # Try win32com to resolve target exe; fall back to name-based guess
                 exe = ""
                 target_value = full_path
                 try:
+                    if ext.lower() != ".lnk":
+                        raise ValueError("not a shortcut")
                     import win32com.client as _wc
                     _shell = _wc.Dispatch("WScript.Shell")
                     _sc    = _shell.CreateShortcut(full_path)
                     target_value = _sc.TargetPath or full_path
                     exe = os.path.basename(_sc.TargetPath).lower() if _sc.TargetPath else ""
                 except Exception:
-                    exe = (name.lower().replace(" ", "") + ".exe")
+                    exe = (name.lower().replace(" ", "") + ".exe") if ext.lower() in (".lnk", ".url") else fname.lower()
 
                 kid = f"{hive_label}:{name.lower()}"
                 if kid in seen:
@@ -295,12 +305,14 @@ def _read_startup_entries() -> list[dict]:
                     "rec":        rec,
                     "desc":       desc,
                     "_folder":    True,     # startup folder item (not registry)
+                    "approved_name": fname,
+                    "_enabled":   sa_state.get(fname.lower(), True),
                 })
         except Exception:
             pass
 
     # ── Sources 2 & 3: scheduled tasks + UWP/Store startup ────────────────────
-    for extra in _read_scheduled_tasks() + _read_uwp_startup():
+    for extra in _tasks() + _read_uwp_startup():
         if extra["id"] not in seen:
             seen.add(extra["id"])
             entries.append(extra)
@@ -319,7 +331,7 @@ def _save_prefs(data: dict):
 
 
 def _delete_startup_entry(hive_const, path: str, name: str) -> bool:
-    if not _HAS_WINREG: return False
+    if not _HAS_WINREG or hive_const is None: return False
     try:
         key = winreg.OpenKey(hive_const, path, 0, winreg.KEY_SET_VALUE)
         winreg.DeleteValue(key, name)
@@ -356,7 +368,17 @@ _SA_MAP = {
                r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"),
     "HKLM32": (winreg.HKEY_LOCAL_MACHINE if _HAS_WINREG else None,
                r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run32"),
+    "STARTUP_USER": (winreg.HKEY_CURRENT_USER  if _HAS_WINREG else None,
+               r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder"),
+    "STARTUP_SYS":  (winreg.HKEY_LOCAL_MACHINE if _HAS_WINREG else None,
+               r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder"),
 } if _HAS_WINREG else {}
+
+
+def _approved_name(entry: dict) -> str:
+    """The name the flag is kept under: the whole file name for an item of the
+    Startup folder, the value's name for a Run entry."""
+    return entry.get("approved_name") or entry["name"]
 
 
 def _read_startup_approved(hive_label: str) -> dict:
@@ -405,6 +427,24 @@ def _set_startup_approved(hive_label: str, name: str, enable: bool) -> bool:
 
 _CREATE_NO_WINDOW = 0x08000000
 
+# The task list needs PowerShell (about a second), the rest is milliseconds:
+# kept for ten minutes, forgotten after a change and when the page opens.
+_TASKS_FOR_S = 600
+_tasks_kept = {"at": 0.0, "rows": None}
+_tasks_lock = threading.Lock()
+
+
+def _forget_tasks() -> None:
+    _tasks_kept["rows"] = None
+
+
+def _tasks() -> list[dict]:
+    with _tasks_lock:              # two askers at once: one PowerShell
+        if _tasks_kept["rows"] is None or time.monotonic() - _tasks_kept["at"] > _TASKS_FOR_S:
+            _tasks_kept["rows"] = _read_scheduled_tasks()
+            _tasks_kept["at"] = time.monotonic()
+        return [dict(e) for e in _tasks_kept["rows"]]
+
 
 def _read_scheduled_tasks() -> list[dict]:
     # Use Get-ScheduledTask (not schtasks CSV) because its CIM trigger class
@@ -423,7 +463,7 @@ def _read_scheduled_tasks() -> list[dict]:
         "-ExpandProperty Execute) } } | ConvertTo-Json -Compress"
     )
     try:
-        r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
+        r = subprocess.run([win_tool("powershell"), "-NoProfile", "-NonInteractive", "-Command", ps],
                            capture_output=True, timeout=30, creationflags=_CREATE_NO_WINDOW)
         out = r.stdout.decode("utf-8", "replace").strip()
         if not out:
@@ -460,9 +500,10 @@ def _set_task_enabled(task_path: str, enable: bool) -> bool:
     if os.name != "nt":
         return False
     import subprocess
+    _forget_tasks()
     try:
         r = subprocess.run(
-            ["schtasks", "/change", "/tn", task_path,
+            [win_tool("schtasks"), "/change", "/tn", task_path,
              "/enable" if enable else "/disable"],
             capture_output=True, timeout=15, creationflags=_CREATE_NO_WINDOW)
         return r.returncode == 0
@@ -588,8 +629,8 @@ def _scrollable_frame(parent, bg=BG):
     outer = tk.Frame(parent, bg=bg)
     outer.pack(fill="both", expand=True)
     cv = tk.Canvas(outer, bg=bg, highlightthickness=0, bd=0)
-    sb = tk.Scrollbar(outer, orient="vertical", command=cv.yview,
-                      bg=bg, troughcolor=bg, highlightthickness=0, bd=0, width=4)
+    from ui.components.slim_scroll import SlimScroll
+    sb = SlimScroll(outer, cv.yview, bg=cv.cget("bg"))
     inner = tk.Frame(cv, bg=bg)
     wid = cv.create_window((0, 0), window=inner, anchor="nw")
     cv.bind("<Configure>", lambda e=None: cv.itemconfig(wid, width=e.width))
@@ -643,6 +684,26 @@ def _click_menu(event, entry: dict, on_queue, queued_ids: set) -> None:
                       lambda: ask(_HOST["app"], q_pl, q_en)))
     if len(items) == 1 or choice_menu(event, items) is None:
         on_queue(entry)          # no chat, or no menu: the old one-click queue
+
+
+def _what_is(widgets, entry: dict, extra: str = "") -> None:
+    """The program's own card, the same as on a process (core/what_is.py),
+    with where this entry starts from and what a click does."""
+    from ui.components.process_ref import tip
+    exe = entry.get("exe") or ""
+    extra = extra or _L("Kliknij, by wyłączyć. Wraca jednym kliknięciem w zakładce Wyłączone.",
+                        "Click to turn it off. One click in the Disabled tab brings it back.")
+    where = _src_hint(entry.get("hive", "")) or ""
+    tip(widgets, exe if exe != "-" else "", extra="\n".join(x for x in (where, extra) if x),
+        path=_entry_path(entry), label=entry.get("name") or "")
+
+
+def _entry_path(entry: dict) -> str:
+    """The program file of a registry entry, "" when there is none to read."""
+    v = os.path.expandvars(str(entry.get("value") or "")).strip()
+    cut = v.lower().find(".exe")
+    path = v[:cut + 4].lstrip('"') if cut > 0 else ""
+    return path if path and os.path.isfile(path) else ""
 
 
 # ── Compact entry row (click-to-queue) ───────────────────────────────────────
@@ -699,7 +760,7 @@ def _compact_row(parent, entry: dict, prefs: dict,
     if not is_dis and running_set is not None:
         exe_l = (entry.get("exe") or "").lower()
         if exe_l and exe_l in running_set:
-            tk.Label(line1, text="● ACTIVE NOW",
+            tk.Label(line1, text=_L("● DZIAŁA TERAZ", "● ACTIVE NOW"),
                      font=(_F, 7, "bold"),
                      bg="#052e16", fg="#22c55e",
                      padx=4, pady=1).pack(side="left", padx=(4, 0))
@@ -723,7 +784,7 @@ def _compact_row(parent, entry: dict, prefs: dict,
                      bg=base_bg, fg=RED if _c["cpu_s"] >= 10 else AMBER if _c["cpu_s"] >= 3 else SUB
                      ).pack(side="left", padx=(5, 0))
     else:
-        tk.Label(line1, text="OFF", font=(_F, 7),
+        tk.Label(line1, text=_L("WYŁ.", "OFF"), font=(_F, 7),
                  bg=base_bg, fg=MUTED).pack(side="left", padx=(6, 0))
 
     if in_q:
@@ -761,9 +822,6 @@ def _compact_row(parent, entry: dict, prefs: dict,
     sep = tk.Frame(parent, bg=SEP, height=1)
     sep.pack(fill="x")
 
-    if desc and not is_dis:
-        _Tooltip(name_lbl, desc)
-        _Tooltip(row,      desc)
 
     # All interactive widgets
     all_w = [row, body, line1, name_lbl, exe_lbl, accent]
@@ -781,6 +839,7 @@ def _compact_row(parent, entry: dict, prefs: dict,
             try: w.config(bg=base_bg)
             except Exception: pass
 
+    _what_is(all_w, entry)
     for w in all_w:
         w.bind("<Enter>", _h_on,  add="+")
         w.bind("<Leave>", _h_off, add="+")
@@ -817,7 +876,7 @@ def _build_needs_attention_panel(parent: tk.Frame, flagged: list[dict],
         _EmptyAttention = tk.Frame(parent, bg=BG)
         _EmptyAttention.pack(fill="x", padx=14, pady=20)
         tk.Label(_EmptyAttention,
-                 text="✓  Startup looks clean.",
+                 text=_L("✓  Autostart wygląda czysto.", "✓  Startup looks clean."),
                  font=(_F, 11, "bold"), bg=BG, fg=GREEN,
                  anchor="w").pack(anchor="w", pady=(0, 10))
         tk.Label(_EmptyAttention,
@@ -872,12 +931,9 @@ def _build_all_active_panel(parent: tk.Frame, active: list[dict],
     inner, cv = _scrollable_frame(parent, bg=BG)
 
     for e in active:
-        if e.get("_task") or e.get("_uwp"):
-            # Scheduled task / Store app - same click-to-queue as registry rows
+        if e.get("_task") or e.get("_uwp") or e.get("_folder"):
+            # Scheduled task / Store app / Startup folder - same click-to-queue as registry rows
             _actionable_row(inner, e, on_queue, queued_ids, running_set=_running)
-        elif e.get("_folder"):
-            # Startup folder shortcut - managed via Explorer (read-only)
-            _folder_row(inner, e, prefs, running_set=_running)
         else:
             row_w, sep_w = _compact_row(
                 inner, e, prefs, on_queue, queued_ids,
@@ -891,60 +947,12 @@ def _build_all_active_panel(parent: tk.Frame, active: list[dict],
     tk.Frame(inner, bg=BG, height=6).pack()
 
 
-def _folder_row(parent: tk.Frame, entry: dict, prefs: dict, running_set: set = None):
-    """Read-only row for startup folder (.lnk) items - shown but not queue-able."""
-    name  = entry["name"]
-    exe   = entry["exe"] or "-"
-    hive  = entry.get("hive", "")
-
-    row = tk.Frame(parent, bg=SURFACE, cursor="arrow")
-    row.pack(fill="x", padx=0, pady=0)
-
-    # Thin grey accent bar (not clickable = no color)
-    tk.Frame(row, bg="#1a3a2a", width=2).pack(side="left", fill="y")
-
-    body = tk.Frame(row, bg=SURFACE)
-    body.pack(side="left", fill="both", expand=True, padx=(7, 4), pady=(4, 3))
-
-    line1 = tk.Frame(body, bg=SURFACE)
-    line1.pack(fill="x")
-
-    tk.Label(line1, text=name[:28], font=(_F, 9, "bold"),
-             bg=SURFACE, fg=TEXT, anchor="w").pack(side="left")
-
-    # ACTIVE NOW if running
-    if running_set is not None:
-        if exe.lower() in running_set:
-            tk.Label(line1, text="● ACTIVE NOW", font=(_F, 7, "bold"),
-                     bg="#052e16", fg="#22c55e", padx=4, pady=1
-                     ).pack(side="left", padx=(4, 0))
-
-    # ON badge (green, subtle)
-    tk.Label(line1, text="ON", font=(_F, 7, "bold"),
-             bg="#052e16", fg="#22c55e", padx=4, pady=1
-             ).pack(side="right", padx=(0, 4))
-
-    # Source badge (📁)
-    src_lbl = _src_label(hive, "📁")
-    tk.Label(line1, text=src_lbl, font=(_F, 7),
-             bg=_SRC_COLOR.get(hive, "#1a3a2a"), fg="#5a8a6a",
-             padx=3, pady=1).pack(side="right", padx=(0, 3))
-
-    tk.Label(body, text=exe[:32], font=(_F, 7),
-             bg=SURFACE, fg=MUTED, anchor="w").pack(anchor="w")
-
-    # Tooltip explaining it's a startup folder item
-    _Tooltip(row, f"Startup folder shortcut - managed via Windows Explorer.\n"
-                  f"Location: {entry.get('reg_path','')}")
-
-    tk.Frame(parent, bg=SEP, height=1).pack(fill="x")
-
-
 def _actionable_row(parent: tk.Frame, entry: dict, on_queue, queued_ids: set,
                     running_set: set = None):
     """Row for a scheduled task / UWP startup item. Click-to-queue, exactly like
     registry rows - ONE confirm mechanism (the bottom operator drawer) for all."""
-    name    = entry["name"]
+    from core.startup_state import clean
+    name    = clean(entry["name"])
     exe     = entry.get("exe") or "-"
     hive    = entry.get("hive", "")
     enabled = entry.get("_enabled", True)
@@ -969,7 +977,7 @@ def _actionable_row(parent: tk.Frame, entry: dict, on_queue, queued_ids: set,
                       anchor="w")
     name_l.pack(side="left")
     if running_set is not None and exe.lower() in running_set:
-        tk.Label(line1, text="● ACTIVE NOW", font=(_F, 7, "bold"),
+        tk.Label(line1, text=_L("● DZIAŁA TERAZ", "● ACTIVE NOW"), font=(_F, 7, "bold"),
                  bg="#052e16", fg="#22c55e", padx=4, pady=1).pack(side="left", padx=(4, 0))
 
     if in_q:
@@ -987,13 +995,7 @@ def _actionable_row(parent: tk.Frame, entry: dict, on_queue, queued_ids: set,
                      anchor="w")
     exe_l.pack(anchor="w")
 
-    kind = (_t("startup_manager.kind_task", "Scheduled task (⏰)")
-            if entry.get("_task")
-            else _t("startup_manager.kind_uwp", "Microsoft Store app (⊞)"))
-    _Tooltip(row, _t("startup_manager.row_tip",
-                     "{kind} - click: turn it off, or ask hck_GPT what it is.\n"
-                     "Fully reversible in the Disabled tab.", kind=kind)
-                  + f"\n{entry.get('reg_path','')}")
+    _what_is([row, body, line1, name_l, exe_l], entry)
 
     def _click(e, _entry=entry):
         _click_menu(e, _entry, on_queue, queued_ids)
@@ -1015,7 +1017,7 @@ def _build_disabled_panel(parent: tk.Frame, disabled: list[dict],
     tk.Frame(parent, bg=BORDER, height=1).pack(fill="x", padx=16)
 
     if not disabled:
-        tk.Label(parent, text="No disabled entries yet.",
+        tk.Label(parent, text=_L("Nie ma jeszcze wyłączonych wpisów.", "No disabled entries yet."),
                  font=(_F, 10), bg=BG, fg=SUB).pack(pady=40)
         return
 
@@ -1054,8 +1056,11 @@ def _build_disabled_panel(parent: tk.Frame, disabled: list[dict],
         right = tk.Frame(row, bg=SURFACE)
         right.pack(side="right", padx=10, pady=4)
 
-        tk.Label(right, text="DISABLED", font=(_F, 7, "bold"),
+        tk.Label(right, text=_L("WYŁĄCZONY", "DISABLED"), font=(_F, 7, "bold"),
                  bg=SURFACE, fg=MUTED).pack(anchor="e")
+
+        _what_is([row, body, *body.winfo_children()], e,
+                 _L("Wyłączone. Przycisk po prawej przywraca.", "Turned off. The button on the right brings it back."))
 
         def _make_restore(entry=e, r=row):
             def _do():
@@ -1093,7 +1098,7 @@ def _build_disabled_panel(parent: tk.Frame, disabled: list[dict],
                 if sa_off or method == "startupapproved":
                     # Flip the Task-Manager flag back to enabled (works even for
                     # entries disabled in Task Manager itself, not by us)
-                    ok = _set_startup_approved(entry.get("hive", ""), entry["name"], True)
+                    ok = _set_startup_approved(entry.get("hive", ""), _approved_name(entry), True)
                 elif hc and rp and val:
                     # Old delete method - write the Run value back
                     ok = _restore_startup_entry(hc, rp, entry["name"], val)
@@ -1115,7 +1120,7 @@ def _build_disabled_panel(parent: tk.Frame, disabled: list[dict],
                 on_restore_done()
             return _do
 
-        rb = tk.Label(right, text="Restore", font=(_F, 8),
+        rb = tk.Label(right, text=_L("Przywróć", "Restore"), font=(_F, 8),
                       fg=SUB, bg=SURFACE, cursor="hand2", padx=6, pady=2)
         rb.pack(anchor="e", pady=(3, 0))
         rb.bind("<Button-1>", lambda e=None, fn=_make_restore(): fn())
@@ -1208,6 +1213,7 @@ def build_startup_manager_page(host, parent: tk.Frame):
     def _scan(b=box):
         # Registry + scheduled tasks (PowerShell) are read HERE, on the
         # worker, so the window does not freeze while PowerShell starts.
+        _forget_tasks()            # the page shows the state of this moment
         try:
             b["entries"] = _read_startup_entries()
         except Exception:
@@ -1230,21 +1236,17 @@ def build_startup_manager_page(host, parent: tk.Frame):
 
 def _render(page: tk.Frame, entries: list[dict], prefs: dict, host=None):
     if not entries:
-        tk.Label(page, text="No startup entries found - or winreg unavailable.",
+        tk.Label(page, text=_L("Nie znalazłem wpisów autostartu albo rejestr jest niedostępny.", "No startup entries found - or winreg unavailable."),
                  font=(_F, 10), bg=BG, fg=SUB).pack(pady=60)
         return
 
     # Derived lists
     def _get_derived():
         def _is_on(e):
-            # Task / UWP entries carry their real on/off state from the system;
-            # registry entries combine the StartupApproved flag (real Windows state,
-            # set by us or Task Manager) with the app's prefs (old delete method).
-            if e.get("_task") or e.get("_uwp"):
-                return e.get("_enabled", True)
-            if not e.get("_enabled", True):
-                return False
-            return prefs.get(e["id"], {}).get("status", "active") == "active"
+            # The state Windows itself keeps, nothing else (2026-12-18). Our own
+            # notes used to win for registry entries, so one switched back on in
+            # Task Manager, or written again by its program, still said "off".
+            return e.get("_enabled", True)
 
         active  = [e for e in entries if _is_on(e)]
         flagged = [e for e in active  if e["rec"] in ("disable", "delay") and e["impact"] in ("high", "medium")]
@@ -1277,7 +1279,7 @@ def _render(page: tk.Frame, entries: list[dict], prefs: dict, host=None):
         return active, flagged, disabled
 
     active, flagged, disabled = _get_derived()
-    n_high = len([e for e in entries if e["impact"] == "high"])
+    n_high = len([e for e in active if e["impact"] == "high"])
 
     # Queue state - the OperatorDrawer owns the queue; this set only mirrors it
     # so rows can paint their "queued" tint.
@@ -1308,6 +1310,11 @@ def _render(page: tk.Frame, entries: list[dict], prefs: dict, host=None):
                           fg="#ffffff", padx=10, pady=3, cursor="hand2")
             _b.pack(side="right", padx=8, pady=4)
             _b.bind("<Button-1>", lambda e=None: _otm())
+        else:
+            from ui.components import admin_button
+            _b = admin_button.add(_adm, "startup_manager")
+            if _b is not None:
+                _b.pack(side="right", padx=8, pady=4)
         tk.Label(_adm, text=_sx("store_banner" if _store_virt else "admin_banner"),
                  font=(_F, 7, "bold"), bg="#1a0f00", fg=AMBER, anchor="w", justify="left",
                  wraplength=900, padx=8, pady=5).pack(side="left", fill="x", expand=True)
@@ -1325,7 +1332,7 @@ def _render(page: tk.Frame, entries: list[dict], prefs: dict, host=None):
     # Back navigation link (far right, before chips so it sits at the edge)
     _nav_cb = getattr(host, "_switch_to_page", None) if host else None
     if _nav_cb:
-        _back_sm = tk.Label(title_row, text="‹ Dashboard",
+        _back_sm = tk.Label(title_row, text="‹ " + _t("nav.back_dashboard"),
                             font=(_F, 7), bg=BG, fg="#6f86a3",
                             cursor="hand2", padx=8)
         _back_sm.pack(side="right", fill="y")
@@ -1446,7 +1453,7 @@ def _render(page: tk.Frame, entries: list[dict], prefs: dict, host=None):
             return _set_uwp_enabled(e["reg_path"], False)
         # Registry Run entry - StartupApproved flag first (Task-Manager style:
         # survives the app re-creating its Run key, e.g. OneDrive / ASC).
-        if _set_startup_approved(e.get("hive", ""), e["name"], False):
+        if _set_startup_approved(e.get("hive", ""), _approved_name(e), False):
             method = "startupapproved"
         elif _delete_startup_entry(e["hive_const"], e["reg_path"], e["name"]):
             method = "deleted"                      # legacy fallback

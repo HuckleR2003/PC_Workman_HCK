@@ -45,11 +45,22 @@ _TX = {
     "title": {"pl": "Raport zdrowia", "en": "Health report"},
     "sub": {"pl": "Wszystko, co PC Workman wie o stanie tego komputera, na jednej stronie. Zapisz migawkę, żeby później zobaczyć zmiany.",
             "en": "Everything PC Workman knows about this PC's health, on one page. Keep a snapshot to see the changes later."},
+    "forum": {"pl": "Raport na forum", "en": "Report for a forum"},
     "save": {"pl": "Zapisz w PC Workmanie", "en": "Save in PC Workman"},
     "html": {"pl": "Eksportuj HTML", "en": "Export HTML"},
     "center": {"pl": "Centrum zdrowia", "en": "Health centre"},
     "checking": {"pl": "Zbieram dane: dziennik Windows, dyski, historia…", "en": "Gathering: the Windows log, drives, history…"},
     "score": {"pl": "WYNIK ZDROWIA", "en": "HEALTH SCORE"},
+    "of100": {"pl": "na 100", "en": "out of 100"},
+    "v_good": {"pl": "dobrze", "en": "good"},
+    "v_fair": {"pl": "do poprawy", "en": "room to improve"},
+    "v_poor": {"pl": "wymaga uwagi", "en": "needs attention"},
+    "v_good_hint": {"pl": "Nic pilnego. Migawka raz w miesiącu wystarczy.",
+                    "en": "Nothing urgent. A snapshot a month is enough."},
+    "v_fair_hint": {"pl": "Najwięcej da pierwsza rzecz z listy „Co zrobić najpierw”.",
+                    "en": "The first item under “What to do first” helps the most."},
+    "v_poor_hint": {"pl": "Zacznij od listy „Co zrobić najpierw”, po kolei.",
+                    "en": "Start with “What to do first”, in order."},
     "changes": {"pl": "OD OSTATNIEJ MIGAWKI", "en": "SINCE THE LAST SNAPSHOT"},
     "factors": {"pl": "CO WPŁYWA NA WYNIK", "en": "WHAT MOVES THE SCORE"},
     "first": {"pl": "Pierwsza migawka: zapisz ją, a następna pokaże zmiany.",
@@ -57,12 +68,15 @@ _TX = {
     "same": {"pl": "Bez zmian od {d}.", "en": "No change since {d}."},
     "moved": {"pl": "{p}: {a} → {b}", "en": "{p}: {a} → {b}"},
     "total_moved": {"pl": "Wynik: {a} → {b} ({d})", "en": "Score: {a} → {b} ({d})"},
+    "by_ignoring": {"pl": "Część tej zmiany to zignorowane zdarzenie, nie naprawa.",
+                    "en": "Part of that change is an ignored event, not a repair."},
     "trend": {"pl": "Trend 30 dni: {a} → {b}", "en": "30-day trend: {a} → {b}"},
     "reason": {"manual": {"pl": "migawka", "en": "snapshot"},
                "html": {"pl": "raport HTML", "en": "HTML report"},
                "auto": {"pl": "migawka automatyczna", "en": "automatic snapshot"},
                "change": {"pl": "po aktualizacji", "en": "after an update"}},
     "todo": {"pl": "CO ZROBIĆ NAJPIERW", "en": "WHAT TO DO FIRST"},
+    "guide": {"pl": "Poradnik →", "en": "Guide →"},
     "nothing": {"pl": "Nic pilnego: komputer jest w dobrym stanie.", "en": "Nothing urgent: the PC is in good shape."},
     "all": {"pl": "WSZYSTKIE WNIOSKI", "en": "ALL FINDINGS"},
     "saved": {"pl": "✓ Zapisano migawkę ({t}). Następny raport pokaże zmiany względem niej.",
@@ -134,15 +148,16 @@ def remember(report, reason: str = "manual") -> dict:
 
 
 def build_report(scored: dict, findings_text: list, previous, lang: str, now=None,
-                 trend=None) -> dict:
+                 trend=None, found=None) -> dict:
     """scored: core.health_score.score(); findings_text: [(sev, text)];
-    previous: load_previous() or None; trend: health_snapshots.trend()."""
+    previous: load_previous() or None; trend: health_snapshots.trend();
+    found: the findings themselves, in the order of findings_text."""
     from ui.components.health_center import part_text, factor_text
     now = now or time.time()
     parts = []
     for p in scored.get("parts") or []:
         name, why = part_text(p, lang)
-        parts.append({"key": p["key"], "name": name, "why": why, "score": p["score"]})
+        parts.append({"key": p["key"], "name": name, "why": why, "score": p["score"], "left": p["why"] == "ignored"})
     changes = []
     if previous:
         d = time.strftime("%d.%m.%Y", time.localtime(previous["ts"]))
@@ -151,6 +166,8 @@ def build_report(scored: dict, findings_text: list, previous, lang: str, now=Non
                 and previous["total"] != scored["total"]:
             changes.append(_tx("total_moved", lang, a=previous["total"], b=scored["total"],
                                d=f"{rs}, {d}"))
+            if len(scored.get("ignored") or []) > (previous.get("ignored") or 0):
+                changes.append(_tx("by_ignoring", lang))
         for p in parts:
             old = (previous.get("parts") or {}).get(p["key"])
             if old is not None and old != p["score"]:
@@ -162,7 +179,7 @@ def build_report(scored: dict, findings_text: list, previous, lang: str, now=Non
     if trend and trend.get("delta") is not None and len(trend.get("points") or []) >= 3:
         changes.append(_tx("trend", lang, a=trend["first"], b=trend["last"]))
     todo = [{"name": p["name"], "do": _ACTION[p["key"]][lang], "score": p["score"], "key": p["key"]}
-            for p in sorted(parts, key=lambda x: x["score"]) if p["score"] < 100][:3]
+            for p in sorted(parts, key=lambda x: x["score"]) if p["score"] < 100 and not p["left"]][:3]
     factors = []
     try:
         from core.health_score import worst_factors
@@ -173,7 +190,7 @@ def build_report(scored: dict, findings_text: list, previous, lang: str, now=Non
     except Exception:
         pass
     return {"ts": now, "total": scored.get("total"), "parts": parts, "changes": changes,
-            "todo": todo, "findings": findings_text, "factors": factors, "scored": scored}
+            "todo": todo, "findings": findings_text, "factors": factors, "scored": scored, "found": found or []}
 
 
 def to_html(r: dict, lang: str) -> str:
@@ -193,6 +210,9 @@ def to_html(r: dict, lang: str) -> str:
                  for f in r.get("factors") or [])
     fi = "".join(f"<li>{'⚠ ' if s >= 1 else '✓ '}{esc(t)}</li>" for s, t in r["findings"])
     total = "--" if r["total"] is None else r["total"]
+    from ui.components.finding_window import count_text
+    n = sum(bool(f.get("ignored")) for f in r.get("found") or [])
+    gone = f"<p>{esc(count_text(n, lang))}</p>" if n else ""
     date = time.strftime("%d.%m.%Y %H:%M", time.localtime(r["ts"]))
     return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -202,7 +222,7 @@ h1{{margin:0 0 4px}}.score{{font-size:56px;font-weight:800;color:{col(r['total']
 table{{border-collapse:collapse;width:100%}}td{{padding:6px 8px;border-bottom:1px solid #e5e7eb}}
 h2{{font-size:13px;letter-spacing:.06em;color:#6b7280;margin-top:28px}}small{{color:#6b7280}}</style></head><body>
 <h1>{esc(_tx('html_title', lang))}</h1><small>{esc(_tx('made', lang, d=date))}</small>
-<h2>{esc(_tx('score', lang))}</h2><div class="score">{total}</div><table>{rows}</table>
+<h2>{esc(_tx('score', lang))}</h2><div class="score">{total}</div>{gone}<table>{rows}</table>
 <h2>{esc(_tx('factors', lang))}</h2><table>{fc}</table>
 <h2>{esc(_tx('todo', lang))}</h2><ol>{todo}</ol>
 <h2>{esc(_tx('changes', lang))}</h2><ul>{ch}</ul>
@@ -232,10 +252,11 @@ def _work(box, lang):
         from core.health_score import collect, score
         from hck_gpt.responses.builder import response_builder
         data = collect()
-        texts = []
+        texts, found = [], []
         for f in data.get("findings") or []:
             try:
                 texts.append((f["sev"], response_builder._finding_text(f, lang)))
+                found.append(f)
             except Exception:
                 pass
         try:
@@ -243,7 +264,7 @@ def _work(box, lang):
             tr = trend(30)
         except Exception:
             tr = None
-        box.data = build_report(score(data), texts, load_previous(), lang, trend=tr)
+        box.data = build_report(score(data), texts, load_previous(), lang, trend=tr, found=found)
     except Exception as e:
         print(f"[HealthReport] {e}")
         box.data = {"ts": time.time(), "total": None, "parts": [], "changes": [], "todo": [],
@@ -297,11 +318,34 @@ def build_health_report(app, parent):
     _schedule_row(root, lang)
     status["lbl"] = tk.Label(root, text="", font=(_BODY, 8, "bold"), bg=BG, fg=GREEN, anchor="w")
     status["lbl"].pack(fill="x", padx=16, pady=(2, 0))
-    body = tk.Frame(root, bg=BG)
-    body.pack(fill="both", expand=True, padx=16, pady=(4, 12))
+    # the list of findings ran under the window's edge with no way to reach it
+    # (2026-12-18): the report scrolls now
+    from ui.components.slim_scroll import SlimScroll
+    mid = tk.Frame(root, bg=BG)
+    mid.pack(fill="both", expand=True, padx=(16, 4), pady=(4, 6))
+    cv = tk.Canvas(mid, bg=BG, highlightthickness=0)
+    bar = SlimScroll(mid, cv.yview, bg=BG)
+    bar.pack(side="right", fill="y", padx=(2, 0))
+    cv.pack(side="left", fill="both", expand=True)
+    cv.configure(yscrollcommand=bar.set)
+    body = tk.Frame(cv, bg=BG)
+    item = cv.create_window(0, 0, window=body, anchor="nw")
+    cv.bind("<Configure>", lambda e=None: cv.itemconfigure(item, width=max(1, cv.winfo_width())))
+    body.bind("<Configure>", lambda e=None: cv.configure(scrollregion=(0, 0, 1, body.winfo_reqheight())))
+
+    def _wheel(e=None):
+        if e is not None and cv.winfo_exists() and cv.winfo_viewable() and body.winfo_reqheight() > cv.winfo_height():
+            cv.yview_scroll(int(-e.delta / 120) * 2, "units")
+    cv.bind_all("<MouseWheel>", _wheel)         # like the other pages: the last one built has the wheel
+    root.report_canvas = cv
     wait = tk.Label(body, text=_tx("checking", lang), font=(_BODY, 9), bg=BG, fg=MUTED)
     wait.pack(anchor="w", pady=8)
-    threading.Thread(target=_work, args=(box, lang), daemon=True, name="health-report").start()
+
+    def _read():
+        """Once now, and again when something was ignored or brought back."""
+        box.data = None
+        threading.Thread(target=_work, args=(box, lang), daemon=True, name="health-report").start()
+        _poll()
 
     def _poll():
         try:
@@ -312,9 +356,10 @@ def build_health_report(app, parent):
         if box.data is None:
             root.after(150, _poll)
             return
-        wait.destroy()
-        _draw(body, box.data, lang, app)
-    _poll()
+        for w in body.winfo_children():
+            w.destroy()
+        _draw(body, box.data, lang, app, _read)
+    _read()
     root.report_box = box           # tests read the result
     return root
 
@@ -329,6 +374,18 @@ def _schedule_row(root, lang):
     row = tk.Frame(root, bg=BG)
     row.pack(fill="x", padx=16, pady=(6, 0))
     tk.Label(row, text=_tx("auto", lang), font=(_BODY, 8, "bold"), bg=BG, fg=TEXT).pack(side="left")
+    # on the second line: next to the chips it covered the last of them in a
+    # narrow window (2026-12-18)
+    under = tk.Frame(root, bg=BG)
+    under.pack(fill="x", padx=16, pady=(3, 0))
+    forum = tk.Label(under, text=_tx("forum", lang), font=(_BODY, 9, "bold"), bg=CHIP, fg="#93c5fd",
+                     padx=10, pady=2, cursor="hand2")
+    forum.pack(side="right")
+
+    def _forum(e=None):
+        from ui.components.forum_window import open_forum_report
+        open_forum_report(root.winfo_toplevel())
+    forum.bind("<Button-1>", _forum)
     chips = {}
 
     def _paint():
@@ -371,11 +428,22 @@ def _schedule_row(root, lang):
             _paint()
     custom.bind("<Return>", _custom)
     custom.bind("<FocusOut>", _custom)
-    tk.Label(root, text=_tx("auto_note", lang), font=(_BODY, 7), bg=BG, fg=MUTED,
-             anchor="w").pack(fill="x", padx=16)
+    tk.Label(under, text=_tx("auto_note", lang), font=(_BODY, 7), bg=BG, fg=MUTED,
+             anchor="w").pack(side="left")
     _paint()
     row.chips = chips
     return row
+
+
+def _wrapped(row, text):
+    """A line that takes the room left in the row and wraps to it. The fixed
+    760 px ran under "Ask hck_GPT" in a narrow window (2026-12-18)."""
+    from ui.components.fit import wrap_to_width
+    cell = tk.Frame(row, bg=PANEL)
+    cell.pack(side="left", fill="x", expand=True, padx=(6, 0))
+    lbl = tk.Label(cell, text=text, font=(_BODY, 9), bg=PANEL, fg=TEXT, anchor="w", width=1)
+    lbl.pack(fill="x")
+    wrap_to_width(lbl, cell)
 
 
 def _section(parent, title):
@@ -389,6 +457,9 @@ def _state_col(state):
     return GREEN if state == "ok" else AMBER if state == "warn" else RED
 
 
+GUIDE = {"memory": "ram", "temps": "cpu", "stability": "gpu", "drives": "disk"}
+
+
 def fix_question(name: str) -> tuple[str, str]:
     """(pl, en) question "Ask hck_GPT" sends for one part (hck_gpt routes it
     to health_fix: steps for that part with this PC's numbers)."""
@@ -397,7 +468,8 @@ def fix_question(name: str) -> tuple[str, str]:
     return q["pl"], q["en"]
 
 
-def _draw(body, r, lang, app=None):
+def _draw(body, r, lang, app=None, again=None):
+    from ui.components.finding_window import finding_row, ignored_line
     top = tk.Frame(body, bg=BG)
     top.pack(fill="x")
     sc = _section(top, _tx("score", lang))
@@ -405,7 +477,19 @@ def _draw(body, r, lang, app=None):
     total = r["total"]
     col = GREEN if (total or 0) >= 80 else AMBER if (total or 0) >= 55 else RED
     tk.Label(sc, text="--" if total is None else str(total), font=(_HDR, 34, "bold"), bg=PANEL,
-             fg=col if total is not None else MUTED).pack(padx=24, pady=(0, 10))
+             fg=col if total is not None else MUTED).pack(padx=24, pady=(0, 0))
+    # a number alone says nothing (2.0.0): the scale and what it means
+    if total is not None:
+        verdict = "good" if total >= 80 else "fair" if total >= 55 else "poor"
+        tk.Label(sc, text=_tx("of100", lang) + "  ·  " + _tx("v_" + verdict, lang), font=(_BODY, 8, "bold"),
+                 bg=PANEL, fg=col).pack(padx=12)
+        tk.Label(sc, text=_tx("v_" + verdict + "_hint", lang), font=(_BODY, 8), bg=PANEL, fg=MUTED,
+                 wraplength=150, justify="center").pack(padx=12, pady=(2, 10))
+        left = ignored_line(sc, r.get("found"), app, again, PANEL)
+        if left is not None:
+            left.pack(pady=(0, 8))
+    else:
+        tk.Frame(sc, bg=PANEL, height=10).pack()
 
     # since the last snapshot: half the old width (fixed), the factors take the rest
     ch = _section(top, _tx("changes", lang))
@@ -444,18 +528,29 @@ def _draw(body, r, lang, app=None):
                 from ui.components.ask_gpt import ask_label
                 q_pl, q_en = fix_question(t["name"])
                 ask_label(row, app, q_pl, q_en, PANEL).pack(side="right", anchor="n", padx=(8, 0))
-            tk.Label(row, text=f"{t['name']}: {t['do']}", font=(_BODY, 9), bg=PANEL, fg=TEXT, anchor="w",
-                     justify="left", wraplength=760).pack(side="left", fill="x", padx=(6, 0))
+                if t.get("key") in GUIDE:
+                    # the guide with ticking for this part (2026-12-18)
+                    from ui.pages.guides_page import open_guide
+                    g = tk.Label(row, text=_tx("guide", lang), font=(_BODY, 8, "bold"), bg=PANEL, fg=GREEN, cursor="hand2")
+                    g.bind("<Button-1>", lambda e=None, k=GUIDE[t["key"]]: open_guide(app, k))
+                    g.pack(side="right", anchor="n", padx=(8, 0))
+            _wrapped(row, f"{t['name']}: {t['do']}")
     else:
         tk.Label(td, text=_tx("nothing", lang), font=(_BODY, 9), bg=PANEL, fg=GREEN, anchor="w").pack(fill="x", padx=12)
     tk.Frame(td, bg=PANEL, height=8).pack()
 
     al = _section(body, _tx("all", lang))
-    for sev, text in r["findings"]:
+    found = r.get("found") or []
+    for i, (sev, text) in enumerate(r["findings"]):
+        if i < len(found):                  # lights up and opens its details (2026-12-18)
+            finding_row(al, app, found[i], text, again, 9, PANEL, 6)
+            continue
         row = tk.Frame(al, bg=PANEL)
         row.pack(fill="x", padx=12)
         tk.Label(row, text="●", font=(_BODY, 8), bg=PANEL,
                  fg=RED if sev >= 2 else AMBER if sev == 1 else GREEN).pack(side="left", anchor="n")
-        tk.Label(row, text=text, font=(_BODY, 9), bg=PANEL, fg=TEXT, anchor="w", justify="left",
-                 wraplength=820).pack(side="left", fill="x", padx=(6, 0))
+        _wrapped(row, text)
     tk.Frame(al, bg=PANEL, height=8).pack()
+    if (total or 0) >= 80:
+        from ui.components import review_line
+        review_line.add(body, BG)

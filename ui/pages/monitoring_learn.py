@@ -7,12 +7,17 @@ Marcin: the page should not be a wall of cards that could scare someone.
     Learning centre   per workload: how far it learned (a small bar with the
                       learned range in its middle), time observed, the usual
                       CPU / RAM / GPU, and small tiles around it
-    Your day          hours x weekdays, hours a day, usual sleep
+    Your day          hours x weekdays, usual sleep, today against a usual day
     Games             each game: time, load, temperature, what holds it back
-    Stability         sleeps, sudden shutdowns, Windows and driver changes
+    Stability         health, sudden shutdowns, Windows Update, the firewall
+                      (monitoring_stability.py)
     Programs          what runs every day, what is new
-    Everything        every learned and stored figure, in tiles that open on
-                      a click (for us: is the learning right and current)
+    Everything        how the learning went, then every learned and stored
+                      figure, in tiles that open on a click (for us: is the
+                      learning right and current)
+
+The tiles of the learning centre lead on (2026-12-18): the games to Games,
+the normal to Everything, the rest to the history behind the number.
 
 Only one view shows at a time. Numbers come from core.thermal_baseline (now)
 and core.learned_profile (read once on a worker thread).
@@ -50,7 +55,7 @@ VIEWS = [("learn", "Learning centre"), ("day", "Your day"), ("games", "Games"),
          ("stability", "Stability"), ("programs", "Programs"), ("all", "Everything")]
 WORKLOADS = [("idle", "Idle"), ("light", "Light"), ("medium", "Medium"), ("heavy", "Heavy"), ("gaming", "Gaming")]
 
-_STATE = {"view": "learn"}       # the chosen view stays while the program runs
+_STATE = {"view": "learn", "fact": 0}       # the chosen view stays while the program runs
 
 
 def _tb():
@@ -69,7 +74,8 @@ def build_learn_panel(parent, app=None):
 
     top = tk.Frame(section, bg=PANEL)
     top.pack(fill="x", padx=14, pady=(10, 0))
-    tk.Label(top, text="🧠", font=(_BODY, 13), bg=PANEL).pack(side="left")
+    from ui.components import app_icons as _ic          # an emoji here cost 0.7 s: Windows loads its emoji font
+    tk.Label(top, image=_ic.icon("pulse", 18, VIOLET, master=top) or "", bg=PANEL).pack(side="left")
     tk.Label(top, text=" " + _t("monitoring.learn.header", default="WHAT PC WORKMAN HAS LEARNED"),
              font=(_HDR, 12, "bold"), bg=PANEL, fg="#c7d2fe").pack(side="left")
     reb = tk.Label(top, text="↻ " + _t("monitoring.learn2.rebuild", default="Rebuild"), font=(_MONO, 7, "bold"),
@@ -98,19 +104,21 @@ def build_learn_panel(parent, app=None):
             w.destroy()
         prof = data["profile"]
         if key == "learn":
-            _view_learn(body, tb, prof, app)
+            _view_learn(body, tb, prof, app, show)
         elif prof is None:
             tk.Label(body, text=_t("monitoring.ui.collecting", default="Collecting data…"), font=(_BODY, 9),
                      bg=PANEL, fg=DIM).pack(anchor="w", padx=4, pady=10)
         elif key == "day":
-            mk._rhythm_card(body, prof.get("rhythm") or {})
+            mk.day_view(body, prof.get("rhythm") or {}, prof.get("today") or {})
         elif key == "games":
             games_view(body, prof.get("games") or [])
         elif key == "stability":
-            mk._stability_card(body, prof.get("stability") or {})
+            from ui.pages.monitoring_stability import StabilityView
+            StabilityView(body, prof.get("stability") or {}, app)
         elif key == "programs":
-            mk._programs_card(body, prof.get("programs") or {})
+            mk._programs_card(body, prof.get("programs") or {}, app)
         elif key == "all":
+            story_strip(body, prof.get("story") or [])
             _view_all(body, prof.get("everything") or [])
 
     for key, default in VIEWS:
@@ -176,6 +184,7 @@ def build_learn_panel(parent, app=None):
     _upd()
     show(_STATE["view"])
     load()
+    section.show_view = show        # other parts of the page lead here
     return section
 
 
@@ -191,15 +200,28 @@ def learned_bar(parent, pct: int, level: str, text: str, width: int = 170, bg=CA
     return cv
 
 
-def _view_learn(body, tb, prof, app) -> None:
+def _view_learn(body, tb, prof, app, show=None) -> None:
     wrap = tk.Frame(body, bg=PANEL)
     wrap.pack(fill="x")
-    wrap.grid_columnconfigure(0, weight=3)
-    wrap.grid_columnconfigure(1, weight=2)
+    wrap.grid_columnconfigure(0, weight=0)
+    wrap.grid_columnconfigure(1, weight=1, minsize=300)
     left = tk.Frame(wrap, bg=CARD, highlightthickness=1, highlightbackground=EDGE)
     left.grid(row=0, column=0, sticky="nsew", padx=(0, 8))
     right = tk.Frame(wrap, bg=PANEL)
     right.grid(row=0, column=1, sticky="nsew")
+    right.below = None
+
+    def place(e=None):
+        """Beside the table, or under it when the window is narrow."""
+        below = wrap.winfo_width() < left.winfo_reqwidth() + 330
+        if below == right.below:
+            return
+        right.below = below
+        left.grid_configure(columnspan=2 if below else 1, padx=(0, 0 if below else 8))
+        right.grid_configure(row=1 if below else 0, column=0 if below else 1, columnspan=2 if below else 1,
+                             pady=(8 if below else 0, 0))
+        wrap.grid_columnconfigure(1, minsize=0 if below else 300)
+    wrap.bind("<Configure>", place)
 
     if tb is None:
         tk.Label(left, text=_t("monitoring.learn2.no_engine", default="The learning engine is not available."),
@@ -251,28 +273,161 @@ def _view_learn(body, tb, prof, app) -> None:
                            default="The bar fills as each workload is learned; inside it, the range that is normal here (5-95%)."),
              font=(_BODY, 7), bg=CARD, fg=DIM, anchor="w", justify="left", wraplength=520).pack(fill="x", padx=12,
                                                                                                     pady=(6, 10))
-    _side_tiles(right, tb, pm, status, prof, app)
-    charts = tk.Frame(wrap, bg=PANEL)
-    charts.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(8, 0))
-    mini_charts(charts, (prof or {}).get("recent") or {}, app)
+    _side_tiles(right, tb, pm, status, prof, app, show)
+    standing_strip(wrap, (prof or {}).get("standing") or [], app)
+    fact_strip(wrap, (prof or {}).get("facts") or [])
+    # three small 24 h charts stood here: the load chart right below shows the
+    # same day, larger, and its tiles open the same histories (2026-12-18)
 
 
-def _tile(parent, row, col, title, big, sub="", col_big=TEXT):
+def standing_strip(wrap, standing: list, app=None) -> bool:
+    """One amber strip per standing item (2026-12-05): learned from days of
+    history, worded as in hck_GPT. A click opens where it is improved."""
+    if not standing:
+        return False
+    try:
+        from utils.i18n import get_lang
+        lang = get_lang()
+    except Exception:
+        lang = "en"
+    from core.standing_issues import line
+    box = tk.Frame(wrap, bg=PANEL)
+    box.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(8, 0))
+    for issue in standing:
+        txt = line(issue, lang, link=False)
+        if not txt:
+            continue
+        strip = tk.Frame(box, bg=CARD, highlightthickness=1, highlightbackground=WARN_C)
+        strip.pack(fill="x", pady=(0, 4))
+        lb = tk.Label(strip, text="●  " + txt + ("  →" if app is not None else ""), font=(_BODY, 8),
+                      bg=CARD, fg=WARN_C, anchor="w", justify="left", wraplength=900, cursor="hand2")
+        lb.pack(fill="x", padx=10, pady=6)
+
+        def _go(e=None):
+            # app is the main window or a page holding it as .app
+            fn = (getattr(app, "open_upgrade_readiness", None)
+                  or getattr(getattr(app, "app", None), "open_upgrade_readiness", None))
+            try:
+                if fn:
+                    fn("ram")
+            except Exception:
+                pass
+        if app is not None:
+            lb.bind("<Button-1>", _go)
+    return True
+
+
+FACT_BG, FACT_EDGE, FACT_FG = "#1b1230", "#4c3a86", "#c4b5fd"
+
+
+def fact_strip(wrap, facts: list) -> bool:
+    """CIEKAWOSTKA (2026-12-18): one true fact about this PC, the same badge and
+    colour as in hck_GPT. A click anywhere shows the next one."""
+    if not facts:
+        return False
+    try:
+        from utils.i18n import get_lang
+        i = 0 if get_lang() == "pl" else 1
+    except Exception:
+        i = 1
+    strip = tk.Frame(wrap, bg=FACT_BG, highlightthickness=1, highlightbackground=FACT_EDGE, cursor="hand2")
+    strip.grid(row=3, column=0, columnspan=2, sticky="ew", pady=(8, 0))
+    badge = tk.Label(strip, text=_t("monitoring.learn2.fact", default="DID YOU KNOW"), font=(_MONO, 7, "bold"), bg="#2e1f52",
+                     fg=FACT_FG, padx=6, pady=2)
+    badge.pack(side="left", padx=(10, 10), pady=8)
+    big = tk.Label(strip, text="", font=(_HDR, 14, "bold"), bg=FACT_BG, fg="#ede9fe")
+    big.pack(side="left")
+    more = tk.Label(strip, text="", font=(_MONO, 7, "bold"), bg=FACT_BG, fg=FACT_FG)
+    more.pack(side="right", padx=10)
+    txt = tk.Label(strip, text="", font=(_BODY, 8), bg=FACT_BG, fg="#cfc7ea", anchor="w", justify="left", width=1)
+    txt.pack(side="left", fill="x", expand=True, padx=(12, 6), pady=6)
+    wrap_to_width(txt, txt, pad=4)
+
+    def draw():
+        n = _STATE["fact"] % len(facts)
+        f = facts[n]
+        big.config(text=f["big"][i])
+        txt.config(text=f["text"][i])
+        more.config(text=f"{n + 1}/{len(facts)}  ›" if len(facts) > 1 else "")
+
+    def nxt(e=None):
+        _STATE["fact"] = (_STATE["fact"] + 1) % len(facts)
+        draw()
+    for w in (strip, badge, big, txt, more):
+        w.bind("<Button-1>", nxt)
+    strip.bind("<Enter>", lambda e=None: strip.config(highlightbackground=FACT_FG))
+    strip.bind("<Leave>", lambda e=None: strip.config(highlightbackground=FACT_EDGE))
+    draw()
+    return True
+
+
+def _tile(parent, row, col, title, big, sub="", col_big=TEXT, click=None):
+    """One figure. With click: it lights up under the mouse and leads on.
+
+    width=1 on the labels: the grid alone decides how wide a tile is. With a
+    width of their own the wrapped texts widened the tile, the tile re-wrapped
+    the texts, and at some window sizes that never ended (2026-12-18)."""
     t = tk.Frame(parent, bg=CARD, highlightthickness=1, highlightbackground=EDGE)
-    t.grid(row=row, column=col, sticky="nsew", padx=(0 if col == 0 else 4, 0 if col == 1 else 4), pady=(0, 8))
-    tk.Label(t, text=title, font=(_MONO, 7, "bold"), bg=CARD, fg=DIM, anchor="w").pack(fill="x", padx=10, pady=(8, 0))
-    big_l = tk.Label(t, text=big, font=(_HDR, 15, "bold"), bg=CARD, fg=col_big, anchor="w")
+    t.grid(row=row, column=col, sticky="nsew")
+    tk.Label(t, text=title, font=(_MONO, 7, "bold"), bg=CARD, fg=DIM, anchor="w", width=1).pack(fill="x", padx=10, pady=(8, 0))
+    big_l = tk.Label(t, text=big, font=(_HDR, 15, "bold"), bg=CARD, fg=col_big, anchor="w", width=1)
     big_l.pack(fill="x", padx=10)
     wrap_to_width(big_l, t, pad=24)      # "a short while" on a narrow screen
     if sub:
-        lb = tk.Label(t, text=sub, font=(_BODY, 7), bg=CARD, fg=MUTED, anchor="w", justify="left", wraplength=160)
+        lb = tk.Label(t, text=sub, font=(_BODY, 7), bg=CARD, fg=MUTED, anchor="w", justify="left", wraplength=120, width=1)
         lb.pack(fill="x", padx=10, pady=(0, 8))
+        wrap_to_width(lb, t, pad=26)
+    if click is not None:
+        tk.Label(t, text="›", font=(_HDR, 12), bg=CARD, fg=VIOLET).place(relx=1.0, x=-8, y=3, anchor="ne")
+        from ui.pages.monitoring_stability import light_up
+        light_up(t, VIOLET, click)
     return t
 
 
-def _side_tiles(right, tb, pm, status, prof, app) -> None:
-    right.grid_columnconfigure(0, weight=1, uniform="t")
-    right.grid_columnconfigure(1, weight=1, uniform="t")
+def shift_tile(shift: dict) -> tuple:
+    """(big, sub, color) of "warmer or cooler than before" for the same load."""
+    d = (shift or {}).get("delta")
+    if d is None:
+        left = (shift or {}).get("days_left")
+        return ("…", _t("monitoring.learn2.shift_wait", default="first answer in about {n} days", n=left) if left
+                else _t("monitoring.learn2.shift_none", default="needs a temperature sensor"), MUTED)
+    part = shift["part"].upper()
+    if abs(d) < 1.0:
+        return (_t("monitoring.learn2.shift_same", default="no change"),
+                _t("monitoring.learn2.shift_sub", default="{p}, same load, last week", p=part), OK_C)
+    if d > 0:
+        sub = _t("monitoring.learn2.shift_up", default="{p} warmer than before at the same load", p=part)
+    else:
+        sub = _t("monitoring.learn2.shift_down", default="{p} cooler than before at the same load", p=part)
+    return f"{d:+.1f} °C".replace("-", "−"), sub, OK_C if d < 0 else WARN_C if d >= 3 else TEXT
+
+
+def _arrange(right) -> None:
+    """The tiles six in a row under the table, three beside it, two when
+    it is tight: the page stays
+    as short as the window lets it."""
+    tiles = right.grid_slaves()[::-1]
+    state = {"n": 0}
+
+    def place(e=None):
+        w = e.width if e is not None else 500
+        n = 2 if w < 420 else 6 if getattr(right, "below", False) and w >= 780 else 3
+        if n == state["n"]:
+            return
+        state["n"] = n
+        for c in range(6):
+            right.grid_columnconfigure(c, weight=1 if c < n else 0, uniform="t" if c < n else "")
+        rows = (len(tiles) + n - 1) // n
+        for r in range(3):
+            right.grid_rowconfigure(r, weight=1 if r < rows else 0)
+        for i, t in enumerate(tiles):
+            t.grid(row=i // n, column=i % n, sticky="nsew", padx=(0 if i % n == 0 else 8, 0),
+                   pady=(0 if i < n else 8, 0))
+    place()
+    right.bind("<Configure>", place)
+
+
+def _side_tiles(right, tb, pm, status, prof, app, show=None) -> None:
     try:
         from utils.i18n import get_lang
         lang = get_lang()
@@ -286,10 +441,17 @@ def _side_tiles(right, tb, pm, status, prof, app) -> None:
     except Exception:
         pct, hours, since, rare = 0, 0.0, "-", set()
     col = OK_C if pct >= 80 else WARN_C if pct >= 40 else VIOLET
+
+    def history(span):
+        """All the parts on one time axis, as far back as the number speaks of."""
+        if hasattr(app, "open_activity_memory"):
+            return lambda: app.open_activity_memory("hardware", span=span)
+        return None
     _tile(right, 0, 0, _t("monitoring.learn2.t_known", default="KNOWS YOUR NORMAL"), f"{pct}%",
-          _t("monitoring.learn.observed", default="{h} h observed", h=f"{hours:.1f}"), col)
+          _t("monitoring.learn.observed", default="{h} h observed", h=f"{hours:.1f}"), col,
+          (lambda: show("all")) if show else None)
     _tile(right, 0, 1, _t("monitoring.learn2.t_since", default="LEARNING FOR"), since,
-          _t("monitoring.learn2.t_since_sub", default="the longer, the smarter the alerts"))
+          _t("monitoring.learn2.t_since_sub", default="the longer, the smarter the alerts"), TEXT, history("ALL"))
     still = [_t(f"monitoring.learn.bucket.{k}", default=d) for k, d in WORKLOADS
              if (status.get(k) or {}).get("level") not in ("trained", "calibrated") and k not in rare]
     rare_l = [_t(f"monitoring.learn.bucket.{k}", default=d) for k, d in WORKLOADS
@@ -299,102 +461,13 @@ def _side_tiles(right, tb, pm, status, prof, app) -> None:
           WARN_C if still else OK_C)
     _tile(right, 1, 1, _t("monitoring.learn2.t_rare", default="RARE ON THIS PC"), str(len(rare_l)),
           ", ".join(rare_l) or "-", MUTED)
-    stab = (prof or {}).get("stability") or {}
     games = (prof or {}).get("games") or []
-    crashes = len(stab.get("crashes") or [])
     _tile(right, 2, 0, _t("monitoring.learn2.t_games", default="GAMES SEEN"), str(len(games)),
-          ", ".join(g["name"] for g in games[:3]) or "-")
-    _tile(right, 2, 1, _t("monitoring.learn2.t_crash", default="SUDDEN SHUTDOWNS"), str(crashes),
-          _t("monitoring.known.last_n", default="last {n} days", n=stab.get("days", 14)),
-          "#ef4444" if crashes >= 3 else WARN_C if crashes else OK_C)
-    # the CPU / RAM / GPU history links became the three small charts (2026-11-28)
-
-
-# ── three small charts: the last 24 h of CPU, RAM and GPU (2026-11-28) ─────────
-CHART_COLS = (("cpu", "CPU", "#3b82f6"), ("ram", "RAM", "#fbbf24"), ("gpu", "GPU", "#10b981"))
-
-
-def mini_charts(parent, recent: dict, app=None) -> None:
-    """Side by side, light up under the mouse like the Dashboard's cards, a click
-    opens that component's full history."""
-    for c in range(3):
-        parent.grid_columnconfigure(c, weight=1, uniform="mc")
-    for c, (key, name, color) in enumerate(CHART_COLS):
-        mini_chart(parent, c, key, name, color, recent.get(key) or [], app)
-
-
-def _mix(c1: str, c2: str, k: float) -> str:
-    a = [int(c1[i:i + 2], 16) for i in (1, 3, 5)]
-    b = [int(c2[i:i + 2], 16) for i in (1, 3, 5)]
-    return "#" + "".join(f"{int(x * k + y * (1 - k)):02x}" for x, y in zip(a, b))
-
-
-def mini_chart(parent, col, key, name, color, values, app=None) -> tk.Frame:
-    box = tk.Frame(parent, bg=CARD, highlightthickness=1, highlightbackground=EDGE, cursor="hand2")
-    box.grid(row=0, column=col, sticky="ew", padx=(0 if col == 0 else 4, 0 if col == 2 else 4))
-    head = tk.Frame(box, bg=CARD)
-    head.pack(fill="x", padx=10, pady=(6, 0))
-    title = tk.Label(head, text=f"{name} · 24 h", font=(_MONO, 7, "bold"), bg=CARD, fg=DIM)
-    title.pack(side="left")
-    vals = [v for v in values if v is not None]
-    avg = sum(vals) / len(vals) if vals else None
-    now_v = next((v for v in reversed(values) if v is not None), None)
-    info = tk.Label(head, text=(_t("monitoring.learn2.chart_avg", default="avg {a}% · last {n}%",
-                                   a=f"{avg:.0f}", n=f"{now_v:.0f}") if avg is not None else "--"),
-                    font=(_MONO, 7), bg=CARD, fg=MUTED)
-    info.pack(side="right")
-    cv = tk.Canvas(box, height=44, bg=CARD, highlightthickness=0)
-    cv.pack(fill="x", padx=10, pady=(2, 8))
-    state = {"hot": False}
-
-    def draw(e=None):
-        cv.delete("all")
-        w = max(cv.winfo_width(), 40)
-        h = 44
-        if not vals:
-            cv.create_text(w / 2, h / 2, text=_t("monitoring.learn2.no_data", default="no data yet"),
-                           font=(_BODY, 8), fill=DIM)
-            return
-        n = len(values)
-        fill = _mix(color, CARD, 0.42 if state["hot"] else 0.24)
-        seg = []
-        for i, v in enumerate(values):
-            x = i / max(n - 1, 1) * w
-            if v is None:
-                if len(seg) >= 2:
-                    _area(cv, seg, h, fill, color)
-                seg = []
-                continue
-            seg.append((x, h - 2 - (h - 4) * max(0.0, min(v, 100.0)) / 100.0))
-        if len(seg) >= 2:
-            _area(cv, seg, h, fill, color)
-        elif len(seg) == 1:
-            cv.create_oval(seg[0][0] - 2, seg[0][1] - 2, seg[0][0] + 2, seg[0][1] + 2, fill=color, outline="")
-
-    def hot(on):
-        state["hot"] = on
-        bg = CARD_HI if on else CARD
-        for w in (box, head, title, info, cv):
-            w.config(bg=bg)
-        box.config(highlightbackground=color if on else EDGE)
-        title.config(fg=color if on else DIM)
-        draw()
-
-    def click(_=None):
-        if app is not None and hasattr(app, "open_activity_memory"):
-            app.open_activity_memory(key)
-    for w in (box, head, title, info, cv):
-        w.bind("<Enter>", lambda e=None: hot(True))
-        w.bind("<Leave>", lambda e=None: hot(False))
-        w.bind("<Button-1>", click)
-    cv.bind("<Configure>", draw)
-    return box
-
-
-def _area(cv, pts, h, fill, line):
-    poly = [pts[0][0], h] + [c for p in pts for c in p] + [pts[-1][0], h]
-    cv.create_polygon(poly, fill=fill, outline="")
-    cv.create_line([c for p in pts for c in p], fill=line, width=1.5)
+          ", ".join(g["name"] for g in games[:3]) or "-", TEXT, (lambda: show("games")) if show else None)
+    # sudden shutdowns stood here: they have the whole Stability view now
+    big, sub, col = shift_tile((prof or {}).get("shift") or {})
+    _tile(right, 2, 1, _t("monitoring.learn2.t_shift", default="CHANGE OF YOUR NORMAL"), big, sub, col, history("30D"))
+    _arrange(right)
 
 
 # ── games: the list and a ranking beside it (2026-11-28) ─────────────────────
@@ -451,6 +524,61 @@ def ranking(parent, games: list) -> None:
         bar.bind("<Configure>", _d)
     tk.Label(box, text=_t("monitoring.known.last_30", default="last 30 days"), font=(_BODY, 7), bg=CARD,
              fg=DIM).pack(anchor="e", padx=12, pady=(0, 8))
+
+
+# ── how the learning went (2026-12-18) ───────────────────────────────────────
+STORY_COL = {"first": "#818cf8", "game": "#8b5cf6", "longest": "#8b5cf6", "hot": "#f59e0b", "busiest": "#22d3ee",
+             "change": "#60a5fa"}
+
+
+def story_text(e: dict) -> tuple:
+    """(heading, line) of one moment."""
+    key = e["key"]
+    if key == "change":
+        what = e.get("what") if e.get("what") in ("windows", "gpu_driver", "memory_integrity") else "windows"
+        return _t(f"activity.sys_{what}", default="Windows update"), (e.get("text") or "").split(": ")[-1]
+    v = mk._minutes(e["min"]) if e.get("min") else f"{e.get('temp') or 0:.0f} °C"
+    return (_t(f"monitoring.story.{key}", default=key),
+            _t(f"monitoring.story.{key}_sub", default="{who} {v}", who=e.get("who") or "", v=v))
+
+
+def story_strip(body, story: list) -> None:
+    """The first record, the first game, the records of this PC and the
+    changes of Windows, in the order they happened."""
+    if len(story) < 2:
+        return
+    from datetime import datetime
+    from ui.pages.activity_memory import _sc
+    box = tk.Frame(body, bg=CARD, highlightthickness=1, highlightbackground=EDGE)
+    box.pack(fill="x", pady=(0, 10))
+    tk.Label(box, text=_t("monitoring.story.title", default="HOW I GOT TO KNOW THIS PC"), font=(_HDR, 10, "bold"), bg=CARD,
+             fg="#a5f3fc", anchor="w").pack(fill="x", padx=12, pady=(8, 0))
+    cv = tk.Canvas(box, height=_sc(84), bg=CARD, highlightthickness=0)
+    cv.pack(fill="x", padx=12, pady=(2, 8))
+
+    def draw(e=None):
+        cv.delete("all")
+        w = max(cv.winfo_width(), 200)
+        fit = max(2, int(w // _sc(128)))
+        items = story if len(story) <= fit else story[:1] + story[-(fit - 1):]
+        step = w / len(items)
+        y = _sc(10)
+        cv.create_line(6, y, (len(items) - 1) * step + 6, y, fill="#2a3446", width=2)
+        for i, ev in enumerate(items):
+            x = i * step + 6
+            col = STORY_COL.get(ev["key"], VIOLET)
+            cv.create_oval(x - 5, y - 5, x + 5, y + 5, fill=col, outline=CARD, width=2)
+            head, line = story_text(ev)
+            top = cv.create_text(x - 5, y + _sc(9), text=f"{datetime.fromtimestamp(ev['ts']):%d.%m}", anchor="nw",
+                                 font=(_MONO, 8), fill=col)
+            mid = cv.create_text(x - 5, cv.bbox(top)[3], text=head, anchor="nw", font=(_BODY, 8, "bold"), fill=TEXT,
+                                 width=step - 12)
+            cv.create_text(x - 5, cv.bbox(mid)[3], text=line, anchor="nw", font=(_BODY, 8), fill=MUTED, width=step - 12)
+        need = cv.bbox("all")[3] + 4
+        if abs(need - int(cv.cget("height"))) > 3:
+            cv.config(height=need)
+    cv.bind("<Configure>", draw)
+
 
 
 # ── everything ───────────────────────────────────────────────────────────────
