@@ -449,8 +449,8 @@ class SystemContext:
         hw_lines: List[str] = []
         if hw.get("cpu_model"):
             cores = hw.get("cpu_cores", "?")
-            boost = hw.get("cpu_boost_ghz", "?")
-            hw_lines.append(f"CPU: {hw['cpu_model']}  ({cores} cores, boost {boost} GHz)")
+            from hck_gpt.responses.common import clock_label
+            hw_lines.append(f"CPU: {hw['cpu_model']}  ({cores} cores{clock_label(hw)})")
         if hw.get("gpu_model"):
             vram = f"  VRAM: {hw['gpu_vram_gb']} GB" if hw.get("gpu_vram_gb") else ""
             hw_lines.append(f"GPU: {hw['gpu_model']}{vram}")
