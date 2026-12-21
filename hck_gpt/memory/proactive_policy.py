@@ -37,6 +37,8 @@ class ProactivePolicy:
         "ram_high": (0.68, 0.90, 0.80, 0.85, 0.38),
         "throttle": (0.78, 0.75, 0.75, 0.90, 0.30),
         "disk_low": (0.82, 0.98, 0.90, 0.90, 0.28),
+        # a program under the name of a Windows process, from a strange folder
+        "impostor": (0.95, 0.85, 0.90, 0.95, 0.15),
         "multi_disk_low": (0.88, 0.98, 0.90, 0.90, 0.25),
         "gpu_temp_spike": (0.92, 0.85, 0.85, 0.95, 0.18),
         "temp_sustained": (0.80, 0.88, 0.80, 0.92, 0.28),
@@ -53,14 +55,20 @@ class ProactivePolicy:
         "voltage_new_normal": (0.12, 0.95, 0.20, 0.45, 0.28),
         "thermal_insight": (0.48, 0.82, 0.58, 0.72, 0.38),
         "idle_tip": (0.10, 0.75, 0.42, 0.48, 0.38),
+        # a fact about this PC, once a day at most (core/curiosities.py)
+        "curiosity": (0.10, 0.96, 0.30, 0.80, 0.24),
         "context_idle_tip": (0.15, 0.88, 0.55, 0.70, 0.30),
         "game_checkin": (0.16, 0.85, 0.58, 0.90, 0.30),
         "game_recap": (0.14, 0.92, 0.45, 0.86, 0.28),
         "recovery": (0.20, 0.95, 0.35, 0.82, 0.22),
         # days of history behind it, and a link that explains it
         "history_trend": (0.45, 0.90, 0.75, 0.80, 0.30),
+        # warmer than its own usual at the same load (core/history_alert.py)
+        "temp_drift": (0.60, 0.92, 0.80, 0.85, 0.28),
         # the RAM norm of this PC, once a day instead of "RAM at 90%" again
         "ram_norm": (0.40, 0.92, 0.70, 0.80, 0.30),
+        # Windows turned Memory Integrity on/off; once, then once with the games
+        "memory_integrity": (0.55, 0.95, 0.70, 0.88, 0.28),
     }
     _DEFAULT = (0.45, 0.75, 0.55, 0.65, 0.38)
 

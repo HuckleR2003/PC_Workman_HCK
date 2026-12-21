@@ -47,13 +47,40 @@ THROTTLE_RATIO    = 0.60   # below 60 % of max = throttled
 CHECK_INTERVAL_S  = 45     # seconds between checks
 MIN_GAP_SAME_S    = 300    # don't repeat same alert within 5 min
 
+
+def _t_drift_link(lang: str) -> str:
+    return (" Wykres z 7 dni: [-> DeepMonitor]" if lang == "pl"
+            else " The 7-day graph: [-> DeepMonitor]")
+
 # Session budget - CHI 2025: max 3 unsolicited suggestions per 30-min window
 SESSION_BUDGET      = 3
 SESSION_WINDOW_S    = 1800   # 30-minute window
 
+# Day budget (2026-12-05). Marcin's own week with 1.9.8: 180 messages in six
+# days, up to 47 a day. Around 20 a day is the soft line: past it only KEY
+# messages still come (anything urgent, heat, throttling, low disk, the
+# voltages); tips, spikes and recaps wait for tomorrow. Not a hard cap.
+DAY_SOFT_BUDGET     = 20
+KEY_EVENTS: frozenset = frozenset({
+    "throttle", "disk_low", "multi_disk_low", "temp_sustained",
+    "cpu_temp_warn", "gpu_temp_warn", "cpu_freq_severe",
+    "voltage_spike", "voltage_trend", "recovery", "memory_integrity", "impostor",
+})
+
+# Idle tips (2026-12-05): 57 static tips in six days, often one every 6
+# minutes for an hour. Now a few a day, spaced out; a tip about one program
+# ("Opera holds 2 GB", ten times) once a day per program.
+IDLE_TIPS_PER_DAY   = 4
+IDLE_TIP_MIN_GAP_S  = 90 * 60
+
+# A RAM norm that is the PC's everyday state is said once a week, not daily
+STANDING_NOTE_EVERY_DAYS = 7
+
 # Process anomaly - new heavy process threshold
 PROC_SPIKE_PCT      = 30.0   # single process using >30% CPU -> spike alert
 PROC_SPIKE_MIN_GAP  = 3600   # 1 h cooldown per process name (was 10 min - caused spam)
+# Windows' own busy processes (indexer, Defender) are explained once a day
+PROC_KNOWN_MIN_GAP  = 86400
 
 # Processes that should NEVER trigger spike alerts.
 # System Idle Process = Windows idle time counter (high CPU% = CPU is idle).
@@ -64,11 +91,31 @@ _PROC_SPIKE_IGNORE: frozenset = frozenset({
     "system",
     "registry",
     "memory compression",
+    "memcompression",   # how psutil names it; Windows compressing memory
     "secure system",
     "python.exe",    # PC Workman itself
     "python3.exe",
     "pythonw.exe",
+    # PC Workman itself as a built exe, and the tool it runs for GPU readings:
+    # "PC Workman HCK.exe using a lot of CPU" came 13 times in six days
+    "pc workman hck.exe",
+    "pc_workman_hck.exe",
+    "pc workman.exe",
+    "nvidia-smi.exe",
 })
+
+
+def _is_own_process(proc) -> bool:
+    """PC Workman or something it started (any build name)."""
+    import os
+    try:
+        me = os.getpid()
+        if proc.pid == me:
+            return True
+        parent = proc.ppid()
+        return parent == me
+    except Exception:
+        return False
 
 # DeepMonitor thresholds
 DM_CPU_TEMP_WARN    = 80.0   # CPU temp warning threshold (°C)
@@ -202,11 +249,11 @@ _MSGS: dict[str, dict[str, list[str]]] = {
     "temp_sustained": {
         "pl": [
             "hck_GPT: ⚠ CPU utrzymuje {val}°C od dłuższego czasu. Sprawdź czy chłodzenie działa poprawnie.",
-            "hck_GPT: Temperatura CPU od kilkunastu minut: {val}°C. Wpisz 'temperatura' po analizę.",
+            "hck_GPT: Procesor od kilku minut trzyma {val}°C. Wpisz 'temperatura' po analizę.",
         ],
         "en": [
             "hck_GPT: ⚠ CPU has been at {val}°C for a while now. Check if your cooling is working properly.",
-            "hck_GPT: CPU temp sustained at {val}°C. Ask me 'temperature' for a detailed analysis.",
+            "hck_GPT: The CPU has held {val}°C for a few minutes. Ask me 'temperature' for a detailed analysis.",
         ],
     },
     # Digest suggestion after long session
@@ -225,7 +272,7 @@ _MSGS: dict[str, dict[str, list[str]]] = {
         "pl": [
             "hck_GPT: ⚡ Wykryto anomalię napięcia na szynie {val}. Wpisz 'napięcia' po szczegóły.",
             "hck_GPT: ⚠ Szyna {val} wykazuje nieregularne wartości. Sprawdź zakładkę Monitoring.",
-            "hck_GPT: Anomalia napięcia ({val}) - SPC wykrył odchylenie poza granicami kontrolnymi.",
+            "hck_GPT: ⚡ Linia {val} wyszła poza to, co jest u Ciebie normalne. Wpisz 'napięcia' po szczegóły.",
         ],
         "en": [
             "hck_GPT: ⚡ Voltage anomaly on {val} rail detected. Type 'voltage status' for details.",
@@ -506,6 +553,9 @@ class ProactiveMonitor:
         self._volt_check_tick: int  = 0        # run voltage check every 4 main cycles (~3 min)
         self._was_volt_anomaly: bool = False   # for clear-on-recovery tracking
 
+        # Programs posing as Windows processes, said once per run and file
+        self.seen_impostors: set = set()
+
         # Learning-engine announcements (one-time, positive)
         self._milestones_announced: Optional[dict] = None  # lazy-loaded from cache
         self._volt_new_normal_announced: set = set()       # rails announced this session
@@ -573,12 +623,17 @@ class ProactiveMonitor:
                 # baselines accumulate continuously while the app runs - not only
                 # when the user opens Monitoring or asks hck_GPT about temps.
                 self._learning_tick()
+                from core import bench_state
+                if bench_state.active():        # the user runs a benchmark: that load is no news
+                    self._cpu_high_cnt = 0
+                    time.sleep(CHECK_INTERVAL_S)
+                    continue
                 self._check_system()
                 self._update_game_sessions()
                 tip_counter += 1
                 self._dm_check_tick += 1
                 # DeepMonitor sensor check every 3 main cycles (~2 min 15 sec)
-                if self._dm_check_tick % DM_CHECK_INTERVAL == 0:
+                if self._sensors_due(self._dm_check_tick):
                     self._check_deepmonitor()
                 # Voltage check every 4 cycles (~3 min - less frequent, heavy DB query)
                 self._volt_check_tick += 1
@@ -590,15 +645,57 @@ class ProactiveMonitor:
                 # Suggest session digest every ~26 checks (~20 min) for long sessions
                 if tip_counter % 26 == 0:
                     self._maybe_digest_suggestion()
+                # A program under the name of a Windows process (~every 3 min)
+                if tip_counter % 4 == 1:
+                    self._check_impostors()
                 # Announce a learning milestone when a bucket hits full calibration
                 if tip_counter % 6 == 0:
                     self._check_learning_milestones()
                 # Load trend from the history (~every 30 min, first at ~4 min)
                 if tip_counter % 40 == 5:
                     self._maybe_history_trend()
+                    self._maybe_temp_drift()
+                    self._maybe_memory_integrity_note()
             except Exception:
                 pass
             time.sleep(CHECK_INTERVAL_S)
+
+    def impostor_message(self, f) -> str:
+        """What it is, why it matters, what to do. No "virus found": a name in
+        the wrong folder is a reason to look, not a proof."""
+        folder = os.path.dirname(f.exe) or f.exe
+        if self._lang == "pl":
+            same = f"{f.name} używa nazwy procesu Windows" if f.name == f.expected_vendor else f"{f.name} wygląda jak {f.expected_vendor}, ale nim nie jest"
+            return (f"hck_GPT: ⚠ {same}, a działa z folderu {folder}. Prawdziwy mieszka w folderze Windows. "
+                    "To jeszcze nie dowód na wirusa, ale warto sprawdzić:\n"
+                    "1. Otwórz ten folder i zobacz, czy znasz program.\n"
+                    "2. Kliknij plik prawym przyciskiem i wybierz skanowanie Microsoft Defenderem.\n"
+                    f"3. Jeśli go nie znasz, zakończ go w Centrum procesów (PID {f.pid}). [-> Process Center]")
+        same = f"{f.name} uses the name of a Windows process" if f.name == f.expected_vendor else f"{f.name} looks like {f.expected_vendor}, but it is not"
+        return (f"hck_GPT: ⚠ {same}, and it runs from {folder}. The real one lives in the Windows folder. "
+                "That is no proof of a virus yet, but worth a look:\n"
+                "1. Open that folder and see whether you know the program.\n"
+                "2. Right-click the file and scan it with Microsoft Defender.\n"
+                f"3. If you do not know it, end it in the Process Center (PID {f.pid}). [-> Process Center]")
+
+    def _check_impostors(self, simulated: bool = False) -> None:
+        try:
+            from core.process_guard import process_guard
+            from core.simulation import ours
+            for f in process_guard.impostors():
+                where = f.exe.lower()
+                if where in self.seen_impostors or (ours(f.exe) and not simulated):
+                    continue
+                self.seen_impostors.add(where)
+                self._dispatch_candidate("impostor", self.impostor_message(f), {"name": f.name, "pid": f.pid}, count_budget=False)
+        except Exception:
+            pass
+
+    def _sensors_due(self, tick: int) -> bool:
+        """Every third look, or the very next one after a critical reading: the
+        second look that confirms it came only two minutes later (2026-12-19)."""
+        return (tick % DM_CHECK_INTERVAL == 0 or self._dm_cpu_temp_crit_cnt > 0
+                or self._dm_gpu_temp_crit_cnt > 0)
 
     def _learning_tick(self) -> None:
         """Continuously fold new snapshots into the learning engines.
@@ -654,6 +751,52 @@ class ProactiveMonitor:
                 f"{usual:.0f}% over the 2 weeks before. See when it started "
                 f"and what was running: [-> {name} History]")
 
+    def _maybe_memory_integrity_note(self) -> None:
+        """Windows turned Memory Integrity on or off (core/memory_integrity,
+        2026-12-05): said once when the change is seen, and once more when
+        the games played on both sides show what it cost."""
+        try:
+            from core.memory_integrity import last_change, report, describe_games
+            ch = last_change()
+            if not ch:
+                return
+            from utils.prefs_io import load_json, update_json
+            seen = load_json(self._trend_path(), {}) or {}
+            key = round(float(ch["ts"]), 1)
+            pl = self._lang == "pl"
+            on = ch.get("after") == "on"
+            if seen.get("hvci_change") != key:
+                if on:
+                    msg = ("hck_GPT: Windows włączył Integralność pamięci (Izolacja rdzenia). Chroni jądro "
+                           "przed podmienionymi sterownikami, ale w grach potrafi zabrać kilka % FPS. "
+                           "Porównam Twoje gry przed i po, gdy zbiorę kilka sesji z pomiarem FPS. "
+                           "Zapytaj 'integralność pamięci'." if pl else
+                           "hck_GPT: Windows turned Memory Integrity (Core isolation) on. It keeps tampered "
+                           "drivers out of the kernel, but can cost a few % FPS in games. I will compare your "
+                           "games before and after once a few sessions with FPS are recorded. "
+                           "Ask 'memory integrity'.")
+                else:
+                    msg = ("hck_GPT: Integralność pamięci jest teraz wyłączona. Porównam FPS w Twoich grach "
+                           "przed i po." if pl else
+                           "hck_GPT: Memory Integrity is now off. I will compare FPS in your games before and after.")
+                if self._dispatch_candidate("memory_integrity", msg, {"after": ch.get("after")}):
+                    update_json(self._trend_path(), hvci_change=key)
+                return
+            if seen.get("hvci_result") == key:
+                return
+            games = report().get("games") or []
+            if not games:
+                return
+            body = "; ".join(describe_games(games, self._lang, n=3))
+            msg = (f"hck_GPT: Integralność pamięci {'włączona' if on else 'wyłączona'}, Twoje gry przed i po: "
+                   f"{body}. Szczegóły: zapytaj 'integralność pamięci'." if pl else
+                   f"hck_GPT: Memory Integrity {'on' if on else 'off'}, your games before and after: "
+                   f"{body}. Details: ask 'memory integrity'.")
+            if self._dispatch_candidate("memory_integrity", msg, {"games": len(games)}):
+                update_json(self._trend_path(), hvci_result=key)
+        except Exception:
+            pass
+
     def _maybe_history_trend(self) -> None:
         if self._is_user_active():
             return
@@ -677,6 +820,41 @@ class ProactiveMonitor:
                 update_json(self._trend_path(), **{comp: today})
             except Exception:
                 pass
+
+    def _maybe_temp_drift(self, now: Optional[float] = None) -> bool:
+        """A part running warmer than its own usual at the same load
+        (core/history_alert.py, 2026-12-07): the warmest one, once a day per
+        part, never while the user is chatting."""
+        if self._is_user_active():
+            return False
+        try:
+            from core import history_alert as ha
+            found = ha.drift(now=now).get("findings") or []
+        except Exception:
+            return False
+        if not found:
+            return False
+        import datetime
+        today = datetime.date.today().isoformat()
+        try:
+            from utils.prefs_io import load_json, update_json
+            seen = load_json(self._trend_path(), {}) or {}
+        except Exception:
+            return False
+        for f in found:
+            key = "drift:" + f["key"]
+            if seen.get(key) == today:
+                continue
+            lang = "pl" if self._lang == "pl" else "en"
+            msg = "hck_GPT: " + ha.message(f, lang) + _t_drift_link(lang)
+            if self._dispatch_candidate("temp_drift", msg, dict(f)):
+                try:
+                    update_json(self._trend_path(), **{key: today})
+                except Exception:
+                    pass
+                return True
+            return False
+        return False
 
     # ── Learning-milestone announcements (one-time, positive) ──────────────────
 
@@ -780,9 +958,16 @@ class ProactiveMonitor:
         # On an 8 GB machine 85-92 % is everyday; the long test got "RAM at
         # 90%" nine times in two hours. With a learned norm the alert comes
         # only above it, and once a day a single note explains the norm.
+        # 2026-12-05: when high RAM is this PC's everyday state (above 75% for
+        # half the time or more, core/standing_issues), "RAM at 90%" is not
+        # news: it stays quiet below the critical line and a standing note
+        # comes once a week instead (25 such alerts in Marcin's six days).
         if ram >= RAM_HIGH_PCT and ram < RAM_CRIT_PCT:
+            standing = self._ram_standing()
             norm = self._ram_norm()
-            if norm is None or ram > norm["p95"] + 3:
+            if standing:
+                self._maybe_standing_note(standing)
+            elif norm is None or ram > norm["p95"] + 3:
                 self._alert("ram_high", f"{ram:.0f}")
             else:
                 self._maybe_ram_norm_note(norm)
@@ -852,15 +1037,23 @@ class ProactiveMonitor:
             # so one busy thread on a 12-thread CPU read "100%" and tripped
             # the 30% spike alert while the machine idled at 8%.
             _nc = _ps.cpu_count(logical=True) or 1
-            for proc in _ps.process_iter(["name", "pid", "cpu_percent"]):
+            from utils.process_table import Load
+            if getattr(self, "_proc_load", None) is None:
+                self._proc_load = Load()
+            rows = self._proc_load.look()
+            if rows is None:
+                rows = [(p.info["pid"], p.info["name"], p.info["cpu_percent"] or 0.0, 0)
+                        for p in _ps.process_iter(["name", "pid", "cpu_percent"])]
+            for pid, pname, pcpu, _ram in rows:
                 try:
-                    pid   = proc.info["pid"] or 0
-                    pname = proc.info["name"] or ""
-                    pcpu  = (proc.info["cpu_percent"] or 0.0) / _nc
+                    pid, pname, pcpu = pid or 0, pname or "", pcpu / _nc
                     # Filter: PID 0 and known non-actionable processes
                     if pid == 0 or pname.lower() in _PROC_SPIKE_IGNORE:
                         continue
                     if pcpu < PROC_SPIKE_PCT:
+                        continue
+                    if pname.lower().startswith(("pc workman", "pc_workman")) \
+                            or _is_own_process(_ps.Process(pid)):
                         continue
                     # A game working hard is the point of the game, not an
                     # anomaly ("Spotted BeamNG.drive using significant CPU.
@@ -873,7 +1066,9 @@ class ProactiveMonitor:
                     except Exception:
                         pass
                     last_spike = self._proc_spike_last.get(pname, 0)
-                    if now - last_spike < PROC_SPIKE_MIN_GAP:
+                    gap = (PROC_KNOWN_MIN_GAP if pname.lower() in _KNOWN_BUSY
+                           else PROC_SPIKE_MIN_GAP)
+                    if now - last_spike < gap:
                         continue
                     self._proc_spike_last[pname] = now
                     self._alert("process_spike", pname)
@@ -1024,7 +1219,8 @@ class ProactiveMonitor:
         settings = self._app_settings()
         for _ev, _key in (("process_spike", "gpt_process_spike"),
                           ("morning_brief", "gpt_morning_brief"),
-                          ("digest_suggestion", "gpt_digest")):
+                          ("digest_suggestion", "gpt_digest"),
+                          ("curiosity", "gpt_curiosity")):
             if event_type == _ev and not settings.get(_key, True):
                 self._journal(event_type, msg, "held:setting_off", context=context)
                 return False
@@ -1045,6 +1241,10 @@ class ProactiveMonitor:
             self._journal(event_type, msg, "held:budget", decision.score,
                           context=context)
             return False
+        if not self._day_budget_ok(event_type, decision.urgent):
+            self._journal(event_type, msg, "held:day", decision.score,
+                          context=context)
+            return False
         signature = self._message_signature(event_type, msg)
         if not decision.urgent and not self._signature_is_fresh(signature):
             self._journal(event_type, msg, "held:duplicate", decision.score,
@@ -1053,6 +1253,7 @@ class ProactiveMonitor:
 
         self._push(msg)
         self._journal(event_type, msg, "sent", decision.score, context=context)
+        self._count_day()
         now = time.time()
         self._last_signature[signature] = now
         if count_budget and not decision.urgent:
@@ -1132,6 +1333,37 @@ class ProactiveMonitor:
             except Exception:
                 pass
 
+    def _ram_standing(self):
+        try:
+            from core.standing_issues import ram_issue
+            return ram_issue()
+        except Exception:
+            return None
+
+    def _maybe_standing_note(self, issue) -> None:
+        """The standing RAM item, once every STANDING_NOTE_EVERY_DAYS days
+        (remembered across restarts)."""
+        try:
+            from utils.prefs_io import load_json, update_json
+            seen = load_json(self._trend_path(), {}) or {}
+            last = float(seen.get("ram_standing_ts", 0) or 0)
+        except Exception:
+            return
+        from core.clock import since
+        if since(last) < STANDING_NOTE_EVERY_DAYS * 86400:
+            return
+        try:
+            from core.standing_issues import line
+            msg = "hck_GPT: " + line(issue, self._lang)
+        except Exception:
+            return
+        if self._dispatch_candidate("ram_norm", msg,
+                                    {"standing": "ram", "share75": issue.get("share75")}):
+            try:
+                update_json(self._trend_path(), ram_standing_ts=time.time())
+            except Exception:
+                pass
+
     def _push_hot_ram(self, ram: float) -> None:
         """Send RAM critical alert to HOT strip only - never to chat."""
         lang = self._lang
@@ -1160,6 +1392,39 @@ class ProactiveMonitor:
             try: self._hot_clear_fn()
             except Exception: pass
 
+    def _day_count(self) -> int:
+        """Chat messages sent today. Read once from the journal so a restart
+        does not start the day from zero."""
+        today = time.strftime("%Y-%m-%d")
+        if getattr(self, "_day_key", None) != today:
+            self._day_key, self._day_sent = today, 0
+            try:
+                path = self._journal_path()
+                start = time.mktime(time.strptime(today, "%Y-%m-%d"))
+                if path and os.path.exists(path):
+                    with open(path, encoding="utf-8") as f:
+                        for ln in f:
+                            try:
+                                row = json.loads(ln)
+                            except Exception:
+                                continue
+                            if (row.get("outcome") == "sent" and row.get("channel", "chat") == "chat"
+                                    and float(row.get("ts", 0)) >= start):
+                                self._day_sent += 1
+            except Exception:
+                pass
+        return self._day_sent
+
+    def _count_day(self) -> None:
+        self._day_count()
+        self._day_sent += 1
+
+    def _day_budget_ok(self, event_type: str, urgent: bool = False) -> bool:
+        """Soft day line: past DAY_SOFT_BUDGET only urgent and KEY messages."""
+        if urgent or event_type in KEY_EVENTS:
+            return True
+        return self._day_count() < DAY_SOFT_BUDGET
+
     def _budget_ok(self, urgent: bool = False) -> bool:
         """Session budget check - CHI 2025: max 3 unsolicited alerts per 30-min window."""
         if urgent:
@@ -1175,7 +1440,8 @@ class ProactiveMonitor:
         last = self._last_alert.get(event_type, 0)
         effective_urgent = urgent or event_type in ProactivePolicy._URGENT
         gap = MIN_GAP_SAME_S // 2 if effective_urgent else MIN_GAP_SAME_S
-        if now - last < gap:
+        from core.clock import since
+        if since(last, now) < gap:
             return
 
         # Context-aware: if user is actively chatting, skip non-urgent low alerts
@@ -1219,6 +1485,19 @@ class ProactiveMonitor:
         if self._is_user_active():
             return
 
+        # a few a day, spaced out (2026-12-05)
+        today = time.strftime("%Y-%m-%d")
+        if getattr(self, "_tip_quota_day", "") != today:
+            self._tip_quota_day, self._tips_today, self._tip_procs = today, 0, set()
+        if self._tips_today >= IDLE_TIPS_PER_DAY:
+            return
+        if time.time() - getattr(self, "_last_tip_ts", 0.0) < IDLE_TIP_MIN_GAP_S:
+            return
+
+        if self._maybe_curiosity():
+            self._last_tip_ts = time.time()     # the next tip waits its usual gap
+            return
+
         meta = {"type": "idle_tip"}
         msg = None
         # Every third calm-system tip is built from current facts. This makes
@@ -1227,7 +1506,12 @@ class ProactiveMonitor:
         if self._idle_tip_idx % 3 == 0:
             msg, context_meta = self._contextual_idle_tip(cpu, ram)
             if context_meta:
-                meta.update(context_meta)
+                # one tip per program a day ("Opera holds 2 GB", ten times)
+                proc = context_meta.get("process")
+                if proc and proc in self._tip_procs:
+                    msg, context_meta = None, None
+                else:
+                    meta.update(context_meta)
         if not msg:
             tips = _IDLE_TIPS.get(self._lang, _IDLE_TIPS.get("pl", []))
             if not tips:
@@ -1246,7 +1530,34 @@ class ProactiveMonitor:
         self._idle_tip_idx += 1
         event_type = ("context_idle_tip"
                       if meta.get("type") == "context_idle_tip" else "idle_tip")
-        self._dispatch_candidate(event_type, msg, meta)
+        if self._dispatch_candidate(event_type, msg, meta):
+            self._tips_today += 1
+            self._last_tip_ts = time.time()
+            if meta.get("process"):
+                self._tip_procs.add(meta["process"])
+
+    CURIOSITY_REPEAT_DAYS = 21
+
+    def _maybe_curiosity(self) -> bool:
+        """One true fact about this PC a day, in its own CIEKAWOSTKA strip
+        (2026-12-18). The same fact does not come back for three weeks."""
+        today = time.strftime("%Y-%m-%d")
+        if getattr(self, "_curiosity_day", "") == today:
+            return False
+        if not self._app_settings().get("gpt_curiosity", True):
+            return False
+        self._curiosity_day = today
+        try:
+            from core import curiosities
+            if curiosities.shown_today():
+                return False
+            fact = curiosities.next_fact(quiet_days=self.CURIOSITY_REPEAT_DAYS, unasked=True)
+            if not fact:
+                return False
+            return self._dispatch_candidate("curiosity", "hck_GPT: ✦ " + curiosities.line(fact, self._lang),
+                                            {"type": "curiosity", "fact": fact["id"]})
+        except Exception:
+            return False
 
     def _contextual_idle_tip(self, cpu: float, ram: float):
         """Return a calm, fact-backed tip about a real foreground-class app.
@@ -1580,8 +1891,8 @@ class ProactiveMonitor:
             cpu_pct = _cpu_pct("proactive")
             ram_pct = _ps.virtual_memory().percent
             temps_ok = (
-                (cpu_temp is None or cpu_temp < DM_CPU_TEMP_WARN) and
-                (gpu_temp is None or gpu_temp < DM_GPU_TEMP_WARN)
+                (cpu_temp is None or cpu_temp < DM_CPU_TEMP_WARN - 5) and
+                (gpu_temp is None or gpu_temp < DM_GPU_TEMP_WARN - 5)
             )
             if (self._dm_healthy_report_due and temps_ok
                     and cpu_pct < 60 and ram_pct < 75):
@@ -1779,6 +2090,18 @@ class ProactiveMonitor:
                     summary["frame_lows"] = _lows
             except Exception:
                 pass
+            # the session's FPS kept for before/after comparisons, e.g. when
+            # Windows turned Memory Integrity on (core/memory_integrity, 2026-12-05)
+            try:
+                if summary and summary.get("fps_available"):
+                    from core.memory_integrity import record_session
+                    fl = summary.get("frame_lows") or {}
+                    record_session(summary.get("label") or summary.get("exe"), time.time(),
+                                   summary.get("duration_s") or 0,
+                                   (summary.get("averages") or {}).get("fps"),
+                                   fl.get("low1"), fl.get("low01"))
+            except Exception:
+                pass
         if summary:
             self._maybe_game_recap(summary)
 
@@ -1865,12 +2188,26 @@ class ProactiveMonitor:
         facts = " · ".join(bits) or (
             "brak wspólnych próbek" if self._lang == "pl" else "no shared samples"
         )
+        # what held the game back (core/game_verdict.py, 2026-12-12)
+        end_pl, end_en = "To zapis pomiarów, nie ocena płynności.", "These are measurements, not a smoothness verdict."
+        try:
+            from core.game_verdict import last as _last, tell as _tell, watch as _watch
+            from core.game_detect import display_name as _dn
+            v = _watch.now(summary["exe"])
+            if v is None:                     # the recorder may have closed it a moment earlier
+                v = next((r["verdict"] for r in _last(1) if r["game"] == _dn(summary["exe"])
+                          and time.time() - (r.get("end") or 0) < 60), None)
+            if v:
+                end_pl = _tell(v, "pl")["head"] + "\n  {{act:game|last|Zobacz, co hamowało grę}}"
+                end_en = _tell(v, "en")["head"] + "\n  {{act:game|last|See what held the game back}}"
+        except Exception:
+            pass
         if self._lang == "pl":
             msg = (f"hck_GPT: Sesja {summary['label']} zakończona · {duration_m} min. "
-                   f"Średnie z próbek: {facts}. To zapis pomiarów, nie ocena płynności.")
+                   f"Średnie z próbek: {facts}. {end_pl}")
         else:
             msg = (f"hck_GPT: {summary['label']} session ended · {duration_m} min. "
-                   f"Sample averages: {facts}. These are measurements, not a smoothness verdict.")
+                   f"Sample averages: {facts}. {end_en}")
         if self._dispatch_candidate(
                 "game_recap", msg, {"game_session": summary}, relevance=0.92):
             try:

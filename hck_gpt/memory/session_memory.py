@@ -29,6 +29,86 @@ _DIAG_FAMILY = ("unknown", "why_slow", "fps_degradation", "symptom_freeze",
                 "small_talk", "continue_diagnosis")
 
 
+# Subjects that are not "my PC is slow" and cues that are (folded text, no
+# diacritics). Used to keep other questions out of an open slowness diagnosis
+# (2026-12-06, audit 2.0 K3).
+_OTHER_SUBJECT_RE = re.compile(
+    r"\b(dysk\w*|disk\w*|drive|miejsc\w*|space|internet\w*|wifi|wi fi|siec\w*|net|"
+    r"youtube|film\w*|serial\w*|video|netflix|nakladk\w*|overlay|davinci|obs|"
+    r"stream\w*|bateri\w*|battery|sterownik\w*|driver\w*|wirus\w*|virus\w*|defender|"
+    r"aktualizac\w*|update\w*|uslug\w*|service\w*|drukar\w*|printer|"
+    r"dzwiek\w*|sound|audio|bluetooth|klawiatur\w*|keyboard)\b")
+# "Where is X" and app navigation are never a detail of a diagnosis
+# (2026-12-07, audit 2.0 K12: "where is the games tab" joined it).
+_NAV_RE = re.compile(
+    r"^(where|gdzie)\b|\b(how do i|jak) (open|find|get to|otworzyc|znalezc|wejsc|dojsc)\b|"
+    r"\b(tab|zakladk\w*|menu|settings|ustawieni\w*|przycisk\w*|button)\b")
+# Ping and a late mouse are lag symptoms in a game, not another subject.
+_SLOW_CUE_RE = re.compile(
+    r"\b(lag\w*|laguj\w*|wolno|wolny|wolniej|slow\w*|przycina\w*|zacina\w*|"
+    r"stutter\w*|fps|klatk\w*|freez\w*|zawiesz\w*|muli\w*|tnie|ping|"
+    r"opozn\w*|delay\w*|input lag|reaguje po czasie|cofa\w*|rwie)\b")
+
+# ── Conversation repair (2.0.0 week 2, audit pattern 7) ─────────────────────
+# Components in any Polish case and in English (folded text). Order matters
+# only for "karta" alone, which is read as the graphics card.
+COMPONENT_CUES = (
+    ("cpu", re.compile(r"\b(procesor\w*|cpu|processor|procek|procka|prockiem)\b")),
+    ("gpu", re.compile(r"\b(kart\w* graficzn\w*|gpu|grafik\w*|graphics( card)?|video card|"
+                       r"kart[aey]|karcie|nvidi\w*|radeon\w*|geforce)\b")),
+    ("ram", re.compile(r"\b(ram\w*|pamiec\w*|memory)\b")),
+    ("storage", re.compile(r"\b(dysk\w*|ssd|hdd|nvme|disk|drive|storage)\b")),
+    ("motherboard", re.compile(r"\b(plyt\w*( glown\w*)?|motherboard|mainboard|board)\b")),
+)
+# the same question about another component: last intent -> component -> intent
+_SWAP_FAMILIES = (
+    (frozenset({"temperature", "cpu_temp", "gpu_temp", "gpu_temp_why", "temp_drift"}),
+     {"cpu": "temperature", "gpu": "gpu_temp_why"}),
+    (frozenset({"hw_cpu", "hw_gpu", "hw_ram", "hw_storage", "hw_motherboard"}),
+     {"cpu": "hw_cpu", "gpu": "hw_gpu", "ram": "hw_ram", "storage": "hw_storage",
+      "motherboard": "hw_motherboard"}),
+)
+# "a procesora?", "and the cpu?", "what about the gpu", "co z kartą"
+_ELLIPSIS_LEAD_RE = re.compile(
+    r"^(a|i|and|oraz|also|what about|how about|and what about|a co z|co z|a jak z|a jak|a dla)\b")
+# a short follow-up that still asks its own thing is not an ellipsis
+_OWN_QUESTION_RE = re.compile(
+    r"\b(jaki|jaka|jakie|jakiego|ktory|ktora|what|which|model|ile|how much|how many|"
+    r"czy|is|does|can|zamkn\w*|close|wylacz\w*)\b")
+# "the first one", "a to drugie", "ten trzeci" against the last list shown
+_ORDINALS = (
+    (re.compile(r"\b(pierwsz\w*|first|1st|top one)\b"), 0),
+    (re.compile(r"\b(drug\w*|second|2nd)\b"), 1),
+    (re.compile(r"\b(trzec\w*|third|3rd)\b"), 2),
+    (re.compile(r"\b(czwart\w*|fourth|4th)\b"), 3),
+    (re.compile(r"\b(piat\w*|fifth|5th)\b"), 4),
+    (re.compile(r"\b(ten ostatni|ostatni z (nich|listy)|last one)\b"), -1),
+)
+_CLOSE_WORD_RE = re.compile(
+    r"\b(zamkn\w*|wylacz\w*|zabi\w*|ubi\w*|zakoncz\w*|close|kill|end|stop|quit|terminate|safe)\b")
+# "nie o to pytałem", "that's not what I asked"
+_MISSED_RE = re.compile(
+    r"^(nie,? )?(nie o to (pytal\w*|mi chodzil\w*|chodzil\w*|prosil\w*)|to nie (to|o to)( pytal\w*)?|"
+    r"zle mnie zrozumial\w*|nie zrozumiales|zla odpowiedz|"
+    # the fold keeps the apostrophe: "that's"
+    r"(no,? )?(that ?'?s|that is|this is|it ?'?s)? ?not what i (asked|meant|wanted)|"
+    r"you misunderstood( me)?|wrong answer|that ?'?s not it)\b")
+
+
+def component_in(folded: str) -> str:
+    """The component a folded text names, "" when none or more than one kind."""
+    hits = [c for c, rx in COMPONENT_CUES if rx.search(folded)]
+    return hits[0] if len(hits) == 1 else ""
+
+
+def swap_intent(last_intent: str, component: str) -> str:
+    """The same kind of question as last_intent, about another component."""
+    for family, by_comp in _SWAP_FAMILIES:
+        if last_intent in family:
+            return by_comp.get(component, "")
+    return ""
+
+
 # ── Data classes ──────────────────────────────────────────────────────────────
 
 @dataclass
@@ -110,7 +190,7 @@ class SessionMemory:
         "correct_subject", "explain_previous_advice", "verify_after_action",
         "compare_after_change", "continue_diagnosis", "decline_advice",
         "explain_confidence", "compat_missing_details", "upgrade_budget",
-        "upgrade_workload", "desktop_recurrence",
+        "upgrade_workload", "desktop_recurrence", "clarify_alternatives",
     })
     _GOAL_CONTROL_INTENTS = frozenset({
         "compat_missing_details", "upgrade_budget", "upgrade_workload",
@@ -208,6 +288,14 @@ class SessionMemory:
         self._summary_at_count: int    = 0   # message count when last summarized
 
     # ── Messages ──────────────────────────────────────────────────────────────
+
+    @property
+    def thread(self):
+        """The topic of the current conversation (hck_gpt/thread.py)."""
+        if getattr(self, "_thread", None) is None:
+            from hck_gpt.thread import Thread
+            self._thread = Thread()
+        return self._thread
 
     def add_message(self, role: str, text: str) -> None:
         # Sanitize text - strip null bytes that could cause downstream issues
@@ -353,6 +441,7 @@ class SessionMemory:
             return frame
 
     def clear_conversation_frame(self) -> None:
+        self._thread = None
         with self._frame_lock:
             self._conversation_frame = None
 
@@ -437,7 +526,9 @@ class SessionMemory:
                 break
 
         timing = re.search(
-            r"\b(?:po|after)\s+(\d{1,3})\s*(sekund\w*|sec(?:onds?)?\b|"
+            # "po jakichs 15 min", "after about 20 minutes" (2026-12-07)
+            r"\b(?:po|after)\s+(?:(?:jakichs|okolo|mniej wiecej|about|around|like|roughly)\s+)?"
+            r"(\d{1,3})\s*(sekund\w*|sec(?:onds?)?\b|"
             r"minut\w*|min\b|minutes?\b|godzin\w*|hours?\b)",
             folded,
         )
@@ -792,19 +883,13 @@ class SessionMemory:
             if self._fold_text(game) in tail:
                 refs["game"] = game
                 break
-        component_cues = {
-            "cpu": ("cpu", "procesor", "procek"),
-            "gpu": ("gpu", "karta graficzna", "grafika"),
-            "ram": ("ram", "pamiec"),
-            "storage": ("dysk", "ssd", "hdd", "storage"),
-            "motherboard": ("plyta", "motherboard"),
-        }
+        # any case and English (week 2: "kartę graficzną", "the processor"
+        # were not recognised, the answer asked for "not the GPU, the CPU")
         component_hits = []
-        for component, cues in component_cues.items():
-            for cue in cues:
-                match = re.search(rf"\b{re.escape(cue)}\b", tail)
-                if match:
-                    component_hits.append((match.start(), component))
+        for component, rx in COMPONENT_CUES:
+            match = rx.search(tail)
+            if match:
+                component_hits.append((match.start(), component))
         if component_hits:
             refs["component"] = max(component_hits)[1]
         kind, value = self._subject_from_refs(refs)
@@ -818,6 +903,7 @@ class SessionMemory:
             self._last_references[kind] = {
                 "value": value, "intent": "correct_subject",
                 "recorded_at": time.time(),
+                "turn": getattr(self, "_turn_seq", 0),
             }
         return kind, value
 
@@ -829,6 +915,7 @@ class SessionMemory:
             return
         self._last_references[kind] = {
             "value": str(value), "intent": intent, "recorded_at": time.time(),
+            "turn": getattr(self, "_turn_seq", 0),
         }
 
     def set_frame_subject(self, kind: str, value: str,
@@ -844,6 +931,7 @@ class SessionMemory:
             self._last_references[kind] = {
                 "value": value, "intent": frame.last_intent,
                 "recorded_at": time.time(),
+                "turn": getattr(self, "_turn_seq", 0),
             }
             return True
 
@@ -953,6 +1041,7 @@ class SessionMemory:
         for kind, value in refs.items():
             self._last_references[kind] = {
                 "value": value, "intent": intent, "recorded_at": now,
+                "turn": getattr(self, "_turn_seq", 0),
             }
 
         headline = str(response[0])[:180] if response else ""
@@ -964,6 +1053,8 @@ class SessionMemory:
             "headline": headline,
             "recorded_at": now,
         })
+        # one more user turn (references older than 3 turns are not "it")
+        self._turn_seq = getattr(self, "_turn_seq", 0) + 1
 
         with self._frame_lock:
             frame = self.active_frame()
@@ -1016,9 +1107,17 @@ class SessionMemory:
                 frame.baseline = self.collect_live_evidence()
             frame.touch(self.FRAME_TTL_S)
 
+    # "it" means something from the last few turns, not from ten questions ago
+    # (2026-12-06, audit 2.0 K2: "czy mogę go wyłączyć?" about OneDrive got the
+    # opera.exe named many questions earlier).
+    REFERENCE_MAX_TURNS = 3
+
     def last_reference(self, kind: str, max_age_seconds: float = 900) -> str:
         item = self._last_references.get(kind, {})
         if not item or time.time() - item.get("recorded_at", 0) > max_age_seconds:
+            return ""
+        if (getattr(self, "_turn_seq", 0) - item.get("turn", getattr(self, "_turn_seq", 0))
+                > self.REFERENCE_MAX_TURNS):
             return ""
         return str(item.get("value", ""))
 
@@ -1050,8 +1149,10 @@ class SessionMemory:
         entities = dict(getattr(parsed, "entities", {}) or {})
         last_intent = str(self._turn_context[-1].get("intent", "") or "")
 
-        temp_followup = any(p in folded for p in (
-            "a temperatura", "jego temperatura", "jej temperatura",
+        # " a temperatura": the whole words, or "jaka byla temperatura ... wczoraj"
+        # counted as a follow-up and lost its "yesterday" (2026-12-19)
+        temp_followup = any(p in f" {folded}" for p in (
+            " a temperatura", "jego temperatura", "jej temperatura",
             "ile ma stopni", "czy sie grzeje", "czy jest goracy",
             "what about the temperature", "its temperature",
             "how hot is it", "is it running hot",
@@ -1129,10 +1230,47 @@ class SessionMemory:
             and not is_question
         )
 
+        # week 2, pattern 7: repair of the last turn
+        ordinal = None
+        plist = self.last_reference("process_list")
+        if plist and len(words) <= 9:
+            for rx, idx in _ORDINALS:
+                if rx.search(folded):
+                    ordinal = idx
+                    break
+        ellipsis_comp = ""
+        if (len(words) <= 5 and _ELLIPSIS_LEAD_RE.search(folded)
+                and not _OWN_QUESTION_RE.search(folded)):
+            ellipsis_comp = component_in(folded)
+        swapped = swap_intent(last_intent, ellipsis_comp) if ellipsis_comp else ""
+
         intent = None
         raw_text = text
-        if correction:
+        # "that's not what I meant" holds "I meant" but names nothing new:
+        # it asks for other options, not a correction
+        if (len(words) <= 9 and _MISSED_RE.search(folded) and last_intent
+                and not component_in(folded)):
+            intent = "clarify_alternatives"
+        elif correction:
             intent = "correct_subject"
+        elif ordinal is not None and (confidence < 0.8 or current_intent in (
+                "unknown", "small_talk", "process_kill", "process_identity",
+                "process_deep_dive", "processes", "top_resource_hog")):
+            names = [n for n in plist.split(",") if n]
+            if names and (ordinal < len(names)):
+                proc = names[ordinal]
+                if not proc.lower().endswith(".exe") and "." not in proc:
+                    proc += ".exe"
+                intent = "process_kill" if _CLOSE_WORD_RE.search(folded) else "process_identity"
+                entities["process"] = proc
+                raw_text = f"{text} {proc}"
+                self.note_reference("process", proc, intent)
+        elif swapped and (confidence < 0.65 or current_intent in (
+                "unknown", "small_talk", "hw_cpu", "hw_gpu", "hw_ram", "hw_storage",
+                "hw_motherboard", "temperature", "gpu_temp_why")):
+            intent = swapped
+            entities[ellipsis_comp] = ellipsis_comp
+            self.note_reference("component", ellipsis_comp, swapped)
         elif advice_explain and frame and frame.advice:
             intent = "explain_previous_advice"
         elif verify and frame and frame.advice:
@@ -1190,6 +1328,24 @@ class SessionMemory:
               and not (current_intent not in _DIAG_FAMILY and confidence >= 0.8
                        and (last_intent not in _DIAG_FAMILY
                             or not compact_detail_answer))
+              # A sentence about another subject is not a detail of a slowness
+              # diagnosis (2026-12-06, audit 2.0 K3): "c drive full again",
+              # "internet works on my phone", "youtube stutters", the overlay
+              # and DaVinci all got "I am adding that detail" + the RAM/XMP
+              # lines, even right after the diagnosis asked a question. Short
+              # answers without another subject ("w grze", "po 20 min") join.
+              and (not _OTHER_SUBJECT_RE.search(folded)
+                   or (_SLOW_CUE_RE.search(folded)
+                       # "internet is slow" is its own diagnosis (K12)
+                       and not re.search(r"\b(internet\w*|wifi|wi fi|siec\w*|net|neta|polaczen\w*|connection)\b",
+                                         folded)))
+              and not _NAV_RE.search(folded)
+              # K12 (2026-12-07): the diagnosis is only continued while the
+              # talk is still about it. After an answer on another subject
+              # (internet, language, a tab) the frame stays open for "it
+              # helped"/"compare", but a bare "w grze" starts nothing old.
+              and (last_intent in _DIAG_FAMILY or last_intent in self._CONTROL_INTENTS
+                   or last_intent == frame.source_intent)
               and (current_intent in (
                   "unknown", "why_slow", "fps_degradation",
                   "symptom_freeze", "small_talk", "continue_diagnosis",
