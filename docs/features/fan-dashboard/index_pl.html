@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/features/fan-dashboard/fan-dashboard-pl-1200.webp">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-11-21T00:00:00+01:00">
-    <meta property="article:modified_time" content="2026-12-13T00:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-22T00:00:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -46,7 +46,7 @@
   "description": "Jak Kontrola wentylatorów w PC Workman planuje krzywe i profile, co pokazuje na żywo, czego jeszcze nie robi i czym różni się od Fan Control i MSI Afterburnera.",
   "url": "https://pcworkman.dev/features/fan-dashboard/index_pl",
   "datePublished": "2026-11-21T00:00:00+01:00",
-  "dateModified": "2026-12-13T00:00:00+01:00",
+  "dateModified": "2026-12-22T00:00:00+01:00",
   "inLanguage": "pl",
   "isAccessibleForFree": true,
   "image": "https://pcworkman.dev/assets/images/features/fan-dashboard/fan-dashboard-pl-1200.webp",
@@ -60,7 +60,7 @@
     "name": "PC Workman",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Windows 10, Windows 11",
-    "softwareVersion": "1.9.8",
+    "softwareVersion": "2.0.0",
     "offers": {
       "@type": "Offer",
       "price": "0",
@@ -177,7 +177,7 @@
 
     <main class="article">
         <div class="meta">
-            <span>Marcin Firmuga</span><span>&middot;</span><span>Aktualizacja 2026-12-13</span><span>&middot;</span><span>PC Workman 1.9.3</span>
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Aktualizacja 2026-12-22</span><span>&middot;</span><span>PC Workman 2.0.0</span>
         </div>
 
         <div class="ft-facts">
@@ -189,14 +189,14 @@
 
         <figure class="ft-shot wide">
             <picture>
-                <source type="image/webp" srcset="/assets/images/features/fan-dashboard/fan-dashboard-pl-600.webp 600w, /assets/images/features/fan-dashboard/fan-dashboard-pl-1200.webp 1200w" sizes="(min-width: 1000px) 1000px, 100vw">
-                <img src="/assets/images/features/fan-dashboard/fan-dashboard-pl-1200.webp" width="1200" height="738" alt="Kontrola wentylatorów: profile Default, Silent, Performance i hck_GPT AI; karty wentylatorów CPU, GPU, Fan 1 i Fan 2 z informacją brak czujnika; krzywa od 25% przy 25 °C do 90% przy 100 °C ze znacznikiem 2160 RPM; suwaki minimalnych i maksymalnych obrotów; przyciski Zastosuj, Cofnij, Zapisz profil, Eksport, Reset; notka, że krzywe są zapisywane w PC Workman i nie zmieniają jeszcze obrotów." fetchpriority="high">
+                <source type="image/webp" srcset="/assets/images/features/fan-dashboard/fan-v2-pl-600.webp 600w, /assets/images/features/fan-dashboard/fan-v2-pl-1104.webp 1104w" sizes="(min-width: 1000px) 1000px, 100vw">
+                <img src="/assets/images/features/fan-dashboard/fan-v2-pl-1104.webp" width="1104" height="664" alt="Fan Dashboard: profile Domyślny, Cichy, Wydajny i hck_GPT, temperatury procesora i karty na żywo, jeden kafelek na wentylator, procesor oznaczony jako plan, a karta jako pomiar, a obok duża krzywa wentylatorów z pięcioma punktami. Linia na dole mówi, że wentylatorami steruje płyta główna, a krzywa to plan." fetchpriority="high">
             </picture>
-            <figcaption>Kontrola wentylatorów na moim komputerze, który nie zgłasza do Windows czujników wentylatorów: strona mówi to wprost zamiast rysować zmyślone obroty.</figcaption>
+            <figcaption>Kafelki wentylatorów i krzywa obok siebie. Linia na dole mówi, kto steruje wentylatorami.</figcaption>
         </figure>
 
         <!-- V2:START (scripts/feature_v2.py) -->
-        <aside class="ft-v2"><b class="h">GOTOWE W 2.0.0, WKRÓTCE</b><p>Jeden kafelek na wentylator: temperatura, za którą idzie, jedna duża liczba, wykres z 2 minut i zdanie, skąd ta liczba pochodzi, ze zmierzenia czy z celu krzywej. Karta graficzna pokazuje to, co podaje jej sterownik, także wentylator zatrzymany w trybie 0 dB. Przewodnik mówi, jak zobaczyć prawdziwe obroty na Twoim komputerze, a stary LibreHardwareMonitor z niebezpiecznym sterownikiem WinRing0 dostaje cztery kroki do nowszej wersji. Ta strona jeszcze nie steruje wentylatorem.</p><p class="more"><a href="/features/pc-workman-2-0/index_pl.html">Wszystkie nowości 2.0.0 &rarr;</a> <span class="ft-now">Do pobrania jest dziś wersja 1.9.8.</span></p></aside>
+        <aside class="ft-v2"><b class="h">NOWE W 2.0.0</b><p>Krzywa i profile stoją obok siebie, a każdy wentylator ma kafelek: temperaturę, za którą idzie, jedną dużą liczbę i zdanie, czy ta liczba jest zmierzona, czy planowana. Karta graficzna pokazuje to, co podaje jej sterownik, także wentylator zatrzymany w trybie 0 dB. Krzywa to plan, a steruje nadal płyta główna. Jest też opcja eksperymentalna dla jednego wentylatora obudowy, domyślnie wyłączona i niesprawdzona na każdej płycie: najpierw pokazuje, co widzi, a gdy ją zatrzymasz, oddaje wentylator płycie.</p><p class="more"><a href="/features/pc-workman-2-0/index_pl.html">Wszystkie nowości 2.0.0 &rarr;</a></p></aside>
         <!-- V2:END -->
 
         <div class="toc">
@@ -296,7 +296,7 @@
             </div>
         </div>
 
-        <p class="ft-since"><b>Działa od PC Workman 1.9.3</b> &middot; strona zaktualizowana 2026-12-13 &middot; Windows 10 i 11</p>
+        <p class="ft-since"><b>Działa od PC Workman 1.9.3</b> &middot; strona zaktualizowana 2026-12-22 &middot; Windows 10 i 11</p>
     </main>
 
     <footer class="foot">

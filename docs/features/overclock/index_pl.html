@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/features/overclock/overclock-pl-1095.webp">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-11-21T00:00:00+01:00">
-    <meta property="article:modified_time" content="2026-12-13T00:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-22T00:00:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -46,7 +46,7 @@
   "description": "Co mierzy działający tylko do odczytu Overclock Headroom Lab w PC Workman, jak rozstrzyga między limitem termicznym, limitem mocy i zapasem i dlaczego nigdy nie zmienia ustawień.",
   "url": "https://pcworkman.dev/features/overclock/index_pl",
   "datePublished": "2026-11-21T00:00:00+01:00",
-  "dateModified": "2026-12-13T00:00:00+01:00",
+  "dateModified": "2026-12-22T00:00:00+01:00",
   "inLanguage": "pl",
   "isAccessibleForFree": true,
   "image": "https://pcworkman.dev/assets/images/features/overclock/overclock-pl-1095.webp",
@@ -59,7 +59,7 @@
     "name": "PC Workman",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Windows 10, Windows 11",
-    "softwareVersion": "1.9.8",
+    "softwareVersion": "2.0.0",
     "offers": {
       "@type": "Offer",
       "price": "0",
@@ -176,7 +176,7 @@
 
     <main class="article">
         <div class="meta">
-            <span>Marcin Firmuga</span><span>&middot;</span><span>Aktualizacja 2026-12-13</span><span>&middot;</span><span>PC Workman 1.9.3</span>
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Aktualizacja 2026-12-22</span><span>&middot;</span><span>PC Workman 2.0.0</span>
         </div>
 
         <div class="ft-facts">
@@ -188,14 +188,14 @@
 
         <figure class="ft-shot wide">
             <picture>
-                <source type="image/webp" srcset="/assets/images/features/overclock/overclock-pl-600.webp 600w, /assets/images/features/overclock/overclock-pl-1095.webp 1095w" sizes="(min-width: 1000px) 1000px, 100vw">
-                <img src="/assets/images/features/overclock/overclock-pl-1095.webp" width="1095" height="317" alt="Overclock Headroom Lab w trakcie gry: czynnik ograniczający Jest headroom. Zegar procesora 4380 z 4400 MHz, moc 58 ze 117 W, 71 z 95 °C, obciążenie 46%, Vcore 1,212 V. Karta: obciążenie 97%, moc 112 ze 130 W, 68 z 83 °C, VRAM 71%, zegar rdzenia 1867 MHz, pamięci 7001 MHz." fetchpriority="high">
+                <source type="image/webp" srcset="/assets/images/features/overclock/overclock-v2-pl-600.webp 600w, /assets/images/features/overclock/overclock-v2-pl-1104.webp 1104w" sizes="(min-width: 1000px) 1000px, 100vw">
+                <img src="/assets/images/features/overclock/overclock-v2-pl-1104.webp" width="1104" height="664" alt="Strona Overclock: czynnik ograniczający, jest zapas. Co możesz zmienić: procesor zablokowany, pamięć XMP 2133 na 3200 MHz, moc karty 100 do 130 W. Zegary procesora i RTX 3050 z obciążeniem, mocą, temperaturą i pamięcią. Od czego zacząć: włącz XMP, sprawdź to na liczbach. Niżej mapa zegara." fetchpriority="high">
             </picture>
-            <figcaption>Co trzyma zegary, tylko do odczytu (wartości pokazowe z sesji gry).</figcaption>
+            <figcaption>Co trzyma zegary, co możesz tu zmienić i od czego zacząć. Tylko odczyt.</figcaption>
         </figure>
 
         <!-- V2:START (scripts/feature_v2.py) -->
-        <aside class="ft-v2"><b class="h">GOTOWE W 2.0.0, WKRÓTCE</b><p>Powód, dla którego zegar jest trzymany w dół, widać teraz także w DeepMonitorze, na żywo: moc, temperatura albo nic. A po grze <a href="/features/game-verdict/index_pl.html">werdykt</a> mówi, czy w trakcie grania kartę lub procesor spowolniło ciepło.</p><p class="more"><a href="/features/pc-workman-2-0/index_pl.html">Wszystkie nowości 2.0.0 &rarr;</a> <span class="ft-now">Do pobrania jest dziś wersja 1.9.8.</span></p></aside>
+        <aside class="ft-v2"><b class="h">NOWE W 2.0.0</b><p><b>Mapa zegara</b> z Twojej prawdziwej pracy: jak szybko chodzi procesor albo karta przy danej mocy, podobnie jak krzywa w MSI Afterburner, tylko zmierzona u Ciebie. Strona mówi też, co w ogóle da się tu zmienić (zablokowany procesor, XMP, zakres mocy karty), a <b>Przed i po</b> porównuje minutę gry z obu stron zmiany. Nadal tylko do odczytu: PC Workman nigdy nie zapisuje zegarów ani napięć.</p><p class="more"><a href="/features/pc-workman-2-0/index_pl.html">Wszystkie nowości 2.0.0 &rarr;</a></p></aside>
         <!-- V2:END -->
 
         <div class="toc">
@@ -204,6 +204,7 @@
                 <li><a href="#measure">Co mierzy</a></li>
                 <li><a href="#verdict">Jeden werdykt</a></li>
                 <li><a href="#why">Dlaczego tylko do odczytu</a></li>
+                <li><a href="#v2">Mapa zegara</a></li>
                 <li><a href="#faq">Pytania</a></li>
                 <li><a href="#open">Jak otworzyć</a></li>
             </ol>
@@ -231,6 +232,11 @@
             i wyjaśnia, a zmiany zostawia narzędziom do tego stworzonym. Gdy działa RTSS, róg pokazuje FPS na żywo obok poboru
             mocy, więc widać wydajność na wat, a nie tylko szybkość.
         </p>
+
+        <!-- V2:START (scripts/feature_v2.py) -->
+        <h2 id="v2">Mapa zegara <span class="ft-chip">2.0.0</span></h2>
+        <p>Każda minuta prawdziwej pracy dokłada punkt: ile mocy brała część i jak szybko chodziła. Po kilku wieczorach z punktów powstaje krzywa.</p><figure class="ft-shot"><img src="/assets/images/features/overclock/clock-map-pl-1082.webp" width="1082" height="316" loading="lazy" alt="Mapa zegara RTX 3050: zielona chmura od 12 W do 130 W, która rośnie do około 1958 MHz, biała linia zwykłego zegara i czerwona kropka teraz. Po prawej: 1958 MHz to najczęstsze miejsce, 1988 MHz najwyższy zegar utrzymany przez minutę, a w 3% czasu pod obciążeniem decydował limit mocy."><figcaption>Mój RTX 3050 po 9 godzinach obciążenia. Im jaśniej, tym częściej tam pracuje.</figcaption></figure><ul><li><b>Biała linia:</b> zwykły zegar przy tej mocy.</li><li><b>Linia przerywana:</b> limit mocy karty. Blisko niej wyższy zegar wymaga niższego napięcia albo większej mocy.</li><li><b>Po prawej:</b> jak często decydowały ciepło albo limit mocy, w procentach czasu.</li></ul><p>Mapa powstaje tylko z tego komputera. Dwie karty o tej samej nazwie narysują dwie różne.</p>
+        <!-- V2:END -->
 
         <h2 id="faq">Pytania</h2>
         <div class="ft-faq">
@@ -280,7 +286,7 @@
             </div>
         </div>
 
-        <p class="ft-since"><b>Działa od PC Workman 1.9.3</b> &middot; strona zaktualizowana 2026-12-13 &middot; Windows 10 i 11</p>
+        <p class="ft-since"><b>Działa od PC Workman 1.9.3</b> &middot; strona zaktualizowana 2026-12-22 &middot; Windows 10 i 11</p>
     </main>
 
     <footer class="foot">

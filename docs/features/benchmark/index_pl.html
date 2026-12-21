@@ -1,0 +1,273 @@
+<!-- Marcin HCK Firmuga -->
+<!-- HCK_Labs -> PC_Workman feature page: benchmark (pl), built by scripts/feature_v2.py -->
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="description" content="Darmowy benchmark dla Windows: procesor, pamięć, karta i dysk. Mówi, co się zmieniło od ostatniego razu i dlaczego. Bez rankingów i bez wysyłania.">
+    <meta name="keywords" content="darmowy benchmark komputera, porównanie wydajności przed i po, czy sterownik spowolnił komputer, test procesora karty i RAM, benchmark bez rankingu, test XMP">
+    <meta name="author" content="Marcin Firmuga">
+    <link rel="canonical" href="https://pcworkman.dev/features/benchmark/index_pl">
+    <link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/benchmark/">
+    <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/features/benchmark/index_pl">
+    <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/features/benchmark/">
+    <meta property="og:title" content="Benchmark, który porównuje komputer z nim samym">
+    <meta property="og:description" content="Darmowy benchmark dla Windows: procesor, pamięć, karta i dysk. Mówi, co się zmieniło od ostatniego razu i dlaczego. Bez rankingów i bez wysyłania.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://pcworkman.dev/features/benchmark/index_pl">
+    <meta property="og:locale" content="pl_PL">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/features/benchmark/benchmark-pl-1104.webp">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="article:published_time" content="2026-12-22T00:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-22T00:00:00+01:00">
+    <meta property="article:author" content="Marcin Firmuga">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+
+    <title>Benchmark komputera: Twój PC na tle samego siebie</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/blog/series.css">
+    <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
+    <link rel="stylesheet" href="/assets/css/feature.css?v=20261212">
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Benchmark, który porównuje komputer z nim samym",
+  "description": "Darmowy benchmark dla Windows: procesor, pamięć, karta i dysk. Mówi, co się zmieniło od ostatniego razu i dlaczego. Bez rankingów i bez wysyłania.",
+  "url": "https://pcworkman.dev/features/benchmark/index_pl",
+  "datePublished": "2026-12-22T00:00:00+01:00",
+  "dateModified": "2026-12-22T00:00:00+01:00",
+  "inLanguage": "pl",
+  "isAccessibleForFree": true,
+  "image": "https://pcworkman.dev/assets/images/features/benchmark/benchmark-pl-1104.webp",
+  "about": {
+    "@type": "SoftwareApplication",
+    "@id": "https://pcworkman.dev/#software",
+    "name": "PC Workman",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Windows 10, Windows 11",
+    "softwareVersion": "2.0.0",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "downloadUrl": "https://pcworkman.dev/download/"
+  },
+  "author": {
+    "@type": "Person",
+    "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+    "name": "Marcin Firmuga",
+    "url": "https://pcworkman.dev/hck-labs/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://pcworkman.dev/hck-labs/#organization",
+    "name": "HCK Labs",
+    "url": "https://pcworkman.dev/hck-labs/"
+  }
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "PC Workman",
+      "item": "https://pcworkman.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Funkcje",
+      "item": "https://pcworkman.dev/features/index_pl"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Benchmark",
+      "item": "https://pcworkman.dev/features/benchmark/index_pl"
+    }
+  ]
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Jak długi test wybrać?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Trzy minuty na zwykły wynik. 10 albo 15, gdy chcesz wiedzieć, czy chłodzenie nadąża."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Czy mogę porównać punkty z kolegą?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Lepiej nie. Te punkty powstały po to, żeby porównać jeden komputer z nim samym. Do dwóch użyj 3DMarka albo Cinebencha."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Czy wynik jest gdzieś wysyłany?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Nie. Zostaje na liście na Twoim komputerze i każdy wynik możesz z niej usunąć."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Czy znajdzie błędy pamięci?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "W trakcie testu zapisuje i odczytuje wzorce, a każda niezgodność jest zgłoszona. Czysty wynik to dobry znak. Przy prawdziwym podejrzeniu zostaw na noc MemTest86."
+      }
+    }
+  ]
+}
+    </script>
+</head>
+<body class="page-feature">
+    <!-- HEADER:START (written by scripts/site_header.py, do not edit here) -->
+    <header class="hdr" id="siteHeader" data-p="pcw">
+        <div class="hdr__bar">
+            <div class="hdr__brand">
+                <span class="hdr__mark" aria-hidden="true"></span>
+                <div class="hdr__names"><div class="hdr__l1"><a href="/" aria-label="HCK Labs / PC Workman, strona główna">HCK<i class="hdr__us"> </i>Labs<span class="hdr__sl">/</span>PC Workman</a></div><a class="hdr__l2" href="/features/index_pl.html"><b>/</b>funkcje</a></div>
+            </div>
+            <a class="hdr__cta" href="/download/index_pl.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M12 3v11m-4.6-4.4L12 14.2l4.6-4.6"/><path d="M4 20.2h16"/></svg><span><strong>Pobierz</strong><small>za darmo, bez konta</small></span></a>
+            <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="hdrMenu" aria-label="Otwórz menu" data-open="Otwórz menu" data-close="Zamknij menu"><span></span></button>
+            <div class="hdr__menu" id="hdrMenu">
+                <nav class="hdr__nav" aria-label="Nawigacja główna"><div class="hdr__pair"><a href="/features/index_pl.html" aria-current="page">Funkcje</a><a href="/roadmap/index_pl.html">Roadmapa</a></div><div class="hdr__pair"><a href="/blog/index_pl.html" data-b="blog">Artykuły</a><a href="/guides/index_pl.html" data-b="guides">Poradniki</a></div><div class="hdr__pair"><a href="/SECURITY_report_pl.html">Bezpieczeństwo</a><a href="/privacy.html">Prywatność</a></div><div class="hdr__pair"><a href="/blog/profile_pl.html" data-b="me"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="19" height="19" alt="">O mnie</a><a href="/hck-labs/index_pl.html" data-b="hck">HCK Labs</a></div><div class="hdr__pair is-extra"><a href="/alternatives/index_pl.html" data-b="alternatives">Porównaj</a><a href="/trust/index_pl.html" data-b="trust">Zaufanie</a></div></nav>
+                <nav class="hdr__apps" aria-label="Projekty HCK Labs"><a class="hdr__app" href="/" aria-current="true"><svg class="i-bar" viewBox="0 0 24 24" aria-hidden="true"><rect class="b1" x="2.5" y="10" width="5" height="11.5" rx="1.6"/><rect class="b2" x="9.5" y="5.5" width="5" height="16" rx="1.6"/><rect class="b3" x="16.5" y="2.5" width="5" height="19" rx="1.6"/></svg><span><strong>PC Workman</strong><small>Darmowy monitor Windows</small></span></a><a class="hdr__app" href="/central/index_pl.html"><svg class="i-room" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="1" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="13.6" width="6.2" height="6.4" rx="1.6"/></svg><span><strong>Central</strong><small>Dla firm, w budowie</small></span></a><a class="hdr__app" href="/hck-labs/scaling-laws/index_pl.html"><svg class="i-law" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5C11 20 16.5 14.5 20.6 4.4"/><circle cx="2.8" cy="20.4" r="2"/><circle cx="13" cy="15.9" r="2"/><circle cx="20.8" cy="4" r="2.5"/></svg><span><strong>Scaling Laws</strong><small>Gra o laboratorium AI</small></span></a></nav>
+                <div class="hdr__lang" role="group" aria-label="Język"><a href="/features/benchmark/index_pl.html" data-lang="pl" lang="pl" hreflang="pl" class="active" aria-current="true">PL</a><a href="/features/benchmark/" data-lang="en" lang="en" hreflang="en">EN</a></div>
+            </div>
+        </div>
+        <nav class="hdr__ctx" aria-label="W tym dziale"><div><a href="/features/pc-workman-2-0/index_pl.html">Nowe w 2.0.0</a><a href="/features/can-i-run-it/index_pl.html">Czy pójdzie gra</a><a href="/features/hck-gpt/index_pl.html">hck_GPT</a><a href="/features/overlay/index_pl.html">Nakładka w grze</a><a href="/features/learning/index_pl.html">Centrum nauki</a><a href="/features/startup-manager/index_pl.html">Autostart</a><a href="/features/services-manager/index_pl.html">Usługi</a><a href="/features/turbo/index_pl.html">TURBO</a><a href="/features/health-report/index_pl.html">Raport zdrowia</a><a href="/features/fan-dashboard/index_pl.html">Wentylatory</a><a href="/alternatives/index_pl.html">Porównaj z innymi</a></div></nav>
+    </header>
+    <!-- HEADER:END -->
+
+    <section class="hero">
+        <span class="day-badge">Funkcja &middot; Wydajność</span>
+        <h1>Benchmark, który porównuje komputer z nim samym</h1>
+        <p class="tagline">Wynik obcego komputera mówi o Twoim niewiele. Twój własny wynik sprzed miesiąca mówi, czy coś zmienił nowy sterownik, nowe chłodzenie albo rok kurzu. Tylko takie porównanie tu znajdziesz.</p>
+        <p class="ft-get"><a href="/download/index_pl.html">Pobierz za darmo</a><span>Windows 10 i 11, bez konta</span></p>
+    </section>
+
+    <main class="article">
+        <div class="meta">
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Aktualizacja 2026-12-22</span><span>&middot;</span><span>PC Workman 2.0.0</span>
+        </div>
+
+        <div class="ft-facts">
+            <div class="ft-fact"><b>4</b><span>części do sprawdzenia: procesor, pamięć, karta, dysk</span></div>
+            <div class="ft-fact"><b>3 min</b><span>to polecany czas</span></div>
+            <div class="ft-fact"><b>3%</b><span>poniżej tego różnica to zwykły szum</span></div>
+            <div class="ft-fact"><b>0</b><span>wyników wysłanych gdziekolwiek</span></div>
+        </div>
+
+        <figure class="ft-shot"><img src="/assets/images/features/benchmark/benchmark-pl-1104.webp" width="1104" height="664" alt="Strona Benchmark po trzyminutowym teście: ogólnie 965 punktów, procesor 996, pamięć 907, karta 996. Werdykt: 3% poniżej zwykłego wyniku tego komputera, procesor i karta trzymają na ciepło 97% i 99% szybkości, pamięć sprawdzona wzorcami, bez błędów. Niżej temperatura w czasie testu i lista wcześniejszych wyników." fetchpriority="high"><figcaption>Mój własny komputer. Pamięć straciła 8% od ostatniego razu i strona mówi o tym wprost.</figcaption></figure>
+
+        <div class="toc">
+            <b>Na tej stronie</b>
+            <ol>
+                <li><a href="#why">Na co odpowiada</a></li>
+                <li><a href="#fair">Dlaczego punkty są uczciwe</a></li>
+                <li><a href="#safe">Sam się zatrzyma</a></li>
+                <li><a href="#others">3DMark, Cinebench, Superposition</a></li>
+                <li><a href="#faq">Pytania</a></li>
+            </ol>
+        </div>
+
+        <h2 id="why">Na co odpowiada</h2>
+        <p>Coś zmieniłeś. Pomogło? Zrób test przed i po, a strona postawi oba wyniki obok siebie, razem z tym, co między nimi było na komputerze inne:</p><ul><li>szybkość, z jaką pracuje pamięć, więc widać, ile dał XMP;</li><li>sterownik karty graficznej;</li><li>plan zasilania;</li><li>wersja Windows.</li></ul><p>Zmiana poniżej 3% jest nazwana po imieniu: szum. O tyle dwa testy różnią się bez żadnego powodu.</p>
+
+        <h2 id="fair">Dlaczego punkty są uczciwe</h2>
+        <ul><li><b>Zawsze ten sam pomiar.</b> Punkty pochodzą z tych samych krótkich okien, niezależnie od tego, czy wybierzesz 1 minutę, czy 15. Reszta czasu trzyma części przy pracy i sprawdza, ile szybkości zostaje, gdy wszystko jest ciepłe.</li><li><b>Tło jest zauważone.</b> Gdy pracowała gra albo inny program, wynik o tym mówi i nigdy nie służy do porównań.</li><li><b>Jedna skala.</b> 1000 punktów to mniej więcej tyle, ile daje komputer, na którym powstał PC Workman. Między dwoma komputerami ta liczba nic nie znaczy i strona mówi to wprost.</li></ul>
+
+        <h2 id="safe">Sam się zatrzyma</h2>
+        <p>Test kończy się przy 95 °C na procesorze albo 90 °C na karcie. Na komputerze bez czujnika procesora pilnuje zegara, bo zbyt gorący procesor zwalnia. Możesz go przerwać w każdej chwili. Nie zapisuje zegarów, napięć ani limitów mocy, a hck_GPT potrafi o nim opowiedzieć, ale nigdy sam go nie włączy.</p><p>Minuty testu nie liczą się do tego, czego PC Workman się uczy, więc ciężka próba nie stanie się „normą” tego komputera.</p>
+
+        <h2 id="others">3DMark, Cinebench, Superposition</h2>
+        <p>W jednym są lepsze: porównają Twoją część z tysiącami takich samych i dużo głębiej sprawdzą kartę. Gdy tego potrzebujesz, strona sama tam odsyła. Ten benchmark jest od innego pytania: czy mój komputer jest tak szybki, jak był?</p>
+
+        <h2 id="faq">Pytania</h2>
+        <div class="ft-faq">
+            <details open>
+                <summary>Jak długi test wybrać?</summary>
+                <p>Trzy minuty na zwykły wynik. 10 albo 15, gdy chcesz wiedzieć, czy chłodzenie nadąża.</p>
+            </details>
+            <details>
+                <summary>Czy mogę porównać punkty z kolegą?</summary>
+                <p>Lepiej nie. Te punkty powstały po to, żeby porównać jeden komputer z nim samym. Do dwóch użyj 3DMarka albo Cinebencha.</p>
+            </details>
+            <details>
+                <summary>Czy wynik jest gdzieś wysyłany?</summary>
+                <p>Nie. Zostaje na liście na Twoim komputerze i każdy wynik możesz z niej usunąć.</p>
+            </details>
+            <details>
+                <summary>Czy znajdzie błędy pamięci?</summary>
+                <p>W trakcie testu zapisuje i odczytuje wzorce, a każda niezgodność jest zgłoszona. Czysty wynik to dobry znak. Przy prawdziwym podejrzeniu zostaw na noc MemTest86.</p>
+            </details>
+        </div>
+
+        <h2 id="open">Jak otworzyć</h2>
+        <p>W PC Workmanie 2.0.0: Benchmark na pasku z lewej albo przycisk Benchmark w Mój PC.</p>
+        <div class="ft-open">
+            <a class="btn" href="/download/index_pl.html">Pobierz PC Workman</a>
+            <a class="btn ghost" href="/features/index_pl.html">Wszystkie funkcje</a>
+        </div>
+
+        <nav class="guide-related" aria-label="Czytaj dalej">
+            <h2>Powiązane</h2>
+            <ul>
+                <li><a href="/features/stability-tests/index_pl.html">Czy komputer jest stabilny</a></li>
+                <li><a href="/features/overclock/index_pl.html">Overclock Headroom Lab</a></li>
+                <li><a href="/features/whats-changed/index_pl.html">Co się zmieniło od wczoraj</a></li>
+                <li><a href="/features/pc-workman-2-0/index_pl.html">Wszystkie nowości 2.0.0</a></li>
+            </ul>
+        </nav>
+
+        <div class="author-card">
+            <a class="avatar-link" href="/blog/profile_pl.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="/blog/profile_pl.html">Marcin Firmuga</a></h4>
+                <div class="role">Twórca PC Workman &middot; HCK_Labs</div>
+                <p>Nie muszę wiedzieć, że ktoś ma szybszy komputer. Muszę wiedzieć, czy mój nie zwolnił.</p>
+                <div class="author-links">
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                    <a class="support" href="https://linktr.ee/marcin_firmuga" target="_blank" rel="me noopener">Linktree</a>
+                </div>
+            </div>
+        </div>
+
+        <p class="ft-since"><b>Część PC Workman 2.0.0</b> &middot; strona zaktualizowana 2026-12-22 &middot; Windows 10 i 11</p>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="/features/index_pl.html">Funkcje</a> &middot; <a href="/guides/index_pl.html">Poradniki</a> &middot; <a href="/">PC Workman</a> &middot; <a href="/download/index_pl.html">Pobierz</a></p>
+    </footer>
+
+    <script src="/assets/js/site-header.js?v=20261212" defer></script>
+</body>
+</html>

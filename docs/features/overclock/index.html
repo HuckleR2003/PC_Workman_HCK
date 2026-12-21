@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/features/overclock/overclock-en-1095.webp">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-11-21T00:00:00+01:00">
-    <meta property="article:modified_time" content="2026-12-13T00:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-22T00:00:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -46,7 +46,7 @@
   "description": "What PC Workman's read-only Overclock Headroom Lab measures, how it decides between a thermal limit, a power limit and headroom, and why it never changes a setting.",
   "url": "https://pcworkman.dev/features/overclock/",
   "datePublished": "2026-11-21T00:00:00+01:00",
-  "dateModified": "2026-12-13T00:00:00+01:00",
+  "dateModified": "2026-12-22T00:00:00+01:00",
   "inLanguage": "en",
   "isAccessibleForFree": true,
   "image": "https://pcworkman.dev/assets/images/features/overclock/overclock-en-1095.webp",
@@ -59,7 +59,7 @@
     "name": "PC Workman",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Windows 10, Windows 11",
-    "softwareVersion": "1.9.8",
+    "softwareVersion": "2.0.0",
     "offers": {
       "@type": "Offer",
       "price": "0",
@@ -176,7 +176,7 @@
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Updated 2026-12-13</span><span>&middot;</span><span>PC Workman 1.9.3</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Updated 2026-12-22</span><span>&middot;</span><span>PC Workman 2.0.0</span>
         </div>
 
         <div class="ft-facts">
@@ -188,14 +188,14 @@
 
         <figure class="ft-shot wide">
             <picture>
-                <source type="image/webp" srcset="/assets/images/features/overclock/overclock-en-600.webp 600w, /assets/images/features/overclock/overclock-en-1095.webp 1095w" sizes="(min-width: 1000px) 1000px, 100vw">
-                <img src="/assets/images/features/overclock/overclock-en-1095.webp" width="1095" height="317" alt="Overclock Headroom Lab while a game runs: limiting factor Headroom available. CPU clock 4380 of 4400 MHz, power 58 of 117 W, 71 of 95 °C, load 46%, Vcore 1.212 V. GPU load 97%, power 112 of 130 W, 68 of 83 °C, VRAM 71%, core clock 1867 MHz, memory clock 7001 MHz." fetchpriority="high">
+                <source type="image/webp" srcset="/assets/images/features/overclock/overclock-v2-en-600.webp 600w, /assets/images/features/overclock/overclock-v2-en-1104.webp 1104w" sizes="(min-width: 1000px) 1000px, 100vw">
+                <img src="/assets/images/features/overclock/overclock-v2-en-1104.webp" width="1104" height="664" alt="Overclock page: limiting factor, there is room to spare. What you can change: processor locked, memory XMP 2133 to 3200 MHz, graphics card power 100 to 130 W. Gauges of the processor and the RTX 3050 with load, power, temperature and memory. Where to start: turn XMP on, check it on numbers. Below, the clock map." fetchpriority="high">
             </picture>
-            <figcaption>What holds the clocks back, read-only (demo values of a game session).</figcaption>
+            <figcaption>What holds the clocks, what you can change here, and where to start. Read only.</figcaption>
         </figure>
 
         <!-- V2:START (scripts/feature_v2.py) -->
-        <aside class="ft-v2"><b class="h">READY IN 2.0.0, COMING SOON</b><p>The reason a clock is held back is now also in DeepMonitor, live: power, heat, or nothing. And after a game, <a href="/features/game-verdict/">the verdict</a> says whether heat slowed the card or the processor while you played.</p><p class="more"><a href="/features/pc-workman-2-0/">Everything new in 2.0.0 &rarr;</a> <span class="ft-now">The version to download today is 1.9.8.</span></p></aside>
+        <aside class="ft-v2"><b class="h">NEW IN 2.0.0</b><p>A <b>clock map</b> made from your real use: how fast the processor or the card runs at each power, the way the curve in MSI Afterburner looks, but measured on your PC. The page also says what you can change here at all (locked processor, XMP, power range of the card), and <b>Before and after</b> compares a minute of a game on both sides of a change. Still read only: PC Workman never writes clocks or voltages.</p><p class="more"><a href="/features/pc-workman-2-0/">Everything new in 2.0.0 &rarr;</a></p></aside>
         <!-- V2:END -->
 
         <div class="toc">
@@ -204,6 +204,7 @@
                 <li><a href="#measure">What it measures</a></li>
                 <li><a href="#verdict">One verdict</a></li>
                 <li><a href="#why">Why read only</a></li>
+                <li><a href="#v2">The clock map</a></li>
                 <li><a href="#faq">Questions</a></li>
                 <li><a href="#open">How to open it</a></li>
             </ol>
@@ -231,6 +232,11 @@
             explains, and leaves the changes to the tools built for them. With RTSS running, a corner shows live FPS
             next to the power draw, so you see efficiency, not only speed.
         </p>
+
+        <!-- V2:START (scripts/feature_v2.py) -->
+        <h2 id="v2">The clock map <span class="ft-chip">2.0.0</span></h2>
+        <p>Every minute of real work adds a point: how much power the part took and how fast it ran. After a few evenings the points draw a curve.</p><figure class="ft-shot"><img src="/assets/images/features/overclock/clock-map-en-1082.webp" width="1082" height="316" loading="lazy" alt="Clock map of an RTX 3050: a green cloud from 12 W to 130 W rising to about 1958 MHz, a white line for the usual clock and a red dot for now. On the right: 1958 MHz is the most usual place, 1988 MHz the highest clock held for a minute, and 3% of the time under load was decided by the power limit."><figcaption>My RTX 3050 after 9 hours of load. Brighter means it works there more often.</figcaption></figure><ul><li><b>White line:</b> the usual clock at that power.</li><li><b>Dashed line:</b> the power limit of the card. Close to it, more clock needs less voltage or more power.</li><li><b>On the right:</b> how often heat or the power limit made the decision, in percent of the time.</li></ul><p>It is made from this PC only. Two cards with the same name draw two different maps.</p>
+        <!-- V2:END -->
 
         <h2 id="faq">Questions</h2>
         <div class="ft-faq">
@@ -280,7 +286,7 @@
             </div>
         </div>
 
-        <p class="ft-since"><b>Works since PC Workman 1.9.3</b> &middot; page updated 2026-12-13 &middot; Windows 10 and 11</p>
+        <p class="ft-since"><b>Works since PC Workman 1.9.3</b> &middot; page updated 2026-12-22 &middot; Windows 10 and 11</p>
     </main>
 
     <footer class="foot">

@@ -1,0 +1,257 @@
+<!-- Marcin HCK Firmuga -->
+<!-- HCK_Labs -> PC_Workman feature page: whats-changed (en), built by scripts/feature_v2.py -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="description" content="It worked yesterday, today it does not. PC Workman compares the last 24 hours with your PC&#x27;s normal: drivers, Windows, startup, new programs, heat, disk.">
+    <meta name="keywords" content="what changed on my PC, PC suddenly slow since yesterday, PC worked fine yesterday, new startup program, PC hotter than usual, what was installed recently Windows">
+    <meta name="author" content="Marcin Firmuga">
+    <link rel="canonical" href="https://pcworkman.dev/features/whats-changed/">
+    <link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/whats-changed/">
+    <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/features/whats-changed/index_pl">
+    <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/features/whats-changed/">
+    <meta property="og:title" content="What changed on my PC since yesterday?">
+    <meta property="og:description" content="It worked yesterday, today it does not. PC Workman compares the last 24 hours with your PC&#x27;s normal: drivers, Windows, startup, new programs, heat, disk.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://pcworkman.dev/features/whats-changed/">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="pl_PL">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/features/whats-changed/whats-changed-en-1079.webp">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="article:published_time" content="2026-12-22T00:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-22T00:00:00+01:00">
+    <meta property="article:author" content="Marcin Firmuga">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+
+    <title>What Changed on My PC Since Yesterday?</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/blog/series.css">
+    <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
+    <link rel="stylesheet" href="/assets/css/feature.css?v=20261212">
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "What changed on my PC since yesterday?",
+  "description": "It worked yesterday, today it does not. PC Workman compares the last 24 hours with your PC's normal: drivers, Windows, startup, new programs, heat, disk.",
+  "url": "https://pcworkman.dev/features/whats-changed/",
+  "datePublished": "2026-12-22T00:00:00+01:00",
+  "dateModified": "2026-12-22T00:00:00+01:00",
+  "inLanguage": "en",
+  "isAccessibleForFree": true,
+  "image": "https://pcworkman.dev/assets/images/features/whats-changed/whats-changed-en-1079.webp",
+  "about": {
+    "@type": "SoftwareApplication",
+    "@id": "https://pcworkman.dev/#software",
+    "name": "PC Workman",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Windows 10, Windows 11",
+    "softwareVersion": "2.0.0",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "downloadUrl": "https://pcworkman.dev/download/"
+  },
+  "author": {
+    "@type": "Person",
+    "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+    "name": "Marcin Firmuga",
+    "url": "https://pcworkman.dev/hck-labs/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://pcworkman.dev/hck-labs/#organization",
+    "name": "HCK Labs",
+    "url": "https://pcworkman.dev/hck-labs/"
+  }
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "PC Workman",
+      "item": "https://pcworkman.dev/index_en"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Features",
+      "item": "https://pcworkman.dev/features/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "What changed since yesterday",
+      "item": "https://pcworkman.dev/features/whats-changed/"
+    }
+  ]
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Can it tell me what broke my PC?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It gives you the short list of what is different, and that is where a repair starts. A change on the list is a hint, not proof."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I look further back?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Ask \"what changed in performance\", or open Activity Memory and look at an earlier day."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does it need the internet?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. It compares records kept on your PC."
+      }
+    }
+  ]
+}
+    </script>
+</head>
+<body class="page-feature">
+    <!-- HEADER:START (written by scripts/site_header.py, do not edit here) -->
+    <header class="hdr" id="siteHeader" data-p="pcw">
+        <div class="hdr__bar">
+            <div class="hdr__brand">
+                <span class="hdr__mark" aria-hidden="true"></span>
+                <div class="hdr__names"><div class="hdr__l1"><a href="/index_en.html" aria-label="HCK Labs / PC Workman, home page">HCK<i class="hdr__us"> </i>Labs<span class="hdr__sl">/</span>PC Workman</a></div><a class="hdr__l2" href="/features/"><b>/</b>features</a></div>
+            </div>
+            <a class="hdr__cta" href="/download/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M12 3v11m-4.6-4.4L12 14.2l4.6-4.6"/><path d="M4 20.2h16"/></svg><span><strong>Download</strong><small>free, no account</small></span></a>
+            <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="hdrMenu" aria-label="Open the menu" data-open="Open the menu" data-close="Close the menu"><span></span></button>
+            <div class="hdr__menu" id="hdrMenu">
+                <nav class="hdr__nav" aria-label="Primary navigation"><div class="hdr__pair"><a href="/features/" aria-current="page">Features</a><a href="/roadmap/">Roadmap</a></div><div class="hdr__pair"><a href="/blog/" data-b="blog">Articles</a><a href="/guides/" data-b="guides">Guides</a></div><div class="hdr__pair"><a href="/SECURITY_report.html">Security</a><a href="/privacy_en.html">Privacy</a></div><div class="hdr__pair"><a href="/blog/profile.html" data-b="me"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="19" height="19" alt="">About me</a><a href="/hck-labs/" data-b="hck">HCK Labs</a></div><div class="hdr__pair is-extra"><a href="/alternatives/" data-b="alternatives">Compare</a><a href="/trust/" data-b="trust">Trust</a></div></nav>
+                <nav class="hdr__apps" aria-label="HCK Labs projects"><a class="hdr__app" href="/index_en.html" aria-current="true"><svg class="i-bar" viewBox="0 0 24 24" aria-hidden="true"><rect class="b1" x="2.5" y="10" width="5" height="11.5" rx="1.6"/><rect class="b2" x="9.5" y="5.5" width="5" height="16" rx="1.6"/><rect class="b3" x="16.5" y="2.5" width="5" height="19" rx="1.6"/></svg><span><strong>PC Workman</strong><small>Free Windows monitor</small></span></a><a class="hdr__app" href="/central/"><svg class="i-room" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="1" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="13.6" width="6.2" height="6.4" rx="1.6"/></svg><span><strong>Central</strong><small>For offices, in the works</small></span></a><a class="hdr__app" href="/hck-labs/scaling-laws/"><svg class="i-law" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5C11 20 16.5 14.5 20.6 4.4"/><circle cx="2.8" cy="20.4" r="2"/><circle cx="13" cy="15.9" r="2"/><circle cx="20.8" cy="4" r="2.5"/></svg><span><strong>Scaling Laws</strong><small>AI lab tycoon game</small></span></a></nav>
+                <div class="hdr__lang" role="group" aria-label="Language"><a href="/features/whats-changed/index_pl.html" data-lang="pl" lang="pl" hreflang="pl">PL</a><a href="/features/whats-changed/" data-lang="en" lang="en" hreflang="en" class="active" aria-current="true">EN</a></div>
+            </div>
+        </div>
+        <nav class="hdr__ctx" aria-label="In this section"><div><a href="/features/pc-workman-2-0/">New in 2.0.0</a><a href="/features/can-i-run-it/">Can I run it</a><a href="/features/hck-gpt/">hck_GPT</a><a href="/features/overlay/">In-game overlay</a><a href="/features/learning/">Learning centre</a><a href="/features/startup-manager/">Startup manager</a><a href="/features/services-manager/">Services</a><a href="/features/turbo/">TURBO</a><a href="/features/health-report/">Health report</a><a href="/features/fan-dashboard/">Fan dashboard</a><a href="/alternatives/">Compare with others</a></div></nav>
+    </header>
+    <!-- HEADER:END -->
+
+    <section class="hero">
+        <span class="day-badge">Feature &middot; Diagnosis</span>
+        <h1>What changed on my PC since yesterday?</h1>
+        <p class="tagline">The first question of every repair is "what did you change?", and the honest answer is often "nothing". Now the PC can answer it itself.</p>
+        <p class="ft-get"><a href="/download/">Download free</a><span>Windows 10 and 11, no account</span></p>
+    </section>
+
+    <main class="article">
+        <div class="meta">
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Updated 2026-12-22</span><span>&middot;</span><span>PC Workman 2.0.0</span>
+        </div>
+
+        <div class="ft-facts">
+            <div class="ft-fact"><b>24 h</b><span>looked at in one answer</span></div>
+            <div class="ft-fact"><b>14</b><span>days before them are this PC's normal</span></div>
+            <div class="ft-fact"><b>9</b><span>kinds of change it looks for</span></div>
+            <div class="ft-fact"><b>1</b><span>question to ask</span></div>
+        </div>
+
+        <figure class="ft-shot"><img src="/assets/images/features/whats-changed/whats-changed-en-1079.webp" width="1079" height="217" alt="hck_GPT asked what changed since yesterday, against this PC&#x27;s own normal: graphics card in games 74 °C, usually 67 °C. New in startup: Discord. Installed: OBS Studio. Drive C 38 GB less, 61 GB left. A different, heavier game also runs warmer." fetchpriority="high"><figcaption>One question, one screen (demo data).</figcaption></figure>
+
+        <div class="toc">
+            <b>On this page</b>
+            <ol>
+                <li><a href="#looks">What it looks for</a></li>
+                <li><a href="#same">Work against the same work</a></li>
+                <li><a href="#nothing">When nothing changed</a></li>
+                <li><a href="#faq">Questions</a></li>
+            </ol>
+        </div>
+
+        <h2 id="looks">What it looks for</h2>
+        <ul><li><b>A sudden shutdown</b> since yesterday. <a href="/features/why-it-turned-off/">Why it turned off</a> has its own page.</li><li><b>A warmer graphics card</b> at the same kind of work, by 4 °C or more.</li><li><b>More memory or processor in use</b> at the same kind of work, by 10 points or more.</li><li><b>A new version</b> of Windows or of the graphics driver, or Memory Integrity switched.</li><li><b>A new program in startup,</b> a newly installed one, and one seen here for the first time.</li><li><b>A program that runs every day</b> and today does not.</li><li><b>5 GB or more</b> of difference in free space on a drive.</li></ul>
+
+        <h2 id="same">Work against the same work</h2>
+        <p>"Warmer than yesterday" means nothing if yesterday was e-mail and today is a game. That is why games are compared with games, and quiet hours with quiet hours, over the two weeks before. A heavier game can still be the reason, and then the answer says that too.</p>
+
+        <h2 id="nothing">When nothing changed</h2>
+        <p>Then it says so, and lists what was checked, so you know the quiet is real. With too little recorded, for example on the first day, it tells you that instead of guessing.</p>
+
+        <h2 id="faq">Questions</h2>
+        <div class="ft-faq">
+            <details open>
+                <summary>Can it tell me what broke my PC?</summary>
+                <p>It gives you the short list of what is different, and that is where a repair starts. A change on the list is a hint, not proof.</p>
+            </details>
+            <details>
+                <summary>Can I look further back?</summary>
+                <p>Yes. Ask "what changed in performance", or open Activity Memory and look at an earlier day.</p>
+            </details>
+            <details>
+                <summary>Does it need the internet?</summary>
+                <p>No. It compares records kept on your PC.</p>
+            </details>
+        </div>
+
+        <h2 id="open">How to open it</h2>
+        <p>In PC Workman 2.0.0: ask hck_GPT "what changed since yesterday".</p>
+        <div class="ft-open">
+            <a class="btn" href="/download/">Download PC Workman</a>
+            <a class="btn ghost" href="/features/">All features</a>
+        </div>
+
+        <nav class="guide-related" aria-label="Keep reading">
+            <h2>Related</h2>
+            <ul>
+                <li><a href="/features/why-it-turned-off/">Why did it turn off</a></li>
+                <li><a href="/features/time-travel/">Activity Memory</a></li>
+                <li><a href="/features/learning/">Monitoring & Learning</a></li>
+                <li><a href="/features/pc-workman-2-0/">Everything new in 2.0.0</a></li>
+            </ul>
+        </nav>
+
+        <div class="author-card">
+            <a class="avatar-link" href="/blog/profile.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="/blog/profile.html">Marcin Firmuga</a></h4>
+                <div class="role">Developer of PC Workman &middot; HCK_Labs</div>
+                <p>A PC cannot tell you about yesterday unless somebody wrote yesterday down. So PC Workman writes it down.</p>
+                <div class="author-links">
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                    <a class="support" href="https://linktr.ee/marcin_firmuga" target="_blank" rel="me noopener">Linktree</a>
+                </div>
+            </div>
+        </div>
+
+        <p class="ft-since"><b>Part of PC Workman 2.0.0</b> &middot; page updated 2026-12-22 &middot; Windows 10 and 11</p>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="/features/">Features</a> &middot; <a href="/guides/">Guides</a> &middot; <a href="/index_en.html">PC Workman</a> &middot; <a href="/download/">Download</a></p>
+    </footer>
+
+    <script src="/assets/js/site-header.js?v=20261212" defer></script>
+</body>
+</html>

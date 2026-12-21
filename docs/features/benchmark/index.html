@@ -1,0 +1,273 @@
+<!-- Marcin HCK Firmuga -->
+<!-- HCK_Labs -> PC_Workman feature page: benchmark (en), built by scripts/feature_v2.py -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="description" content="Free PC benchmark for Windows: processor, memory, graphics card and drive. It tells you what changed since last time and why. No ranking, nothing sent.">
+    <meta name="keywords" content="free PC benchmark Windows, compare benchmark before and after, did my driver make my PC slower, CPU GPU RAM benchmark, benchmark without ranking, test XMP difference">
+    <meta name="author" content="Marcin Firmuga">
+    <link rel="canonical" href="https://pcworkman.dev/features/benchmark/">
+    <link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/benchmark/">
+    <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/features/benchmark/index_pl">
+    <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/features/benchmark/">
+    <meta property="og:title" content="A benchmark of your PC against itself">
+    <meta property="og:description" content="Free PC benchmark for Windows: processor, memory, graphics card and drive. It tells you what changed since last time and why. No ranking, nothing sent.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://pcworkman.dev/features/benchmark/">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="pl_PL">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/features/benchmark/benchmark-en-1104.webp">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="article:published_time" content="2026-12-22T00:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-22T00:00:00+01:00">
+    <meta property="article:author" content="Marcin Firmuga">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+
+    <title>PC Benchmark That Compares Your PC With Itself</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/blog/series.css">
+    <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
+    <link rel="stylesheet" href="/assets/css/feature.css?v=20261212">
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "A benchmark of your PC against itself",
+  "description": "Free PC benchmark for Windows: processor, memory, graphics card and drive. It tells you what changed since last time and why. No ranking, nothing sent.",
+  "url": "https://pcworkman.dev/features/benchmark/",
+  "datePublished": "2026-12-22T00:00:00+01:00",
+  "dateModified": "2026-12-22T00:00:00+01:00",
+  "inLanguage": "en",
+  "isAccessibleForFree": true,
+  "image": "https://pcworkman.dev/assets/images/features/benchmark/benchmark-en-1104.webp",
+  "about": {
+    "@type": "SoftwareApplication",
+    "@id": "https://pcworkman.dev/#software",
+    "name": "PC Workman",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Windows 10, Windows 11",
+    "softwareVersion": "2.0.0",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "downloadUrl": "https://pcworkman.dev/download/"
+  },
+  "author": {
+    "@type": "Person",
+    "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+    "name": "Marcin Firmuga",
+    "url": "https://pcworkman.dev/hck-labs/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://pcworkman.dev/hck-labs/#organization",
+    "name": "HCK Labs",
+    "url": "https://pcworkman.dev/hck-labs/"
+  }
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "PC Workman",
+      "item": "https://pcworkman.dev/index_en"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Features",
+      "item": "https://pcworkman.dev/features/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Benchmark",
+      "item": "https://pcworkman.dev/features/benchmark/"
+    }
+  ]
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How long should I run it?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Three minutes for a normal result. Take 10 or 15 when you want to know whether the cooling keeps up."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I compare my points with a friend's?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Better not. The points were made to compare one PC with itself. For two computers use 3DMark or Cinebench."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is the result uploaded?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. It stays in a list on your PC, and you can remove any result from it."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does it find memory errors?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It writes and reads patterns while the test runs, and any mismatch is reported. A clean run is a good sign. For a real suspicion leave MemTest86 running overnight."
+      }
+    }
+  ]
+}
+    </script>
+</head>
+<body class="page-feature">
+    <!-- HEADER:START (written by scripts/site_header.py, do not edit here) -->
+    <header class="hdr" id="siteHeader" data-p="pcw">
+        <div class="hdr__bar">
+            <div class="hdr__brand">
+                <span class="hdr__mark" aria-hidden="true"></span>
+                <div class="hdr__names"><div class="hdr__l1"><a href="/index_en.html" aria-label="HCK Labs / PC Workman, home page">HCK<i class="hdr__us"> </i>Labs<span class="hdr__sl">/</span>PC Workman</a></div><a class="hdr__l2" href="/features/"><b>/</b>features</a></div>
+            </div>
+            <a class="hdr__cta" href="/download/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M12 3v11m-4.6-4.4L12 14.2l4.6-4.6"/><path d="M4 20.2h16"/></svg><span><strong>Download</strong><small>free, no account</small></span></a>
+            <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="hdrMenu" aria-label="Open the menu" data-open="Open the menu" data-close="Close the menu"><span></span></button>
+            <div class="hdr__menu" id="hdrMenu">
+                <nav class="hdr__nav" aria-label="Primary navigation"><div class="hdr__pair"><a href="/features/" aria-current="page">Features</a><a href="/roadmap/">Roadmap</a></div><div class="hdr__pair"><a href="/blog/" data-b="blog">Articles</a><a href="/guides/" data-b="guides">Guides</a></div><div class="hdr__pair"><a href="/SECURITY_report.html">Security</a><a href="/privacy_en.html">Privacy</a></div><div class="hdr__pair"><a href="/blog/profile.html" data-b="me"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="19" height="19" alt="">About me</a><a href="/hck-labs/" data-b="hck">HCK Labs</a></div><div class="hdr__pair is-extra"><a href="/alternatives/" data-b="alternatives">Compare</a><a href="/trust/" data-b="trust">Trust</a></div></nav>
+                <nav class="hdr__apps" aria-label="HCK Labs projects"><a class="hdr__app" href="/index_en.html" aria-current="true"><svg class="i-bar" viewBox="0 0 24 24" aria-hidden="true"><rect class="b1" x="2.5" y="10" width="5" height="11.5" rx="1.6"/><rect class="b2" x="9.5" y="5.5" width="5" height="16" rx="1.6"/><rect class="b3" x="16.5" y="2.5" width="5" height="19" rx="1.6"/></svg><span><strong>PC Workman</strong><small>Free Windows monitor</small></span></a><a class="hdr__app" href="/central/"><svg class="i-room" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="1" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="13.6" width="6.2" height="6.4" rx="1.6"/></svg><span><strong>Central</strong><small>For offices, in the works</small></span></a><a class="hdr__app" href="/hck-labs/scaling-laws/"><svg class="i-law" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5C11 20 16.5 14.5 20.6 4.4"/><circle cx="2.8" cy="20.4" r="2"/><circle cx="13" cy="15.9" r="2"/><circle cx="20.8" cy="4" r="2.5"/></svg><span><strong>Scaling Laws</strong><small>AI lab tycoon game</small></span></a></nav>
+                <div class="hdr__lang" role="group" aria-label="Language"><a href="/features/benchmark/index_pl.html" data-lang="pl" lang="pl" hreflang="pl">PL</a><a href="/features/benchmark/" data-lang="en" lang="en" hreflang="en" class="active" aria-current="true">EN</a></div>
+            </div>
+        </div>
+        <nav class="hdr__ctx" aria-label="In this section"><div><a href="/features/pc-workman-2-0/">New in 2.0.0</a><a href="/features/can-i-run-it/">Can I run it</a><a href="/features/hck-gpt/">hck_GPT</a><a href="/features/overlay/">In-game overlay</a><a href="/features/learning/">Learning centre</a><a href="/features/startup-manager/">Startup manager</a><a href="/features/services-manager/">Services</a><a href="/features/turbo/">TURBO</a><a href="/features/health-report/">Health report</a><a href="/features/fan-dashboard/">Fan dashboard</a><a href="/alternatives/">Compare with others</a></div></nav>
+    </header>
+    <!-- HEADER:END -->
+
+    <section class="hero">
+        <span class="day-badge">Feature &middot; Performance</span>
+        <h1>A benchmark of your PC against itself</h1>
+        <p class="tagline">A stranger's score says little about your PC. Your own score from last month says whether the new driver, the new cooler or a year of dust changed anything. That is the only comparison made here.</p>
+        <p class="ft-get"><a href="/download/">Download free</a><span>Windows 10 and 11, no account</span></p>
+    </section>
+
+    <main class="article">
+        <div class="meta">
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Updated 2026-12-22</span><span>&middot;</span><span>PC Workman 2.0.0</span>
+        </div>
+
+        <div class="ft-facts">
+            <div class="ft-fact"><b>4</b><span>parts to test: processor, memory, graphics, drive</span></div>
+            <div class="ft-fact"><b>3 min</b><span>is the recommended run</span></div>
+            <div class="ft-fact"><b>3%</b><span>below this a difference is called noise</span></div>
+            <div class="ft-fact"><b>0</b><span>results sent anywhere</span></div>
+        </div>
+
+        <figure class="ft-shot"><img src="/assets/images/features/benchmark/benchmark-en-1104.webp" width="1104" height="664" alt="Benchmark page after a three minute run: 965 points overall, processor 996, memory 907, graphics card 996. The verdict: 3% below this PC&#x27;s usual result, the processor and the card keep 97% and 99% of their speed once warm, memory checked with patterns, no errors. Below: temperature during the test and the list of earlier results." fetchpriority="high"><figcaption>My own PC. The memory lost 8% since the last run, and the page says so.</figcaption></figure>
+
+        <div class="toc">
+            <b>On this page</b>
+            <ol>
+                <li><a href="#why">What it answers</a></li>
+                <li><a href="#fair">Why the points are fair</a></li>
+                <li><a href="#safe">It stops by itself</a></li>
+                <li><a href="#others">3DMark, Cinebench, Superposition</a></li>
+                <li><a href="#faq">Questions</a></li>
+            </ol>
+        </div>
+
+        <h2 id="why">What it answers</h2>
+        <p>You changed something. Did it help? Run the test before and after, and the page puts the two results side by side, with what was different on the PC between them:</p><ul><li>the speed your memory runs at, so you see what XMP gave;</li><li>the graphics driver;</li><li>the power plan;</li><li>the version of Windows.</li></ul><p>A change under 3% is called what it is: noise. Two runs differ by that much for no reason.</p>
+
+        <h2 id="fair">Why the points are fair</h2>
+        <ul><li><b>Always the same measurement.</b> The points come from the same short windows, whether you chose 1 minute or 15. The rest of the time keeps the parts at work and checks how much speed is left once everything is warm.</li><li><b>Background noticed.</b> If a game or another program was busy, the result says so and is never used for a comparison.</li><li><b>One scale.</b> 1000 points is about what the PC that PC Workman was built on gives. Between two computers the number means nothing, and the page says that too.</li></ul>
+
+        <h2 id="safe">It stops by itself</h2>
+        <p>The test ends at 95 °C on the processor or 90 °C on the graphics card. On a PC without a processor sensor it watches the clock instead, because a processor that gets too hot slows down. You can stop it at any moment. It never writes clocks, voltages or power limits, and hck_GPT can explain the test but never starts it.</p><p>The minutes of a test are left out of everything PC Workman learns, so a hard run does not become this PC's "normal".</p>
+
+        <h2 id="others">3DMark, Cinebench, Superposition</h2>
+        <p>They are better at one thing: comparing your part with thousands of the same parts, and testing a card much deeper. When you want that, the page sends you to them. This benchmark is for the other question: is my PC as fast as it was?</p>
+
+        <h2 id="faq">Questions</h2>
+        <div class="ft-faq">
+            <details open>
+                <summary>How long should I run it?</summary>
+                <p>Three minutes for a normal result. Take 10 or 15 when you want to know whether the cooling keeps up.</p>
+            </details>
+            <details>
+                <summary>Can I compare my points with a friend's?</summary>
+                <p>Better not. The points were made to compare one PC with itself. For two computers use 3DMark or Cinebench.</p>
+            </details>
+            <details>
+                <summary>Is the result uploaded?</summary>
+                <p>No. It stays in a list on your PC, and you can remove any result from it.</p>
+            </details>
+            <details>
+                <summary>Does it find memory errors?</summary>
+                <p>It writes and reads patterns while the test runs, and any mismatch is reported. A clean run is a good sign. For a real suspicion leave MemTest86 running overnight.</p>
+            </details>
+        </div>
+
+        <h2 id="open">How to open it</h2>
+        <p>In PC Workman 2.0.0: Benchmark in the sidebar, or the Benchmark button in My PC.</p>
+        <div class="ft-open">
+            <a class="btn" href="/download/">Download PC Workman</a>
+            <a class="btn ghost" href="/features/">All features</a>
+        </div>
+
+        <nav class="guide-related" aria-label="Keep reading">
+            <h2>Related</h2>
+            <ul>
+                <li><a href="/features/stability-tests/">Is my PC stable</a></li>
+                <li><a href="/features/overclock/">Overclock Headroom Lab</a></li>
+                <li><a href="/features/whats-changed/">What changed since yesterday</a></li>
+                <li><a href="/features/pc-workman-2-0/">Everything new in 2.0.0</a></li>
+            </ul>
+        </nav>
+
+        <div class="author-card">
+            <a class="avatar-link" href="/blog/profile.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="/blog/profile.html">Marcin Firmuga</a></h4>
+                <div class="role">Developer of PC Workman &middot; HCK_Labs</div>
+                <p>I do not need to know that somebody has a faster PC. I need to know whether mine got slower.</p>
+                <div class="author-links">
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                    <a class="support" href="https://linktr.ee/marcin_firmuga" target="_blank" rel="me noopener">Linktree</a>
+                </div>
+            </div>
+        </div>
+
+        <p class="ft-since"><b>Part of PC Workman 2.0.0</b> &middot; page updated 2026-12-22 &middot; Windows 10 and 11</p>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="/features/">Features</a> &middot; <a href="/guides/">Guides</a> &middot; <a href="/index_en.html">PC Workman</a> &middot; <a href="/download/">Download</a></p>
+    </footer>
+
+    <script src="/assets/js/site-header.js?v=20261212" defer></script>
+</body>
+</html>

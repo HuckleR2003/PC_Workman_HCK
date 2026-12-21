@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://pcworkman.dev/assets/images/features/fan-dashboard/fan-dashboard-en-1200.webp">
     <meta property="og:site_name" content="PC Workman">
     <meta property="article:published_time" content="2026-11-21T00:00:00+01:00">
-    <meta property="article:modified_time" content="2026-12-13T00:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-22T00:00:00+01:00">
     <meta property="article:author" content="Marcin Firmuga">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
@@ -46,7 +46,7 @@
   "description": "How PC Workman's Fan Dashboard plans fan curves and profiles, what it shows live, what it does not do yet, and how it compares with Fan Control and MSI Afterburner.",
   "url": "https://pcworkman.dev/features/fan-dashboard/",
   "datePublished": "2026-11-21T00:00:00+01:00",
-  "dateModified": "2026-12-13T00:00:00+01:00",
+  "dateModified": "2026-12-22T00:00:00+01:00",
   "inLanguage": "en",
   "isAccessibleForFree": true,
   "image": "https://pcworkman.dev/assets/images/features/fan-dashboard/fan-dashboard-en-1200.webp",
@@ -60,7 +60,7 @@
     "name": "PC Workman",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Windows 10, Windows 11",
-    "softwareVersion": "1.9.8",
+    "softwareVersion": "2.0.0",
     "offers": {
       "@type": "Offer",
       "price": "0",
@@ -177,7 +177,7 @@
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Updated 2026-12-13</span><span>&middot;</span><span>PC Workman 1.9.3</span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Updated 2026-12-22</span><span>&middot;</span><span>PC Workman 2.0.0</span>
         </div>
 
         <div class="ft-facts">
@@ -189,14 +189,14 @@
 
         <figure class="ft-shot wide">
             <picture>
-                <source type="image/webp" srcset="/assets/images/features/fan-dashboard/fan-dashboard-en-600.webp 600w, /assets/images/features/fan-dashboard/fan-dashboard-en-1200.webp 1200w" sizes="(min-width: 1000px) 1000px, 100vw">
-                <img src="/assets/images/features/fan-dashboard/fan-dashboard-en-1200.webp" width="1200" height="738" alt="Fan Dashboard: profiles Default, Silent, Performance and hck_GPT AI; fan cards for CPU fan, GPU fan, Fan 1 and Fan 2 showing no sensor; a fan curve from 25% at 25 °C to 90% at 100 °C with a 2160 RPM marker; minimum and maximum fan speed sliders; buttons Apply, Revert, Save Profile, Export, Reset; a note that curves are saved in PC Workman and do not change fan speed yet." fetchpriority="high">
+                <source type="image/webp" srcset="/assets/images/features/fan-dashboard/fan-v2-en-600.webp 600w, /assets/images/features/fan-dashboard/fan-v2-en-1104.webp 1104w" sizes="(min-width: 1000px) 1000px, 100vw">
+                <img src="/assets/images/features/fan-dashboard/fan-v2-en-1104.webp" width="1104" height="664" alt="Fan Dashboard: profiles Default, Silent, Performance and hck_GPT, live temperatures of the processor and the graphics card, one tile per fan, the processor marked as planned and the card as measured, and beside them a large fan curve with five points. A line at the bottom says that the motherboard drives the fans and the curve is a plan." fetchpriority="high">
             </picture>
-            <figcaption>Fan Dashboard on my PC, which reports no fan sensors to Windows: the page says so instead of drawing fake speeds.</figcaption>
+            <figcaption>The fan tiles and the curve side by side. The line at the bottom says who drives the fans.</figcaption>
         </figure>
 
         <!-- V2:START (scripts/feature_v2.py) -->
-        <aside class="ft-v2"><b class="h">READY IN 2.0.0, COMING SOON</b><p>One tile per fan: the temperature it follows, one big number, a 2-minute chart and a line saying where the number comes from, measured or the curve's target. The graphics card shows what its driver reports, including a fan stopped in 0 dB mode. A guide says how to get real fan speeds on your PC, and an old LibreHardwareMonitor with the unsafe WinRing0 driver gets four steps to the newer version. Nothing on this page controls a fan yet.</p><p class="more"><a href="/features/pc-workman-2-0/">Everything new in 2.0.0 &rarr;</a> <span class="ft-now">The version to download today is 1.9.8.</span></p></aside>
+        <aside class="ft-v2"><b class="h">NEW IN 2.0.0</b><p>The curve and the profiles stand side by side, and every fan has a tile: the temperature it follows, one big number, and a line saying whether that number is measured or planned. A graphics card shows what its driver reports, including a fan stopped in 0 dB mode. The curve is a plan, and the motherboard keeps control. There is also an experimental option for one case fan, off by default and not tried on every motherboard: it shows first what it can see, and gives the fan back to the board when you stop.</p><p class="more"><a href="/features/pc-workman-2-0/">Everything new in 2.0.0 &rarr;</a></p></aside>
         <!-- V2:END -->
 
         <div class="toc">
@@ -296,7 +296,7 @@
             </div>
         </div>
 
-        <p class="ft-since"><b>Works since PC Workman 1.9.3</b> &middot; page updated 2026-12-13 &middot; Windows 10 and 11</p>
+        <p class="ft-since"><b>Works since PC Workman 1.9.3</b> &middot; page updated 2026-12-22 &middot; Windows 10 and 11</p>
     </main>
 
     <footer class="foot">
