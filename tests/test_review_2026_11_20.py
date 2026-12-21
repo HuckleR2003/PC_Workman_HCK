@@ -321,8 +321,8 @@ class TestPageTitles(unittest.TestCase):
         with mock.patch.object(pt, "_lang", return_value="pl"):
             self.assertEqual(pt.text("startup_manager"), "Menedżer Autostartu")
             self.assertEqual(pt.text("services_inner"), "Menedżer Usług")
-            self.assertEqual(pt.text("fan_control"), "KONTROLA WENTYLATORÓW")
-            self.assertEqual(pt.title("first_setup")[0], "KONFIGURACJA I STEROWNIKI")
+            self.assertEqual(pt.text("fan_control"), "WENTYLATORY")
+            self.assertEqual(pt.title("first_setup")[0], "STEROWNIKI I START")
         with mock.patch.object(pt, "_lang", return_value="en"):
             self.assertEqual(pt.text("startup_manager"), "Startup Manager")
 

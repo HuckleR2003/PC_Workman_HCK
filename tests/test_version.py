@@ -39,7 +39,7 @@ class TestVersionSource(unittest.TestCase):
 
     def test_current_version_is_1_8_8(self):
         """Explicit pin for THIS release - bump consciously, with the file."""
-        self.assertEqual(APP_VERSION, "1.9.8")
+        self.assertEqual(APP_VERSION, "2.0.0")
 
     def test_source_module_imports_nothing(self):
         """utils/app_version.py must stay dependency-free: it is imported at
@@ -79,8 +79,12 @@ class TestConsumersAgree(unittest.TestCase):
     def test_startup_findwindow_uses_shared_title(self):
         """The single-instance lookup and the window title must be the SAME
         constant - a rebuilt f-string is exactly how they drifted apart."""
-        src = _read("startup.py")
-        self.assertIn("FindWindowW(None, MAIN_WINDOW_TITLE)", src)
+        # 2.0.0 copies answer a signal; older ones are found by this prefix
+        # (utils/one_copy.py, 2026-12-13)
+        from utils import one_copy
+        from utils.app_version import MAIN_WINDOW_TITLE
+        prefix = one_copy.raise_older.__defaults__[0]
+        self.assertTrue(MAIN_WINDOW_TITLE.startswith(prefix + " "))
         mw = _read("ui", "windows", "main_window_expanded.py")
         self.assertIn("self.root.title(_WIN_TITLE)", mw)
         self.assertIn("MAIN_WINDOW_TITLE as _WIN_TITLE", mw)

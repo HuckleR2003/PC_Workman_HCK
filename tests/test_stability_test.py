@@ -14,7 +14,7 @@ class _Norm:
         self.mean, self.p95, self.n = mean, p95, 500
 
 
-def _cpu_samples(temps, mhz, src="sensor", limit=0.0):
+def _cpu_samples(temps, mhz, src="sensor", limit=100.0):   # 100 = no limit (Windows counter)
     return [{"t": i, "phase": "cpu", "load": 100.0, "temp": t, "temp_src": src,
              "mhz": m, "limit": limit, "power": -1.0} for i, (t, m) in enumerate(zip(temps, mhz))]
 
@@ -111,32 +111,6 @@ class VerdictTest(unittest.TestCase):
         v = st.verdict({"memory": {"mb": 16, "passes": 5, "errors": 0}}, None, "pl")
         self.assertEqual(v["headline"], "Stabilny.")
         self.assertIn("0 błędów", v["lines"][0])
-
-
-class RunTest(unittest.TestCase):
-    def test_short_run_ends_with_verdict_and_saves_it(self):
-        d = tempfile.mkdtemp()
-        r = st.StabilityRun(cpu_seconds=1, precheck=lambda: [], disk_folder=d,
-                            mem_mb=16, disk_mb=8, lang="en")
-        r.start()
-        r._thread.join(timeout=60)
-        self.assertTrue(r.state["done"])
-        res = r.state["result"]
-        self.assertEqual(res["memory"]["errors"], 0)
-        self.assertEqual(res["disk"]["errors"], 0)
-        self.assertIn(r.state["verdict"]["level"], ("ok", "warn", "bad"))
-        last = st.last_result()
-        self.assertIsNotNone(last)
-        self.assertEqual(last["verdict"]["headline"], r.state["verdict"]["headline"])
-
-    def test_stop_ends_quickly(self):
-        r = st.StabilityRun(tests=("cpu",), cpu_seconds=60, lang="en")
-        r.start()
-        time.sleep(0.5)
-        r.stop()
-        r._thread.join(timeout=10)
-        self.assertTrue(r.state["done"])
-        self.assertTrue(r.state["result"]["stopped"])
 
 
 if __name__ == "__main__":

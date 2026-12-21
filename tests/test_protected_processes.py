@@ -62,10 +62,11 @@ class TestNormalProcessesNotProtected(unittest.TestCase):
                 self.assertFalse(is_protected(name),
                                  f"{name} must NOT be protected")
 
-    def test_empty_and_garbage_input(self):
-        self.assertFalse(is_protected(""))
-        self.assertFalse(is_protected("", ""))
-        self.assertFalse(is_protected(None))
+    def test_when_in_doubt_the_answer_is_no(self):
+        # a nameless process is one Windows does not let us see (2026-12-12)
+        for bad in ("", "   ", None, object()):
+            self.assertTrue(is_protected(bad))
+        self.assertTrue(is_protected("", r"C:\Games\some.exe"))
 
 
 class TestSystemCriticalAndSelfProtected(unittest.TestCase):
@@ -107,6 +108,78 @@ class TestSystemCriticalAndSelfProtected(unittest.TestCase):
                          "sleep_app suspended explorer")
         self.assertFalse(H.sleep_app(999902, "dwm.exe", "", "low"),
                          "sleep_app idle-prioritised dwm")
+
+
+class TestGuardFailsClosed(unittest.TestCase):
+    """2026-12-12: a guard that breaks must refuse, not wave everything through.
+    The only process used here is a child this test starts itself."""
+
+    def setUp(self):
+        import subprocess, sys
+        import psutil
+        # ping.exe: a real, harmless, unprotected program that just waits
+        self.child = subprocess.Popen(["ping", "-n", "60", "127.0.0.1"], stdout=subprocess.DEVNULL,
+                                      creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        self.addCleanup(self.child.wait)
+        self.addCleanup(self.child.kill)
+        self.proc = psutil.Process(self.child.pid)
+        self.name = self.proc.name()
+
+    def _broken(self):
+        from unittest import mock
+        return mock.patch("core.protected_processes.is_protected", side_effect=RuntimeError("broken"))
+
+    def _running(self):
+        import psutil
+        return self.proc.status() != psutil.STATUS_STOPPED
+
+    def test_may_touch_reads_the_live_process(self):
+        import os
+        from core.protected_processes import may_touch
+        self.assertTrue(may_touch(self.child.pid))
+        self.assertTrue(may_touch(self.child.pid, self.name.upper()))
+        self.assertFalse(may_touch(self.child.pid, "discord.exe"), "the number belongs to another program")
+        self.assertFalse(may_touch(os.getpid()))
+        self.assertFalse(may_touch(4))
+        self.assertFalse(may_touch(0))
+        self.assertFalse(may_touch(99999999), "already gone")
+
+    def test_a_hidden_path_is_judged_by_the_name(self):
+        from unittest import mock
+        import psutil
+        from core.protected_processes import may_touch
+        with mock.patch.object(psutil.Process, "exe", side_effect=psutil.AccessDenied(1)):
+            self.assertTrue(may_touch(self.child.pid))
+            with mock.patch.object(psutil.Process, "name", return_value="vgc.exe"):
+                self.assertFalse(may_touch(self.child.pid))
+
+    def test_sleep_refuses_when_the_guard_is_broken(self):
+        from core.hibernation_manager import hibernation_manager as H
+        with self._broken():
+            self.assertFalse(H.sleep_app(self.child.pid, self.name, "", "freeze"))
+        self.assertTrue(self._running())
+
+    def test_turbo_refuses_when_the_guard_is_broken(self):
+        import core.turbo_manager as tm
+        cls = next(c for c in vars(tm).values() if isinstance(c, type) and hasattr(c, "_is_whitelisted"))
+        s = cls.__new__(cls)
+        with self._broken():
+            self.assertTrue(cls._is_whitelisted(s, self.name, ""))
+            cls._suspend(s, self.proc)
+        self.assertTrue(self._running())
+
+    def test_overlay_refuses_when_the_guard_is_broken(self):
+        from ui.overlay_mini_monitor import OverlayMiniMonitor as O
+        self.assertFalse(O._is_anticheat(self.child.pid))
+        with self._broken():
+            self.assertTrue(O._is_anticheat(self.child.pid))
+
+    def test_ram_flush_skips_what_the_guard_cannot_answer(self):
+        import inspect
+        import core.auto_optimizer as ao
+        src = inspect.getsource(ao)
+        self.assertNotIn("return False\n\n_PREFS_PATH", src)
+        self.assertIn("if name in exclude or _is_protected(name)", src)
 
 
 if __name__ == "__main__":

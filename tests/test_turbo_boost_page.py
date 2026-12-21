@@ -71,13 +71,30 @@ class TestOptionsAndPreview(unittest.TestCase):
         self.assertIsNone(pv["RAM Flush"]["blocked"])
 
     def test_launch_keeps_a_receipt(self):
+        # BEFORE is taken on TURBO's worker before any feature acts (2026-12-07)
         from ui.pages import optimization_services as osv
-        got = []
-        with mock.patch.object(osv, "set_turbo_active",
-                               return_value={"on": True, "applied": [("RAM Flush", True)], "admin": False}), \
-                mock.patch("core.opt_receipts.record", lambda a, delay=None, detail=None: got.append((a, detail))):
+        got, firsts = [], []
+
+        def fake_set(on, first=None):
+            firsts.append(first)
+            return {"on": True, "applied": [("RAM Flush", True)], "admin": False}
+        with mock.patch.object(osv, "set_turbo_active", fake_set), \
+                mock.patch.object(osv, "turbo_armed_summary", return_value=[("RAM Flush", True)]), \
+                mock.patch("core.opt_receipts.record",
+                           lambda a, delay=None, detail=None, procs=False: got.append((a, detail, procs))):
             osv.launch_turbo(True)
-        self.assertEqual(got, [("Turbo Boost", "RAM Flush")])
+            self.assertEqual(got, [])                  # not on the UI thread
+            firsts[0]()                                # what the worker runs first
+        self.assertEqual((got[0][0], got[0][1](), got[0][2]), ("Turbo Boost", "RAM Flush", True))
+
+    def test_nothing_armed_no_receipt(self):
+        from ui.pages import optimization_services as osv
+        firsts = []
+        with mock.patch.object(osv, "set_turbo_active",
+                               lambda on, first=None: firsts.append(first) or {"on": True, "applied": [], "admin": False}), \
+                mock.patch.object(osv, "turbo_armed_summary", return_value=[("RAM Flush", False)]):
+            osv.launch_turbo(True)
+        self.assertEqual(firsts, [None])
 
 
 class TestTurboByGame(unittest.TestCase):

@@ -97,7 +97,7 @@ class TestEnglishStartupAndPrograms(unittest.TestCase):
             self.assertEqual(intent_parser.parse(q).intent, "process_identity", q)
         # not programs: their own answers stay
         self.assertEqual(intent_parser.parse("what is xmp").intent, "xmp_check")
-        self.assertEqual(intent_parser.parse("what is ram").intent, "hw_ram")
+        self.assertEqual(intent_parser.parse("what is ram").intent, "what_is_part")
         self.assertEqual(intent_parser.parse("what is a bottleneck").intent, "bottleneck")
 
 

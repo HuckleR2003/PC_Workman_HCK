@@ -68,11 +68,12 @@ class TestTurboArmed(unittest.TestCase):
         self.assertFalse(auto_optimizer._ram_on_turbo)
 
     def test_ram_turbo_pill_is_bound(self):
-        """The pill must be wired: source check that _wire_ram_flush binds it."""
+        """The pill must be wired: source check that its click is saved."""
         from ui.pages import optimization_services as osvc
-        src = inspect.getsource(osvc._wire_ram_flush)
-        self.assertIn("turbo_pill.bind", src)
+        src = inspect.getsource(osvc._wire_ram_choices)
+        self.assertIn("_switch(turbo_pill", src)
         self.assertIn("ram_on_turbo", src)
+        self.assertIn("pill.bind", inspect.getsource(osvc._switch))
 
 
 if __name__ == "__main__":

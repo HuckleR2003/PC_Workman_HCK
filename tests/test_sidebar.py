@@ -61,7 +61,7 @@ class TestSidebarStructure(unittest.TestCase):
         self.assertEqual(
             [i["id"] for i in self.structure],
             ["my_pc", "dashboard", "monitoring_alerts", "process_center",
-             "optimization", "fan_control", "overclock", "first_setup"],
+             "optimization", "cleanup", "fan_control", "overclock", "benchmark", "first_setup"],
             "top-level nav (2026-11-20): My PC first as the main button, "
             "then Dashboard, Monitoring, the Process Center, Optimization")
 
@@ -75,10 +75,10 @@ class TestSidebarStructure(unittest.TestCase):
     def test_new_entries_exist(self):
         subs = {i["id"]: [s for s, _ in i["subitems"]]
                 for i in self.structure if i["subitems"]}
-        self.assertEqual(subs["my_pc"], ["central", "components", "sensors"])
-        self.assertEqual(subs["fan_control"], ["fan_dashboard", "hw_usage"])
+        self.assertEqual(subs["my_pc"], ["components", "sensors", "health_report"])
+        self.assertEqual(subs["fan_control"], ["hw_usage"])
         self.assertEqual(subs["optimization"],
-                         ["center", "startup_mgr", "services_mgr"])
+                         ["turbo", "startup_mgr", "services_mgr", "guides"])
 
     def test_every_click_routes_somewhere(self):
         """Click-simulate every item + subitem; each emitted id must resolve

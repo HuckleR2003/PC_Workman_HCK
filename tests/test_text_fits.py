@@ -103,6 +103,22 @@ class TestTextFits(unittest.TestCase):
                 return
             time.sleep(0.02)
 
+    def test_a_label_added_later_still_wraps(self):
+        """The place has its size already, so no <Configure> comes (2026-12-19)."""
+        from ui.components.fit import wrap_to_width
+        top = tk.Toplevel(self.win.root)
+        self.addCleanup(top.destroy)
+        top.geometry("300x120")
+        box = tk.Frame(top, width=300, height=120)
+        box.pack_propagate(False)
+        box.pack()
+        self._pump(0.3)
+        lb = tk.Label(box, text="a long sentence " * 12)
+        lb.pack(fill="x")
+        wrap_to_width(lb, box)
+        self._pump(0.2)
+        self.assertGreater(int(str(lb.cget("wraplength"))), 200)
+
     def test_nothing_is_narrower_than_its_text(self):
         problems = []
         for page, sub in PAGES:
