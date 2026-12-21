@@ -10,6 +10,7 @@ from hck_stats_engine.constants import (
     SPIKE_THRESHOLD_TEMP, SPIKE_COOLDOWN, SPIKE_BASELINE_WINDOW
 )
 from hck_stats_engine.db_manager import db_manager
+from core.clock import since
 
 
 class EventDetector:
@@ -70,7 +71,7 @@ class EventDetector:
 
         # Rate limiting
         last_time = self._last_event_time.get(metric_name, 0)
-        if now - last_time < SPIKE_COOLDOWN:
+        if since(last_time, now) < SPIKE_COOLDOWN:
             return  # Too soon since last event for this metric
 
         # Determine severity

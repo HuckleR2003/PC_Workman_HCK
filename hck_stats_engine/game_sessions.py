@@ -133,9 +133,12 @@ def sessions(start: float, end: float) -> list:
             (end, start)).fetchall()
     except Exception:
         return []
+    from core.game_detect import is_helper
     out = []
     for r in rows:
         d = dict(r)
+        if is_helper(d.get("process_name")):      # written before 2.0.0
+            continue
         d["end"] = d.pop("resolved_at") or d["timestamp"]
         d["peak"] = d.pop("value")
         d["avg"] = d.pop("baseline")

@@ -14,6 +14,7 @@ from hck_stats_engine.constants import (
     LOGS_DIR
 )
 from hck_stats_engine.db_manager import db_manager
+from core import clock
 from import_core import register_component, STATUS_OK
 
 
@@ -22,7 +23,7 @@ class StatsAggregator:
         self._last_hour_boundary = 0
         register_component("hck_stats_engine.aggregator", self, STATUS_OK)
         self._last_day_boundary = 0
-        self._last_pruning = 0
+        self._last_pruning = float("-inf")            # time.monotonic(): no clock change moves it
         self._process_aggregator = None
 
         # Initialize boundaries from database
@@ -97,13 +98,15 @@ class StatsAggregator:
         try:
             row = conn.execute("SELECT MAX(timestamp) FROM hourly_stats").fetchone()
             if row and row[0]:
-                self._last_hour_boundary = row[0]
+                clock.note_newest(row[0])
+                # a row from a clock that ran ahead must not stop the roll-up
+                self._last_hour_boundary = min(row[0], int(time.time() // SECONDS_PER_HOUR) * SECONDS_PER_HOUR)
             else:
                 self._last_hour_boundary = int(time.time() // SECONDS_PER_HOUR) * SECONDS_PER_HOUR
 
             row = conn.execute("SELECT MAX(timestamp) FROM daily_stats").fetchone()
             if row and row[0]:
-                self._last_day_boundary = row[0]
+                self._last_day_boundary = min(row[0], int(time.time() // SECONDS_PER_DAY) * SECONDS_PER_DAY)
             else:
                 self._last_day_boundary = int(time.time() // SECONDS_PER_DAY) * SECONDS_PER_DAY
 
@@ -131,6 +134,9 @@ class StatsAggregator:
             # missing, not just the last one the boundary remembered
             current_hour = int(timestamp // SECONDS_PER_HOUR) * SECONDS_PER_HOUR
             current_day = int(timestamp // SECONDS_PER_DAY) * SECONDS_PER_DAY
+            if current_hour < self._last_hour_boundary:      # the clock went back
+                self._last_hour_boundary = current_hour
+                self._last_day_boundary = min(self._last_day_boundary, current_day)
             if (current_hour > self._last_hour_boundary
                     or current_day > self._last_day_boundary):
                 self.catch_up(now=timestamp)
@@ -138,10 +144,10 @@ class StatsAggregator:
                 self._last_day_boundary = current_day
 
             # Pruning check (once per hour)
-            now = time.time()
-            if now - self._last_pruning > PRUNING_INTERVAL:
+            mono = time.monotonic()
+            if mono - self._last_pruning > PRUNING_INTERVAL and clock.safe_to_prune():
                 self._run_pruning()
-                self._last_pruning = now
+                self._last_pruning = mono
 
         except Exception as e:
             print(f"[StatsAggregator] on_minute_tick error: {e}")

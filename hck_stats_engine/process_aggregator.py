@@ -41,7 +41,7 @@ class ProcessAggregator:
         hour_ts = int(now // SECONDS_PER_HOUR) * SECONDS_PER_HOUR
 
         # Check if we crossed an hour boundary
-        if hour_ts > self._current_hour:
+        if hour_ts != self._current_hour:         # also when the clock went back
             # Flush the completed hour before accumulating new data
             try:
                 self.flush_hourly_processes(self._current_hour)
