@@ -6,6 +6,9 @@ from hck_gpt.responses.common import (  # shared helpers/data
     _followup,
     _t,
 )
+import time
+
+from utils.win_tools import win_tool
 
 
 class InsightsResponses:
@@ -50,139 +53,103 @@ class InsightsResponses:
         lines.append(hint)
         return lines
 
-    def _resp_uptime(self, r: ParseResult, lang: str = "pl") -> List[str]:
-        from hck_gpt.memory.session_memory import session_memory
-        dur = session_memory.session_duration_str()
-        msg = _t(lang,
-                 f"{self.PREFIX} Sesja PC Workman trwa: {dur}",
-                 f"{self.PREFIX} PC Workman session running for: {dur}")
-        return [msg, _followup("perf", lang)]
-
     def _resp_pc_changes(self, r: ParseResult, lang: str = "pl") -> List[str]:
-        """
-        Broad 'what changed since yesterday' - goes beyond raw numbers to show:
-        new/missing active processes, performance shift summary, power plan,
-        startup entry count.
-        """
-        changes: list[str] = []
-
-        # ── 1. New / gone processes (top 10 today vs yesterday) ───────────────
+        """"What changed since yesterday": the last 24 hours against this PC's own
+        two weeks, only real differences (core/day_compare.py, rewritten 2026-12-18)."""
+        from core.day_compare import compare
         try:
-            from hck_stats_engine.query_api import query_api
-            from datetime import datetime, timedelta
-            today_str = datetime.now().strftime("%Y-%m-%d")
-            yest_str  = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
-            t_rows = query_api.get_process_daily_breakdown(today_str, top_n=10) or []
-            y_rows = query_api.get_process_daily_breakdown(yest_str,  top_n=10) or []
-            t_procs = {row.get("process_name") for row in t_rows} - {None}
-            y_procs = {row.get("process_name") for row in y_rows} - {None}
-            new_today  = t_procs - y_procs
-            gone_today = y_procs - t_procs
-            if new_today:
-                names = ", ".join(sorted(new_today)[:3])
-                changes.append(_t(lang,
-                    f"  🆕 Nowe aktywne procesy (nie było wczoraj): {names}",
-                    f"  🆕 New active processes (not in yesterday's top): {names}"))
-            if gone_today:
-                names = ", ".join(sorted(gone_today)[:3])
-                changes.append(_t(lang,
-                    f"  👻 Nieaktywne dziś (były wczoraj): {names}",
-                    f"  👻 No longer active today (were in yesterday's top): {names}"))
+            d = compare()
         except Exception:
-            pass
-
-        # ── 2. Performance delta summary (only if notable) ────────────────────
-        try:
-            from hck_stats_engine.query_api import query_api as qa
-            today = qa.get_daily_summary(days=1)
-            yest  = qa.get_daily_summary(days=2)
-            if today and yest:
-                cpu_t = today.get("cpu_avg") or 0
-                cpu_y = yest.get("cpu_avg")  or 0
-                ram_t = today.get("ram_avg") or 0
-                ram_y = yest.get("ram_avg")  or 0
-                cpu_d = cpu_t - cpu_y
-                ram_d = ram_t - ram_y
-                if abs(cpu_d) > 5 or abs(ram_d) > 5:
-                    cpu_arrow = "↑" if cpu_d > 3 else ("↓" if cpu_d < -3 else "->")
-                    ram_arrow = "↑" if ram_d > 3 else ("↓" if ram_d < -3 else "->")
-                    changes.append(_t(lang,
-                        f"  📊 Wydajność: CPU {cpu_arrow} {cpu_t:.0f}% (wczoraj {cpu_y:.0f}%) | RAM {ram_arrow} {ram_t:.0f}% (wczoraj {ram_y:.0f}%)",
-                        f"  📊 Performance: CPU {cpu_arrow} {cpu_t:.0f}% (yest {cpu_y:.0f}%) | RAM {ram_arrow} {ram_t:.0f}% (yest {ram_y:.0f}%)"))
-        except Exception:
-            pass
-
-        # ── 3. Current power plan ─────────────────────────────────────────────
-        try:
-            import subprocess
-            from utils.oem import OEM_ENCODING
-            rp = subprocess.run(["powercfg", "/getactivescheme"],
-                                capture_output=True, text=True, encoding=OEM_ENCODING, errors="replace", timeout=3)
-            ln = rp.stdout.strip()
-            plan = ln[ln.rfind("(")+1:ln.rfind(")")] if "(" in ln else ""
-            if plan:
-                changes.append(_t(lang,
-                    f"  ⚡ Aktywny plan zasilania: {plan}",
-                    f"  ⚡ Active power plan: {plan}"))
-        except Exception:
-            pass
-
-        # ── 4. Startup entry count ────────────────────────────────────────────
-        try:
-            import winreg
-            startup_count = 0
-            for hive, path in [
-                (winreg.HKEY_CURRENT_USER,
-                 r"Software\Microsoft\Windows\CurrentVersion\Run"),
-                (winreg.HKEY_LOCAL_MACHINE,
-                 r"Software\Microsoft\Windows\CurrentVersion\Run"),
-            ]:
-                try:
-                    key = winreg.OpenKey(hive, path, 0, winreg.KEY_READ)
-                    i = 0
-                    while True:
-                        try:
-                            winreg.EnumValue(key, i)
-                            startup_count += 1
-                            i += 1
-                        except OSError:
-                            break
-                    winreg.CloseKey(key)
-                except Exception:
-                    pass
-            if startup_count > 0:
-                if startup_count > 10:
-                    note = _t(lang, " ⚠ dużo - warto przejrzeć", " ⚠ high - worth reviewing")
-                elif startup_count <= 4:
-                    note = _t(lang, " ✓ bardzo czysty", " ✓ very clean")
-                else:
-                    note = ""
-                changes.append(_t(lang,
-                    f"  🚀 Programy startowe: {startup_count} wpisów{note}",
-                    f"  🚀 Startup programs: {startup_count} entries{note}"))
-        except Exception:
-            pass
-
-        header = _t(lang,
-            f"{self.PREFIX} Co się zmieniło na PC od wczoraj:",
-            f"{self.PREFIX} What changed on your PC since yesterday:")
-        lines = [header]
-
-        if not changes:
-            lines.append(_t(lang,
-                "  Za mało danych historycznych - potrzebuję min. 2 dni historii w bazie.",
-                "  Not enough history yet - need at least 2 days of data."))
-            lines.append(_t(lang,
-                "  Sprawdź zmiany ręcznie: zakładka AllMonitor -> DayStats.",
-                "  Check manually: AllMonitor tab -> DayStats."))
-        else:
-            lines.extend(changes)
-
-        lines.append(_t(lang,
-            "  💬 Pełna oś czasu: zakładka AllMonitor.",
-            "  💬 Full timeline: AllMonitor tab."))
+            d = {"ready": False, "items": [], "hours": 0}
+        lines = self._changes_lines(d, lang)
         lines.append(_followup("session", lang))
         return lines
+
+    _WORK = {"gaming": ("w grach", "in games"), "heavy": ("przy dużym obciążeniu", "under heavy load"),
+             "medium": ("przy średnim obciążeniu", "under medium load"), "light": ("przy lekkiej pracy", "at light work"),
+             "idle": ("w spoczynku", "at idle")}
+
+    @classmethod
+    def _changes_lines(cls, d: dict, lang: str) -> List[str]:
+        from core.system_changes import describe
+        if not d.get("ready") and d.get("known"):
+            return [_t(lang, f"{cls.PREFIX} W ostatniej dobie PC Workman nie był włączony, więc nie mam czego porównać z normą.",
+                       f"{cls.PREFIX} PC Workman was not running in the last 24 hours, so there is nothing to compare with the normal."),
+                    _t(lang, "  Zapytaj jeszcze raz, gdy popracuje godzinę.", "  Ask again after an hour of use.")]
+        if not d.get("ready"):
+            return [_t(lang, f"{cls.PREFIX} Jeszcze nie mam z czym porównać: potrzebuję kilku dni zapisu tego komputera.",
+                       f"{cls.PREFIX} Nothing to compare with yet: I need a few recorded days of this PC."),
+                    _t(lang, "  Zapis robi się sam, gdy PC Workman działa.", "  It records by itself while PC Workman runs.")]
+        few = lambda names, n=4: ", ".join(names[:n]) + (_t(lang, f" i {len(names) - n} więcej", f" and {len(names) - n} more")
+                                                          if len(names) > n else "")
+        out, notes = [], []
+        for i in d["items"]:
+            k = i["kind"]
+            work = cls._WORK.get(i.get("work"), ("", ""))[lang != "pl"]
+            if k == "crash":
+                when = time.strftime("%d.%m %H:%M", time.localtime(i["ts"]))
+                out.append("§WARN " + _t(lang, f"Nagłe wyłączenie {when}. Zapytaj: „czemu komputer się wyłączył”.",
+                                         f"Sudden shutdown on {when}. Ask: \"why did my pc shut down\"."))
+            elif k == "warmer":
+                up = i["now"] > i["usual"]
+                out.append(("§WARN " if up else "§OK ") + _t(
+                    lang, f"Karta graficzna {work}: {i['now']:.0f}°C, zwykle {i['usual']:.0f}°C.",
+                    f"Graphics card {work}: {i['now']:.0f}°C, usually {i['usual']:.0f}°C."))
+                if up and i["work"] == "gaming":
+                    notes.append(_t(lang, "  Inna, cięższa gra też daje wyższą temperaturę.", "  A different, heavier game also runs warmer."))
+            elif k == "load":
+                name = {"ram": ("Pamięć", "Memory"), "cpu": ("Procesor", "Processor")}[i["part"]][lang != "pl"]
+                out.append(("§WARN " if i["now"] > i["usual"] else "§OK ") + _t(
+                    lang, f"{name} {work}: {i['now']:.0f}%, zwykle {i['usual']:.0f}%.",
+                    f"{name} {work}: {i['now']:.0f}%, usually {i['usual']:.0f}%."))
+            elif k == "version":
+                out.append("  " + describe(i["what"], i["before"], i["after"], lang))
+            elif k == "startup":
+                out.append(_t(lang, f"  Nowe w autostarcie: {few(i['names'])}  [-> Startup Manager]",
+                              f"  New in startup: {few(i['names'])}  [-> Startup Manager]"))
+            elif k == "installed":
+                out.append(_t(lang, f"  Doinstalowane: {few(i['names'])}", f"  Installed: {few(i['names'])}"))
+            elif k == "new":
+                out.append(_t(lang, f"  Uruchomione pierwszy raz: {few(i['names'])}", f"  Ran for the first time: {few(i['names'])}"))
+            elif k == "disk":
+                out.append(_t(lang, f"  Dysk {i['drive']} {'+' if i['gb'] > 0 else '−'}{abs(i['gb'])} GB wolnego, zostaje {i['free']} GB.",
+                              f"  Drive {i['drive']} {'+' if i['gb'] > 0 else '−'}{abs(i['gb'])} GB free, {i['free']} GB left."))
+            elif k == "gone":
+                notes.append(_t(lang, f"  Zwykle codziennie, od wczoraj ani razu: {few(i['names'], 3)}",
+                                f"  Usually every day, not once since yesterday: {few(i['names'], 3)}"))
+        if not out:
+            lines = [_t(lang, f"{cls.PREFIX} Od wczoraj nic ważnego się nie zmieniło. Komputer trzyma swoją normę.",
+                        f"{cls.PREFIX} Nothing important changed since yesterday. The PC keeps to its normal."),
+                     _t(lang, "  Sprawdzone: obciążenie i temperatury, Windows i sterownik karty, autostart, nowe programy, miejsce na dysku, nagłe wyłączenia.",
+                        "  Checked: load and temperatures, Windows and the graphics driver, startup, new programs, disk space, sudden shutdowns.")]
+        else:
+            lines = [_t(lang, f"{cls.PREFIX} Co się zmieniło od wczoraj, względem normy tego komputera:",
+                        f"{cls.PREFIX} What changed since yesterday, against this PC's own normal:")] + out
+        lines += notes
+        if d.get("hours") and d.get("usual_hours"):
+            lines.append(_t(lang, 
+                            f"  Ostatnia doba: {d['hours']:.0f} h pracy, zwykle około {d['usual_hours']:.0f} h dziennie.",
+                            f"  Last 24 hours: {d['hours']:.0f} h of use, usually about {d['usual_hours']:.0f} h a day."))
+        return lines
+
+    # ── a true fact about this PC ─────────────────────────────────────────────
+    def _resp_curiosity(self, r: ParseResult, lang: str = "pl") -> List[str]:
+        """"Tell me something interesting about my PC" (core/curiosities.py)."""
+        from core import curiosities
+        raw = (r.raw_text or "").lower()
+        items = curiosities.facts()
+        startup = [f for f in items if f["id"] == "startup"]
+        if startup and any(w in raw for w in ("autosta", "startup", "oszcz", "zaoszcz", "saved", "save")):
+            return [_t(lang, f"{self.PREFIX} Ciekawostka o autostarcie:", f"{self.PREFIX} About your startup:"),
+                    "§FACT " + curiosities.line(startup[0], lang), "  [-> Startup Manager]"]
+        f = curiosities.next_fact(items=items)
+        if f is None:
+            return [_t(lang, f"{self.PREFIX} Jeszcze za krótko się znamy na ciekawostki. Wróć do mnie za kilka dni.",
+                       f"{self.PREFIX} We have not known each other long enough for fun facts. Come back in a few days.")]
+        return [_t(lang, f"{self.PREFIX} Ciekawostka o tym komputerze:", f"{self.PREFIX} A fact about this PC:"),
+                "§FACT " + curiosities.line(f, lang),
+                _t(lang, f"  Mam ich teraz {len(items)}. Napisz „jeszcze jedna ciekawostka”.",
+                   f"  I have {len(items)} of them now. Type \"another fun fact\".")]
 
     def _resp_perf_change(self, r: ParseResult, lang: str = "pl") -> List[str]:
         try:
@@ -654,6 +621,10 @@ class InsightsResponses:
                 lines.append(f"  {mark} {name} {p['score']}: {why}")
         except Exception:
             pass
+        if scored.get("ignored"):
+            from ui.components.finding_window import count_text
+            n = count_text(len(scored["ignored"]), "en" if lang == "en" else "pl")
+            lines.append(_t(lang, f"  {n}, więc wynik nie pokaże 100.", f"  {n}, so the score will not show 100."))
         lines.append(_t(lang, "  Pełny obraz z czynnikami: [-> Health Report]",
                         "  The full picture with its factors: [-> Health Report]"))
         lines.append("")

@@ -5,6 +5,8 @@ core/hardware_compat.py (CPUs, GPUs, chipsets and sockets).
 upgrade_advice (r_hardware) answers the different question "WHAT should I
 upgrade" from usage history. Composed into ResponseBuilder via MRO.
 """
+import re
+
 from hck_gpt.responses.common import (  # shared helpers/data
     List,
     ParseResult,
@@ -87,6 +89,15 @@ class UpgradeResponses:
         if kind == "ram":
             return self._resp_ram_compat(r, lang)
 
+        cpus, gpus = hc.named_cpus(r.raw_text), hc.named_gpus(r.raw_text)
+        if len(cpus) == 1 and len(gpus) == 1:        # a pair from the question, not this PC
+            plat = dict(hc.current_platform(), cpu=cpus[0])
+            v = hc.check_gpu_upgrade(gpus[0]["label"], plat)
+            return self._ur_pair_lines(v, lang) + self._ur_gpu_lines(v, lang)[2:]
+        if len(gpus) == 1 and not cpus and re.search(r"procesor|procek|\bcpu\b|processor", r.raw_text or "", re.I):
+            v = hc.check_gpu_upgrade(r.raw_text)
+            if (v.get("current") or {}).get("cpu") and v.get("ok"):
+                return self._ur_pair_lines(v, lang) + self._ur_gpu_lines(v, lang)[2:]
         v = (hc.check_cpu_upgrade(r.raw_text) if kind == "cpu"
              else hc.check_gpu_upgrade(r.raw_text))
         return (self._ur_cpu_lines(v, lang) if kind == "cpu"
@@ -122,7 +133,7 @@ class UpgradeResponses:
             n = db_stats()["cpus"]
             lines.append(_t(lang,
                 f"  Biblioteka offline obejmuje {n} desktopowych CPU (Intel 4. gen -> Core Ultra, AMD FX -> Ryzen 9000).",
-                f"  The offline library covers {n} desktop CPUs (Intel 4th gen -> Core Ultra, AMD FX -> Ryzen 9000)."))
+                f"  The offline library covers {n} desktop CPUs (Intel 2nd gen -> Core Ultra, AMD FX -> Ryzen 9000)."))
             lines.append(_t(lang,
                 "  Podaj pełniejszą nazwę albo sprawdź na stronie: [-> Upgrade Readiness]",
                 "  Try a fuller name, or use the page: [-> Upgrade Readiness]"))
@@ -212,6 +223,16 @@ class UpgradeResponses:
             "  Check more options here: [-> Upgrade Readiness]"))
         return lines
 
+    def _ur_pair_lines(self, v: dict, lang: str) -> List[str]:
+        """A card and a processor: do they suit each other."""
+        c, g = v["current"]["cpu"]["label"], v["target"]["label"]
+        if v.get("bottleneck"):
+            v["bottleneck"] = False                  # said here, not again below
+            return [_t(lang, f"{self.PREFIX} {g} z {c}: zadziała, ale procesor będzie ją hamował w 1080p i w grach z wieloma graczami. W 1440p i 4K mniej.",
+                             f"{self.PREFIX} {g} with {c}: it works, but the processor will hold it back at 1080p and in games with many players. Less at 1440p and 4K.")]
+        return [_t(lang, f"{self.PREFIX} {g} z {c}: dobra para, procesor nie będzie jej wyraźnie hamował.",
+                         f"{self.PREFIX} {g} with {c}: a good pair, the processor will not hold it back noticeably.")]
+
     def _ur_gpu_lines(self, v: dict, lang: str) -> List[str]:
         P = self.PREFIX
         tgt, plat = v.get("target"), v.get("current") or {}
@@ -239,12 +260,12 @@ class UpgradeResponses:
         if cur and delta is not None:
             if delta >= 25:
                 lines.append(_t(lang,
-                    f"  Względem Twojej {cur['label']}: ok. {delta:+d}% klasy - realny upgrade.",
+                    f"  Względem Twojej {cur['label']}: ok. {delta:+d}% klasy - wyraźna różnica.",
                     f"  Versus your {cur['label']}: roughly {delta:+d}% in class - a real upgrade."))
             elif delta > -10:
                 lines.append(_t(lang,
-                    f"  Względem Twojej {cur['label']}: ok. {delta:+d}% - bardziej sidegrade niż upgrade.",
-                    f"  Versus your {cur['label']}: about {delta:+d}% - more sidegrade than upgrade."))
+                    f"  Względem Twojej {cur['label']}: ok. {delta:+d}% - różnicy prawie nie poczujesz.",
+                    f"  Versus your {cur['label']}: about {delta:+d}% - you would hardly feel it."))
             else:
                 lines.append(_t(lang,
                     f"  Względem Twojej {cur['label']}: ok. {delta:+d}% - to zejście klasę niżej.",
@@ -265,8 +286,8 @@ class UpgradeResponses:
 
         if v.get("bottleneck") and plat.get("cpu"):
             lines.append(_t(lang,
-                f"  Parowanie: {plat['cpu']['label']} będzie ją ograniczać w grach CPU-heavy (1440p i niżej).",
-                f"  Pairing: {plat['cpu']['label']} will hold it back in CPU-heavy games (1440p and below)."))
+                f"  Parowanie: {plat['cpu']['label']} będzie ją hamował w grach z wieloma graczami i w 1080p.",
+                f"  Pairing: {plat['cpu']['label']} will hold it back at 1080p and in games with many players."))
         if tgt.get("note"):
             note = (self._UR_GPU_NOTES_PL.get(tgt["key"], tgt["note"])
                     if lang == "pl" else tgt["note"])
@@ -294,22 +315,41 @@ class UpgradeResponses:
                        "  Open My PC > Components so the hardware scan runs, then ask again.")]
 
         supported = "/".join(SOCKETS.get(sock, {}).get("ram", []))
-        ram_max = SOCKETS.get(sock, {}).get("ram_max", {})
+        # K11 (2026-12-07): a dual-gen socket (LGA1700) is one generation per
+        # board; the board's own DDR wins over the socket's newest
+        board_ddr = plat.get("ram_actual") if "/" in supported else None
+        if board_ddr:
+            supported = board_ddr
+        ram_max = {k: mv for k, mv in SOCKETS.get(sock, {}).get("ram_max", {}).items()
+                   if not board_ddr or k == board_ddr}
         max_txt = ", ".join(f"{k}-{mv}" for k, mv in ram_max.items())
         want = v.get("target") or {}
         head = (want.get("ddr") or supported) + \
                (f" {want['speed']}" if want.get("speed") else "")
         lines = [f"{P} RAM {head} - {self._ur_head(verdict, lang)}"]
 
+        if verdict == "incompatible" and board_ddr:
+            # the socket takes both; this board only one (K11)
+            lines.append(_t(lang,
+                f"  {sock} istnieje w obu wersjach, ale Twoja płyta to wersja {board_ddr}: "
+                f"{want.get('ddr')} nie wejdzie w jej sloty. Szukaj kości {board_ddr}.",
+                f"  {sock} comes in both kinds, but your board is the {board_ddr} version: "
+                f"{want.get('ddr')} will not fit its slots. Look for {board_ddr} sticks."))
+            return lines
         if verdict == "incompatible":
             lines.append(_t(lang,
                 f"  {sock} przyjmuje {supported}, nie {want.get('ddr')} - wcięcie na kości fizycznie nie pasuje.",
                 f"  {sock} takes {supported}, not {want.get('ddr')} - the notch physically won't line up."))
             return lines
 
-        lines.append(_t(lang,
-            f"  Twoja platforma ({sock}) używa {supported}, oficjalnie do {max_txt}.",
-            f"  Your platform ({sock}) uses {supported}, officially up to {max_txt}."))
+        if board_ddr:
+            lines.append(_t(lang,
+                f"  Twoja płyta ({sock}) to wersja {board_ddr}, oficjalnie do {max_txt}.",
+                f"  Your board ({sock}) is the {board_ddr} version, officially up to {max_txt}."))
+        else:
+            lines.append(_t(lang,
+                f"  Twoja platforma ({sock}) używa {supported}, oficjalnie do {max_txt}.",
+                f"  Your platform ({sock}) uses {supported}, officially up to {max_txt}."))
         spd, ddr = want.get("speed"), want.get("ddr") or supported.split("/")[-1]
         official = ram_max.get(ddr)
         if spd and official:
@@ -334,6 +374,9 @@ class UpgradeResponses:
         elif sock == "LGA1700" and ddr == "DDR5":
             lines.append(_t(lang, "  Sweet spot na LGA1700: okolice DDR5-6000.",
                                   "  Sweet spot on LGA1700: around DDR5-6000."))
+        elif sock == "LGA1700" and ddr == "DDR4":
+            lines.append(_t(lang, "  Sweet spot na płycie DDR4: DDR4-3600 CL16-18. DDR5 do niej nie wejdzie.",
+                                  "  Sweet spot on a DDR4 board: DDR4-3600 CL16-18. DDR5 will not fit it."))
         lines.append(_t(lang,
             "  Pełny sprawdzacz części: [-> Upgrade Readiness]",
             "  The full part checker: [-> Upgrade Readiness]"))

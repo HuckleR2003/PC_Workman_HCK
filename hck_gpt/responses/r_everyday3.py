@@ -60,38 +60,10 @@ _SKIP_PROC = ("system idle process", "idle", "system", "registry", "memory compr
               "backgrounddownload.exe", "conhost.exe")
 
 
-_STARTUP_CMD_WORDS = {
-    "wyłącz", "wylacz", "wyłączyć", "wylaczyc", "zablokuj", "usuń", "usun", "autostartu", "autostart",
-    "autostarcie", "startu", "przy", "starcie", "proszę", "prosze", "turn", "off", "disable", "remove",
-    "stop", "block", "from", "startup", "boot", "the", "with", "windows", "please", "starting", "running",
-    "launching", "automatically", "itself", "program", "app", "don", "let", "opening", "can", "should"}
-
-
 def best_startup_entry(raw: str, entries) -> dict | None:
-    """The startup entry the question names: most of its words, then the
-    closest name. "turn off opera gx browser assistant in startup" took
-    "Opera GX Stable", the first entry with any word in it (2026-11-29)."""
-    import re as _re
-    words = [w for w in _re.split(r"[\s_.,!?-]+", (raw or "").lower())
-             if len(w) >= 3 and w not in _STARTUP_CMD_WORDS]
-    if not words:
-        return None
-    def _in(w, hay):
-        # Polish endings: "operę", "teamsa" still name Opera and Teams
-        return w in hay or (len(w) >= 4 and w[:4] in hay)
-
-    best, best_key = None, None
-    for e in entries or []:
-        hay = f"{e.get('name') or ''} {e.get('exe') or ''}".lower()
-        hits = sum(1 for w in words if _in(w, hay))
-        if not hits:
-            continue
-        name_words = [w for w in _re.split(r"[\s_.-]+", (e.get("name") or "").lower()) if len(w) >= 3] or [""]
-        covered = sum(1 for w in name_words if any(w in q or q in w for q in words)) / len(name_words)
-        key = (hits, covered)
-        if best_key is None or key > best_key:
-            best, best_key = e, key
-    return best
+    """The startup entry the question names (core/startup_state.py)."""
+    from core.startup_state import find
+    return find(raw, entries)
 
 
 class MoreEverydayResponses3:
@@ -209,9 +181,9 @@ class MoreEverydayResponses3:
     def _resp_program_tour(self, r: ParseResult, lang: str = "pl") -> List[str]:
         return [self.PREFIX + _t(lang, " Poradnik programu jest w środku:", " The program's guide is built in:"),
                 _t(lang,
-                   "  • Przewodnik (w menu po lewej): nowości, start w 3 krokach i Przewodnik LIVE, który "
+                   "  • Przewodnik (na Panelu głównym): nowości, start w 3 krokach i Przewodnik LIVE, który "
                    "prowadzi po programie i podświetla każdą zakładkę.",
-                   "  • Guide (left menu): what's new, start in 3 steps, and the LIVE tour that walks through the "
+                   "  • Guide (on the Dashboard): what's new, start in 3 steps, and the LIVE tour that walks through the "
                    "program and highlights each tab."),
                 _t(lang,
                    "  • Każda funkcja ma swoją stronę z opisem i zrzutem: pcworkman.dev/features",
@@ -451,6 +423,11 @@ class MoreEverydayResponses3:
             hit = best_startup_entry(raw, _read_startup_entries())
         except Exception:
             hit = None
+        # "turn off rdr2" about a program that does not start with Windows
+        # means the one running now (2026-12-18)
+        if hit is None and not any(w in raw for w in ("autosta", "startup", "start up", "starcie", "z windows")):
+            return self._resp_process_kill(r, lang) + [
+                _t(lang, "  Ten program nie startuje z Windows.", "  That program does not start with Windows.")]
         L = [self.PREFIX + _t(lang, " Autostart:", " Startup:")]
         if hit is not None:
             on = hit.get("_enabled", True)
@@ -464,8 +441,10 @@ class MoreEverydayResponses3:
             L.append("  " + self._act("startup", hit["id"], hit.get("name", "?")[:40]))
             L.append("§CARD startup|" + hit["id"])
         elif hit is None:
-            L.append(_t(lang, "  Nie znalazłem takiego wpisu w autostarcie. Lista: napisz „oczyść autostart”.",
-                        "  I did not find that entry at startup. The list: type \"clean up startup\"."))
+            L.append(_t(lang, "  Ten program nie startuje z Windows, więc nie ma czego tu wyłączać. Listę pokażę po „co startuje z Windows”.",
+                        "  That program does not start with Windows, so there is nothing to switch off here. For the list ask \"what starts with windows\"."))
+            L.append(_t(lang, "  Chcesz zamknąć program, który działa teraz? Zrobisz to tutaj:  [-> Process Center]",
+                        "  Want to close a program that is running now? Do it here:  [-> Process Center]"))
         L.append("  [-> Startup Manager]  [-> Changes]")
         return L
 

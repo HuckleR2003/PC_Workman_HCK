@@ -8,6 +8,7 @@ internet" got the lag check. These answers come from here:
     feature_info      one feature of PC Workman: what it does, where it is
     app_capabilities  a tour of the program, every feature with a link
     network_slow      slow internet: what the PC itself can show, then a guide
+    undervolt         the same clock at a lower voltage (2026-12-18)
     gpu_overclock     overclocking the graphics card (the CPU answer said
                       "locked multiplier" to a GPU question)
     recent_events     what the Recent Events list counts
@@ -51,6 +52,29 @@ FEATURES = [
               "Plus a chart of the number of processes over time. One click on a process anywhere in the program opens its card here."),
      "where": ("Menu po lewej → Centrum procesów.", "Left menu → Process Center."),
      "nav": "Process Center"},
+    {"id": "step_guides", "rx": r"poradnik\w* (krok|z odhacz|w program)\w*|odhaczani\w*|step by step guides?|guides? with tick\w*",
+     "name": ("Poradniki krok po kroku", "Step-by-step guides"),
+     "what": ("RAM, procesor, karta graficzna, dysk i XMP. Najpierw sprawdzam ten komputer: co jest w porządku, świeci na zielono, "
+              "co wymaga poprawy, dostaje Twoją liczbę, a resztę odhaczasz. Na górze widać, od czego zacząć i wynik przed zmianą i po niej.",
+              "RAM, processor, graphics card, disk and XMP. First I check this PC: what is fine lights up green, what needs work gets your "
+              "number, and you tick off the rest. On top you see what to start with and the result before and after."),
+     "where": ("Menu po lewej → Optymalizacja (strzałka) → Poradniki, albo kafelek w Mój PC.", "Left menu → Optimization → Step guides, or the tile in My PC."),
+     "nav": "RAM guide"},
+    {"id": "ignore", "rx": r"(funkcj\w*|opcj\w*|przycisk\w*) ignoruj\w*|ignore (button|option|feature)",
+     "name": ("Ignorowanie zdarzenia", "Ignoring an event"),
+     "what": ("Kliknij wniosek w Mój PC albo w Raporcie zdrowia: zobaczysz, co to jest, dlaczego i co zrobić. Pojedynczy błąd, którego nie da się wyjaśnić, "
+              "możesz zignorować. Gdy się powtórzy, znów się liczy, a wynik zawsze mówi, że coś jest zignorowane.",
+              "Click a finding in My PC or in the Health report: you see what it is, why and what to do. A single error with no explanation can be "
+              "ignored. When it happens again it counts again, and the score always says that something is ignored."),
+     "where": ("Mój PC → WYDAJNOŚĆ, kliknij wiersz.", "My PC → Performance, click a line."),
+     "nav": "Health Report"},
+    {"id": "quick_search", "rx": r"szukajk\w*|wyszukiwark\w* (w programie|stron|na pasku)|szybkie szukanie|quick search|ctrl ?\+? ?k\b",
+     "name": ("Wyszukiwarka programu", "Quick search"),
+     "what": ("Jedno pole do wszystkiego: piszesz własnymi słowami, np. „miejsce”, „głośno” albo „fps”, i Enter przenosi na właściwą stronę. "
+              "Czego nie ma na liście stron, poszuka w Ustawieniach albo zapyta mnie.",
+              "One box for everything: type in your own words, for example \"space\", \"loud\" or \"fps\", and Enter takes you to the right page. "
+              "What is not a page it looks for in the Settings or asks me about."),
+     "where": ("Ctrl+K w dowolnym miejscu programu albo „Szukaj” na górze menu.", "Ctrl+K anywhere in the program, or Search at the top of the menu.")},
     {"id": "cleanup", "rx": r"oczyszczani\w*|cleanup|sprzatani\w*",
      "name": ("Oczyszczanie", "Cleanup"),
      "what": ("Lista w grupach: Windows (pliki tymczasowe, miniatury, raporty błędów, shadery, pobrane aktualizacje), "
@@ -81,7 +105,7 @@ FEATURES = [
               "bez niego pokazuje to, co podaje Windows i karta graficzna, i uczciwie oznacza oszacowania.",
               "Temperatures, fan speeds and curves in one place, with history. Fan speeds and the CPU temperature come from LibreHardwareMonitor; "
               "without it, it shows what Windows and the graphics card report and marks estimates as such."),
-     "where": ("Menu po lewej → Fan Dashboard.", "Left menu → Fan Dashboard."),
+     "where": ("Menu po lewej → Wentylatory.", "Left menu → Fans."),
      "nav": "Fan Control"},
     {"id": "learning", "rx": r"monitoring (i |and |& )?learning|learning center|centrum nauki|nauk\w* (normy|programu)",
      "name": ("Monitoring & Learning", "Monitoring & Learning"),
@@ -89,7 +113,7 @@ FEATURES = [
               "okresy dużego obciążenia (z nazwą gry) i listę ostatnich zdarzeń.",
               "This shows what the program learned about your PC: the normal temperatures for idle, work and gaming, the learning progress, "
               "busy stretches (with the game's name) and the recent events list."),
-     "where": ("Menu po lewej → Monitoring & Learning.", "Left menu → Monitoring & Learning."),
+     "where": ("Menu po lewej → Monitoring.", "Left menu → Monitoring."),
      "nav": "Learning Center"},
     {"id": "overlay", "rx": r"nakladk\w*|overlay|mini ?monitor",
      "name": ("In-Game Overlay", "In-Game Overlay"),
@@ -133,7 +157,7 @@ FEATURES = [
      "name": ("Upgrade Readiness", "Upgrade Readiness"),
      "what": ("Sprawdza, co pasuje do Twojej płyty: procesory, RAM, dyski, zasilacz, i co z tego da najwięcej przy Twoim sposobie używania.",
               "Checks what fits your board: CPUs, RAM, drives, power supply, and which of them helps most for the way you use the PC."),
-     "where": ("Menu po lewej → Upgrade Readiness.", "Left menu → Upgrade Readiness."),
+     "where": ("Mój PC → Komponenty → UPGRADE READINESS przy części, albo Ctrl+K i „co pasuje”.", "My PC → Components → UPGRADE READINESS next to a part, or Ctrl+K and \"fits\"."),
      "nav": "Upgrade Readiness"},
     {"id": "pc_map", "rx": r"map\w* (pc|komputera|podzespolow|komponentow)|\bmapa\b",
      "name": ("Mapa PC", "PC Map"),
@@ -145,13 +169,13 @@ FEATURES = [
               "a click on the CPU, GPU or RAM opens its history."),
      "where": ("Mój PC → MAPA.", "My PC → MAP."),
      "nav": "My PC"},
-    {"id": "stability", "rx": r"test\w* stabilnosc\w*|stability test\w*|stres ?test\w*|stress ?test\w*|"
+    {"id": "stability", "rx": r"\bbenchmark\w*|test\w* stabilnosc\w*|stability test\w*|stres ?test\w*|stress ?test\w*|"
                               r"test\w* obciazen\w*|obciazeniow\w* test\w*",
-     "name": ("Testy stabilności", "Stability Tests"),
-     "what": ("Krótkie testy obciążenia CPU, RAM i dysku, z pomiarem temperatur i zegarów w trakcie.",
-              "Short CPU, RAM and drive load tests, with temperatures and clocks measured during the run."),
-     "where": ("Mój PC → Centrum → Testy stabilności.", "My PC → Central → Stability Tests."),
-     "nav": "Stability Tests"},
+     "name": ("Benchmark", "Benchmark"),
+     "what": ("Testy obciążenia procesora, pamięci i karty (osobno także dysku). Dają punkty i pokazują, czy chłodzenie nadąża. Porównuję tylko z tym komputerem.",
+              "Load tests of the processor, memory and card (the drive on its own). They give points and show whether the cooling keeps up. Compared only with this PC."),
+     "where": ("Pasek boczny → Benchmark.", "Sidebar → Benchmark."),
+     "nav": "Benchmark"},
     {"id": "startup_manager", "rx": r"startup ?manager|menedzer\w* autostartu|zakladk\w* autostart",
      "name": ("Autostart", "Startup Manager"),
      "what": ("Lista wszystkiego, co uruchamia się z Windows, z wpływem na start. Wpis wyłączasz jednym kliknięciem i możesz go przywrócić.",
@@ -174,7 +198,7 @@ FEATURES = [
      "name": ("HCK_Labs", "HCK_Labs"),
      "what": ("Strona o projekcie: wersja, co nowego, statystyki Twojego używania i link do sprawdzenia aktualizacji.",
               "The project page: version, what is new, your usage statistics and a link to check for updates."),
-     "where": ("Menu po lewej → HCK_Labs.", "Left menu → HCK_Labs."),
+     "where": ("Panel główny → HCK_Labs.", "Dashboard → HCK_Labs."),
      "nav": None},
 ]
 
@@ -294,12 +318,66 @@ class FeatureResponses:
             _t(lang, "  · Zacznij od +50 do +100 MHz rdzenia, sprawdź w grze 15 minut, potem dokładaj po 25 MHz. Pamięć osobno, krokami po 100 MHz.",
                "  · Start with +50 to +100 MHz on the core, test 15 minutes in a game, then add 25 MHz at a time. Memory separately, 100 MHz steps."),
             _t(lang, "  · Typowy zysk to kilka procent FPS. Artefakty, zawieszenia albo wyjście gry do pulpitu oznaczają, że trzeba cofnąć krok.",
-               "  · The usual gain is a few percent FPS. Artifacts, freezes or the game crashing to desktop mean one step back."),
-            _t(lang, "  · Pilnuj temperatury: w nakładce PC Workman widać GPU °C w trakcie gry.",
-               "  · Watch the temperature: the PC Workman overlay shows GPU °C while you play."),
-            _t(lang, "  Przed i po możesz zrobić nagranie ('zacznij nagrywanie'), porównam wyniki.",
-               "  You can record before and after ('start recording'), I will compare the results."),
-            "  [-> In-Game Overlay]",
+                "  · The usual gain is a few percent FPS. Artifacts, freezes or the game crashing to desktop mean one step back."),
+        ]
+        lines += self._gpu_room(lang)
+        lines += [
+            _t(lang, "  W zakładce Overclock jest „Przed i po”: nagraj minutę gry przed zmianą i po niej, a zobaczysz, czy było warto.",
+                "  The Overclock page has Before and after: record a minute of a game before the change and after it, and see if it was worth it."),
+            "  [-> Overclock]",
+        ]
+        return lines
+
+    @staticmethod
+    def _gpu_room(lang: str) -> List[str]:
+        """What this card itself says: its power range, and what holds its
+        clock according to the clock map. Nothing when it does not say."""
+        out = []
+        try:
+            from core import clock_map, gpu_limits
+            g = gpu_limits.read()
+            now, lo, hi = g.get("power"), g.get("power_min"), g.get("power_max")
+            if now and lo and hi:
+                room = hi > now + 1
+                out.append(_t(lang, f"  · Twoja karta: limit mocy {now:.0f} W, suwak rusza się od {lo:.0f} do {hi:.0f} W" + (". Jest miejsce w górę." if room else ", czyli stoi najwyżej."),
+                              f"  · Your card: the power limit is {now:.0f} W, the slider goes from {lo:.0f} to {hi:.0f} W" + (". There is room above." if room else ", so it is at the highest.")))
+            f = clock_map.facts(clock_map.view("gpu"))
+            share = round(100 * f.get("limited", 0))
+            if share >= 30 and f.get("why") == "power":
+                out.append(_t(lang, f"  · Przez {share}% czasu pod obciążeniem trzyma ją limit mocy. Tu więcej da niższe napięcie (undervolt) niż wyższy zegar.",
+                              f"  · For {share}% of the time under load the power limit holds it. A lower voltage (undervolt) gives more here than a higher clock."))
+            elif share >= 10 and f.get("why") in ("thermal", "hw"):
+                out.append(_t(lang, f"  · Przez {share}% czasu pod obciążeniem zwalnia ją temperatura. Zacznij od chłodzenia.",
+                              f"  · For {share}% of the time under load the heat slows it down. Start with the cooling."))
+        except Exception:
+            pass
+        return out
+
+    def _resp_undervolt(self, r: ParseResult, lang: str = "pl") -> List[str]:
+        gpu = ""
+        try:
+            from hck_gpt.data.live_sensors import get as _ls_get
+            gpu = str(_ls_get("gpu_name", "") or "")
+        except Exception:
+            pass
+        tail = f" ({gpu})" if gpu else ""
+        lines = [_t(lang, f"{self.PREFIX} Undervolt to ten sam zegar przy niższym napięciu. Karta{tail} grzeje się mniej i jest ciszej, a klatki zostają.",
+                    f"{self.PREFIX} Undervolting is the same clock at a lower voltage. The card{tail} runs cooler and quieter, and the frames stay.")]
+        lines += self._gpu_room(lang)
+        if any(x in gpu.upper() for x in ("RADEON", "AMD")):
+            lines += [_t(lang, "  1. AMD Adrenalin: Wydajność, Strojenie, tryb ręczny.", "  1. AMD Adrenalin: Performance, Tuning, manual mode."),
+                      _t(lang, "  2. Włącz strojenie karty i zmniejszaj napięcie po 25 mV.", "  2. Turn on GPU tuning and lower the voltage 25 mV at a time.")]
+        else:
+            lines += [_t(lang, "  1. W MSI Afterburnerze naciśnij Ctrl+F: otworzy się krzywa napięcia i zegara.", "  1. In MSI Afterburner press Ctrl+F: the curve of voltage and clock opens."),
+                      _t(lang, "  2. Zobacz, jaki zegar karta trzyma w grze. Znajdź na krzywej napięcie trochę niższe niż teraz i podnieś ten punkt do tego zegara.",
+                         "  2. See which clock the card holds in a game. Find a voltage a little lower than now on the curve and raise that point to this clock."),
+                      _t(lang, "  3. Wszystko na prawo od punktu ma być płaskie. Zatwierdź ptaszkiem.", "  3. Everything to the right of the point should be flat. Apply with the tick.")]
+        lines += [
+            _t(lang, "  Potem 30 minut gry. Zawieszenie albo artefakty znaczą: jeden krok napięcia w górę. Reset w programie cofa wszystko, sprzętu to nie uszkodzi.",
+                "  Then 30 minutes of a game. A freeze or artifacts mean one step of voltage up. Reset in the program undoes it all, the hardware is safe."),
+            _t(lang, "  Nie podaję gotowych miliwoltów: każda sztuka karty jest inna. Zakładka Overclock porówna nagranie przed i po.",
+                "  I give no ready millivolts: every single card differs. The Overclock page compares a recording before and after."),
+            "  [-> Overclock]",
         ]
         return lines
 

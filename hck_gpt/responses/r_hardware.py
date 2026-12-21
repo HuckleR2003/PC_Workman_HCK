@@ -7,13 +7,16 @@ from hck_gpt.responses.common import (  # shared helpers/data
     _delta_label,
     _followup,
     _t,
+    clock_label,
 )
+from utils.win_tools import win_tool
 
 
 class HardwareResponses:
     def _resp_hw_all(self, r: ParseResult, lang: str = "pl") -> List[str]:
         from hck_gpt.memory.user_knowledge import user_knowledge
-        hw       = user_knowledge.get_all_hardware()
+        from hck_gpt.responses.r_everyday6 import known_hw
+        hw       = known_hw()
         patterns = user_knowledge.get_all_patterns()
 
         if not hw:
@@ -27,11 +30,10 @@ class HardwareResponses:
         if hw.get("cpu_model"):
             cores   = hw.get("cpu_cores",    "?")
             threads = hw.get("cpu_threads",  "")
-            boost   = hw.get("cpu_boost_ghz", "?")
             thr_str = f"/{threads}T" if threads and str(threads) != str(cores) else ""
             lines.append("  ◈ CPU")
             lines.append(f"    {hw['cpu_model']}")
-            lines.append(f"    {cores}C{thr_str}  ·  boost {boost} GHz")
+            lines.append(f"    {cores}C{thr_str}{clock_label(hw)}")
 
         # ── GPU ───────────────────────────────────────────────────────────────
         if hw.get("gpu_model"):
@@ -97,7 +99,7 @@ class HardwareResponses:
                    or _t(lang, "nieznany model", "unknown model"))
         cores_p = hw.get("cpu_cores",     snap.get("cpu_cores_physical", "?"))
         cores_l = hw.get("cpu_threads",   snap.get("cpu_cores_logical",  "?"))
-        boost   = hw.get("cpu_boost_ghz", "?")
+        clock   = clock_label({**hw, "cpu_model": model}).strip(" ·") or "?"
         cur_mhz = snap.get("cpu_mhz",  "-")
         cur_pct = snap.get("cpu_pct",  "-")
         throttle = ""
@@ -124,7 +126,7 @@ class HardwareResponses:
                 f"{self.PREFIX} Processor:",
                 f"  Model:    {model}",
                 f"  Cores:    {cores_p} physical  /  {cores_l} logical",
-                f"  Boost:    {boost} GHz",
+                f"  Clock:    {clock}",
                 f"  Now:      {cur_mhz} MHz  |  {cur_pct}% usage{throttle}{delta_sfx}",
                 _followup("hw", lang),
             ]
@@ -132,7 +134,7 @@ class HardwareResponses:
             f"{self.PREFIX} Procesor:",
             f"  Model:    {model}",
             f"  Rdzenie:  {cores_p} fizyczne  /  {cores_l} logiczne",
-            f"  Boost:    {boost} GHz",
+            f"  Zegar:    {clock}",
             f"  Teraz:    {cur_mhz} MHz  |  {cur_pct}% użycia{throttle}{delta_sfx}",
             _followup("hw", lang),
         ]
@@ -142,6 +144,11 @@ class HardwareResponses:
         hw    = user_knowledge.get_all_hardware()
         model = hw.get("gpu_model", None)
         vram  = hw.get("gpu_vram_gb", None)
+        if not model:
+            # the scan runs in the background on first start; the live sensor or
+            # Windows already knows the card's name (2026-12-07, 2026-12-19)
+            from hck_gpt.responses.r_everyday6 import _gpu_name
+            model = _gpu_name() or None
 
         if not model:
             return [_t(lang,
@@ -231,8 +238,8 @@ class HardwareResponses:
         return lines
 
     def _resp_hw_motherboard(self, r: ParseResult, lang: str = "pl") -> List[str]:
-        from hck_gpt.memory.user_knowledge import user_knowledge
-        hw   = user_knowledge.get_all_hardware()
+        from hck_gpt.responses.r_everyday6 import known_hw
+        hw   = known_hw()
         mobo = hw.get("motherboard_model", None)
 
         if mobo:
@@ -313,6 +320,9 @@ class HardwareResponses:
         return out
 
     def _throttle_check_core(self, r: ParseResult, lang: str = "pl") -> List[str]:
+        real = self._throttle_reasons(lang)
+        if real:
+            return real
         from hck_gpt.context.system_context import system_context
         snap = system_context.snapshot()
         mhz      = snap.get("cpu_mhz",     None)
@@ -368,7 +378,7 @@ class HardwareResponses:
             import subprocess
             from utils.oem import OEM_ENCODING
             result = subprocess.run(
-                ["powercfg", "/getactivescheme"],
+                [win_tool("powercfg"), "/getactivescheme"],
                 capture_output=True, text=True, encoding=OEM_ENCODING, errors="replace", timeout=3
             )
             line = result.stdout.strip()
@@ -483,7 +493,23 @@ class HardwareResponses:
         lines.append(ev)
         lines.append("")
 
-        if game_lines:
+        # the same advice the Upgrade Readiness page gives (2026-12-19)
+        tips = []
+        try:
+            from core.upgrade_advice import advise, gather
+            tips = advise(*gather(), lang=lang)
+        except Exception:
+            tips = []
+        if tips:
+            for n, tip in enumerate(tips, 1):
+                free = _t(lang, "  (za darmo)", "  (free)") if tip["kind"] == "free" else ""
+                lines.append(f"  {n}. {tip['title']}{free}")
+                lines.append(f"     {tip['why']}")
+            if game_lines:
+                lines.append(_t(lang, "  Dopiero potem reszta:", "  Only then the rest:"))
+                lines.extend(game_lines)
+            lines.append(_t(lang, "  Co pasuje do Twojej płyty: [-> Upgrade Readiness]", "  What fits your board: [-> Upgrade Readiness]"))
+        elif game_lines:
             lines.extend(game_lines)
         elif cpu_loaded and gpu_headroom:
             lines.append(_t(lang,
@@ -567,8 +593,8 @@ class HardwareResponses:
                     total_gb = round(u.total / 1_073_741_824, 1)
                     used_pct = u.percent
                     status = "⚠ " if used_pct > 85 else ("! " if used_pct > 70 else "  ")
-                    lines.append(f"  {status}{p.device}  {used_pct:.0f}% used"
-                                 f"  ({free_gb} GB free / {total_gb} GB)")
+                    lines.append(_t(lang, f"  {status}{p.device}  zajęte {used_pct:.0f}%  (wolne {free_gb} z {total_gb} GB)",
+                                    f"  {status}{p.device}  {used_pct:.0f}% used  ({free_gb} GB free / {total_gb} GB)"))
                 except Exception:
                     pass
         except Exception:
@@ -639,10 +665,8 @@ class HardwareResponses:
         except Exception:
             pass
 
-        # S.M.A.R.T. note
-        lines.append(_t(lang,
-            "  ℹ S.M.A.R.T. monitoring: sprawdź CrystalDiskInfo dla pełnej diagnozy dysku.",
-            "  ℹ S.M.A.R.T. check: use CrystalDiskInfo for full drive health diagnostics."))
+        # the drives' real state (r_disk_health.py, core/disk_health.py; 2026-12-07)
+        lines += self._drive_health_lines(lang)
         lines.append(_followup("disk", lang))
         return lines
 
@@ -1274,7 +1298,7 @@ class HardwareResponses:
                 "ConvertTo-Json"
             )
             res = subprocess.run(
-                ["powershell", "-NoProfile", "-Command", ps_ram],
+                [win_tool("powershell"), "-NoProfile", "-Command", ps_ram],
                 capture_output=True, text=True, errors="replace", timeout=7,
             )
             import json as _json
@@ -1295,7 +1319,7 @@ class HardwareResponses:
                         "ConvertTo-Json"
                     )
                     res2 = subprocess.run(
-                        ["powershell", "-NoProfile", "-Command", ps_sticks],
+                        [win_tool("powershell"), "-NoProfile", "-Command", ps_sticks],
                         capture_output=True, text=True, errors="replace", timeout=7,
                     )
                     sticks = []
@@ -1408,14 +1432,8 @@ class HardwareResponses:
     def _multiplier_locked(model: str):
         """True = locked, False = unlocked, None = cannot tell. Intel: the
         K / KF / KS / X suffix unlocks; AMD Ryzen is unlocked."""
-        import re as _re
-        m = (model or "").upper()
-        if "RYZEN" in m:
-            return False
-        hit = _re.search(r"I[3579]-\d{4,5}([A-Z]*)", m)
-        if hit:
-            return not any(x in hit.group(1) for x in ("K", "X"))
-        return None
+        from core.oc_unlock import check
+        return {"locked": True, "open": False}.get(check(model)["state"])
 
     def _resp_overclock_check(self, r: ParseResult, lang: str = "pl") -> List[str]:
         ls = self._dm_live()
@@ -1438,15 +1456,15 @@ class HardwareResponses:
             boost = -1
         lines = [_t(lang, f"{self.PREFIX} Zegary i zasilanie:",
                           f"{self.PREFIX} Clocks & power:")]
-        _locked = self._multiplier_locked(model)
-        if _locked is not None:
-            lines.append(_t(lang,
-                "  Ten procesor ma zablokowany mnożnik - klasyczne podkręcanie odpada; "
-                "zysk da tylko szybsza pamięć i lepsze chłodzenie." if _locked else
-                "  Ten procesor ma odblokowany mnożnik - można go podkręcać (w BIOS).",
-                "  This CPU has a locked multiplier - classic overclocking is out; "
-                "faster memory and better cooling are what helps." if _locked else
-                "  This CPU has an unlocked multiplier - it can be overclocked (in BIOS)."))
+        # the letter in the name, the chipset and the memory: core/oc_unlock.py
+        try:
+            from core import oc_unlock
+            d = oc_unlock.current()
+            if d.get("state"):
+                lines.append(f"  {d['name']}: {oc_unlock.head(d, lang)}")
+                lines += ["  " + x for x in oc_unlock.lines(d, lang)]
+        except Exception:
+            pass
         lines.append(
             f"  CPU {self._dm_val(mhz,' MHz')}"
             + (f"  (boost {self._dm_val(boost,' MHz')})" if boost and boost > 0 else ""))
@@ -1467,6 +1485,7 @@ class HardwareResponses:
                     "  Clocks within profile - no OC signs."))
         except Exception:
             pass
+        lines.append("  [-> Overclock]")
         return lines
 
     def _resp_sensor_report(self, r: ParseResult, lang: str = "pl") -> List[str]:

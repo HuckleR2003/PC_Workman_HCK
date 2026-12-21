@@ -44,12 +44,20 @@ class InsightResponses:
     def _finding_text(self, f: dict, lang: str) -> str:
         c, d = f["code"], f.get("data") or {}
         pl = lang != "en"
+        if f.get("ignored"):
+            return self._finding_text({"code": c, "data": d}, lang).rstrip(".") + _t(
+                lang, " (zignorowane przez Ciebie).", " (ignored by you).")
+        if c == "guide_step":
+            return d["pl"] if pl else d["en"]
         if c == "ram_small":
             return _t(lang, f"RAM {d['gb']:.0f} GB jest zwykle zajęty w {d['avg']:.0f}%: mało zapasu, to najczęstsza przyczyna spowolnień tutaj.",
                       f"RAM {d['gb']:.0f} GB is usually {d['avg']:.0f}% full: the most common cause of slowdowns here.")
         if c == "ram_ok":
             return _t(lang, f"RAM {d['gb']:.0f} GB, średnio {d['avg']:.0f}%: wystarcza.",
                       f"RAM {d['gb']:.0f} GB, {d['avg']:.0f}% on average: enough.")
+        if c == "old_sensor_driver":
+            from ui.components.fan_rpm_guide import old_text
+            return old_text(d, "pl" if pl else "en")
         if c == "xmp_off":
             return _t(lang, f"RAM chodzi na {d['mhz']} MHz, czyli bez XMP: tracisz trochę wydajności ('xmp').",
                       f"RAM runs at {d['mhz']} MHz, without XMP: some performance is left behind ('xmp').")
@@ -72,8 +80,8 @@ class InsightResponses:
             return _t(lang, f"Procesor jest teraz przyhamowany do {d['limit_pct']:.0f}% (temperatura albo limit mocy).",
                       f"The processor is held to {d['limit_pct']:.0f}% right now (heat or power limit).")
         if c == "hw_errors":
-            return _t(lang, f"Dziennik Windows: {d['whea']} błędów sprzętu (WHEA) i {d['bsod']} niebieskich ekranów w 30 dni.",
-                      f"Windows log: {d['whea']} hardware errors (WHEA) and {d['bsod']} blue screens in 30 days.")
+            return _t(lang, f"Dziennik Windows z 30 dni: błędy sprzętu (WHEA): {d['whea']}, niebieskie ekrany: {d['bsod']}.",
+                      f"Windows log, 30 days: hardware errors (WHEA): {d['whea']}, blue screens: {d['bsod']}.")
         if c == "disk_errors":
             return _t(lang, f"Dziennik Windows: {d['disk'] + d['ntfs']} błędów dysku w 30 dni: zrób kopię ważnych plików.",
                       f"Windows log: {d['disk'] + d['ntfs']} disk errors in 30 days: back up what matters.")
@@ -101,6 +109,43 @@ class InsightResponses:
                       f"{d['n']} heavy startup programs slow down the boot.")
         return c if pl else c
 
+    @staticmethod
+    def _finding_link(f: dict, lang: str) -> str:
+        """Opens the window with the details (ui/components/finding_window)."""
+        from ui.components.finding_window import link_key
+        return "{{act:finding|" + link_key(f) + "|" + _t(lang, "Szczegóły i co zrobić", "Details and what to do") + "}}"
+
+    def _ignored_lines(self, fs: list, lang: str) -> list:
+        """What the user left alone is always said, one line and a way back."""
+        from ui.components.finding_window import count_text
+        gone = [f for f in fs if f.get("ignored")]
+        if not gone:
+            return []
+        out = ["  " + count_text(len(gone), "en" if lang == "en" else "pl") + ":"]
+        for f in gone:
+            out += ["  · " + self._finding_text({"code": f["code"], "data": f["data"]}, lang),
+                    "      " + self._finding_link(f, lang)]
+        return out
+
+    def _resp_ignored_items(self, r: ParseResult, lang: str = "pl") -> List[str]:
+        """'co zignorowałem', 'zignoruj ten błąd', 'przywróć zignorowane'."""
+        from core.ignored import can_ignore
+        from core.pc_insight import findings
+        fs = findings()
+        gone, able = self._ignored_lines(fs, lang), [f for f in fs if f["sev"] >= 1 and can_ignore(f)]
+        if gone:
+            lines = [_t(lang, f"{self.PREFIX} To masz zignorowane. W szczegółach jest przycisk PRZYWRÓĆ.",
+                        f"{self.PREFIX} This is what you ignore. The details have a BRING BACK button.")] + gone
+        else:
+            lines = [_t(lang, f"{self.PREFIX} Niczego teraz nie ignorujesz.", f"{self.PREFIX} You are not ignoring anything right now.")]
+        if able:
+            lines.append(_t(lang, "  Zignorować możesz (przycisk IGNORUJ w szczegółach):", "  You can ignore (the IGNORE button in the details):"))
+            for f in able:
+                lines += ["  · " + self._finding_text(f, lang), "      " + self._finding_link(f, lang)]
+        lines.append(_t(lang, "  Ignoruje się jedno zdarzenie. Gdy się powtórzy, znów się liczy. Pamięci, dysków i temperatur nie da się zignorować.",
+                        "  It is always one event. When it happens again, it counts again. Memory, drives and temperatures cannot be ignored."))
+        return lines
+
     # ── state of the PC ──────────────────────────────────────────────────────
     def _resp_pc_checkup(self, r: ParseResult, lang: str = "pl") -> List[str]:
         """'co tam u komputera', 'czy muszę coś naprawić', 'czy mam się czym martwić'."""
@@ -108,7 +153,7 @@ class InsightResponses:
         fs = findings()
         bad = [f for f in fs if f["sev"] == 2]
         warn = [f for f in fs if f["sev"] == 1]
-        ok = [f for f in fs if f["sev"] == 0]
+        ok = [f for f in fs if f["sev"] == 0 and not f.get("ignored")]
         try:
             import psutil
             cpu, ram = psutil.cpu_percent(interval=0.3), psutil.virtual_memory().percent
@@ -127,8 +172,10 @@ class InsightResponses:
         for f in bad + warn:
             t = self._finding_text(f, lang)
             lines.append(("§WARN " + t) if f["sev"] == 2 else ("  ⚠ " + t))
+            lines.append("      " + self._finding_link(f, lang))
         for f in ok[:3]:
             lines.append("  ✓ " + self._finding_text(f, lang))
+        lines += self._ignored_lines(fs, lang)
         if bad or warn:
             lines.append("§OFFER optimize")
         return lines
@@ -159,9 +206,11 @@ class InsightResponses:
             lines.append(_t(lang, f"  Ostatnie zdarzenie: {e['last']:%d.%m %H:%M}.", f"  Last event: {e['last']:%Y-%m-%d %H:%M}."))
         for d in ds:
             lines.append(f"  {'✓' if d['health'].lower() == 'healthy' else '⚠'} {d['name']}: {d['health'] or '?'}")
-        if e["restart"] and not e["bsod"]:
-            lines.append(_t(lang, "  Restart bez niebieskiego ekranu to zwykle zasilanie albo zawieszenie przy grze.",
-                            "  A restart without a blue screen is usually power or a hang during a game."))
+        if e.get("closing"):
+            lines.append(_t(lang, f"  Do tego {e['closing']} razy prąd zniknął, gdy Windows już się zamykał. To nie usterka.",
+                            f"  Besides, {e['closing']} times the power went while Windows was already shutting down. Not a fault."))
+        if e["restart"] or e.get("closing"):
+            lines.append("  {{act:shutdown|last|" + _t(lang, "Zobacz, dlaczego się wyłączył", "See why it turned off") + "}}")
         if e["whea"] or e["bsod"]:
             lines.append(_t(lang, "  Przy błędach WHEA najpierw wyłącz podkręcanie i XMP, potem test pamięci.",
                             "  With WHEA errors, first turn off overclocking and XMP, then test the memory."))
@@ -264,7 +313,7 @@ class InsightResponses:
             lines.append(_t(lang, f"  ⚠ Zbędne usługi, które działają: {', '.join(svc)}.",
                             f"  ⚠ Unneeded services that are running: {', '.join(svc)}."))
         else:
-            lines.append(_t(lang, "  ✓ Żadna z typowo zbędnych usług nie działa.", "  ✓ None of the usually unneeded services runs."))
+            lines.append(_t(lang, "  ✓ Nie działa żadna usługa, którą polecam wyłączyć.", "  ✓ No service that I would turn off is running."))
         if flagged:
             lines.append(_t(lang, f"  ⚠ {len(flagged)} z {total} programów startuje z Windows bez potrzeby.",
                             f"  ⚠ {len(flagged)} of {total} programs start with Windows for no need."))
@@ -274,6 +323,46 @@ class InsightResponses:
 
     # ── parts and limits ─────────────────────────────────────────────────────
     _PART_PL = {"ram": "pamięć RAM", "gpu": "karta graficzna", "cpu": "procesor", "disk": "dysk"}
+
+    def _resp_forum_report(self, r: ParseResult, lang: str = "pl") -> List[str]:
+        return [_t(lang, f"{self.PREFIX} Mam to: części, obciążenie z 24 godzin, błędy, nagłe wyłączenia i ostatnie zmiany w Windows w jednym poście.",
+                   f"{self.PREFIX} I have that: parts, load over 24 hours, errors, sudden shutdowns and recent Windows changes in one post."),
+                _t(lang, "  Bez nazwy użytkownika i komputera, folderów, numerów seryjnych i nazw programów. Nic nie wysyłam: tekst trafia do schowka.",
+                   "  Without your user or computer name, folders, serial numbers or program names. I send nothing: the text goes to the clipboard."),
+                "  {{act:forum|last|" + _t(lang, "Skopiuj raport na forum", "Copy the report for a forum") + "}}"]
+
+    def _resp_sensor_driver(self, r: ParseResult, lang: str = "pl") -> List[str]:
+        """'czy mój LibreHardwareMonitor jest aktualny', 'what is WinRing0'."""
+        from core.fan_sensors import old_driver
+        from ui.components.fan_rpm_guide import old_text, update_steps
+        old = old_driver()
+        if not old:
+            return [_t(lang, f"{self.PREFIX} Nie widzę tu działającego starego LibreHardwareMonitora ani jego sterownika WinRing0.",
+                       f"{self.PREFIX} I see no old LibreHardwareMonitor running here, nor its WinRing0 driver."),
+                    _t(lang, "  WinRing0 ma znaną lukę i Windows Defender go zgłasza. Od wersji 0.9.5 (styczeń 2026) LibreHardwareMonitor używa zamiast niego PawnIO.",
+                       "  WinRing0 has a known hole and Windows Defender reports it. Since 0.9.5 (January 2026) LibreHardwareMonitor uses PawnIO instead.")]
+        return [f"{self.PREFIX} {old_text(old, lang)}"] + [f"  {i}. {s}" for i, s in enumerate(update_steps(lang), 1)] + \
+            [_t(lang, "  Nic nie instaluję sam: to Twoja decyzja.", "  I install nothing myself: it is your call.")]
+
+    def _resp_game_verdict(self, r: ParseResult, lang: str = "pl") -> List[str]:
+        """'co hamowało grę', 'what limited my last game' (core/game_verdict.py)."""
+        from core.game_verdict import last, tell
+        rows = last(4)
+        if not rows:
+            return [_t(lang, f"{self.PREFIX} Jeszcze nie wiem. Zagraj co najmniej dwie minuty z włączonym PC Workmanem i zapytaj po grze.",
+                       f"{self.PREFIX} I do not know yet. Play for at least two minutes with PC Workman running and ask after the game.")]
+        g, v = rows[0], tell(rows[0]["verdict"], lang)
+        when = time.strftime("%d.%m, %H:%M" if lang != "en" else "%b %d, %H:%M", time.localtime(g["end"]))
+        lines = [f"{self.PREFIX} {g['game']} ({when}): {v['head']}", "  " + v["why"]]
+        lines += ["  " + a for a in v["also"]]
+        lines.append(_t(lang, "  Co zrobić: ", "  What to do: ") + v["todo"])
+        older = {}
+        for o in rows[1:]:
+            if o["game"] != g["game"]:
+                older.setdefault(o["game"], tell(o["verdict"], lang)["head"])
+        lines += [f"  · {k}: {h}" for k, h in older.items()]
+        lines.append("  {{act:game|last|" + _t(lang, "Pokaż na stronie GAMING", "Show it on the GAMING page") + "}}")
+        return lines
 
     def _resp_bottleneck(self, r: ParseResult, lang: str = "pl") -> List[str]:
         """'który podzespół jest najsłabszy', 'co wymienić najpierw',
@@ -321,6 +410,11 @@ class InsightResponses:
             lines.append(_t(lang, f"  ⚠ Procesor jest teraz przyhamowany do {clk['limit_pct']:.0f}% (temperatura albo limit mocy).",
                             f"  ⚠ The processor is held to {clk['limit_pct']:.0f}% right now (heat or power limit)."))
         lines.append(_t(lang, "  Co pasuje do Twojej płyty: [-> Upgrade Readiness]", "  What fits your board: [-> Upgrade Readiness]"))
+        low = (r.raw_text or "").lower()
+        if any(k in low for k in ("co to", "czym jest", "what is", "what's")):
+            from hck_gpt.thread import PLAIN
+            lines[0] = "  " + _t(lang, "U Ciebie. ", "On this PC. ") + lines[0].replace(self.PREFIX, "").strip()
+            lines.insert(0, f"{self.PREFIX} " + _t(lang, *PLAIN["bottleneck"]))
         return lines
 
     def _resp_ram_enough(self, r: ParseResult, lang: str = "pl") -> List[str]:
@@ -345,8 +439,8 @@ class InsightResponses:
         lines = [_t(lang, f"{self.PREFIX} {gb:.0f} GB RAM, zwykle zajęte {st['avg']:.0f}%, szczyty {st['p95']:.0f}%. {verdict}",
                     f"{self.PREFIX} {gb:.0f} GB of RAM, usually {st['avg']:.0f}% used, peaks {st['p95']:.0f}%. {verdict}")]
         if gb < 16 and st["avg"] >= 65:
-            lines.append(_t(lang, "  Dziś do grania i przeglądarki rozsądne minimum to 16 GB.  Wolne gniazda: 'czy mogę dołożyć RAM'.",
-                            "  For gaming and a browser today, 16 GB is a sensible minimum.  Free slots: 'can I add RAM'."))
+            lines.append(_t(lang, "  Dziś do grania i przeglądarki rozsądne minimum to 16 GB.  Wolne gniazda: 'ile slotów ram mam wolnych'.",
+                            "  For gaming and a browser today, 16 GB is a sensible minimum.  Free slots: 'how many free ram slots do i have'."))
         return lines
 
     def _resp_part_verdict(self, r: ParseResult, lang: str = "pl") -> List[str]:
@@ -445,6 +539,13 @@ class InsightResponses:
         from core.pc_insight import vram_peak
         v = vram_peak()
         tot = v.get("total_gb")
+        if not tot:                                     # no live reading: the card's own data sheet
+            try:
+                from core.hardware_compat import identify_gpu
+                from hck_gpt.responses.r_everyday6 import _gpu_name
+                tot = float((identify_gpu(_gpu_name() or "") or {}).get("vram_gb") or 0) or None
+            except Exception:
+                tot = None
         lines = [_t(lang, f"{self.PREFIX} VRAM karty: {tot:.0f} GB." if tot else f"{self.PREFIX} VRAM karty: nie znam pojemności.",
                     f"{self.PREFIX} Card VRAM: {tot:.0f} GB." if tot else f"{self.PREFIX} Card VRAM: capacity unknown.")]
         if v.get("peak_pct") is not None:
@@ -495,14 +596,18 @@ class InsightResponses:
         ds = disks()
         e = hardware_errors()
         lines = [_t(lang, f"{self.PREFIX} Stan dysków według Windows:", f"{self.PREFIX} Drive health according to Windows:")]
-        for d in ds:
-            ok = d["health"].lower() == "healthy"
-            lines.append(f"  {'✓' if ok else '⚠'} {d['name']} ({d['bus']} {d['media']}, {d['size_gb']} GB): {d['health'] or '?'}")
+        # temperature, NVMe wear, hours and errors without admin (core/disk_health.py, 2026-12-07)
+        real = self._drive_health_lines(lang)
+        if len(real) > 2:
+            lines += real[1:-1]
+        else:
+            for d in ds:
+                ok = d["health"].lower() == "healthy"
+                lines.append(f"  {'✓' if ok else '⚠'} {d['name']} ({d['bus']} {d['media']}, {d['size_gb']} GB): {d['health'] or '?'}")
         if e.get("ok"):
             n = e["disk"] + e["ntfs"]
             lines.append(_t(lang, f"  Błędy dysku w dzienniku (30 dni): {n}.", f"  Disk errors in the log (30 days): {n}."))
-        lines.append(_t(lang, "  Zużycie komórek (SMART) Windows pokazuje tylko programom uruchomionym jako administrator.",
-                        "  Cell wear (SMART) is shown by Windows only to programs run as administrator."))
+        lines.append("  [-> DeepMonitor]")
         return lines
 
     def _resp_gaming_temps(self, r: ParseResult, lang: str = "pl") -> List[str]:

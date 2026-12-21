@@ -10,6 +10,7 @@ from hck_gpt.responses.common import (  # shared helpers/data
     _t,
     random,
 )
+from utils.win_tools import win_tool
 
 
 def _console_text(raw: bytes) -> str:
@@ -20,6 +21,17 @@ def _console_text(raw: bytes) -> str:
         return raw.decode(f"cp{cp}", errors="replace")
     except Exception:
         return raw.decode("utf-8", errors="replace")
+
+
+
+def _standing(lang: str) -> str:
+    """The standing RAM item in the shared wording, or "" (2026-12-05)."""
+    try:
+        from core.standing_issues import ram_issue, line
+        issue = ram_issue()
+        return line(issue, lang) if issue else ""
+    except Exception:
+        return ""
 
 
 class PerformanceResponses:
@@ -174,7 +186,7 @@ class PerformanceResponses:
 
         # Power plan
         try:
-            rp = subprocess.run(["powercfg", "/getactivescheme"],
+            rp = subprocess.run([win_tool("powercfg"), "/getactivescheme"],
                                 capture_output=True, timeout=3,
                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             # powercfg writes in the console code page (cp852 on Polish
@@ -204,8 +216,12 @@ class PerformanceResponses:
         except Exception:
             pass
 
+        # RAM as a standing item of this PC (core/standing_issues, 2026-12-05)
+        standing = _standing(lang)
+        if standing:
+            recs.append("  · " + standing)
         # RAM pressure (general, not just low-RAM case)
-        if ram > 75 and not profile["ram_low"]:
+        elif ram > 75 and not profile["ram_low"]:
             recs.append(_t(lang,
                 f"  ⚠ RAM na {ram:.0f}%  ->  zamknij zbędne karty i włącz Auto RAM Flush",
                 f"  ⚠ RAM at {ram:.0f}%  ->  close unused tabs and enable Auto RAM Flush"))
@@ -264,20 +280,51 @@ class PerformanceResponses:
         return [header] + recs + ["§OFFER optimize"]
 
     def _resp_turbo_boost(self, r: ParseResult, lang: str = "pl") -> List[str]:
-        if lang == "en":
+        import re as _re
+        from hck_gpt.time_window import _fold
+        t = _fold(getattr(r, "raw_text", "") or "")
+        try:
+            from ui.pages import optimization_services as _osv
+            active = _osv.is_turbo_active()
+        except Exception:
+            active = None
+        # "włącz turbo", "turn on turbo mode" is a command, not a question
+        # about what TURBO is (2.0.0 week 2, pattern 6): say where the one
+        # button is and what state TURBO is in now.
+        off_cmd = _re.search(r"\b(wylacz|zatrzymaj|stop|turn off|disable|deactivate)\w*\b.{0,15}turbo", t)
+        on_cmd = _re.search(r"\b(wlacz|uruchom|odpal|aktywuj|turn on|enable|activate|start|launch|run)\w*\b.{0,15}turbo", t)
+        if off_cmd or on_cmd:
+            if active is True and on_cmd and not off_cmd:
+                state = _t(lang, " TURBO już działa.", " TURBO is already on.")
+            elif active is False and off_cmd:
+                state = _t(lang, " TURBO jest teraz wyłączone, nie ma czego zatrzymywać.",
+                           " TURBO is off right now, nothing to stop.")
+            elif active is True:
+                state = _t(lang, " TURBO jest teraz włączone.", " TURBO is on right now.")
+            elif active is False:
+                state = _t(lang, " TURBO jest teraz wyłączone.", " TURBO is off right now.")
+            else:
+                state = ""
             return [
-                f"{self.PREFIX} TURBO BOOST - what it does:",
-                "  Activates: High Performance power plan + RAM flush + disables non-essential services.",
-                "  Result: faster response, lower RAM, more CPU headroom.",
-                "  When to use: before gaming, heavy work, or when system feels sluggish.",
-                "  💬 Go to the Optimization tab to activate it.",
+                self.PREFIX + state + _t(lang,
+                    " Sam go nie przełączam: robi to jeden duży przycisk PLAY w zakładce Turbo Boost. "
+                    "Ten sam przycisk go wyłącza i przywraca komputer do zwykłego stanu.",
+                    " I don't switch it myself: one big PLAY button on the Turbo Boost tab does. "
+                    "The same button turns it off and puts the PC back as it was."),
+                _t(lang, "  Pod przyciskiem widać, co TURBO zrobi, a po 30 s pomiar RAM i CPU przed i po.",
+                   "  Under the button you see what TURBO will do, and after 30 s RAM and CPU before and after."),
+                "  [-> Turbo Boost]",
             ]
         return [
-            f"{self.PREFIX} TURBO BOOST - co robi:",
-            "  Aktywuje: plan zasilania High Performance + flush RAM + wyłącza zbędne serwisy.",
-            "  Efekt: szybsza odpowiedź systemu, mniej zajętego RAM, więcej mocy dla CPU.",
-            "  Kiedy używać: przed graniem, ciężką pracą, albo gdy PC chodzi wolno.",
-            "  💬 Zakładka Optimization -> aktywuj TURBO BOOST jednym kliknięciem.",
+            self.PREFIX + _t(lang, " TURBO BOOST - co robi:", " TURBO BOOST - what it does:"),
+            _t(lang, "  Włącza naraz wszystko, co zaznaczysz: plan zasilania Turbo, RAM Flush, hibernację aplikacji, zatrzymanie usług.",
+               "  Turns on at once everything you ticked: the Turbo power plan, RAM Flush, App Hibernation, Service Stop."),
+            _t(lang, "  Po 30 s pokazuje RAM i CPU przed i po albo mówi wprost, że nie było mierzalnej zmiany.",
+               "  After 30 s it shows RAM and CPU before and after, or says there was no measurable change."),
+            _t(lang, "  Kiedy używać: przed graniem, ciężką pracą albo gdy PC chodzi wolno. Może też włączać się sam, gdy startuje gra.",
+               "  When to use: before gaming, heavy work, or when the PC feels sluggish. It can also turn on by itself when a game starts."),
+            _t(lang, "  💬 Jeden przycisk PLAY w zakładce Turbo Boost, ten sam przycisk go wyłącza.  [-> Turbo Boost]",
+               "  💬 One PLAY button on the Turbo Boost tab, the same button turns it off.  [-> Turbo Boost]"),
         ]
 
     def _resp_why_slow(self, r: ParseResult, lang: str = "pl") -> List[str]:
@@ -428,6 +475,10 @@ class PerformanceResponses:
             session_memory.mark_frame_question(
                 asked_key, goal="diagnose", intent="why_slow",
             )
+
+        standing = _standing(lang)
+        if standing:
+            lines.append("§NOTE " + standing)
 
         # the guide offer goes last, highlighted, with its own button
         # (2026-11-17; it used to sit mid-answer as plain text)
@@ -606,11 +657,20 @@ class PerformanceResponses:
             lines.append(_t(lang,
                 f"  · Na dłużej: {profile['ram_gb']:.0f} GB to mało, 16 GB zrobi największą różnicę.",
                 f"  · Longer term: {profile['ram_gb']:.0f} GB is little, 16 GB makes the biggest difference."))
+        lines.append(_t(lang, "  · Wszystkie kroki, z odhaczaniem  [-> RAM guide]", "  · All the steps, with ticking  [-> RAM guide]"))
+        standing = _standing(lang)
+        if standing:
+            lines.append("§NOTE " + standing)
         lines.append("§OFFER optimize")
         return lines
 
     def _resp_browser_cache(self, r: ParseResult, lang: str = "pl") -> List[str]:
         P = self.PREFIX
+        import re as _re
+        from hck_gpt.time_window import _fold
+        if _re.search(r"\b(wyczysc|oczysc|usun|skasuj|clear|clean|delete|wipe|empty)\w*",
+                      _fold(getattr(r, "raw_text", "") or "")):
+            return self._browser_cache_clear(lang)
         try:
             import psutil
             BROWSERS = {"chrome.exe", "firefox.exe", "msedge.exe",
@@ -629,7 +689,7 @@ class PerformanceResponses:
             browser_lines = []
             for bname, cnt in sorted(counts.items(), key=lambda x: -x[1]):
                 friendly = bname.replace(".exe", "").capitalize()
-                browser_lines.append(f"  {friendly}: {cnt} tab{'s' if cnt != 1 else ''}")
+                browser_lines.append(_t(lang, f"  {friendly}: {cnt} proc.", f"  {friendly}: {cnt} process{'es' if cnt != 1 else ''}"))
             if not counts:
                 if lang == "en":
                     return [f"{P} No browser is currently running.",
@@ -671,6 +731,35 @@ class PerformanceResponses:
             lines.append("  Wyczyść cache: Ctrl+Shift+Del w dowolnej przeglądarce.")
         lines.append(_followup("perf", lang))
         return lines
+
+    def _browser_cache_clear(self, lang: str) -> List[str]:
+        """'clear my browser cache' (2.0.0 week 2, pattern 6): PC Workman's own
+        Cleanup does it, page cache only, and only for a closed browser."""
+        names = {"chrome.exe": "Chrome", "msedge.exe": "Edge", "firefox.exe": "Firefox",
+                 "brave.exe": "Brave", "opera.exe": "Opera", "vivaldi.exe": "Vivaldi"}
+        running = set()
+        try:
+            import psutil
+            for p in psutil.process_iter(["name"]):
+                nm = (p.info.get("name") or "").lower()
+                if nm in names:
+                    running.add(names[nm])
+        except Exception:
+            pass
+        L = [self.PREFIX + _t(lang,
+            " Cache przeglądarek wyczyści Oczyszczanie w PC Workman, grupa Przeglądarki: pokaże, ile zajmuje każda, i usunie to, co zaznaczysz.",
+            " PC Workman's Cleanup clears browser caches, in the Browsers group: it shows how much each one takes and removes what you tick.")]
+        L.append(_t(lang,
+            "  Tylko pamięć podręczna stron. Hasła, historia i ciasteczka zostają, nie wylogujesz się nigdzie.",
+            "  Only the page cache. Passwords, history and cookies stay, you won't be signed out anywhere."))
+        if running:
+            who = ", ".join(sorted(running))
+            L.append(_t(lang, f"  Działa teraz: {who}. Otwartą przeglądarkę Oczyszczanie pominie, więc najpierw ją zamknij.",
+                        f"  Running now: {who}. Cleanup skips an open browser, so close it first."))
+        L.append(_t(lang, "  Cache wraca z czasem: to odzyskanie miejsca na dysku, nie przyspieszenie komputera.",
+                    "  The cache grows back over time: this frees disk space, it does not speed the PC up."))
+        L.append("  [-> Cleanup]")
+        return L
 
     def _resp_ram_compare(self, r: ParseResult, lang: str = "pl") -> List[str]:
         P = self.PREFIX
@@ -907,6 +996,7 @@ class PerformanceResponses:
         lines = [_t(lang,
             f"{self.PREFIX} Największe pochłaniacze zasobów:",
             f"{self.PREFIX} Top resource consumers:")]
+        shown_list: list = []
 
         # a question about the processor gets the processor first, measured
         # over half a second (2026-11-17: it got the RAM list, MemCompression
@@ -918,6 +1008,7 @@ class PerformanceResponses:
             lines.append(_t(lang, "  ⚙ TOP 5 - CPU (teraz):", "  ⚙ TOP 5 - CPU (now):"))
             for name, pct in cpu_top:
                 lines.append(f"  - {name[:36]:<36}  {pct:.1f}%")
+            shown_list = [n for n, _p in cpu_top]
             if want_cpu:
                 show_ram = show_disk = False
 
@@ -952,6 +1043,7 @@ class PerformanceResponses:
                 for name, mb in procs_ram[:5]:
                     gb_str = f"{mb/1024:.2f} GB" if mb > 1024 else f"{mb:.0f} MB"
                     lines.append(f"  - {name[:36]:<36}  {gb_str}")
+                shown_list = [n for n, _mb in procs_ram[:5]]
 
             # ── TOP Disk I/O consumers ─────────────────────────────────────
             if show_disk:
@@ -975,6 +1067,7 @@ class PerformanceResponses:
                     for name, mb in procs_io[:5]:
                         gb_str = f"{mb/1024:.1f} GB" if mb > 1024 else f"{mb:.0f} MB"
                         lines.append(f"  - {name[:36]:<36}  {gb_str}")
+                    shown_list = [n for n, _mb in procs_io[:5]]
                 else:
                     lines.append(_t(lang,
                         "  Brak danych I/O (Windows może wymagać uprawnień admina).",
@@ -985,13 +1078,17 @@ class PerformanceResponses:
                 "  Nie można pobrać danych procesów.",
                 "  Cannot fetch process data."))
 
-        lines.append("")
-        lines.append(_t(lang,
-            "  💡 Duże I/O nie znaczy problem - to mogą być aktualizacje lub indeksowanie.",
-            "  💡 High disk I/O isn't always a problem - it may be updates or indexing."))
+        if show_disk:
+            lines.append("")
+            lines.append(_t(lang,
+                "  💡 Duże I/O nie znaczy problem - to mogą być aktualizacje lub indeksowanie.",
+                "  💡 High disk I/O isn't always a problem - it may be updates or indexing."))
         # "it" for the next message: the biggest ordinary program (2026-11-17)
         try:
             from hck_gpt.memory.session_memory import session_memory
+            # "a to drugie?", "can i close the first one" (week 2, pattern 7)
+            if shown_list:
+                session_memory.note_reference("process_list", ",".join(shown_list), "top_resource_hog")
             keep = getattr(self, "_KEEP", set())
             apps = [n for n, _mb in self._ram_by_app(10)[0] if n.lower() not in keep]
             if apps:

@@ -89,6 +89,9 @@ class EverydayResponses:
                         f"{comp.upper()} {cur:.0f}% - higher than usual (95% of the time under {st['p95']:.0f}%)"))
         except Exception:
             pass
+        if (live.get("ram") or 0) >= 92 and not any("RAM" in i for i in issues):
+            issues.append(_t(lang, f"pamięć zajęta w {live['ram']:.0f}%: Windows zaczyna odkładać programy na dysk",
+                             f"memory is {live['ram']:.0f}% full: Windows starts moving programs to the disk"))
         gt = live.get("gpu_temp")
         if gt is not None and gt >= 85:
             issues.append(_t(lang, f"GPU ma {gt:.0f}°C - gorąco", f"GPU is at {gt:.0f}°C - hot"))
@@ -175,17 +178,33 @@ class EverydayResponses:
         else:
             verdict = _t(lang, f"Ten build ma już {days // 30} miesięcy, czas go zaktualizować :)",
                                f"This build is {days // 30} months old, time to update :)")
+        # 2.0.0: a real answer when the user already checked online
+        # (core/update_check.py keeps the last one); otherwise the estimate
+        # from the release date and a link that asks before going online.
+        last = None
+        try:
+            from core.update_check import last_result, describe
+            last = last_result()
+        except Exception:
+            last = None
+        if last:
+            out = [f"{P} " + describe(last, lang),
+                   _t(lang, f"  Sprawdzone {last.get('checked_at', '')} na GitHubie.",
+                            f"  Checked {last.get('checked_at', '')} on GitHub.")]
+            if last.get("status") == "newer":
+                out.append(_t(lang, "  Pobierzesz ją z GitHuba albo ze strony; ze Sklepu przyjdzie sama.",
+                                    "  Get it from GitHub or the website; the Store version updates itself."))
+            out.append(_t(lang, "  Sprawdzić jeszcze raz teraz? [-> Sprawdź online]",
+                                "  Check again now? [-> Check online]"))
+            return out
         return [
             f"{P} {verdict}",
             _t(lang,
-               "  Dla bezpieczeństwa sam nie łączę się z internetem, żeby to sprawdzić.",
-               "  For safety I do not go online to check this myself."),
+               "  Sam nie łączę się z internetem bez Twojej zgody. Kliknij, a zapytam GitHub o numer najnowszej wersji (nic o komputerze): [-> Sprawdź online]",
+               "  I do not go online without your OK. Click and I will ask GitHub for the newest version number (nothing about your PC): [-> Check online]"),
             _t(lang,
-               f"  Najnowszą pobierzesz ze strony (przycisk na środku albo w nagłówku): [-> {SITE}]",
-               f"  Get the newest from the website (button in the middle or in the header): [-> {SITE}]"),
-            _t(lang,
-               "  Z Microsoft Store aktualizacje przychodzą same; HCK_Labs → Sprawdź aktualizację otwiera stronę w Sklepie.",
-               "  Microsoft Store installs update on their own; HCK_Labs → Check for updates opens the Store page."),
+               f"  Pobierzesz ją też ze strony: [-> {SITE}]. Z Microsoft Store aktualizacje przychodzą same.",
+               f"  You can also get it from the website: [-> {SITE}]. The Microsoft Store version updates itself."),
         ]
 
     # ── website ───────────────────────────────────────────────────────────────
@@ -217,9 +236,38 @@ class EverydayResponses:
             pass
         return total
 
+    def _how_much_free(self, raw: str, lang: str) -> List[str]:
+        """"How much is free on C": the figure first (2026-12-18), the named
+        drive or all of them."""
+        import re
+        low = raw.lower()
+        if not re.search(r"\bile\b|how much|zostało|zostalo|left\b", low):
+            return []
+        m = re.search(r"\b(?:na|on|dysku|drive|dysk)\s+([a-z])\b:?", low)
+        rows = []
+        try:
+            import psutil
+            for part in psutil.disk_partitions():
+                if m and part.device[:1].lower() != m.group(1):
+                    continue
+                try:
+                    du = psutil.disk_usage(part.mountpoint)
+                except Exception:
+                    continue
+                rows.append((part.device[:2], du.free / 1024 ** 3, du.total / 1024 ** 3))
+        except Exception:
+            return []
+        if not rows:
+            return [_t(lang, f"{self.PREFIX} Dysku {m.group(1).upper()}: teraz tu nie widzę.",
+                       f"{self.PREFIX} I do not see drive {m.group(1).upper()}: here right now.")] if m else []
+        say = ", ".join(_t(lang, f"{d} {f:.0f} GB z {t:.0f} GB", f"{d} {f:.0f} GB of {t:.0f} GB") for d, f, t in rows)
+        return [_t(lang, f"{self.PREFIX} Wolne miejsce: {say}.", f"{self.PREFIX} Free space: {say}.")]
+
     def _resp_free_space(self, r: ParseResult, lang: str = "pl") -> List[str]:
         P = self.PREFIX
-        out = [_t(lang, f"{P} Gdzie odzyskać miejsce:", f"{P} Where to get space back:")]
+        out = self._how_much_free(r.raw_text or "", lang)
+        out.append(_t(lang, "  Gdzie odzyskać miejsce:", "  Where to get space back:") if out else
+                   _t(lang, f"{P} Gdzie odzyskać miejsce:", f"{P} Where to get space back:"))
         try:
             import psutil
             for part in psutil.disk_partitions():
@@ -366,11 +414,13 @@ class EverydayResponses:
                                 "  • Graphics: the card maker's app.")
         return [
             _t(lang, f"{P} Gdzie zaktualizować sterowniki:", f"{P} Where to update drivers:"),
+            _t(lang, "  • Najprościej: Centrum sterowników. Jednym kliknięciem sprawdza Windows Update, "
+                     "instaluje (z punktem przywracania) i daje linki do producenta karty i płyty.  [-> Driver Center]",
+                     "  • Easiest: the Driver Center. One click checks Windows Update, installs "
+                     "(with a restore point) and links the card and board makers.  [-> Driver Center]"),
             gpu_line,
             _t(lang, "  • Chipset, sieć, audio: strona producenta płyty głównej (dział Support).",
                      "  • Chipset, network, audio: the motherboard maker's support page."),
-            _t(lang, "  • Reszta: Windows Update → Opcje zaawansowane → Aktualizacje opcjonalne.",
-                     "  • The rest: Windows Update → Advanced options → Optional updates."),
             _t(lang, "  Które sterowniki są stare, widać w Setup & Drivers: [-> Setup & Drivers]",
                      "  Which drivers are old is shown in Setup & Drivers: [-> Setup & Drivers]"),
         ]
@@ -394,36 +444,42 @@ class EverydayResponses:
         ]
         out.append(_t(lang,
             "  Lokalne AI (Ollama) jest włączone - z niego korzystam przy luźniejszych pytaniach." if online else
-            "  Jeśli zainstalujesz Ollamę, przy luźniejszych pytaniach użyję lokalnego modelu.",
+            "  Przy luźniejszych pytaniach może odpowiadać model z Ollama, jeśli go wybierzesz w Ustawieniach.",
             "  Local AI (Ollama) is on - I use it for open-ended questions." if online else
-            "  If you install Ollama, I will use a local model for open-ended questions."))
+            "  A model in Ollama can answer the open-ended ones, if you choose it in Settings."))
         return out
 
     # ── Ollama ────────────────────────────────────────────────────────────────
     def _resp_ollama_info(self, r: ParseResult, lang: str = "pl") -> List[str]:
+        """What is chosen, what is running, and the switch itself."""
         P = self.PREFIX
-        online, model = False, ""
         try:
             from hck_gpt.engine.hybrid_engine import hybrid_engine
-            online = bool(hybrid_engine.refresh_availability())
-            model = getattr(hybrid_engine, "model", "") or ""
+            st = hybrid_engine.look()
         except Exception:
-            pass
-        if online:
-            return [_t(lang, f"{P} Ollama działa - używam modelu {model or '(domyślny)'}.",
-                             f"{P} Ollama is running - I use the {model or '(default)'} model."),
-                    _t(lang, "  Konkretne pytania o sprzęt dalej obsługuję z danych PC Workman,",
-                             "  Concrete hardware questions still come from PC Workman's data,"),
-                    _t(lang, "  Ollama odpowiada na luźniejsze pytania. Nic nie wychodzi poza komputer.",
-                             "  Ollama answers the open-ended ones. Nothing leaves the PC.")]
-        return [_t(lang, f"{P} Ollamy teraz nie widzę (127.0.0.1:11434).",
-                         f"{P} I do not see Ollama right now (127.0.0.1:11434)."),
-                _t(lang, "  Żeby ją włączyć: zainstaluj ze strony ollama.com i pobierz model,",
-                         "  To turn it on: install it from ollama.com and pull a model,"),
-                _t(lang, "  np. 'ollama pull llama3.2'. Wykryję ją sam w ciągu kilku minut.",
-                         "  e.g. 'ollama pull llama3.2'. I will find it myself within minutes."),
-                _t(lang, "  Bez niej wszystko działa - odpowiadam z danych PC Workman.",
-                         "  Everything works without it - I answer from PC Workman's data.")]
+            st = {"choice": "core", "running": False, "model": ""}
+        on, model = st["choice"] == "ollama", st["model"]
+        if on and model:
+            return [_t(lang, f"{P} Wybrana jest Ollama, model {model}.", f"{P} Ollama is chosen, model {model}."),
+                    _t(lang, "  Odpowiada na luźniejsze pytania. Liczby z tego komputera i każde działanie zostają w CORE.",
+                             "  It answers the open-ended questions. This PC's numbers and every action stay with CORE."),
+                    "  {{act:engine|core|" + _t(lang, "Wróć do samego CORE", "Go back to CORE only") + "}}"]
+        out = [_t(lang, f"{P} Wybrana jest Ollama, ale teraz odpowiada CORE.", f"{P} Ollama is chosen, but CORE answers now.") if on else
+               _t(lang, f"{P} Odpowiada CORE: reguły i dane zebrane na tym komputerze.",
+                        f"{P} CORE answers: rules and the data collected on this PC.")]
+        if model:
+            out += [_t(lang, f"  Ollama działa, model {model}. Może odpowiadać na luźniejsze pytania.",
+                             f"  Ollama is running, model {model}. It can answer the open-ended questions."),
+                    "  {{act:engine|ollama|" + _t(lang, "Przełącz na Ollama", "Switch to Ollama") + "}}"]
+        elif st["running"]:
+            out.append(_t(lang, "  Ollama działa, ale nie ma modelu na tym komputerze. Pobierz go: ollama pull llama3.2",
+                                "  Ollama is running but has no model on this PC. Get one: ollama pull llama3.2"))
+        else:
+            out.append(_t(lang, "  Ollamy nie widzę. Jeśli chcesz luźnych rozmów z modelem: ollama.com, potem ollama pull llama3.2",
+                                "  I do not see Ollama. For open-ended talk with a model: ollama.com, then ollama pull llama3.2"))
+        out.append(_t(lang, "  Modeli „cloud” nie używam, bo liczą na serwerach Ollamy.",
+                            "  I do not use its \"cloud\" models: those run on Ollama's servers."))
+        return out
 
     # ── reactions ─────────────────────────────────────────────────────────────
     def _resp_reaction(self, r: ParseResult, lang: str = "pl") -> List[str]:

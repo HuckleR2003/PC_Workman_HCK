@@ -8,46 +8,147 @@ from hck_gpt.responses.common import (  # shared helpers/data
     _hw_profile,
     _t,
 )
+from utils.win_tools import win_tool
 
+
+
+# Task Manager display names -> exe (K14, 2026-12-07). Longest first; folded
+# lowercase, Polish letters kept as typed.
+_DISPLAY_NAMES = (
+    ("antimalware service executable", "msmpeng.exe"),
+    ("antimalware service", "msmpeng.exe"),
+    ("microsoft defender", "msmpeng.exe"),
+    ("windows defender", "msmpeng.exe"),
+    ("desktop window manager", "dwm.exe"),
+    ("menedżer okien pulpitu", "dwm.exe"),
+    ("menedzer okien pulpitu", "dwm.exe"),
+    ("client server runtime", "csrss.exe"),
+    ("local security authority", "lsass.exe"),
+    ("windows logon", "winlogon.exe"),
+    ("service host", "svchost.exe"),
+    ("runtime broker", "runtimebroker.exe"),
+    ("windows explorer", "explorer.exe"),
+    ("file explorer", "explorer.exe"),
+    ("eksplorator windows", "explorer.exe"),
+    ("eksplorator plików", "explorer.exe"),
+    ("eksplorator plikow", "explorer.exe"),
+    ("com surrogate", "dllhost.exe"),
+    ("audio device graph", "audiodg.exe"),
+    ("console window host", "conhost.exe"),
+    ("ctf loader", "ctfmon.exe"),
+    ("spooler subsystem", "spoolsv.exe"),
+    ("shell experience host", "shellexperiencehost.exe"),
+)
 
 class SystemResponses:
     def _resp_processes(self, r: ParseResult, lang: str = "pl") -> List[str]:
+        # 2.0.0 week 2: the first cpu_percent() of a process is always 0 and
+        # the list stopped at the first 128 processes, so it showed "System,
+        # Registry, smss.exe ... 0.0%". Now every process is sampled over
+        # 0.4 s, copies of one program are added up, CPU is a share of the
+        # whole processor, and the list is kept for "the first/second one".
         try:
+            import time as _time
             import psutil
-            # Cap iteration at 128 processes to avoid hangs on loaded systems
-            raw = []
-            for p in psutil.process_iter(["name", "cpu_percent"]):
+            procs = []
+            for p in psutil.process_iter(["name"]):
+                nm = (p.info.get("name") or "")
+                if not nm or nm.lower() in _IDLE_PROC_NAMES:
+                    continue
                 try:
-                    raw.append(p)
-                    if len(raw) >= 128:
-                        break
+                    p.cpu_percent(None)
+                    procs.append(p)
                 except Exception:
                     continue
-            procs = [
-                p for p in sorted(
-                    raw,
-                    key=lambda p: p.info.get("cpu_percent", 0) or 0,
-                    reverse=True,
-                )
-                if (p.info.get("name") or "").lower() not in _IDLE_PROC_NAMES
-            ][:5]
-            header = _t(lang,
-                        f"{self.PREFIX} Top procesy CPU teraz:",
-                        f"{self.PREFIX} Top CPU processes now:")
-            lines = [header]
-            for i, p in enumerate(procs, 1):
-                name = (p.info.get("name") or "?")[:28]
-                pct  = p.info.get("cpu_percent", 0) or 0
-                lines.append(f"  {i}. {name:<28}  {pct:.1f}%")
+            _time.sleep(0.4)
+            per: dict = {}
+            mem: dict = {}
+            for p in procs:
+                try:
+                    nm = p.info["name"]
+                    per[nm] = per.get(nm, 0.0) + p.cpu_percent(None)
+                    mem[nm] = mem.get(nm, 0.0) + p.memory_info().rss / 1_048_576
+                except Exception:
+                    continue
+            ncpu = psutil.cpu_count() or 1
+            top = sorted(per.items(), key=lambda kv: (-kv[1], -mem.get(kv[0], 0)))[:5]
+            lines = [_t(lang, f"{self.PREFIX} Top procesy CPU teraz (pomiar 0,4 s):",
+                        f"{self.PREFIX} Top CPU processes now (0.4 s sample):")]
+            for i, (name, cpu) in enumerate(top, 1):
+                ram = mem.get(name, 0.0)
+                ram_s = f"{ram / 1024:.1f} GB" if ram >= 1024 else f"{ram:.0f} MB"
+                lines.append(f"  {i}. {name[:28]:<28}  {cpu / ncpu:4.1f}% CPU   {ram_s}")
+            try:
+                from hck_gpt.memory.session_memory import session_memory
+                session_memory.note_reference("process_list", ",".join(n for n, _c in top), "processes")
+            except Exception:
+                pass
+            lines.append(_t(lang, "  Zapytaj np. „czy mogę zamknąć ten pierwszy” albo „co to jest drugi”.",
+                            "  Ask e.g. \"can I close the first one\" or \"what is the second one\"."))
             return lines
         except Exception:
             return [_t(lang,
                        f"{self.PREFIX} Brak danych o procesach. Sprawdź: zakładka Efficiency",
                        f"{self.PREFIX} No process data. Check: Efficiency tab")]
 
+    # Crypto miners: a name in the question is never answered with "no threats"
+    # (2026-12-06, audit 2.0 K4: "jakiś dziwny proces xmrig, co to" got the
+    # general "no threats" scan after 70 seconds).
+    _MINERS = ("xmrig", "nbminer", "t-rex", "trex", "phoenixminer", "lolminer",
+               "gminer", "teamredminer", "cpuminer", "minerd", "ethminer",
+               "nanominer", "srbminer", "cgminer", "bfgminer", "xmr-stak")
+
+    def _miner_warning(self, raw: str, lang: str) -> List[str]:
+        raw = (raw or "").lower()
+        name = next((m for m in self._MINERS if m in raw), None)
+        if not name:
+            return []
+        running = []
+        try:
+            import psutil
+            for p in psutil.process_iter(["name", "exe", "pid"]):
+                n = (p.info.get("name") or "").lower()
+                if name.replace("-", "") in n.replace("-", ""):
+                    running.append((p.info.get("name"), p.info.get("exe") or "?", p.info.get("pid")))
+        except Exception:
+            pass
+        lines = [_t(lang,
+            f"{self.PREFIX} ⚠ {name} to koparka kryptowalut: zamienia Twój procesor albo kartę graficzną w maszynę do zarabiania dla kogoś.",
+            f"{self.PREFIX} ⚠ {name} is a cryptocurrency miner: it turns your CPU or graphics card into a money-making machine for someone.")]
+        if running:
+            for nm, exe, pid in running[:3]:
+                lines.append(_t(lang, f"  Działa teraz: {nm} (PID {pid}), plik: {exe}",
+                                      f"  Running now: {nm} (PID {pid}), file: {exe}"))
+        else:
+            lines.append(_t(lang, "  Teraz nie widzę go wśród uruchomionych procesów.",
+                                  "  I do not see it among the running processes right now."))
+        lines += [
+            _t(lang, "  Jeśli nie instalowałeś go sam, traktuj go jak szkodliwy program:",
+                     "  If you did not install it yourself, treat it as malware:"),
+            _t(lang, "  1. Zabezpieczenia Windows → Ochrona przed wirusami → Opcje skanowania → Pełne skanowanie.",
+                     "  1. Windows Security → Virus & threat protection → Scan options → Full scan."),
+            _t(lang, "  2. Sprawdź Autostart i Harmonogram zadań: koparki zwykle wracają po restarcie.  [-> Startup Manager]",
+                     "  2. Check Startup and Task Scheduler: miners usually come back after a restart.  [-> Startup Manager]"),
+            _t(lang, "  3. Zmień hasła z innego urządzenia, jeśli plik przyszedł z nieznanego źródła.",
+                     "  3. Change passwords from another device if the file came from an unknown source."),
+        ]
+        return lines
+
     def _resp_virus_check(self, r: ParseResult, lang: str = "pl") -> List[str]:
         # Powered by the Process Suspect Guard engine: author (Authenticode)
         # verification + typosquat/homoglyph detection + masquerade checks.
+        miner = self._miner_warning(r.raw_text, lang)
+        if miner:
+            return miner
+        # A named process ("czy svchost to wirus", "is xyz.exe safe") gets the
+        # answer about that process, not a general scan (2026-12-06, K4).
+        import re as _re
+        raw = (r.raw_text or "").lower()
+        if _re.search(r"[\w\-]+\.exe", raw) or self._running_named(raw):
+            try:
+                return self._resp_process_identity(r, lang)
+            except Exception:
+                pass
         try:
             from core.process_guard import process_guard as _guard
         except Exception:
@@ -55,7 +156,23 @@ class SystemResponses:
                        f"{self.PREFIX} Nie mogę teraz uruchomić skanera.",
                        f"{self.PREFIX} Cannot run the security scanner right now.")]
 
-        summary = _guard.scan_summary(deep=True)
+        # The signature check of unknown programs takes ~30 s on the first run
+        # (then it is cached). The chat does not wait for it: after 2.5 s the
+        # quick scan answers and the deep one finishes in the background
+        # (2026-12-06, audit 2.0 K5).
+        import concurrent.futures as _cf
+        global _GUARD_POOL
+        try:
+            _GUARD_POOL
+        except NameError:
+            _GUARD_POOL = _cf.ThreadPoolExecutor(max_workers=1, thread_name_prefix="hck-guard")
+        deep_pending = False
+        fut = _GUARD_POOL.submit(_guard.scan_summary, True)
+        try:
+            summary = fut.result(timeout=2.5)
+        except Exception:
+            deep_pending = True
+            summary = _guard.scan_summary(deep=False)
         counts  = summary["counts"]
         threats = summary["threats"]
 
@@ -79,9 +196,14 @@ class SystemResponses:
         lines = [_t(lang,
             f"{self.PREFIX} ✓ Skan bezpieczeństwa - brak zagrożeń.",
             f"{self.PREFIX} ✓ Security scan - no threats found.")]
-        lines.append(_t(lang,
-            "  Zweryfikowałem autorów (podpisy), nazwy i lokalizacje procesów.",
-            "  Verified process authors (signatures), names and locations."))
+        if deep_pending:
+            lines.append(_t(lang,
+                "  Sprawdziłem nazwy i lokalizacje procesów. Podpisy autorów sprawdzam jeszcze w tle (ok. pół minuty): zapytaj ponownie za chwilę.",
+                "  I checked process names and locations. Author signatures are still being checked in the background (about half a minute): ask again in a moment."))
+        else:
+            lines.append(_t(lang,
+                "  Zweryfikowałem autorów (podpisy), nazwy i lokalizacje procesów.",
+                "  Verified process authors (signatures), names and locations."))
         n_caution = counts.get("caution", 0)
         if n_caution:
             lines.append(_t(lang,
@@ -144,119 +266,122 @@ class SystemResponses:
         return lines
 
     def _resp_process_info(self, r: ParseResult, lang: str = "pl") -> List[str]:
-        # Try to extract process name from raw text
-        raw = (r.raw_text or "").lower()
-        matched_key = None
-        matched_val = None
-        for proc_name, (pl_desc, en_desc) in self._KNOWN_PROCS.items():
-            if proc_name.replace(".exe", "") in raw or proc_name in raw:
-                matched_key = proc_name
-                matched_val = (pl_desc, en_desc)
-                break
-
-        if matched_val:
-            desc = matched_val[1] if lang == "en" else matched_val[0]
-            return [f"{self.PREFIX} {matched_key}:", f"  {desc}", _followup("process", lang)]
-
-        # Generic fallback - suggest process library
+        """What is this program: the card every process list shows."""
+        name = self._named_process((r.raw_text or "").lower())
+        if name:
+            return self._what_is_lines(name, "", lang) + [_followup("process", lang)]
         if lang == "en":
             return [
-                f"{self.PREFIX} I don't have specific info on that process.",
-                "  Check: Efficiency tab -> click on the process for details.",
-                "  General rule: if it's Microsoft-signed and low CPU - safe.",
-                "  High CPU + unknown name -> worth investigating.",
+                f"{self.PREFIX} Which program do you mean?",
+                "  Give me its name, for example: what is searchhost.exe",
+                "  You can also point at any process in the program: its card says what it is.",
                 _followup("process", lang),
             ]
         return [
-            f"{self.PREFIX} Nie mam konkretnych danych o tym procesie.",
-            "  Sprawdź: zakładka Efficiency -> kliknij na proces.",
-            "  Ogólna zasada: podpisany przez Microsoft i mało CPU - bezpieczny.",
-            "  Dużo CPU + nieznana nazwa -> warto sprawdzić.",
+            f"{self.PREFIX} O który program pytasz?",
+            "  Podaj nazwę, na przykład: co to jest searchhost.exe",
+            "  Możesz też najechać na dowolny proces w programie: karta powie, co to jest.",
             _followup("process", lang),
         ]
 
-    def _resp_startup_check(self, r: ParseResult, lang: str = "pl") -> List[str]:
-        entries: list[tuple[str, str]] = []
+    def _what_is_lines(self, name: str, path: str, lang: str) -> List[str]:
+        from core.what_is import look
+        c = look(name, path, lang)
+        head = c["title"] + (f" ({c['exe']})" if c["exe"].lower() != c["title"].lower() else "")
+        return [f"{self.PREFIX} {head}" + (f", {c['vendor']}:" if c["vendor"] else ":"),
+                *(f"  {x}" for x in (c["what"], c["verdict"]) if x)]
+
+    def _named_process(self, raw: str) -> str:
+        """The program a question names, "" when it names none. Remembered as
+        "it" for the next question ("czy mogę go wyłączyć?")."""
+        import re as _re
+        name, lib = "", {}
+        if _re.search(r"\bgr[aęe]\b|\bgame\b", raw):
+            try:
+                from core.game_library import by_title
+                g = by_title(raw)
+                if g:
+                    return g["exe"][0]
+            except Exception:
+                pass
         try:
-            import winreg
-            _REG = [
-                (winreg.HKEY_CURRENT_USER,
-                 r"Software\Microsoft\Windows\CurrentVersion\Run"),
-                (winreg.HKEY_LOCAL_MACHINE,
-                 r"Software\Microsoft\Windows\CurrentVersion\Run"),
-                (winreg.HKEY_LOCAL_MACHINE,
-                 r"Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run"),
-            ]
-            seen: set[str] = set()
-            for hive, path in _REG:
-                try:
-                    key = winreg.OpenKey(hive, path, 0, winreg.KEY_READ)
-                    i = 0
-                    while True:
-                        try:
-                            name, val, _ = winreg.EnumValue(key, i)
-                            slug = name.lower().replace(" ", "").replace("-", "")
-                            if slug not in seen:
-                                seen.add(slug)
-                                entries.append((name, val))
-                            i += 1
-                        except OSError:
-                            break
-                    winreg.CloseKey(key)
-                except Exception:
-                    continue
+            from hck_gpt.process_library import process_library as _pl
+            lib = _pl.processes
         except Exception:
             pass
+        # Names with spaces first ("pc workman hck.exe", "stardew valley.exe"):
+        # the pattern below stops at a space, so "czym jest PC Workman
+        # HCK.exe" was read as "hck.exe" and PC Workman came out unknown
+        # (2026-11-28). The longest library name found in the text wins.
+        spaced = [k for k in lib if " " in k and k in raw]
+        if spaced:
+            name = max(spaced, key=len)
+        if not name:
+            match = _re.search(r'[\w\-.]+\.exe', raw)
+            name = match.group(0) if match else ""
+        if not name:                        # "co to conhost"
+            _WIN_PROCS = {
+                "svchost", "csrss", "lsass", "winlogon", "services", "smss",
+                "conhost", "dwm", "ntoskrnl", "explorer", "taskhostw",
+                "msiexec", "werfault", "searchindexer", "spoolsv",
+                "audiodg", "runtimebroker", "settingssynchost",
+            }
+            hit = next((w for w in sorted(_WIN_PROCS) if w in raw), None)
+            name = hit + ".exe" if hit else ""
+        if not name:
+            # any running program named without ".exe" ("co to msmpeng")
+            name = self._running_named(raw) or ""
+        if not name:
+            # not running: the library still knows many programs ("co to teams")
+            for w in _re.findall(r"[a-z0-9_.-]{3,}", raw):
+                if w in ("jest", "czym", "proces", "procek", "program", "what", "this", "process", "safe", "that", "the", "bezpieczny", "ten"):
+                    continue
+                name = next((k for k in lib if k.rsplit(".exe", 1)[0] == w or k.startswith(w)), "")
+                if name:
+                    break
+        if name:
+            try:
+                from hck_gpt.memory.session_memory import session_memory
+                session_memory.note_reference("process", name, "process_identity")
+            except Exception:
+                pass
+        return name
 
-        if not entries:
+    def _resp_startup_check(self, r: ParseResult, lang: str = "pl") -> List[str]:
+        # the state Windows keeps, one reader for the whole program: an entry
+        # that is switched off is not counted or recommended (2026-12-18)
+        from core import startup_state as st
+        ents = st.read()
+        if ents is None:
             return [_t(lang,
                        f"{self.PREFIX} Nie mogę odczytać wpisów startowych.",
                        f"{self.PREFIX} Can't read startup entries.")]
-
-        high, medium, low = [], [], []
-        for name, val in entries:
-            exe = val.lower()
-            slug = name.lower().replace(" ", "").replace("-", "")
-            if any(k in exe or k in slug for k in self._HIGH_IMPACT_STARTUP):
-                high.append(name)
-            elif any(k in exe or k in slug for k in self._MEDIUM_IMPACT_STARTUP):
-                medium.append(name)
-            else:
-                low.append(name)
-
-        total = len(entries)
-        verdict = ""
+        on = st.on(ents)
+        total, off = len(on), len(ents) - len(on)
+        worth = st.worth_off(ents)
         if total <= 4:
             verdict = _t(lang, "✓ Bardzo dobry autostart.", "✓ Very clean startup.")
+        elif not worth:
+            verdict = _t(lang, "✓ W porządku: nic z tego nie trzeba wyłączać.", "✓ Fine: none of these needs switching off.")
         elif total <= 8:
             verdict = _t(lang, "Umiarkowany autostart - da się zoptymalizować.", "Moderate startup - could be trimmed.")
         else:
             verdict = _t(lang, "⚠ Za dużo elementów startowych - spowolnienie boot.", "⚠ Too many startup items - boot is slower.")
 
-        # "MicrosoftEdgeAutoLaunch_6BE24301AD05CA3C4A62FD6F29F2087D" ->
-        # "MicrosoftEdgeAutoLaunch" (2026-11-17)
-        def _clean(n):
-            import re as _re
-            return _re.sub(r"_[0-9A-Fa-f]{12,}$", "", str(n))[:32]
-        high, medium, low = ([_clean(n) for n in high], [_clean(n) for n in medium],
-                             [_clean(n) for n in low])
-
         lines = [_t(lang,
-                    f"{self.PREFIX} Programy startowe ({total} wpisów):",
-                    f"{self.PREFIX} Startup programs ({total} entries):")]
+                    f"{self.PREFIX} Programy, które startują z Windows: {total}" + (f" (wyłączone: {off})" if off else ""),
+                    f"{self.PREFIX} Programs that start with Windows: {total}" + (f" (switched off: {off})" if off else ""))]
         lines.append(f"  {verdict}")
-        if high:
-            lines.append(_t(lang,
-                            f"  Wysoki wpływ ({len(high)}): {', '.join(high[:4])}",
-                            f"  High impact ({len(high)}): {', '.join(high[:4])}"))
-        if medium:
-            lines.append(_t(lang,
-                            f"  Średni wpływ ({len(medium)}): {', '.join(medium[:4])}",
-                            f"  Medium impact ({len(medium)}): {', '.join(medium[:4])}"))
-        if low:
-            lines.append(_t(lang,
-                            f"  Niski wpływ ({len(low)}): {', '.join(low[:3])}{'...' if len(low) > 3 else ''}",
-                            f"  Low impact ({len(low)}): {', '.join(low[:3])}{'...' if len(low) > 3 else ''}"))
+        for key, pl, en, most in (("high", "Wysoki wpływ", "High impact", 4),
+                                  ("medium", "Średni wpływ", "Medium impact", 4),
+                                  ("low", "Niski wpływ", "Low impact", 3)):
+            names = [st.clean(e.get("name")) for e in on if (e.get("impact") or "low") == key]
+            if names:
+                tail = "..." if len(names) > most else ""
+                lines.append(f"  {_t(lang, pl, en)} ({len(names)}): {', '.join(names[:most])}{tail}")
+        if worth:
+            names = ", ".join(st.clean(e.get("name")) for e in worth[:3])
+            lines.append(_t(lang, f"  Warte wyłączenia: {names}", f"  Worth switching off: {names}"))
         lines.append("")
         lines.append(_t(lang,
                         "  💬 Przejdź do Menadżera  [-> Startup Manager]   ·   lub napisz, co wyłączyć",
@@ -385,27 +510,8 @@ class SystemResponses:
 
         # ── Startup count ─────────────────────────────────────────────────────
         try:
-            import winreg
-            startup_count = 0
-            for hive, path in [
-                (winreg.HKEY_CURRENT_USER,
-                 r"Software\Microsoft\Windows\CurrentVersion\Run"),
-                (winreg.HKEY_LOCAL_MACHINE,
-                 r"Software\Microsoft\Windows\CurrentVersion\Run"),
-            ]:
-                try:
-                    key = winreg.OpenKey(hive, path, 0, winreg.KEY_READ)
-                    i = 0
-                    while True:
-                        try:
-                            winreg.EnumValue(key, i)
-                            startup_count += 1
-                            i += 1
-                        except OSError:
-                            break
-                    winreg.CloseKey(key)
-                except Exception:
-                    pass
+            from core.startup_state import on as _startup_on
+            startup_count = len(_startup_on())        # only what really starts
             if startup_count > 12:
                 risks.append((2, _t(lang,
                     f"🟡 Autostart: {startup_count} wpisów - zbędne tło + wolniejszy boot (wydajność)",
@@ -518,7 +624,7 @@ class SystemResponses:
         )
         try:
             result = subprocess.run(
-                ["powershell", "-NoProfile", "-Command", ps_cmd],
+                [win_tool("powershell"), "-NoProfile", "-Command", ps_cmd],
                 capture_output=True, text=True, errors="replace", timeout=8
             )
             import json as _json
@@ -582,76 +688,11 @@ class SystemResponses:
         """
 
         raw = (r.raw_text or "").lower()
+        miner = self._miner_warning(raw, lang)
+        if miner:
+            return miner
 
-        # Extract .exe name from query
-        import re as _re
-        proc_name = None
-        # Names with spaces first ("pc workman hck.exe", "stardew valley.exe"):
-        # the pattern below stops at a space, so "czym jest PC Workman
-        # HCK.exe" was read as "hck.exe" and PC Workman came out unknown
-        # (2026-11-28). The longest library name found in the text wins.
-        try:
-            from hck_gpt.process_library import process_library as _pl
-            spaced = [k for k in _pl.processes if " " in k and k in raw]
-            if spaced:
-                proc_name = max(spaced, key=len)
-        except Exception:
-            pass
-        if not proc_name:
-            match = _re.search(r'[\w\-]+\.exe', raw)
-            proc_name = match.group(0) if match else None
-
-        # Also try without .exe if user typed e.g. "co to conhost"
-        if not proc_name:
-            _WIN_PROCS = {
-                "svchost", "csrss", "lsass", "winlogon", "services", "smss",
-                "conhost", "dwm", "ntoskrnl", "explorer", "taskhostw",
-                "msiexec", "werfault", "searchindexer", "spoolsv",
-                "audiodg", "runtimebroker", "settingssynchost",
-            }
-            for wp in _WIN_PROCS:
-                if wp in raw:
-                    proc_name = wp + ".exe"
-                    break
-        if not proc_name:
-            # any running program named without ".exe" ("co to msmpeng")
-            proc_name = self._running_named(raw) or None
-
-        if proc_name:
-            # "it" for "czy mogę go wyłączyć?" next (fourth long test: after
-            # "co to searchindexer?" that follow-up was not understood)
-            try:
-                from hck_gpt.memory.session_memory import session_memory
-                session_memory.note_reference("process", proc_name, "process_identity")
-            except Exception:
-                pass
-
-        if not proc_name:
-            # not running: the process library still knows many programs
-            # ("co to teams" asked for an .exe name)
-            try:
-                import re as _re2
-                from hck_gpt.process_library import process_library as _pl
-                words = [w for w in _re2.findall(r"[a-z0-9_.-]{3,}", raw)
-                         if w not in ("jest", "czym", "proces", "program", "what", "this")]
-                for w in words:
-                    key = next((k for k in _pl.processes
-                                if k.rsplit(".exe", 1)[0] == w or k.startswith(w)), None)
-                    if key:
-                        info = _pl.processes[key]
-                        try:
-                            from hck_gpt.memory.session_memory import session_memory
-                            session_memory.note_reference("process", key, "process_identity")
-                        except Exception:
-                            pass
-                        return [_t(lang, f"{self.PREFIX} {info.get('name', key)} ({key}), {info.get('vendor', '')}:",
-                                   f"{self.PREFIX} {info.get('name', key)} ({key}), {info.get('vendor', '')}:"),
-                                f"  {info.get('description', '')}",
-                                _t(lang, f"  Bezpieczeństwo: {info.get('safety', '?')}. Teraz nie działa, więc nie sprawdzam podpisu ani lokalizacji.",
-                                   f"  Safety: {info.get('safety', '?')}. It is not running now, so I do not check its signature or location.")]
-            except Exception:
-                pass
-
+        proc_name = self._named_process(raw)
         if not proc_name:
             if lang == "en":
                 return [
@@ -706,12 +747,21 @@ class SystemResponses:
                                     "Dangerous - take action."),
         }.get(f.verdict, "")
 
-        lines = [_t(lang,
-            f"{self.PREFIX} Identyfikacja procesu - {proc_name}:",
-            f"{self.PREFIX} Process identity - {proc_name}:")]
-        lines.append(f"  {_icon} {_label}  (risk {f.score}/100)")
-        for rl in f.reason_lines(lang):
-            lines.append(f"  {rl}")
+        lines = self._what_is_lines(proc_name, exe, lang)
+        game = None
+        if f.verdict == "unknown":
+            try:
+                from core.game_library import known
+                game = known(proc_name)
+            except Exception:
+                pass
+        if game:                # "Unknown to the program" under the name of the game said the opposite
+            lines.append(_t(lang, "  Gra z mojej biblioteki. Plik sprawdzę dokładnie, gdy będzie uruchomiona.",
+                            "  A game from my library. I check the file itself when it is running."))
+        else:
+            lines.append(f"  {_icon} {_label}  (risk {f.score}/100)")
+            for rl in f.reason_lines(lang):
+                lines.append(f"  {rl}")
         if exe:
             lines.append(_t(lang, f"  Lokalizacja: {exe}", f"  Location: {exe}"))
         else:
@@ -722,100 +772,36 @@ class SystemResponses:
         return lines
 
     def _resp_stale_apps(self, r: ParseResult, lang: str = "pl") -> List[str]:
-        """
-        Lists installed programs from registry that have not been seen
-        in the process stats for 30+ days (if history available),
-        or just shows all installed with last-seen fallback.
-        """
-        import winreg
-
-        lines = [_t(lang,
-            f"{self.PREFIX} Aplikacje prawdopodobnie nieużywane:",
-            f"{self.PREFIX} Likely unused applications:")]
-
-        installed: list[str] = []
-        reg_paths = [
-            (winreg.HKEY_CURRENT_USER,
-             r"Software\Microsoft\Windows\CurrentVersion\Uninstall"),
-            (winreg.HKEY_LOCAL_MACHINE,
-             r"Software\Microsoft\Windows\CurrentVersion\Uninstall"),
-            (winreg.HKEY_LOCAL_MACHINE,
-             r"Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"),
-        ]
-        seen: set[str] = set()
-        try:
-            for hive, path in reg_paths:
-                try:
-                    key = winreg.OpenKey(hive, path, 0, winreg.KEY_READ)
-                    i = 0
-                    while True:
-                        try:
-                            sub = winreg.EnumKey(key, i)
-                            try:
-                                sub_key = winreg.OpenKey(key, sub)
-                                name_val, _ = winreg.QueryValueEx(sub_key, "DisplayName")
-                                if name_val and name_val.lower() not in seen:
-                                    seen.add(name_val.lower())
-                                    installed.append(name_val)
-                                winreg.CloseKey(sub_key)
-                            except Exception:
-                                pass
-                            i += 1
-                        except OSError:
-                            break
-                    winreg.CloseKey(key)
-                except Exception:
-                    continue
-        except Exception:
-            pass
-
-        if not installed:
+        """What can I uninstall: long unused programs, the biggest first
+        (core/unused_programs.py). The full list opens in its window."""
+        from core import unused_programs as up
+        data = up.quick()
+        s = up.summary(data)
+        if not s["count"]:
             return self._no_data("stale_apps", lang,
-                _t(lang, "brak dostępu do rejestru Uninstall", "no access to Uninstall registry"))
-
-        # Filter obvious system/driver entries
-        _SKIP = {"microsoft", "windows", "redistributable", "runtime", "update",
-                 "directx", ".net", "visual c++", "driver", "intel", "amd", "nvidia",
-                 "realtek", "vc_redist", "vcredist"}
-        user_apps = [
-            a for a in installed
-            if not any(s in a.lower() for s in _SKIP)
-        ][:20]
-
-        # Try to cross-reference with process history in stats engine
-        used_recently: set[str] = set()
-        try:
-            from hck_stats_engine.query_api import query_api
-            from datetime import datetime
-            today_str  = datetime.now().strftime("%Y-%m-%d")
-            rows = query_api.get_process_daily_breakdown(today_str, top_n=50) or []
-            for row in rows:
-                nm = (row.get("process_name") or "").lower()
-                for app in user_apps:
-                    if nm[:8] in app.lower():
-                        used_recently.add(app)
-        except Exception:
-            pass
-
-        stale = [a for a in user_apps if a not in used_recently]
-
-        if stale:
-            lines.append(_t(lang,
-                f"  Znaleziono {len(stale)} aplikacji bez widocznej aktywności w ostatnich 30 dniach:",
-                f"  Found {len(stale)} apps with no visible activity in the last 30 days:"))
-            for app in stale[:10]:
-                lines.append(f"  - {app[:50]}")
-            if len(stale) > 10:
-                lines.append(_t(lang, f"  ... i {len(stale)-10} więcej", f"  ... and {len(stale)-10} more"))
+                _t(lang, "brak dostępu do listy programów", "no access to the list of programs"))
+        rows = s["stale"]
+        if rows:
+            size = up.size_text(s["bytes"], lang)
+            lines = [_t(lang,
+                f"{self.PREFIX} Nieużywane od 3 miesięcy: {len(rows)}. Razem zajmują {size}.",
+                f"{self.PREFIX} Not used for 3 months: {len(rows)}. Together they take {size}.")]
         else:
+            rows = sorted(data["rows"], key=lambda x: -(x["bytes"] or 0))
+            lines = [_t(lang,
+                f"{self.PREFIX} Nie widzę programów nieużywanych od 3 miesięcy. Najwięcej miejsca zajmują:",
+                f"{self.PREFIX} I see no program unused for 3 months. These take the most space:")]
+        for x in rows[:6]:
+            lines.append(f"  - {x['name'][:44]}: {up.size_text(x['bytes'], lang)}, {up.last_text(x, s['since'], lang)}")
+        if s["kept"]:
+            lines.append(_t(lang, f"  Zostawione przez Ciebie: {len(s['kept'])}, tych nie doradzam.",
+                            f"  Kept by you: {len(s['kept'])}, I do not bring these up."))
+        if s["stale"] and s["since"]:
+            since = s["since"].strftime("%d.%m.%Y")
             lines.append(_t(lang,
-                "  Brak wyraźnie nieużywanych aplikacji w bazie ostatnich 30 dni.",
-                "  No clearly unused apps found in last 30 days of process data."))
-
-        lines.append("")
-        lines.append(_t(lang,
-            "  💡 Odinstaluj przez: Start -> Ustawienia -> Aplikacje",
-            "  💡 Uninstall via: Start -> Settings -> Apps"))
+                f"  Zapisy użycia mam od {since}. Nie wszystko w nich widać, więc sprawdź, zanim usuniesz.",
+                f"  My usage records start on {since}. They do not show everything, so check before you remove."))
+        lines.append("  {{act:programs|last|" + _t(lang, "Pokaż całą listę", "Show the whole list") + "}}")
         return lines
 
     def _resp_startup_slowdown(self, r: ParseResult, lang: str = "pl") -> List[str]:
@@ -823,81 +809,33 @@ class SystemResponses:
         Enhanced startup analysis - ranks startup entries by likely boot impact,
         measures current startup program count and gives actionable prioritization.
         """
-        import winreg
+        from core import startup_state as st
 
         lines = [_t(lang,
             f"{self.PREFIX} Co zwalnia uruchamianie komputera:",
             f"{self.PREFIX} What slows down your PC startup:")]
-
-        _HIGH_IMPACT = {
-            "chrome", "opera", "operagx", "brave", "firefox", "edge",
-            "epicgameslauncher", "steam", "battlenet", "ubisoft", "gog",
-            "spotify", "discord", "discordptb", "onedrive", "dropbox",
-            "teamviewer", "anydesk",
-        }
-        _MED_IMPACT = {
-            "teams", "zoom", "slack", "telegram", "signal", "skype",
-            "googledrive", "box", "mega",
-        }
-
-        entries: list[tuple[str, str, int]] = []  # (name, exe, impact 3/2/1)
-        try:
-            reg_paths = [
-                (winreg.HKEY_CURRENT_USER,
-                 r"Software\Microsoft\Windows\CurrentVersion\Run"),
-                (winreg.HKEY_LOCAL_MACHINE,
-                 r"Software\Microsoft\Windows\CurrentVersion\Run"),
-            ]
-            seen: set[str] = set()
-            for hive, path in reg_paths:
-                try:
-                    key = winreg.OpenKey(hive, path, 0, winreg.KEY_READ)
-                    i = 0
-                    while True:
-                        try:
-                            name, val, _ = winreg.EnumValue(key, i)
-                            slug = name.lower().replace(" ", "").replace("-", "")
-                            if slug not in seen:
-                                seen.add(slug)
-                                exe  = val.lower()
-                                slug2 = slug + exe
-                                impact = 1
-                                if any(k in slug2 for k in _HIGH_IMPACT):
-                                    impact = 3
-                                elif any(k in slug2 for k in _MED_IMPACT):
-                                    impact = 2
-                                entries.append((name, val[:60], impact))
-                            i += 1
-                        except OSError:
-                            break
-                    winreg.CloseKey(key)
-                except Exception:
-                    continue
-        except Exception:
-            pass
-
-        if not entries:
+        ents = st.read()
+        if ents is None:
             return self._no_data("startup_slowdown", lang,
-                _t(lang, "brak dostępu do rejestru Run", "no registry Run access"))
-
-        # Sort by impact descending
-        entries.sort(key=lambda x: x[2], reverse=True)
-        total = len(entries)
-
-        verdict = ""
+                _t(lang, "brak dostępu do listy autostartu", "no access to the startup list"))
+        on = st.on(ents)
+        total, off = len(on), len(ents) - len(on)
         if total <= 4:
             verdict = _t(lang, "✓ Bardzo czysty autostart.", "✓ Very clean startup.")
         elif total <= 8:
             verdict = _t(lang, "! Umiarkowany - można skrócić czas boot.", "! Moderate - boot time can be reduced.")
         else:
             verdict = _t(lang, "⚠ Dużo wpisów - boot jest wyraźnie wolniejszy.", "⚠ Many entries - boot is noticeably slower.")
+        lines.append(f"  {verdict}  " + _t(lang, f"(włączone: {total}, wyłączone: {off})", f"(on: {total}, off: {off})"))
 
-        lines.append(f"  {verdict}  ({total} wpisów / {total} entries)")
-        lines.append(_t(lang, "  Największy wpływ (sugeruj wyłączyć):", "  Highest impact (suggest disabling):"))
-
-        for name, exe, impact in entries[:6]:
-            icon = "🔴" if impact == 3 else ("🟡" if impact == 2 else "  ")
-            lines.append(f"  {icon} {name[:40]}")
+        worth = st.worth_off(ents)
+        if worth:
+            lines.append(_t(lang, "  Największy wpływ (sugeruj wyłączyć):", "  Highest impact (suggest disabling):"))
+            for e in worth[:6]:
+                lines.append(f"  {'🔴' if e.get('impact') == 'high' else '🟡'} {st.clean(e.get('name'))}")
+        else:
+            lines.append(_t(lang, "  Żaden włączony wpis nie spowalnia startu na tyle, żeby go wyłączać.",
+                            "  No entry that is on slows the start enough to switch it off."))
 
         lines.append("")
         lines.append(_t(lang,
@@ -961,9 +899,17 @@ class SystemResponses:
         """A running program the message names without ".exe", Polish endings
         allowed: "opere" -> opera.exe, "discorda" -> discord.exe (2026-11-17)."""
         import re
+        # Task Manager shows display names, not exe names (K14, 2026-12-07:
+        # "antimalware service executable" matched services.exe on "service")
+        folded = " ".join(re.findall(r"[a-ząćęłńóśźż0-9]+", raw.lower()))
+        for alias, exe in _DISPLAY_NAMES:
+            if alias in folded:
+                return exe
         words = [w for w in re.findall(r"[a-ząćęłńóśźż0-9]+", raw) if len(w) >= 4]
         skip = {"zamknac", "zamknąć", "wylaczyc", "wyłączyć", "moge", "mogę", "czy",
-                "close", "program", "proces", "aplikacje", "aplikację", "teraz"}
+                "close", "program", "proces", "aplikacje", "aplikację", "teraz",
+                # generic words of display names, never a process on their own
+                "service", "services", "usluga", "usługa", "executable", "windows", "host"}
         words = [w for w in words if w not in skip]
         if not words:
             return ""
@@ -979,6 +925,38 @@ class SystemResponses:
                 if len(base) >= 4 and (base.startswith(stem) or w.startswith(base)):
                     return n
         return ""
+
+    # Windows processes the user may end: Windows starts them again when
+    # needed (K13, 2026-12-07). Everything else in SYSTEM_CRITICAL keeps the
+    # "do not close" answer.
+    _RESTARTABLE = {
+        "explorer.exe": (
+            "To pulpit, pasek zadań i okna folderów. Najlepiej uruchomić go ponownie: Menedżer zadań, "
+            "Eksplorator Windows, Uruchom ponownie. Samo zakończenie zostawi pusty ekran, dopóki go nie uruchomisz.",
+            "It is the desktop, the taskbar and folder windows. Best restart it: Task Manager, Windows Explorer, "
+            "Restart. Just ending it leaves an empty screen until you start it again."),
+        "runtimebroker.exe": (
+            "Pilnuje uprawnień aplikacji ze Sklepu (aparat, lokalizacja, powiadomienia); Windows uruchomi go "
+            "znowu, gdy któraś go potrzebuje. Gdy zjada dużo CPU albo RAM, winna jest zwykle jedna aplikacja "
+            "ze Sklepu, nie on sam.",
+            "It checks permissions for Store apps (camera, location, notifications); Windows starts it again "
+            "when one needs it. When it eats a lot of CPU or RAM, one Store app is usually behind it, not it."),
+        "searchhost.exe": (
+            "To wyszukiwarka w menu Start; wróci przy następnym otwarciu Startu.",
+            "It is the search in the Start menu; it comes back the next time you open Start."),
+        "startmenuexperiencehost.exe": (
+            "To menu Start; Windows uruchomi je ponownie po chwili.",
+            "It is the Start menu; Windows starts it again in a moment."),
+        "shellexperiencehost.exe": (
+            "Obsługuje okienka zegara, powiadomień i głośności; wróci samo.",
+            "It drives the clock, notification and volume flyouts; it comes back by itself."),
+        "dllhost.exe": (
+            "To pomocnik (COM Surrogate), zwykle od miniatur w folderach; wróci, gdy będzie potrzebny.",
+            "It is a helper (COM Surrogate), usually for folder thumbnails; it comes back when needed."),
+        "audiodg.exe": (
+            "To silnik dźwięku: dźwięk zniknie na chwilę i wróci.",
+            "It is the sound engine: sound drops for a moment and comes back."),
+    }
 
     @staticmethod
     def _known_not_running(raw: str):
@@ -1072,6 +1050,39 @@ class SystemResponses:
                     protection_kind = "anti_cheat"
             except Exception:
                 pass
+
+        # K13 (2026-12-07): "protected" means PC Workman never freezes or
+        # trims it on its own. Some of those are still fine for the user to
+        # end: Windows starts them again. Saying "it could sign you out" about
+        # RuntimeBroker was wrong.
+        if proc_name == "msmpeng.exe":
+            # Defender cannot be ended at all; the useful answer is why it works
+            lines = [_t(lang,
+                f"{self.PREFIX} msmpeng.exe to Microsoft Defender (w Menedżerze zadań: Antimalware Service Executable). "
+                "Nie zamkniesz go: Windows go chroni, a bez niego komputer zostaje bez antywirusa.",
+                f"{self.PREFIX} msmpeng.exe is Microsoft Defender (Task Manager: Antimalware Service Executable). "
+                "You cannot end it: Windows protects it, and without it the PC has no antivirus.")]
+            if proc_cpu is not None:
+                lines.append(f"  msmpeng.exe: CPU {proc_cpu:.1f}% · RAM {proc_ram:.0f} MB.")
+            lines.append(_t(lang,
+                "  Gdy zjada CPU, zwykle właśnie skanuje: po aktualizacji, po instalacji gry albo przy wielu nowych "
+                "plikach. Skan sam się skończy. Częsty winowajca to skanowanie folderu z grą przy każdej aktualizacji.",
+                "  When it eats CPU, it is usually scanning: after an update, after a game install or with many new "
+                "files. The scan ends by itself. A common cause is rescanning a game folder on every update."))
+            return lines
+
+        restart_note = self._RESTARTABLE.get(proc_name)
+        if restart_note:
+            pl, en = restart_note
+            lines = [_t(lang,
+                        f"{self.PREFIX} Tak, {proc_name} możesz zakończyć: to część Windows, ale nie krytyczna. {pl}",
+                        f"{self.PREFIX} Yes, you can end {proc_name}: it is part of Windows, but not a critical one. {en}")]
+            if proc_cpu is not None:
+                lines.append(f"  {proc_name}: CPU {proc_cpu:.1f}% · RAM {proc_ram:.0f} MB.")
+            lines.append(_t(lang,
+                "  Sam go nie zamykam ani nie usypiam: z czatu nie kończę procesów, a ten zostawiam Windowsowi.",
+                "  I do not end or freeze it myself: chat never ends processes, and this one I leave to Windows."))
+            return lines
 
         if proc_name and (proc_name in critical or protected):
             if proc_name in critical or protection_kind == "windows":

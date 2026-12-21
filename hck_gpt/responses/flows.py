@@ -12,6 +12,7 @@ from utils.cpu_sampler import percent as _cpu_pct  # own CPU window (utils/cpu_s
 
 from hck_gpt.engine.flow_engine import Flow, FlowStep, flow_engine
 from hck_gpt.responses.common import _t
+from utils.win_tools import win_tool
 
 
 # ── helpers ───────────────────────────────────────────────────────────────────
@@ -28,19 +29,11 @@ def _measure() -> dict:
 
 
 def _startup_flagged() -> tuple:
-    """(flagged entries, total) - enabled autostart entries worth disabling or
-    delaying (high/medium impact); ([], -1) when they cannot be read."""
-    try:
-        from ui.pages.startup_manager import _read_startup_entries
-        ents = _read_startup_entries()
-        flagged = [e for e in ents
-                   if e.get("_enabled", True)
-                   and e.get("rec") in ("disable", "delay")
-                   and e.get("impact") in ("high", "medium")]
-        flagged.sort(key=lambda ent: 0 if ent.get("impact") == "high" else 1)
-        return flagged, len(ents)
-    except Exception:
-        return [], -1
+    """(flagged entries, how many start) - enabled autostart entries worth
+    disabling or delaying (high/medium impact); ([], -1) when they cannot be read."""
+    from core import startup_state as st
+    ents = st.read()
+    return ([], -1) if ents is None else (st.worth_off(ents), len(st.on(ents)))
 
 
 def _startup_now(state) -> list:
@@ -111,7 +104,7 @@ def _running_unneeded():
     """Display names of running services that most PCs do not need."""
     try:
         import subprocess
-        out = subprocess.run(["sc", "query", "state=", "running"],
+        out = subprocess.run([win_tool("sc"), "query", "state=", "running"],
                              capture_output=True, text=True, errors="replace",
                              timeout=6, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)
                              ).stdout.lower()
@@ -208,8 +201,8 @@ def _s2_services(rb, state, lang):
             f"{len(running)} services are running that most PCs do not need: "
             f"{', '.join(running[:4])}" + ("…" if len(running) > 4 else "") + "."))
     elif running is not None:
-        out.append(_ok(lang, "Żadna z typowo zbędnych usług nie działa.",
-                             "None of the usually unneeded services is running."))
+        out.append(_ok(lang, "Nie działa żadna usługa, którą polecam wyłączyć.",
+                             "No service that I would turn off is running."))
     out.append(_t(lang,
         "Zamiast wyłączać na ślepo, ustaw profil (Gaming / Economy / Manager): TURBO "
         "zatrzyma je, gdy potrzebujesz mocy, i przywróci po wszystkim.",

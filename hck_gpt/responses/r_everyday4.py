@@ -44,8 +44,11 @@ PRICE_PLN_KWH = 1.1
 # readable names for "you were just asking about ..." (chat_handler fallback);
 # it printed the intent name ("psu size") before (2026-11-28)
 _TOPIC = {
+    "sensor_history": ("historia czujników", "sensor history"),
+    "temp_drift": ("temperatura wyższa niż zwykle", "warmer than usual"),
     "power_cost": ("zużycie prądu", "electricity use"), "psu_size": ("zasilacz", "power supply"),
     "sleep_vs_shutdown": ("uśpienie czy wyłączanie", "sleep or shut down"),
+    "memory_integrity": ("Integralność pamięci", "Memory Integrity"),
     "fast_startup": ("szybkie uruchamianie", "Fast Startup"), "game_mode": ("tryb gry", "Game Mode"),
     "hags": ("sprzętowe planowanie GPU", "GPU scheduling"), "cpu_cores": ("rdzenie procesora", "CPU cores"),
     "ssd_vs_hdd": ("SSD czy HDD", "SSD or HDD"), "defrag": ("defragmentacja", "defragmenting"),
@@ -171,8 +174,8 @@ class MoreEverydayResponses4:
         cpu = plat.get("cpu") or {}
         target = None
         try:
-            from core.hardware_compat import identify_gpu
-            target = identify_gpu(r.raw_text or "")
+            from core.hardware_compat import identify_gpu, named_gpus
+            target = (named_gpus(r.raw_text or "") or [identify_gpu(r.raw_text or "")])[0]
         except Exception:
             target = None
         gpu = target or plat.get("gpu") or {}
@@ -190,6 +193,19 @@ class MoreEverydayResponses4:
             lines = [self.PREFIX + _t(lang,
                 f" Zasilacz {who}: {rec} W, dobrej marki, minimum 80 PLUS Bronze.",
                 f" PSU {who}: {rec} W, a good brand, 80 PLUS Bronze or better.")]
+            # "is 550 W enough for a 5070": the watts the question names (2026-12-13)
+            import re
+            m = re.search(r"\b(\d{3,4}) ?(?:w|wat\w*)\b", (r.raw_text or "").lower())
+            have = int(m.group(1)) if m else 0
+            if have >= rec:
+                lines[0] = self.PREFIX + _t(lang, f" Tak, {have} W wystarczy. Zalecane {who}: {rec} W.",
+                                            f" Yes, {have} W is enough. Recommended {who}: {rec} W.")
+            elif have >= rec - 100:
+                lines[0] = self.PREFIX + _t(lang, f" {have} W jest na styk: zwykle ruszy z dobrym zasilaczem, zalecane {who} jest {rec} W.",
+                                            f" {have} W is borderline: a good unit usually copes, recommended {who} is {rec} W.")
+            elif have:
+                lines[0] = self.PREFIX + _t(lang, f" Nie, {have} W to za mało. Zalecane {who}: {rec} W.",
+                                            f" No, {have} W is too little. Recommended {who}: {rec} W.")
             lines.append(_t(lang,
                 f"  {gpu.get('label', 'GPU')}: do {gpu.get('tdp', '?')} W; {cpu.get('label', 'CPU')}: do {cpu_tdp} W.",
                 f"  {gpu.get('label', 'GPU')}: up to {gpu.get('tdp', '?')} W; {cpu.get('label', 'CPU')}: up to {cpu_tdp} W."))
@@ -252,6 +268,65 @@ class MoreEverydayResponses4:
         lines.append(_t(lang,
             "  Ustawienia > Granie > Tryb gry. Więcej daje Turbo Boost w PC Workman (plan zasilania, zamknięcie tła).",
             "  Settings > Gaming > Game Mode. Turbo Boost in PC Workman does more (power plan, closing the background)."))
+        return lines
+
+    def _resp_memory_integrity(self, r: ParseResult, lang: str = "pl") -> List[str]:
+        """2026-12-05: the November 2026 update turns it on by itself on
+        eligible PCs. This PC's state, when it changed and, when RTSS
+        measured games on both sides, what it cost here."""
+        try:
+            from core.memory_integrity import report, describe_games
+            rep = report()
+        except Exception:
+            rep, describe_games = {"state": "off", "change": None, "games": []}, None
+        on = rep.get("state") == "on"
+        lines = [self.PREFIX + _t(lang,
+            " Integralność pamięci (Izolacja rdzenia, HVCI) pilnuje, żeby do jądra Windows nie dostał się "
+            "niepodpisany albo podmieniony sterownik. Chroni przed częścią ataków, ale kosztuje trochę wydajności.",
+            " Memory Integrity (Core isolation, HVCI) keeps unsigned or tampered drivers out of the Windows "
+            "kernel. It blocks some attacks, at a small cost in performance.")]
+        lines.append(_t(lang, f"  Na tym komputerze: {'WŁĄCZONA' if on else 'wyłączona'}.",
+                        f"  On this PC: {'ON' if on else 'off'}."))
+        ch = rep.get("change")
+        if ch:
+            import datetime
+            day = datetime.datetime.fromtimestamp(ch["ts"]).strftime("%d.%m.%Y")
+            lines.append(_t(lang,
+                f"  Zmiana zapisana {day}: {'wyłączona -> włączona' if ch.get('after') == 'on' else 'włączona -> wyłączona'}.",
+                f"  Change recorded on {day}: {'off -> on' if ch.get('after') == 'on' else 'on -> off'}."))
+        games = rep.get("games") or []
+        if games and describe_games:
+            lines.append("§NOTE " + _t(lang, "W Twoich grach (przed i po zmianie, pomiar RTSS):",
+                                       "In your games (before and after the change, RTSS):"))
+            lines += ["  · " + x for x in describe_games(games, lang)]
+        elif not ch:
+            lines.append(_t(lang,
+                "  Pilnuję tego: jeśli aktualizacja ją przełączy, zapiszę dzień i porównam FPS Twoich gier przed i po.",
+                "  I keep an eye on it: if an update switches it, I note the day and compare your games' FPS before and after."))
+        if not rep.get("measured_sessions"):
+            lines.append(_t(lang,
+                "  FPS mierzę przez RTSS (RivaTuner, instalowany z MSI Afterburnerem); bez niego porównania gier nie będzie.",
+                "  FPS comes from RTSS (RivaTuner, installed with MSI Afterburner); without it there is no game comparison."))
+        if ch and not games:
+            lines.append(_t(lang,
+                "  Do porównania w grach potrzebuję sesji z pomiarem FPS (RTSS) przed i po zmianie; po kilku "
+                "graniach pokażę różnicę.",
+                "  To compare games I need sessions with an FPS reading (RTSS) on both sides of the change; "
+                "after a few sessions I will show the difference."))
+        lines.append(_t(lang,
+            "  Od aktualizacji z listopada 2026 Windows 11 włącza ją sam na zgodnych komputerach. Testy: w grach "
+            "zwykle do 5% FPS, czasem około 10%, a 1% low potrafi spaść bardziej; najmocniej w grach, w których "
+            "ogranicza procesor.",
+            "  Since the November 2026 update Windows 11 turns it on by itself on eligible PCs. Tests: usually "
+            "under 5% FPS in games, around 10% in some, with 1% lows hit harder; most in CPU-limited games."))
+        lines.append(_t(lang,
+            "  Moja rada: zostaw włączoną, jeśli nie czujesz różnicy albo komputer służy też do pracy i bankowości. "
+            "Wyłączenie ma sens na komputerze tylko do gier, gdy pomiar pokazuje realną stratę. Zmienisz to w "
+            "Zabezpieczenia Windows > Zabezpieczenia urządzenia > Szczegóły izolacji rdzenia (wymaga restartu). "
+            "Nie zmieniam tego za Ciebie.",
+            "  My advice: keep it on if you feel no difference or the PC is also for work and banking. Turning it "
+            "off makes sense on a gaming-only PC when the measurement shows a real loss. Change it in Windows "
+            "Security > Device security > Core isolation details (needs a restart). I do not change it for you."))
         return lines
 
     def _resp_hags(self, r: ParseResult, lang: str = "pl") -> List[str]:
@@ -604,7 +679,10 @@ class MoreEverydayResponses4:
             def display_name(n):
                 return n
         what = {"ram": _t(lang, "pamięć (RAM)", "memory (RAM)"), "gpu": _t(lang, "karta graficzna", "graphics card"),
-                "cpu": _t(lang, "procesor", "processor"), "none": _t(lang, "nic, jest zapas", "nothing, room to spare")}
+                "cpu": _t(lang, "procesor", "processor"), "none": _t(lang, "nic, jest zapas", "nothing, room to spare"),
+                "vram": _t(lang, "pamięć karty (VRAM)", "the card's memory (VRAM)"), "heat": _t(lang, "temperatura", "heat"),
+                "cap": _t(lang, "limit klatek, nie sprzęt", "a frame limit, not the hardware"),
+                "mixed": _t(lang, "raz karta, raz procesor", "sometimes the card, sometimes the processor")}
         lines = [_t(lang, "hck_GPT: Co ogranicza Twoje gry (ostatnie 30 dni, średnie w czasie gry):",
                     "hck_GPT: What holds your games back (last 30 days, averages while playing):")]
         for g in games[:6]:
@@ -621,7 +699,7 @@ class MoreEverydayResponses4:
                 nums.append(f"CPU {g['cpu']:.0f}%")
             lines.append(f"  • {nm}: {what.get(g['held_back'], g['held_back'])}  ·  " + " · ".join(nums))
         # the advice follows the games that ARE held back (most played first on a tie)
-        kinds = [g["held_back"] for g in games if g["held_back"] != "none"]
+        kinds = [g["held_back"] for g in games if g["held_back"] not in ("none", "cap", "mixed")]
         top = max(dict.fromkeys(kinds), key=kinds.count) if kinds else "none"
         if top == "ram":
             lines.append(_t(lang,
@@ -635,11 +713,17 @@ class MoreEverydayResponses4:
         elif top == "cpu":
             lines.append(_t(lang, "  Najczęściej limitem jest procesor: zamknij programy w tle, ogranicz FPS.",
                             "  The processor is the limit most often: close background programs, cap the FPS."))
+        elif top == "vram":
+            lines.append(_t(lang, "  Najczęściej kończy się pamięć karty: obniż jakość tekstur o jeden stopień.",
+                            "  The card's own memory runs out most often: lower the texture quality by one step."))
+        elif top == "heat":
+            lines.append(_t(lang, "  Najczęściej zwalnia temperatura: wyczyść wentylatory i sprawdź przepływ powietrza.",
+                            "  Heat slows it down most often: clean the fans and check the airflow."))
         lines.append(_t(lang,
-            "  Reguła: RAM od 85%, potem GPU od 90%, potem CPU od 85% średnio w czasie gry. "
-            "Szczegóły: [-> Learning Center]",
-            "  The rule: RAM at 85%, then GPU at 90%, then CPU at 85%, on average while playing. "
-            "Details: [-> Learning Center]"))
+            "  Skąd wiem: z pomiaru w czasie gry, co 3 sekundy. Gdzie go nie mam, patrzę na średnie "
+            "(RAM od 85%, GPU od 90%, CPU od 85%). Szczegóły: [-> Learning Center]",
+            "  How I know: measured while you play, every 3 seconds. Where I have no such measurement I use "
+            "averages (RAM at 85%, GPU at 90%, CPU at 85%). Details: [-> Learning Center]"))
         return lines
 
     # ── the games' verdict inside the upgrade advice (2026-11-29) ─────────────

@@ -70,7 +70,7 @@ class MetaResponses:
         connected, answered, cpu_t = "", None, -1.0
         try:
             from core.live_collector import fetch_mb_sensors
-            mb = fetch_mb_sensors()
+            mb = fetch_mb_sensors(block=True)   # the answer is about this very check
             answered = mb.get("answered")
             cpu_t = float(mb.get("cpu_temp", -1.0) or -1.0)
             volts = [mb.get(k, -1.0) for k in ("volt_12v", "volt_vcore", "volt_5v")]

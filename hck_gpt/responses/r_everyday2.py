@@ -16,6 +16,7 @@ Numbers come from this PC; what PC Workman cannot see is said plainly.
 from __future__ import annotations
 
 import datetime as _dt
+import re
 import time
 
 from hck_gpt.responses.common import List, ParseResult, _t
@@ -162,7 +163,18 @@ class MoreEverydayResponses:
         start = _midnight(0) if today_only else now - 7 * _DAY
         label = _t(lang, "dziś" if today_only else "przez ostatnie 7 dni",
                    "today" if today_only else "over the last 7 days")
-        games = self._game_minutes(start, now)
+        end = now
+        if not today_only:
+            # "w co grałem wczoraj" got the whole week (2026-12-19)
+            from hck_gpt import time_window as _tw
+            if re.search(r"(zeszł|zeszl|poprzedni|ubiegł|ubiegl)\w* tyg|(last|previous) week", raw):
+                start, end = now - 14 * _DAY, now - 7 * _DAY
+                label = _t(lang, "tydzień wcześniej (7 do 14 dni temu)", "the week before (7 to 14 days ago)")
+            else:
+                w = _tw.parse(raw)
+                if w and w.get("kind") == "window":
+                    start, end, label = w["since"], w["until"], w["pl"] if lang != "en" else w["en"]
+        games = self._game_minutes(start, end)
         if not games:
             return [_t(lang,
                 f"{self.PREFIX} Nie widzę grania {label} w historii.",
@@ -332,8 +344,8 @@ class MoreEverydayResponses:
                 f"  {len(running)} services run that most PCs do not need: {', '.join(shown)}. "
                 f"Click a name to set it to manual start (with UNDO)."))
         elif running is not None:
-            lines.append(_t(lang, "  ✓ Żadna z typowo zbędnych usług nie działa.",
-                            "  ✓ None of the usually unneeded services is running."))
+            lines.append(_t(lang, "  ✓ Nie działa żadna usługa, którą polecam wyłączyć.",
+                            "  ✓ No service that I would turn off is running."))
         lines.append(_t(lang,
             "  Bezpieczniej niż wyłączać na stałe: profil w Services Manager, a TURBO zatrzyma "
             "je tylko na czas grania i przywróci.",
@@ -543,6 +555,7 @@ class MoreEverydayResponses:
                 lines.append(_t(lang,
                     "  XMP / EXPO jest wyłączony. Włącz w BIOS-ie profil XMP 1 (MSI: A-XMP / XMP, ASUS: D.O.C.P., Gigabyte: XMP), potem sprawdź stabilność.",
                     "  XMP / EXPO is off. Turn on XMP profile 1 in the BIOS (MSI: A-XMP / XMP, ASUS: D.O.C.P., Gigabyte: XMP), then check stability."))
+                lines.append(_t(lang, "  Prostymi słowami, krok po kroku:  [-> XMP guide]", "  In plain words, step by step:  [-> XMP guide]"))
             else:
                 lines.append(_t(lang, "  XMP / EXPO jest włączony.", "  XMP / EXPO is on."))
             if f.get("used") == 1:
@@ -645,59 +658,38 @@ class MoreEverydayResponses:
                           "  ✓ RAM, graphics driver and background processes look fine."))
         return out
 
-    # ── restarts and blue screens, from the Windows event log ────────────────
-    @staticmethod
-    def _crash_events(limit: int = 12) -> list:
-        """[(datetime, id)] of Kernel-Power 41 (restart without a clean
-        shutdown), 6008 (unexpected shutdown) and 1001 (BugCheck = blue
-        screen), newest first. wevtutil answers in well under a second.
-        Read as XML: the text format's times are local with a "Z" and came out
-        an hour late (core/pc_insight.parse_event_xml, 2026-11-29)."""
-        try:
-            from core.pc_insight import system_events
-            ev = system_events("*[System[(EventID=41 or EventID=1001 or EventID=6008)]]", limit, 6)
-        except Exception:
-            return []
-        return [(d, i) for d, i, _p in (ev or [])]
-
+    # ── why it turned off, from the Windows event log ────────────────────────
     def _resp_restart_check(self, r: ParseResult, lang: str = "pl") -> List[str]:
-        ev = self._crash_events()
-        month_ago = _dt.datetime.now() - _dt.timedelta(days=30)
-        recent = [e for e in ev if e[0] >= month_ago]
-        bsod = [e for e in recent if e[1] == 1001]
-        power = [e for e in recent if e[1] == 41]
-        lines = []
-        if not recent:
-            lines.append(_t(lang,
-                f"{self.PREFIX} W dzienniku Windows z ostatnich 30 dni nie ma nagłych restartów "
-                f"ani niebieskich ekranów.",
-                f"{self.PREFIX} The Windows log has no sudden restarts or blue screens in the "
-                f"last 30 days."))
+        """The newest sudden shutdown in words, what the others have in common
+        and a link to the window with all of them (core/shutdown_story.py,
+        2026-12-12; it used to count events and blame the power supply)."""
+        from core import shutdown_story as story
+        items = story.stories(60)
+        if items is None:
+            return [_t(lang, f"{self.PREFIX} Nie mogę teraz odczytać dziennika Windows.",
+                       f"{self.PREFIX} I cannot read the Windows log right now.")]
+        month = [s for s in items if s["boot"] >= time.time() - 30 * 86400]
+        normal = story.normal_text(story.last_normal(), lang)
+        if not items:
+            lines = [_t(lang, f"{self.PREFIX} W ostatnich 60 dniach komputer ani razu nie wyłączył się nagle.",
+                        f"{self.PREFIX} In the last 60 days this PC has not once turned off suddenly.")]
+            if normal:
+                lines.append("  " + normal)
         else:
-            lines.append(_t(lang,
-                f"{self.PREFIX} Dziennik Windows, ostatnie 30 dni: {len(power)} restart(ów) bez "
-                f"czystego zamknięcia, {len(bsod)} niebieski(ch) ekran(ów).",
-                f"{self.PREFIX} Windows log, last 30 days: {len(power)} restart(s) without a "
-                f"clean shutdown, {len(bsod)} blue screen(s)."))
-            shown = sorted({e[0].strftime("%d.%m %H:%M") for e in recent if e[1] in (41, 1001)},
-                           reverse=True)[:4]
-            if shown:
-                lines.append(_t(lang, "  Kiedy: ", "  When: ") + ", ".join(shown))
-            lines.append("")
-            if bsod:
-                lines.append(_t(lang,
-                    "  Niebieski ekran to zwykle sterownik albo niestabilny RAM (XMP, podkręcanie). "
-                    "Najpierw sterownik grafiki, potem test pamięci.",
-                    "  A blue screen is usually a driver or unstable RAM (XMP, overclock). "
-                    "Graphics driver first, then a memory test."))
-            if power and not bsod:
-                lines.append(_t(lang,
-                    "  Restart bez niebieskiego ekranu najczęściej oznacza zasilanie: zasilacz "
-                    "pod obciążeniem (granie), listwa, albo przegrzanie.",
-                    "  A restart with no blue screen most often points to power: the PSU under "
-                    "load (gaming), the power strip, or overheating."))
-            lines.append(_t(lang, "  Sterowniki z datami: 'sterowniki'.  Temperatury: 'temperatury'.",
-                            "  Drivers with dates: 'drivers'.  Temperatures: 'temperatures'."))
+            s, told = items[0], story.tell(items[0], lang)
+            about = _t(lang, "ok. ", "about ") if told["about"] else ""
+            likely = {"known": "", "likely": _t(lang, "Najpewniej: ", "Most likely: "), "open": ""}[told["sure"]]
+            lines = [_t(lang, f"{self.PREFIX} Ostatnie nagłe wyłączenie: {about}{told['when']}.",
+                        f"{self.PREFIX} The last sudden shutdown: {about}{told['when']}."),
+                     f"  {likely}{told['head']}."]
+            lines += ["  · " + f for f in told["facts"]]
+            lines.append(_t(lang, "  Co zrobić: ", "  What to do: ") + told["todo"])
+            n = len(month)
+            same = story.pattern(items, lang)
+            lines.append(_t(lang, f"  W 30 dniach: {n}, w 60 dniach: {len(items)}. {same}",
+                            f"  In 30 days: {n}, in 60 days: {len(items)}. {same}").rstrip())
+            lines.append("  {{act:shutdown|last|" + _t(lang, "Pokaż wszystkie i co się wtedy zmieniło",
+                                                       "Show them all and what had changed") + "}}")
         try:
             from hck_gpt.guide_links import take_offer
             extra = take_offer("power_after_restart", lang)
@@ -713,11 +705,11 @@ class MoreEverydayResponses:
          ("Optymalizacja", "Optimization")),
         (("autostart", "startup"), "Startup Manager", ("Autostart", "Startup")),
         (("usług", "uslug", "services"), "Services Manager", ("Usługi", "Services")),
-        (("wentylator", "fan"), "Fan Control", ("Kontrola wentylatorów", "Fan Control")),
+        (("wentylator", "fan"), "Fan Control", ("Wentylatory", "Fans")),
         (("ustawie", "settings"), "Settings", ("Ustawienia", "Settings")),
         (("histori", "pamięć aktyw", "pamiec aktyw", "activity"), "Activity Memory",
          ("Pamięć aktywności", "Activity Memory")),
-        (("sterownik", "driver"), "Setup & Drivers", ("Konfiguracja i sterowniki", "Setup & Drivers")),
+        (("sterownik", "driver"), "Setup & Drivers", ("Sterowniki i start", "Setup & drivers")),
         (("overclock", "podkręc", "podkrec"), "Overclock", ("Overclock", "Overclock")),
     )
 

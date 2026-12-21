@@ -187,8 +187,27 @@ class ThermalResponses:
         except Exception:
             pass
 
+        raw_q = (getattr(r, "raw_text", "") or "").lower()
+        ask_gpu = any(w in raw_q for w in ("gpu", "graphics", "grafik", "graficzn", "karta", "karty", "karcie", "kartę", "card"))
+        ask_cpu = any(w in raw_q for w in ("cpu", "proceso", "proca", "procek", "processor"))
+        if ask_cpu and not ask_gpu and cpu_temp <= 0:
+            # "jaka temperatura cpu" got the graphics card's (2026-12-19)
+            out = [_t(lang, f"{self.PREFIX} Temperatury procesora nie widzę: Windows jej nie podaje.",
+                      f"{self.PREFIX} I cannot see the CPU temperature: Windows does not report it."),
+                   _t(lang, "  Pokaże ją darmowy LibreHardwareMonitor uruchomiony w tle. Zapytaj „jak zainstalować librehardwaremonitor”.",
+                      "  The free LibreHardwareMonitor running in the background shows it. Ask \"how do i install librehardwaremonitor\"."),
+                   _t(lang, f"  Procesor pracuje teraz na {cpu_load:.0f}%. Normalnie w grze ma do 80°C, zwalnia od około 95°C.",
+                      f"  The CPU is at {cpu_load:.0f}% load now. In a game up to 80°C is normal, it slows from about 95°C.")]
+            if gpu_temp > 0:
+                out.append(_t(lang, f"  Karta graficzna ma teraz {gpu_temp:.0f}°C.", f"  The graphics card is at {gpu_temp:.0f}°C now."))
+            return out
+
+        if ask_gpu and not ask_cpu and gpu_temp <= 0:
+            return [_t(lang, f"{self.PREFIX} Karta graficzna nie podaje teraz temperatury.", f"{self.PREFIX} The graphics card reports no temperature right now."),
+                    *_learned_ranges(lang)]
+
         lines: List[str] = []
-        if cpu_temp > 0 and cpu_src == "sensor":
+        if cpu_temp > 0 and cpu_src == "sensor" and not (ask_gpu and not ask_cpu and gpu_temp > 0):
             try:
                 from core.thermal_baseline import thermal_baseline
                 thermal_baseline.maybe_rebuild()
@@ -207,9 +226,7 @@ class ThermalResponses:
         if gpu_temp > 0 and not gpu_line:
             g_state = "✓" if gpu_temp <= 83 else "⚠"
             gpu_line = _t(lang, f"{g_state} GPU teraz: {gpu_temp:.0f}°C", f"{g_state} GPU now: {gpu_temp:.0f}°C")
-        raw_q = (getattr(r, "raw_text", "") or "").lower()
-        gpu_first = bool(gpu_line) and not lines and any(
-            w in raw_q for w in ("gpu", "graphics", "grafik", "karta", "karty", "karcie", "card"))
+        gpu_first = bool(gpu_line) and not lines and ask_gpu
         if gpu_first:
             lines.append(f"{self.PREFIX} {gpu_line}")
         if cpu_temp > 0 and cpu_src != "sensor":
@@ -251,9 +268,9 @@ class ThermalResponses:
             ))
 
         if not lines:
-            return [_t(lang,
-                f"{self.PREFIX} Brak danych o temperaturach - scheduler zbiera co minutę, sprawdź za chwilę.",
-                f"{self.PREFIX} No temperature data yet - the scheduler samples every minute, check back shortly.")]
+            # "check back shortly" was not true where Windows has no CPU sensor
+            # to read: what is normal, and what helps (2026-12-13)
+            return self._resp_part_temp(r, lang)
 
         lines.append(_followup("health", lang))
         return lines

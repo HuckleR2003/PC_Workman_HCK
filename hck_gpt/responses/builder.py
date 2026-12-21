@@ -34,9 +34,21 @@ from hck_gpt.responses.r_sensors import SensorResponses
 from hck_gpt.responses.r_everyday3 import MoreEverydayResponses3
 from hck_gpt.responses.r_health_fix import HealthFixResponses
 from hck_gpt.responses.r_everyday4 import MoreEverydayResponses4
+from hck_gpt.responses.r_sensor_history import SensorHistoryResponses
+from hck_gpt.responses.r_throttle import ThrottleResponses
+from hck_gpt.responses.r_disk_health import DiskHealthResponses
+from hck_gpt.responses.r_temp_drift import TempDriftResponses
+from hck_gpt.responses.r_process_usage import ProcessUsageResponses
+from hck_gpt.responses.r_history_window import HistoryWindowResponses
+from hck_gpt.responses.r_power_facts import PowerFactsResponses
+from hck_gpt.responses.r_windows import WindowsResponses
+from hck_gpt.responses.r_step_guide import StepGuideResponses
+from hck_gpt.responses.r_everyday5 import MoreEverydayResponses5
+from hck_gpt.responses.r_everyday6 import MoreEverydayResponses6
+from hck_gpt.responses.r_everyday7 import MoreEverydayResponses7
 
 
-class ResponseBuilder(HealthFixResponses, MoreEverydayResponses4,NetworkResponses, SensorResponses, MoreEverydayResponses3, HardwareResponses, UpgradeResponses, ThermalResponses, GamingResponses, SystemResponses, PerformanceResponses, InsightsResponses, ConversationResponses, AssistantResponses, EverydayResponses, MoreEverydayResponses, InsightResponses, FollowupResponses, MetaResponses, FeatureResponses):
+class ResponseBuilder(MoreEverydayResponses7, MoreEverydayResponses6, MoreEverydayResponses5, StepGuideResponses, WindowsResponses, PowerFactsResponses, HistoryWindowResponses, ProcessUsageResponses, HealthFixResponses, SensorHistoryResponses, ThrottleResponses, DiskHealthResponses, TempDriftResponses, MoreEverydayResponses4,NetworkResponses, SensorResponses, MoreEverydayResponses3, HardwareResponses, UpgradeResponses, ThermalResponses, GamingResponses, SystemResponses, PerformanceResponses, InsightsResponses, ConversationResponses, AssistantResponses, EverydayResponses, MoreEverydayResponses, InsightResponses, FollowupResponses, MetaResponses, FeatureResponses):
     """Builds bilingual responses for every parsed intent (109 handlers)."""
 
     """
@@ -121,12 +133,18 @@ class ResponseBuilder(HealthFixResponses, MoreEverydayResponses4,NetworkResponse
     # trains the classifier, and changing it moved unrelated phrases.
     _REDIRECTS = (
         ("disk_speed", ("wyczysc", "wyczyść", "pełny", "pelny", "miejsc", "clean"), "free_space"),
+        ("gaming_vs_work_time", ("ile grałem", "ile gralem", "ile grałam", "ile gralam"), "history_games"),
+        ("disk_health", ("ile wolneg", "ile miejsc", "how much free"), "free_space"),
+        ("part_temp", ("normalna temp", "jest normalna", "prawidłowa temp", "prawidlowa temp", "normal cpu temp", "normal gpu temp", "normal temp"), "temp_normal"),
+        ("temperature", ("normaln", "prawidłow", "prawidlow", "normal", "to dużo", "to duzo", "za dużo", "a lot", "too high", "too hot"), "temp_normal"),
         ("unnecessary_programs", ("usług", "uslug", "service"), "services_advice"),
     )
 
     # conversation control keeps its own answer; anything else that asks for
     # a conclusion gets the insight answer (2026-11-17)
     _KEEP_INTENT = frozenset({
+        # week 2 (2026-12-07): decided by the parser from a named program or a time span
+        "process_usage", "history_window", "clarify_alternatives",
         "verify_after_action", "decline_advice", "correct_subject",
         "explain_previous_advice", "compare_after_change", "explain_confidence",
         "upgrade_budget", "upgrade_workload", "desktop_recurrence",
@@ -136,6 +154,33 @@ class ResponseBuilder(HealthFixResponses, MoreEverydayResponses4,NetworkResponse
         # gry" was turned into "bottleneck" here by the words "co ogranicza"
         "games_held_back", "startup_disable_ask", "startup_entry_ask", "process_identity",
         "restart_check", "health_check", "why_slow",
+        # hck_gpt/intents/windows_rules.py (2026-12-13)
+        "windows_name", "part_temp", "gpu_driver", "driver_rollback", "driver_booster",
+        "bios_version", "windows_security", "safe_banking", "defender_scan", "windows_steps",
+        "restart_needed", "slow_shutdown", "fix_device", "program_slow", "fps_over_time",
+        "pc_for_work", "step_guide", "ignored_items",
+        # ready answers to general questions: hck_gpt/knowledge.py (2026-12-13)
+        "knowledge", "part_compare", "psu_size",
+        # hck_gpt/intents/everyday5_rules.py (2026-12-18)
+        "about_assistant", "about_central", "app_capabilities", "ask_less", "bored", "bench_result", "browser_heavy",
+        "chance", "closable_apps", "compliment", "connected_devices", "curiosity", "data_stored",
+        "desktop_problem", "enough", "fix_device", "free_space", "fun_roast", "game_suggest", "history_games",
+        "history_window", "hw_cpu", "hw_gpu", "is_it_free", "joke", "likes_you", "negative_feedback",
+        "new_part_seen", "part_verdict", "pc_age", "pc_changes", "pc_checkup", "privacy_data", "process_kill",
+        "ram_enough", "ram_max", "ram_speed", "reinstall_advice", "restart_check", "services_advice",
+        "small_talk", "stress_where", "symptom_freeze", "temp_normal", "uptime", "virus_check",
+        "voltage_check", "why_slow", "windows_update_state",
+        # hck_gpt/intents/everyday6_rules.py and hck_gpt/thread.py (2026-12-19)
+        "what_is_part", "lhm_status", "fps_up", "fan_quiet", "card_supports", "game_at_quality", "cooling_advice", "xmp_check",
+        "bottleneck", "pc_status",
+        # hck_gpt/intents/everyday7_rules.py (2026-12-19)
+        "talk", "quiz_answer", "calc", "pc_name", "my_ip", "has_bluetooth", "wifi_or_cable", "ssd_vs_hdd", "drive_unseen",
+        "process_count", "gpu_release", "gpu_busy", "pc_now", "self_usage", "network_speed", "network_usage", "hottest_day",
+        "too_much_play", "last_fps", "vram_check", "card_resolution", "cooler_pick", "upgrade_compat",
+        "one_tip", "biggest_problem", "rate_pc", "works_well", "do_it_all", "suggest_actions", "version_news", "ai_context",
+        "weekly_trends", "quit_app", "data_reset", "vs_others", "where_charts", "another_pc", "watch_for_me", "miner_check",
+        "monitor_no_signal", "battery_drain", "audio_crackle", "power_cost", "speed_up_pc", "game_can_run",
+        "optimize_menu", "optimize_more", "i_play", "usage_hours", "stale_apps", "symptom_noisy", "startup_check", "new_pc_advice",
     })
 
     @classmethod
@@ -159,7 +204,7 @@ class ResponseBuilder(HealthFixResponses, MoreEverydayResponses4,NetworkResponse
         "greeting", "small_talk", "thanks", "help", "about_program",
         "about_author", "fun_roast", "recall_numbers", "privacy_data",
         "correct_subject", "explain_previous_advice", "verify_after_action",
-        "reaction", "about_assistant", "website", "version_check",
+        "clarify_alternatives", "reaction", "about_assistant", "website", "version_check",
         "compare_after_change", "continue_diagnosis", "decline_advice",
         "explain_confidence", "compat_missing_details", "upgrade_budget",
         "upgrade_workload", "desktop_recurrence",
@@ -171,8 +216,10 @@ class ResponseBuilder(HealthFixResponses, MoreEverydayResponses4,NetworkResponse
         "observe_stop", "learning_eta", "lhm_help", "project_status",
         "presence", "meta_feedback", "compliment", "error_help", "data_export",
         "data_export_run", "data_reset", "feature_info", "app_capabilities",
-        "network_slow", "gpu_overclock", "joke", "recent_events", "report_bug",
-        "health_fix", "startup_entry_ask",
+        "network_slow", "gpu_overclock", "undervolt", "joke", "recent_events", "report_bug",
+        "health_fix", "startup_entry_ask", "step_guide", "ignored_items",
+        "curiosity", "bored", "chance", "likes_you", "enough", "ask_less", "is_it_free", "about_central",
+        "stress_where", "new_part_seen", "bench_result", "lhm_status", "card_supports",
     })
 
     @staticmethod
@@ -371,39 +418,6 @@ class ResponseBuilder(HealthFixResponses, MoreEverydayResponses4,NetworkResponse
     # one list with the Process Center (core/recommendations, 2026-11-20);
     # the old copy had "nvidiaSharecontainer.exe" in mixed case, never matched
     from core.recommendations import BACKGROUND_OPTIONAL as _BACKGROUND_BLOAT
-
-    _KNOWN_PROCS = {
-        "svchost.exe": ("Svchost.exe to kontener systemowy - odpala wiele usług Windows jednocześnie. To normalne że jest ich kilka.",
-                        "Svchost.exe is a Windows service host container - runs multiple system services. Multiple instances are normal."),
-        "explorer.exe": ("Explorer.exe to powłoka Windows - pasek zadań, Eksplorator plików. NIE wyłączaj, bo zniknie UI.",
-                         "Explorer.exe is the Windows shell - taskbar, File Explorer. Don't kill it or your UI will disappear."),
-        "csrss.exe":    ("Csrss.exe to krytyczny proces Windows (Client/Server Runtime). Zabicie = błękit ekranu. Zostaw.",
-                         "Csrss.exe is a critical Windows process (Client/Server Runtime). Killing it = BSOD. Leave it alone."),
-        "lsass.exe":    ("Lsass.exe zarządza logowaniem i bezpieczeństwem. Nietykalny - zabicie restartuje system.",
-                         "Lsass.exe manages Windows login and security. Untouchable - killing it forces a reboot."),
-        "system":       ("'System' to rdzeń kernela Windows. Zawsze obecny, bezpieczny.",
-                         "'System' is the Windows kernel process. Always present, always safe."),
-        "dwm.exe":      ("Dwm.exe - Desktop Window Manager, renderuje efekty wizualne Windows. Normalne zużycie GPU.",
-                         "Dwm.exe - Desktop Window Manager, renders Windows visual effects. Normal GPU usage."),
-        "runtime broker": ("Runtime Broker zarządza uprawnieniami aplikacji UWP (Store). Normalnie niska aktywność.",
-                           "Runtime Broker manages UWP app permissions (Store apps). Should be low activity normally."),
-        "chrome.exe":   ("Chrome.exe - Google Chrome. Wiele procesów to norma (każda zakładka = osobny proces).",
-                         "Chrome.exe - Google Chrome. Multiple processes are normal (each tab = separate process)."),
-        "discord.exe":  ("Discord.exe - komunikator Discord. Może zużywać sporo RAM przez overlay i video.",
-                         "Discord.exe - Discord app. Can use significant RAM due to overlay and video features."),
-    }
-
-    _HIGH_IMPACT_STARTUP = {
-        "chrome", "opera", "operagx", "brave", "firefox", "edge",
-        "epicgameslauncher", "steam", "battlenet", "ubisoft",
-        "eaapp", "rockstarlauncher", "gog", "spotify",
-        "discordptb", "discordcanary",
-    }
-
-    _MEDIUM_IMPACT_STARTUP = {
-        "discord", "slack", "teams", "zoom", "skype",
-        "telegram", "signal", "onedrive", "dropbox",
-    }
 
     _STARTUP_SAFETY_KB: dict = {
         "chrome":       (True,  "Przeglądarka - nie potrzebuje startować z Windows, otwieraj ręcznie",
@@ -642,29 +656,6 @@ class ResponseBuilder(HealthFixResponses, MoreEverydayResponses4,NetworkResponse
         if fn:
             threading.Thread(target=fn, daemon=True,
                              name=f"hck_microbench_{bench_type}").start()
-
-    _GAME_DB: dict = {
-        "cs2":          {"name": "CS2",              "gpu_high": 100, "ram_min": 8,  "ram_rec": 16, "vram_min": 1, "disk_gb": 85,  "cpu_note": "i5-6600K / Ryzen 5 1600"},
-        "csgo":         {"name": "CS:GO / CS2",      "gpu_high": 100, "ram_min": 8,  "ram_rec": 16, "vram_min": 1, "disk_gb": 85,  "cpu_note": "i5-6600K / Ryzen 5 1600"},
-        "counter-strike":{"name":"CS2",              "gpu_high": 100, "ram_min": 8,  "ram_rec": 16, "vram_min": 1, "disk_gb": 85,  "cpu_note": "i5-6600K / Ryzen 5 1600"},
-        "fortnite":     {"name": "Fortnite",         "gpu_high": 110, "ram_min": 8,  "ram_rec": 16, "vram_min": 2, "disk_gb": 40,  "cpu_note": "i5-7300U / Ryzen 3 3300U"},
-        "cyberpunk":    {"name": "Cyberpunk 2077",   "gpu_high": 200, "ram_min": 12, "ram_rec": 16, "vram_min": 8, "disk_gb": 70,  "cpu_note": "i7-6700 / Ryzen 5 1600"},
-        "hogwarts":     {"name": "Hogwarts Legacy",  "gpu_high": 190, "ram_min": 16, "ram_rec": 16, "vram_min": 8, "disk_gb": 85,  "cpu_note": "i7-8700 / Ryzen 5 3600"},
-        "minecraft":    {"name": "Minecraft Java",   "gpu_high": 40,  "ram_min": 4,  "ram_rec": 8,  "vram_min": 1, "disk_gb": 4,   "cpu_note": "any modern dual-core"},
-        "gta":          {"name": "GTA V",            "gpu_high": 90,  "ram_min": 4,  "ram_rec": 8,  "vram_min": 1, "disk_gb": 110,  "cpu_note": "i5-3470 / FX-8350"},
-        "gta5":         {"name": "GTA V",            "gpu_high": 90,  "ram_min": 4,  "ram_rec": 8,  "vram_min": 1, "disk_gb": 110,  "cpu_note": "i5-3470 / FX-8350"},
-        "valorant":     {"name": "Valorant",         "gpu_high": 45,  "ram_min": 4,  "ram_rec": 8,  "vram_min": 1, "disk_gb": 22,  "cpu_note": "i3-4150 / Ryzen 3 1200"},
-        "elden ring":   {"name": "Elden Ring",       "gpu_high": 150, "ram_min": 12, "ram_rec": 16, "vram_min": 4, "disk_gb": 60,  "cpu_note": "i5-8600K / Ryzen 5 3600"},
-        "eldenring":    {"name": "Elden Ring",       "gpu_high": 150, "ram_min": 12, "ram_rec": 16, "vram_min": 4, "disk_gb": 60,  "cpu_note": "i5-8600K / Ryzen 5 3600"},
-        "witcher":      {"name": "The Witcher 3",    "gpu_high": 120, "ram_min": 8,  "ram_rec": 16, "vram_min": 4, "disk_gb": 50,  "cpu_note": "i5-2500K / FX-8350"},
-        "apex":         {"name": "Apex Legends",     "gpu_high": 120, "ram_min": 8,  "ram_rec": 16, "vram_min": 2, "disk_gb": 60,  "cpu_note": "i5-3570T / FX-4170"},
-        "warzone":      {"name": "Warzone",          "gpu_high": 160, "ram_min": 12, "ram_rec": 16, "vram_min": 4, "disk_gb": 125, "cpu_note": "i5-2500K / Ryzen 5 1600X"},
-        "overwatch":    {"name": "Overwatch 2",      "gpu_high": 100, "ram_min": 8,  "ram_rec": 16, "vram_min": 4, "disk_gb": 50,  "cpu_note": "i7-4770 / Ryzen 5 1600"},
-        "league":       {"name": "League of Legends","gpu_high": 30,  "ram_min": 4,  "ram_rec": 8,  "vram_min": 1, "disk_gb": 20,  "cpu_note": "any dual-core 2GHz+"},
-        "roblox":       {"name": "Roblox",           "gpu_high": 30,  "ram_min": 4,  "ram_rec": 8,  "vram_min": 1, "disk_gb": 2,   "cpu_note": "any dual-core"},
-        "battlefield":  {"name": "Battlefield 2042", "gpu_high": 180, "ram_min": 16, "ram_rec": 16, "vram_min": 8, "disk_gb": 100, "cpu_note": "i7-4790 / Ryzen 7 3700X"},
-        "stray":        {"name": "Stray",            "gpu_high": 110, "ram_min": 8,  "ram_rec": 16, "vram_min": 4, "disk_gb": 10,  "cpu_note": "i7-8700 / Ryzen 5 3600"},
-    }
 
     _GREET_INTROS_PL = [
         "{P} Cześć! Monitoruję Twój PC. CPU {cpu}%, RAM {ram}%. Co sprawdzamy?",

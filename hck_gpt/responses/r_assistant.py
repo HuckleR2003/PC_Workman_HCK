@@ -10,77 +10,8 @@ from hck_gpt.responses.common import (  # shared helpers/data
 
 class AssistantResponses:
     def _resp_help(self, r: ParseResult, lang: str = "pl") -> List[str]:
-        if lang == "en":
-            return [
-                f"{self.PREFIX} What I can help with:",
-                "",
-                "  🖥  Hardware",
-                "      'what cpu do i have'  /  'specs'  /  'how much ram'",
-                "      'what gpu'  /  'what disk do i have'  /  'motherboard'",
-                "",
-                "  🩺  Diagnostics & Health",
-                "      'health check'  /  'temperatures'  /  'is cpu throttling'",
-                "      'is my gpu overheating'  /  'disk health'",
-                "      'what risks does my pc have'  <- risk ranking",
-                "",
-                "  📊  Performance & Stats",
-                "      'performance'  /  'stats'  /  'top processes'  /  'uptime'",
-                "      'what changed in performance'  /  'compare sessions'",
-                "      'what changed on my pc since yesterday'  <- broad changes view",
-                "",
-                "  🔍  Why is it doing that?",
-                "      'why is it slow'  /  'why is ram so high'  /  'why is disk at 100'",
-                "      'which process is draining my battery right now'  /  'unnecessary programs'",
-                "",
-                "  ⚡  Optimization",
-                "      'speed up pc'  /  'turbo boost'  /  'startup programs'",
-                "      'optimization'  /  'power plan'  /  'disk speed'",
-                "      'is it safe to disable X from startup'  <- startup safety check",
-                "",
-                "  🔒  Security",
-                "      'virus check'  /  'suspicious processes'  /  'what is svchost'",
-                "",
-                "  😄  Fun / Personality",
-                "      'why does my computer hate me'  /  'which process is the laziest'",
-                "      'why does discord run in the background like a stalker'",
-                "",
-                "  💬  Small talk  /  'about this program'  /  'who made this'",
-            ]
-        return [
-            f"{self.PREFIX} W czym mogę pomóc:",
-            "",
-            "  🖥  Sprzęt",
-            "      'jaki mam procesor'  /  'specyfikacja'  /  'ile ram'",
-            "      'jaki gpu'  /  'jaki mam dysk'  /  'płyta główna'",
-            "",
-            "  🩺  Diagnostyka i zdrowie",
-            "      'zdrowie systemu'  /  'jakie temperatury'  /  'czy CPU throttluje'",
-            "      'czy GPU się przegrzewa'  /  'zdrowie dysku'",
-            "      'co zagraża mojemu PC'  <- ranking ryzyk",
-            "",
-            "  📊  Wydajność i statystyki",
-            "      'wydajność'  /  'stats'  /  'top procesy'  /  'czas sesji'",
-            "      'co się zmieniło w wydajności'  /  'porównaj sesje'",
-            "      'co się zmieniło od wczoraj'  <- szeroki widok zmian",
-            "",
-            "  🔍  Dlaczego tak działa?",
-            "      'dlaczego laguje'  /  'dlaczego ram wysoki'  /  'dysk na 100 dlaczego'",
-            "      'który proces rozładowuje baterię teraz'  /  'niepotrzebne programy'",
-            "",
-            "  ⚡  Optymalizacja",
-            "      'przyspiesz komputer'  /  'turbo boost'  /  'autostart'",
-            "      'optymalizacja'  /  'plan zasilania'  /  'jak przyspieszyć dysk'",
-            "      'czy mogę wyłączyć X ze startu'  <- sprawdzenie bezpieczeństwa autostartu",
-            "",
-            "  🔒  Bezpieczeństwo",
-            "      'sprawdź wirusy'  /  'podejrzane procesy'  /  'co to svchost'",
-            "",
-            "  😄  Zabawa / Osobowość",
-            "      'dlaczego mój komputer mnie nienawidzi'  /  'który proces jest leniem'",
-            "      'dlaczego discord działa w tle jak stalker'",
-            "",
-            "  💬  Pogadaj  /  'o programie'  /  'kto stworzył'",
-        ]
+        from hck_gpt.topics import help_lines
+        return help_lines(lang)
 
     def _resp_small_talk(self, r: ParseResult, lang: str = "pl") -> List[str]:
         raw = (r.raw_text or "").lower()
@@ -172,9 +103,9 @@ class AssistantResponses:
                 "  • hck_GPT - AI assistant (bilingual PL/EN, learns your patterns, Ollama-ready)",
                 "  • Stats engine - daily/weekly usage history (local SQLite)",
                 "  • Optimization Center - one-click TURBO BOOST, RAM flush",
-                "  • Fan control editor, stability tests, hardware sensors",
+                "  • Fan control editor, a benchmark, hardware sensors",
                 "  • DeepMonitor + 2.5D MAP OF COMPONENTS - live hardware view",
-                "  • Process library - identifies 370+ running programs & games",
+                "  • Process library - knows over 1,800 processes and 1,300 games",
                 "",
                 *self._telemetry_lines("en"),
                 "  💬 Try: 'specs'  'health'  'temperatures'  'what do you collect'",
@@ -187,9 +118,9 @@ class AssistantResponses:
             "  • hck_GPT - asystent AI (PL/EN, uczy się Twoich wzorców, gotowy na Ollama)",
             "  • Silnik statystyk - lokalna historia użytkowania (SQLite)",
             "  • Centrum optymalizacji - TURBO BOOST jednym kliknięciem, flush RAM",
-            "  • Edytor krzywej wentylatora, testy stabilności, czujniki sprzętu",
+            "  • Edytor krzywej wentylatora, benchmark, czujniki sprzętu",
             "  • DeepMonitor + MAPA PODZESPOŁÓW 2.5D - podgląd sprzętu na żywo",
-            "  • Biblioteka procesów - identyfikuje 370+ programów i gier",
+            "  • Biblioteka procesów - zna ponad 1800 procesów i 1300 gier",
             "",
             *self._telemetry_lines("pl"),
             "  💬 Spróbuj: 'specyfikacja'  'zdrowie'  'temperatury'  'jakie dane zbierasz'",
@@ -209,16 +140,18 @@ class AssistantResponses:
             head = ("  • Anonymous telemetry is ON: " if on else
                     "  • Anonymous telemetry is OFF. When on, it sends: ")
             return [
-                head + "a random install ID, app version, session",
-                "    length, Windows version, country, hardware models and screen sizes.",
-                "    No files, no process names, nothing you type. Switch: [-> Settings]",
+                head + "a hashed anonymous ID, app version,",
+                "    Windows version, country, hardware models and screen sizes, once a day.",
+                "    No load or usage time, no files, no process names, nothing you type.",
+                "    Switch: [-> Settings]",
             ]
         head = ("  • Anonimowa telemetria jest WŁĄCZONA: " if on else
                 "  • Anonimowa telemetria jest WYŁĄCZONA. Włączona wysyła: ")
         return [
-            head + "losowy identyfikator instalacji,",
-            "    wersję, długość sesji, wersję Windows, kraj, modele sprzętu i ekrany.",
-            "    Bez plików, nazw procesów i niczego, co piszesz. Przełącznik: [-> Settings]",
+            head + "zaszyfrowany anonimowy identyfikator,",
+            "    wersję programu i Windows, kraj, modele sprzętu i ekrany, raz dziennie.",
+            "    Bez obciążenia i czasu używania, plików, nazw procesów i tego, co piszesz.",
+            "    Przełącznik: [-> Settings]",
         ]
 
     def _resp_about_author(self, r: ParseResult, lang: str = "pl") -> List[str]:
@@ -254,7 +187,7 @@ class AssistantResponses:
                 *self._telemetry_lines("en"),
                 "  • Nothing is hidden: it all lives in plain files you can open.",
                 "",
-                "  Want to see for yourself how clean it runs?  [-> Stability Tests]",
+                "  Want to see for yourself? The code is open.  [-> pcworkman.dev]",
             ]
         return [
             f"{self.PREFIX} Spokojnie - nie szpieguję Cię. 🛡️",
@@ -265,7 +198,7 @@ class AssistantResponses:
             *self._telemetry_lines("pl"),
             "  • Nic nie jest ukryte: wszystko leży w zwykłych plikach, które otworzysz.",
             "",
-            "  Chcesz sam zobaczyć, jak czysto działa?  [-> Stability Tests]",
+            "  Chcesz sam zajrzeć? Kod jest otwarty.  [-> pcworkman.dev]",
         ]
 
     def _resp_fun_roast(self, r: ParseResult, lang: str = "pl") -> List[str]:
@@ -321,26 +254,8 @@ class AssistantResponses:
             pass
 
         try:
-            import winreg
-            seen: set[str] = set()
-            for hive, path in [
-                (winreg.HKEY_CURRENT_USER,  r"Software\Microsoft\Windows\CurrentVersion\Run"),
-                (winreg.HKEY_LOCAL_MACHINE, r"Software\Microsoft\Windows\CurrentVersion\Run"),
-            ]:
-                try:
-                    key = winreg.OpenKey(hive, path, 0, winreg.KEY_READ)
-                    i = 0
-                    while True:
-                        try:
-                            name, _, _ = winreg.EnumValue(key, i)
-                            seen.add(name.lower())
-                            i += 1
-                        except OSError:
-                            break
-                    winreg.CloseKey(key)
-                except Exception:
-                    continue
-            startup_total = len(seen)
+            from core.startup_state import on as _startup_on
+            startup_total = len(_startup_on())        # only what really starts
         except Exception:
             pass
 
@@ -559,7 +474,15 @@ class AssistantResponses:
 
     def _resp_thanks(self, r: ParseResult, lang: str = "pl") -> List[str]:
         resp = self._pick_fresh("thanks", lang, self._THANKS_PL, self._THANKS_EN)
-        return [resp.replace("{P}", self.PREFIX)]
+        lines = [resp.replace("{P}", self.PREFIX)]
+        try:                                  # now and then, never twice a month
+            from core.review_ask import chat_line
+            more = chat_line(lang)
+            if more:
+                lines.append(more)
+        except Exception:
+            pass
+        return lines
 
     def _resp_ai_context(self, r: ParseResult, lang: str = "pl") -> List[str]:
         lines = [_t(lang,
@@ -643,12 +566,10 @@ class AssistantResponses:
             # Live mini-diagnosis to open with real numbers
             flagged = total = -1
             try:
-                from ui.pages.startup_manager import _read_startup_entries
-                ents = _read_startup_entries()
-                total = len(ents)
-                flagged = len([e for e in ents
-                               if e.get("rec") in ("disable", "delay")
-                               and e.get("impact") in ("high", "medium")])
+                from core import startup_state as st
+                ents = st.read()
+                if ents is not None:
+                    total, flagged = len(st.on(ents)), len(st.worth_off(ents))
             except Exception:
                 pass
             try:
@@ -676,11 +597,8 @@ class AssistantResponses:
         if step == 1:
             flagged_names = []
             try:
-                from ui.pages.startup_manager import _read_startup_entries
-                ents = _read_startup_entries()
-                flagged_names = [e["name"] for e in ents
-                                 if e.get("rec") in ("disable", "delay")
-                                 and e.get("impact") in ("high", "medium")][:4]
+                from core import startup_state as st
+                flagged_names = [st.clean(e["name"]) for e in st.worth_off()[:4]]
             except Exception:
                 pass
             lines = [_t(lang, f"{self.PREFIX} KROK 1/4 - Autostart 🚀",
@@ -827,5 +745,9 @@ class AssistantResponses:
             slug = "is-my-pc-healthy"
         if marker_for:
             out.append(marker_for(slug, lang))
+        # the same steps inside the program, with ticking (2026-12-18)
+        links = "  ".join(f"[-> {n} guide]" for n in ("RAM", "CPU", "GPU", "Disk", "XMP"))
+        out.append(("  Five of them are here too, with ticking and your numbers:  " if lang == "en" else
+                    "  Pięć z nich masz też tutaj, z odhaczaniem i Twoimi liczbami:  ") + links)
         return out
 

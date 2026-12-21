@@ -32,6 +32,10 @@ _PART_WORDS = (
 )
 
 
+# the step-by-step guide of a part (core/guides.py); the others have their own page
+GUIDE = {"memory": "RAM guide", "temps": "CPU guide", "stability": "GPU guide", "drives": "Disk guide"}
+
+
 def part_from_text(folded: str) -> str | None:
     for key, rx in _PART_WORDS:
         if rx.search(folded):
@@ -78,6 +82,9 @@ class HealthFixResponses:
         out = [head]
         for i, s in enumerate(steps, 1):
             out.append(f"  {i}. {s}")
+        if key in GUIDE:
+            out.append(_t(lang, f"  Cała lista kroków z odhaczaniem:  [-> {GUIDE[key]}]",
+                          f"  The whole list of steps, with ticking:  [-> {GUIDE[key]}]"))
         out.append(_t(lang,
             "  Po zmianach zapisz migawkę w Raporcie zdrowia: następny raport pokaże, ile to dało.  [-> Health Report]",
             "  After the changes keep a snapshot in the Health report: the next one shows what it did.  [-> Health Report]"))
@@ -175,8 +182,8 @@ class HealthFixResponses:
                "See what the log shows: type \"is my PC stable\"."),
             _t(lang, "Restart bez czystego zamknięcia to najczęściej zasilanie, temperatura albo sterownik: sprawdź temperatury w grze.  [-> Activity Memory]",
                "A restart without a clean shutdown is usually power, heat or a driver: check the temperatures in a game.  [-> Activity Memory]"),
-            _t(lang, "Uruchom testy stabilności, żeby sprawdzić procesor, pamięć i grafikę pod obciążeniem.  [-> Stability Tests]",
-               "Run the stability tests to check the CPU, memory and graphics under load.  [-> Stability Tests]"),
+            _t(lang, "Uruchom benchmark, żeby sprawdzić procesor, pamięć i grafikę pod obciążeniem.  [-> Benchmark]",
+               "Run the benchmark to check the CPU, memory and graphics under load.  [-> Benchmark]"),
             _t(lang, "Kody błędów (Kernel-Power 41, WHEA, nvlddmkm) objaśnia poradnik na stronie.  [-> pcworkman.dev]",
                "The error codes (Kernel-Power 41, WHEA, nvlddmkm) are explained on the website.  [-> pcworkman.dev]"),
         ]

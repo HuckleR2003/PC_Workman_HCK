@@ -34,8 +34,8 @@ def _num(v, lang, nd=0) -> str:
 
 
 _VERDICT = {
-    "good": ("Połączenie działa dobrze: niski ping, bez strat.",
-             "The connection works well: low ping, no loss."),
+    "good": ("Połączenie działa dobrze, żaden pakiet nie zginął.",
+             "The connection works well, no packet was lost."),
     "no_network": ("Komputer nie jest połączony z żadną siecią.",
                    "The PC is not connected to any network."),
     "no_router": ("Router nie odpowiada na tym połączeniu.",
@@ -169,9 +169,26 @@ def report(r: dict, lang: str) -> List[str]:
 
 
 # ── the guide ────────────────────────────────────────────────────────────
+def _network_off(state, lang):
+    """Network Access is off in Settings: no test goes out (2026-12-11)."""
+    state["done"] = True
+    state["no_speed"] = True
+    return ["§PAUSE", "§WARN " + _t(lang,
+        "Dostęp do Internetu jest wyłączony w Ustawieniach, więc nie testuję połączenia: "
+        "test wysyła ping do google.com i 1.1.1.1, a po wyłączeniu nic nie wychodzi z tego komputera.",
+        "Network Access is off in Settings, so I do not test the connection: the test pings "
+        "google.com and 1.1.1.1, and with the switch off nothing leaves this PC."),
+        _t(lang, "  Włącz go w Ustawieniach (Sieć), jeśli chcesz, żebym sprawdził. "
+                 "Albo sprawdź sam: w wierszu poleceń wpisz ping google.com.",
+           "  Turn it on in Settings (Network) if you want me to check. "
+           "Or check yourself: type ping google.com in a command prompt.")]
+
+
 def _n0_test(rb, state, lang):
     from core.net_check import check, verdict
     r = check()
+    if r.get("network_off"):
+        return _network_off(state, lang)
     state["first"] = r
     level, key = verdict(r)
     state["key"] = key
@@ -231,6 +248,8 @@ def _n0_speed(rb, state, lang):
         return _n1_act(rb, state, lang)
     from core.net_check import speed_test
     s = speed_test()
+    if s.get("network_off"):
+        return _network_off(state, lang)
     state["speed"] = s
     if not s.get("ok"):
         return ["§PAUSE", "§WARN " + _t(lang, "Pomiar się nie udał (serwer nie odpowiedział albo połączenie się zerwało).",
@@ -269,7 +288,9 @@ def _n1_fix(rb, state, lang):
 
 
 def _n1_act(rb, state, lang):
-    from core.net_check import check, verdict
+    from core.net_check import check, verdict, allowed
+    if not allowed():
+        return _network_off(state, lang)
     out = ["§PAUSE"]
     if state.get("fix") == "dns":
         from core.cleanup import flush_dns

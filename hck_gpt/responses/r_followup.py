@@ -82,7 +82,8 @@ class FollowupResponses:
                     _t(lang, "  3. F10, zapisz i uruchom ponownie. Potem zapytaj mnie 'czy xmp jest włączony'.",
                        "  3. F10 to save and restart. Then ask me 'is xmp on'."),
                     _t(lang, "  Jeśli po tym komputer się zawiesza albo nie startuje, wróć do ustawień domyślnych (Clear CMOS / F6 w BIOS-ie).",
-                       "  If the PC then hangs or will not start, go back to defaults (Clear CMOS / F6 in the BIOS).")]
+                       "  If the PC then hangs or will not start, go back to defaults (Clear CMOS / F6 in the BIOS)."),
+                    _t(lang, "  Cała lista z odhaczaniem:  [-> XMP guide]", "  The whole list, with ticking:  [-> XMP guide]")]
         if last in ("virtual_memory",):
             return [_t(lang, f"{P} Pamięć wirtualna:", f"{P} Virtual memory:"),
                     _t(lang, "  1. Otwórz ustawienia (link niżej), zakładka Zaawansowane.", "  1. Open the settings (link below), Advanced tab."),
@@ -224,6 +225,11 @@ class FollowupResponses:
                 if session_memory._fold_text(g) in folded:
                     session_memory.note_reference("game", g, "game_lag")
                     return g
+            from hck_gpt import game_check
+            rec = game_check.find_game(raw, sure=True)
+            if rec:
+                session_memory.note_reference("game", rec["name"], "game_lag")
+                return rec["name"]
         except Exception:
             pass
         return ""
@@ -234,7 +240,7 @@ class FollowupResponses:
         part-compatibility checker before (third long test)."""
         game = self._game_in(r.raw_text or "") or _ref("game")
         P = self.PREFIX
-        shown = (game.upper() if len(game) <= 4 else game.title()) if game else ""
+        shown = (game.upper() if len(game) <= 4 else game if game != game.lower() else game.title()) if game else ""
         lines = [_t(lang, f"{P} Lagi w {shown}: sprawdzam sprzęt i to, co zwykle je powoduje." if game else
                     f"{P} Lagi w grze: sprawdzam to, co zwykle je powoduje.",
                     f"{P} Lag in {shown}: checking the hardware and the usual causes." if game else
@@ -243,8 +249,7 @@ class FollowupResponses:
             try:
                 from hck_gpt.intents.parser import ParseResult as _PR
                 req = self._resp_game_can_run(_PR("game_can_run", 0.9, raw_text=game), lang)
-                verdict = [l for l in req if l.strip()[:1] in ("✓", "✗", "!")]
-                lines += verdict[:4]
+                lines += [l for l in req if l.startswith(("§OK ", "§WARN "))][:4]
             except Exception:
                 pass
         lines.append(_t(lang, "  Na tym komputerze:", "  On this PC:"))
@@ -275,8 +280,10 @@ class FollowupResponses:
             lines.append(_t(lang, "  Obciążenie trzyma się normy, żaden program nie bierze więcej niż zwykle.",
                             "  Load stays within normal, no program uses more than usual."))
         try:
-            pc = self._resp_pc_changes(r, lang)
-            lines += [l for l in pc[1:3] if l.strip()]
+            from core.day_compare import compare
+            d = compare()
+            if d.get("items"):
+                lines += self._changes_lines(d, lang)[1:5]
         except Exception:
             pass
         return lines

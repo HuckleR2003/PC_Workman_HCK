@@ -245,6 +245,7 @@ def _hw_profile(hw: dict) -> dict:
 
 
 __all__ = [
+    "clock_label",
     "random",
     "List",
     "Optional",
@@ -257,3 +258,18 @@ __all__ = [
     "_delta_label",
     "_hw_profile",
 ]
+
+
+def clock_label(hw: dict) -> str:
+    """"  ·  boost 4.4 GHz" from the model table, else "  ·  base 2.5 GHz":
+    the figure Windows gives as the maximum is the base clock (2026-12-13)."""
+    model = str(hw.get("cpu_model") or "").upper()
+    try:
+        from ui.components.yourpc_page import _CPU_KB
+        for key, prof in _CPU_KB.items():
+            if not key.startswith("_") and key.upper() in model and int(prof.get("boost", 0) or 0) > 0:
+                return f"  ·  boost {int(prof['boost']) / 1000:.1f} GHz"
+    except Exception:
+        pass
+    base = hw.get("cpu_boost_ghz")
+    return f"  ·  base {base} GHz" if base else ""

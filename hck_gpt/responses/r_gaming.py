@@ -1,5 +1,7 @@
 """hck_gpt.responses.r_gaming - GamingResponses mixin (6 intent handlers).
 Split out of the builder.py monolith; composed into ResponseBuilder via MRO."""
+import re
+
 from hck_gpt.responses.common import (  # shared helpers/data
     List,
     Optional,
@@ -157,105 +159,38 @@ class GamingResponses:
         return lines
 
     def _resp_game_hardware_stress(self, r: ParseResult, lang: str = "pl") -> List[str]:
-        """
-        Looks at current running game processes and compares CPU/GPU load.
-        Also uses historical metrics if available.
-        """
-        from hck_gpt.context.system_context import system_context
-        from hck_gpt.memory.user_knowledge  import user_knowledge
-
-        snap    = system_context.snapshot()
-        hw      = user_knowledge.get_all_hardware()
-
-        _KNOWN_GAMES = {
-            "csgo", "cs2", "valorant", "fortnite", "minecraft",
-            "leagueoflegends", "dota2", "rocketleague", "cyberpunk2077",
-            "witcher3", "apex_legends", "r5apex", "cod", "warzone",
-            "overwatch", "destiny2", "pubg", "elden_ring", "gta5",
-            "ac_valhalla", "halo", "battlefield", "bf2042", "tarkov",
-        }
-
-        # Find running game processes
-        running_games: list[tuple[str, float, float]] = []
+        """Which game works this PC the hardest: from the averages recorded
+        during its sessions, the same numbers the Games view shows (2026-12-18;
+        it used to list the processor's load of this moment instead)."""
         try:
-            import psutil
-            for proc in psutil.process_iter(["name", "cpu_percent", "memory_percent"]):
-                try:
-                    nm = (proc.info.get("name") or "").lower().replace(".exe", "").replace(" ", "").replace("-", "")
-                    cpu_p = proc.info.get("cpu_percent") or 0
-                    ram_p = proc.info.get("memory_percent") or 0
-                    if any(g in nm for g in _KNOWN_GAMES):
-                        running_games.append((proc.info["name"], cpu_p, ram_p))
-                except Exception:
-                    continue
+            from core import learned_profile as lp
+            from hck_stats_engine.db_manager import db_manager
+            con = db_manager.get_connection() if db_manager.is_ready else None
+            rows = lp.hardest(lp.games(con, days=30) if con is not None else [])
         except Exception:
-            pass
+            rows = []
+        if not rows:
+            return [_t(lang,
+                f"{self.PREFIX} Jeszcze nie wiem. Zagraj z włączonym PC Workmanem co najmniej 10 minut, a porównam gry ze sobą.",
+                f"{self.PREFIX} I do not know yet. Play for at least 10 minutes with PC Workman running and I will compare your games.")]
+        from core.game_detect import display_name
 
-        lines = [_t(lang,
-            f"{self.PREFIX} Analiza obciążenia hardware podczas grania:",
-            f"{self.PREFIX} Game hardware stress analysis:")]
-
-        if running_games:
-            lines.append(_t(lang,
-                "  Aktywne gry teraz:", "  Active games right now:"))
-            for name, cpu_p, ram_p in running_games[:4]:
-                lines.append(f"  🎮 {name[:30]:<30}  CPU {cpu_p:.1f}%  RAM {ram_p:.1f}%")
-        else:
-            lines.append(_t(lang,
-                "  Żadna gra nie jest teraz aktywna.",
-                "  No game currently active."))
-
-        # Overall system load right now
-        cpu_now = float(snap.get("cpu_pct", 0) or 0)
-        gpu_now_str = ""
-        try:
-            from hck_gpt.data.live_sensors import snapshot as _ls
-            ls = _ls()
-            gpu_load = ls.get("gpu_load", -1)
-            if gpu_load >= 0:
-                gpu_now_str = f"  GPU: {gpu_load:.0f}%"
-        except Exception:
-            pass
-
-        lines.append(f"  CPU teraz: {cpu_now:.0f}%{gpu_now_str}" if lang == "pl"
-                     else f"  CPU now: {cpu_now:.0f}%{gpu_now_str}")
-
-        # Historical GPU load peak (which session pushed it hardest)
-        try:
-            from hck_gpt.data.metrics_store import metrics_store
-            summary = metrics_store.daily_summary(days=14)
-            if summary:
-                # Find day with max GPU load
-                peak_day = max(summary, key=lambda r: r.get("gpu_max") or 0)
-                gpu_peak = peak_day.get("gpu_max")
-                cpu_peak = peak_day.get("cpu_max")
-                if gpu_peak and gpu_peak > 0:
-                    lines.append("")
-                    lines.append(_t(lang,
-                        f"  Historyczny szczyt GPU (14 dni): {gpu_peak:.0f}% obciążenia ({peak_day['date_str']})",
-                        f"  Historical GPU peak (14 days): {gpu_peak:.0f}% load ({peak_day['date_str']})"))
-                    if cpu_peak:
-                        lines.append(_t(lang,
-                            f"  Przy tym CPU {cpu_peak:.0f}% - prawdopodobnie ciężka sesja gamingowa.",
-                            f"  Alongside CPU {cpu_peak:.0f}% - likely a heavy gaming session."))
-        except Exception:
-            pass
-
-        # Hardware capacity context
-        if hw.get("gpu_model"):
-            lines.append("")
-            lines.append(_t(lang,
-                f"  Twoja karta GPU: {hw['gpu_model']}",
-                f"  Your GPU: {hw['gpu_model']}"))
-        if hw.get("cpu_model"):
-            lines.append(_t(lang,
-                f"  Twój CPU: {hw['cpu_model']}",
-                f"  Your CPU: {hw['cpu_model']}"))
-
-        lines.append("")
-        lines.append(_t(lang,
-            "  💬 Wpisz 'temperatury' by sprawdzić czy sprzęt throttluje podczas grania",
-            "  💬 Type 'temperatures' to check if hardware throttles during gaming"))
+        def _nums(g):
+            n = [f"{k} {g[v]:.0f}%" for k, v in (("GPU", "gpu"), ("CPU", "cpu"), ("RAM", "ram")) if g.get(v) is not None]
+            if g.get("gpu_temp") is not None:
+                n.append(f"GPU {g['gpu_temp']:.0f}°C")
+            return " · ".join(n)
+        top = rows[0]
+        lines = [_t(lang, f"{self.PREFIX} Najmocniej męczy sprzęt: {display_name(top['name'])}.",
+                    f"{self.PREFIX} The hardest on your hardware: {display_name(top['name'])}."),
+                 "  " + _t(lang, "Średnio w czasie gry: ", "On average while playing: ") + _nums(top)]
+        if top.get("gpu_temp_max") is not None:
+            lines.append(_t(lang, f"  Najcieplej na karcie: {top['gpu_temp_max']:.0f}°C.",
+                            f"  The warmest the card got: {top['gpu_temp_max']:.0f}°C."))
+        if len(rows) > 1:
+            lines.append(_t(lang, "  Dalej:", "  Next:"))
+            lines += [f"  {i}. {display_name(g['name'])}: {_nums(g)}" for i, g in enumerate(rows[1:4], 2)]
+        lines.append(_t(lang, "  Z ostatnich 30 dni. Więcej: [-> Learning Center]", "  From the last 30 days. More: [-> Learning Center]"))
         return lines
 
     @staticmethod
@@ -294,19 +229,18 @@ class GamingResponses:
             return False
 
     def _resp_game_can_run(self, r: ParseResult, lang: str = "pl") -> List[str]:
-        """
-        Checks if the user's PC meets minimum/recommended requirements
-        for a specific game detected in the message text.
-        Uses live RAM, GPU VRAM (from WMI), and disk data.
-        """
+        """Does this PC (or the card named in the question) meet what the
+        game's maker asks for. The verdict stands first, then part by part.
+        Requirements: data/game_requirements.json (2026-12-13, 770 games
+        instead of 18)."""
+        from hck_gpt import game_check as gc
         from hck_gpt.memory.user_knowledge import user_knowledge
 
-        msg_lower = (r.raw_text or "").lower()
+        raw = r.raw_text or ""
 
         # GTA 6 is not on PC yet; "gta 6" used to match "gta" and got the
         # GTA V requirements (2026-11-17)
-        import re as _re
-        if _re.search(r"gta ?(6|vi)(?![0-9a-z])", msg_lower):
+        if re.search(r"gta ?(6|vi)(?![0-9a-z])", raw.lower()):
             return [_t(lang,
                 f"{self.PREFIX} GTA 6 nie ma jeszcze wersji na PC ani oficjalnych wymagań.",
                 f"{self.PREFIX} GTA 6 has no PC version or official requirements yet."),
@@ -314,65 +248,24 @@ class GamingResponses:
                    "  Gdy Rockstar je poda, porównam je z Twoim sprzętem. Na dziś mogę sprawdzić GTA V.",
                    "  Once Rockstar publishes them I can compare them with your hardware. GTA V I can check today.")]
 
-        # Find which game the user is asking about
-        game = None
-        for key, data in self._GAME_DB.items():
-            if key in msg_lower:
-                game = data
-                break
-
+        game = gc.find_game(raw)
         hw = user_knowledge.get_all_hardware()
 
-        # Get actual RAM (GB installed)
         ram_gb: Optional[float] = None
         try:
             import psutil
             ram_gb = psutil.virtual_memory().total / (1024 ** 3)
         except Exception:
             pass
-        if not ram_gb:
-            raw_ram = hw.get("ram_total", "") or ""
-            try:
-                ram_gb = float(str(raw_ram).replace("GB", "").strip())
-            except Exception:
-                ram_gb = None
 
-        # Get GPU VRAM (GB) from user_knowledge
         vram_gb: Optional[float] = None
-        raw_vram = (hw.get("gpu_vram_gb", "") or hw.get("gpu_vram", "")
-                    or hw.get("vram", "") or "")
+        raw_vram = (hw.get("gpu_vram_gb", "") or hw.get("gpu_vram", "") or hw.get("vram", "") or "")
         try:
             vram_gb = float(str(raw_vram).replace("GB", "").replace("MB", "").strip())
             if "MB" in str(raw_vram):
                 vram_gb /= 1024
         except Exception:
             vram_gb = None
-
-        disk_name, disk_free_gb = _roomiest_drive()
-
-        if game is None:
-            # Unknown game - give generic guidance
-            lines = [_t(lang,
-                f"{self.PREFIX} Nie rozpoznałem nazwy gry w pytaniu.",
-                f"{self.PREFIX} I didn't recognise a game name in your question.")]
-            lines.append(_t(lang,
-                "  Zapytaj np.: 'czy dam radę uruchomić Cyberpunk 2077' / 'czy zagram w Fortnite'",
-                "  Try: 'can my pc run Cyberpunk 2077' / 'can I play Fortnite'"))
-            lines.append(_t(lang,
-                "  Obsługiwane gry: CS2, Fortnite, Cyberpunk, Hogwarts Legacy, Minecraft,",
-                "  Supported games: CS2, Fortnite, Cyberpunk, Hogwarts Legacy, Minecraft,"))
-            lines.append(_t(lang,
-                "    GTA V, Valorant, Elden Ring, Witcher 3, Apex, Warzone, Overwatch 2",
-                "    GTA V, Valorant, Elden Ring, Witcher 3, Apex, Warzone, Overwatch 2"))
-            return lines
-
-        gname     = game["name"]
-        ram_min   = game["ram_min"]
-        ram_rec   = game["ram_rec"]
-        vram_min  = game["vram_min"]
-        disk_gb   = game["disk_gb"]
-        cpu_note  = game["cpu_note"]
-        gpu_need  = game.get("gpu_high", 0)
 
         gpu_name = str(hw.get("gpu_model", "") or hw.get("gpu_name", "") or "")
         if not gpu_name:
@@ -381,88 +274,138 @@ class GamingResponses:
                 gpu_name = str(_ls_get("gpu_name", "") or "")
             except Exception:
                 gpu_name = ""
-        gpu_score = _gpu_score(gpu_name)
+        cpu_name = str(hw.get("cpu_model", "") or hw.get("cpu_name", "") or "")
+        if not gpu_name or not cpu_name:
+            try:
+                from core import hardware_compat as _hc
+                plat = _hc.current_platform()
+                gpu_name = gpu_name or str(plat.get("gpu_name") or "")
+                cpu_name = cpu_name or str(plat.get("cpu_name") or "")
+            except Exception:
+                pass
 
-        lines = [_t(lang,
-            f"{self.PREFIX} Sprawdzam wymagania: {gname}",
-            f"{self.PREFIX} Checking requirements: {gname}"),
-            _t(lang, f"§STEP {gname} · Twój sprzęt i wymagania", f"§STEP {gname} · your hardware and the requirements")]
+        if game is None:
+            mine = [x for x in (cpu_name, gpu_name, f"{ram_gb:.0f} GB RAM" if ram_gb else "") if x]
+            return [_t(lang,
+                       f"{self.PREFIX} Nie znam wymagań tej gry. Mam je dla {len(gc.all_games())} innych.",
+                       f"{self.PREFIX} I do not have this game's requirements. I know them for {len(gc.all_games())} others."),
+                    _t(lang, "  Porównaj sam: na stronie gry w Steam, na samym dole, są „Wymagania systemowe”.",
+                       "  Compare it yourself: \"System Requirements\" stand at the bottom of the game's Steam page."),
+                    _t(lang, f"  Twój komputer: {', '.join(mine)}" if mine else "  Napisz „moje specs”, a pokażę Twój sprzęt.",
+                       f"  Your PC: {', '.join(mine)}" if mine else "  Type \"my specs\" and I will show your hardware.")]
 
-        # RAM: Windows reports a few hundred MB less than the modules hold,
-        # 8 GB shows as 7.85 GB (third long test, 2026-11-17)
-        ram_ok = ram_rec_ok = False
-        if ram_gb is not None:
-            ram_ok     = ram_gb >= ram_min * 0.9
-            ram_rec_ok = ram_gb >= ram_rec * 0.9
-            tag = "§OK " if ram_rec_ok else "§WARN "
-            lines.append(tag + _t(lang,
-                f"RAM: masz {ram_gb:.0f} GB  ·  minimum {ram_min} GB  ·  zalecane {ram_rec} GB",
-                f"RAM: {ram_gb:.0f} GB installed  ·  minimum {ram_min} GB  ·  recommended {ram_rec} GB"))
+        # "will it run on an RTX 3060?": the card from the question counts
+        asked = ""
+        try:
+            from core import hardware_compat as hc
+            text = gc.fold_name(raw)
+            for n in [game["name"], *game.get("aka", [])]:
+                text = text.replace(gc.fold_name(n), " ")
+            if re.search(r"\b(rtx|gtx|rx|arc|radeon|geforce)\b", text):
+                named = hc.named_gpus(text)
+                if named:
+                    asked, gpu_name, vram_gb = named[0]["label"], named[0]["label"], named[0].get("vram_gb")
+        except Exception:
+            asked = ""
+
+        name, lo, hi = game["name"], game.get("min") or {}, game.get("rec") or {}
+        j = gc.judge(game, ram_gb, gpu_name, vram_gb, cpu_name)
+        part = {"ram": ("pamięć RAM", "RAM"), "gpu": ("karta graficzna", "graphics card"),
+                }.get(j["weak"], ("", ""))
+        strong = gc.gpu_power(gpu_name)
+        good = [p for _n, p in gc.gpu_powers(hi.get("gpu", ""))]
+
+        if j["verdict"] == "rec":
+            ultra = bool(strong and good and strong >= min(good) * 1.6)
+            lines = [_t(lang,
+                f"{self.PREFIX} {name}: tak, pójdzie dobrze. W 1080p licz na ustawienia {'wysokie i ultra' if ultra else 'wysokie'}.",
+                f"{self.PREFIX} {name}: yes, it will run well. At 1080p expect {'high and ultra' if ultra else 'high'} settings.")]
+        elif j["verdict"] == "min":
+            pl, en = ("średnich lub wysokich", "medium or high") if j["near"] else ("niskich lub średnich", "low or medium")
+            lines = [_t(lang,
+                f"{self.PREFIX} {name}: pójdzie, w 1080p na {pl} ustawieniach.",
+                f"{self.PREFIX} {name}: it will run, at 1080p on {en} settings.")]
+        elif j["verdict"] == "low":
+            lines = [_t(lang,
+                f"{self.PREFIX} {name}: raczej nie. Poniżej minimum jest {part[0]}.",
+                f"{self.PREFIX} {name}: probably not. The {part[1]} is below the minimum.")]
         else:
-            lines.append(_t(lang, f"  ? RAM: brak danych  (minimum {ram_min} GB)",
-                            f"  ? RAM: no data  (minimum {ram_min} GB)"))
+            lines = [_t(lang,
+                f"{self.PREFIX} {name}: za mało danych, żeby odpowiedzieć pewnie. Oto wymagania.",
+                f"{self.PREFIX} {name}: not enough data for a sure answer. Here are the requirements.")]
+        if game.get("soon"):
+            lines.append(_t(lang, "  Gra jeszcze nie wyszła: to zapowiedziane wymagania, mogą się zmienić.",
+                            "  The game is not out yet: these are the announced requirements and may change."))
 
-        vram_ok = vram_gb is None or vram_gb >= vram_min
-        if vram_gb is not None or gpu_name:
-            card = (gpu_name + (f", {vram_gb:.0f} GB VRAM" if vram_gb is not None else "")).strip(", ")
-            lines.append(("§OK " if vram_ok else "§WARN ") + _t(lang,
-                f"Karta: {card}  ·  minimum {vram_min} GB VRAM",
-                f"Graphics: {card}  ·  minimum {vram_min} GB VRAM"))
-        else:
-            lines.append(_t(lang, f"  ? Karta graficzna: brak danych  (minimum {vram_min} GB VRAM)",
-                            f"  ? Graphics card: no data  (minimum {vram_min} GB VRAM)"))
+        lines.append(_t(lang, f"§STEP {name} · Twój sprzęt i wymagania", f"§STEP {name} · your hardware and the requirements"))
 
-        # Disk: only for a game that is not installed yet, and on the drive
-        # with the most room, not just C: (fifth long test: "0.5 TB free"
-        # elsewhere, the answer counted the system drive only)
+        def row(state, label_pl, label_en, mine, need, better):
+            if not need and not better:
+                return
+            tail_pl = "  ·  ".join(x for x in (f"minimum {need}" if need else "", f"zalecane {better}" if better else "") if x)
+            tail_en = "  ·  ".join(x for x in (f"minimum {need}" if need else "", f"recommended {better}" if better else "") if x)
+            tag = {"rec": "§OK ", "min": "§OK ", "low": "§WARN "}.get(state, "  ")
+            lines.append(tag + _t(lang, f"{label_pl}: {mine or 'brak danych'}  ·  {tail_pl}",
+                                  f"{label_en}: {mine or 'no data'}  ·  {tail_en}"))
+
+        def ask(side, key):
+            v = side.get(key) or ""
+            if key == "gpu" and not gc.gpu_powers(v):        # "must be 1 GB or more and should be..."
+                if side.get("vram"):
+                    v = f"{side['vram']:g} GB VRAM" if side["vram"] >= 1 else f"{side['vram'] * 1024:.0f} MB VRAM"
+                elif len(v) > 60:
+                    v = ""
+            return re.sub(r"\s(?:or|OR)\s", " lub ", v) if lang != "en" else v
+
+        def gb(v):
+            return f"{v:g} GB" if v else ""
+        card = gpu_name + (f", {vram_gb:.0f} GB" if vram_gb and not re.search(r"\d ?GB", gpu_name) else "")
+        row(j["gpu"], "Karta", "Graphics", card.strip(", "), ask(lo, "gpu"), ask(hi, "gpu"))
+        row(j["ram"], "RAM", "RAM", f"{ram_gb:.0f} GB" if ram_gb else "", gb(lo.get("ram")), gb(hi.get("ram")))
+        row(j["cpu"], "Procesor", "Processor", cpu_name, ask(lo, "cpu"), ask(hi, "cpu"))
+
+        # the drive with the most room, not just C:, and only for a game that
+        # is not installed yet. It says where, it never changes the verdict.
+        need_gb = max(lo.get("disk") or 0, hi.get("disk") or 0)
         installed = False
         try:
-            installed = bool(self._game_installed(gname))
+            installed = bool(self._game_installed(name))
         except Exception:
             installed = False
         if installed:
-            lines.append("§OK " + _t(lang, "Dysk: gra jest już zainstalowana.",
-                                     "Disk: the game is already installed."))
-        elif disk_free_gb is not None:
-            lines.append(("§OK " if disk_free_gb >= disk_gb else "§WARN ") + _t(lang,
-                f"Dysk: najwięcej miejsca ma {disk_name}, {disk_free_gb:.0f} GB wolnego  ·  gra zajmie ok. {disk_gb} GB",
-                f"Disk: {disk_name} has the most room, {disk_free_gb:.0f} GB free  ·  the game takes about {disk_gb} GB"))
-        lines.append(_t(lang, f"  CPU: wymagany {cpu_note}", f"  CPU: required {cpu_note}"))
+            lines.append("§OK " + _t(lang, "Dysk: gra jest już zainstalowana.", "Disk: the game is already installed."))
+        elif need_gb:
+            drive, free = _roomiest_drive()
+            if free is not None:
+                lines.append(("§OK " if free >= need_gb else "§WARN ") + _t(lang,
+                    f"Dysk: {drive} ma {free:.0f} GB wolnego  ·  gra zajmie ok. {need_gb:g} GB",
+                    f"Disk: {drive} has {free:.0f} GB free  ·  the game takes about {need_gb:g} GB"))
 
-        # Verdict: the minimum decides whether it starts at all, the card's
-        # rough power decides the settings, RAM below the recommendation caps
-        # them. Disk space never changes the verdict: it only says where.
         lines.append("")
-        if ram_gb is None and vram_gb is None and not gpu_score:
-            lines.append(_t(lang, "  ⚠ Za mało danych o sprzęcie: wpisz 'moje specs', żeby je uzupełnić.",
-                            "  ⚠ Not enough hardware data: type 'my specs' to fill it in."))
-        elif not ((ram_gb is None or ram_ok) and vram_ok):
-            lines.append("§WARN " + _t(lang,
-                f"Twój sprzęt nie spełnia minimalnych wymagań {gname}: gra może się nie uruchomić albo działać bardzo słabo.",
-                f"Your hardware is below the minimum for {gname}: it may not start or will run very poorly."))
-        else:
-            if gpu_score and gpu_need:
-                ratio = gpu_score / gpu_need
-                level = 3 if ratio >= 1.6 else 2 if ratio >= 1.0 else 1 if ratio >= 0.6 else 0
-            else:
-                level = 2 if (ram_rec_ok and vram_gb is not None and vram_gb >= vram_min * 2) else 1
-            if ram_gb is not None and not ram_rec_ok and level > 1:
-                level = 1 if ram_gb < ram_rec * 0.6 else min(level, 2)
-            pl = ["niskich", "średnich", "wysokich", "wysokich i ultra"][level]
-            en = ["low", "medium", "high", "high and ultra"][level]
-            lines.append(("§OK " if level >= 2 else "§WARN ") + _t(lang,
-                f"{gname} pójdzie, w 1080p spodziewaj się {pl} ustawień.",
-                f"{gname} will run; at 1080p expect {en} settings."))
-            if gpu_score and gpu_need:
-                lines.append(_t(lang, "  Ustawienia to szacunek z mocy karty graficznej, nie pomiar w tej grze.",
-                                "  The settings are an estimate from the graphics card's power, not a test in this game."))
-            if ram_gb is not None and not ram_rec_ok:
-                lines.append(_t(lang,
-                    f"  RAM poniżej zalecanych {ram_rec} GB: zamknij przeglądarkę i komunikatory przed grą, inaczej możliwe przycięcia.",
-                    f"  RAM below the recommended {ram_rec} GB: close the browser and chat apps before playing, or expect stutter."))
+        if re.search(r"\bfps|klatek|frames", r.raw_text or "", re.I):
+            lines.append(_t(lang, "  Dokładnej liczby FPS nie podam, nie mam pomiarów tej gry. Najpewniej pokaże ją film z testem tej karty.",
+                            "  I will not name an exact FPS, I have no measurements of this game. A benchmark video of this card shows it best."))
+        if asked:
+            lines.append(_t(lang, f"  Liczę z kartą {asked} z pytania, reszta to Twój komputer.",
+                            f"  Counted with the {asked} from your question, the rest is your PC."))
+        if j["gpu"] == "low" and gc.is_integrated(gpu_name):
+            lines.append(_t(lang, "  Twoja karta jest wbudowana w procesor. Ta gra potrzebuje osobnej.",
+                            "  Your graphics are built into the processor. This game needs a separate card."))
+        if j["cpu"] == "low":
+            lines.append(_t(lang, "  Procesor jest wyraźnie słabszy od wymaganego: licz się z przycięciami nawet na niskich ustawieniach.",
+                            "  The processor is clearly weaker than required: expect stutter even on low settings."))
+        if j["ram"] == "low":
+            lines.append(_t(lang, "  Pamięć da się dołożyć. Napisz „jaki RAM mogę dołożyć”, sprawdzę, co pasuje.",
+                            "  Memory can be added. Type \"what ram can i add\" and I will check what fits."))
+        elif j["ram"] == "min":
+            lines.append(_t(lang, "  Przed grą zamknij przeglądarkę i komunikatory: pamięci jest na styk.",
+                            "  Close the browser and chat apps before playing: memory is tight."))
+        if j["verdict"] in ("rec", "min"):
+            lines.append(_t(lang, "  Ustawienia to szacunek z porównania kart, nie pomiar w tej grze.",
+                            "  The settings are an estimate from comparing cards, not a test in this game."))
         try:
             from hck_gpt.memory.session_memory import session_memory
-            session_memory.note_reference("game", gname, "game_can_run")
+            session_memory.note_reference("game", name, "game_can_run")
         except Exception:
             pass
         lines.append(_followup("hw", lang))
@@ -567,25 +510,7 @@ def _roomiest_drive():
         return (None, None)
 
 
-# Rough 1080p power of a graphics card, GTX 1060 = 100. Only for "which
-# settings" in the requirements answer, never shown as a number.
-_GPU_SCORES = [
-    ("RTX 4090", 400), ("RTX 4080", 330), ("RTX 4070 TI", 280), ("RTX 4070", 240), ("RTX 4060 TI", 190), ("RTX 4060", 165),
-    ("RTX 5090", 480), ("RTX 5080", 360), ("RTX 5070 TI", 310), ("RTX 5070", 260), ("RTX 5060 TI", 210), ("RTX 5060", 180),
-    ("RTX 3090", 300), ("RTX 3080", 270), ("RTX 3070", 210), ("RTX 3060 TI", 185), ("RTX 3060", 155), ("RTX 3050", 115),
-    ("RTX 2080", 200), ("RTX 2070", 170), ("RTX 2060", 140), ("GTX 1660", 115), ("GTX 1650", 75),
-    ("GTX 1080", 160), ("GTX 1070", 130), ("GTX 1060", 100), ("GTX 1050", 55), ("GTX 970", 85), ("GTX 960", 55),
-    ("RX 9070", 300), ("RX 7900", 330), ("RX 7800", 250), ("RX 7700", 220), ("RX 7600", 160),
-    ("RX 6950", 290), ("RX 6900", 280), ("RX 6800", 250), ("RX 6750", 205), ("RX 6700", 195),
-    ("RX 6650", 160), ("RX 6600", 150), ("RX 6500", 75), ("RX 5700", 145), ("RX 5600", 125), ("RX 5500", 90),
-    ("RX 590", 100), ("RX 580", 95), ("RX 570", 85),
-    ("ARC B580", 170), ("ARC A770", 160), ("ARC A750", 145), ("ARC A380", 60),
-]
-
-
 def _gpu_score(name: str) -> int:
-    n = " ".join((name or "").upper().replace("-", " ").split())
-    for key, score in _GPU_SCORES:
-        if key in n:
-            return score
-    return 0
+    """Rough 1080p power of a graphics card, GTX 1060 = 100 (game_check)."""
+    from hck_gpt.game_check import gpu_power
+    return gpu_power(name)

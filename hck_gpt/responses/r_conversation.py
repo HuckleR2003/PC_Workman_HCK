@@ -20,16 +20,26 @@ _ANSWER_SOURCES = {
                     "From live readings and this PC's history: RAM, processes, memory settings (XMP)."),
     "temperature": ("Z zakresów, których nauczyłem się na tym komputerze dla każdego obciążenia: 5-95% jego własnych odczytów.",
                     "From the ranges I learned on this PC for each workload: 5-95% of its own readings."),
-    "games_held_back": ("Ze średnich zapisanych minuta po minucie w czasie każdej gry, z prostą regułą: RAM od 85%, potem GPU od 90%, potem CPU od 85%.",
-                        "From averages recorded minute by minute during each game, with a simple rule: RAM at 85%, then GPU at 90%, then CPU at 85%."),
+    "games_held_back": ("Z pomiaru co 3 sekundy w czasie gry. Gdzie go nie mam, ze średnich minuta po minucie: RAM od 85%, potem GPU od 90%, potem CPU od 85%.",
+                        "Measured every 3 seconds while you play. Where I have no such measurement, from minute averages: RAM at 85%, then GPU at 90%, then CPU at 85%."),
     "upgrade_advice": ("Z 14 dni Twojego użytkowania i z tego, co ogranicza Twoje gry, ważone czasem grania.",
                        "From 14 days of your use and from what holds back your games, weighted by the time played."),
     "restart_check": ("Z dziennika systemowego Windows: Kernel-Power 41 (restart bez zamknięcia) i BugCheck 1001 (niebieski ekran).",
                       "From the Windows System log: Kernel-Power 41 (restart without shutdown) and BugCheck 1001 (blue screen)."),
     "health_check": ("Z jednej oceny zdrowia: stabilność z dziennika Windows, pamięć z 7 dni, dyski, temperatury w grach.",
                "From one health score: stability from the Windows log, memory over 7 days, drives, temperatures in games."),
-    "process_identity": ("Z biblioteki 648 opisanych procesów i, gdy proces działa, z jego podpisu i lokalizacji.",
-                         "From the library of 648 described processes and, when it runs, its signature and location."),
+    "process_identity": ("Z biblioteki ponad 1800 opisanych procesów i, gdy proces działa, z jego podpisu i lokalizacji.",
+                         "From the library of over 1,800 described processes and, when it runs, its signature and location."),
+    "virus_check": ("Z podpisów cyfrowych działających programów, ich nazw i folderów. To nie jest skan plików na dysku.",
+                    "From the digital signatures of running programs, their names and folders. It is not a scan of the files on the disk."),
+    "pc_changes": ("Z porównania ostatniej doby z wcześniejszymi dniami: zapisy co minutę, dziennik Windows i lista programów.",
+                   "From comparing the last day with the days before: records every minute, the Windows log and the program list."),
+    "history_window": ("Z zapisów PC Workmana: co minutę, a starsze dni co 5 minut i co godzinę.",
+                       "From PC Workman's own records: every minute, older days every 5 minutes and every hour."),
+    "game_can_run": ("Z wymagań podanych przez twórców gry i z tego, co masz w komputerze. Moc kart porównuję tabelą, nie testem.",
+                     "From the requirements the game's makers publish and what this PC has. Cards are compared by a table, not a test."),
+    "upgrade_compat": ("Z tabeli płyt, chipsetów i gniazd oraz z tego, co Windows mówi o Twojej płycie.",
+                       "From a table of boards, chipsets and sockets and what Windows reports about your board."),
     "xmp_check": ("Z numeru części Twoich kości RAM i prędkości, z jaką Windows je widzi.",
                   "From your RAM sticks' part number and the speed Windows reports them at."),
     "power_cost": ("To model z mocy Twoich części i obciążenia z 7 dni, nie pomiar. Dokładnie zmierzy to tylko watomierz w gniazdku.",
@@ -197,7 +207,74 @@ def _human_detail(key, label, value, lang):
         return f"{label}: {name}"
     return f"{label}: {value}"
 
+_ALT_SETS = (
+    (("hw_storage", "disk_health", "free_space", "disk_usage_why"),
+     (("stan zdrowia dysku", "disk health"), ("co zapisuje na dysk", "what is using my disk"),
+      ("co spowalnia komputer", "why is my pc slow"))),
+    (("hw_ram", "ram_why_high", "daily_ram_usage", "ram_compare", "ram_flush"),
+     (("co zjada RAM", "what is using my ram"), ("czy mogę dołożyć RAM", "can i add more ram"),
+      ("co spowalnia komputer", "why is my pc slow"))),
+    (("hw_cpu", "cpu_why_high"),
+     (("temperatura procesora", "cpu temperature"), ("co obciąża procesor", "what is using my cpu"),
+      ("czy mój procesor wystarczy do gier", "is my cpu good enough for games"))),
+    (("hw_gpu", "gpu_temp_why", "gpu_not_used", "vram_check"),
+     (("temperatura karty graficznej", "gpu temperature"), ("temperatury z wczoraj", "temperatures yesterday"),
+      ("co spowalnia komputer", "why is my pc slow"))),
+    (("temperature", "temp_drift", "history_window", "sensor_history"),
+     (("temperatury z wczoraj", "temperatures yesterday"), ("co grzeje komputer", "what is heating my pc"),
+      ("czy wentylatory działają", "are my fans working"))),
+    (("top_resource_hog", "processes", "process_identity", "process_kill", "process_usage", "process_info"),
+     (("co zjada RAM", "what is using my ram"), ("co obciąża procesor", "what is using my cpu"),
+      ("co spowalnia komputer", "why is my pc slow"))),
+)
+_ANSWERED_ABOUT = {
+    "hw_storage": ("listę dysków i wolne miejsce", "your drives and free space"),
+    "hw_ram": ("pamięć RAM, którą masz", "the RAM you have"),
+    "hw_cpu": ("model procesora", "your processor model"),
+    "hw_gpu": ("model karty graficznej", "your graphics card model"),
+    "hw_all": ("specyfikację komputera", "your PC specs"),
+    "temperature": ("temperatury z tej chwili", "the temperatures right now"),
+    "gpu_temp_why": ("temperaturę karty graficznej", "the GPU temperature"),
+    "top_resource_hog": ("programy, które zużywają najwięcej", "the programs using the most"),
+    "processes": ("procesy, które najbardziej obciążają procesor", "the processes loading the CPU most"),
+    "history_window": ("historię z tego czasu", "the history for that time"),
+    "process_usage": ("zużycie jednego programu", "one program's usage"),
+    "process_identity": ("co to za proces", "what that process is"),
+    "process_kill": ("czy można zamknąć ten program", "whether that program can be closed"),
+    "why_slow": ("diagnozę spowolnienia", "a slowdown diagnosis"),
+    "disk_health": ("stan zdrowia dysków", "the health of your drives"),
+}
+_ALT_DEFAULT = (("specyfikacja komputera", "my pc specs"), ("co spowalnia komputer", "why is my pc slow"),
+                ("temperatura procesora", "cpu temperature"))
+
+
 class ConversationResponses:
+    def _resp_clarify_alternatives(self, r: ParseResult, lang: str = "pl") -> List[str]:
+        """'nie o to pytałem' / 'that's not what I asked' (2.0.0 week 2,
+        pattern 7): say what the last answer was about and offer the nearest
+        other questions, instead of the fallback."""
+        from hck_gpt.memory.session_memory import session_memory
+        prev = [t for t in session_memory.recent_turn_context(4)
+                if t.get("intent") not in session_memory._CONTROL_INTENTS
+                and t.get("intent") not in ("clarify_alternatives", "small_talk")]
+        last = prev[-1] if prev else {}
+        intent = last.get("intent", "")
+        asked = (last.get("raw_text") or "").strip()
+        alts = next((a for keys, a in _ALT_SETS if intent in keys), _ALT_DEFAULT)
+        what = _ANSWERED_ABOUT.get(intent)
+        if asked and what:
+            head = _t(lang, f" Przepraszam, chybiłem. Na „{asked}” pokazałem {what[0]}.",
+                      f" Sorry, I missed. For \"{asked}\" I showed {what[1]}.")
+        else:
+            head = _t(lang, " Przepraszam, chybiłem.", " Sorry, I missed.")
+        lines = [self.PREFIX + head, _t(lang, "  Może chodziło Ci o jedno z tych:", "  Maybe you meant one of these:")]
+        for pl, en in alts:
+            lines.append(f"  • {_t(lang, pl, en)}")
+        lines.append(_t(lang,
+            "  Albo napisz to innymi słowami, najlepiej z nazwą podzespołu, programu albo czasu (np. „wczoraj wieczorem”).",
+            "  Or put it in other words, best with the name of the part, the program or the time (e.g. \"last night\")."))
+        return lines
+
     def _resp_correct_subject(self, r: ParseResult,
                               lang: str = "pl") -> List[str]:
         from hck_gpt.memory.session_memory import session_memory
@@ -213,6 +290,33 @@ class ConversationResponses:
                 _t(lang, "  Napisz np. „nie GPU, tylko CPU”.",
                          "  Write, for example, 'not the GPU, the CPU'."),
             ]
+        # The same question about the corrected component, answered now
+        # (2.0.0 week 2, pattern 7): "jaki mam procesor" -> "nie to, chodziło
+        # mi o kartę graficzną" gets the graphics card, not "Now diagnosing".
+        if kind == "component":
+            from hck_gpt.memory.session_memory import swap_intent
+            prev = [t.get("intent", "") for t in session_memory.recent_turn_context(4)
+                    if t.get("intent") not in session_memory._CONTROL_INTENTS
+                    and t.get("intent") not in ("unknown", "small_talk", "clarify_alternatives")]
+            target = swap_intent(prev[-1], value) if prev else ""
+            handler = getattr(self, f"_resp_{target}", None) if target else None
+            if handler:
+                names = {"cpu": ("procesor", "the processor"), "gpu": ("kartę graficzną", "the graphics card"),
+                         "ram": ("pamięć RAM", "the RAM"), "storage": ("dysk", "the drive"),
+                         "motherboard": ("płytę główną", "the motherboard")}
+                pl, en = names.get(value, (value, value))
+                sub = ParseResult(intent=target, confidence=0.95, entities={value: value},
+                                  tokens=[], raw_text=f"{r.raw_text} {value}")
+                try:
+                    body = list(handler(sub, lang))
+                except Exception:
+                    body = []
+                if body:
+                    note = self.PREFIX + _t(lang, f" Jasne, chodzi o {pl}:", f" Got it, you meant {en}:")
+                    first = str(body[0])
+                    if first.startswith(self.PREFIX):
+                        body[0] = "  " + first[len(self.PREFIX):].lstrip()
+                    return [note] + body
         old = before.get("subject_value") or _t(lang, "poprzedni temat", "the previous subject")
         return [
             self.PREFIX + _t(lang, " Poprawione.", " Corrected."),
@@ -235,9 +339,20 @@ class ConversationResponses:
             # No advice in the frame: say where the last answer came from
             # (2026-11-29: a bare "why" after an answer got "I do not have an
             # active piece of advice", while the answer had its reasons).
+            figures = []
+            try:
+                figures = session_memory.thread.evidence(3)
+            except Exception:
+                pass
+            if not src and figures:
+                return [self.PREFIX + _t(lang, " Zdecydowały te liczby:", " These figures decided:"),
+                        *[f"  · {x}" for x in figures],
+                        _t(lang, "  To odczyty tego komputera. Nic tu nie pochodzi z internetu.",
+                           "  These are this PC's own readings. Nothing here comes from the internet.")]
             if src:
                 return [self.PREFIX + _t(lang, " Skąd ta odpowiedź:", " Where that answer came from:"),
                         "  " + _t(lang, src[0], src[1]),
+                        *([_t(lang, "  Zdecydowało: ", "  What decided: ") + " | ".join(figures[:2])] if figures else []),
                         _t(lang, "  Nic tu nie jest zgadywane ani pobierane z internetu: to odczyty tego komputera.",
                            "  Nothing here is guessed or fetched from the internet: these are this PC's own readings.")]
             return [self.PREFIX + _t(
@@ -548,6 +663,9 @@ class ConversationResponses:
             ]
         session_memory.record_frame_evidence(
             {"budget": budget}, "upgrade", "upgrade_budget")
+        steps = self._budget_steps(r, lang)      # r_everyday7: the first step for this PC
+        if steps:
+            return steps
         return [
             self.PREFIX + _t(lang, f" Zapisuję budżet tej rozmowy: {budget}.",
                              f" Budget saved for this conversation: {budget}."),
@@ -592,8 +710,8 @@ class ConversationResponses:
                 "  Najpierw zbierzemy dowód: Explorer/DWM, moment zaniku ikon lub paska oraz zdarzenia sprzed awarii. Nie restartuję niczego automatycznie.",
                 "  First we will gather evidence: Explorer/DWM state, when the icons or taskbar vanished, and events before the failure. Nothing is restarted automatically.",
             ),
-            _t(lang, "  Uruchom bezpieczny odczyt: [-> Stability Tests]",
-                     "  Run the safe read-only check: [-> Stability Tests]"),
+            _t(lang, "  Zdarzenia z dziennika są w widoku Stabilność: [-> Monitoring]",
+                     "  The events from the log are in the Stability view: [-> Monitoring]"),
             _t(lang,
                "  Co znika jako pierwsze: ikony, pasek zadań czy cały obraz poza kursorem?",
                "  What disappears first: icons, the taskbar, or everything except the cursor?"),
