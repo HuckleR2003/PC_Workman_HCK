@@ -97,13 +97,15 @@ def _looks_out_of_domain(text: str) -> bool:
         # 2026-11-28: "laptop gra na intelu zamiast na nvidii" was rejected
         # ("nvidii" is a cue for "akcje nvidii")
         "laptop", "karta", "karcie", "grafik", "zintegrowan", "intelu",
+        "sterownik", "driver",                # "wersja sterownika nvidii"
     )
     return not _has(text, *strong_pc)
 
 
 def is_explicit_out_of_domain(raw_text: str) -> bool:
     """Whether the message contains a concrete non-PC task marker."""
-    return _looks_out_of_domain(_fold(raw_text))
+    text = _fold(raw_text)
+    return _looks_out_of_domain(text) and not _route_everyday5(text)
 
 
 def _route_process(text: str) -> Optional[str]:
@@ -174,7 +176,8 @@ def _route_thermal(text: str) -> Optional[str]:
             "clocks down", "throttl",
         ):
             return "throttle_check"
-        return "cpu_clock"
+        if not _has(text, "overclock"):        # "can i overclock my cpu" holds "clock" too (2026-12-18)
+            return "cpu_clock"
     if _all(
         text,
         ("pamiec karty", "pamieci karty", "vram", "graphics memory",
@@ -901,6 +904,20 @@ _RX_UI_ASK = [
     ("health_fix", re.compile(
         r"(jak|co zrobic,? (zeby|by)) (poprawic|naprawic|polepszyc|podniesc|ulepszyc)\b.{0,60}(krok po kroku|prowadz)|"
         r"how (do i|can i|to) (improve|fix|raise)\b.{0,60}(step by step|walk me)")),
+    # the guides with ticking (2026-12-18): a part named together with
+    # "guide", "step by step", "what is left to do"
+    ("step_guide", re.compile(
+        r"^(?!.*\b(wyczysc\w*|czyscic|kurz\w*|clean\w*|dust|wymien\w*|replace|zainstal\w*|install|zamontow\w*)\b)(?=.*\b(ram\w*|pamiec\w*|memory|cpu|procesor\w*|processor|gpu|kart\w*|grafik\w*|graphics|dysk\w*|ssd|hdd|nvme|disk|drive|xmp|expo|docp)\b)"
+        r".*(\bporadnik\w*|\bkrok po kroku|\bkrokow\b|\bkroki\b|\bodhacz\w*|\bguides?\b|\bstep by step|\bsteps\b|\bchecklist|\blista kontroln\w*|"
+        r"proces\w* optymalizacji|optymalizacj\w* (podstawow|rozszerzon|peln)\w*|(podstawow|rozszerzon|peln)\w* optymalizacj\w*|"
+        r"co (mi )?(jeszcze )?(zostalo|mam jeszcze) (do )?(zrobi\w*|zrobieni\w*)|what (is|s) left to do)|"
+        r"\bporadniki( krok po kroku)?$|step by step guides|jakie (masz )?poradniki|which guides")),
+    # findings left alone (core/ignored.py, 2026-12-18)
+    ("ignored_items", re.compile(
+        r"\b(co|jakie|ktore|pokaz|lista|przywroc|cofnij|odwroc)\b.{0,25}\b(z?ignorowa\w*|ignoruj\w*)|"
+        r"\b(zignoruj|zignorowac|zignorowalem|zignorowalam)\b.{0,30}\b(blad\w*|bled\w*|zdarzeni\w*|wpis\w*|ostrzezeni\w*|whea|sterownik\w*|zgloszeni\w*)|"
+        r"\b(what|which|show|list|restore|bring back)\b.{0,25}\b(ignor\w+)|"
+        r"\bignore\b.{0,30}\b(error|event|warning|whea|driver|finding)s?\b")),
     ("startup_entry_ask", re.compile(
         r"(co to (jest|za)|czym jest|what is|what s|whats|tell me about|opowiedz (mi )?o) .{1,60}"
         r"(w autostarcie|z autostartu|ze startu|(at|in|on) (my |the )?(startup|autostart|boot))|"
@@ -959,7 +976,18 @@ _RX_UI_ASK = [
         r"^(please )?(turn off|disable|remove|stop) (the )?[a-z0-9 ._-]{3,40} from (starting|running|launching) "
         r"(with windows|at startup|on boot|automatically)$|"
         r"^(please )?(stop|don t let) (the )?[a-z0-9 ._-]{3,40} (from )?(starting|launching|opening) "
-        r"(with windows|at startup|on boot|automatically|by itself)$")),
+        r"(with windows|at startup|on boot|automatically|by itself)$|"
+        # "wyłącz onedrive z autostartu" explained how to uninstall it (2026-12-18)
+        r"^(prosze )?(wylacz|wylaczyc|zablokuj|usun) (mi )?(?!co |nic |wszystk|program|niepotrzebn|zbedn)"
+        r"[a-z0-9 ._-]{3,40} (z|ze|w|przy) (autostartu|autostarcie|startu|starcie)( windows\w*| systemu)?$")),
+    # what slows the start, and which game is the hardest (2026-12-18)
+    ("startup_slowdown", re.compile(
+        r"(co|czemu|dlaczego) .{0,20}(zwalnia|spowalnia|wydluza|opoznia) .{0,12}(start|uruchamian\w*|wlaczan\w*|rozruch)"
+        r"( (mojego )?(komputera|windows\w*|systemu|pc|laptopa))?$|"
+        r"what (slows|is slowing)( down)? (my |the )?(pc |windows |computer )?(start|startup|boot)\b")),
+    ("game_hardware_stress", re.compile(
+        r"(which|what) games? .{0,20}(push|stress|work|load|tax|heat)\w* .{0,25}(hard\w*|most|pc|computer|gpu|cpu|card)|"
+        r"(ktora|jaka) gra .{0,20}(meczy|obciaza|grzeje|katuje|wyciska) .{0,25}(sprzet|komputer|kompa|pc|karte|procesor|najbardziej|najmocniej)")),
 ]
 
 
@@ -967,7 +995,7 @@ _KNOWN_PROGRAMS: Optional[set] = None
 
 
 def _known_programs() -> set:
-    """Names from the process library (648), lower case: the .exe stem and the
+    """Names from the process library (1,834), lower case: the .exe stem and the
     product name ("teams", "microsoft teams", "opera gx")."""
     global _KNOWN_PROGRAMS
     if _KNOWN_PROGRAMS is None:
@@ -1011,7 +1039,7 @@ def _route_known_program(text: str) -> Optional[str]:
     if not m:
         return None
     name = m.group(5).strip()
-    if name in _known_programs():
+    if name in _known_programs() and not name.startswith(("librehardware", "benchmark")):      # have their own answers
         return "process_identity"
     return None
 
@@ -1161,9 +1189,13 @@ _RX_EVERYDAY2 = [
         r"(send|collect)s? (my )?data|privacy")),
     ("process_kill", re.compile(
         r"czy (moge|mozna|da sie) (zamknac|wylaczyc|ubic|zabic) [a-z0-9]{3,}|"
-        r"can i (close|kill|end) [a-z0-9]{3,}")),
+        r"can i (close|kill|end) [a-z0-9]{3,}|"
+        # K13 (2026-12-07): "is it safe to end explorer.exe" got the identity card
+        r"(is it|is this) (safe|ok|okay) to (close|kill|end|stop) [a-z0-9]{3,}|"
+        r"^(czy )?(moge|mozna) (zamknac|wylaczyc|ubic|zabic|zakonczyc) [a-z0-9]{3,}|"
+        r"czy (moge|mozna|da sie) zakonczyc [a-z0-9]{3,}")),
     ("process_identity", re.compile(
-        r"^co to (jest |za )?(proces |program )?(?!pamiec|ram|throttl|xmp|cpu|gpu|swap|"
+        r"^co to (jest |za )?(proces |program )?(?!pamiec|ram|throttl|xmp|cpu|gpu|swap|benchmark|"
         r"bsod|tdp|fps|overlay|turbo|dysk|ssd|hdd)[a-z0-9_.-]{4,}( exe)?$|"
         r"^what is [a-z0-9_.-]{4,} exe$")),
     # "czy mam lagi" fell to "nie zrozumiałem" in the second long test
@@ -1202,6 +1234,72 @@ def _route_everyday4(text: str) -> Optional[str]:
         return None
 
 
+def _route_everyday5(text: str) -> Optional[str]:
+    """390 more ways of asking (2026-12-18): hck_gpt.intents.everyday5_rules."""
+    try:
+        from hck_gpt.intents.everyday5_rules import route
+        return route(re.sub(r"[._-]+", " ", text))
+    except Exception:
+        return None
+
+
+def _route_everyday6(text: str) -> Optional[str]:
+    """From the real chat log (2026-12-19): hck_gpt.intents.everyday6_rules."""
+    try:
+        from hck_gpt.intents.everyday6_rules import route
+        return route(re.sub(r"[._-]+", " ", text))
+    except Exception:
+        return None
+
+
+def _route_everyday7(text: str) -> Optional[str]:
+    """The questions written for the 2.0.0 test build (2026-12-19)."""
+    try:
+        from hck_gpt.intents.everyday7_rules import route
+        return route(re.sub(r"[._-]+", " ", text))
+    except Exception:
+        return None
+
+
+def _route_windows(text: str) -> Optional[str]:
+    """One exact thing named (2026-12-13): hck_gpt.intents.windows_rules."""
+    try:
+        from hck_gpt.intents.windows_rules import route
+        return route(text)
+    except Exception:
+        return None
+
+
+def _route_knowledge(text: str) -> Optional[str]:
+    """General questions with a ready answer (2026-12-13): hck_gpt.knowledge."""
+    try:
+        from hck_gpt.knowledge import route
+        return route(text)
+    except Exception:
+        return None
+
+
+def _route_game_run(text: str) -> Optional[str]:
+    """A known game plus "will it run": data/game_requirements.json.
+    A card and a processor by name is the pair question (2026-12-13)."""
+    try:
+        from hck_gpt.intents.parser import names_card_and_cpu
+        if names_card_and_cpu(text):
+            return "upgrade_compat"
+        from hck_gpt.game_check import asks_if_runs
+        return "game_can_run" if asks_if_runs(text) else None
+    except Exception:
+        return None
+
+
+def _route_knowledge_late(text: str) -> Optional[str]:
+    try:
+        from hck_gpt.knowledge import route_late
+        return route_late(text)
+    except Exception:
+        return None
+
+
 def _route_general(text: str) -> Optional[str]:
     """Word families, last of the rules (2026-11-28): hck_gpt.intents.everyday4_rules."""
     try:
@@ -1217,14 +1315,39 @@ def route_semantic(raw_text: str) -> Optional[str]:
     # ":)" after a good answer got "I did not understand")
     if (raw_text or "").strip() in (":)", ":-)", ":D", ";)", "<3", ":P", "xD", "XD", "😊", "🙂", "👍"):
         return "compliment"
+    if re.fullmatch(r"\s*\?+\s*", raw_text or ""):
+        return "talk"
     text = _fold(raw_text)
     if not text:
         return None
-    if _looks_out_of_domain(text):
+    try:
+        from hck_gpt.calc import solve
+        if solve(raw_text):
+            return "calc"
+    except Exception:
+        pass
+    try:
+        from hck_gpt.knowledge import route_first
+        if route_first(text):
+            return "knowledge"
+    except Exception:
+        pass
+    if _looks_out_of_domain(text) and not _route_knowledge(text) and not _route_everyday5(text) \
+            and not _route_everyday6(text) and not _route_everyday7(text):
         return "unknown"
+    # "what is memory compression process" reads like the button of a process
+    exact = _route_windows(text)
+    if exact in ("windows_name", "pc_for_work"):
+        return exact
     for resolver in (
         _route_ui_ask,
         _route_conversation_control,
+        _route_everyday7,
+        _route_everyday6,
+        _route_everyday5,
+        _route_windows,
+        _route_game_run,
+        _route_knowledge,
         _route_everyday4,
         _route_insight,
         _route_everyday2,
@@ -1237,6 +1360,7 @@ def route_semantic(raw_text: str) -> Optional[str]:
         _route_history,
         _route_hardware,
         _route_conversation,
+        _route_knowledge_late,
         _route_general,
     ):
         intent = resolver(text)

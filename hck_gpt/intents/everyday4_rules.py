@@ -15,6 +15,100 @@ import re
 from typing import Optional
 
 RULES = [
+    # the post for a forum (core/forum_report.py, 2026-12-12)
+    ("forum_report", re.compile(
+        r"(raport\w*|specyfikacj\w*|opis\w*|dane|podsumowani\w*|post\w*) .{0,25}\b(na|do) (forum|reddit\w*|discord\w*|elektrod\w*|grup\w*)|"
+        r"(wrzuci\w*|wklei\w*|skopiuj\w*|kopiuj\w*) .{0,20}(specyfikacj\w*|raport\w*|podzespol\w*)|"
+        r"(report|specs?|summary|post) .{0,20}\b(for|to|on) (a |the |my )?(forum|reddit|discord|support)|"
+        r"copy (my |the )?(pc |computer )?specs?|share my (pc )?specs?|forum report")),
+    # an old LibreHardwareMonitor and its WinRing0 driver (core/fan_sensors.old_driver)
+    ("sensor_driver", re.compile(
+        r"winring ?0\w*|pawnio|(stary|stare|starego|aktualizacj\w*|zaktualizowac|aktualn\w*|old|outdated|update|vulnerable) .{0,15}"
+        r"(libre ?hardware ?monitor|open ?hardware ?monitor|\blhm\b)|"
+        r"(libre ?hardware ?monitor|open ?hardware ?monitor|\blhm\b) .{0,25}(stary|stara|aktualn\w*|aktualizacj\w*|wersj\w*|up to date|outdated|old|wirus\w*|virus|safe|bezpieczn\w*)")),
+    # ── 2026-12-08 pool (tests/hck_gpt_pool_2026_12_08.json, 211 of our own
+    # phrasings). New: an online check for a new PC Workman (core/update_check),
+    # what woke the PC (powercfg /lastwake) and battery wear (powercfg
+    # /batteryreport). Windows, drivers, BIOS and games keep their own rules.
+    ("version_check", re.compile(
+        r"^(?!.*\b(windows\w*|sterownik\w*|driver\w*|bios\w*|nvidia|amd|intel|steam|gr[ayi]\b|gier|game\w*)\b)"
+        r"(?:.*\b(nowa|nowsz\w*|nowej|nowego|najnowsz\w*) (wersj\w*|pc ?workman\w*)|"
+        r".*\b(aktualizacj\w*|update\w*) (dla )?(pc ?workman\w*|programu|aplikacji|tej aplikacji|this app|the app)|"
+        r".*\bsprawdz\w* (czy jest )?(aktualizacj\w*|update\w*)|"
+        r".*\bczy (jest|sa|wyszla|wyszly) .{0,12}(aktualizacj\w*|update\w*|nowa wersj\w*)|"
+        r".*\bkiedy (wyjdzie|bedzie) (nowa|nastepna|kolejna) wersj\w*|"
+        r".*\b(newer|new) version|.*\bany updates?\b|.*\bcheck (for )?updates?\b|"
+        r".*\bupdates? (for|to) (pc ?workman|this app|the app)|"
+        r".*\b(pc ?workman|this app|the app) (is )?up to date|.*\bis my pc ?workman up to date)")),
+    ("wake_reason", re.compile(
+        r"\b(obudzil\w*|wybudz\w*|budzi\w*)\b.{0,30}\b(komp\w*|komputer\w*|pc|laptop\w*|system\w*)|"
+        r"\b(komp\w*|komputer\w*|pc|laptop\w*)\b.{0,25}\b(wybudza|budzi)|"
+        r"\b(komp\w*|komputer\w*|pc|laptop\w*)\b.{0,12}\b(sam\w* (sie )?wlacza|wlacza (sie )?sam\b|wlacza sie w nocy)|"
+        r"\b(nie chce|nie moze) (spac|zasnac|usnac)|"
+        r"\bwake ?(up )?timers?\b|\bwoke\b|\bwaking\b|\bwakes? (up )?(from|at|by)|"
+        r"\b(pc|computer|laptop)s?\b.{0,15}\bwakes? up\b|\bturns? (itself )?on by itself|\bstay asleep\b|\bwon t (stay asleep|sleep)")),
+    # "zuzycie baterii" is how fast it drains, not wear
+    ("battery_drain", re.compile(r"^(?!.*(zdrowi|kondycj|pojemnosc|cykl|zuzyt))(?:.*\bzuzyci\w* bateri\w*|.*\bbateri\w* .{0,10}zuzyci\w*)")),
+    ("battery_health", re.compile(
+        r"\b(kondycj\w*|zdrowi\w*|zuzyt\w*|pojemnosc\w*|cykl\w*|wymienic|wymiane|wymiana|stracil\w*)\b.{0,25}\bbateri\w*|"
+        r"\bbateri\w*\b.{0,25}\b(kondycj\w*|zdrowi\w*|zuzyt\w*|pojemnosc\w*|cykl\w*|stracil\w*|do wymiany)|"
+        r"\bbattery (health|wear|capacity|cycles?|condition|life ?span)|"
+        r"\b(worn|wear|replace|capacity|charge cycles?)\b.{0,25}\bbattery|\bbattery\b.{0,15}\bworn")),
+    # specs, uptime, restarts, page file and others from the same pool
+    ("hw_all", re.compile(r"^(full|all|complete) specs?\b|^(pelna|cala) specyfikacj\w*")),
+    ("uptime", re.compile(r"jak dlugo (juz )?(dziala|chodzi|jest wlaczony) (komp\w*|komputer\w*|pc|laptop\w*)|"
+                          r"how long (has )?(my |the )?(pc|computer|laptop) (been )?(on|running|up)")),
+    ("restart_check", re.compile(r"czy (musze|powinienem|powinnam|trzeba) (go )?(zrestartowac|restartowac)|"
+                                 r"(randomly|keeps?|sam\w*) (restart\w*|reboot\w*)")),
+    ("virtual_memory", re.compile(r"^(?!.*\b(min|max|sredni\w*|average|zmienial\w*)\b)(?:.*)(?:\bpage ?file\b|\bplik\w* (wymiany|stronicowania))")),
+    ("windows_update_off", re.compile(r"aktualizacj\w* windows\w* (wylaczyc|wylacz|zablokowac)|"
+                                      r"(wylaczyc|wylacz|zablokowac) aktualizacj\w* windows")),
+    ("driver_update_where", re.compile(r"(where|gdzie) .{0,20}(download|pobrac|sciagnac|pobiore) .{0,10}(sterownik\w*|drivers?)")),
+    # "is there a driver update" is the driver check, not a new PC Workman
+    ("driver_status", re.compile(r"^(?=.*\b(czy|is|are|check|sprawdz\w*|any|mam)\b)(?:.*)(aktualizacj\w*|updates?|nowsz\w*|nowy|nowe|new) .{0,15}(sterownik\w*|drivers?)|(sterownik\w*|drivers?) .{0,15}(aktualn\w*|up to date|updates?)")),
+    ("pc_age", re.compile(r"how old is (my |this )?(pc|computer|laptop)")),
+    ("new_pc_advice", re.compile(r"jaki (komputer|laptop|pc|zestaw) (kupic|wybrac)|what (pc|computer|laptop) should i (buy|get)")),
+    ("privacy_data", re.compile(r"co (o mnie )?(zbierasz|zbiera|wysylasz)|what (data )?do you (collect|send)")),
+    ("data_stored", re.compile(r"gdzie (sa|trzymasz|zapisujesz) (moje )?dane|where (is|are) my data")),
+    ("language_change", re.compile(r"^(switch|change) (to|language to) (polish|english)|^(przelacz|zmien) (na|jezyk na) (polski|angielski)")),
+    ("history_sleep", re.compile(r"o ktorej (zasnal|usnal|poszedl spac|sie uspil) (komp\w*|komputer\w*|pc|laptop\w*)|when did (my )?(pc|computer) (go to )?sleep")),
+    ("network_usage", re.compile(r"co (zuzywa|zjada|zzera|ciagnie) (internet|transfer|lacze)|(which|what) (app|program)\w* (uses|is using|eats) (my )?(bandwidth|internet)")),
+    ("power_cost", re.compile(r"(cost|costs) .{0,15}electricity|electricity (cost|bill)")),
+    ("psu_size", re.compile(r"czy (moj )?zasilacz (wystarczy|da rade|uciagnie)|is my psu (enough|big enough|good enough)")),
+    ("upgrade_budget", re.compile(r"upgrade (with|for) .{0,6}\d+|\d+ ?(\$|dollars?|zl|pln|euro) (na|for) (upgrade|ulepszen\w*)")),
+    ("ram_compat", re.compile(r"czy (ten|ta|te) (ram|pamiec\w*|kosc\w*) .{0,12}(pasowa\w*|pasuje|bedzie dzialac)")),
+    ("disk_100", re.compile(r"\bdisk (at |is at |usage )?100\b|\bdysk (na |ma )?100\b")),
+    ("ssd_vs_hdd", re.compile(r"\bssd\b.{0,25}\bhdd\b|\bhdd\b.{0,25}\bssd\b")),
+    ("game_lag", re.compile(r"\bgra (mi )?sie (tnie|przycina|zacina|laguje)|stutter\w* in games?")),
+    # ── DeepMonitor time travel (2.0.0, 2026-12-06): a stored sensor over a
+    # period. Asked from the DeepMonitor menu in fixed words, or freely:
+    # a period, a statistic and a sensor together ("max temp gpu w tym tygodniu").
+    ("sensor_history", re.compile(
+        r"jaki jest stan\b.{0,40}\bmin max i srednia|how is my .{0,30} doing min max and average|"
+        r"jak zmienial\w* sie .{0,60}(dzisiaj|przez ostatni\w*|od poczatku historii)|"
+        r"how did the .{0,60} change (today|over)|"
+        r"^(?=.*(\bdzis\w*|przez ostatni\w*|z ostatni\w*|w (tym|ostatnim|zeszlym) (tygodniu|miesiacu)|"
+        r"od poczatku|z (calej|calego) (historii|okresu)|z (\d+ )?(dni|tygodnia|miesiaca)\b|\b\d+ dni\b|"
+        r"\btoday\b|over the last|last (\d+ )?(days?|week|month)|this (week|month)|all history|past (\d+ )?(days?|week|month)))"
+        r"(?=.*(\bmin\b|\bmax\b|minimal\w*|maksymal\w*|\bmaks\b|najwyzsz\w*|najnizsz\w*|sredni\w*|srednio|"
+        r"zmienial\w*|wahal\w*|average|highest|lowest|\bpeak\b|maximum|minimum))"
+        r"(?=.*(temperatur\w*|\btemp\b|stopni|obciazen\w*|zegar\w*|taktowan\w*|\bmhz\b|\bghz\b|\bmoc\w*|"
+        r"pobor\w*|\bwat\w*|napiec\w*|\bvolt\w*|vcore|\b12 ?v\b|\bram\b|pamiec\w*|vram|swap|dysk\w*|"
+        r"procesor\w*|\bcpu\b|graficzn\w*|\bgpu\b|grafik\w*|plyt\w*|\bvrm\b|\bload\b|clock|power|"
+        r"voltage|memory|\bdisks?\b|\bdrives?\b|motherboard))")),
+    # ── Warmer than usual at the same load (core/history_alert.py, 2026-12-07)
+    ("temp_drift", re.compile(
+        r"(cieplej|gorecej|cieplejsz\w*|gorets\w*|grzeje sie bardziej|grzeje sie mocniej)\b.{0,25}\b(niz zwykle|niz kiedys|niz wczesniej|niz normalnie|niz przedtem)|"
+        r"(hotter|warmer) than (usual|normal|before)|running (hot|warm)er than (usual|normal)")),
+    # ── Drive health, temperature, SMART (core/disk_health.py, 2026-12-07).
+    # Not "zuzycie dysku": in Polish that usually means disk activity.
+    ("disk_health", re.compile(
+        r"\b(smart|temperatur\w*|gorac\w*|ile stopni|godzin\w* prac\w*|przepracowal\w*)\b.{0,20}\b(dysk\w*|ssd|hdd|nvme)\b|"
+        r"\b(dysk\w*|ssd|hdd|nvme)\b.{0,12}\b(smart|temperatur\w*|gorac\w*)|"
+        r"\bzuzyci\w* (ssd|nvme|komorek|dysku ssd)|"
+        r"\b(ssd|nvme|hdd|drive|disk) (wear|temp\w*|health|smart|power on hours)|"
+        r"\b(how hot|temperature of) (is )?(my )?(ssd|nvme|hdd|drive|disk)|"
+        r"\bsmart (status|check|data|values)|\b(check|sprawdz) smart")),
     # ── new subjects ──────────────────────────────────────────────────────────
     ("power_cost", re.compile(
         r"(ile|jak duzo) (pradu|energii|watow|kwh)\b.{0,30}(zuzywa|bierze|pobiera|zjada|kosztuje|place|zaplace)|"
@@ -29,6 +123,10 @@ RULES = [
         r"(zostawic|zostawiac|zostawiam) (komputer|kompa|pc|laptopa)\w* (wlaczon\w* )?na noc|(komputer|pc) (wlaczony )?na noc|"
         r"(shut ?down|turn off) or (sleep|hibernate)|(sleep|hibernate) or (shut ?down|turn off)|"
         r"leave (my |the )?(pc|computer) on (overnight|all night)")),
+    # Windows 11 turns it on by itself from the November 2026 update (2026-12-05)
+    ("memory_integrity", re.compile(
+        r"integralnos\w* pamieci|izolacj\w* rdzenia|memory integrity|core isolation|\bhvci\b|"
+        r"\bvbs\b .{0,20}(fps|gr|game|wydajnos|performance)|(fps|gry|gier|games?).{0,30}\bvbs\b")),
     ("fast_startup", re.compile(r"szybki\w* (uruchamian|start)\w*|fast ?(startup|boot)\b")),
     ("game_mode", re.compile(r"tryb\w* gry\b|game ?mode\b")),
     ("hags", re.compile(r"\bhags\b|sprzetow\w* planowan\w*|hardware.?accelerated gpu|gpu scheduling")),
@@ -100,7 +198,13 @@ RULES = [
         r"ile (ramu|ram|pamieci) (potrzebuje|potrzeba|do gier|na gry)|how much ram (do i need|for gaming)")),
     ("ram_compat", re.compile(
         r"(jaki|jaka|ktory|ktora|what) (ram|pamiec\w*|kosc\w*) .{0,25}(pasuje|pasowac|kompatybil|compatible|fits?)|"
-        r"(dolozyc|dokupic|dodac) .{0,12}(kosc|ram|pamiec)")),
+        r"(dolozyc|dokupic|dodac) .{0,12}(kosc|ram|pamiec)|"
+        # K11 (2026-12-07): "which RAM to buy" is a purchase, not a usage card
+        r"(jaki|jaka|jakie|ktory|ktora|ktore|what|which) (ram\w*|pamiec\w*|kosc\w*|memory) .{0,25}"
+        r"(kupic|kupie|wziac|wlozyc|polecasz|to buy|should i (buy|get)|do i (buy|get))|"
+        r"(ramu|ram|pamieci|kosci) .{0,12}(jaki|jakie|jaka) .{0,10}(kupic|wziac|wlozyc)|"
+        r"(polec\w*|doradz\w*|recommend|suggest) (mi |me )?(jaki\w* |jakas |some |a |good )?"
+        r"(ram\w*|kosc\w*|pamiec\w*|memory|ddr\d)")),
     ("gaming_temps", re.compile(r"(goraco|cieplo|temperatur\w*) .{0,15}(jak|kiedy|gdy) (gram|gramy)")),
     ("symptom_noisy", re.compile(r"(komp|komputer|pc|laptop)\w* (wyje|huczy|szumi|halasuje)")),
     ("hw_all", re.compile(r"^what are my (pc )?specs|^(my |show )?(pc )?specs\s*$")),
@@ -175,6 +279,18 @@ GENERAL = [
         r"zrestartowal|resetowal|zresetowal|zawiesil|crashowal|scrashowal)|"
         r"(ile|jak czesto) .{0,20}(wylaczal|wylaczyl|restartowal|zawiesil)|nagl\w* (wylaczen|restart)\w*|"
         r"did (my |the |this )?(pc|computer|laptop) (crash|shut ?down|restart|reboot)|sudden (shutdown|restart)s?")),
+    # "why did it turn off" in the past tense, the PC or nothing named
+    # (2026-12-12, with core/shutdown_story.py): not the screen, a game or Wi-Fi
+    ("restart_check", re.compile(
+        r"^(hej |ej )?(a )?(dlaczego|czemu|przez co|od czego|co sie stalo,? ze) (mi |moj |ten |nagle )*"
+        r"(sie |sam |nagle )*(komputer|komp|pc|laptop|sprzet)? ?(mi |sie |sam |nagle |znow |znowu )*"
+        r"(wylaczyl|zgasl|zresetowal|zrestartowal)( mi| sie| sam| nagle)*( (komputer|komp|pc|laptop|sprzet|w nocy|wczoraj|dzis|dzisiaj)){0,2}$|"
+        r"^(moj |ten )?(komputer|komp|pc|laptop) (mi |sie |sam |nagle |znow |znowu )*(wylaczyl|zgasl|zresetowal|zrestartowal)\b|"
+        r"^(kto|co) (mi )?(wylaczyl|wylaczylo|zrestartowal|zrestartowalo) (mi )?(komputer|komp|pc|laptop)\b|"
+        r"why (did|does|has) (my |the |this )?(pc|computer|laptop|it) (just |suddenly |randomly |keep |keeps )*"
+        r"(turn(ed|ing)? off|shut(ting)? (down|off)|restart(ed|ing)?|reboot(ed|ing)?)( by itself| on its own| last night| yesterday| today| again)*$|"
+        r"^(my |the |this )?(pc|computer|laptop) (just |suddenly |randomly )*"
+        r"(turned off|shut (down|off)|restarted|rebooted)( by itself| on its own| randomly| suddenly| again)")),
     ("network_drop", re.compile(r"wywala (mi )?(wifi|wi fi|internet|neta|net|siec)")),
     ("network_slow", re.compile(r"\bping\w*\b|\bpakiet\w* (gubi|traci)|packet loss")),
     ("privacy_data", re.compile(r"(co robisz|co robicie|co sie dzieje|gdzie (ida|trafiaja)) (z )?(moimi |moje )?dan\w*")),
@@ -194,7 +310,10 @@ GENERAL = [
         r"co (mi )?(ciagnie|obciaza|meczy|dusi|zabiera) (procesor|cpu|ram|pamiec|gpu|karte)|"
         r"which (process|app|program) is (hogging|using|eating)")),
     ("health_check", re.compile(r"(w jakiej|w dobrej|w dobrym) (formie|kondycji|stanie)")),
-    ("network_slow", re.compile(r"\blag\w* (w sieci|w necie|internetu|na necie)|(siec|internet|net)\w* (laguje|zacina)")),
+    ("network_slow", re.compile(r"\blag\w* (w sieci|w necie|internetu|na necie)|(siec|internet|net)\w* (laguje|zacina)|"
+                                # K12 (2026-12-07): English "wifi is so slow" fell to unknown
+                                r"\b(internet|wifi|wi fi|net|connection|network)\b .{0,20}\b(slow\w*|lagg\w*|crawl\w*)|"
+                                r"\bslow\w* (internet|wifi|wi fi|connection|network)\b")),
     ("restart_check", re.compile(r"wywal\w* (mnie )?(do pulpitu|z gry)|crash\w* (do pulpitu|to desktop)|crash(es|ed|ing)\b")),
     ("gpu_not_used", re.compile(
         r"nie widzi (karty|gpu|grafiki)|(na|z) (intel\w*|zintegrowan\w*|integr\w*) zamiast|zamiast (na )?(nvidi\w*|karcie|radeon\w*|gpu)")),
@@ -209,7 +328,9 @@ GENERAL = [
     ("throttle_check", re.compile(r"(zwalnia|dlawi|obniza taktowanie|throttl\w*) .{0,10}(przez|od|z powodu|because of) (temperatur|ciepl|grzan|heat)")),
     ("windows_update_off", re.compile(r"wylacz\w* (automatyczne )?aktualizacj\w*|(stop|disable|pause) (windows )?updates?\b")),
     ("reinstall_advice", re.compile(r"\bformat\w* (c|dysku|systemu|kompa|komputera)\b|^format c|formatowac (komputer|dysk|system)")),
-    ("undo_help", re.compile(r"przywroc (poprzednie |stare |domyslne )?ustawien\w*|cofnij (zmiany|to|ustawienia)|undo (the )?changes")),
+    ("undo_help", re.compile(r"przywroc (poprzednie |stare |domyslne )?ustawien\w*|cofnij (zmiany|to|ustawienia)|undo (the )?changes|"
+                             r"cofnij (moja |twoja )?ostatni\w* (\w+ )?(zmian\w*|decyzj\w*)|undo (the |my |your )?last (\w+ )?(change|decision)|"
+                             r"revert (the |my )?last (\w+ )?change")),
     ("still_lagging", re.compile(r"^(dalej|nadal|wciaz|ciagle) (to samo|tak samo|nic|sie tnie|laguje|muli)|^(still|same) (the same|problem)")),
     ("joke", re.compile(r"rozsmiesz|zartuj|make me laugh|tell me something funny")),
     ("report_bug", re.compile(r"problem z (programem|pc ?workman|aplikacja|ta aplikacja)|(program|pc ?workman|aplikacja) (sie )?(wywala|zawiesza|nie dziala|crashuje)")),
@@ -218,7 +339,10 @@ GENERAL = [
     ("uptime", re.compile(r"od (kiedy|ilu godzin|jak dawna) .{0,15}(wlaczon\w*|chodzi|dziala)|how long .{0,15}(been on|running)")),
     ("vram_check", re.compile(r"pamiec\w* (na|w) karc\w*|pamiec\w* karty|\bvram\w*|video memory")),
     ("xmp_check", re.compile(r"(pamiec\w*|ram\w*) .{0,15}(pelnej|nominalnej|fabrycznej|reklamowanej) (predkosc|szybkosc|czestotliwosc)\w*|ram (running )?at (full|rated) speed")),
-    ("turbo_boost", re.compile(r"(uruchom|wlacz|odpal|wylacz|start|run|launch)\w* turbo\b")),
+    ("turbo_boost", re.compile(r"(uruchom|wlacz|odpal|wylacz|zatrzymaj|aktywuj|start|run|launch|stop|enable|disable|activate)\w* (tryb )?turbo\b|"
+                               r"turn (on|off) (the )?turbo|turbo (mode )?(on|off)$")),
+    ("browser_cache", re.compile(r"(wyczysc|oczysc|usun|skasuj|clear|clean|delete|wipe|empty)\w* .{0,20}(cache|pamiec\w* podreczn\w*)\b.{0,25}(przegladar|browser|chrome|opera|edge|firefox|brave)|"
+                                 r"(wyczysc|oczysc|usun|skasuj|clear|clean|delete|wipe|empty)\w* .{0,20}(przegladar\w*|browser|chrome|opera|edge|firefox|brave)\w* (cache|pamiec\w* podreczn)")),
     ("battery_drain", re.compile(r"bateri\w* .{0,10}(siada|pada|szybko|krotko|trzyma krotko|nie trzyma)|battery (dies|drains|doesn t last)")),
     ("virus_check", re.compile(r"\b(wirus\w*|virus\w*|infected|malware|trojan\w*|koparka)\b")),
     ("disk_health", re.compile(r"dysk\w* .{0,10}(padnie|umiera|zdechnie|nie padnie|sie psuje|konczy sie)|(drive|disk|ssd) (about to )?(die|fail)")),
@@ -233,7 +357,9 @@ GENERAL = [
     ("hw_all", re.compile(r"podzespol\w*|czesci (w|mam w) (kompie|komputerze|pc)|(moja |jaka )?konfiguracj\w* (kompa|komputera|pc|sprzetu)|my (pc )?components")),
     ("symptom_noisy", re.compile(r"(wiatrak|wentylator|fan)\w* .{0,10}(szalej|wyj|wyja|wariuj|ryczy|halasuj|kreca sie jak|going crazy)")),
     ("ram_enough", re.compile(r"\b\d{1,2} ?(gb|giga|gigabajt\w*)\b.{0,20}(wystarcz|starcz|przesad|za malo|za duzo|enough|overkill)")),
-    ("top_resource_hog", re.compile(r"kto (mi )?(zjada|zzera|zre|bierze|kradnie)|what s (eating|hogging|using) (my )?(memory|ram|cpu)")),
+    ("top_resource_hog", re.compile(r"kto (mi )?(zjada|zzera|zre|bierze|kradnie)|what s (eating|hogging|using) (my )?(memory|ram|cpu)|"
+                                    # "co mi zżera procesor" got the CPU spec card (2026-12-07)
+                                    r"\bco (mi |tak )?(zjada|zzera|zre|obciaza|meczy|dusi|zabiera) (ten |caly )?(procesor\w*|proca|cpu)")),
     ("speed_up_pc", re.compile(
         _PC + r"\b.{0,15}(szybsz\w*|szybciej)|(szybsz\w*|szybciej) .{0,10}" + _PC +
         r"|speed up (my |the )?" + _PC + r"|podkrec\w* wydajnosc|zwieksz\w* wydajnosc|make (my |the )?" + _PC + r" faster")),
@@ -260,7 +386,7 @@ def route(text: str) -> Optional[str]:
 
 
 EARLY = frozenset({
-    "free_space", "turbo_boost", "xmp_check", "vram_check", "windows_update_off", "throttle_check",
+    "free_space", "turbo_boost", "browser_cache", "undo_help", "xmp_check", "vram_check", "windows_update_off", "throttle_check",
     "gpu_not_used", "disk_health", "ssd_vs_hdd", "psu_size", "power_cost", "wifi_vs_cable",
     "monitor_no_signal", "bios_update", "battery_drain",
     "report_bug", "upgrade_compat", "top_resource_hog", "ram_why_high", "bottleneck", "services_advice",

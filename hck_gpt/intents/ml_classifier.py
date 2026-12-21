@@ -4,7 +4,9 @@ ML Intent Classifier - Pure-Python Multinomial Naive Bayes
 
 Zero external dependencies (only stdlib).
 Trained on phrases from vocabulary.py with data augmentation.
-Saves/loads model to data/cache/ (pickle).
+Saves/loads model to data/cache/ as plain JSON: numbers and words. Until
+2026-12-12 it was a pickle, and a pickle runs whatever code is inside it when
+it is opened.
 Auto-retrains when vocabulary fingerprint changes.
 
 Performance target:
@@ -23,9 +25,9 @@ Integration with parser.py:
 """
 from __future__ import annotations
 
+import json
 import math
 import os
-import pickle
 import re
 import unicodedata
 from collections import Counter
@@ -108,6 +110,26 @@ class NaiveBayesClassifier:
         }
         self.trained = True
         return self
+
+    def to_dict(self) -> dict:
+        return {"smoothing": self.smoothing, "classes": self.classes, "log_priors": self.log_priors,
+                "word_counts": {c: dict(w) for c, w in self.word_counts.items()},
+                "totals": self.totals, "vocab_size": self.vocab_size}
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "NaiveBayesClassifier":
+        """Raises when anything is missing or of a wrong kind: the caller
+        trains a new model then."""
+        m = cls(smoothing=float(d["smoothing"]))
+        m.classes = [str(c) for c in d["classes"]]
+        m.log_priors = {c: float(d["log_priors"][c]) for c in m.classes}
+        m.word_counts = {c: Counter({str(w): int(n) for w, n in d["word_counts"][c].items()}) for c in m.classes}
+        m.totals = {c: int(d["totals"][c]) for c in m.classes}
+        m.vocab_size = int(d["vocab_size"])
+        if not m.classes or m.vocab_size <= 0 or m.smoothing <= 0:
+            raise ValueError("empty model")
+        m.trained = True
+        return m
 
     def predict_proba(self, text: str) -> Dict[str, float]:
         if not self.trained:
@@ -236,8 +258,8 @@ class MLIntentClassifier:
         intent, conf = ml_classifier.predict("jaki mam procesor")
     """
 
-    _MODEL_FILE = "intent_nb_classifier.pkl"
-    _HASH_FILE  = "intent_nb_classifier.hash"
+    _MODEL_FILE = "intent_nb_classifier.json"
+    _OLD_FILES  = ("intent_nb_classifier.pkl", "intent_nb_classifier.hash")
 
     def __init__(self) -> None:
         self._model:     Optional[NaiveBayesClassifier] = None
@@ -349,16 +371,11 @@ class MLIntentClassifier:
     def _load_if_fresh(self) -> bool:
         """Load only if saved vocabulary hash matches current vocabulary."""
         try:
-            mpath = os.path.join(self._cache_dir, self._MODEL_FILE)
-            hpath = os.path.join(self._cache_dir, self._HASH_FILE)
-            if not os.path.exists(mpath) or not os.path.exists(hpath):
-                return False
-            with open(hpath, "r", encoding="utf-8") as f:
-                saved_hash = f.read().strip()
-            if saved_hash != TrainingDataBuilder().vocab_fingerprint():
+            with open(os.path.join(self._cache_dir, self._MODEL_FILE), encoding="utf-8") as f:
+                data = json.load(f)
+            if data["vocabulary"] != TrainingDataBuilder().vocab_fingerprint():
                 return False  # vocabulary changed -> must retrain
-            with open(mpath, "rb") as f:
-                self._model = pickle.load(f)
+            self._model = NaiveBayesClassifier.from_dict(data["model"])
             self._ready = True
             return True
         except Exception:
@@ -368,16 +385,22 @@ class MLIntentClassifier:
         try:
             builder  = TrainingDataBuilder()
             X, y     = builder.build()
-            self._model = NaiveBayesClassifier(smoothing=0.5).fit(X, y)
+            self._model = NaiveBayesClassifier(smoothing=NB_SMOOTHING).fit(X, y)
             self._ready = True
-            os.makedirs(self._cache_dir, exist_ok=True)
-            with open(os.path.join(self._cache_dir, self._MODEL_FILE), "wb") as f:
-                pickle.dump(self._model, f)
-            with open(os.path.join(self._cache_dir, self._HASH_FILE), "w", encoding="utf-8") as f:
-                f.write(builder.vocab_fingerprint())
-            return True
         except Exception:
             return False
+        # A full disk costs half a second at the next start, not the model.
+        path = os.path.join(self._cache_dir, self._MODEL_FILE)
+        try:
+            from utils.prefs_io import save_json
+            if save_json(path, {"vocabulary": builder.vocab_fingerprint(), "model": self._model.to_dict()}, indent=None):
+                for old in self._OLD_FILES:
+                    old = os.path.join(self._cache_dir, old)
+                    if os.path.exists(old):
+                        os.remove(old)
+        except Exception:
+            pass
+        return True
 
     @staticmethod
     def _resolve_cache_dir() -> str:

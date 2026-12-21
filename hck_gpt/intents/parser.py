@@ -153,7 +153,54 @@ class IntentParser:
                 or ("configure" in folded_text and "fan" in folded_text)):
             final_intent, final_conf = "fan_consult", max(final_conf, 0.9)
 
+        # ── Domain rule: one named program's usage (2.0.0 week 2) ────────────
+        # "how much ram is spotify using" landed on the hardware card (hw_ram):
+        # "ram" outweighs a program name the vocabulary cannot know.
+        usage_exe = ""
+        # "dlaczego chrome tyle ram" stays the "why" answer (process_deep_dive)
+        if final_intent in self._USAGE_LANDINGS and not (
+                final_intent == "process_deep_dive"
+                and re.search(r"\b(dlaczego|czemu|why|what is .{1,25} doing)\b", folded_text)):
+            try:
+                from hck_gpt import process_usage as _pu
+                if _pu.asks_usage(text):
+                    usage_exe = _pu.name_in_text(text)
+            except Exception:
+                usage_exe = ""
+            if usage_exe:
+                final_intent, final_conf = "process_usage", max(final_conf, 0.9)
+
+        # ── Domain rule: "zamknij chrome", "close discord for me" (week 2) ───
+        # A command to close a named program fell to the fallback. It goes to
+        # process_kill, which names the process and says whether it is safe
+        # to end; the chat itself still never kills anything.
+        if not usage_exe and final_intent != "process_kill" \
+                and self._RX_CLOSE_CMD.search(folded_text) \
+                and not self._RX_CLOSE_NOT.search(folded_text):
+            try:
+                from hck_gpt import process_usage as _pu
+                close_exe = _pu.name_in_text(text)
+            except Exception:
+                close_exe = ""
+            if close_exe:
+                final_intent, final_conf = "process_kill", max(final_conf, 0.9)
+
+        # ── Domain rule: a question about a moment in the past (week 2) ──────
+        # "temperatura wczoraj wieczorem", "busy at 3 am", "the last 10 min"
+        # got the state of right now. A span in the words + something the
+        # history holds = the history for that span.
+        if not usage_exe and final_intent in self._HISTORY_LANDINGS \
+                and self._RX_HISTORY_CUE.search(folded_text):
+            try:
+                from hck_gpt import time_window as _tw
+                if _tw.parse(text):
+                    final_intent, final_conf = "history_window", max(final_conf, 0.9)
+            except Exception:
+                pass
+
         entities = self._extract_entities(tokens, clean_text)
+        if usage_exe:
+            entities["process"] = usage_exe
 
         return ParseResult(
             intent=final_intent,
@@ -163,20 +210,59 @@ class IntentParser:
             raw_text=text,
         )
 
+    # intents a "how much does <program> use" question wrongly lands on
+    _USAGE_LANDINGS = frozenset({
+        "unknown", "hw_ram", "hw_cpu", "hw_all", "ram_why_high", "cpu_why_high",
+        "process_deep_dive", "top_resource_hog", "processes", "performance",
+        "small_talk", "ram_compare", "daily_ram_usage",
+    })
+
+    _RX_CLOSE_CMD = re.compile(
+        r"^(prosze |please |can you |could you |mozesz |czy mozesz )?(mi )?"
+        r"(zamknij|zakoncz|ubij|zabij|close|kill|end|quit|terminate|exit)\b")
+    # "wyłącz X" is the per-program startup card here (startup_disable_ask),
+    # so it is not a close command; "zamknij X z autostartu" neither
+    _RX_CLOSE_NOT = re.compile(
+        r"autostart|\bstartu\b|startup|on boot|przy starcie|uslug|service|aktualizac|update|"
+        r"powiadom|notification|overlay|nakladk|turbo")
+
+    _HISTORY_LANDINGS = frozenset({
+        "unknown", "temperature", "cpu_temp", "gpu_temp", "gpu_temp_why", "top_resource_hog",
+        "processes", "hw_ram", "hw_cpu", "hw_gpu", "ram_why_high", "sensor_history",
+        "performance", "small_talk", "health_check", "temp_drift", "cpu_usage", "gpu_usage",
+    })
+    _RX_HISTORY_CUE = re.compile(
+        r"temperatur|\btemp|stopni|grzal|goraco|\bhot\b|obciaz|\bload|zajet|uzyci|usage|"
+        r"\bram\b|ramu|pamiec|memory|\bcpu\b|\bgpu\b|procesor|karta|karty|graphics|"
+        r"busy|happen|dzial|robil|running|was going on|pracowal|activity|aktywnos|"
+        r"porownaj|compare|wentylator|\bfan")
+
     # ── Upgrade Readiness override ────────────────────────────────────────────
 
     _RX_PART_MODEL = re.compile(
         r"\b(i[3579][- ]?\d{4,5}[a-z]{0,2}|ryzen\s?[3579]\s?\d{4}[a-z0-9]{0,3}"
         r"|ultra\s?[579]\s?\d{3}[a-z]{0,2}|fx[- ]?\d{4}"
-        r"|rtx\s?\d{4}|gtx\s?\d{3,4}|rx\s?\d{3,4}|arc\s?[ab]\d{3}|ddr[2345])\b")
+        r"|[3-9]\d{3}x3d|rtx\s?\d{4}|gtx\s?\d{3,4}|rx\s?\d{3,4}|arc\s?[ab]\d{3}|ddr[2345])\b")
     _UPGRADE_WORDS = (
         "pasuje", "pasowa", "wejdzie", "wymien", "wymian", "zmien", "zmian",
         "kupic", "kupie", "zakup", "upgrade", "kompatybil", "socket",
         "zadziala", "zadziała", "fit", "compatible", "compatib", "swap",
-        "replace", "will work", "work with",
+        "replace", "will work", "work with", "work on my", "work in my",
         # "czy ryzen 7 5800x3d pojdzie na mojej plycie" (2026-11-28); not a
         # bare "pojdzie": "czy pojdzie mi cyberpunk na rtx 3060" is a game
         "pojdzie na moj", "pojdzie z moj", "pojdzie w moj")
+    # a card for this processor / this PC, or a named processor (2026-12-13)
+    _RX_CARD_FOR = re.compile(r"do moj\w+|z moim|with my|for my|hamowa|hold back|bottleneck")
+    _RX_HOLDS_BACK = re.compile(r"hamowa|hold .{0,12}back|bottleneck")
+    _RX_NOT_A_PAIR = re.compile(r"\bw gr|\bgame|\bgr[aey]\b|fps|zasilacz|\bpsu\b|\bwat|past[aey]|chlodz|cooler|sterownik|driver")
+
+    @classmethod
+    def card_for_cpu(cls, folded_text: str, loose: bool = True) -> bool:
+        """A card next to a processor model, or (loose) "for my PC"."""
+        cards = [x.group(1)[:2] in ("rt", "gt", "rx", "ar") for x in cls._RX_PART_MODEL.finditer(folded_text)]
+        if True not in cards or cls._RX_NOT_A_PAIR.search(folded_text):
+            return False
+        return False in cards or bool((cls._RX_CARD_FOR if loose else cls._RX_HOLDS_BACK).search(folded_text))
 
     def _upgrade_compat_override(self, folded_text: str):
         """'upgrade_compat'/'ram_compat' when a concrete part model appears
@@ -185,7 +271,9 @@ class IntentParser:
         if not m:
             return None
         if not any(w in folded_text for w in self._UPGRADE_WORDS):
-            return None
+            # "czy i5-12400f wystarczy do rtx 5070": a processor and a card
+            if not self.card_for_cpu(folded_text):
+                return None
         return "ram_compat" if m.group(1).startswith("ddr") else "upgrade_compat"
 
     # ── ML integration ────────────────────────────────────────────────────────
@@ -295,10 +383,21 @@ class IntentParser:
 
     def _tokenize(self, text: str) -> List[str]:
         text = re.sub(r"[^\w\s]", " ", text)
+        stop = self._folded_stopwords()
         return [
             t for t in text.split()
-            if t not in STOPWORDS and len(t) > 1
+            if t not in STOPWORDS and t not in stop and len(t) > 1
         ]
+
+    _FOLDED_STOP = None
+
+    def _folded_stopwords(self) -> set:
+        """STOPWORDS without diacritics too (2026-12-06, blind bank 2.0): the folded
+        text kept "sie" (from "się"), and "sie" is the start of siema, siemka,
+        siemasz and siemano, so "komp się wyłącza" scored 1.6 for greeting."""
+        if IntentParser._FOLDED_STOP is None:
+            IntentParser._FOLDED_STOP = {self._ascii_fold(w) for w in STOPWORDS}
+        return IntentParser._FOLDED_STOP
 
     @staticmethod
     def _canonical_phrase(text: str) -> str:
@@ -317,10 +416,13 @@ class IntentParser:
                 if pattern in tokens:
                     score += 1.0
                 elif any(
-                    t.startswith(pattern) or pattern.startswith(t)
+                    t.startswith(pattern) or (len(t) >= 4 and pattern.startswith(t))
                     for t in tokens
                     if len(t) >= 3 and len(pattern) >= 3
                 ):
+                    # A short word is no evidence for every longer pattern it
+                    # begins: "tak" is not "taktowanie", "dla" not "dlawienie"
+                    # (2026-12-06, blind bank 2.0).
                     score += 0.4
                 elif len(pattern) >= 5 and any(
                     self._edit_distance(t, pattern) <= 1
@@ -364,3 +466,8 @@ class IntentParser:
 
 # ── Singleton ─────────────────────────────────────────────────────────────────
 intent_parser = IntentParser()
+
+
+def names_card_and_cpu(folded_text: str) -> bool:
+    """For the rules: "will a ryzen 5 1600 keep up with an rtx 5070"."""
+    return IntentParser.card_for_cpu(folded_text, loose=False)

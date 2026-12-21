@@ -136,8 +136,13 @@ RULES = [
                      r"(internet\w*|\bnet\b|neta|wi ?fi)\w* .{0,15}(wolny|wolno|slabo|slaby|zamula|muli|przerywa|rwie|zrywa|nie dziala|laguje|tnie)|"
                      r"(slow|bad|laggy) (internet|wifi|wi-fi|connection)|internet is slow|"
                      r"ping\w* .{0,10}(wysoki|duzy|skacze)|(wysoki|duzy) ping|high ping"),
+    ("undervolt", r"under ?volt\w*|(obniz\w*|zmniejsz\w*|nizsz\w*|lower\w*|reduce) .{0,12}(napieci\w*|voltage) .{0,15}(kart\w*|gpu|grafik\w*)|"
+                  r"krzyw\w* (napiecia|w afterburner\w*)|(voltage|afterburner) curve"),
     ("gpu_overclock", r"(podkrec\w*|overclock\w*|\boc\b) .{0,25}(kart\w*|gpu|grafik\w*|rtx|gtx|radeon)|"
-                      r"(kart\w*|gpu|grafik\w*) .{0,15}(podkrec|overclock)"),
+                      r"(kart\w*|gpu|grafik\w*) .{0,15}(podkrec|overclock)|overclock\w* .{0,20}(graphics card|video card|gpu)"),
+    ("overclock_check", r"(can|could|should) i (safely )?(overclock|oc) .{0,12}(cpu|processor|ryzen|intel|i[3579])|"
+                        r"(procesor\w*|cpu|mnoznik\w*|processor|multiplier) .{0,20}(odblokowan\w*|zablokowan\w*|unlocked|locked)|"
+                        r"(odblokowan\w*|zablokowan\w*|unlocked|locked) .{0,12}(procesor\w*|cpu|mnoznik\w*|processor|multiplier)"),
     ("virus_check", r"czy .{0,20}\b(ma|mam|jest|sa|nie ma)\b .{0,10}wirus|wirus\w* .{0,10}(na|w) (moim |tym )?" + _PC + r"|"
                     r"jak sprawdzic .{0,15}wirus|(any|a) virus on (my )?(pc|computer)"),
     ("error_help", r"^czy (mam|sa|wystepuja|widzisz) (jakies )?(bledy|bled)$|^jakies bledy$"),
@@ -218,7 +223,7 @@ RULES = [
     ("defender_enough", r"defender\w* .{0,12}(wystarczy|starczy|enough|dobry)|czy (sam )?(windows )?defender|is (windows )?defender enough"),
     ("svchost_safety", r"svchost\S* .{0,20}(bezpieczn|safe|ok|wirus|virus|malware)|(kazdy|wszystkie) (proces )?svchost|every svchost"),
     ("signed_trust", r"podpis\w* cyfrow|podpisan\w* program|trust signed|signed (programs|apps)"),
-    ("impostor_check", r"podszywa|podrobion\w* (proces|program)|fake (process|program)|impostor|udaje (inny|proces|system)"),
+    ("impostor_check", r"podszywa|podrobion\w* (proces|program)|fake (process|program)|impostor|udaj\w* (inny|proces|system|windows\w*)"),
     ("predict_slowdown", r"przewidziec .{0,40}(zwalnia|zwolni|zamula|problem)|przewidzisz|predict .{0,25}(slow|problem)"),
     ("pc_age", r"(czy )?(moj |moja )?" + _PC + r" (jest )?(juz )?(stary|przestarzal)|is my (pc|computer) (old|outdated)|ile lat ma (moj )?" + _PC),
     ("new_pc_advice", r"(kupic|kupie|kupowac|kupic sobie) nowy " + _PC + r"|buy a new (pc|computer)|czas na nowy " + _PC),
@@ -229,11 +234,18 @@ RULES = [
     ("vram_check", r"\bvram\w*|pamiec\w* (karty|graficzn)"),
     ("gpu_utilization", r"(gpu|karta|grafika|karte)\w* .{0,25}(w pelni|wykorzyst|fully used|full use)"),
     ("gaming_temps", r"temperatur\w* .{0,25}(gr(a|ach|aniu|y|e)\b|gaming)|temps? .{0,15}(while |when )?gaming|bezpieczne podczas grania"),
-    ("board_cpu_upgrade", r"plyt\w* .{0,25}(obsluzy|pociagnie|przyjmie|wezmie|udzwignie) .{0,25}(procesor|procek|cpu)|"
+    ("board_cpu_upgrade", r"(plyt\w*|board\b).{0,40}(pojdzie|pasuje|zadziala|wejdzie|will it take|support|work with).{0,25}(ryzen|i[3579])\W?\d|"
+                          r"plyt\w* .{0,25}(obsluzy|pociagnie|przyjmie|wezmie|udzwignie) .{0,25}(procesor|procek|cpu)|"
                           r"motherboard (handle|support|take) .{0,15}(cpu|processor)"),
     ("disk_speed_check", r"(czy )?(mam )?szybki (dysk|ssd)|(dysk|ssd) .{0,10}(jest )?szybki|is my (drive|disk|ssd) fast|"
                          r"(dysk|ssd) .{0,30}ladowani\w* gier|slowing game load|nvme czy sata"),
     ("ssd_health", r"(ssd|dysk)\w* .{0,25}(kondycj|zdrow|zuzyc)|stan (ssd|dysku|dyskow)|(ssd|drive|disk) .{0,6}healthy|dysk .{0,10}umiera"),
+    # the last game by name of the limit (core/game_verdict.py, 2026-12-12);
+    # "what limits my PC" in general stays with bottleneck
+    ("game_verdict", r"(co|czemu|dlaczego) .{0,30}(ogranicz|hamow|hamuj|hamul|przyhamow)\w* .{0,25}\b(gr[aey]|grze|grach|fps\w*|klatk\w*)\b|"
+                     r"werdykt .{0,12}\b(gr[aey]|grze|grach)\b|"
+                     r"(what|which part) .{0,20}(limit\w*|h[eo]ld\w*( back)?|bottleneck\w*) .{0,25}\b(games?|fps)\b|"
+                     r"(game|last game|fps) (was |is )?(limited|held back) by|game verdict"),
     ("bottleneck", r"waskie gardlo|bottleneck|najslabsz|weakest|wymienic (jako )?(pierwsze|najpierw)|upgrade first|"
                    r"co ogranicza|ogranicza .{0,10}wydajnosc|limiting (my )?performance"),
     ("ram_enough", r"(wystarczajaco|starczy|wystarczy|za malo)\w* .{0,12}(ram|pamieci)|enough ram|czy ram wystarcza"),
