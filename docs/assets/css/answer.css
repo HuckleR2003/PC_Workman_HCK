@@ -1,0 +1,47 @@
+/* Pages that answer one question (scripts/answer_pages.py). After series.css and feature.css. */
+.article .ans-quick {
+    margin: 1.2rem 0 1.6rem;
+    padding: 1.05rem 1.2rem;
+    border: 1px solid rgba(167, 139, 250, .32);
+    border-left: 4px solid #a78bfa;
+    border-radius: 12px;
+    background: linear-gradient(120deg, rgba(167, 139, 250, .12), rgba(244, 63, 94, .05));
+    line-height: 1.7;
+}
+.page-answer .ft-table-wrap { overflow-x: auto; }
+.page-answer .ft-table-wrap td { vertical-align: top; }
+
+/* Is my temperature normal */
+.tmp { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: .8rem; margin: 1.2rem 0 1rem; }
+.tmp label.w:nth-of-type(4) { grid-column: 1 / 3; }
+.tmp label span { display: block; font-size: .78rem; color: var(--text-secondary); margin-bottom: .3rem; }
+.tmp input, .tmp select {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 46px;
+    font: 400 1rem var(--font-main, Inter, sans-serif);
+    color: var(--text-primary);
+    background: #121216;
+    border: 1px solid #34343c;
+    border-radius: 9px;
+    padding: .55rem .75rem;
+}
+.tmp input { font-weight: 700; border-color: #6d4fc4; }
+.tmp input:focus, .tmp select:focus { outline: 2px solid #a78bfa; outline-offset: 1px; border-color: #a78bfa; }
+.tmp-out { min-height: 13rem; padding: 1.1rem 1.2rem; border: 1px solid #2a2a31; border-radius: 12px; background: #0f0f13; }
+.tmp-out .v { font-size: 1.3rem; font-weight: 800; color: var(--c, #c4b5fd); margin: 0 0 .25rem; }
+.tmp-out p { margin: .35rem 0; line-height: 1.6; }
+.t-cool { --c: #38bdf8; } .t-ok { --c: #34d399; } .t-warm { --c: #facc15; } .t-hot { --c: #fb923c; } .t-max { --c: #f87171; } .t-odd { --c: #94a3b8; }
+.tmp-bar { position: relative; height: 18px; margin: 2.1rem 0 2.3rem; border-radius: 9px; background: #1b1b21; }
+.tmp-bar i { position: absolute; top: 0; bottom: 0; border-radius: 9px; background: rgba(52, 211, 153, .38); }
+.tmp-bar u { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #f87171; }
+.tmp-bar b { position: absolute; top: -6px; width: 30px; height: 30px; margin-left: -15px; border-radius: 50%; box-sizing: border-box; border: 3px solid #0f0f13; background: var(--c); transition: left .25s; }
+.tmp-bar span { position: absolute; font-size: .74rem; color: var(--text-secondary); white-space: nowrap; transform: translateX(-50%); }
+.tmp-bar .lo, .tmp-bar .hi { top: 26px; }
+.tmp-bar .mx { top: -26px; color: #f8a5a5; }
+.tmp-out a { color: #c4b5fd; }
+@media (max-width: 640px) {
+    .tmp { grid-template-columns: 1fr 1fr; }
+    .tmp label.w, .tmp label.w:nth-of-type(4), .tmp label:nth-of-type(5) { grid-column: 1 / -1; order: 2; }
+}
+@media (prefers-reduced-motion: reduce) { .tmp-bar b { transition: none; } }
