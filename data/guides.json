@@ -1,0 +1,1634 @@
+{
+ "ram": {
+  "title": {
+   "en": "RAM, step by step: 20 proven fixes, easiest first",
+   "pl": "RAM krok po kroku: 20 sprawdzonych sposobów, od najłatwiejszego"
+  },
+  "intro": {
+   "en": "No tricks from a secret list. These are the things that have worked for years, in the order that makes sense: first measure, then what is free and quick, and only at the end what costs money. After each stage look at your number again. If the PC feels fine, stop there.",
+   "pl": "Żadnych sztuczek z tajnej listy. To rzeczy, które działają od lat, w sensownej kolejności: najpierw pomiar, potem to, co szybkie i darmowe, a na końcu to, co kosztuje. Po każdym etapie spójrz znów na swój wynik. Jeśli komputer działa dobrze, skończ w tym miejscu."
+  },
+  "skip": {
+   "en": "What to skip, however often you read it: programs that \"clean\" RAM with one click (the number drops for a minute, then Windows has to read everything again from the disk), switching off the paging file or memory compression, and registry files \"for more RAM\". Switching off SysMain is also popular: in a test by Windows Latest it changed almost nothing on a normal PC, and on a slow test machine an app opened in 8.5 seconds instead of 3.1.",
+   "pl": "Co pominąć, choćby radzono to wszędzie: programy „czyszczące” RAM jednym kliknięciem (liczba spada na minutę, a potem Windows musi wszystko wczytać z dysku od nowa), wyłączanie pliku stronicowania albo kompresji pamięci i pliki rejestru „na więcej RAM-u”. Popularne jest też wyłączanie usługi SysMain: w teście Windows Latest na zwykłym komputerze nie zmieniło prawie nic, a na wolnej maszynie testowej aplikacja otwierała się 8,5 sekundy zamiast 3,1."
+  },
+  "guide": "why-is-my-ram-usage-so-high",
+  "stages": [
+   {
+    "title": {
+     "en": "Measure first",
+     "pl": "Najpierw zmierz"
+    },
+    "time": {
+     "en": "5 minutes",
+     "pl": "5 minut"
+    }
+   },
+   {
+    "title": {
+     "en": "Quick and free",
+     "pl": "Szybko i za darmo"
+    },
+    "time": {
+     "en": "15 minutes",
+     "pl": "15 minut"
+    }
+   },
+   {
+    "title": {
+     "en": "Put Windows in order",
+     "pl": "Porządek w Windows"
+    },
+    "time": {
+     "en": "20 minutes",
+     "pl": "20 minut"
+    }
+   },
+   {
+    "title": {
+     "en": "When memory keeps growing",
+     "pl": "Gdy pamięć ciągle rośnie"
+    },
+    "time": {
+     "en": "one evening",
+     "pl": "jeden wieczór"
+    }
+   },
+   {
+    "title": {
+     "en": "The memory itself",
+     "pl": "Sama pamięć"
+    },
+    "time": {
+     "en": "15 minutes, then the wallet",
+     "pl": "15 minut, a potem portfel"
+    }
+   }
+  ],
+  "steps": [
+   {
+    "id": "ram.restart",
+    "title": {
+     "en": "Restart, and write down the number",
+     "pl": "Zrestartuj komputer i zapisz wynik"
+    },
+    "text": {
+     "en": "Choose Restart, not Shut down. With fast startup on, shutting down saves the Windows core to disk and brings the same one back, so old memory problems can come back with it. Wait five minutes, open your usual programs and note the percentage.",
+     "pl": "Wybierz Uruchom ponownie, a nie Zamknij. Przy szybkim uruchamianiu zamknięcie zapisuje rdzeń Windows na dysk i potem przywraca ten sam, więc stare kłopoty z pamięcią mogą wrócić razem z nim. Odczekaj pięć minut, otwórz to, czego zwykle używasz, i zapisz procent."
+    },
+    "more": null,
+    "open": null,
+    "effect": 3,
+    "measured": null,
+    "stage": 0
+   },
+   {
+    "id": "ram.who",
+    "title": {
+     "en": "See who takes the most",
+     "pl": "Zobacz, kto bierze najwięcej"
+    },
+    "text": {
+     "en": "Press Ctrl + Shift + Esc and click the Memory column. Look at the first three names. They are usually most of the story, so start with them and not with the small ones.",
+     "pl": "Naciśnij Ctrl + Shift + Esc i kliknij kolumnę Pamięć. Patrz na trzy pierwsze nazwy. Zwykle to one są prawie całą historią, więc zacznij od nich, a nie od drobnych."
+    },
+    "more": null,
+    "open": "taskmgr.exe",
+    "effect": 0,
+    "measured": null,
+    "stage": 0
+   },
+   {
+    "id": "ram.available",
+    "title": {
+     "en": "Check if you are short at all",
+     "pl": "Sprawdź, czy pamięci w ogóle brakuje"
+    },
+    "text": {
+     "en": "Task Manager, Performance, Memory, the Available number. More than 2 GB left while you work, and nothing stutters? Then a high percentage is just Windows using memory well, and you can stop here.",
+     "pl": "Menedżer zadań, Wydajność, Pamięć, wartość Dostępne. Przy zwykłej pracy zostaje ponad 2 GB i nic się nie tnie? To wysoki procent znaczy tylko, że Windows dobrze używa pamięci, i możesz tu skończyć."
+    },
+    "more": null,
+    "open": "taskmgr.exe",
+    "effect": 0,
+    "measured": null,
+    "stage": 0
+   },
+   {
+    "id": "ram.browser",
+    "title": {
+     "en": "Let the browser put tabs to sleep",
+     "pl": "Pozwól przeglądarce usypiać karty"
+    },
+    "text": {
+     "en": "Chrome: Settings, Performance, Memory Saver. Edge: search its Settings for sleeping tabs. Nothing is closed: a tab you left alone for longer falls asleep and comes back when you click it.",
+     "pl": "Chrome: Ustawienia, Wydajność, Oszczędzanie pamięci. Edge: wyszukaj w ustawieniach uśpione karty. Nic się nie zamyka: karta, której dłużej nie używasz, zasypia i wraca po kliknięciu."
+    },
+    "more": null,
+    "open": null,
+    "effect": 2,
+    "measured": {
+     "en": "with 21 tabs Chrome fell from 1403 to 235 MB after a longer break, but after 40 minutes the gain was still small.",
+     "pl": "przy 21 kartach Chrome spadł z 1403 do 235 MB po dłuższej przerwie, ale po 40 minutach zysk był jeszcze mały.",
+     "site": "benchmark.pl",
+     "url": "https://www.benchmark.pl/google-chrome-memory-saver-sprawdzam-jak-dziala-7268406578017345a"
+    },
+    "stage": 1
+   },
+   {
+    "id": "ram.extensions",
+    "title": {
+     "en": "Remove extensions you forgot about",
+     "pl": "Usuń rozszerzenia, o których już nie pamiętasz"
+    },
+    "text": {
+     "en": "In Chrome press Shift + Esc: the browser has its own task manager and shows how much each tab and extension takes. Remove what you do not use. Two ad blockers do not block twice as much.",
+     "pl": "W Chrome naciśnij Shift + Esc: przeglądarka ma własny menedżer zadań i pokazuje, ile bierze każda karta i rozszerzenie. Usuń to, czego nie używasz. Dwie blokady reklam nie blokują dwa razy więcej."
+    },
+    "more": null,
+    "open": null,
+    "effect": 2,
+    "measured": null,
+    "stage": 1
+   },
+   {
+    "id": "ram.tray",
+    "title": {
+     "en": "Really close what you closed",
+     "pl": "Naprawdę zamknij to, co zamykasz"
+    },
+    "text": {
+     "en": "Many chat programs and game launchers stay by the clock after you press X. Click the small arrow next to the clock, right click what you do not need, and choose Quit. Most have a setting that stops this for good.",
+     "pl": "Wiele komunikatorów i platform z grami po kliknięciu X zostaje przy zegarze. Kliknij małą strzałkę obok zegara, potem prawym przyciskiem to, czego nie potrzebujesz, i wybierz Zamknij. Większość ma w ustawieniach opcję, która kończy z tym na stałe."
+    },
+    "more": null,
+    "open": null,
+    "effect": 2,
+    "measured": null,
+    "stage": 1
+   },
+   {
+    "id": "ram.startup",
+    "title": {
+     "en": "Shorten the startup list",
+     "pl": "Skróć listę autostartu"
+    },
+    "text": {
+     "en": "Settings, Apps, Startup. Switch off everything you do not need at every start. Nothing gets uninstalled, the program simply waits until you open it. Leave your antivirus, sound and touchpad alone. More names: startup apps you can disable.",
+     "pl": "Ustawienia, Aplikacje, Autostart. Wyłącz wszystko, czego nie potrzebujesz przy każdym starcie. Niczego to nie odinstaluje, program po prostu poczeka, aż go otworzysz. Zostaw antywirusa, dźwięk i touchpad. Więcej nazw: co można wyłączyć z autostartu."
+    },
+    "more": {
+     "slug": "which-startup-apps-can-i-disable",
+     "en": "startup apps you can disable",
+     "pl": "co można wyłączyć z autostartu"
+    },
+    "open": "ms-settings:startupapps",
+    "effect": 3,
+    "measured": null,
+    "stage": 1
+   },
+   {
+    "id": "ram.background",
+    "title": {
+     "en": "Stop apps from running in the background",
+     "pl": "Nie pozwól aplikacjom działać w tle"
+    },
+    "text": {
+     "en": "Settings, Apps, Installed apps: the three dots next to an app, Advanced options, Background app permissions: Never. That app will not send notifications while closed, so leave chat and mail as they are. Not every program has this option.",
+     "pl": "Ustawienia, Aplikacje, Zainstalowane aplikacje: trzy kropki obok aplikacji, Opcje zaawansowane, Uprawnienia aplikacji w tle: Nigdy. Taka aplikacja po zamknięciu nie wyśle powiadomień, więc komunikator i pocztę zostaw. Nie każdy program ma tę opcję."
+    },
+    "more": null,
+    "open": "ms-settings:appsfeatures",
+    "effect": 1,
+    "measured": null,
+    "stage": 1
+   },
+   {
+    "id": "ram.updates",
+    "title": {
+     "en": "Update Windows, above all on 8 GB",
+     "pl": "Zaktualizuj Windows, zwłaszcza przy 8 GB"
+    },
+    "text": {
+     "en": "In the autumn of 2026 Microsoft made Windows 11 itself and its own apps use less memory. Open Settings, Windows Update, install everything that is waiting and restart. Version 26H2 is the one to look for.",
+     "pl": "Jesienią 2026 Microsoft zmniejszył zużycie pamięci przez sam Windows 11 i swoje aplikacje. Otwórz Ustawienia, Windows Update, zainstaluj wszystko, co czeka, i zrestartuj komputer. Szukaj wersji 26H2."
+    },
+    "more": null,
+    "open": "ms-settings:windowsupdate",
+    "effect": 3,
+    "measured": {
+     "en": "an 8 GB laptop after a restart went from 5 to 3.3 GB in use.",
+     "pl": "laptop z 8 GB po restarcie zajmował 3,3 GB zamiast 5 GB.",
+     "site": "Windows Latest",
+     "url": "https://www.windowslatest.com/2026/11/25/microsoft-admits-nearly-900mb-of-your-windows-11-pcs-ram-was-being-quietly-eaten-by-its-own-apps-like-defender-onedrive-and-microsoft-365-and-its-freed-it-up/"
+    },
+    "stage": 2
+   },
+   {
+    "id": "ram.uninstall",
+    "title": {
+     "en": "Uninstall what you have not used for months",
+     "pl": "Odinstaluj to, czego nie używasz od miesięcy"
+    },
+    "text": {
+     "en": "Old launchers, trial programs and tools that came with the laptop often leave a small helper running all day. Settings, Apps, Installed apps: uninstall the whole program instead of hunting its helper.",
+     "pl": "Stare platformy z grami, wersje próbne i dodatki producenta laptopa często zostawiają małego pomocnika, który działa cały dzień. Ustawienia, Aplikacje, Zainstalowane aplikacje: zamiast tropić pomocnika, odinstaluj cały program."
+    },
+    "more": null,
+    "open": "ms-settings:appsfeatures",
+    "effect": 2,
+    "measured": null,
+    "stage": 2
+   },
+   {
+    "id": "ram.scan",
+    "title": {
+     "en": "Run a quick scan",
+     "pl": "Zrób szybkie skanowanie"
+    },
+    "text": {
+     "en": "A hidden program can take memory and processor time without showing a window. Windows Security, Virus and threat protection, Quick scan. One antivirus is enough, two get in each other's way.",
+     "pl": "Ukryty program potrafi zabierać pamięć i procesor bez żadnego okna. Zabezpieczenia Windows, Ochrona przed wirusami i zagrożeniami, Szybkie skanowanie. Jeden antywirus wystarczy, dwa sobie przeszkadzają."
+    },
+    "more": null,
+    "open": "ms-settings:windowsdefender",
+    "effect": 1,
+    "measured": null,
+    "stage": 2
+   },
+   {
+    "id": "ram.widgets",
+    "title": {
+     "en": "Switch off Widgets if you never open them",
+     "pl": "Wyłącz Widżety, jeśli ich nie otwierasz"
+    },
+    "text": {
+     "en": "Settings, Personalization, Taskbar: switch Widgets off. A small thing on 16 GB, more noticeable on 4 or 8 GB.",
+     "pl": "Ustawienia, Personalizacja, Pasek zadań: wyłącz Widżety. Przy 16 GB to drobiazg, przy 4 albo 8 GB już coś znaczy."
+    },
+    "more": null,
+    "open": "ms-settings:taskbar",
+    "effect": 1,
+    "measured": null,
+    "stage": 2
+   },
+   {
+    "id": "ram.effects",
+    "title": {
+     "en": "Fewer visual effects on an older PC",
+     "pl": "Mniej efektów na starszym komputerze"
+    },
+    "text": {
+     "en": "In the Start menu type Adjust the appearance and performance of Windows and open it. Choose Adjust for best performance, then tick Smooth edges of screen fonts back on. Windows feels quicker, but do not expect gigabytes.",
+     "pl": "W menu Start wpisz Dopasuj wygląd i wydajność systemu Windows i otwórz to okno. Wybierz Dopasuj dla uzyskania najlepszej wydajności, a potem zaznacz z powrotem Wygładź krawędzie czcionek ekranowych. Windows będzie żwawszy, ale gigabajtów z tego nie będzie."
+    },
+    "more": null,
+    "open": "SystemPropertiesPerformance.exe",
+    "effect": 1,
+    "measured": null,
+    "stage": 2
+   },
+   {
+    "id": "ram.pagefile",
+    "title": {
+     "en": "Leave the paging file to Windows",
+     "pl": "Zostaw plik stronicowania Windowsowi"
+    },
+    "text": {
+     "en": "In the window from the previous step open the Advanced tab, Virtual memory, Change. The box at the top, automatic management, should be ticked. This file is a reserve on the disk for when memory runs out. Without it programs can close instead of only slowing down.",
+     "pl": "W oknie z poprzedniego kroku otwórz zakładkę Zaawansowane, Pamięć wirtualna, Zmień. Pole na samej górze, automatyczne zarządzanie, powinno być zaznaczone. Ten plik to zapas na dysku na wypadek, gdy zabraknie pamięci. Bez niego programy mogą się zamykać, zamiast tylko zwolnić."
+    },
+    "more": null,
+    "open": "SystemPropertiesAdvanced.exe",
+    "effect": 2,
+    "measured": null,
+    "stage": 2
+   },
+   {
+    "id": "ram.leak",
+    "title": {
+     "en": "Catch the program that grows",
+     "pl": "Złap program, który rośnie"
+    },
+    "text": {
+     "en": "Note the memory of the top program now, and again after an hour of the same work. If it only goes up and never comes back, it leaks. Update it, and until that helps, close it fully once a day.",
+     "pl": "Zapisz pamięć programu z pierwszego miejsca teraz i po godzinie takiej samej pracy. Jeśli tylko rośnie i nigdy nie wraca, to wyciek. Zaktualizuj go, a dopóki to nie pomoże, raz dziennie zamykaj całkowicie."
+    },
+    "more": null,
+    "open": "taskmgr.exe",
+    "effect": 3,
+    "measured": null,
+    "stage": 3
+   },
+   {
+    "id": "ram.pool",
+    "title": {
+     "en": "Check if a driver is leaking",
+     "pl": "Sprawdź, czy nie wycieka sterownik"
+    },
+    "text": {
+     "en": "All programs together are small, but memory is full? Open Task Manager, Performance, Memory and look at Non-paged pool. If it climbs to several gigabytes and only a restart helps, update or remove the driver or tool you added last: network, VPN, antivirus or lighting.",
+     "pl": "Wszystkie programy razem są małe, a pamięć pełna? Otwórz Menedżer zadań, Wydajność, Pamięć i spójrz na pozycję Pula niestronicowana. Jeśli rośnie do kilku gigabajtów i pomaga tylko restart, zaktualizuj albo usuń ostatnio dodany sterownik lub dodatek: sieć, VPN, antywirus albo podświetlenie."
+    },
+    "more": null,
+    "open": "taskmgr.exe",
+    "effect": 3,
+    "measured": null,
+    "stage": 3
+   },
+   {
+    "id": "ram.usable",
+    "title": {
+     "en": "See if Windows gets all of it",
+     "pl": "Sprawdź, czy Windows widzi całą pamięć"
+    },
+    "text": {
+     "en": "Settings, System, About, Installed RAM: for example 16 GB (15.8 GB usable). Built-in graphics keeps a part, that is normal. Is half of it missing? Switch the PC off, unplug it and press the sticks firmly into their slots.",
+     "pl": "Ustawienia, System, Informacje, Zainstalowana pamięć RAM: na przykład 16 GB (dostępne: 15,8 GB). Część zabiera wbudowana grafika i to normalne. Brakuje połowy? Wyłącz komputer, wyjmij wtyczkę i dociśnij kości w gniazdach."
+    },
+    "more": null,
+    "open": "ms-settings:about",
+    "effect": 2,
+    "measured": null,
+    "stage": 4
+   },
+   {
+    "id": "ram.speed",
+    "title": {
+     "en": "Check speed and slots",
+     "pl": "Sprawdź prędkość i gniazda"
+    },
+    "text": {
+     "en": "Task Manager, Performance, Memory: Speed and Slots used. Slower than on the box, or one stick where two would fit? It will not lower the percentage, but the PC will work faster. About the profile in the BIOS: XMP and EXPO.",
+     "pl": "Menedżer zadań, Wydajność, Pamięć: Szybkość i Użyte gniazda. Wolniej niż na pudełku albo jedna kość tam, gdzie zmieszczą się dwie? Procent od tego nie spadnie, ale komputer przyspieszy. O profilu w BIOS-ie: XMP i EXPO."
+    },
+    "more": {
+     "slug": "xmp-expo-crashes-ram-stability",
+     "en": "XMP and EXPO",
+     "pl": "XMP i EXPO"
+    },
+    "open": "taskmgr.exe",
+    "effect": 2,
+    "measured": {
+     "en": "with one stick instead of two, 13 games ran 12% slower on average at 1080p.",
+     "pl": "z jedną kością zamiast dwóch 13 gier działało w 1080p średnio o 12% wolniej.",
+     "site": "TechSpot",
+     "url": "https://www.techspot.com/article/3066-single-stick-vs-dual-channel-ram/"
+    },
+    "stage": 4
+   },
+   {
+    "id": "ram.test",
+    "title": {
+     "en": "Programs also crash? Test the memory",
+     "pl": "Programy też się zamykają? Przetestuj pamięć"
+    },
+    "text": {
+     "en": "Save your work, press Win + R and type mdsched. Windows restarts and checks the memory. Errors mean a faulty stick or a profile that is too fast, not too little RAM.",
+     "pl": "Zapisz pracę, naciśnij Win + R i wpisz mdsched. Windows uruchomi się ponownie i sprawdzi pamięć. Błędy znaczą uszkodzoną kość albo za szybki profil, a nie za mało RAM-u."
+    },
+    "more": null,
+    "open": "mdsched.exe",
+    "effect": 1,
+    "measured": null,
+    "stage": 4
+   },
+   {
+    "id": "ram.buy",
+    "title": {
+     "en": "Only now think about buying",
+     "pl": "Dopiero teraz pomyśl o zakupie"
+    },
+    "text": {
+     "en": "Use the PC as on your busiest usual evening and look again. Still above 90 percent, under 1 GB available, and it stutters? Now more memory is money well spent. How much: how much RAM in 2027. If not, keep the money.",
+     "pl": "Używaj komputera jak w najbardziej pracowity zwykły wieczór i spójrz jeszcze raz. Nadal ponad 90 procent, mniej niż 1 GB dostępne i przycina? Teraz więcej pamięci to dobrze wydane pieniądze. Ile: ile RAM-u w 2027 roku. Jeśli nie, zostaw je w kieszeni."
+    },
+    "more": {
+     "slug": "how-much-ram-2027",
+     "en": "how much RAM in 2027",
+     "pl": "ile RAM-u w 2027 roku"
+    },
+    "open": null,
+    "effect": 3,
+    "measured": null,
+    "stage": 4
+   }
+  ]
+ },
+ "cpu": {
+  "title": {
+   "en": "Processor, step by step: 20 proven fixes for a hot, loud or busy CPU",
+   "pl": "Procesor krok po kroku: 20 sprawdzonych sposobów na gorący, głośny albo zajęty CPU"
+  },
+  "intro": {
+   "en": "First find out which problem you have: busy (high usage), hot (high temperature) or loud (fans). The first three stages are free and need no experience. Stages four and five change settings in the BIOS or open the case, so go there only if you still need to.",
+   "pl": "Najpierw ustal, który kłopot masz: procesor jest zajęty (wysokie użycie), gorący (wysoka temperatura) czy głośny (wentylatory). Pierwsze trzy etapy są darmowe i nie wymagają doświadczenia. Czwarty i piąty to ustawienia w BIOS-ie i otwieranie obudowy, więc przejdź do nich tylko wtedy, gdy nadal trzeba."
+  },
+  "skip": {
+   "en": "What to skip: \"Number of processors\" in msconfig (it can only take cores away, as How-To Geek explains), hidden \"Ultimate\" power plans, registry files for \"processor priority\", and switching off random Windows services. We found no solid test where they help, and some make things worse.",
+   "pl": "Co pominąć: „Liczbę procesorów” w msconfig (może tylko odebrać rdzenie, wyjaśnia How-To Geek), ukryte plany zasilania „Ultimate”, pliki rejestru na „priorytet procesora” i wyłączanie przypadkowych usług Windows. Nie znaleźliśmy solidnego testu, w którym pomagają, a część szkodzi."
+  },
+  "guide": "normal-cpu-temperature",
+  "stages": [
+   {
+    "title": {
+     "en": "Measure first",
+     "pl": "Najpierw zmierz"
+    },
+    "time": {
+     "en": "40 minutes, mostly playing",
+     "pl": "40 minut, głównie grania"
+    }
+   },
+   {
+    "title": {
+     "en": "Too busy? Find out who is working",
+     "pl": "Za bardzo zajęty? Sprawdź, kto pracuje"
+    },
+    "time": {
+     "en": "20 minutes",
+     "pl": "20 minut"
+    }
+   },
+   {
+    "title": {
+     "en": "Too hot or loud? Give it air",
+     "pl": "Za gorący albo głośny? Daj mu powietrza"
+    },
+    "time": {
+     "en": "30 minutes",
+     "pl": "30 minut"
+    }
+   },
+   {
+    "title": {
+     "en": "Less heat at almost the same speed",
+     "pl": "Mniej ciepła przy prawie tej samej szybkości"
+    },
+    "time": {
+     "en": "30 minutes, for patient people",
+     "pl": "30 minut, dla cierpliwych"
+    }
+   },
+   {
+    "title": {
+     "en": "Inside the case",
+     "pl": "Wewnątrz obudowy"
+    },
+    "time": {
+     "en": "one evening",
+     "pl": "jeden wieczór"
+    }
+   }
+  ],
+  "steps": [
+   {
+    "id": "cpu.idle",
+    "title": {
+     "en": "See what it does when you do nothing",
+     "pl": "Zobacz, co robi, gdy Ty nic nie robisz"
+    },
+    "text": {
+     "en": "Close your programs and wait five minutes. Press Ctrl + Shift + Esc and click the CPU column. A few percent is normal. If one name stays on top all the time, write it down: it is your first suspect.",
+     "pl": "Zamknij programy i odczekaj pięć minut. Naciśnij Ctrl + Shift + Esc i kliknij kolumnę Procesor. Kilka procent to norma. Jeśli jedna nazwa cały czas jest na górze, zapisz ją: to pierwszy podejrzany."
+    },
+    "more": null,
+    "open": "taskmgr.exe",
+    "effect": 0,
+    "measured": null,
+    "stage": 0
+   },
+   {
+    "id": "cpu.load",
+    "title": {
+     "en": "Measure the heat in real use",
+     "pl": "Zmierz temperaturę przy zwykłym używaniu"
+    },
+    "text": {
+     "en": "Task Manager does not show the temperature of the processor, so use a monitor such as PC Workman or HWiNFO. Play or work as usual for 30 minutes and write down the highest number. You will compare with it later.",
+     "pl": "Menedżer zadań nie pokazuje temperatury procesora, więc użyj programu takiego jak PC Workman albo HWiNFO. Graj lub pracuj jak zwykle przez 30 minut i zapisz najwyższą liczbę. Z nią porównasz wynik później."
+    },
+    "more": null,
+    "open": null,
+    "effect": 0,
+    "measured": null,
+    "stage": 0
+   },
+   {
+    "id": "cpu.throttle",
+    "title": {
+     "en": "Check if the heat really slows it down",
+     "pl": "Sprawdź, czy ciepło naprawdę go spowalnia"
+    },
+    "text": {
+     "en": "During that half hour open Task Manager, Performance, CPU. If Speed falls below the Base speed written next to it, and the temperature is at its highest, the processor is protecting itself. If not, the number may look scary and still be fine: heat or power limit.",
+     "pl": "W czasie tej pół godziny otwórz Menedżer zadań, Wydajność, Procesor. Jeśli Szybkość spada poniżej podanej obok szybkości podstawowej, a temperatura jest najwyższa, procesor się chroni. Jeśli nie, liczba może wyglądać groźnie i być w porządku: ciepło czy limit mocy."
+    },
+    "more": {
+     "slug": "cpu-gpu-throttling-thermal-vs-power",
+     "en": "heat or power limit",
+     "pl": "ciepło czy limit mocy"
+    },
+    "open": "taskmgr.exe",
+    "effect": 0,
+    "measured": {
+     "en": "AMD calls up to 90 or 95°C under full load normal for Ryzen 5000. That high when you do nothing is not.",
+     "pl": "AMD uznaje do 90 albo 95°C pod pełnym obciążeniem za normę dla Ryzenów 5000. Tyle samo w spoczynku normą już nie jest.",
+     "site": "PC Gamer",
+     "url": "https://www.pcgamer.com/amd-views-ryzen-5000-cpu-temperatures-up-to-95c-as-typical-and-by-design"
+    },
+    "stage": 0
+   },
+   {
+    "id": "cpu.unknown",
+    "title": {
+     "en": "Deal with the name from step 1",
+     "pl": "Zajmij się nazwą z kroku 1"
+    },
+    "text": {
+     "en": "A program you know: close it, update it, or remove it. A name you do not know: do not end it yet, first see where its file is: what is this process.",
+     "pl": "Program, który znasz: zamknij go, zaktualizuj albo usuń. Nazwa, której nie znasz: jeszcze jej nie kończ, najpierw sprawdź, gdzie leży jej plik: co to za proces."
+    },
+    "more": {
+     "slug": "what-is-this-process",
+     "en": "what is this process",
+     "pl": "co to za proces"
+    },
+    "open": "taskmgr.exe",
+    "effect": 3,
+    "measured": null,
+    "stage": 1
+   },
+   {
+    "id": "cpu.update",
+    "title": {
+     "en": "Let Windows finish its own work",
+     "pl": "Pozwól Windows dokończyć jego pracę"
+    },
+    "text": {
+     "en": "After an update Windows can keep the processor busy for a while. Open Settings, Windows Update, install what is waiting, restart, and judge the PC again the next day.",
+     "pl": "Po aktualizacji Windows potrafi zająć procesor na dłuższą chwilę. Otwórz Ustawienia, Windows Update, zainstaluj to, co czeka, zrestartuj komputer i oceń go jeszcze raz następnego dnia."
+    },
+    "more": null,
+    "open": "ms-settings:windowsupdate",
+    "effect": 2,
+    "measured": null,
+    "stage": 1
+   },
+   {
+    "id": "cpu.startup",
+    "title": {
+     "en": "Shorten the startup list",
+     "pl": "Skróć listę autostartu"
+    },
+    "text": {
+     "en": "Every program that starts with Windows takes a little processor time all day. Settings, Apps, Startup: switch off what you do not need at every start. Nothing gets uninstalled. More names: startup apps you can disable.",
+     "pl": "Każdy program startujący z Windows zabiera przez cały dzień trochę czasu procesora. Ustawienia, Aplikacje, Autostart: wyłącz to, czego nie potrzebujesz przy każdym starcie. Niczego to nie odinstaluje. Więcej nazw: co można wyłączyć z autostartu."
+    },
+    "more": {
+     "slug": "which-startup-apps-can-i-disable",
+     "en": "startup apps you can disable",
+     "pl": "co można wyłączyć z autostartu"
+    },
+    "open": "ms-settings:startupapps",
+    "effect": 2,
+    "measured": null,
+    "stage": 1
+   },
+   {
+    "id": "cpu.scan",
+    "title": {
+     "en": "Loud when nobody touches it? Scan it",
+     "pl": "Głośny, gdy nikt go nie używa? Przeskanuj"
+    },
+    "text": {
+     "en": "Programs that secretly mine cryptocurrency like to work when you are away. Windows Security, Virus and threat protection, Quick scan.",
+     "pl": "Programy, które po cichu kopią kryptowaluty, lubią pracować pod Twoją nieobecność. Zabezpieczenia Windows, Ochrona przed wirusami i zagrożeniami, Szybkie skanowanie."
+    },
+    "more": null,
+    "open": "ms-settings:windowsdefender",
+    "effect": 1,
+    "measured": null,
+    "stage": 1
+   },
+   {
+    "id": "cpu.power",
+    "title": {
+     "en": "Use the Balanced power mode",
+     "pl": "Wybierz zrównoważony tryb zasilania"
+    },
+    "text": {
+     "en": "Settings, System, Power, Power mode: Balanced. The processor still speeds up when it is needed and rests the rest of the time. On a laptop the top mode often only adds heat and noise.",
+     "pl": "Ustawienia, System, Zasilanie, Tryb zasilania: Zrównoważony. Procesor nadal przyspiesza, gdy trzeba, a przez resztę czasu odpoczywa. W laptopie najwyższy tryb często dodaje tylko ciepła i hałasu."
+    },
+    "more": null,
+    "open": "ms-settings:powersleep",
+    "effect": 1,
+    "measured": null,
+    "stage": 1
+   },
+   {
+    "id": "cpu.air",
+    "title": {
+     "en": "Clear the space around it",
+     "pl": "Zrób miejsce wokół komputera"
+    },
+    "text": {
+     "en": "A laptop goes on a hard, flat table, never on a bed or a blanket. Raising the back a little helps too. A desktop needs a hand of free space behind it and in front, and should not stand on a thick carpet.",
+     "pl": "Laptop na twardym, płaskim stole, nigdy na łóżku ani kocu. Pomaga też lekkie podniesienie tyłu. Komputer stacjonarny potrzebuje wolnego miejsca na dłoń z tyłu i z przodu i nie powinien stać na grubym dywanie."
+    },
+    "more": null,
+    "open": null,
+    "effect": 2,
+    "measured": null,
+    "stage": 2
+   },
+   {
+    "id": "cpu.dust",
+    "title": {
+     "en": "Clean the dust",
+     "pl": "Usuń kurz"
+    },
+    "text": {
+     "en": "Switch the PC off and unplug it. Take out the dust filters and wash them, let them dry fully. Hold each fan still and blow the dust out with short bursts of compressed air. Laptop: short bursts into the vents.",
+     "pl": "Wyłącz komputer i wyjmij wtyczkę. Wyjmij filtry przeciwkurzowe, umyj je i dokładnie wysusz. Przytrzymaj każdy wentylator i wydmuchaj kurz krótkimi seriami sprężonego powietrza. Laptop: krótkie serie w kratki wentylacyjne."
+    },
+    "more": null,
+    "open": null,
+    "effect": 3,
+    "measured": {
+     "en": "in one case, taking out a dense dust filter lowered the CPU by 9°C. That is how much blocked air can cost.",
+     "pl": "w jednej obudowie samo wyjęcie gęstego filtra obniżyło temperaturę procesora o 9°C. Tyle potrafi kosztować zablokowane powietrze.",
+     "site": "Gamers Nexus",
+     "url": "https://gamersnexus.net/hwreviews/3336-lian-li-o11-air-case-review-benchmarks"
+    },
+    "stage": 2
+   },
+   {
+    "id": "cpu.fans",
+    "title": {
+     "en": "See that every fan turns, the right way",
+     "pl": "Sprawdź, czy każdy wentylator się kręci, i w dobrą stronę"
+    },
+    "text": {
+     "en": "Look inside while the PC works, without touching anything. Usually air goes in at the front and out at the back and top. A small arrow on the frame of most fans shows the direction.",
+     "pl": "Zajrzyj do środka przy włączonym komputerze, niczego nie dotykając. Zwykle powietrze wchodzi z przodu, a wychodzi z tyłu i górą. Kierunek pokazuje mała strzałka na ramce większości wentylatorów."
+    },
+    "more": null,
+    "open": null,
+    "effect": 2,
+    "measured": null,
+    "stage": 2
+   },
+   {
+    "id": "cpu.maker",
+    "title": {
+     "en": "Laptop: check the mode of the maker",
+     "pl": "Laptop: sprawdź tryb producenta"
+    },
+    "text": {
+     "en": "Programs from Lenovo, Asus, Dell, HP, Acer or MSI have their own modes: quiet, balanced, performance. They can matter more than the Windows setting. Choose balanced and measure again.",
+     "pl": "Programy Lenovo, Asusa, Della, HP, Acera i MSI mają własne tryby: cichy, zrównoważony, wydajny. Potrafią znaczyć więcej niż ustawienie Windows. Wybierz zrównoważony i zmierz jeszcze raz."
+    },
+    "more": null,
+    "open": null,
+    "effect": 2,
+    "measured": null,
+    "stage": 2
+   },
+   {
+    "id": "cpu.cap",
+    "title": {
+     "en": "Put a limit on frames in games",
+     "pl": "Ustaw limit klatek w grach"
+    },
+    "text": {
+     "en": "A processor that prepares 300 frames for a 144 Hz monitor works and heats up for nothing. In the game settings set the limit close to the refresh rate of your monitor.",
+     "pl": "Procesor, który przygotowuje 300 klatek dla monitora 144 Hz, pracuje i grzeje się na darmo. W ustawieniach gry ustaw limit blisko odświeżania monitora."
+    },
+    "more": null,
+    "open": null,
+    "effect": 3,
+    "measured": {
+     "en": "on one laptop processor and graphics together took 55 W with a 141 fps limit, and 95 W without it.",
+     "pl": "w jednym laptopie procesor i karta razem pobierały 55 W przy limicie 141 klatek, a bez limitu 95 W.",
+     "site": "Igor's Lab",
+     "url": "https://www.igorslab.de/en/using-a-frame-limiter-might-de-noise-your-gaming-laptop-without-losing-performance-and-its-now-easier-to-do-than-ever-before/"
+    },
+    "stage": 2
+   },
+   {
+    "id": "cpu.bios",
+    "title": {
+     "en": "Update the BIOS, above all for Intel Core 13 and 14",
+     "pl": "Zaktualizuj BIOS, przede wszystkim przy Intel Core 13 i 14"
+    },
+    "text": {
+     "en": "Desktop Intel Core processors of the 13th and 14th generation had a fault that wears them out, and the fix comes in a BIOS update. Get it only from the page of your motherboard or PC maker, follow their guide, and never switch the PC off during the update. Then choose Intel Default Settings in the BIOS. Have your disk recovery key ready first.",
+     "pl": "Komputery stacjonarne z procesorami Intel Core 13. i 14. generacji miały wadę, która je zużywa, a poprawka przychodzi w aktualizacji BIOS-u. Pobierz ją tylko ze strony producenta płyty albo komputera, trzymaj się jego instrukcji i nie wyłączaj komputera w trakcie. Potem wybierz w BIOS-ie Intel Default Settings. Wcześniej przygotuj klucz odzyskiwania dysku."
+    },
+    "more": {
+     "slug": "new-pc-first-evening",
+     "en": "disk recovery key",
+     "pl": "klucz odzyskiwania dysku"
+    },
+    "open": null,
+    "effect": 3,
+    "measured": {
+     "en": "Intel says all 13th and 14th generation desktop chips of 65 W and more might be affected.",
+     "pl": "Intel podaje, że problem może dotyczyć wszystkich stacjonarnych układów 13. i 14. generacji o mocy od 65 W.",
+     "site": "The Register",
+     "url": "https://www.theregister.com/2024/09/26/intel_0x12b_raptor_lake/"
+    },
+    "stage": 3
+   },
+   {
+    "id": "cpu.eco",
+    "title": {
+     "en": "AMD desktop: try Eco Mode",
+     "pl": "Stacjonarny AMD: wypróbuj Eco Mode"
+    },
+    "text": {
+     "en": "It is a lower power limit made by AMD itself. Turn it on in the BIOS or in the Ryzen Master program. It is one switch and one switch takes it back.",
+     "pl": "To niższy limit mocy przygotowany przez samo AMD. Włączysz go w BIOS-ie albo w programie Ryzen Master. Jeden przełącznik włącza, ten sam cofa."
+    },
+    "more": null,
+    "open": null,
+    "effect": 3,
+    "measured": {
+     "en": "Ryzen 5 7600X ran up to 16°C cooler, lost 1.5% in a heavy test and practically nothing in the game they tried.",
+     "pl": "Ryzen 5 7600X był chłodniejszy nawet o 16°C, stracił 1,5% w ciężkim teście i praktycznie nic w sprawdzanej grze.",
+     "site": "TechSpot",
+     "url": "https://www.techspot.com/review/2541-ryzen-7600x-cooling/"
+    },
+    "stage": 3
+   },
+   {
+    "id": "cpu.boost",
+    "title": {
+     "en": "Hot laptop: switch off the top gear",
+     "pl": "Gorący laptop: wyłącz najwyższy bieg"
+    },
+    "text": {
+     "en": "Press Win + R, type powercfg.cpl, then Change plan settings, Change advanced power settings, Processor power management, Maximum processor state: 99%. The short boost stops, so heavy work will take longer. Not every laptop has this setting. To go back, set 100%.",
+     "pl": "Naciśnij Win + R, wpisz powercfg.cpl, potem Zmień ustawienia planu, Zmień zaawansowane ustawienia zasilania, Zarządzanie energią procesora, Maksymalny stan procesora: 99%. Krótkie przyspieszanie przestaje działać, więc ciężka praca potrwa dłużej. Nie każdy laptop ma tę opcję. Żeby wrócić, ustaw 100%."
+    },
+    "more": null,
+    "open": "powercfg.cpl",
+    "effect": 3,
+    "measured": null,
+    "stage": 3
+   },
+   {
+    "id": "cpu.contact",
+    "title": {
+     "en": "New PC, very hot at once? Check the cooler",
+     "pl": "Nowy komputer i od razu bardzo gorący? Sprawdź chłodzenie"
+    },
+    "text": {
+     "en": "If the temperature jumps to the maximum within seconds of starting heavy work, the cooler may not touch the processor well: a loose screw, or the plastic film left under it. A PC under warranty goes back to the seller.",
+     "pl": "Jeśli temperatura w kilka sekund od ciężkiej pracy skacze do maksimum, chłodzenie może źle przylegać do procesora: luźna śruba albo niezdjęta folia. Komputer na gwarancji oddaj sprzedawcy."
+    },
+    "more": null,
+    "open": null,
+    "effect": 3,
+    "measured": null,
+    "stage": 4
+   },
+   {
+    "id": "cpu.paste",
+    "title": {
+     "en": "Change the thermal paste",
+     "pl": "Wymień pastę termoprzewodzącą"
+    },
+    "text": {
+     "en": "It makes sense when the PC is a few years old, clean, and still clearly hotter than it used to be. Also every time the cooler was taken off. If the paste is fine, new paste will not change much.",
+     "pl": "Ma sens, gdy komputer ma kilka lat, jest wyczyszczony i nadal wyraźnie cieplejszy niż dawniej. Także po każdym zdjęciu chłodzenia. Jeśli stara pasta jest w porządku, nowa niewiele zmieni."
+    },
+    "more": null,
+    "open": null,
+    "effect": 2,
+    "measured": null,
+    "stage": 4
+   },
+   {
+    "id": "cpu.memory",
+    "title": {
+     "en": "Slow in games? Check the memory first",
+     "pl": "Wolny w grach? Najpierw sprawdź pamięć"
+    },
+    "text": {
+     "en": "A processor waits for memory all the time. One stick instead of two, or memory at its slow default speed, looks like a weak processor. How to check: checklist for memory.",
+     "pl": "Procesor bez przerwy czeka na pamięć. Jedna kość zamiast dwóch albo pamięć na wolnych ustawieniach wygląda jak słaby procesor. Jak to sprawdzić: listę dla pamięci RAM."
+    },
+    "more": {
+     "slug": "why-is-my-ram-usage-so-high",
+     "en": "checklist for memory",
+     "pl": "listę dla pamięci RAM"
+    },
+    "open": "taskmgr.exe",
+    "effect": 2,
+    "measured": {
+     "en": "with one stick instead of two, 13 games ran 12% slower on average at 1080p, and the slowest moments were 16% worse.",
+     "pl": "z jedną kością zamiast dwóch 13 gier działało w 1080p średnio o 12% wolniej, a najwolniejsze chwile były gorsze o 16%.",
+     "site": "TechSpot",
+     "url": "https://www.techspot.com/article/3066-single-stick-vs-dual-channel-ram/"
+    },
+    "stage": 4
+   },
+   {
+    "id": "cpu.buy",
+    "title": {
+     "en": "Only now think about a new one",
+     "pl": "Dopiero teraz pomyśl o nowym"
+    },
+    "text": {
+     "en": "If the PC is cool, clean and one program or game still keeps the processor at its limit, an upgrade will help. First check what fits your board: will this CPU fit.",
+     "pl": "Jeśli komputer jest chłodny i czysty, a jeden program albo gra nadal trzyma procesor na granicy, wymiana pomoże. Najpierw sprawdź, co pasuje do Twojej płyty: czy procesor pasuje do płyty."
+    },
+    "more": {
+     "slug": "will-this-cpu-fit-motherboard",
+     "en": "will this CPU fit",
+     "pl": "czy procesor pasuje do płyty"
+    },
+    "open": null,
+    "effect": 2,
+    "measured": null,
+    "stage": 4
+   }
+  ]
+ },
+ "gpu": {
+  "title": {
+   "en": "Graphics card, step by step: 20 proven fixes, free ones first",
+   "pl": "Karta graficzna krok po kroku: 20 sprawdzonych sposobów, najpierw darmowe"
+  },
+  "intro": {
+   "en": "For a card that is slow, hot, loud or crashes. Before you decide that it is dying or too weak, rule out the free reasons. Change one thing at a time, then test in the same game and the same place. Otherwise you will not know what helped. The number of frames is shown by the Xbox Game Bar: Win + G, Performance.",
+   "pl": "Dla karty, która jest wolna, gorąca, głośna albo zawodzi. Zanim uznasz, że umiera lub jest za słaba, wyklucz powody, które nic nie kosztują. Zmieniaj jedną rzecz naraz i sprawdzaj w tej samej grze, w tym samym miejscu. Inaczej nie będzie wiadomo, co pomogło. Liczbę klatek pokazuje Xbox Game Bar: Win + G, Wydajność."
+  },
+  "skip": {
+   "en": "What to skip: \"FPS boosters\", programs that update every driver with one click, and switching GPU scheduling (HAGS) back and forth: Gamers Nexus measured no significant difference. Switching off Memory integrity can give a few percent, but it is protection against malware, so read this first: Memory integrity and games.",
+   "pl": "Co pominąć: „boostery FPS”, programy aktualizujące wszystkie sterowniki jednym kliknięciem i przełączanie planowania procesora GPU (HAGS) w tę i z powrotem: testy Gamers Nexus nie pokazały znaczącej różnicy. Wyłączenie integralności pamięci może dać kilka procent, ale to ochrona przed złośliwymi programami, więc najpierw przeczytaj: integralność pamięci a gry."
+  },
+  "guide": "gpu-dying-or-driver",
+  "stages": [
+   {
+    "title": {
+     "en": "Is it really the card?",
+     "pl": "Czy to na pewno karta?"
+    },
+    "time": {
+     "en": "10 minutes",
+     "pl": "10 minut"
+    }
+   },
+   {
+    "title": {
+     "en": "Quick and free",
+     "pl": "Szybko i za darmo"
+    },
+    "time": {
+     "en": "20 minutes",
+     "pl": "20 minut"
+    }
+   },
+   {
+    "title": {
+     "en": "Settings in the game",
+     "pl": "Ustawienia w grze"
+    },
+    "time": {
+     "en": "15 minutes per game",
+     "pl": "15 minut na grę"
+    }
+   },
+   {
+    "title": {
+     "en": "Heat, noise and crashes",
+     "pl": "Ciepło, hałas i awarie"
+    },
+    "time": {
+     "en": "one evening",
+     "pl": "jeden wieczór"
+    }
+   },
+   {
+    "title": {
+     "en": "For the patient",
+     "pl": "Dla cierpliwych"
+    },
+    "time": {
+     "en": "when the rest is done",
+     "pl": "gdy reszta jest zrobiona"
+    }
+   }
+  ],
+  "steps": [
+   {
+    "id": "gpu.cable",
+    "title": {
+     "en": "The monitor cable goes into the card",
+     "pl": "Kabel monitora jest wpięty w kartę"
+    },
+    "text": {
+     "en": "On a desktop PC look at the back. The ports of the graphics card are usually lower and horizontal. The ones next to the USB ports belong to the motherboard, and with the cable there your card may be doing nothing.",
+     "pl": "W komputerze stacjonarnym spójrz na tył. Gniazda karty graficznej są zwykle niżej i leżą poziomo. Te obok portów USB należą do płyty głównej i z kablem w tym miejscu karta może nic nie robić."
+    },
+    "more": null,
+    "open": null,
+    "effect": 3,
+    "measured": null,
+    "stage": 0
+   },
+   {
+    "id": "gpu.hz",
+    "title": {
+     "en": "The monitor runs at full speed",
+     "pl": "Monitor działa z pełną szybkością"
+    },
+    "text": {
+     "en": "Settings, System, Display, Advanced display: choose the highest refresh rate. A 144 Hz monitor left at 60 Hz looks exactly like a weak graphics card.",
+     "pl": "Ustawienia, System, Ekran, Zaawansowane ustawienia wyświetlacza: wybierz najwyższą częstotliwość odświeżania. Monitor 144 Hz zostawiony na 60 Hz wygląda dokładnie jak słaba karta."
+    },
+    "more": null,
+    "open": "ms-settings:display-advanced",
+    "effect": 3,
+    "measured": null,
+    "stage": 0
+   },
+   {
+    "id": "gpu.right",
+    "title": {
+     "en": "Laptop: the game uses the strong card",
+     "pl": "Laptop: gra korzysta z mocniejszej karty"
+    },
+    "text": {
+     "en": "Many laptops have two. In Settings, System, Display, Graphics add the game, open its options and choose High performance. Keep the laptop plugged in while you play.",
+     "pl": "Wiele laptopów ma dwie. W Ustawienia, System, Ekran, Grafika dodaj grę, otwórz jej opcje i wybierz Wysoka wydajność. Na czas grania podłącz laptop do prądu."
+    },
+    "more": null,
+    "open": "ms-settings:display-advancedgraphics",
+    "effect": 3,
+    "measured": null,
+    "stage": 0
+   },
+   {
+    "id": "gpu.limit",
+    "title": {
+     "en": "See who sets the pace",
+     "pl": "Zobacz, kto wyznacza tempo"
+    },
+    "text": {
+     "en": "In the game look at the usage of the card, with the frame limit off. Close to 100%: the card is the limit, go on with this list. Clearly lower while the game is slow: look at the checklist for the processor or the checklist for memory.",
+     "pl": "W grze spójrz na użycie karty przy wyłączonym limicie klatek. Blisko 100%: ogranicza karta, idź dalej tą listą. Wyraźnie mniej, a gra działa wolno: sprawdź listę dla procesora albo listę dla pamięci RAM."
+    },
+    "more": {
+     "slug": "normal-cpu-temperature",
+     "en": "checklist for the processor",
+     "pl": "listę dla procesora"
+    },
+    "open": "taskmgr.exe",
+    "effect": 0,
+    "measured": null,
+    "stage": 0
+   },
+   {
+    "id": "gpu.driver",
+    "title": {
+     "en": "Take the driver from the maker",
+     "pl": "Pobierz sterownik od producenta"
+    },
+    "text": {
+     "en": "Straight from NVIDIA, AMD or Intel. If the trouble began right after a driver update, go the other way: in Device Manager open the card, Driver, Roll back driver, or install the previous version.",
+     "pl": "Prosto od NVIDIA, AMD albo Intela. Jeśli kłopoty zaczęły się zaraz po aktualizacji, idź w drugą stronę: w Menedżerze urządzeń otwórz kartę, Sterownik, Przywróć sterownik, albo zainstaluj poprzednią wersję."
+    },
+    "more": null,
+    "open": "devmgmt.msc",
+    "effect": 2,
+    "measured": null,
+    "stage": 1
+   },
+   {
+    "id": "gpu.filters",
+    "title": {
+     "en": "Switch off filters and extra overlays",
+     "pl": "Wyłącz filtry i zbędne nakładki"
+    },
+    "text": {
+     "en": "In the NVIDIA or AMD program switch off game filters and sharpening. Then close other overlays one by one (chat, launchers, counters) and test after each. Two programs drawing over one game can make it stutter.",
+     "pl": "W programie NVIDIA albo AMD wyłącz filtry w grach i wyostrzanie. Potem zamykaj inne nakładki po kolei (komunikator, platformy z grami, liczniki), z testem po każdej. Dwa programy rysujące po jednej grze potrafią powodować przycięcia."
+    },
+    "more": null,
+    "open": "ms-settings:gaming-gamebar",
+    "effect": 2,
+    "measured": {
+     "en": "on an RTX 5060 Ti the Sharpen+ filter alone cost 8 to 10%. Recording with the NVIDIA tool cost only about 2%.",
+     "pl": "na RTX 5060 Ti sam filtr Sharpen+ kosztował 8-10%. Nagrywanie narzędziem NVIDIA tylko około 2%.",
+     "site": "TechSpot",
+     "url": "https://www.techspot.com/review/3140-nvidia-app-performance/"
+    },
+    "stage": 1
+   },
+   {
+    "id": "gpu.cap",
+    "title": {
+     "en": "Put a limit on frames",
+     "pl": "Ustaw limit klatek"
+    },
+    "text": {
+     "en": "In the game or in the program of the card set the limit a few frames below the refresh rate, for example 141 for 144 Hz. You will not see a difference, but the card will be cooler and quieter. This is the cheapest cure for noise.",
+     "pl": "W grze albo w programie karty ustaw limit kilka klatek poniżej odświeżania, na przykład 141 przy 144 Hz. Różnicy nie zobaczysz, a karta będzie chłodniejsza i cichsza. To najtańsze lekarstwo na hałas."
+    },
+    "more": null,
+    "open": null,
+    "effect": 3,
+    "measured": {
+     "en": "with a limit of 55 fps an older Radeon PC took 34% less power, and noise fell from 66 to 59 dB.",
+     "pl": "z limitem 55 klatek komputer ze starszym Radeonem pobierał o 34% mniej prądu, a hałas spadł z 66 do 59 dB.",
+     "site": "PCWorld",
+     "url": "https://www.pcworld.com/article/428326/tested-amds-frame-rate-target-control-delivers-real-benefits-for-radeon-gamers.html"
+    },
+    "stage": 1
+   },
+   {
+    "id": "gpu.vram",
+    "title": {
+     "en": "Check the memory of the card first",
+     "pl": "Najpierw sprawdź pamięć karty"
+    },
+    "text": {
+     "en": "Task Manager, Performance, GPU, Dedicated GPU memory. Full while you play, and the game stutters? Lower textures by one level and restart the game. If it is not full, leave textures high: they cost almost nothing then.",
+     "pl": "Menedżer zadań, Wydajność, Procesor GPU, Dedykowana pamięć procesora graficznego. Pełna podczas gry, a obraz się tnie? Obniż tekstury o jeden poziom i uruchom grę ponownie. Jeśli nie jest pełna, zostaw wysokie: wtedy prawie nic nie kosztują."
+    },
+    "more": null,
+    "open": "taskmgr.exe",
+    "effect": 3,
+    "measured": {
+     "en": "in one game the highest textures cost a card with 8 GB 7%, and the same card with 4 GB 42%.",
+     "pl": "w jednej grze najwyższe tekstury kosztowały kartę z 8 GB 7%, a tę samą kartę z 4 GB aż 42%.",
+     "site": "TechSpot",
+     "url": "https://www.techspot.com/article/2815-vram-4gb-vs-8gb/"
+    },
+    "stage": 2
+   },
+   {
+    "id": "gpu.shadows",
+    "title": {
+     "en": "Lower shadows and fog",
+     "pl": "Obniż cienie i mgłę"
+    },
+    "text": {
+     "en": "Change shadows from Ultra to High and volumetric fog or light to Medium. In many games these two give the most frames for the smallest loss in looks.",
+     "pl": "Zmień cienie z Ultra na wysokie, a wolumetryczną mgłę lub światło na średnie. W wielu grach te dwie rzeczy dają najwięcej klatek przy najmniejszej stracie w obrazie."
+    },
+    "more": null,
+    "open": null,
+    "effect": 3,
+    "measured": {
+     "en": "in Starfield shadows on Ultra alone took 18% of the performance.",
+     "pl": "w Starfield same cienie na Ultra zabierały 18% wydajności.",
+     "site": "Gamers Nexus",
+     "url": "https://gamersnexus.net/game-benchmarks-graphics-guides/starfield-graphics-optimization-guide-benchmarks-settings"
+    },
+    "stage": 2
+   },
+   {
+    "id": "gpu.rt",
+    "title": {
+     "en": "Switch off ray tracing on a weaker card",
+     "pl": "Wyłącz ray tracing na słabszej karcie"
+    },
+    "text": {
+     "en": "It is one of the heaviest settings there are, and it also takes memory of the card. Switch it off, compare the picture for five minutes, and decide if you miss it.",
+     "pl": "To jedno z najcięższych ustawień, a do tego zajmuje pamięć karty. Wyłącz je, przez pięć minut porównaj obraz i zdecyduj, czy Ci go brakuje."
+    },
+    "more": null,
+    "open": null,
+    "effect": 3,
+    "measured": null,
+    "stage": 2
+   },
+   {
+    "id": "gpu.upscale",
+    "title": {
+     "en": "Turn on DLSS, FSR or XeSS",
+     "pl": "Włącz DLSS, FSR albo XeSS"
+    },
+    "text": {
+     "en": "Start with Quality. The game draws a smaller picture and enlarges it cleverly. It helps when the card is the limit. If the frames do not change, the processor sets the pace (step 4).",
+     "pl": "Zacznij od trybu Jakość. Gra rysuje mniejszy obraz i sprytnie go powiększa. Pomaga, gdy ogranicza karta. Jeśli liczba klatek się nie zmienia, tempo wyznacza procesor (krok 4)."
+    },
+    "more": null,
+    "open": null,
+    "effect": 3,
+    "measured": {
+     "en": "in tests at 1080p most processors became the limit, so a stronger mode of DLSS gave nothing more.",
+     "pl": "w testach w 1080p większość procesorów sama stawała się ograniczeniem, więc mocniejszy tryb DLSS nic już nie dawał.",
+     "site": "Tom's Hardware",
+     "url": "https://www.tomshardware.com/tech-industry/cpu-scaling-with-dlss-investigating-cpu-performance-in-the-age-of-upscaling"
+    },
+    "stage": 2
+   },
+   {
+    "id": "gpu.oc",
+    "title": {
+     "en": "Put everything back to stock",
+     "pl": "Przywróć ustawienia fabryczne"
+    },
+    "text": {
+     "en": "For the test switch off overclocking and undervolting, also settings that have been stable for a year. A new game or driver can reach a limit that the old ones never touched.",
+     "pl": "Na czas testu wyłącz podkręcanie i obniżone napięcie, także ustawienia stabilne od roku. Nowa gra albo sterownik potrafią dojść do granicy, której stare nigdy nie dotknęły."
+    },
+    "more": null,
+    "open": null,
+    "effect": 3,
+    "measured": null,
+    "stage": 3
+   },
+   {
+    "id": "gpu.heat",
+    "title": {
+     "en": "Look at the heat after 15 minutes",
+     "pl": "Sprawdź ciepło po 15 minutach"
+    },
+    "text": {
+     "en": "Play for 15 minutes and read the temperature in Task Manager, Performance, GPU. If the picture breaks or the game closes only when the card is hot, the next two steps come before any purchase.",
+     "pl": "Pograj 15 minut i odczytaj temperaturę w Menedżerze zadań, Wydajność, Procesor GPU. Jeśli obraz psuje się albo gra się zamyka dopiero na gorącej karcie, dwa następne kroki zrób przed jakimkolwiek zakupem."
+    },
+    "more": null,
+    "open": "taskmgr.exe",
+    "effect": 0,
+    "measured": null,
+    "stage": 3
+   },
+   {
+    "id": "gpu.dust",
+    "title": {
+     "en": "Clean the card and let air in",
+     "pl": "Wyczyść kartę i wpuść powietrze"
+    },
+    "text": {
+     "en": "Switch the PC off and unplug it. Hold the fans of the card still and blow the dust out with short bursts of compressed air. Check that the front fans pull air in, because the card breathes what they give it.",
+     "pl": "Wyłącz komputer i wyjmij wtyczkę. Przytrzymaj wentylatory karty i wydmuchaj kurz krótkimi seriami sprężonego powietrza. Sprawdź, czy przednie wentylatory wciągają powietrze, bo karta oddycha tym, co jej dadzą."
+    },
+    "more": null,
+    "open": null,
+    "effect": 2,
+    "measured": null,
+    "stage": 3
+   },
+   {
+    "id": "gpu.plimit",
+    "title": {
+     "en": "Lower the power limit a little",
+     "pl": "Lekko obniż limit mocy"
+    },
+    "text": {
+     "en": "In MSI Afterburner, ASUS GPU Tweak or the AMD program move Power limit from 100 to 80%. Compare frames and heat. It is simpler and safer than undervolting, and one click takes it back.",
+     "pl": "W MSI Afterburner, ASUS GPU Tweak albo w programie AMD przesuń limit mocy ze 100 na 80%. Porównaj klatki i temperaturę. To prostsze i bezpieczniejsze niż obniżanie napięcia, a cofa się jednym kliknięciem."
+    },
+    "more": null,
+    "open": null,
+    "effect": 3,
+    "measured": {
+     "en": "an RTX 3080 Ti lost 5.5% at 80% of its power, and an RTX 4090 only 4% at 70%.",
+     "pl": "RTX 3080 Ti przy 80% mocy stracił 5,5%, a RTX 4090 przy 70% tylko 4%.",
+     "site": "ASUS ROG",
+     "url": "https://rog.asus.com/us/articles/guides/how-to-undervolt-your-graphics-card-with-gpu-tweak-iii-for-lower-temperatures/"
+    },
+    "stage": 3
+   },
+   {
+    "id": "gpu.power",
+    "title": {
+     "en": "Check the power cables",
+     "pl": "Sprawdź kable zasilające"
+    },
+    "text": {
+     "en": "With the PC unplugged, press every power plug of the card in until it clicks. If the card has two sockets, or an adapter with two plugs, use two separate cables from the power supply, not two ends of one.",
+     "pl": "Przy odłączonym komputerze dociśnij każdą wtyczkę zasilania karty, aż kliknie. Jeśli karta ma dwa gniazda albo przejściówkę z dwiema wtyczkami, użyj dwóch osobnych kabli z zasilacza, a nie dwóch końcówek jednego."
+    },
+    "more": null,
+    "open": null,
+    "effect": 2,
+    "measured": {
+     "en": "NVIDIA asks for two separate cables with its RTX 5070 adapter. A player who used one melted the plug.",
+     "pl": "NVIDIA zaleca dwa osobne kable do przejściówki RTX 5070. Graczowi, który użył jednego, stopiła się wtyczka.",
+     "site": "TweakTown",
+     "url": "https://www.tweaktown.com/news/114946/index.html"
+    },
+    "stage": 3
+   },
+   {
+    "id": "gpu.ddu",
+    "title": {
+     "en": "Still crashing? Install the driver from zero",
+     "pl": "Nadal awarie? Zainstaluj sterownik od zera"
+    },
+    "text": {
+     "en": "The free program DDU removes every trace of the old driver. Download the new driver first, have your disk recovery key at hand, and run DDU in safe mode. It is a cure for trouble, not something to do with every update.",
+     "pl": "Darmowy program DDU usuwa wszystkie ślady starego sterownika. Najpierw pobierz nowy sterownik, przygotuj klucz odzyskiwania dysku i uruchom DDU w trybie awaryjnym. To lekarstwo na kłopoty, a nie coś do robienia przy każdej aktualizacji."
+    },
+    "more": {
+     "slug": "new-pc-first-evening",
+     "en": "disk recovery key",
+     "pl": "klucz odzyskiwania dysku"
+    },
+    "open": null,
+    "effect": 2,
+    "measured": null,
+    "stage": 3
+   },
+   {
+    "id": "gpu.rebar",
+    "title": {
+     "en": "Turn on Resizable BAR",
+     "pl": "Włącz Resizable BAR"
+    },
+    "text": {
+     "en": "An option in the BIOS of newer PCs, also called Smart Access Memory. It lets the processor reach the whole memory of the card. The program of your card shows if it is already on.",
+     "pl": "Opcja w BIOS-ie nowszych komputerów, nazywana też Smart Access Memory. Pozwala procesorowi sięgać do całej pamięci karty. Program Twojej karty pokaże, czy jest już włączona."
+    },
+    "more": null,
+    "open": null,
+    "effect": 1,
+    "measured": {
+     "en": "2 to 4% more frames on average in games that support it, almost nothing in others.",
+     "pl": "średnio 2-4% więcej klatek w grach, które to obsługują, w innych prawie nic.",
+     "site": "TechPowerUp",
+     "url": "https://techpowerup.com/review/nvidia-pci-express-resizable-bar-performance-test/27.html"
+    },
+    "stage": 4
+   },
+   {
+    "id": "gpu.paste",
+    "title": {
+     "en": "Very hot for no reason? Service the card",
+     "pl": "Bardzo gorąca bez powodu? Oddaj do serwisu"
+    },
+    "text": {
+     "en": "A clean card in good air that still overheats may have bad thermal paste. Under warranty let the shop do it, because opening the card yourself can end the warranty. An old card is worth the work or a repair shop.",
+     "pl": "Czysta karta z dobrym przepływem powietrza, która nadal się przegrzewa, może mieć złą pastę. Na gwarancji zostaw to sklepowi, bo samodzielne otwarcie może ją zakończyć. Przy starej karcie warto zrobić to w serwisie albo w domu."
+    },
+    "more": null,
+    "open": null,
+    "effect": 2,
+    "measured": {
+     "en": "on a faulty RTX 4080 new paste lowered the hottest point from 103 to 79°C.",
+     "pl": "w wadliwym RTX 4080 nowa pasta obniżyła najgorętszy punkt ze 103 do 79°C.",
+     "site": "Igor's Lab",
+     "url": "https://igorslab.de/en/even-more-geforce-rtx-4080-with-a-factory-defect-the-thermal-paste-drama-continues-unabated/4"
+    },
+    "stage": 4
+   },
+   {
+    "id": "gpu.buy",
+    "title": {
+     "en": "Only now think about a new card",
+     "pl": "Dopiero teraz pomyśl o nowej"
+    },
+    "text": {
+     "en": "The card is cool, stable, still at 100%, and lower settings are not enough? Then a new one will really help. Check the power supply and the rest first: what to upgrade first.",
+     "pl": "Karta jest chłodna i stabilna, pracuje na 100%, a niższe ustawienia nie wystarczają? Wtedy nowa naprawdę pomoże. Najpierw sprawdź zasilacz i resztę: co wymienić najpierw."
+    },
+    "more": {
+     "slug": "what-should-i-upgrade-first",
+     "en": "what to upgrade first",
+     "pl": "co wymienić najpierw"
+    },
+    "open": null,
+    "effect": 2,
+    "measured": null,
+    "stage": 4
+   }
+  ]
+ },
+ "disk": {
+  "title": {
+   "en": "Disk, step by step: 7 things to tick off",
+   "pl": "Dysk krok po kroku: 7 rzeczy do odhaczenia"
+  },
+  "intro": {
+   "en": "The only list here where the order really matters: copy first, repair later.",
+   "pl": "Jedyna z tych list, w której kolejność jest naprawdę ważna: najpierw kopia, potem naprawa."
+  },
+  "skip": {
+   "en": "What to skip: \"repairing\" a disk that clicks, disappears or reports errors. Copy your files and replace it.",
+   "pl": "Co pominąć: „naprawianie” dysku, który klika, znika albo zgłasza błędy. Skopiuj pliki i wymień go."
+  },
+  "guide": "is-my-ssd-dying-drive-health",
+  "stages": [],
+  "steps": [
+   {
+    "id": "disk.backup",
+    "title": {
+     "en": "Copy what you cannot lose",
+     "pl": "Skopiuj to, czego nie możesz stracić"
+    },
+    "text": {
+     "en": "Photos, documents, game saves. To another disk or to the cloud, not to another partition of the same disk. Do it before any test.",
+     "pl": "Zdjęcia, dokumenty, zapisy gier. Na inny dysk albo do chmury, nie na drugą partycję tego samego dysku. Zrób to przed każdym testem."
+    },
+    "more": null,
+    "open": null,
+    "effect": null,
+    "measured": null,
+    "stage": null
+   },
+   {
+    "id": "disk.health",
+    "title": {
+     "en": "Read its health",
+     "pl": "Odczytaj jego stan"
+    },
+    "text": {
+     "en": "PC Workman reads the state, the wear and the hours of work of every drive. \"Good\" is good news, but it is not a promise, so the copy from step 1 stays.",
+     "pl": "PC Workman odczytuje stan, zużycie i godziny pracy każdego dysku. „Dobry” to dobra wiadomość, ale nie obietnica, więc kopia z kroku 1 zostaje."
+    },
+    "more": null,
+    "open": null,
+    "effect": null,
+    "measured": null,
+    "stage": null
+   },
+   {
+    "id": "disk.space",
+    "title": {
+     "en": "Leave some room",
+     "pl": "Zostaw trochę miejsca"
+    },
+    "text": {
+     "en": "Try to keep at least 10 to 15 percent free on the Windows disk. A nearly full SSD slows down, and Windows updates need space too.",
+     "pl": "Postaraj się mieć co najmniej 10-15 procent wolnego na dysku z Windows. Prawie pełny SSD zwalnia, a aktualizacje też potrzebują miejsca."
+    },
+    "more": null,
+    "open": "ms-settings:storagesense",
+    "effect": null,
+    "measured": null,
+    "stage": null
+   },
+   {
+    "id": "disk.clean",
+    "title": {
+     "en": "Remove what Windows itself suggests",
+     "pl": "Usuń to, co podpowiada sam Windows"
+    },
+    "text": {
+     "en": "Cleanup recommendations show large, unused and temporary files. Read the list before you click, especially the Downloads folder.",
+     "pl": "Zalecenia dotyczące oczyszczania pokazują pliki duże, nieużywane i tymczasowe. Przeczytaj listę przed kliknięciem, zwłaszcza folder Pobrane."
+    },
+    "more": null,
+    "open": "ms-settings:storagerecommendations",
+    "effect": null,
+    "measured": null,
+    "stage": null
+   },
+   {
+    "id": "disk.apps",
+    "title": {
+     "en": "Uninstall what you have not opened for months",
+     "pl": "Odinstaluj to, czego nie otwierasz od miesięcy"
+    },
+    "text": {
+     "en": "Sort the list by size. One forgotten game can be worth more than a hundred cleaned folders.",
+     "pl": "Posortuj listę według rozmiaru. Jedna zapomniana gra potrafi dać więcej niż sto wyczyszczonych folderów."
+    },
+    "more": null,
+    "open": "ms-settings:appsfeatures",
+    "effect": null,
+    "measured": null,
+    "stage": null
+   },
+   {
+    "id": "disk.trim",
+    "title": {
+     "en": "See that Windows looks after the drive",
+     "pl": "Sprawdź, czy Windows dba o dysk"
+    },
+    "text": {
+     "en": "Press Win + R, type dfrgui. Scheduled optimisation should be on. For an SSD Windows sends TRIM here, so do not use other defragmentation programs on it.",
+     "pl": "Naciśnij Win + R, wpisz dfrgui. Zaplanowana optymalizacja powinna być włączona. Dla SSD Windows wysyła tu polecenie TRIM, więc nie używaj na nim innych programów do defragmentacji."
+    },
+    "more": null,
+    "open": "dfrgui.exe",
+    "effect": null,
+    "measured": null,
+    "stage": null
+   },
+   {
+    "id": "disk.busy",
+    "title": {
+     "en": "Catch who keeps it busy",
+     "pl": "Złap, kto go zajmuje"
+    },
+    "text": {
+     "en": "In Task Manager click the Disk column while the PC is slow. At 100% all the time? Follow this one: disk at 100%.",
+     "pl": "W Menedżerze zadań kliknij kolumnę Dysk, gdy komputer zwalnia. Ciągle 100%? Przejdź tutaj: dysk na 100%."
+    },
+    "more": {
+     "slug": "why-is-my-disk-at-100-percent",
+     "en": "disk at 100%",
+     "pl": "dysk na 100%"
+    },
+    "open": "taskmgr.exe",
+    "effect": null,
+    "measured": null,
+    "stage": null
+   }
+  ]
+ },
+ "xmp": {
+  "title": {
+   "en": "Memory at full speed: XMP and EXPO in plain words",
+   "pl": "Pamięć na pełnej szybkości: XMP i EXPO prostymi słowami"
+  },
+  "intro": {
+   "en": "Memory sticks start at a safe, slow speed. The speed from the box is stored in the stick as a profile called XMP (Intel) or EXPO (AMD). You switch it on once, in the BIOS. It takes about 10 minutes.",
+   "pl": "Kości pamięci startują z bezpieczną, wolną prędkością. Ta z pudełka jest zapisana w kości jako profil: XMP (Intel) albo EXPO (AMD). Włącza się go raz, w BIOS-ie. Zajmie to około 10 minut."
+  },
+  "skip": {
+   "en": "What to know first: Intel counts XMP as overclocking, and its page on XMP says so. How much you gain depends on the game. Where the graphics card sets the pace it is often little, where the processor does, more.",
+   "pl": "Co warto wiedzieć: Intel zalicza XMP do podkręcania i pisze o tym na swojej stronie. Zysk zależy od gry. Tam, gdzie tempo wyznacza karta graficzna, bywa mały, a tam, gdzie procesor, większy."
+  },
+  "guide": "xmp-expo-crashes-ram-stability",
+  "stages": [
+   {
+    "title": {
+     "en": "Before you start",
+     "pl": "Zanim zaczniesz"
+    },
+    "time": {
+     "en": "5 minutes",
+     "pl": "5 minut"
+    }
+   },
+   {
+    "title": {
+     "en": "In the BIOS",
+     "pl": "W BIOS-ie"
+    },
+    "time": {
+     "en": "5 minutes",
+     "pl": "5 minut"
+    }
+   },
+   {
+    "title": {
+     "en": "Back in Windows",
+     "pl": "Z powrotem w Windows"
+    },
+    "time": {
+     "en": "one evening",
+     "pl": "jeden wieczór"
+    }
+   }
+  ],
+  "steps": [
+   {
+    "id": "xmp.now",
+    "title": {
+     "en": "See what your memory can do",
+     "pl": "Zobacz, ile potrafi Twoja pamięć"
+    },
+    "text": {
+     "en": "The number on the sticker is what the stick was built for. If it already runs at that speed, the profile is on and there is nothing to do here.",
+     "pl": "Liczba na naklejce to prędkość, do której kość została zrobiona. Jeśli już z nią pracuje, profil jest włączony i nie masz tu nic do roboty."
+    },
+    "more": null,
+    "open": "taskmgr.exe",
+    "effect": 0,
+    "measured": null,
+    "stage": 0
+   },
+   {
+    "id": "xmp.board",
+    "title": {
+     "en": "Check if the board lets you",
+     "pl": "Sprawdź, czy płyta na to pozwala"
+    },
+    "text": {
+     "en": "Boards with the cheapest chipsets and most laptops keep the memory at the speed allowed by the processor. The manual of the board says which speeds it supports. If the switch is not in your BIOS, it is not your mistake.",
+     "pl": "Płyty z najtańszymi chipsetami i większość laptopów trzymają pamięć na prędkości dozwolonej przez procesor. Obsługiwane prędkości podaje instrukcja płyty. Jeśli takiego przełącznika nie ma w Twoim BIOS-ie, to nie Twój błąd."
+    },
+    "more": null,
+    "open": null,
+    "effect": 0,
+    "measured": null,
+    "stage": 0
+   },
+   {
+    "id": "xmp.key",
+    "title": {
+     "en": "Have the BitLocker key ready",
+     "pl": "Przygotuj klucz BitLocker"
+    },
+    "text": {
+     "en": "If the Windows disk is encrypted, a change in the BIOS can make Windows ask for the recovery key at the next start. It is usually saved in your Microsoft account, at account.microsoft.com/devices/recoverykey. Open it on your phone first.",
+     "pl": "Jeśli dysk z Windows jest zaszyfrowany, po zmianie w BIOS-ie Windows może przy starcie poprosić o klucz odzyskiwania. Zwykle jest zapisany na koncie Microsoft, pod adresem account.microsoft.com/devices/recoverykey. Otwórz go wcześniej na telefonie."
+    },
+    "more": null,
+    "open": "ms-settings:deviceencryption",
+    "effect": 0,
+    "measured": null,
+    "stage": 0
+   },
+   {
+    "id": "xmp.enter",
+    "title": {
+     "en": "Open the BIOS",
+     "pl": "Wejdź do BIOS-u"
+    },
+    "text": {
+     "en": "Save your work and restart. As soon as the screen goes dark, keep tapping the key: usually Delete on a desktop and F2 on a laptop. Too late? Let Windows start and try again, nothing happened. Take a photo of the screen before you change anything.",
+     "pl": "Zapisz pracę i uruchom komputer ponownie. Gdy tylko ekran zgaśnie, stukaj w klawisz: w komputerze stacjonarnym zwykle Delete, w laptopie F2. Nie udało się? Poczekaj, aż Windows wstanie, i spróbuj jeszcze raz, nic się nie stało. Zanim coś zmienisz, zrób zdjęcie ekranu."
+    },
+    "more": null,
+    "open": null,
+    "effect": 0,
+    "measured": null,
+    "stage": 1
+   },
+   {
+    "id": "xmp.profile",
+    "title": {
+     "en": "Choose the first profile",
+     "pl": "Wybierz pierwszy profil"
+    },
+    "text": {
+     "en": "Look on the first screen for XMP, A-XMP, D.O.C.P. or EXPO and choose Profile 1. Nothing else has to be changed: the profile sets the speed, the timings and the voltage together.",
+     "pl": "Na pierwszym ekranie znajdź XMP, A-XMP, D.O.C.P. albo EXPO i wybierz Profile 1. Niczego więcej nie trzeba zmieniać: profil sam ustawia prędkość, opóźnienia i napięcie."
+    },
+    "more": null,
+    "open": null,
+    "effect": 2,
+    "measured": null,
+    "stage": 1
+   },
+   {
+    "id": "xmp.save",
+    "title": {
+     "en": "Save and give it a few minutes",
+     "pl": "Zapisz i daj mu kilka minut"
+    },
+    "text": {
+     "en": "Press F10 and confirm. The PC may switch off and on by itself once or twice. With DDR5 the first start can show a black screen for several minutes while the memory is being trained. Do not cut the power then.",
+     "pl": "Naciśnij F10 i potwierdź. Komputer może raz albo dwa sam się wyłączyć i włączyć. Przy DDR5 pierwszy start potrafi trwać kilka minut z czarnym ekranem, bo płyta uczy się nowej pamięci. Nie odcinaj wtedy prądu."
+    },
+    "more": null,
+    "open": null,
+    "effect": 0,
+    "measured": null,
+    "stage": 1
+   },
+   {
+    "id": "xmp.confirm",
+    "title": {
+     "en": "Make sure it worked",
+     "pl": "Upewnij się, że działa"
+    },
+    "text": {
+     "en": "Open PC Workman again. This step turns green by itself when Windows reports the new speed.",
+     "pl": "Otwórz znowu PC Workmana. Ten krok sam zrobi się zielony, gdy Windows zgłosi nową prędkość."
+    },
+    "more": null,
+    "open": "taskmgr.exe",
+    "effect": 2,
+    "measured": null,
+    "stage": 2
+   },
+   {
+    "id": "xmp.test",
+    "title": {
+     "en": "Use the PC as usual for an evening",
+     "pl": "Używaj komputera przez wieczór jak zwykle"
+    },
+    "text": {
+     "en": "Play or work the way you always do. If programs start closing or Windows freezes, the profile is too fast for this set of parts. You can also let Windows test the memory: save your work and click the button.",
+     "pl": "Graj albo pracuj tak jak zawsze. Jeśli programy zaczną się zamykać albo Windows się zawiesi, profil jest za szybki dla tego zestawu części. Możesz też zlecić test pamięci Windowsowi: zapisz pracę i kliknij przycisk."
+    },
+    "more": null,
+    "open": "mdsched.exe",
+    "effect": 1,
+    "measured": null,
+    "stage": 2
+   },
+   {
+    "id": "xmp.back",
+    "title": {
+     "en": "Know the way back",
+     "pl": "Poznaj drogę powrotną"
+    },
+    "text": {
+     "en": "In the BIOS set the same switch back to Disabled or Auto. If the PC does not start at all, wait: after a few tries most boards go back to the safe speed by themselves. If not, the manual of the board shows how to clear the settings (Clear CMOS).",
+     "pl": "W BIOS-ie ustaw ten sam przełącznik z powrotem na Disabled albo Auto. Jeśli komputer w ogóle nie wstaje, poczekaj: po kilku próbach większość płyt sama wraca do bezpiecznej prędkości. Jeśli nie, instrukcja płyty pokazuje, jak wyczyścić ustawienia (Clear CMOS)."
+    },
+    "more": null,
+    "open": null,
+    "effect": 0,
+    "measured": null,
+    "stage": 2
+   }
+  ]
+ }
+}
