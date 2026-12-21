@@ -85,7 +85,7 @@
 .sh-step code { font-family: var(--font-mono); color: #c9f7df; white-space: pre; }
 
 /* release pipeline */
-.sh-flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .6rem; margin: 0; padding: 0; list-style: none; counter-reset: fl; }
+.sh-flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .6rem; margin: 0; padding: 0; list-style: none; counter-reset: fl; }
 .sh-flow li { position: relative; padding: .8rem .85rem; border-radius: 12px; background: rgba(255, 255, 255, .025); border: 1px dashed rgba(255, 255, 255, .12); font-size: .82rem; line-height: 1.45; color: var(--text-secondary); }
 .sh-flow li b { display: block; color: #fff; font-size: .9rem; margin-bottom: .15rem; }
 .sh-flow li::before { counter-increment: fl; content: "0" counter(fl); font-family: var(--font-mono); font-size: .66rem; color: var(--accent-green); letter-spacing: 1px; display: block; margin-bottom: .25rem; }

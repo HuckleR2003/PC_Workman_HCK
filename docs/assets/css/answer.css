@@ -45,3 +45,11 @@
     .tmp label.w, .tmp label.w:nth-of-type(4), .tmp label:nth-of-type(5) { grid-column: 1 / -1; order: 2; }
 }
 @media (prefers-reduced-motion: reduce) { .tmp-bar b { transition: none; } }
+
+/* the trials: on a phone the answer stands under the question */
+@media (max-width: 640px) {
+    .drills table, .drills tbody, .drills tr, .drills td { display: block; width: 100%; min-width: 0; box-sizing: border-box; }
+    .drills thead { display: none; }
+    .drills td { border: 0; padding: .15rem .2rem; }
+    .drills tr { padding: .65rem 0; border-bottom: 1px solid rgba(255, 255, 255, .1); }
+}
