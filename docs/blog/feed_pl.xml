@@ -5,9 +5,17 @@
     <link>https://pcworkman.dev/blog/index_pl.html</link>
     <description>Polskie artykuły techniczne, poradniki Windows i historie wydań PC Workmana.</description>
     <language>pl</language>
-    <lastBuildDate>Sat, 05 Dec 2026 19:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 06:00:00 GMT</lastBuildDate>
     <atom:link href="https://pcworkman.dev/blog/feed_pl.xml" rel="self" type="application/rss+xml"/>
     <item>
+    <title>Dokładnie rok temu straciłem pracę. Oto każdy 22. dzień miesiąca od tamtej pory</title>
+    <link>https://pcworkman.dev/blog/a-year-after-losing-my-job/index_pl</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/a-year-after-losing-my-job/index_pl</guid>
+    <pubDate>Tue, 22 Dec 2026 06:00:00 GMT</pubDate>
+    <description>Dwanaście dat, które wybrał kalendarz, odczytanych z commitów, changelogów i starych postów. Niektóre są puste i puste zostają.</description>
+  </item>
+
+  <item>
       <title>Z taksówki do pierwszej umowy programisty, w ostatnim miesiącu roku</title>
       <link>https://pcworkman.dev/blog/from-taxi-to-developer/index_pl.html</link>
       <guid isPermaLink="true">https://pcworkman.dev/blog/from-taxi-to-developer/index_pl.html</guid>

@@ -7,7 +7,15 @@
   <description>Three weekly series documenting the development of PC Workman, an AI-powered Windows system monitor: Monday Grind Blueprint, Wednesday Code Autopsy, Friday Shipped &amp; Scarred. By Marcin Firmuga, HCK_Labs.</description>
   <language>en</language>
   <managingEditor>firmuga.marcin.s@gmail.com (Marcin Firmuga)</managingEditor>
-  <lastBuildDate>Wed, 09 Dec 2026 12:00:00 GMT</lastBuildDate>
+  <lastBuildDate>Tue, 22 Dec 2026 06:00:00 GMT</lastBuildDate>
+  <item>
+    <title>A year ago today I lost my job. Here is the 22nd of every month since</title>
+    <link>https://pcworkman.dev/blog/a-year-after-losing-my-job/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/a-year-after-losing-my-job/</guid>
+    <pubDate>Tue, 22 Dec 2026 06:00:00 GMT</pubDate>
+    <description>Twelve dates picked by the calendar, read from commits, changelogs and old posts. Some of them are empty, and they stay empty.</description>
+  </item>
+
   <item>
     <title>From a taxi to my first developer contract, in the last month of the year</title>
     <link>https://pcworkman.dev/blog/from-taxi-to-developer/</link>
