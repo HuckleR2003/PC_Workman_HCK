@@ -23,6 +23,7 @@ dist/
 # App generated data
 data/logs/
 data/cache/
+data/recovery/
 settings/user_prefs.json
 
 # User-generated export files (created by UI actions, not source)
@@ -55,3 +56,40 @@ settings/turbo_services.json
 # AI-assistant workspace files - never ship these to the public repo
 CLAUDE.md
 .claude/
+.codex/
+local_notes/
+
+# ── PRIVATE: never leaves this machine ────────────────────────────────────────
+# Weekly build-in-public log. Written for me, published selectively by hand.
+devlog/
+# Agent/assistant instruction files
+AGENTS.md
+CLAUDE.md
+.claude/
+.codex/
+local_notes/
+
+# ── Machine-identifying or user-generated runtime state ───────────────────────
+# install_id + telemetry consent. Regenerated on first run.
+settings/network.json
+# Leaked a real user's process list once (CS2.exe, v1.7.6). Never track it.
+data/process_info/process_statistics.json
+data/process_info/processes_today.json
+data/process_info/suspicious_flags.json
+data/process_info/process_patterns.json
+data/cache/opt_receipts.json
+
+# ── Logs and databases ────────────────────────────────────────────────────────
+*.log
+errors.log
+freeze_dump.txt
+*.db
+*.db-wal
+*.db-shm
+data/logs/*.csv
+
+# ── Build leftovers ───────────────────────────────────────────────────────────
+*.spec.bak
+*.zip
+dist_release/
+dist_store/
