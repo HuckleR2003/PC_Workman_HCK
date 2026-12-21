@@ -61,6 +61,14 @@ class SplashScreen:
 
         # Create window
         self.root = tk.Tk()
+        # The first tk.Tk() of the process decides the icon Windows shows for
+        # every later window: set it here, or the taskbar shows Tk's feather
+        # (2026-12-07, utils/app_icon.py).
+        try:
+            from utils.app_icon import apply as _apply_icon
+            _apply_icon(self.root)
+        except Exception:
+            pass
         self.root.overrideredirect(True)  # No window decorations
         self.root.attributes('-topmost', True)  # Always on top
 

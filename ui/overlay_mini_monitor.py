@@ -317,14 +317,22 @@ class OverlayMiniMonitor:
         freeze_btn.bind("<Enter>", lambda e=None, b=freeze_btn: b.config(bg=_FREEZE_HOV))
         freeze_btn.bind("<Leave>", lambda e=None, b=freeze_btn: b.config(bg=_FREEZE_BG))
 
-        return {
+        # the program's card, the same as in the main window
+        info = {"exe": ""}
+        try:
+            from ui.components.process_ref import tip
+            tip([frame, left, ram_lbl, name_lbl], lambda: info["exe"])
+        except Exception:
+            pass
+        info.update({
             "frame":      frame,
             "ram_lbl":    ram_lbl,
             "name_lbl":   name_lbl,
             "kill_btn":   kill_btn,
             "freeze_btn": freeze_btn,
             "pid":        None,
-        }
+        })
+        return info
 
     # ── Expand / Collapse ─────────────────────────────────────────────────────
 
@@ -394,7 +402,7 @@ class OverlayMiniMonitor:
                     if info and info.get("name"):
                         display_name = info["name"]
 
-                row["pid"] = pid
+                row["pid"], row["exe"] = pid, p["name"]
                 row["ram_lbl"].config(text=f"{ram:4.1f}%")
                 row["name_lbl"].config(text=display_name[:14])
                 row["frame"].config(bg=_PROC_BG)
@@ -428,13 +436,10 @@ class OverlayMiniMonitor:
         Manager. A PID cannot be renamed.
         """
         try:
-            from core.protected_processes import is_protected, is_self
-            if is_self(pid):
-                return True
-            p = psutil.Process(pid)
-            return is_protected(p.name(), p.exe() if hasattr(p, "exe") else "")
+            from core.protected_processes import is_self, may_touch
+            return is_self(pid) or not may_touch(pid)
         except Exception:
-            return False
+            return True             # no guard, no killing
 
     def _kill_process(self, pid: int, row: dict):
         if not psutil or not pid:
@@ -442,6 +447,17 @@ class OverlayMiniMonitor:
         if self._is_anticheat(pid):
             row["frame"].config(bg="#1a0f00")   # anti-cheat: refuse, flash amber
             return
+        # Ending a program loses its unsaved work, and the rows move every
+        # second: the first click asks, the second one within 3 s on the same
+        # program does it (2026-12-12).
+        now = time.time()
+        asked, until = row.get("kill_asked", (None, 0.0))
+        if asked != pid or now > until:
+            row["kill_asked"] = (pid, now + 3.0)
+            row["kill_btn"].config(text="SURE?")
+            self.root.after(3000, lambda: row["kill_btn"].config(text="KILL"))
+            return
+        row["kill_asked"] = (None, 0.0)
         try:
             psutil.Process(pid).kill()
             row["frame"].config(bg="#3b0000")
@@ -456,14 +472,21 @@ class OverlayMiniMonitor:
             row["frame"].config(bg="#1a0f00")
             return
         try:
-            proc   = psutil.Process(pid)
-            status = proc.status()
-            if status == psutil.STATUS_STOPPED:
+            # Through the hibernation manager (2026-12-12): it writes the pause
+            # down first, leaves an app in use alone and wakes it on exit. The
+            # overlay used to pause on its own and nobody remembered.
+            from core.hibernation_manager import hibernation_manager as hib
+            proc = psutil.Process(pid)
+            if hib.is_sleeping(pid):
+                hib.wake_app(pid)
+                row["freeze_btn"].config(fg=_FREEZE_FG, bg=_FREEZE_BG)
+            elif proc.status() == psutil.STATUS_STOPPED:
                 proc.resume()
                 row["freeze_btn"].config(fg=_FREEZE_FG, bg=_FREEZE_BG)
-            else:
-                proc.suspend()
+            elif hib.sleep_app(pid, proc.name(), "", "freeze"):
                 row["freeze_btn"].config(fg="#fbbf24", bg="#2d2200")
+            else:
+                row["frame"].config(bg="#1a0f00")      # in use or refused
         except (psutil.NoSuchProcess, psutil.AccessDenied) as exc:
             print(f"[Overlay] freeze {pid}: {exc}")
 
