@@ -31,6 +31,8 @@ if screen != "-":
     tk.Misc.winfo_screenwidth = lambda self: w
     tk.Misc.winfo_screenheight = lambda self: h
 warnings.simplefilter("ignore")
+sys.path.insert(0, os.path.join(os.getcwd(), "tests"))
+import test_000_main_thread_gc            # every file runs alone, so the guard is loaded for each of them
 suite = unittest.defaultTestLoader.discover("tests", pattern=pattern)
 r = unittest.TextTestRunner(verbosity=1, stream=sys.stderr, warnings="ignore").run(suite)
 print("@@", r.testsRun, len(r.failures) + len(r.errors) + len(r.unexpectedSuccesses), len(r.skipped), flush=True)

@@ -126,11 +126,10 @@ class TestStageAndApply(unittest.TestCase):
             di.cancel_pending()
 
     def test_relaunch_waits_for_this_copy_to_close(self):
-        from core.data_import import relaunch_command
-        cmd = relaunch_command(3)
-        self.assertEqual(cmd[:2], ["cmd", "/c"])
-        self.assertIn("ping -n 4 127.0.0.1", cmd[2])
-        self.assertIn("start", cmd[2])
+        from utils.win_tools import restart_command
+        cmd = restart_command()
+        self.assertEqual(cmd[-2:], ["--after", str(os.getpid())])
+        self.assertNotIn("cmd", [c.lower() for c in cmd])          # no shell in between
 
 
 class TestCleanupProgress(unittest.TestCase):

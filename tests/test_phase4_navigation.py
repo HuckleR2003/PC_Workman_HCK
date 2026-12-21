@@ -51,7 +51,13 @@ class TestSplitItems(_WindowCase):
         try:
             sb._handle_item_click("monitoring_alerts")
             self.assertEqual(calls, [("monitoring_alerts", None)])
+            # the name does not touch the list (2026-12-18, Marcin's note)
+            self.assertNotIn("monitoring_alerts", sb.expanded_categories)
+            calls.clear()
+            sb._toggle_category("monitoring_alerts")
             self.assertIn("monitoring_alerts", sb.expanded_categories)
+            sb._handle_item_click("dashboard")
+            self.assertIn("monitoring_alerts", sb.expanded_categories, "another page leaves the list alone")
             calls.clear()
             sb._toggle_category("monitoring_alerts")
             self.assertNotIn("monitoring_alerts", sb.expanded_categories)
@@ -76,9 +82,10 @@ class TestSplitItems(_WindowCase):
         sb.set_back("Wróć: Mój PC", lambda: None)
         sb._auto_hide = True
         sb._collapse_sidebar()
-        self.assertEqual(sb._back_lbl.cget("text"), "←")
+        self._pump(0.3)
+        self.assertTrue(sb._is_rail, "only the arrow is drawn")
         sb._expand_sidebar()
-        self.assertIn("Mój PC", sb._back_lbl.cget("text"))
+        self.assertIn("Mój PC", sb._back_row.label)
         sb._auto_hide = False
 
 
@@ -86,6 +93,7 @@ class TestOptimizationCenter(_WindowCase):
 
     def test_banner_groups_and_labels(self):
         import tkinter as tk
+        from ui.components.soft_tile import PillButton
         from utils import i18n
         old = i18n.get_lang()
         i18n.set_lang("pl")
@@ -99,12 +107,14 @@ class TestOptimizationCenter(_WindowCase):
                 for c in w.winfo_children():
                     if isinstance(c, tk.Label):
                         texts.append(str(c.cget("text")))
+                    elif isinstance(c, PillButton):
+                        texts.append(c.text)
                     walk(c)
             walk(self.win.content_area)
             for group in ("PAMIĘĆ", "PROCESOR I ZASILANIE", "USŁUGI I START", "DOWODY I PORADY"):
                 self.assertIn(group, texts)
-            self.assertIn("OCZYŚĆ RAM", texts)
-            self.assertNotIn("ACTIVATE", texts)
+            self.assertIn("Oczyść RAM", texts)
+            self.assertNotIn("Turn on", texts)
             self.assertFalse(any("active" == t.split()[-1] for t in texts if t.strip()),
                              "the typed-in '2 / 16 active' counter is gone")
             # 2026-11-22: three tight buttons (Marcin's request)

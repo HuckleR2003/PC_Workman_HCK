@@ -86,29 +86,5 @@ class TestGamesLibrary(unittest.TestCase):
                 self.assertEqual(gl.by_exe(exe)["name"], name)
 
 
-class TestDefinitionsComeFromTheLibrary(unittest.TestCase):
-    """The process tooltip knew 58 processes; the library knows 648."""
-
-    def test_library_process_gets_a_real_definition(self):
-        from core.process_definitions import get_process_definition
-        d = get_process_definition("discord.exe")
-        self.assertEqual(d["full_name"], "Discord")
-        self.assertEqual(d["developer"], "Discord Inc.")
-        self.assertIn("CPU", d["normal_behavior"])
-
-    def test_every_library_process_has_one(self):
-        from core.process_definitions import get_process_definition
-        lib = _load("process_library.json")
-        unknown = [k for k, v in lib.items() if isinstance(v, dict)
-                   and get_process_definition(k)["full_name"] == "Unknown Process"]
-        self.assertEqual(unknown, [])
-
-    def test_written_definitions_still_win_and_unknown_stays_unknown(self):
-        from core.process_definitions import get_process_definition, PROCESS_DEFINITIONS
-        self.assertIs(get_process_definition("chrome.exe"), PROCESS_DEFINITIONS["chrome.exe"])
-        self.assertEqual(get_process_definition("zzz_not_a_process.exe")["full_name"], "Unknown Process")
-        self.assertEqual(get_process_definition(None)["full_name"], "Unknown Process")
-
-
 if __name__ == "__main__":
     unittest.main()

@@ -116,7 +116,7 @@ class TestProcessRef(unittest.TestCase):
         self.assertTrue(lines)
         self.assertNotEqual(title, "")
         _, lines = card_lines("definitely-not-a-real-process-xyz.exe")
-        self.assertTrue(any("bazie" in l or "library" in l for l in lines))
+        self.assertTrue(any("bazie" in text or "library" in text for text, _col in lines))
 
     def test_rows_in_activity_memory_point_at_processes(self):
         src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -212,6 +212,19 @@ class TestHeroBanner(unittest.TestCase):
             self.assertEqual(len(holder.winfo_children()), 3)
         finally:
             root.destroy()
+
+
+class TestNumpyReservesLittle(unittest.TestCase):
+
+    def test_one_buffer_before_anything_loads_numpy(self):
+        """2026-12-19: one line in startup.py saves about 350 MB of reserved memory."""
+        import os
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(root, "startup.py"), encoding="utf-8") as f:
+            src = f.read()
+        at = src.index('os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")')
+        self.assertLess(at, src.index("from core.simulation import"))
+        self.assertLess(at, src.index("from utils.win_tools import"))
 
 
 if __name__ == "__main__":

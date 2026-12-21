@@ -131,5 +131,28 @@ class TestTwoPagesDoNotShareTabs(_TkTabTest):
         self.yp._open_gaming_configurator(win)
 
 
+
+class TestVirtualMemoryTile(unittest.TestCase):
+
+    def test_one_click_opens_the_windows_screen(self):
+        from ui.components import slowdown_panel as sp
+        opened = []
+        self.assertTrue(sp.open_pagefile_settings(opened.append))
+        self.assertIn("systempropertiesperformance.exe", opened[0].lower())
+        import tkinter as tk
+        try:
+            root = tk.Tk()
+        except tk.TclError:
+            self.skipTest("no display")
+        try:
+            hits = []
+            f = sp._tile(root, "PF", "8 GB", "auto", cmd=lambda: hits.append(1), more="open")
+            root.update()
+            f.winfo_children()[1].event_generate("<Button-1>")
+            self.assertEqual(hits, [1])
+        finally:
+            root.destroy()
+
+
 if __name__ == "__main__":
     unittest.main()

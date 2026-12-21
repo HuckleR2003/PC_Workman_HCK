@@ -14,6 +14,7 @@ Six hours of real use with hck_GPT journals switched on showed:
 import os
 import time
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -48,7 +49,8 @@ class TestChatDoesNotFreezeTheWindow(unittest.TestCase):
         eng._ollama = Slow()
         eng._available = None
         t = time.time()
-        self.assertFalse(eng._check_available())
+        with mock.patch.object(he, "engine_choice", return_value="ollama"):
+            self.assertFalse(eng._check_available())
         self.assertLess(time.time() - t, 0.2, "the answer waited for the probe")
 
 
@@ -156,7 +158,8 @@ class TestHonestAnswers(unittest.TestCase):
         from hck_gpt.responses.r_hardware import HardwareResponses as H
         self.assertTrue(H._multiplier_locked("12th Gen Intel(R) Core(TM) i5-12400F"))
         self.assertFalse(H._multiplier_locked("Intel Core i5-12600K"))
-        self.assertFalse(H._multiplier_locked("AMD Ryzen 7 5800X3D"))
+        self.assertFalse(H._multiplier_locked("AMD Ryzen 7 5800X"))
+        self.assertTrue(H._multiplier_locked("AMD Ryzen 7 5800X3D 8-Core Processor"))    # locked until the 9000 series
         self.assertIsNone(H._multiplier_locked("Unknown CPU"))
 
     def test_proactive_language_is_not_set_by_one_message(self):

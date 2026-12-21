@@ -227,7 +227,7 @@ class TestComponents(unittest.TestCase):
             run.return_value = mock.Mock(returncode=0)
             r = cleanup.clean_components()
         cmd = run.call_args.args[0]
-        self.assertEqual(cmd, ["dism.exe", "/Online", "/Cleanup-Image", "/StartComponentCleanup"])
+        self.assertEqual([os.path.basename(cmd[0]).lower()] + cmd[1:], ["dism.exe", "/Online", "/Cleanup-Image", "/StartComponentCleanup"])
         self.assertNotIn("/ResetBase", " ".join(cmd))
         self.assertTrue(r["ok"])
 
@@ -239,7 +239,7 @@ class TestTipsAndGpt(_Tmp):
         tips = speed_tips([], "pl", "C:", 40, {"per_day": -3 * GB, "days": 14})
         self.assertTrue(any("ubywa średnio 3,0 GB dziennie od 14 dni" in t for t, _a in tips))
         quiet = speed_tips([], "pl", "C:", 40, {"per_day": -0.1 * GB, "days": 14})
-        self.assertEqual(len(quiet), 3)
+        self.assertEqual(len(quiet), 4)          # the general ones, with the disk guide
 
     def test_gpt_tells_the_trend_and_the_biggest_folders(self):
         from hck_gpt.responses.r_everyday import EverydayResponses

@@ -57,6 +57,40 @@ class TestPrefsIO(unittest.TestCase):
         self.assertFalse(save_json(bad, {"a": 1}))      # must not raise
 
 
+class TestNeverMissing(unittest.TestCase):
+    """The file itself is there at every moment of a save (2026-12-12)."""
+
+    def setUp(self):
+        import tempfile
+        from utils import prefs_io
+        self.io = prefs_io
+        self.dir = tempfile.mkdtemp()
+        self.path = os.path.join(self.dir, "state.json")
+        self.assertTrue(prefs_io.save_json(self.path, {"n": 1}))
+
+    def test_power_cut_at_any_step_leaves_the_old_file(self):
+        from unittest import mock
+        real, seen = os.replace, []
+
+        def cut(a, b):
+            seen.append(self.io._read(self.path))          # readable before every swap
+            if os.path.normcase(b) == os.path.normcase(self.path):
+                raise OSError("the lights went out")
+            return real(a, b)
+        with mock.patch.object(self.io.os, "replace", side_effect=cut):
+            self.assertFalse(self.io.save_json(self.path, {"n": 2}))
+        self.assertEqual(seen, [{"n": 1}, {"n": 1}])
+        self.assertEqual(self.io.load_json(self.path), {"n": 1})
+        self.assertEqual(sorted(os.listdir(self.dir)), ["state.json", "state.json.bak"])
+
+    def test_a_file_held_for_a_moment_is_still_saved(self):
+        import threading
+        f = open(self.path, encoding="utf-8")              # no one may replace it now
+        threading.Timer(0.15, f.close).start()
+        self.assertTrue(self.io.save_json(self.path, {"n": 3}))
+        self.assertEqual(self.io.load_json(self.path), {"n": 3})
+
+
 class TestWinActive(unittest.TestCase):
 
     def test_foreground_pid_returns_int(self):

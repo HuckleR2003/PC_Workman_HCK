@@ -69,7 +69,12 @@ class TestNoInventedFanData(unittest.TestCase):
         src = _read("ui", "components", "fan_dashboard.py")
         self.assertNotIn("This is now the active fan plan", src)
         self.assertIn("fan_control.apply_saved", src)
-        self.assertIn("fan_control.plan_note", src)
+        # the standing note lives on the card under the curve (2026-12-19)
+        self.assertIn("TrialCard", src)
+        self.assertIn("fan_control.plan_note", _read("ui", "components", "fan_trial_card.py"))
+        import json
+        for lang, words in (("pl", "nie zmienia obrotów"), ("en", "does not change")):
+            self.assertIn(words, json.loads(_read("locales", lang + ".json"))["fan_control"]["plan_note"])
 
 
 class TestFanSensors(unittest.TestCase):

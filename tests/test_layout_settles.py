@@ -15,7 +15,20 @@ import tkinter as tk
 import unittest
 
 PAGES = [("services_manager", None), ("startup_manager", None),
-         ("optimization", None), ("dashboard", None)]
+         ("optimization", None), ("dashboard", None), ("overclock", None)]
+
+
+def _texts(root):
+    """{widget: its text}: a label whose text changed may change its width."""
+    out, todo = {}, [root]
+    while todo:
+        w = todo.pop()
+        todo += w.winfo_children()
+        try:
+            out[str(w)] = str(w.cget("text"))
+        except tk.TclError:
+            pass
+    return out
 
 
 def _geometry(root):
@@ -25,8 +38,10 @@ def _geometry(root):
         w = stack.pop()
         try:
             if w.winfo_ismapped():
+                # a bar placed inside its track: its width IS the live value
+                bar = w.winfo_manager() == "place" and w.winfo_height() <= 20
                 out[str(w)] = (w.winfo_x(), w.winfo_y(),
-                               w.winfo_width(), w.winfo_height())
+                               0 if bar else w.winfo_width(), w.winfo_height())
             stack.extend(w.winfo_children())
         except tk.TclError:
             pass
@@ -88,10 +103,11 @@ class TestLayoutSettles(unittest.TestCase):
                 if cur == prev:
                     break
                 prev = cur
-            before = _geometry(content)
+            before, said = _geometry(content), _texts(content)
             self._pump(1.0)
-            after = _geometry(content)
-            changed = [k for k in before if k in after and before[k] != after[k]]
+            after, says = _geometry(content), _texts(content)
+            changed = [k for k in before if k in after and before[k] != after[k]
+                       and said.get(k) == says.get(k)]
             # live values (bars, sparklines, counters) may change their own
             # canvas content but not the layout; allow a couple of widgets
             # whose text is a live number

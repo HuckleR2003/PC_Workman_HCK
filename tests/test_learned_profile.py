@@ -9,6 +9,7 @@ import tkinter as tk
 import unittest
 from datetime import datetime, timedelta
 
+import hck_gpt.process_library  # noqa: F401  loaded before any thread, as in the app
 from core import learned_profile as lp
 
 H = 3600.0
@@ -303,24 +304,21 @@ class TestLearnPanel(unittest.TestCase):
         s.update(anomalies=40)
         self.assertNotIn(ma.CRIT_C, [c for _t, c in s.segments()])
 
-    def test_charts_hover_and_click(self):
-        from ui.pages import monitoring_learn as ml
+    def test_tiles_light_up_and_lead_on(self):
+        from ui.pages.monitoring_deck import TILE, Tiles
         opened = []
-
-        class App:
-            def open_activity_memory(self, c):
-                opened.append(c)
         f = tk.Frame(self.root)
         f.pack(fill="both", expand=True)
-        ml.mini_charts(f, {"cpu": [10, None, 30], "ram": [], "gpu": [50, 60, 70]}, App())
+        tiles = Tiles(f, 4, {0: lambda: opened.append("cpu")})
         self.root.update()
-        boxes = f.winfo_children()
-        self.assertEqual(len(boxes), 3)
-        boxes[0].event_generate("<Enter>")
-        self.root.update()
-        self.assertEqual(boxes[0].cget("highlightbackground"), "#3b82f6")
-        boxes[2].event_generate("<Button-1>")
-        self.assertEqual(opened, ["gpu"])
+        plate = tiles.cells[0][0].master
+        plate.event_generate("<Enter>")
+        self.assertNotEqual(str(plate.cget("bg")), TILE)
+        plate.event_generate("<Leave>")
+        self.assertEqual(str(plate.cget("bg")), TILE)
+        plate.event_generate("<Button-1>")
+        tiles.cells[3][0].master.event_generate("<Button-1>")
+        self.assertEqual(opened, ["cpu"])
         f.destroy()
 
     def test_ranking_most_played_first(self):

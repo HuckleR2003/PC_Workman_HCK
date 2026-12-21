@@ -111,8 +111,8 @@ class TestPowerPlanGoesBack(unittest.TestCase):
 
     def test_original_plan_is_written_to_disk_and_recovered(self):
         import core.auto_optimizer as ao
-        self.assertIn("_state_update(tpp_original=",
-                      inspect.getsource(ao.AutoOptimizer.tpp_activate))
+        src = inspect.getsource(ao.AutoOptimizer.tpp_activate)
+        self.assertLess(src.index("journal.begin("), src.index("_pp_set(target)"))
         self.assertIn("_tpp_recover",
                       inspect.getsource(ao.AutoOptimizer._loop))
 
@@ -191,6 +191,9 @@ class TestMasterSwitchIsHonest(unittest.TestCase):
         fake_hib.apply_turbo_behaviors.assert_not_called()
 
 
+from core import change_journal as journal
+
+
 class TestHibernationWakesWhatItSleeps(unittest.TestCase):
     """Runs against a real, harmless child process (ping to localhost)."""
 
@@ -233,11 +236,11 @@ class TestHibernationWakesWhatItSleeps(unittest.TestCase):
         self.proc.nice(psutil.ABOVE_NORMAL_PRIORITY_CLASS)
         self.assertTrue(self.H.sleep_app(self.child.pid, self.name, "", "low"))
         self.assertEqual(self.proc.nice(), psutil.IDLE_PRIORITY_CLASS)
-        self.assertTrue(os.path.exists(self.path), "nothing written to disk")
+        self.assertTrue(journal.entries("process", target=self.child.pid), "nothing written to disk")
         self.assertTrue(self.H.wake_app(self.child.pid))
         self.assertEqual(self.proc.nice(), psutil.ABOVE_NORMAL_PRIORITY_CLASS,
                          "wake forced 'normal' instead of the old priority")
-        self.assertFalse(os.path.exists(self.path))
+        self.assertFalse(journal.entries("process", target=self.child.pid))
 
     def test_frozen_app_is_recovered_after_a_crash(self):
         self.assertTrue(self.H.sleep_app(self.child.pid, self.name, "",
@@ -249,7 +252,7 @@ class TestHibernationWakesWhatItSleeps(unittest.TestCase):
         self.assertEqual(self.H.recover_orphans(), 1)
         self.assertNotEqual(self.proc.status(), psutil.STATUS_STOPPED,
                             "still frozen after recovery")
-        self.assertFalse(os.path.exists(self.path))
+        self.assertFalse(journal.entries("process", target=self.child.pid))
 
     def test_recovery_never_touches_a_recycled_pid(self):
         with open(self.path, "w", encoding="utf-8") as f:

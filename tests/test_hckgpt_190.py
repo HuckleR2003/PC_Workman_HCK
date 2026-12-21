@@ -146,7 +146,7 @@ class TestConversation(unittest.TestCase):
         first = " ".join(h.process_message("Chce pograć w cs2 ale mam lagi", ui_lang="pl"))
         self.assertIn("CS2", first)
         follow = " ".join(h.process_message("Czy mój komputer sobie z tym radzi?", ui_lang="pl"))
-        self.assertIn("CS2", follow)
+        self.assertIn("Counter-Strike 2", follow)
 
 
 class TestObservationNote(unittest.TestCase):
@@ -154,10 +154,13 @@ class TestObservationNote(unittest.TestCase):
     def test_record_compare_and_note_stay_in_the_test_folder(self):
         from core import observation as o
         self.assertTrue(os.environ.get("PCW_APP_DIR"))
-        o.start("a"); time.sleep(3.2)
-        a = o.stop()
-        o.start("b"); time.sleep(3.2)
-        b = o.stop()
+        def record(label):                 # a busy PC takes samples more slowly
+            o.start(label)
+            end = time.time() + 30
+            while len(o._state["samples"]) < 4 and time.time() < end:
+                time.sleep(0.1)
+            return o.stop()
+        a, b = record("a"), record("b")
         self.assertFalse(a.get("too_short"))
         self.assertIn("verdict", b["compare"])
         self.assertTrue(b["note_path"].startswith(os.environ["PCW_APP_DIR"]),
@@ -269,6 +272,12 @@ FIFTH_TEST = {
     "co to librehardware?": "lhm_help",
     "czy librehardwaremonitor jest konieczny?": "lhm_help",
     "a da się podkręcić kartę graficzna?": "gpu_overclock",
+    "how to overclock my graphics card": "gpu_overclock",
+    "can i overclock my cpu": "overclock_check",
+    "czy mój procesor jest odblokowany": "overclock_check",
+    "jak zrobić undervolt karty": "undervolt",
+    "how to undervolt my graphics card": "undervolt",
+    "czy undervolt jest bezpieczny": "knowledge",
     "czy mam jakies bledy?": "error_help",
     "co odinstalowac?": "stale_apps",
     "co usunac?": "free_space",
@@ -335,8 +344,7 @@ class TestFifthLongTest(unittest.TestCase):
         self.assertFalse(any("niskich/średnich" in l for l in out))
 
     def test_update_dialog_shows_the_real_version(self):
-        src = open(os.path.join(ROOT, "ui", "windows", "main_window_expanded.py"), encoding="utf-8").read()
-        body = src[src.index("def _show_update_dialog"):src.index("# ========== STARTUP")]
+        body = open(os.path.join(ROOT, "ui", "components", "update_window.py"), encoding="utf-8").read()
         self.assertNotIn("1.7.1", body)
         self.assertIn("APP_VERSION", body)
         self.assertIn("ms-windows-store://pdp/?ProductId=", body)

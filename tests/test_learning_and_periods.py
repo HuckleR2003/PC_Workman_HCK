@@ -14,6 +14,7 @@ import sqlite3
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 from hck_stats_engine.db_manager import db_manager
 
@@ -222,7 +223,10 @@ class TestMachineType(unittest.TestCase):
         self.assertIn("stacjonarny", out[0])
         self.assertEqual(machine_type.get(), "desktop")
         h.process_message("mam laptopa", ui_lang="pl")
-        self.assertEqual(machine_type.get(), "laptop")
+        with mock.patch.object(machine_type, "built_as_desktop", lambda: False):
+            self.assertEqual(machine_type.get(), "laptop")
+        with mock.patch.object(machine_type, "built_as_desktop", lambda: True):
+            self.assertEqual(machine_type.get(), "desktop")     # a tower does not become a laptop
 
 
 if __name__ == "__main__":

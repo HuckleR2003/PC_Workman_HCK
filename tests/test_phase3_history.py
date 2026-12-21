@@ -76,14 +76,22 @@ class TestZoom(_WindowCase):
 
 class TestHardwareTab(_WindowCase):
 
-    def test_three_charts_one_axis(self):
+    def test_one_chart_with_lines_to_tick(self):
         win = self.win
         win.open_activity_memory("hardware")
         self._pump(1.5)
         p = win._activity_page
         self.assertTrue(p.hw)
-        self.assertEqual(list(p.charts), ["cpu", "ram", "gpu"])
-        self.assertTrue(all(c.fixed_pr == 48 for c in p.charts.values()))
+        self.assertEqual(list(p.picker.boxes), ["cpu", "ram", "gpu"])
+        on = list(p.picker.on)
+        p.picker.toggle("ram")
+        self.assertNotEqual(p.picker.on, on)
+        p.picker.toggle("ram")
+        self.assertEqual(sorted(p.picker.on), sorted(on))
+        for key in on[:-1]:
+            p.picker.toggle(key)
+        p.picker.toggle(p.picker.on[0])
+        self.assertEqual(len(p.picker.on), 1, "one line always stays")
         self.assertIn("cpu", p.tiles)
         self.assertIn("gpu_t", p.tiles)
 
@@ -102,19 +110,22 @@ class TestHardwareTab(_WindowCase):
 
 class TestMonitoringLinks(_WindowCase):
 
-    def test_temperature_header_opens_hardware(self):
+    def test_full_time_travel_opens_hardware(self):
         import tkinter as tk
         win = self.win
         win._handle_sidebar_navigation("monitoring_alerts")
-        self._pump(1.5)
         found = []
 
         def walk(w):
             for c in w.winfo_children():
-                if isinstance(c, tk.Label) and "TEMPERATURE MONITOR" in str(c.cget("text")):
+                if isinstance(c, tk.Label) and "Full time travel" in str(c.cget("text")):
                     found.append(c)
                 walk(c)
-        walk(win.content_area)
+        # the page is built in pieces: a busy PC needs longer than an idle one
+        end = time.time() + 10
+        while not found and time.time() < end:
+            self._pump(0.5)
+            walk(win.content_area)
         self.assertTrue(found)
         self.assertEqual(str(found[0].cget("cursor")), "hand2")
         found[0].event_generate("<Button-1>")

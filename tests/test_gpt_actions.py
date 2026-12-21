@@ -192,6 +192,13 @@ class ChatTest(unittest.TestCase):
             root.destroy()
 
 
+def _texts(w):
+    out = [str(w.cget("text"))] if w.winfo_class() == "Label" else []
+    for c in w.winfo_children():
+        out += _texts(c)
+    return out
+
+
 class CardTest(unittest.TestCase):
     def test_card_and_changes_window_build(self):
         import tkinter as tk
@@ -218,8 +225,28 @@ class CardTest(unittest.TestCase):
                     root.update()
                     time.sleep(0.02)
                 self.assertEqual(c.rec["status"], "applied")
+
+                def until(cond, sec=3):
+                    stop = time.time() + sec
+                    while time.time() < stop and not cond():
+                        root.update()
+                        time.sleep(0.02)
+                    return cond()
+
+                # UNDO on the card works beside the window and says what it did
+                def undone(rid):
+                    return next(a for a in ga.history() if a["id"] == rid)["status"] == "undone"
+                c._undo()
+                self.assertTrue(until(lambda: undone(c.rec["id"])))
+                self.assertTrue(until(lambda: any("Undone" in t or "Cofnięte" in t for t in _texts(c.body))))
+                # the same from the list of changes
+                rec = ga.apply(ga.propose("startup", "opera"))
+                self.assertEqual(rec["status"], "applied")
                 w = changes_window.open_changes(root, "gpt")
                 root.update()
+                w._undo(rec["id"])
+                self.assertTrue(until(lambda: undone(rec["id"])))
+                until(lambda: False, 0.3)
                 w.show("startup")
                 end = time.time() + 2
                 while time.time() < end:

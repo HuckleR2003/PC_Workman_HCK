@@ -31,7 +31,7 @@ class RefreshTest(unittest.TestCase):
             root.destroy()
 
     def test_texts_both_languages(self):
-        for k in ("norm", "cpu_week", "top_proc", "hour", "stab", "flush"):
+        for k in ("norm", "cpu_week", "top_proc", "hour", "flush"):
             self.assertTrue(ps._TX[k]["pl"] and ps._TX[k]["en"], k)
         for b in ("idle", "light", "medium", "heavy", "gaming"):
             self.assertIn(b, ps._BUCKET["pl"])

@@ -169,7 +169,8 @@ class TestEngine(_Sandbox):
         with mock.patch("subprocess.run") as run:
             run.return_value = mock.Mock(returncode=0)
             self.assertTrue(cleanup.flush_dns())
-        self.assertEqual(run.call_args.args[0], ["ipconfig", "/flushdns"])
+        cmd = run.call_args.args[0]
+        self.assertEqual([os.path.basename(cmd[0]).lower()] + cmd[1:], ["ipconfig.exe", "/flushdns"])
 
 
 class TestTipsAndGpt(_Sandbox):
@@ -189,12 +190,12 @@ class TestTipsAndGpt(_Sandbox):
         self.assertIn("Pliki tymczasowe zajmują 9,0 GB", text)
         self.assertIn("Zamknij Edge", text)
         pages = [a[1] for _t, a in tips if a]
-        self.assertEqual(pages, ["startup_manager", "services_manager", "optimization"])
+        self.assertEqual(pages, ["step_guides", "startup_manager", "services_manager", "optimization"])
 
     def test_tips_stay_quiet_on_a_clean_pc(self):
         from ui.pages.cleanup_page import speed_tips
         tips = speed_tips([self._cat("user_temp", 10)], "en", "C:", 60)
-        self.assertEqual(len(tips), 3)          # only the three general ones
+        self.assertEqual(len(tips), 4)          # only the four general ones
 
     def test_gpt_free_space_mentions_the_last_scan(self):
         from hck_gpt.responses.r_everyday import EverydayResponses

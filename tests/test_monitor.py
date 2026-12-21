@@ -21,6 +21,13 @@ def _make_mock_process(pid, name, cpu, rss_bytes):
 
 class TestMonitorSnapshot(unittest.TestCase):
 
+    def setUp(self):
+        # these tests feed processes through psutil, the way back when Windows'
+        # own table cannot be read (utils/process_table.py)
+        p = patch('utils.process_table.read', return_value=None)
+        p.start()
+        self.addCleanup(p.stop)
+
     def _get_monitor(self):
         from core.monitor import Monitor
         return Monitor()
@@ -159,7 +166,7 @@ class TestMonitorSnapshot(unittest.TestCase):
 
         m = self._get_monitor()
         m.start_background_collection(interval=0.05)
-        # one reading asks nvidia-smi, which can take a second
+        # one reading asks nvidia-smi, which takes a second while a game runs
         end = time.time() + 10
         while m._cached_snapshot is None and time.time() < end:
             time.sleep(0.05)

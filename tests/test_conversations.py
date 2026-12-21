@@ -145,7 +145,9 @@ class TestOptimizationGuide(unittest.TestCase):
 
         stop = h.process_message("przerwij", ui_lang="pl")
         self.assertIn("bez wprowadzania zmian", stop[0])
-        self.assertIn("Co potrafisz?", [c[0] for c in h.suggestions()])
+        after = [c[0] for c in h.suggestions()]
+        self.assertTrue(after)                       # the next questions, no guide buttons
+        self.assertNotIn("DALEJ", after)
 
     def test_next_without_a_guide(self):
         out = self.h.process_message("dalej", ui_lang="pl")

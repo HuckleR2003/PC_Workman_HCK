@@ -25,10 +25,11 @@ class TestLibrary(unittest.TestCase):
 
     def test_size_and_schema(self):
         self.assertGreaterEqual(len(self.pl.processes), 640)
-        need = {"name", "vendor", "category", "description", "power_usage", "safety",
+        need = {"name", "vendor", "category", "description", "description_pl", "power_usage", "safety",
                 "typical_cpu", "typical_ram"}
         for k, v in self.pl.processes.items():
-            self.assertEqual(set(v), need, k)
+            # "source" and "package": where a name added in 2.0.0 comes from
+            self.assertEqual(set(v) - {"source", "package"}, need, k)
             self.assertEqual(k, k.lower(), k)
 
     def test_found_by_the_names_the_program_shows(self):
@@ -69,8 +70,9 @@ class TestMyPcTiles(unittest.TestCase):
         import os
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         src = open(os.path.join(root, "ui", "components", "yourpc_page.py"), encoding="utf-8").read()
-        self.assertIn('_t("my_pc.process_center")', src)
-        self.assertIn('_open_extra(self, "turbo_boost")', src)
+        self.assertIn('self.open_process_center()', src)
+        from ui.components.mypc_home import TILES           # My PC's Centre since 2026-12-19
+        self.assertTrue({"process_center", "turbo_boost"} <= {t[0] for t in TILES})
         from utils import i18n
         for lang in ("pl", "en"):
             i18n.set_lang(lang)

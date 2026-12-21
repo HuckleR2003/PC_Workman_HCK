@@ -87,8 +87,10 @@ class TestSuspenderLeavesNothingFrozen(unittest.TestCase):
     def test_state_is_persisted_and_restored_on_exit(self):
         import core.turbo_manager as tm
         S = tm.TurboProcessSuspender
-        self.assertIn("_persist", inspect.getsource(S._suspend))
-        self.assertIn("_persist", inspect.getsource(S.resume))
+        src = inspect.getsource(S._suspend)        # on disk BEFORE the change
+        self.assertLess(src.index("journal.begin"), src.index("proc.suspend()"))
+        self.assertLess(src.index("journal.begin"), src.index("proc.nice(psutil.IDLE"))
+        self.assertIn("journal.close", inspect.getsource(S.resume))
         self.assertIn("atexit", inspect.getsource(S.__init__))
         self.assertIn("_recover_orphans", inspect.getsource(S.__init__))
 

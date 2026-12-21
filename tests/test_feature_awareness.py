@@ -124,9 +124,9 @@ class TestFeatureAwareness(unittest.TestCase):
     def test_nav_callbacks_registered_for_all_markers(self):
         src = _read("ui", "windows", "main_window_expanded.py")
         for name in ("Optimization", "Startup Manager", "Services Manager",
-                     "Upgrade Readiness", "Stability Tests", "Overclock",
+                     "Upgrade Readiness", "Stability Tests", "Benchmark", "Overclock",
                      "Dashboard", "My PC", "Components", "Monitoring",
-                     "Fan Control", "Settings", "Statistics"):
+                     "Fan Control", "Settings", "Statistics", "Driver Center"):
             self.assertTrue(
                 re.search(r'register_nav_callback\(\s*"%s"' % re.escape(name), src),
                 f"nav callback {name!r} not registered")
@@ -152,8 +152,9 @@ class TestOptimizationTilesResearchPass(unittest.TestCase):
             self.assertIn(title, self.src, f"missing tile: {title}")
 
     def test_soon_tiles_render_slim(self):
-        """2026-07 redesign: SOON rows are quiet full-width strips."""
-        self.assertIn('"slim": not ready', self.src)
+        """2026-12-18: what is not ready is one quiet line until it is opened."""
+        self.assertIn("def _build_soon_row", self.src)
+        self.assertIn("_soon(False)", self.src)
         self.assertIn("COMING NEXT", self.src)
 
     def test_registry_junk_cleaner_removed(self):
@@ -161,7 +162,7 @@ class TestOptimizationTilesResearchPass(unittest.TestCase):
                          "registry snake oil must stay removed")
 
     def test_throttle_tile_opens_overclock(self):
-        self.assertIn('_NAV["cb"]("overclock")', self.src,
+        self.assertIn('_TILE_PAGE = {"cpu_throttle": "overclock"', self.src,
                       "Thermal Throttle Investigator tile must open OVERCLOCK")
 
 
