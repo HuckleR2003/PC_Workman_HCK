@@ -3036,7 +3036,7 @@ class ExpandedMainWindow:
         if not self.expanded_user_widgets:
             for i in range(_n_rows):
                 row_bg = row_gradients[i % len(row_gradients)]
-                row = tk.Frame(self.expanded_user_container, bg=row_bg, height=40)
+                row = tk.Frame(self.expanded_user_container, bg=row_bg, height=self._proc_row_h())
                 row.pack(fill="x", pady=1)
                 row.pack_propagate(False)
 
@@ -3158,7 +3158,7 @@ class ExpandedMainWindow:
         if not self.expanded_sys_widgets:
             for i in range(_n_rows):
                 row_bg = row_gradients[i % len(row_gradients)]
-                row = tk.Frame(self.expanded_sys_container, bg=row_bg, height=40)
+                row = tk.Frame(self.expanded_sys_container, bg=row_bg, height=self._proc_row_h())
                 row.pack(fill="x", pady=1)
                 row.pack_propagate(False)
 
@@ -3405,6 +3405,12 @@ class ExpandedMainWindow:
             print(f"[ExpandedMode] restore_window state error: {e}")
         self.root.lift()
         self.root.focus_force()
+
+    def _proc_row_h(self):
+        """A process row: name and bars. 40 px, more where letters are bigger
+        (1440p, 4K): there the bars were cut in half (2026-12-21)."""
+        from ui.components.soft_tile import line_h
+        return max(40, line_h(self.root, (_HDR, 8)) + line_h(self.root, (_BODY, 7, "bold")) + 12)
 
     def _cached_cpu_count(self):
         """Cached CPU core count (never changes at runtime)."""

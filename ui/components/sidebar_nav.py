@@ -124,8 +124,11 @@ class NavRow(tk.Canvas):
             if img is not None:
                 self.create_image(ICON_X, mid, image=img)
             if not rail:
+                from ui.components.soft_tile import line_h
+                # bigger letters (1440p, 4K) need more room between the two
+                low = max(mid + 10, mid - 7 + (line_h(self, self.font) + line_h(self, (_BODY, 8))) // 2 - 4)
                 self.create_text(TEXT_X + 6, mid - 7, text="PC Workman", font=self.font, fill="#ffffff", anchor="w")
-                self.create_text(TEXT_X + 6, mid + 10, text="HCK_Labs", font=(_BODY, 8), fill=c["text"], anchor="w")
+                self.create_text(TEXT_X + 6, low, text="HCK_Labs", font=(_BODY, 8), fill=c["text"], anchor="w")
             return
         # the line that ties the pages of one section together
         if self.kind == "sub":

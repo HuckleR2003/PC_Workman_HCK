@@ -175,7 +175,8 @@ class ChangesWindow:
                 b = tk.Label(row, text="UNDO", font=(_BODY, 10, "bold"), bg=RED, fg="#ffffff", padx=16, pady=4,
                              cursor="hand2")
                 b.pack(side="right", padx=8)
-                b.bind("<Button-1>", lambda e=None, rid=a["id"]: self._undo(rid))
+                b.bind("<Button-1>", lambda e=None, rid=a["id"], b=b: (b.unbind("<Button-1>"), b.config(bg="#1f2937"),
+                                                                        self._undo(rid)))
             elif st == "undone":
                 t2 = time.strftime("%d.%m %H:%M", time.localtime(a.get("undone_ts", 0)))
                 tk.Label(row, text=_t(f"cofnięte {t2}", f"undone {t2}"), font=(_BODY, 8), bg=bg, fg=VIOLET).pack(side="right", padx=10)
@@ -183,13 +184,18 @@ class ChangesWindow:
                 tk.Label(row, text=_t("nie udało się", "failed"), font=(_BODY, 8), bg=bg, fg=AMBER).pack(side="right", padx=10)
 
     def _undo(self, rid):
-        ok = self.ga.undo(rid)
+        self.note.config(text=self._t("Cofam…", "Undoing…"))
+        from ui import bg as _bg
+        _bg.run(self.w, lambda: self.ga.undo(rid), self._undone, lambda _e: self._undone(False), name="changes-undo")
+
+    def _undone(self, ok):
         if not ok:
             from tkinter import messagebox
             messagebox.showwarning(self._t("UNDO", "UNDO"), self._t(
                 "Nie udało się cofnąć. Uruchom PC Workman jako administrator i spróbuj ponownie.",
                 "Could not undo. Run PC Workman as administrator and try again."), parent=self.w)
-        self.show("gpt")
+        if self.tab == "gpt":
+            self.show("gpt")
 
     # ── changed for a while ───────────────────────────────────────────────────
     def _now(self):

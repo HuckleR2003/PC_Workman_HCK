@@ -420,6 +420,48 @@ def _set_startup_approved(hive_label: str, name: str, enable: bool) -> bool:
         return False
 
 
+def _approved_raw(hive_label: str, name: str):
+    """The flag as it is now, for an exact way back: hex, "" when there is
+    none (Windows writes it only after the first change), None = unknown."""
+    info = _SA_MAP.get(hive_label)
+    if not info or not _HAS_WINREG:
+        return None
+    try:
+        with winreg.OpenKey(info[0], info[1], 0, winreg.KEY_READ) as key:
+            return bytes(winreg.QueryValueEx(key, name)[0] or b"").hex()
+    except FileNotFoundError:
+        return ""
+    except (OSError, TypeError, ValueError):
+        return None
+
+
+def _put_back_approved(hive_label: str, name: str, raw) -> bool:
+    """Undo of _set_startup_approved(..., False): the flag exactly as it was
+    before (2026-12-21). With no record of it, or when it already said "off",
+    the plain "on" flag."""
+    info = _SA_MAP.get(hive_label)
+    if not info or not _HAS_WINREG:
+        return False
+    try:
+        before = bytes.fromhex(raw) if isinstance(raw, str) else None
+    except ValueError:
+        before = None
+    if before is None or (before and before[0] % 2 == 1):
+        return _set_startup_approved(hive_label, name, True)
+    try:
+        with winreg.CreateKeyEx(info[0], info[1], 0, winreg.KEY_SET_VALUE) as key:
+            if before:
+                winreg.SetValueEx(key, name, 0, winreg.REG_BINARY, before)
+            else:
+                try:
+                    winreg.DeleteValue(key, name)
+                except FileNotFoundError:
+                    pass
+        return True
+    except OSError:
+        return False
+
+
 # ── Source 2: Task Scheduler (GPU Tweak, MSI helpers, ShareX, vendor tools) ────
 # Many modern apps register startup via a logon/boot scheduled task instead of a
 # Run key, so they were invisible to the old Run-only scan. We read third-party
@@ -1098,7 +1140,7 @@ def _build_disabled_panel(parent: tk.Frame, disabled: list[dict],
                 if sa_off or method == "startupapproved":
                     # Flip the Task-Manager flag back to enabled (works even for
                     # entries disabled in Task Manager itself, not by us)
-                    ok = _set_startup_approved(entry.get("hive", ""), _approved_name(entry), True)
+                    ok = _put_back_approved(entry.get("hive", ""), _approved_name(entry), pdata.get("sa_raw"))
                 elif hc and rp and val:
                     # Old delete method - write the Run value back
                     ok = _restore_startup_entry(hc, rp, entry["name"], val)
@@ -1453,6 +1495,7 @@ def _render(page: tk.Frame, entries: list[dict], prefs: dict, host=None):
             return _set_uwp_enabled(e["reg_path"], False)
         # Registry Run entry - StartupApproved flag first (Task-Manager style:
         # survives the app re-creating its Run key, e.g. OneDrive / ASC).
+        raw = _approved_raw(e.get("hive", ""), _approved_name(e))
         if _set_startup_approved(e.get("hive", ""), _approved_name(e), False):
             method = "startupapproved"
         elif _delete_startup_entry(e["hive_const"], e["reg_path"], e["name"]):
@@ -1463,6 +1506,7 @@ def _render(page: tk.Frame, entries: list[dict], prefs: dict, host=None):
         prefs.setdefault(e["id"], {}).update({
             "status":      "disabled",
             "method":      method,
+            "sa_raw":      raw,
             "name":        e["name"],
             "value":       e.get("value", ""),
             "exe":         e.get("exe", ""),

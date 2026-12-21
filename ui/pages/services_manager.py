@@ -167,11 +167,18 @@ def _sc_run(args: list[str]) -> tuple[bool, str]:
     if not _svc_allowed(args):
         return False, _L("usługa chroniona, PC Workman jej nie zatrzymuje",
                          "protected service, PC Workman does not stop it")
+    last = {}
+
+    def _run():
+        last["r"] = subprocess.run([win_tool("sc")] + args, capture_output=True, text=True,
+                                   errors="replace",
+                                   creationflags=subprocess.CREATE_NO_WINDOW, timeout=10)
+        return last["r"].returncode
     try:
-        r = subprocess.run([win_tool("sc")] + args, capture_output=True, text=True,
-                           errors="replace",
-                           creationflags=subprocess.CREATE_NO_WINDOW, timeout=10)
-        return r.returncode == 0, r.stdout.strip()
+        if args and args[0] == "start":
+            from core import service_control
+            return service_control.start(args[1], _run) in (0, service_control.ALREADY_RUNNING), last["r"].stdout.strip()
+        return _run() == 0, last["r"].stdout.strip()
     except Exception as e: return False, str(e)
 
 

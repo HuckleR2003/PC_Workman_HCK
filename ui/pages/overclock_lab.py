@@ -276,7 +276,7 @@ class _Hint:
 class _Key(tk.Canvas):
     """K UNLOCKED: a raised key with what it stands for, lit at the pointer."""
 
-    W, H = 196, 78
+    W, H = 196, 78          # wider where letters are bigger (1440p, 4K)
 
     def __init__(self, parent, hint, command=None):
         super().__init__(parent, width=self.W, height=self.H, bg=parent.cget("bg"), highlightthickness=0, cursor="hand2")
@@ -293,7 +293,16 @@ class _Key(tk.Canvas):
         new = (sign, head, sub, color, lines)
         if new != (self.sign, self.head, self.sub, self.color, self.lines):
             self.sign, self.head, self.sub, self.color, self.lines = new
+            self._fit()
             self._draw()
+
+    def _fit(self):
+        """Both lines on one line each, else they were drawn over each other."""
+        import tkinter.font as tkfont
+        need = max(tkfont.Font(root=self, font=f).measure(t) for f, t in (((_HDR, 10, "bold"), self.head), ((_BODY, 8), self.sub)))
+        self.W = max(_Key.W, min(290, 68 + need + 12))
+        if int(float(self.cget("width"))) != self.W:
+            self.config(width=self.W)
 
     def _to(self, over):
         self.over = over
@@ -630,20 +639,24 @@ class _Page:
             self.chips[part] = b
         low = tk.Frame(c, bg=_CARD)
         low.pack(fill="x", padx=14, pady=(2, 12))
-        side = tk.Frame(low, bg=_CARD, width=250)
+        from ui.components.soft_tile import line_h
+        big_h, small_h = line_h(low, (_HDR, 14, "bold")), line_h(low, (_BODY, 8))
+        wide = max(250, small_h * 16)
+        side = tk.Frame(low, bg=_CARD, width=wide)
         side.pack(side="right", fill="y", padx=(14, 0))
         side.pack_propagate(False)
         self.facts = []
         for _ in range(3):
             big = tk.Label(side, text="", font=(_HDR, 14, "bold"), bg=_CARD, fg="#f1f5f9", anchor="w")
             big.pack(fill="x")
-            small = tk.Label(side, text="", font=(_BODY, 8), bg=_CARD, fg=_SOFT, anchor="w", justify="left", wraplength=240)
+            small = tk.Label(side, text="", font=(_BODY, 8), bg=_CARD, fg=_SOFT, anchor="w", justify="left", wraplength=wide - 10)
             small.pack(fill="x", pady=(0, 9))
             self.facts.append((big, small))
         self.reset = tk.Label(side, font=(_BODY, 8, "underline"), bg=_CARD, cursor="hand2", anchor="w")
         self.reset.bind("<Button-1>", lambda e=None: self._reset())
         self._unsure()
-        self.heat = ClockHeat(low, 232)
+        # three facts of up to two lines and "start over" have to fit next to it
+        self.heat = ClockHeat(low, max(232, 3 * (big_h + 2 * small_h + 13)))
         self.heat.cv.pack(side="top", fill="x", expand=True)
         tk.Label(low, text=_t("Im jaśniej, tym dłużej tu pracuje.  Biała linia: zwykły zegar.  Czerwona kropka: teraz.",
                               "The brighter, the longer it works there.  White line: the usual clock.  Red dot: now."),

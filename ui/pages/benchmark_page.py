@@ -92,6 +92,9 @@ class _Choice(tk.Canvas):
 
     def __init__(self, parent, mode, command):
         super().__init__(parent, width=104, height=76, bg=CARD, highlightthickness=0, cursor="hand2", takefocus=0)
+        self.name_h, self.sub_h = st.line_h(self, (_HDR, 9, "bold")), st.line_h(self, (_BODY, 8))
+        self.tall = max(76, 39 + self.name_h + self.sub_h + 9)
+        self.config(height=self.tall)
         self.mode, self.command, self.on, self.over, self.sub = mode, command, False, False, ""
         self.bind("<Enter>", lambda e=None: self._to(True))
         self.bind("<Leave>", lambda e=None: self._to(False))
@@ -109,7 +112,8 @@ class _Choice(tk.Canvas):
             self.draw()
 
     def draw(self):
-        w, h, c = self.winfo_width(), 76, COLOR[self.mode]
+        w, h, c = self.winfo_width(), self.tall, COLOR[self.mode]
+        name_y = max(46, 39 + self.name_h // 2)
         if w < 40:
             return
         self.delete("all")
@@ -120,9 +124,9 @@ class _Choice(tk.Canvas):
         k = ic.photo(self, ("key", 30, c, ICON[self.mode], not self.on), lambda: st.key(30, c, ICON[self.mode], quiet=not self.on))
         if k is not None:
             self.create_image(w // 2, 22, image=k)
-        self.create_text(w // 2, 46, text=_name(self.mode) if self.mode != "gpu" else _t("Karta", "Card"), font=(_HDR, 9, "bold"),
+        self.create_text(w // 2, name_y, text=_name(self.mode) if self.mode != "gpu" else _t("Karta", "Card"), font=(_HDR, 9, "bold"),
                          fill="#ffffff" if self.on else "#d4dce6")
-        self.create_text(w // 2, 61, text=self.sub, font=(_BODY, 8), fill="#c9d4e3" if self.on else SOFT)
+        self.create_text(w // 2, max(61, name_y + (self.name_h + self.sub_h) // 2), text=self.sub, font=(_BODY, 8), fill="#c9d4e3" if self.on else SOFT)
         if self.on:
             self.create_line(w // 2 - 16, h - 5, w // 2 + 16, h - 5, fill=c, width=3, capstyle="round")
 

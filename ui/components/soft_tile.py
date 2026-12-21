@@ -110,6 +110,16 @@ def pill(w: int, h: int, fill: str, edge: str = None, r: int = 8, to: str = None
     return im
 
 
+def line_h(widget, font) -> int:
+    """Height of one line of *font* on this screen. On a 1440p or 4K screen
+    letters grow and fixed offsets made two lines run into each other (2026-12-21)."""
+    import tkinter.font as tkfont
+    try:
+        return int(tkfont.Font(root=widget, font=font).metrics("linespace"))
+    except Exception:
+        return 0
+
+
 class SoftTile(tk.Canvas):
     """One button: key with an icon, a title, one quiet line under it."""
 

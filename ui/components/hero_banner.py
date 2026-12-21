@@ -162,7 +162,12 @@ def hero_banner(parent, title: str, subtitle: str = "", stops=None,
         # banner higher instead of losing its last line (2026-12-18)
         tall = height
         if subtitle:
-            probe = cv.create_text(34, 76 + (16 if crumbs else 0), anchor="nw", text=subtitle,
+            # the title first: with bigger letters (1440p, 4K) it reaches lower
+            probe = cv.create_text(32, 30 + (16 if crumbs else 0), anchor="nw", text=title, font=(_LIGHT, 24),
+                                   width=max(240, w - right - 64))
+            under = max(76 + (16 if crumbs else 0), (cv.bbox(probe) or (0, 0, 0, 0))[3] - 1)
+            cv.delete(probe)
+            probe = cv.create_text(34, under, anchor="nw", text=subtitle,
                                    font=(_UI, 10), width=max(240, w - right - 70))
             tall = max(height, (cv.bbox(probe) or (0, 0, 0, 0))[3] + 10)
             cv.delete(probe)
@@ -189,9 +194,9 @@ def hero_banner(parent, title: str, subtitle: str = "", stops=None,
                 tid = cv.create_text(x, 10, anchor="nw", text=label, tags=(tag,),
                                      font=(_HDR, 8, "bold") if current else (_UI, 8, "bold"),
                                      fill=TEXT if current else DIM)
-                x1 = (cv.bbox(tid) or (x, 0, x + 40, 0))[2]
+                _x0, _y0, x1, y1 = cv.bbox(tid) or (x, 0, x + 40, 0)
                 if current:
-                    cv.create_line(x, 25, x1, 25, fill=TEXT, width=2)
+                    cv.create_line(x, max(25, y1), x1, max(25, y1), fill=TEXT, width=2)
                 elif cmd is not None:
                     cv.tag_bind(tag, "<Button-1>", lambda e=None, f=cmd: f())
                     cv.tag_bind(tag, "<Enter>", lambda e=None, t=tid: (
@@ -202,7 +207,7 @@ def hero_banner(parent, title: str, subtitle: str = "", stops=None,
         cv.create_text(32, 30 + dy, anchor="nw", text=title, font=(_LIGHT, 24), fill=TEXT,
                        width=max(240, w - right - 64))
         if subtitle:
-            cv.create_text(34, 76 + dy, anchor="nw", text=subtitle, font=(_UI, 10), fill=DIM,
+            cv.create_text(34, under, anchor="nw", text=subtitle, font=(_UI, 10), fill=DIM,
                            width=max(240, w - right - 70))
 
     cv.bind("<Configure>", _draw)

@@ -325,8 +325,16 @@ class ActionCard:
                 pass
 
     def _undo(self):
+        """Off the UI thread: a service may need seconds to start again."""
+        self._clear()
+        tk.Label(self.body, text=self._t("Cofam…", "Undoing…"), font=(_BODY, 10), bg=BG, fg=MUTED,
+                 padx=20, pady=30, width=46).pack()
+        from ui import bg as _bg
+        rid = self.rec["id"]
+        _bg.run(self.w, lambda: self.ga.undo(rid), self._undone, lambda _e: self._undone(False), name="action-undo")
+
+    def _undone(self, ok):
         _t = self._t
-        ok = self.ga.undo(self.rec["id"])
         self._clear()
         tk.Label(self.body, text=("↶ " + _t("Cofnięte", "Undone")) if ok else _t("Nie udało się cofnąć", "Could not undo"),
                  font=(_HDR, 14, "bold"), bg=BG, fg=VIOLET if ok else RED).pack(anchor="w", padx=16, pady=(16, 4))
