@@ -7,6 +7,45 @@ No console window. Everything printed here goes to data/logs/startup.log;
 with the details (ui/startup_error.py). See utils/diag_console.py for why.
 """
 
+# The tiny process that wakes paused apps if PC Workman disappears. First of
+# all: it needs no log, no window and no other instance check.
+import sys
+if "--guardian" in sys.argv:
+    from core.guardian import main as _guardian
+    sys.exit(_guardian(sys.argv))
+
+# numpy's maths library keeps a buffer for every processor thread: 395 MB
+# reserved on 12 threads, 41 MB on one (measured 2026-12-19). The charts need
+# one; the benchmark runs on threads of its own.
+import os
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+# Every Tk call lets go of Python for a moment. While a worker thread counts
+# something, getting it back took 5 ms each time, so a page of 300 drawn pieces
+# stood still for 2 seconds (measured 2026-12-19). Half a millisecond now.
+sys.setswitchinterval(0.0005)
+if "--simulate" in sys.argv:            # the Debug centre: made-up readings, a data folder of its own
+    from core.simulation import main as _simulate
+    sys.exit(_simulate(sys.argv))
+if "--fan-guard" in sys.argv:           # gives a fan back to the board if PC Workman disappears
+    from core.fan_control import guard_main as _fan_guard
+    sys.exit(_fan_guard(sys.argv))
+
+# The 3D scene of the Benchmark draws in a process of its own (core/gpu_load.py).
+if "--gpu-scene" in sys.argv:
+    from core.gpu_load import main as _scene
+    sys.exit(_scene(sys.argv))
+
+# Already running? Ask that copy to show itself and end here: before the log of
+# the running copy is touched and before any question about administrator.
+from utils.win_tools import WAIT_FLAG as _WAIT_FLAG
+if __name__ == "__main__" and sys.platform == "win32" and _WAIT_FLAG not in sys.argv:
+    try:
+        from utils.one_copy import ask_to_show as _ask_to_show
+        if _ask_to_show() == "shown":
+            sys.exit(0)
+    except Exception:
+        pass
+
 # ONE version source (utils/app_version.py) - bump it there, never here.
 from utils.app_version import APP_VERSION, MAIN_WINDOW_TITLE
 
@@ -102,6 +141,10 @@ def _maybe_elevate() -> None:
     except Exception:
         pass                                         # UAC declined -> run as-is
 
+
+# started by another copy of us (data import, "as administrator")? It ends first
+from utils.win_tools import wait_for_previous
+wait_for_previous(sys.argv)
 
 _maybe_elevate()
 
@@ -293,6 +336,14 @@ def run_demo():
     except Exception as e:
         log(f"Data import check skipped: {e}", "WARN")
 
+    # --- Step 0c: the history files, before anything opens them ---
+    try:
+        from core import db_guard, safe_mode as _safe
+        for _name, _what in db_guard.heal_at_start(full=_safe.active).items():
+            log(f"{_name}: damaged, repaired ({_what})", "WARN")
+    except Exception as e:
+        print(f"[DB] check skipped: {e}")
+
     # --- Step 1: Load core imports ---
     log("Loading import_core...", "LOAD")
     try:
@@ -334,8 +385,15 @@ def run_demo():
 
     try:
         import core.app_activity_tracker
+        import core.guardian
+        core.guardian.enabled = True      # only the real program starts it
+        from core.fan_control import recover_later as _fan_back
+        _fan_back()                       # a fan left on our setting goes back to the board
         import core.hibernation_manager
         log("App Activity Tracker + Hibernation Manager loaded", "OK")
+        from core.gpt_actions import settle_pending as _settle
+        import threading as _sp_thr
+        _sp_thr.Thread(target=_settle, daemon=True, name="gpt-actions-settle").start()
     except Exception as e:
         log(f"Hibernation modules skipped: {e}", "WARN")
 
@@ -380,11 +438,32 @@ def run_demo():
         _dm_store.start()
         log("DeepMonitor metrics store started (snapshot every 5 min)", "OK")
 
+        # One history across PC Workman folders (2.0.0): copy the samples of
+        # older folders (read-only) so time travel does not restart at zero
+        # after moving to a new version folder. Background, never blocks start.
+        def _import_history():
+            try:
+                from core.history_import import run_at_startup
+                res = run_at_startup()
+                added = sum(res.values())
+                if added:
+                    print(f"[DeepMonitor] history: {added} samples from {sum(1 for v in res.values() if v)} older folder(s)")
+            except Exception as _e:
+                print(f"[DeepMonitor] history import skipped: {_e}")
+        import threading as _hi_thr
+        _hi_thr.Thread(target=_import_history, daemon=True, name="DeepMonitorHistoryImport").start()
+
         # Always-on AUTO optimizations (RAM Flush watcher etc.) - driven by saved
         # prefs, runs whether or not the Optimization page is ever opened.
         from core.auto_optimizer import auto_optimizer as _auto_opt
-        _auto_opt.start()
-        log("Auto-optimizer started (AUTO features run in background)", "OK")
+        from core import safe_mode as _safe
+        if _safe.active:
+            import threading as _sm_thr
+            _sm_thr.Thread(target=_safe.settle, daemon=True, name="safe-mode-settle").start()
+            log("Safe mode: automatic actions are off", "WARN")
+        else:
+            _auto_opt.start()
+            log("Auto-optimizer started (AUTO features run in background)", "OK")
 
         # Warm the hardware-identity cache while the splash is on screen:
         # the CIM scan takes seconds, so doing it now means the first
@@ -545,6 +624,30 @@ def run_demo():
                             self.expanded_window.root.focus_force()
                     except Exception as e:
                         log(f"switch_to_expanded failed: {e}", "ERROR")
+                self.current_mode = "expanded"
+
+            def show_current(self):
+                """The window the user was in, in front."""
+                w = self.minimal_window if self.current_mode == "minimal" else None
+                if w is None:
+                    self.expanded_window.restore_window()
+                    return
+                w.root.deiconify()
+                w.root.lift()
+                w.root.focus_force()
+
+            def show_from_thread(self):
+                """Asked by a second start, on its own thread. Returns once the
+                window is there; a window that hangs does not answer."""
+                from ui import bg as _bg
+                shown = threading.Event()
+
+                def _do():
+                    self.show_current()
+                    shown.set()
+                _bg.post(_do)
+                if not shown.wait(2.5):
+                    raise TimeoutError("the window did not answer")
 
             def quit_application(self):
                 self.quit_flag = True
@@ -585,10 +688,53 @@ def run_demo():
             )
             mode_mgr.current_mode = "expanded"
 
-            # Welcome toast (shows 1.8 s after UI is ready)
+            # First launch of a new version: autostart on (2.0.0, D1), told
+            # in its own toast. Otherwise the welcome toast, 1.8 s after the UI.
+            _auto = "skip"
             try:
-                from ui.components.system_toast import show_welcome_toast
-                show_welcome_toast(mode_mgr.expanded_window.root, delay_ms=1800)
+                from core.autostart import check_new_version
+                _auto = check_new_version()
+            except Exception as _e:
+                print(f"[Autostart] check failed: {_e}")
+            # 2.0.0 (2026-12-11): the first launch of a new install, and the
+            # first one after the update to 2.0.0, open the welcome window
+            # instead of the toasts. It carries the autostart switch too.
+            _welcome = False
+            try:
+                from ui.components import welcome_window as _ww
+                _welcome = _ww.should_show()
+            except Exception as _e:
+                print(f"[Welcome] check failed: {_e}")
+            try:
+                _ew = mode_mgr.expanded_window
+                if _welcome:
+                    _cb = {
+                        "on_updates": lambda: _ew._handle_sidebar_navigation("first_setup"),
+                        "on_report_bug": lambda: _ew._handle_sidebar_navigation("hck_labs"),
+                        "on_ask_gpt": lambda: _ew.gpt_panel.open() if getattr(_ew, "gpt_panel", None) else None,
+                    }
+                    # The first snapshot waits until the window closes, so its
+                    # switch decides before anything is sent (core/telemetry.py).
+                    try:
+                        from core import telemetry as _tel
+                        _tel.hold_for_welcome()
+                    except Exception:
+                        _tel = None
+
+                    def _open_welcome():
+                        try:
+                            _ww.open_welcome(_ew.root, **_cb)
+                        except Exception as _e:
+                            print(f"[Welcome] open failed: {_e}")
+                            if _tel is not None:
+                                _tel.welcome_closed()
+                    _ew.root.after(1200, _open_welcome)
+                else:
+                    from ui.components import system_toast as _st
+                    if _auto in ("enabled", "ask"):
+                        _st.show_autostart_toast(_ew.root, _auto, delay_ms=1800)
+                    else:
+                        _st.show_welcome_toast(_ew.root, delay_ms=1800)
             except Exception:
                 pass
 
@@ -611,11 +757,20 @@ def run_demo():
             except Exception:
                 pass
             try:
+                # what held the game back: card, processor, memory (2026-12-12)
+                from ui.components.gaming_toast import gaming_watcher
+                from core.game_verdict import watch as _gv
+                gaming_watcher.register_game_observer(_gv.on_game_event)
+            except Exception:
+                pass
+            try:
                 # per-game profiles: overlay layout + TURBO (2026-11-21)
                 from ui.components.gaming_toast import gaming_watcher
                 from core.game_profiles import runner as _gp_runner
                 _gp_runner._root_getter = lambda: mode_mgr.expanded_window.root
-                gaming_watcher.register_game_observer(_gp_runner.on_game_event)
+                from core import safe_mode as _safe
+                if not _safe.active:
+                    gaming_watcher.register_game_observer(_gp_runner.on_game_event)
             except Exception:
                 pass
             try:
@@ -626,14 +781,13 @@ def run_demo():
                 pass
 
             # Telemetry: a no-op unless Network Access + Telemetry are ON in
-            # Settings. Start report, hourly heartbeat, end report on exit
-            # (core/telemetry.py). The old single report was sent 2 s after
-            # start, which is why every session_min on the server read 0.
-            # Off-thread, so it never touches startup.
+            # Settings. 2.0.0: one hardware report shortly after start, at most
+            # once a day; the hourly heartbeat and the exit report of 1.8.7-1.9.x
+            # are gone (core/telemetry.py). Off-thread, so it never touches startup.
             try:
                 from core.telemetry import start_reporting as _t_start
                 _t_start(APP_VERSION)
-                log("Telemetry reporting started (start / hourly / end)", "OK")
+                log("Telemetry: one hardware report a day at most", "OK")
             except Exception as _te:
                 log(f"Telemetry skipped: {_te}", "WARN")
 
@@ -679,8 +833,46 @@ def run_demo():
             except Exception:
                 pass
 
+            # A start that lives for 30 s was a good one (core/safe_mode.py);
+            # the history gets its check and daily copy (core/db_guard.py)
+            try:
+                from core import db_guard, safe_mode as _safe
+                _root = mode_mgr.expanded_window.root
+                _root.after(_safe.HEALTHY_S * 1000, _safe.healthy)
+                if _safe.active:
+                    _safe.banner(_root, mode_mgr.quit_application)
+                db_guard.start_background()
+                from utils.i18n import get_lang as _gl2
+                # "Allow as administrator" (ui/components/admin_button.py)
+                from ui.components import admin_button as _adm
+                _adm.set_close(mode_mgr.quit_application)
+                # another start only brings this window forward (utils/one_copy.py)
+                from utils.one_copy import listen as _listen
+                _listen(lambda: mode_mgr.show_from_thread())
+                _adm.arrive(_root, mode_mgr.expanded_window._handle_sidebar_navigation, sys.argv)
+                _note = db_guard.sentence(_gl2())
+                if _note:
+                    from ui.components.system_toast import show_note_toast
+                    show_note_toast(_root, "PC Workman", _note, delay_ms=4000)
+                # Windows started after a sudden shutdown: say it once, when
+                # the start is over (core/shutdown_story.py)
+                if not _safe.active:
+                    def _look_back():
+                        from core import shutdown_story as _story
+                        from ui import bg as _bg
+                        from ui.components.system_toast import show_shutdown_toast
+                        _bg.run(_root, _story.fresh, lambda s: s and show_shutdown_toast(_root, s))
+                    _root.after(45000, _look_back)
+            except Exception as _e:
+                print(f"[Safe mode] {_e}")
+
             # Run the UI mainloop
             mode_mgr.expanded_window.run()
+            try:
+                from core.safe_mode import healthy as _healthy
+                _healthy()                       # closed by the user: a good start
+            except Exception:
+                pass
 
         except Exception as e:
             log(f"UI FAILED: {e}", "ERROR")
@@ -724,40 +916,26 @@ def run_demo():
         pass
 
 
-def _acquire_single_instance_lock():
-    """
-    Prevent duplicate instances on Windows using a named mutex.
-    Returns the mutex handle (must be kept alive) or None if already running.
-    """
-    if sys.platform != "win32":
-        return True   # skip on non-Windows
-    try:
-        import ctypes
-        _MUTEX_NAME = "Global\\PC_Workman_HCK_SingleInstance"
-        handle = ctypes.windll.kernel32.CreateMutexW(None, True, _MUTEX_NAME)
-        err    = ctypes.windll.kernel32.GetLastError()
-        if err == 183:   # ERROR_ALREADY_EXISTS
-            # Bring existing window to front. MAIN_WINDOW_TITLE is the SAME
-            # constant the window sets (utils/app_version.py) - hardcoding it
-            # here once drifted (v1.8.1 vs v1.8.2) and this lookup went dead.
-            try:
-                hwnd = ctypes.windll.user32.FindWindowW(None, MAIN_WINDOW_TITLE)
-                if hwnd:
-                    ctypes.windll.user32.ShowWindow(hwnd, 9)   # SW_RESTORE
-                    ctypes.windll.user32.SetForegroundWindow(hwnd)
-            except Exception:
-                pass
-            return None   # signal: abort launch
-        return handle     # keep alive for the duration of the process
-    except Exception:
-        return True       # if mutex check fails, allow launch
-
-
 if __name__ == "__main__":
-    _mutex = _acquire_single_instance_lock()
+    from utils.one_copy import start as _one_copy
+    _mutex = _one_copy()
     if _mutex is None:
         print("[!] PC Workman is already running - bringing existing window to front.")
         sys.exit(0)
+    # logs that only grow are cut back before anything writes to them
+    try:
+        from utils.log_trim import trim_folder as _trim
+        from utils.paths import log_dir as _logs
+        _trim(_logs())
+    except Exception:
+        pass
+    # Three failed starts in a row: this one comes up with less
+    try:
+        from core.safe_mode import begin as _count_start
+        if _count_start():
+            print("[!] Safe mode: the last three starts failed")
+    except Exception:
+        pass
     # "Delete my data" asked on the profile page: done now, with the lock
     # held and before anything opens the database (core/data_wipe.py)
     try:

@@ -136,7 +136,7 @@ running with zero UI. Pages are configurators + status listeners.
 ## Mechanism 7 - hck_GPT response pipeline
 
 ```
-panel.py -> chat_handler -> hybrid_engine (rule >=0.65 conf | Ollama)
+panel.py -> chat_handler -> hybrid_engine (rule >=0.65 conf | Ollama, only when chosen in Settings)
              -> intents/parser + semantic_rules + vocabulary
                 (109 intents, PL/EN per message)
              -> responses/builder.ResponseBuilder  (facade)
@@ -202,10 +202,11 @@ assets = BUNDLE_DIR - both from `utils/paths`, never hand-rolled.
   add="+" (overwrites the previous page's). If the widget under the cursor
   has its own wheel binding (interactive charts zoom), the page handler must
   yield - see monitoring_alerts `_wheel`.
-- Charts: `ui/components/interactive_chart.py` is THE chart (pan/zoom/pin/
-  minimap). `charts.py` is legacy static; bespoke dashboard canvases exist -
-  unification is an open pillar. New chart features go into
-  interactive_chart.
+- Charts: `TimelineChart` (`ui/pages/activity_memory.py`) and
+  `ui/components/multi_timeline.py` built on it (several lines, ticks,
+  linked charts) are THE charts over time. `charts.py` is legacy static;
+  bespoke dashboard canvases exist - unification is an open pillar. New
+  chart features go into these two.
 - Fonts: `utils/fonts` aliases (`UI`, `MONO`) - never hardcode "Segoe UI" /
   "Consolas" in widget tuples. DPI: `utils/ui_scale.init` pins Tk font
   scaling to the window SCALE.

@@ -3,13 +3,13 @@
 > **Your PC finally has someone who speaks its language.**
 
 [![Get it from the Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-Available-0067b8?style=flat-square&logo=microsoft&logoColor=white)](https://apps.microsoft.com/detail/9PGW6WS2N50V)
-![Version](https://img.shields.io/badge/Version-1.9.8-7c3aed?style=flat-square)
+![Version](https://img.shields.io/badge/Version-2.0.0-7c3aed?style=flat-square)
 ![Status](https://img.shields.io/badge/Status-Active%20Development-10b981?style=flat-square)
 ![Python](https://img.shields.io/badge/Python-3.13+-3b82f6?style=flat-square)
 ![License](https://img.shields.io/badge/License-GPL--3.0-64748b?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2B-0ea5e9?style=flat-square)
-[![Sigstore signed](https://img.shields.io/badge/Sigstore-signed-2a1e71?style=flat-square)](https://github.com/HuckleR2003/PC_Workman_HCK/releases/tag/v1.9.8)
-[![VirusTotal 0/65](https://img.shields.io/badge/VirusTotal-0%2F65%20(v1.9.8)-16a34a?style=flat-square)](https://www.virustotal.com/gui/file/ad07dffc38590966a7703aafe3d410fd85d6ceec99cebd4bdd9b6290c0b5c40f)
+[![Sigstore signed](https://img.shields.io/badge/Sigstore-signed-2a1e71?style=flat-square)](https://github.com/HuckleR2003/PC_Workman_HCK/releases/tag/v2.0.0)
+[![VirusTotal report](https://img.shields.io/badge/VirusTotal-report%20(v2.0.0)-16a34a?style=flat-square)](https://www.virustotal.com/gui/file/d7279de3c0355919f4aed9834adf3e5022f9a4016f0395e4d55536004e86088a)
 [![CodeQL](https://github.com/HuckleR2003/PC_Workman_HCK/actions/workflows/codeql.yml/badge.svg)](https://github.com/HuckleR2003/PC_Workman_HCK/actions/workflows/codeql.yml)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/11812/badge)](https://www.bestpractices.dev/projects/11812)
 
@@ -29,7 +29,7 @@ Ask *"why is my PC slow right now?"*, and get a real explanation, not just a per
 Ask *"is cs2.exe a virus?"*, get an instant process identity check.  
 Ask *"is my GPU fully used in games?"*, get a yes or a no, from the games you played.
 
-**244 answer types, 119 trained intents. The assistant runs 100% on your machine, no API key, no cloud LLM. Just your PC talking to you.**
+**335 kinds of question answered in English and Polish. The assistant runs 100% on your machine, no API key, no cloud LLM. Just your PC talking to you.**
 
 It learns *your* machine: 82°C is normal while you game but critical at idle, judged against your own history, not a generic 85°C line. Drop an in-game overlay that shows only what you choose, hit ⤢ for a full-screen control center, and watch the Learning Center fill up as it gets to know your hardware. Built by one person, in public, on real hardware.
 
@@ -39,10 +39,10 @@ It learns *your* machine: 82°C is normal while you game but critical at idle, j
 
 | | |
 |---|---|
-| <img alt="Dashboard: CPU, GPU, RAM and the programs using them right now" src="docs/assets/images/press/pc-workman-dashboard.webp" width="440"> | <img alt="hck_GPT answering: do I have a bottleneck" src="docs/assets/images/press/pc-workman-assistant.webp" width="440"> |
-| <img alt="Activity Memory: one evening with two games" src="docs/assets/images/press/pc-workman-activity-memory.webp" width="440"> | <img alt="PC Map: temperatures and load where the parts sit" src="docs/assets/images/press/pc-workman-pc-map.webp" width="440"> |
+| <img alt="My PC: the whole computer on one screen, every place with a line that is true now" src="docs/assets/images/features/my-pc/my-pc-en-1104.webp" width="440"> | <img alt="Step-by-step guides: the program has already checked half of the steps" src="docs/assets/images/features/guides/guides-en-1104.webp" width="440"> |
+| <img alt="Benchmark: this PC against its own earlier results" src="docs/assets/images/features/benchmark/benchmark-en-1104.webp" width="440"> | <img alt="hck_GPT stays on the subject: RAM of Opera, what about Discord, why, can I close it" src="docs/assets/images/features/hck-gpt/thread-en-1079.webp" width="440"> |
 
-Real screens of 1.9.8, with data from the author's own PC.
+Real screens of 2.0.0, with data from the author's own PC.
 
 ---
 
@@ -63,11 +63,13 @@ Real screens of 1.9.8, with data from the author's own PC.
 
 ### Windows Users (Easiest)
 ```
-1. Download PC_Workman_HCK_1.9.8.zip from Releases
+1. Download PC_Workman_HCK_2.0.0.zip from Releases
 2. Extract the folder anywhere
 3. Run "PC Workman HCK.exe" and you are done.
    (keep the _internal folder next to it - that's the runtime)
 ```
+
+**Updating from an older ZIP?** Your history lives next to the program. Close PC Workman, copy the `data` and `settings` folders from the old folder into the new one, then start it. The Microsoft Store version updates in place.
 
 If it does not start, `data/logs/startup.log` next to the exe says why. Settings > General > "Show diagnostic console at startup" shows the same log in a window while the program loads; `"PC Workman HCK.exe" --console` opens a plain console instead.
 
@@ -101,19 +103,19 @@ Full setup guide: **[GETTING_STARTED.md](./GETTING_STARTED.md)**
 
 ### Upgrade Readiness *(new in 1.8.5)*
 - Type a planned purchase ("i5 11400F", "RTX 4070", "DDR5 6000") and get a clear verdict: fits, fits after a BIOS update, or wrong socket with what a swap costs you (board, RAM, cooler mount)
-- 471-entry offline hardware library: 264 CPUs, 147 GPUs, 60 chipsets with per-generation support - it knows the traps (B460 cannot run 11th gen, LGA1151 v1 vs v2, B550 blocks Ryzen 1000/2000)
+- 593-part offline hardware library: 345 CPUs, 175 GPUs, 73 chipsets, plus 342 motherboards, with per-generation support - it knows the traps (B460 cannot run 11th gen, LGA1151 v1 vs v2, B550 blocks Ryzen 1000/2000)
 - Quick-pick suggestions filtered to what YOUR chipset actually runs; entry buttons at each part in My PC > Components
 - Ask it in chat too: "will a 5800X3D work on my board?", "what RAM fits?" - and the Optimization Center's Upgrade Advisor reads your own 14-day load history to say what is worth buying first
 
 ### Fan Dashboard *(rebuilt in 1.8.5)*
 - Curve chart with a heat gradient that brightens to red as you raise values, dual % / RPM axes, monotonic drag-safe points and a live temperature marker
 - The APPLY rule: chart and sliders are a draft (cards preview in amber); Apply saves the plan and re-locks the chart behind a hover padlock
-- The curve is a plan. PC Workman does not control fan speed yet; the BIOS or the vendor tool still does
+- The curve is a plan. Driving one case fan is an experimental option in 2.0.0: off by default, with a floor and a temperature limit, and not tried on every motherboard yet. Otherwise the BIOS or the vendor tool sets the speed
 - Fan speeds are measured values only, read from LibreHardwareMonitor or OpenHardwareMonitor when one is running with its web server on. Without one, the fan pages say so instead of showing numbers
 - hck_GPT [AI] button on the chart: a temperature health check from your learned history, then the learned "hck_GPT - AI" profile chat can apply for you
 
 ### Intelligence (hck_GPT)
-- **244 answer types** across hardware, diagnostics, performance, history, optimization, security, gaming, battery, upgrades, privacy and small talk; in 1.9.0 the 63-question library (193 phrasings) and 73 questions from a real session are answered
+- **335 kinds of question** across hardware, diagnostics, performance, history, optimization, security, gaming, battery, upgrades, privacy and small talk; in 1.9.0 the 63-question library (193 phrasings) and 73 questions from a real session are answered
 - **Optimization guide**: 6 steps with before/after measurements, a CPU/GPU/RAM check and a driver-age check at the end; one click from the chat
 - **Reads the recorded history**: busiest moments, sleep, games played, today vs yesterday, restarts and blue screens from the Windows event log
 - **Hybrid Engine**: rule-based responses for known intents, an optional local Ollama model for open-ended questions, no API key needed (anonymous app telemetry is described in Settings and can be turned off)
@@ -140,7 +142,7 @@ Full setup guide: **[GETTING_STARTED.md](./GETTING_STARTED.md)**
 
 ### Monitoring & Alerts *(significantly extended in 1.7.8)*
 
-- **Interactive charts** (`ui/components/interactive_chart.py`): pan (drag), zoom (scroll wheel around cursor), reset (double-click), crosshair + live value bubble, click-pin persistent tooltip with anomaly reason and baseline deviation
+- **Interactive charts** (`ui/components/multi_timeline.py`): drag to go back in time, scroll wheel to zoom, double-click to look closer, CPU / RAM / GPU to tick, one crosshair over linked charts, marks for games, high load and unusual spikes
 - **Minimap strip** below each chart, full data range with drag-to-navigate selection window
 - **Thermal Baseline Engine** (`core/thermal_baseline.py`): learns CPU temperature norms per workload context (idle / light / medium / heavy / gaming) with a true **Welford online accumulator**, running per-bucket stats that accumulate over the whole install life and survive 90-day snapshot pruning, not a fixed window. Chart baseline band shows the learned range, not a window average.
 - **Voltage Rail Analyzer** (`core/voltage_analyzer.py`): SPC on 12V / 5V / 3.3V rails using Median + MAD. Nelson Rules 1/2/3/5 (isolated spike, cluster, sustained deviation, trend). 12V GPU-transient suppression. Anomaly decay: pattern repeats ≥5× → "your normal".
@@ -190,9 +192,9 @@ Full setup guide: **[GETTING_STARTED.md](./GETTING_STARTED.md)**
 - 28 known places in Windows, browsers, games, apps and developer tools; every file shown before anything is removed, open programs and files from the last 24 hours skipped, the registry never touched
 - Disk analysis that explains every big folder, free space history with a forecast, and Duplicates compared by content (the oldest copy always stays, nothing is ticked by itself, ticked copies go to the Recycle Bin)
 
-### Stability Tests *(rebuilt in 1.9.3)*
-- CPU on every thread, memory with five patterns over half of the free RAM, a drive test file removed afterwards
-- Temperature, the real clock and Windows' performance limit every second, a stop at 95 °C, and one verdict in plain words against this PC's learned normal
+### Benchmark *(new in 2.0.0, in place of Stability Tests)*
+- Processor, memory, graphics card or drive, 1 to 15 minutes, with points compared only with the earlier results of the same PC and a list of what changed in between
+- It stops by itself at the temperature limit, says when something in the background spoiled the result, and ends with one verdict in plain words
 
 ### Process Information Center *(new in 1.9.2)*
 - Every process on this PC in one place: now and over 7 days, how it lives on this PC ("daily, 12 days"), whether it is safe and what to do, with a card per process
@@ -236,7 +238,7 @@ PC_Workman/
 ├── ui/
 │   ├── windows/       # Main window modes (expanded, minimal)
 │   ├── guide/         # Interactive spotlight guide (LiveGuide, 3-step tour)
-│   ├── components/    # interactive_chart.py, pc_map.py (2.5D isometric), LED bars, tooltips
+│   ├── components/    # multi_timeline.py, pc_map.py (2.5D isometric), LED bars, tooltips
 │   └── pages/         # Full-page views (monitoring, fan control, startup, services)
 ├── data/
 │   ├── logs/          # CSV logs (raw, hourly, daily, weekly, monthly)
@@ -252,7 +254,20 @@ PC_Workman/
 - Educational value (demonstrates Python best practices)
 -
 
-## What's New [1.9.8] - `2026-11-29` · What It Learned - CURRENT
+## What's New [2.0.0] - `2026-12-22` · Celebration - CURRENT
+
+The largest release so far, exactly one year after the night this program was rebuilt for the fourth time. Everything on one page: [pcworkman.dev/features/pc-workman-2-0](https://pcworkman.dev/features/pc-workman-2-0/). Full list in [CHANGELOG.md](CHANGELOG.md).
+
+- **It says why.** Why the PC turned off, what held a game back, what is different since yesterday, each with how sure it is.
+- **A way back from every change.** Each change is written down before it is made, and one place takes it back, also after a crash.
+- **My PC on one screen,** thirteen places in colour, each with a line that is true now.
+- **Step-by-step guides:** 76 steps for memory, processor, graphics card, drive and XMP; the program checks 56 of them by itself.
+- **Benchmark:** this PC against its own earlier results, with what changed in between.
+- **hck_GPT keeps the subject:** "what about Discord?", "why?", "can I close it?". It also speaks up less often.
+- **Bigger offline libraries:** 1,834 programs, 1,300 games, 778 games checked against this PC.
+- **About 60% less processor time in the background** than 1.9.8, and more than 1,900 automated tests.
+
+## What's New [1.9.8] - `2026-11-29` · What It Learned *(previous)*
 
 1.9.8 carries 1.9.7 "Know Your PC" too. Full list in [CHANGELOG.md](CHANGELOG.md).
 
@@ -536,9 +551,10 @@ Click any process to see more details.
 PC Workman reads hardware sensors and, when you ask, changes startup entries, services and power plans. You should not have to take that on trust, so every release can be checked independently:
 
 - **Signed releases.** From v1.9.8 every GitHub release carries a Sigstore signature file (`*.zip.sigstore.json`), recorded in Sigstore's public transparency log. Signing identity: `firmuga.marcin.s@gmail.com` via `https://accounts.google.com`.
-- **VirusTotal.** The exact release ZIP is scanned and the report is linked in the release notes. v1.9.8: [0/65](https://www.virustotal.com/gui/file/ad07dffc38590966a7703aafe3d410fd85d6ceec99cebd4bdd9b6290c0b5c40f).
+- **VirusTotal.** The exact release ZIP is scanned and the report is linked in the release notes. v2.0.0: [report](https://www.virustotal.com/gui/file/d7279de3c0355919f4aed9834adf3e5022f9a4016f0395e4d55536004e86088a), v1.9.8: [0/65](https://www.virustotal.com/gui/file/ad07dffc38590966a7703aafe3d410fd85d6ceec99cebd4bdd9b6290c0b5c40f).
 - **CodeQL.** GitHub's security analysis runs every week and on every pull request to `main`.
-- **Tests.** 1,000+ automated test functions in [`tests/`](tests/).
+- **Tests.** 1,900+ automated tests in [`tests/`](tests/).
+- **Virtual machines.** From v2.0.0 every release is tried on Windows 11 virtual machines before it goes out: power cuts, a full disk, hundreds of starts with damaged files, and Windows compared before a change, after it and after UNDO. [How PC Workman is tested](https://pcworkman.dev/how-pc-workman-is-tested/).
 - **Microsoft Store.** The Store version also passes Microsoft's certification.
 - **Reporting.** Private vulnerability reporting on GitHub, or the contact in [security.txt](https://pcworkman.dev/.well-known/security.txt).
 
@@ -606,8 +622,11 @@ Full policy: [SECURITY.md](SECURITY.md) · Evidence in one place: [pcworkman.dev
 | v1.8.8 | Released | Stability release: no console window, safe Process Guard and RAM Flush, settings that survive a crash, measured fan data only, layout fixes, 331 -> 460 tests |
 | v1.9.0 | Released | hck_GPT draws conclusions from the recorded data (real CPU clock, drives, event log, bottleneck), conversations of several turns, observation note, data export, knowledge of the program's features, 460 -> 573 tests |
 | v1.9.2 | Shipped inside 1.9.3 | Process Information Center, Cleanup, Health report, Your profile, My PC rebuilt, PC map redrawn, Activity Memory Hardware tab, real CPU clock and temperature everywhere |
-| **v1.9.3** | **Current** | **PC Cleanup Overhaul: Cleanup 2.0 with Duplicates, Stability Tests that test, DeepMonitor recognises false sensors, 1% low FPS, game profiles, hck_GPT decision cards with UNDO, 840 tests** |
-| v2.0.0 | Q4 2026 | Long-term drift, Smart User Activity, Tools & Utils |
+| v1.9.3 | Released | PC Cleanup Overhaul: Cleanup 2.0 with Duplicates, Stability Tests that test, DeepMonitor recognises false sensors, 1% low FPS, game profiles, hck_GPT decision cards with UNDO, 840 tests |
+| v1.9.7 | Released | Know Your PC: one health score, parts read from their numbers, 313 games, 648 processes |
+| v1.9.8 | Released | What It Learned: one panel with everything the program learned, 1,003 tests |
+| **v2.0.0** | **Current** | **Celebration: why it turned off, what held the game back, one undo for everything, My PC on one screen, guides that check themselves, Benchmark, 1,900+ tests** |
+| v2.1 | Planned | See the [roadmap](https://pcworkman.dev/roadmap/) |
 
 **[Full Changelog](./CHANGELOG.md)**
 -

@@ -2,8 +2,10 @@
 
 ## Overview
 
-PC_Workman is system monitoring software that requires administrative privileges to access hardware sensors and control fan speeds. This level of access demands rigorous security practices.
-This document outlines the security measures implemented in PC_Workman, how to report vulnerabilities, and what users can do to verify the safety of releases.
+PC_Workman is system monitoring software that reads hardware sensors and, when you ask it to, changes startup entries, services and power plans. Some of those actions need administrative privileges. This level of access demands rigorous, verifiable security practices.
+This document describes what is in place today, how to report vulnerabilities, and how anyone can verify a release without trusting the author's word. Every claim below links to something you can check.
+
+A public summary of the same evidence is at <https://pcworkman.dev/trust/>.
 
 ---
 
@@ -11,80 +13,60 @@ This document outlines the security measures implemented in PC_Workman, how to r
 
 PC_Workman is **local-first**: all system-monitoring data, learned baselines, the offline hck_GPT assistant, and your history stay on your device (local SQLite), with no account and no cloud sync.
 
-The only data that can leave your machine is an **optional, anonymous hardware & usage snapshot** used to test PC_Workman against real-world hardware and fix incompatibilities. It contains a random install ID, your component **models** (CPU / GPU / RAM / motherboard / disks), Windows version, region (from your language setting, never your IP), app version and session length, and **never** your name, IP address, files, or the processes you run. It is controllable in **Settings**; with Network Access off, the app makes **zero** outbound connections (verifiable with a firewall or Wireshark).
+The only data that can leave your machine is an **anonymous hardware & usage snapshot** used to test PC_Workman against real-world hardware and fix incompatibilities. It contains a random install ID, your component **models** (CPU / GPU / RAM / motherboard / disks), Windows version, region (from your language setting, never your IP), app version and session length, and **never** your name, IP address, files, or the processes you run. It is on by default since v1.8.0 and controllable in **Settings**; with Network Access off, the app makes **zero** outbound connections (verifiable with a firewall or Wireshark).
 
 Full details, including the exact payload and how to turn it off, are in the **[Privacy Policy](PRIVACY.md)** (also published at <https://pcworkman.dev/privacy_en.html>).
 
 ---
 
-## Security Measures (Active Since v1.6.3)
+## Security Measures
 
-Starting with v1.6.3 (January 2026), PC_Workman implemented professional-grade security practices:
+### On GitHub
 
-### Always-On GitHub Security
+- **CodeQL code scanning** - GitHub's security analysis runs every week and on every pull request to `main` ([workflow](.github/workflows/codeql.yml)).
+- **Automated tests** - more than 1,000 test functions in [`tests/`](tests/), run by the [tests workflow](.github/workflows/tests.yml).
+- **Private Vulnerability Reporting** - a secure channel for security researchers ([Security tab](https://github.com/HuckleR2003/PC_Workman_HCK/security)).
+- **Security Advisories** - public disclosure when issues are found and fixed.
 
-- **Advanced CodeQL** - Automated code scanning for vulnerabilities on every commit
-- **Private Vulnerability Reporting** - Secure channel for security researchers to report issues
-- **Security Advisories** - Public disclosure when issues are found and fixed
-- **Dependabot Alerts** - Automatic notification of vulnerable dependencies
+### Every release, from v1.9.8 on
 
-### Release Security (Every Major Update)
+- **Sigstore signature** - the release ZIP is signed with [Sigstore](https://www.sigstore.dev/) and the bundle (`PC_Workman_HCK_<version>.zip.sigstore.json`) is attached to the GitHub release. The signature is recorded in Sigstore's public transparency log (Rekor), so it cannot be silently replaced.
+- **SHA-256 hash** - published in the release notes.
+- **VirusTotal** - the exact release ZIP is scanned and the result, with a link to the public report, is published in the release notes.
+- **Tagged source** - every release is tagged, so the code behind each build can be read and rebuilt.
+- **Microsoft Store** - the Store version additionally passes Microsoft's certification before it is published.
 
-- **Sigstore Digital Signatures** - Cryptographic proof that releases are authentic
-- **VirusTotal Scanning** - Every .exe tested against 70+ antivirus engines before release
-- **Documented Testing** - Version numbers, dates, and results publicly recorded
-- **Reproducible Builds** - Source code tagged and archived for each release
+Releases before v1.9.8 do not have a signature bundle attached to the GitHub release. Earlier builds (from v1.6.3, January 2026) were signed individually; see the [security update log](#security-update-log).
 
-### Sigstore Certificate
+### Signing identity
 
-**Status:** Active  
-**Available Since:** January 20, 2026  
-**Valid For:** 90 days  
-**Renewal:** Automatic with each stable release
+Releases are signed by the author, Marcin Firmuga:
 
-Every PC_Workman release is signed with Sigstore. Verify the signature:
+| | |
+|---|---|
+| Identity | `firmuga.marcin.s@gmail.com` |
+| OIDC issuer | `https://accounts.google.com` |
 
-```bash
-sigstore verify github \
-  PC_Workman_HCK_<version>.exe \
-  --bundle sigstore.bundle
-```
-
-If signature verification fails, do not run the executable. Report the issue immediately.
-
-### VirusTotal Scanning
-
-**Status:** Active  
-**Started:** v1.6.3  
-**Frequency:** Every new .exe release  
-**Current Status:** 1/70  
-**Last Scanned:** v1.8.7 (August 8, 2026)
-
-Before publishing any executable, it is uploaded to VirusTotal and verified against 70+ antivirus engines. Users can verify this independently at [virustotal.com](https://www.virustotal.com).
+A valid signature must show exactly this identity and issuer. Anything else means the file did not come from the author.
 
 ### OpenSSF Best Practices Badge
 
-**Status:** In Progress (25% complete)  
-**Target:** 100% compliance by v2.0
+**Status:** In progress ([project 11812](https://www.bestpractices.dev/projects/11812))
+**Target:** "passing" level by v2.x
 
-PC_Workman is working toward full compliance with [OpenSSF Best Practices](https://bestpractices.coreinfrastructure.org/) criteria:
-
-**Completed:**
+**Done:**
 - Public version control (GitHub)
-- Public discussion forums (Issues, Discussions)
-- Clear contribution policy (CONTRIBUTING.md)
-- Security reporting mechanism (this document)
+- Public issue tracker
+- Contribution policy ([CONTRIBUTING.md](CONTRIBUTING.md))
+- Security reporting mechanism (this document, [security.txt](https://pcworkman.dev/.well-known/security.txt))
 - License declaration (GPL-3.0-only from 1.9.3; MIT up to 1.9.2)
-- Documented security practices
+- Automated test suite and CodeQL scanning
+- Signed releases with a public transparency log entry (from v1.9.8)
 
-**In Progress:**
-- Automated testing framework
-- Code review process for all changes
-- Continuous integration pipeline
-- Automated dependency updates
+**In progress:**
+- Keeping the tests workflow green on every change to `main`
+- Automated dependency update checks
 - Security-focused code review guidelines
-
-All requirements will be implemented systematically. Security recommendations from OpenSSF are treated as mandatory requirements, not suggestions.
 
 ---
 
@@ -94,12 +76,9 @@ Only the latest stable version receives active security support.
 
 | Version | Supported | Security Updates | Notes |
 |---------|-----------|------------------|-------|
-| 1.8.x (latest stable) | Yes | Best | Current release |
-| 1.7.x | Limited | Critical only | Upgrade recommended |
-| 1.6.x | Limited | Critical only | Upgrade recommended |
-| < 1.6 | No | None | End of life |
-
-**Alpha/Beta builds** receive security patches but may contain other stability issues. Production environments should use stable releases only.
+| 1.9.x (latest stable) | Yes | Full | Current release |
+| 1.8.x | Limited | Critical only | Upgrade recommended |
+| < 1.8 | No | None | End of life |
 
 ---
 
@@ -125,32 +104,31 @@ If GitHub reporting is not accessible:
 - Subject: `[SECURITY] PC_Workman Vulnerability Report`
 - Include all details listed above
 
+English and Polish are both fine.
+
 ### What NOT to Do
 
 - Do not open public issues for security vulnerabilities
 - Do not disclose vulnerabilities publicly before patches are available
-- Do not test exploits on production systems without explicit permission
+- Do not test exploits on systems you do not own or have permission to test
 
 ### Response Timeline
 
-**Within 24 hours:**
-- Initial acknowledgment of report
-- Confirmation that investigation has begun
+PC_Workman is maintained by one person, so these are commitments, not an SLA:
 
 **Within 72 hours:**
-- Vulnerability validation or rejection
-- Initial severity assessment
-- Request for additional information (if needed)
+- Acknowledgment of the report
+- Initial severity assessment, or a request for more information
 
 **Within 7 days:**
-- Fix available for critical vulnerabilities (CVSS 7.0+)
-- Timeline provided for less critical issues
+- A fix or mitigation for critical vulnerabilities (CVSS 7.0+), where technically possible
+- A timeline for less critical issues
 
 **After Fix:**
 - Patched version released
 - Security advisory published
 - Reporter credited (unless anonymity requested)
-- CVE assigned if applicable
+- CVE requested where applicable
 
 ### Severity Classification
 
@@ -161,8 +139,6 @@ Vulnerabilities are classified using CVSS v3.1:
 - **Medium (4.0-6.9):** Denial of service, information disclosure
 - **Low (0.1-3.9):** Minor information leaks, configuration issues
 
-Response urgency is prioritized based on severity and exploitability.
-
 ---
 
 ## Security Best Practices for Users
@@ -170,65 +146,51 @@ Response urgency is prioritized based on severity and exploitability.
 ### Download from Official Sources Only
 
 **Official Distribution Channels:**
+- Microsoft Store: [apps.microsoft.com/detail/9PGW6WS2N50V](https://apps.microsoft.com/detail/9PGW6WS2N50V)
 - GitHub Releases: [github.com/HuckleR2003/PC_Workman_HCK/releases](https://github.com/HuckleR2003/PC_Workman_HCK/releases)
-- Project Website: [pcworkman.dev](https://pcworkman.dev)
-- Sourceforge: [https://sourceforge.net/projects/pc-workman-hck/](https://sourceforge.net/projects/pc-workman-hck/)
+- Project Website: [pcworkman.dev](https://pcworkman.dev/download/)
+- SourceForge: [sourceforge.net/projects/pc-workman-hck](https://sourceforge.net/projects/pc-workman-hck/)
 
-**Unofficial sources are not endorsed and may distribute modified or malicious versions:**
-- Third-party download sites
-- File sharing platforms
-- Mirror sites
-- Torrent networks
+Copies from third-party download sites, file sharing platforms, torrents, or messages (email, Discord) should be considered untrusted.
 
-Executables received via email, Discord, or other messaging platforms should be considered untrusted.
+### Verify the Signature
 
-### Verify Digital Signatures
-
-After download, verify the Sigstore signature before execution:
+Download the ZIP and its `.sigstore.json` bundle from the same GitHub release, then:
 
 ```bash
-# Install sigstore CLI if not present
 pip install sigstore
 
-# Verify signature
-sigstore verify github PC_Workman_HCK_<version>.exe --bundle sigstore.bundle
+sigstore verify identity PC_Workman_HCK_<version>.zip \
+  --bundle PC_Workman_HCK_<version>.zip.sigstore.json \
+  --cert-identity firmuga.marcin.s@gmail.com \
+  --cert-oidc-issuer https://accounts.google.com
 ```
 
-Expected output: `Signature verified successfully`
+Expected output ends with `OK`. If verification fails, do not run the program and report it.
 
-If verification fails, delete the file immediately and report the issue.
+### Verify the Hash
 
-### Scan with VirusTotal
-
-Independent verification is recommended:
-
-1. Visit [virustotal.com](https://www.virustotal.com)
-2. Upload the downloaded .exe file
-3. Review scan results
-
-**Expected result:** 1/70. The single detection is Bkav Pro, a heuristic engine known for false positives on PyInstaller-packed binaries. Any detection from a different engine should be reported
-
-Any detections should be reported immediately. False positives are possible but rare.
-
-### Verify File Hashes
-
-Release notes include SHA256 hashes. Verify file integrity:
+Compare the SHA-256 of your download with the hash in the release notes.
 
 **Windows PowerShell:**
 ```powershell
-Get-FileHash PC_Workman_HCK_<version>.exe -Algorithm SHA256
+Get-FileHash PC_Workman_HCK_<version>.zip -Algorithm SHA256
 ```
 
 **Linux/macOS:**
 ```bash
-sha256sum PC_Workman_HCK_<version>.exe
+sha256sum PC_Workman_HCK_<version>.zip
 ```
 
-Compare output with published hash in release notes.
+### Check VirusTotal
+
+Open the VirusTotal link from the release notes, or search the SHA-256 hash at [virustotal.com](https://www.virustotal.com). v1.9.8 scored **0/65**.
+
+Programs packed with PyInstaller occasionally trigger a heuristic detection in one or two engines. Any detection by a major engine on an official release should be reported.
 
 ### Review Source Code
 
-PC_Workman is open source. Users can audit the code before use:
+PC_Workman is open source. Anyone can audit the code before use:
 
 ```bash
 git clone https://github.com/HuckleR2003/PC_Workman_HCK.git
@@ -236,110 +198,69 @@ cd PC_Workman_HCK
 git checkout tags/v<version>
 ```
 
-All releases are tagged and archived. Source code is available for inspection.
-
 ---
 
 ## Security Implementation Details
 
-### Before Every Major Release
+### Before every release
 
-1. **Manual Code Review**
-   - Review all changes since last release
-   - Focus on privilege escalation vectors
-   - Verify input validation
-   - Check for hardcoded credentials or secrets
-
-2. **Automated Security Scanning**
-   - CodeQL analysis (Python security queries)
-   - Dependency vulnerability scan (pip-audit)
-   - Static analysis (bandit, pylint security plugins)
-
-3. **Binary Security Testing**
-   - VirusTotal scan (70+ engines)
-   - Sandbox execution testing
-   - Anti-malware false positive check
-
-4. **Cryptographic Signing**
-   - Sigstore signature generation
-   - Signature bundle creation
-   - Public transparency log verification
-
-5. **Documentation Updates**
-   - Update SECURITY.md with version/date
-   - Publish changelog with security fixes
-   - Update verification instructions
-
-### Continuous Security Monitoring
-
-**GitHub Security Features:**
-- CodeQL scans on every push to main branch
-- Dependabot alerts for vulnerable dependencies
-- Secret scanning for accidentally committed credentials
-- Security advisories for disclosed vulnerabilities
-
-**Manual Monitoring:**
-- Daily review of GitHub issues and discussions
-- Weekly dependency update checks
-- Monthly security audit of core modules
+1. **Code review** of all changes since the last release, with attention to privilege escalation, input validation and secrets.
+2. **Automated checks:** the test suite and CodeQL.
+3. **Trials on virtual machines** (from v2.0.0): the finished program on Windows 11 in Hyper-V, with power cuts, a full disk, damaged files and every change taken back. Details: [How PC Workman is tested](https://pcworkman.dev/how-pc-workman-is-tested/).
+4. **Binary checks:** VirusTotal scan of the exact release file.
+5. **Signing:** Sigstore signature, bundle attached to the release, transparency log entry.
+6. **Documentation:** changelog, release notes with hash and VirusTotal link, this file when practices change.
 
 ### Dependency Management
 
-PC_Workman uses third-party libraries documented in `requirements.txt` and `DEPENDENCIES.md`.
+PC_Workman uses third-party libraries documented in `requirements.txt` and [DEPENDENCIES.md](docs/DEPENDENCIES.md). Security advisories for these dependencies are monitored and vulnerable versions are updated with priority.
 
-**Dependency Security Process:**
-1. All dependencies pinned to specific versions
-2. `pip-audit` run before each release
-3. Security advisories monitored for all dependencies
-4. Vulnerable dependencies updated within 24 hours
-5. Breaking changes tested in isolation before merge
-
-**Current Dependencies with Security Implications:**
-- `psutil` - System monitoring (regular security audits by maintainers)
+**Dependencies with security implications:**
+- `psutil` - system monitoring
 - `Tkinter` - GUI toolkit (Python standard library, no third-party GUI runtime)
 - `pystray` / `Pillow` - tray icon and image handling
 - `LibreHardwareMonitor` (optional) - hardware sensors, loaded only if present
-- Additional dependencies listed in DEPENDENCIES.md
 
 ---
 
 ## Security Update Log
 
+### v1.9.8 (December 07, 2026)
+
+- Release ZIP signed with Sigstore; bundle `PC_Workman_HCK_1.9.8.zip.sigstore.json` attached to the GitHub release
+- SHA-256: `ad07dffc38590966a7703aafe3d410fd85d6ceec99cebd4bdd9b6290c0b5c40f`
+- VirusTotal: **0/65** ([report](https://www.virustotal.com/gui/file/ad07dffc38590966a7703aafe3d410fd85d6ceec99cebd4bdd9b6290c0b5c40f))
+- This policy corrected to match practice: CodeQL runs weekly and on pull requests; signature bundles are attached to every release from now on
+
+### v1.9.3 (November 24, 2026)
+
+- VirusTotal: 2/71
+- License changed to GPL-3.0-only
+
+### v1.9.0 (November 17, 2026)
+
+- VirusTotal: 3/71
+
 ### v1.8.X (July 06, 2026)
 
-**Security Improvements:**
 - Sigstore signature renewed for the 1.8.0 stable build
-- VirusTotal scan: 0/70 clean (verified before release)
-- CodeQL: clean on every commit through the 1.7.x → 1.8.0 cycle
+- VirusTotal scan: 0/70
 - Dependency note corrected: the GUI is Tkinter (Python stdlib), not a third-party framework
-
-**Dependencies:**
-- `pip-audit` clean, no vulnerable dependencies
 
 ### v1.6.4 (January 24, 2026)
 
-**Security Improvements:**
 - Sigstore signature renewed
-- VirusTotal scan: 0/70 clean (verified)
+- VirusTotal scan: 0/70
 - SECURITY.md published and linked in README
 - Private vulnerability reporting enabled on GitHub
-- CodeQL configuration updated with additional security queries
-
-**Dependencies:**
-- No security updates required
-- All dependencies current as of scan date
 
 ### v1.6.3 (January 23, 2026)
 
-**Security Implementations:**
-- First release with Sigstore digital signatures
+- First release with a Sigstore digital signature
 - CodeQL automated scanning enabled
 - GitHub Security Advisories configured
-- VirusTotal testing implemented as standard practice
+- VirusTotal testing introduced
 - Security policy documented
-
-**Dependencies:**
-- Initial pip-audit baseline scan: 0 vulnerabilities
 
 ---
 
@@ -349,13 +270,13 @@ PC_Workman uses third-party libraries documented in `requirements.txt` and `DEPE
 
 **In Scope:**
 - PC_Workman application code (Python source)
-- Compiled executables (.exe)
+- Release builds (ZIP, Microsoft Store package)
 - Build and release process
 - Dependencies and supply chain
 
 **Out of Scope:**
-- Third-party services (GitHub, VirusTotal, etc.)
-- User's local environment or system configuration
+- Third-party services (GitHub, VirusTotal, Microsoft Store, etc.)
+- The user's local environment or system configuration
 - Social engineering attacks
 - Physical security
 
@@ -363,13 +284,13 @@ PC_Workman uses third-party libraries documented in `requirements.txt` and `DEPE
 
 **Permitted:**
 - Source code review and static analysis
-- Sandboxed executable testing
+- Sandboxed testing of release builds
 - Dependency vulnerability research
 - Build process verification
 
 **Not Permitted:**
-- Testing on production systems without permission
-- Attacks targeting GitHub infrastructure
+- Testing on systems you do not own or have permission to test
+- Attacks targeting GitHub or other infrastructure
 - Unauthorized access to development systems
 - DoS attacks against any infrastructure
 
@@ -377,9 +298,8 @@ PC_Workman uses third-party libraries documented in `requirements.txt` and `DEPE
 
 Security researchers who report valid vulnerabilities will be:
 - Acknowledged in release notes (unless anonymity requested)
-- Credited in SECURITY.md
-- Listed in project contributors
-- Provided with early access to fixes for verification
+- Credited in this file
+- Given early access to fixes for verification
 
 ---
 
@@ -387,72 +307,59 @@ Security researchers who report valid vulnerabilities will be:
 
 ### Why should PC_Workman be trusted with administrative access?
 
-PC_Workman should not be blindly trusted. All security measures are transparent and verifiable:
-- Source code is public and auditable
-- Releases are cryptographically signed
-- Executables are scanned by 70+ antivirus engines
-- Security practices are documented and enforced
+It should not be trusted blindly. Everything is verifiable:
+- Source code is public and auditable (GPL-3.0)
+- Releases are signed with Sigstore and logged publicly (from v1.9.8 the bundle is attached to every release)
+- Each release ZIP is scanned on VirusTotal and the report is linked
+- The Microsoft Store version passes Microsoft's certification
 
-Users should verify these measures before granting administrative access.
+Verify these before granting administrative access.
 
 ### What data does PC_Workman collect or transmit?
 
 All system-monitoring data, CPU/GPU/RAM usage, temperatures, process info, is stored **locally on your device**. It is never your files, keystrokes, browsing, or any personal content.
 
-The only thing that can be sent is an **anonymous hardware & usage snapshot**, a random install ID, your component models, Windows version, region (from your locale), app version and session length; never your name, IP, files, or process names, used purely to fix hardware incompatibilities. Every outbound connection passes through a single network gate you control in **Settings**; turn Network Access off and the program makes **zero** outbound connections, verifiable with a firewall or Wireshark. See the full **[Privacy Policy](PRIVACY.md)**.
+The only thing that can be sent is the **anonymous hardware & usage snapshot** described above: a random install ID, component models, Windows version, region (from your locale), app version and session length; never your name, IP, files, or process names. Every outbound connection passes through a single network gate you control in **Settings**; turn Network Access off and the program makes **zero** outbound connections. See the **[Privacy Policy](PRIVACY.md)**.
 
 ### Does PC_Workman require internet access?
 
-No. All core functionality, system monitoring, fan control, performance tracking, and the offline hck_GPT assistant, runs completely without the internet. The network is used only for the optional anonymous snapshot above. In v1.8.0 network access is on by default and can be switched off in Settings at any time; with it off, the app is fully offline.
+No. Monitoring, fan control, performance tracking and the offline hck_GPT assistant run without the internet. Network access is on by default since v1.8.0, only for the anonymous snapshot, and can be switched off in Settings at any time.
 
 ### What happens if development stops?
 
-The repository remains public indefinitely. The license (GPL-3.0) permits:
-- Forking the project
-- Continuing development independently
-- Commercial and non-commercial use, as long as the source of every distributed version stays open under GPL-3.0
-
-Source code and documentation will remain accessible.
+The repository stays public. The GPL-3.0 license permits forking and continuing development, and commercial or non-commercial use, as long as the source of every distributed version stays open under GPL-3.0.
 
 ### Is there a bug bounty program?
 
-Not currently. PC_Workman is developed by a single person with no funding.
-
-However:
-- All security reports are taken seriously
-- Researchers are publicly credited
-- Fixes are prioritized based on severity
-- Transparency is maintained throughout the process
+Not currently. PC_Workman is developed by a single person without funding. All reports are taken seriously, researchers are publicly credited, and fixes are prioritized by severity.
 
 ---
 
 ## Contact Information
 
-**Security Vulnerabilities:**  
-Use GitHub Private Vulnerability Reporting (preferred) or email `firmuga.marcin.s@gmail.com`
+**Security Vulnerabilities:**
+GitHub Private Vulnerability Reporting (preferred) or email `firmuga.marcin.s@gmail.com`
 
-**General Security Questions:**  
-Open a GitHub Discussion in the Security category
+**Machine-readable contact:** <https://pcworkman.dev/.well-known/security.txt>
 
-**Developer Contact:**  
-Marcin Firmuga  
+**Developer:**
+Marcin Firmuga
 - GitHub: [@HuckleR2003](https://github.com/HuckleR2003)
 - X/Twitter: [@hck_lab](https://x.com/hck_lab)
 - LinkedIn: [/marcinfirmuga](https://linkedin.com/in/marcinfirmuga)
+- ORCID: [0009-0005-4138-587X](https://orcid.org/0009-0005-4138-587X)
 
 ---
 
 ## Policy Updates
 
-**Last Updated:** July 06, 2026  
-**Version:** 1.5
+**Last Updated:** December 07, 2026
+**Version:** 1.6
 
-Changes to this security policy are tracked in git commit history. Significant changes will be announced in release notes and project communications.
-
-This policy is reviewed quarterly and updated as needed to reflect current practices and requirements.
+Changes to this policy are tracked in the git history and noted in release notes.
 
 ---
 
-**PC_Workman Security Policy**  
-Maintained by Marcin Firmuga | HCK_Labs  
+**PC_Workman Security Policy**
+Maintained by Marcin Firmuga | HCK_Labs
 GPL-3.0 | Open Source | Transparent by Design

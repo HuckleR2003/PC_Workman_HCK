@@ -13,9 +13,7 @@ setup(
         'matplotlib>=3.7.0',
         'pillow>=10.0.0',
         'pystray>=0.19.0',
-        'pandas>=2.0.0',
         'numpy>=1.24.0',
-        'requests>=2.28.0',
     ],
     entry_points={
         'console_scripts': [

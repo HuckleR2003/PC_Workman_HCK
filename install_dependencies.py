@@ -28,7 +28,6 @@ def main():
         "psutil>=5.9.0",
         "matplotlib>=3.7.0",
         "gputil>=1.4.0",
-        "pandas>=2.0.0",
         "pillow>=10.0.0",
         "pystray>=0.19.0"
     ]

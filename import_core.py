@@ -62,7 +62,6 @@ STARTUP_MANIFEST: list = [
     (  8, "core.process_classifier"),
     (  9, "core.turbo_services"),
     ( 10, "core.turbo_processes"),
-    ( 11, "core.turbo_power"),
     ( 12, "core.startup_watcher"),
     ( 13, "hck_stats_engine.avg_calculator"),
     ( 14, "hck_stats_engine.db_manager"),
