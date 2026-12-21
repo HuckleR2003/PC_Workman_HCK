@@ -76,7 +76,8 @@ CREATE TABLE IF NOT EXISTS deepmonitor_snapshots (
     mb_volt_vcore REAL,                        -- CPU core V (2026-07-17)
     mb_volt_gpu   REAL,                        -- GPU core V (2026-07-17)
     disk_json     TEXT,                        -- JSON: {mountpoint: {used_gb,free_gb,pct}}
-    mb_source     TEXT DEFAULT ''             -- '' | 'ohm' | 'lhm'
+    mb_source     TEXT DEFAULT '',            -- '' | 'ohm' | 'lhm'
+    peaks_json    TEXT                         -- JSON: {col: [lo, hi, lo_ts, hi_ts]} seen every 2 s since the last row (2026-12-07)
 );
 CREATE INDEX IF NOT EXISTS idx_dm_ts ON deepmonitor_snapshots(ts);
 CREATE INDEX IF NOT EXISTS idx_dm_date ON deepmonitor_snapshots(date_str);
@@ -107,10 +108,11 @@ class MetricsStore:
             # older installs need the 2026-07-17 rails added explicitly.
             have = {r[1] for r in conn.execute(
                 "PRAGMA table_info(deepmonitor_snapshots)")}
-            for col in ("mb_volt_vcore", "mb_volt_gpu"):
+            for col, typ in (("mb_volt_vcore", "REAL"), ("mb_volt_gpu", "REAL"),
+                             ("peaks_json", "TEXT")):
                 if col not in have:
                     conn.execute(f"ALTER TABLE deepmonitor_snapshots "
-                                 f"ADD COLUMN {col} REAL")
+                                 f"ADD COLUMN {col} {typ}")
             conn.commit()
             conn.close()
             return True
@@ -125,6 +127,12 @@ class MetricsStore:
             log.warning("metrics_store: DB not ready, persistence disabled.")
             return
         self._load_historical_baselines()
+        try:
+            from core import clock
+            with self._get_conn() as conn:
+                clock.note_newest(conn.execute("SELECT MAX(ts) FROM deepmonitor_snapshots").fetchone()[0])
+        except Exception:
+            pass
         self._stop.clear()
         self._thread = threading.Thread(
             target=self._writer_loop,
@@ -157,6 +165,13 @@ class MetricsStore:
             ls = _ls_snap()
         except Exception:
             ls = {}
+        # the extremes seen every 2 s since the last row (a spike between
+        # two 5-minute samples is kept, not lost)
+        try:
+            from hck_gpt.data.live_sensors import take_peaks
+            peaks = take_peaks()
+        except Exception:
+            peaks = {}
 
         # RAM / swap from psutil (more reliable than estimates)
         try:
@@ -199,6 +214,7 @@ class MetricsStore:
             ls.get("mb_volt_gpu",   -1.0),
             json.dumps(ls.get("disks", {})),
             ls.get("mb_source",   ""),
+            json.dumps(peaks) if peaks else None,
         )
         sql = """
             INSERT INTO deepmonitor_snapshots
@@ -207,8 +223,8 @@ class MetricsStore:
              ram_pct, ram_used_gb, swap_pct,
              mb_temp_sys, mb_temp_vrm, mb_volt_12v, mb_volt_5v, mb_volt_33v,
              mb_volt_vcore, mb_volt_gpu,
-             disk_json, mb_source)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+             disk_json, mb_source, peaks_json)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
         """
         with self._get_conn() as conn:
             conn.execute(sql, row)
@@ -217,6 +233,9 @@ class MetricsStore:
                   row[2], row[6])
 
     def _prune_old_rows(self) -> None:
+        from core import clock
+        if not clock.safe_to_prune():
+            return
         cutoff = time.time() - RETENTION_DAYS * 86400
         with self._get_conn() as conn:
             conn.execute("DELETE FROM deepmonitor_snapshots WHERE ts < ?", (cutoff,))

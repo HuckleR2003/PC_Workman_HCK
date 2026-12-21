@@ -36,6 +36,11 @@ LIVE: dict = {
     "gpu_clk_mem": -1.0,   # MHz memory clock
     "gpu_name":    "",
     "gpu_ok":      False,  # True when nvidia-smi returned valid data
+    # Why a clock is held back (core/throttle.py): [] = nothing
+    "cpu_limit_pct": -1.0, # Windows % Performance Limit (100 = free)
+    "cpu_limit":   [],     # "thermal" | "power" | "battery"
+    "gpu_limit":   [],     # "thermal" | "power" | "hw" | "brake"
+    "gpu_limit_known": False,
     # Motherboard + core rails (real values only with LHM/OHM running)
     "mb_volt_12v": -1.0,
     "mb_volt_5v":  -1.0,
@@ -50,6 +55,8 @@ LIVE: dict = {
     # Disk - keyed by mount point (e.g. "C:\\")
     # Each value: {"used_gb": float, "free_gb": float, "total_gb": float, "pct": float}
     "disks": {},
+    # Physical drives: health, temperature, wear (core/disk_health.py)
+    "drives": [],
     # Session extremes (populated externally by _track_sensor in Hey-USER)
     "session_hist": {},    # key -> [min, max]
     # Meta
@@ -61,12 +68,77 @@ LIVE: dict = {
 # Public API
 # ─────────────────────────────────────────────────────────────────────────────
 
+# ── Extremes between two history samples (2026-12-07) ───────────────────────
+# DeepMonitor's history keeps one sample every 5 minutes, which can miss a
+# spike of a few seconds (HWiNFO logs every 1-2 s). Every update (2 s, from
+# core.live_collector) folds these keys into a running min/max; the history
+# writer takes them with each sample and starts again.
+PEAK_KEYS = ("cpu_temp", "cpu_load", "cpu_mhz", "cpu_power",
+             "gpu_temp", "gpu_load", "gpu_vram_pct", "gpu_power",
+             "mb_temp_sys", "mb_temp_vrm", "mb_volt_12v", "mb_volt_5v",
+             "mb_volt_33v", "mb_volt_vcore", "mb_volt_gpu")
+_ZERO_OK = ("cpu_load", "gpu_load", "gpu_vram_pct")   # 0 is a real reading here
+_PEAKS: dict = {}   # key -> [lo, hi, lo_ts, hi_ts]
+# seconds each clock limit was active since the last take: "cpu_thermal" ->
+# [seconds, last_ts]; saved as peaks_json["limits"]
+_LIMITS: dict = {}
+_LAST_TS = [0.0]
+
+
+def _fold_peaks(patch: dict, now: float) -> None:
+    if "cpu_limit" in patch or "gpu_limit" in patch:
+        dt = now - _LAST_TS[0] if _LAST_TS[0] else 2.0
+        dt = 2.0 if dt <= 0 or dt > 10 else dt
+        _LAST_TS[0] = now
+        for part in ("cpu", "gpu"):
+            for reason in patch.get(f"{part}_limit") or ():
+                e = _LIMITS.setdefault(f"{part}_{reason}", [0.0, now])
+                e[0] += dt
+                e[1] = now
+    for k in PEAK_KEYS:
+        if k not in patch:
+            continue
+        # estimated CPU temperatures never enter the history
+        if k == "cpu_temp" and patch.get("cpu_temp_src") != "sensor":
+            continue
+        v = patch[k]
+        if isinstance(v, bool) or not isinstance(v, (int, float)):
+            continue
+        if v < 0 or (v == 0 and k not in _ZERO_OK):
+            continue
+        v = float(v)
+        p = _PEAKS.get(k)
+        if p is None:
+            _PEAKS[k] = [v, v, now, now]
+            continue
+        if v < p[0]:
+            p[0], p[2] = v, now
+        if v > p[1]:
+            p[1], p[3] = v, now
+
+
+def take_peaks() -> dict:
+    """{key: [lo, hi, lo_ts, hi_ts]} since the last call, then start again.
+    Clock limits ride along as "limits": {"gpu_power": [seconds, last_ts]}."""
+    with _lock:
+        out = {k: list(v) for k, v in _PEAKS.items()}
+        if _LIMITS:
+            out["limits"] = {k: [round(v[0], 1), v[1]] for k, v in _LIMITS.items()}
+        _PEAKS.clear()
+        _LIMITS.clear()
+        return out
+
+
 def update(patch: dict) -> None:
     """Bulk-update LIVE from a dict.  Called from Tkinter main thread."""
     with _lock:
         for k, v in patch.items():
             LIVE[k] = v
         LIVE["ts"] = _time.time()
+        try:
+            _fold_peaks(patch, LIVE["ts"])
+        except Exception:
+            pass
 
 
 def snapshot() -> dict:
@@ -74,6 +146,7 @@ def snapshot() -> dict:
     with _lock:
         d = dict(LIVE)
         d["disks"]        = {k: dict(v) for k, v in LIVE.get("disks", {}).items()}
+        d["drives"]       = [dict(x) for x in LIVE.get("drives", [])]
         d["session_hist"] = {k: list(v) for k, v in LIVE.get("session_hist", {}).items()}
         return d
 
