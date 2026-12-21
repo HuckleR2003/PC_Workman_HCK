@@ -11,10 +11,10 @@
     <meta property="og:url" content="https://pcworkman.dev/trust/">
     <meta property="og:type" content="website">
     <meta property="og:title" content="PC Workman trust and transparency: check it yourself">
-    <meta property="og:description" content="Open source code, signed releases, VirusTotal 0/65, 1,000+ automated tests, CodeQL scanning, Microsoft Store distribution, a public privacy method and a security contact. Everything linked to its source.">
+    <meta property="og:description" content="Open source code, signed releases, VirusTotal 0/65, 1,900+ automated tests, CodeQL scanning, Microsoft Store distribution, a public privacy method and a security contact. Everything linked to its source.">
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
     <meta property="og:site_name" content="PC Workman">
-    <meta name="description" content="Everything you need to check PC Workman yourself: GPL-3.0 source, 1,000+ tests, CodeQL, Microsoft Store, privacy method, security contact and the plan for schools.">
+    <meta name="description" content="Everything you need to check PC Workman yourself: GPL-3.0 source, 1,900+ tests, CodeQL, Microsoft Store, privacy method, security contact and the plan for schools.">
     <meta name="author" content="Marcin Firmuga, HCK_Labs">
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -54,7 +54,7 @@
           "description": "Sources you can check for PC Workman: GPL-3.0 code, automated tests, CodeQL scanning, Microsoft Store distribution, privacy method, security contact and the plan for schools and companies.",
           "inLanguage": "en",
           "datePublished": "2026-12-07T18:00:00+01:00",
-          "dateModified": "2026-12-16T20:00:00+01:00",
+          "dateModified": "2026-12-22T18:00:00+01:00",
           "isPartOf": { "@type": "WebSite", "name": "PC Workman", "url": "https://pcworkman.dev/" },
           "about": { "@type": "SoftwareApplication", "name": "PC_Workman", "url": "https://pcworkman.dev/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Windows 10, Windows 11" },
           "publisher": { "@id": "https://pcworkman.dev/hck-labs/#organization" },
@@ -96,14 +96,15 @@
     <main class="article">
         <p class="kicker">Trust and transparency</p>
         <h1>Check PC Workman yourself</h1>
-        <p class="updated">Updated 16 December 2026</p>
+        <p class="updated">Updated 22 December 2026</p>
 
         <p class="lead">PC Workman reads the sensors of your PC and can change startup entries, services and power plans, so it asks for a lot of trust. It also runs on PCs in more than 60 countries and is being prepared for school labs and offices. This page collects every source that lets you verify it without taking anyone's word for it, including mine.</p>
 
         <h2 id="glance">At a glance</h2>
         <div class="tr-grid">
             <a class="tr-card" href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/LICENSE" target="_blank" rel="noopener"><b>Open source, GPL-3.0</b><span>The whole program, including the assistant and the snapshot it can send, is public code you can read, build and audit.</span><small>LICENSE on GitHub &#8599;</small></a>
-            <a class="tr-card" href="https://github.com/HuckleR2003/PC_Workman_HCK/tree/main/tests" target="_blank" rel="noopener"><b>1,000+ automated tests</b><span>More than a thousand test functions in 100+ files, from sensor parsing to hundreds of real questions the assistant has to answer.</span><small>tests/ on GitHub &#8599;</small></a>
+            <a class="tr-card" href="https://github.com/HuckleR2003/PC_Workman_HCK/tree/main/tests" target="_blank" rel="noopener"><b>1,900+ automated tests</b><span>More than 1,900 tests in 170+ files, from sensor parsing to hundreds of real questions the assistant has to answer.</span><small>tests/ on GitHub &#8599;</small></a>
+            <a class="tr-card" href="/how-pc-workman-is-tested/"><b>Trials on virtual machines</b><span>From 2.0.0 every release is broken on purpose on Windows 11 machines first: power cuts, a full disk, 320 starts in one night, and a check of every UNDO.</span><small>How it is tested &rarr;</small></a>
             <a class="tr-card" href="https://github.com/HuckleR2003/PC_Workman_HCK/releases/tag/v1.9.8" target="_blank" rel="noopener"><b>Signed releases</b><span>Every release from v1.9.8 carries a Sigstore signature file, recorded in a public log. The verification command is in the security report.</span><small>v1.9.8 release &#8599;</small></a>
             <a class="tr-card" href="https://www.virustotal.com/gui/file/ad07dffc38590966a7703aafe3d410fd85d6ceec99cebd4bdd9b6290c0b5c40f" target="_blank" rel="noopener"><b>VirusTotal 0/65</b><span>The exact v1.9.8 ZIP you download, checked by 65 antivirus engines. No engine flagged it.</span><small>Public report &#8599;</small></a>
             <a class="tr-card" href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/.github/workflows/codeql.yml" target="_blank" rel="noopener"><b>CodeQL code scanning</b><span>GitHub's security analysis runs every week and on every pull request to the main branch.</span><small>Workflow file &#8599;</small></a>
@@ -138,13 +139,15 @@
           </div>
           <p class="tb-note">Updated 7 December 2026. Installs, countries and active PCs come from the anonymous snapshot described in the privacy policy, which you can switch off; the developer's own PCs and test machines are excluded.</p>
         </div>
+        <a class="tb-central" href="/how-pc-workman-is-tested/"><span class="tb-pill">Every release from 2.0.0</span><b>Broken on purpose, so it holds on your PC</b><span class="tb-ctext">1,900+ automated tests, then Windows 11 virtual machines: power cuts, full disks, 320 starts in one night, and a check that every change can be undone.</span><span class="tb-go">How it is tested &rarr;</span></a>
         <a class="tb-central" href="/central/plan/"><span class="tb-pill">In preparation</span><b>PC Workman Central</b><span class="tb-ctext">the professional edition for schools and companies: the hardware health of every PC in a lab or office on one screen, inside your local network.</span><span class="tb-go">See the plan &rarr;</span></a>
     </section>
     <!-- TRUST-BAR:END -->
 
         <h2 id="who">Who builds it</h2>
         <p>PC Workman is built by <a href="/blog/profile.html">Marcin Firmuga</a> under the HCK Labs label, in public, with every release, decision and mistake written down. Public releases started in autumn 2025. The author is identifiable by full name, with an <a href="https://orcid.org/0009-0005-4138-587X" target="_blank" rel="noopener">ORCID iD</a>, a <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="noopener">LinkedIn profile</a> and a <a href="https://github.com/HuckleR2003" target="_blank" rel="noopener">GitHub account</a> where all the code lives.</p>
-        <p>One author does not mean one opinion. More than 200 emails were exchanged with testers who tried features before release, and bugs, requests and their fixes are tracked in public in <a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues?q=is%3Aissue" target="_blank" rel="noopener">GitHub issues</a>. Every change is listed in the <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/CHANGELOG.md" target="_blank" rel="noopener">changelog</a>, and what comes next is on the <a href="/roadmap/">public roadmap</a>.</p>
+        <p>One author does not mean one computer. From 2.0.0 every release goes through <a href="/how-pc-workman-is-tested/">trials on Windows 11 virtual machines and a real PC</a>, repeated by a script, so nothing depends on one person remembering to check it.</p>
+        <p>It does not mean one opinion either. More than 200 emails were exchanged with testers who tried features before release, and bugs, requests and their fixes are tracked in public in <a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues?q=is%3Aissue" target="_blank" rel="noopener">GitHub issues</a>. Every change is listed in the <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/CHANGELOG.md" target="_blank" rel="noopener">changelog</a>, and what comes next is on the <a href="/roadmap/">public roadmap</a>.</p>
 
         <h2 id="guides">How the guides are checked</h2>
         <ul>

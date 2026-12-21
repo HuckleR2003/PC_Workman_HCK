@@ -12,10 +12,10 @@
     <meta property="og:type" content="website">
     <meta property="og:locale" content="pl_PL">
     <meta property="og:title" content="PC Workman: zaufanie i przejrzystość. Sprawdź sam">
-    <meta property="og:description" content="Otwarty kod, podpisane wydania, VirusTotal 0/65, ponad 1 000 testów automatycznych, skanowanie CodeQL, Microsoft Store, jawna metoda liczenia i kontakt w sprawach bezpieczeństwa. Wszystko z linkiem do źródła.">
+    <meta property="og:description" content="Otwarty kod, podpisane wydania, VirusTotal 0/65, ponad 1900 testów automatycznych, skanowanie CodeQL, Microsoft Store, jawna metoda liczenia i kontakt w sprawach bezpieczeństwa. Wszystko z linkiem do źródła.">
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og-default.png">
     <meta property="og:site_name" content="PC Workman">
-    <meta name="description" content="Wszystko, czym sprawdzisz PC Workmana sam: kod GPL-3.0, ponad 1 000 testów, CodeQL, Microsoft Store, metoda liczenia, kontakt bezpieczeństwa i plan dla szkół.">
+    <meta name="description" content="Wszystko, czym sprawdzisz PC Workmana sam: kod GPL-3.0, ponad 1900 testów, CodeQL, Microsoft Store, metoda liczenia, kontakt bezpieczeństwa i plan dla szkół.">
     <meta name="author" content="Marcin Firmuga, HCK_Labs">
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -55,7 +55,7 @@
           "description": "Źródła, którymi sprawdzisz PC Workmana: kod GPL-3.0, testy automatyczne, skanowanie CodeQL, Microsoft Store, metoda liczenia, kontakt bezpieczeństwa i plan dla szkół i firm.",
           "inLanguage": "pl",
           "datePublished": "2026-12-07T18:00:00+01:00",
-          "dateModified": "2026-12-16T20:00:00+01:00",
+          "dateModified": "2026-12-22T18:00:00+01:00",
           "isPartOf": { "@type": "WebSite", "name": "PC Workman", "url": "https://pcworkman.dev/" },
           "about": { "@type": "SoftwareApplication", "name": "PC_Workman", "url": "https://pcworkman.dev/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Windows 10, Windows 11" },
           "publisher": { "@id": "https://pcworkman.dev/hck-labs/#organization" },
@@ -97,14 +97,15 @@
     <main class="article">
         <p class="kicker">Zaufanie i przejrzystość</p>
         <h1>Sprawdź PC Workmana sam</h1>
-        <p class="updated">Stan na 16 grudnia 2026</p>
+        <p class="updated">Stan na 22 grudnia 2026</p>
 
         <p class="lead">PC Workman czyta czujniki twojego komputera i potrafi zmienić autostart, usługi i plany zasilania, więc prosi o dużo zaufania. Działa też na komputerach w ponad 60 krajach i jest przygotowywany dla pracowni szkolnych i biur. Ta strona zbiera każde źródło, którym sprawdzisz go bez wierzenia komukolwiek na słowo, także mnie.</p>
 
         <h2 id="glance">W skrócie</h2>
         <div class="tr-grid">
             <a class="tr-card" href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/LICENSE" target="_blank" rel="noopener"><b>Open source, GPL-3.0</b><span>Cały program, łącznie z asystentem i migawką, którą może wysłać, to publiczny kod, który przeczytasz, zbudujesz i sprawdzisz.</span><small>LICENSE na GitHubie &#8599;</small></a>
-            <a class="tr-card" href="https://github.com/HuckleR2003/PC_Workman_HCK/tree/main/tests" target="_blank" rel="noopener"><b>Ponad 1 000 testów automatycznych</b><span>Ponad tysiąc funkcji testowych w ponad 100 plikach, od odczytu czujników po setki prawdziwych pytań, na które asystent musi odpowiedzieć.</span><small>tests/ na GitHubie &#8599;</small></a>
+            <a class="tr-card" href="https://github.com/HuckleR2003/PC_Workman_HCK/tree/main/tests" target="_blank" rel="noopener"><b>Ponad 1900 testów automatycznych</b><span>Ponad 1900 testów w ponad 170 plikach, od odczytu czujników po setki prawdziwych pytań, na które asystent musi odpowiedzieć.</span><small>tests/ na GitHubie &#8599;</small></a>
+            <a class="tr-card" href="/how-pc-workman-is-tested/index_pl.html"><b>Próby na maszynach wirtualnych</b><span>Od 2.0.0 każde wydanie najpierw celowo psujemy na komputerach z Windows 11: odcięty prąd, pełny dysk, 320 startów w jedną noc i sprawdzone każde COFNIJ.</span><small>Jak go testujemy &rarr;</small></a>
             <a class="tr-card" href="https://github.com/HuckleR2003/PC_Workman_HCK/releases/tag/v1.9.8" target="_blank" rel="noopener"><b>Podpisane wydania</b><span>Każde wydanie od v1.9.8 ma plik podpisu Sigstore zapisany w publicznym rejestrze. Komenda do sprawdzenia jest w raporcie bezpieczeństwa.</span><small>Wydanie v1.9.8 &#8599;</small></a>
             <a class="tr-card" href="https://www.virustotal.com/gui/file/ad07dffc38590966a7703aafe3d410fd85d6ceec99cebd4bdd9b6290c0b5c40f" target="_blank" rel="noopener"><b>VirusTotal 0/65</b><span>Dokładnie ten ZIP v1.9.8, który pobierasz, sprawdzony przez 65 silników antywirusowych. Żaden go nie oznaczył.</span><small>Publiczny raport &#8599;</small></a>
             <a class="tr-card" href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/.github/workflows/codeql.yml" target="_blank" rel="noopener"><b>Skanowanie kodu CodeQL</b><span>Analiza bezpieczeństwa GitHuba działa co tydzień i przy każdym pull requeście do głównej gałęzi.</span><small>Plik workflow &#8599;</small></a>
@@ -139,13 +140,15 @@
           </div>
           <p class="tb-note">Stan na 7 grudnia 2026. Instalacje, kraje i aktywne komputery pochodzą z anonimowej migawki opisanej w polityce prywatności, którą można wyłączyć; komputery autora i maszyny testowe są odfiltrowane.</p>
         </div>
+        <a class="tb-central" href="/how-pc-workman-is-tested/index_pl.html"><span class="tb-pill">Każde wydanie od 2.0.0</span><b>Psujemy go celowo, żeby wytrzymał u Ciebie</b><span class="tb-ctext">Ponad 1900 testów automatycznych, a potem maszyny wirtualne z Windows 11: odcięty prąd, pełny dysk, 320 startów w jedną noc i sprawdzone cofanie zmian.</span><span class="tb-go">Jak go testujemy &rarr;</span></a>
         <a class="tb-central" href="/central/plan/index_pl.html"><span class="tb-pill">W przygotowaniu</span><b>PC Workman Central</b><span class="tb-ctext">profesjonalna wersja dla szkół i firm: stan sprzętu wszystkich komputerów w sali lub biurze na jednym ekranie, w sieci lokalnej.</span><span class="tb-go">Zobacz plan &rarr;</span></a>
     </section>
     <!-- TRUST-BAR:END -->
 
         <h2 id="who">Kto go tworzy</h2>
         <p>PC Workmana tworzy <a href="/blog/profile_pl.html">Marcin Firmuga</a> pod szyldem HCK Labs, publicznie, z zapisanym każdym wydaniem, decyzją i błędem. Publiczne wydania ruszyły jesienią 2025. Autor jest rozpoznawalny z imienia i nazwiska, ma <a href="https://orcid.org/0009-0005-4138-587X" target="_blank" rel="noopener">ORCID iD</a>, <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="noopener">profil na LinkedInie</a> i <a href="https://github.com/HuckleR2003" target="_blank" rel="noopener">konto na GitHubie</a>, gdzie leży cały kod.</p>
-        <p>Jeden autor nie znaczy jednej opinii. Z testerami, którzy sprawdzali funkcje przed wydaniem, wymieniono ponad 200 maili, a błędy, prośby i ich poprawki są publicznie śledzone w <a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues?q=is%3Aissue" target="_blank" rel="noopener">zgłoszeniach na GitHubie</a>. Każda zmiana jest w <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/CHANGELOG.md" target="_blank" rel="noopener">changelogu</a>, a to, co dalej, na <a href="/roadmap/index_pl.html">publicznej roadmapie</a>.</p>
+        <p>Jeden autor nie znaczy jednego komputera. Od 2.0.0 każde wydanie przechodzi <a href="/how-pc-workman-is-tested/index_pl.html">próby na maszynach wirtualnych z Windows 11 i na prawdziwym komputerze</a>. Powtarza je skrypt, więc nic nie zależy od tego, czy jedna osoba pamiętała sprawdzić.</p>
+        <p>Nie znaczy też jednej opinii. Z testerami, którzy sprawdzali funkcje przed wydaniem, wymieniono ponad 200 maili, a błędy, prośby i ich poprawki są publicznie śledzone w <a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues?q=is%3Aissue" target="_blank" rel="noopener">zgłoszeniach na GitHubie</a>. Każda zmiana jest w <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/CHANGELOG.md" target="_blank" rel="noopener">changelogu</a>, a to, co dalej, na <a href="/roadmap/index_pl.html">publicznej roadmapie</a>.</p>
 
         <h2 id="guides">Jak sprawdzamy poradniki</h2>
         <ul>
