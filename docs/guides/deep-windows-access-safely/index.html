@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Deep Windows Access, Safely: Rules for a System Tool | PC Workman</title>
-    <meta name="description" content="No kernel driver, normal user rights, untouchable processes and a way back that survives a crash: how a Windows system tool stays safe.">
+    <meta name="description" content="No kernel driver, normal user rights, a list of untouchable processes, a way back that survives a crash: how a Windows system tool stays safe, with sources, and which rules PC Workman follows today.">
     <meta name="keywords" content="safe system utility Windows, is PC optimizer safe, kernel driver risk, least privilege Windows app, administrator protection Windows 11, crash safe undo, AI assistant safety Windows, PC Workman security">
     <meta name="author" content="Marcin Firmuga">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
@@ -18,7 +18,7 @@
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="PC Workman">
     <meta property="og:title" content="How a program can reach deep into Windows without breaking it">
-    <meta property="og:description" content="What goes wrong, how careful software does it, and where PC Workman stands: works today or ready in 2.0.0.">
+    <meta property="og:description" content="What goes wrong, how careful software does it, and where PC Workman stands today.">
     <meta property="og:url" content="https://pcworkman.dev/guides/deep-windows-access-safely/">
     <meta property="og:locale" content="en_GB">
     <meta property="og:image" content="https://pcworkman.dev/assets/images/security/articles/safe-access-en.webp">
@@ -128,7 +128,6 @@
           },
           "datePublished": "2026-12-12T18:00:00+01:00",
           "dateModified": "2026-12-12T18:00:00+01:00",
-          "publishingPrinciples": "https://pcworkman.dev/trust/#guides",
           "inLanguage": "en",
           "isAccessibleForFree": true,
           "keywords": "safe system utility Windows, is PC optimizer safe, kernel driver risk, least privilege Windows app, administrator protection Windows 11, crash safe undo, AI assistant safety Windows, PC Workman security",
@@ -278,18 +277,18 @@
     <section class="hero">
         <span class="day-badge day-friday">Security &amp; privacy &middot; For users and developers</span>
         <h1>How a program can reach deep into Windows without breaking it: 21 rules</h1>
-        <p class="tagline">The bad days of other programs, what careful ones do about them, and an open list of where PC Workman stands before 2.0.0.</p>
+        <p class="tagline">The bad days of other programs, what careful ones do about them, and an open list of where PC Workman stands.</p>
     </section>
 
     <main class="article">
         <div class="meta">
-            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-12-12</span><span>&middot;</span><span>12 min read</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Published 2026-12-12</span><span>&middot;</span><span>12 min read</span>
         </div>
-        <!--g-top--><div class="g-top g-two"><div class="g-main">
+
         <div class="quick">
             <b class="h">Short answer</b>
             <p><b>A program can reach deep into Windows and still be unable to hurt it,</b> if it follows a few dull rules: stay out of the kernel, run as a normal user, check a list before touching anything, keep the way back on disk, and leave every decision to a person.</p>
-            <p>Below are 21 such rules. Each one says what goes wrong without it, how careful software does it, and where PC Workman stands: 12 work today, 8 are ready in 2.0.0, and 1 is happening now.</p>
+            <p>Below are 21 such rules. Each one says what goes wrong without it, how careful software does it, and where PC Workman stands: 21 work today.</p>
         </div>
 
         <nav class="series-nav" aria-label="Security series">
@@ -300,12 +299,9 @@
             <a href="/guides/pc-workman-fully-offline/">Fully offline</a>
             <a href="/guides/monitor-school-office-pcs-without-spying/">Central: monitoring without spying</a>
         </nav>
-        <div class="g-notes">
 
         <p>PC Workman watches a whole computer and, when you ask, changes parts of it: services, startup, power plans, running programs. That is real power, and "trust me" is not an answer to it.</p>
-        <p>So before 2.0.0 I sat down with the code and with the people who know this better than I do: Microsoft's engineers, the authors of SQLite, OWASP, and the public reports of things that went badly wrong elsewhere. This page is the result. It was also our to-do list, in public, and the list is now almost empty.</p>
-        </div><!--/g-notes-->
-        </div><!--/g-main-->
+        <p>So before 2.0.0 I sat down with the code and with the people who know this better than I do: Microsoft's engineers, the authors of SQLite, OWASP, and the public reports of things that went badly wrong elsewhere. This page is the result. It was also our to-do list, in public, and with 2.0.0 the list is done.</p>
 
         <div class="toc">
             <b>In this guide</b>
@@ -323,15 +319,13 @@
                 <li><a href="#never">What we will not add</a></li>
             </ol>
         </div>
-        </div><!--/g-top-->
+
         <h2 id="state">Where we are today</h2>
-        <p>Every rule carries its state, because "ready" and "in the version you can download" are two different things. 2.0.0 is built and being tested; when it comes out, the yellow labels turn green.</p>
+        <p>Every rule carries its state. When this page came out, a third of the labels were yellow: built, but not yet public. Since 2.0.0, released on 22 December 2026, they are green.</p>
         <div class="sc">
-            <button type="button" class="c-live" data-s="live" aria-pressed="false"><b>12</b><span>Works today, in the public version</span></button>
-            <button type="button" class="c-built" data-s="built" aria-pressed="false"><b>8</b><span>Ready in 2.0.0, built and tested, public with the release</span></button>
-            <button type="button" class="c-plan" data-s="plan" aria-pressed="false"><b>1</b><span>Happening now, the last check before the release</span></button>
+            <button type="button" class="c-live" data-s="live" aria-pressed="false"><b>21</b><span>Works today, in the public version</span></button>
         </div>
-        <div class="sc-bar" aria-hidden="true"><i class="b1" style="flex:12"></i><i class="b2" style="flex:8"></i><i class="b3" style="flex:1"></i></div>
+        <div class="sc-bar" aria-hidden="true"><i class="b1" style="flex:21"></i></div>
         <button type="button" class="sc-all" hidden>Show all rules</button>
         <p class="sc-n" aria-live="polite" data-all="21 rules. Press a number to see only that group." data-some="Showing % of 21.">21 rules. Press a number to see only that group.</p>
 
@@ -375,8 +369,8 @@
                 <dt class="us">PC Workman</dt><dd class="us">Starts without administrator rights. Monitoring, history, health reports, hck_GPT and cleanup of your own temporary files all work that way. The few things that need more say so.</dd>
             </dl>
         </article>
-        <article class="rule r-built" data-s="built" id="rule-4">
-            <h3><span class="t">4. Borrow administrator rights, then give them back</span><span class="chip">Ready in 2.0.0</span></h3>
+        <article class="rule r-live" data-s="live" id="rule-4">
+            <h3><span class="t">4. Borrow administrator rights, then give them back</span><span class="chip">Works today</span></h3>
             <dl>
                 <dt>What goes wrong</dt><dd>Windows 11 is getting <a href="https://learn.microsoft.com/en-us/windows/security/application-security/application-control/administrator-protection/" rel="noopener" target="_blank">Administrator protection</a>: an elevated program runs under a separate, hidden profile. A tool raised as a whole would no longer see your settings or your history.</dd>
                 <dt>The careful way</dt><dd>Ask at the moment it is needed, say what for, and do not stay raised afterwards.</dd>
@@ -410,8 +404,8 @@
                 <dt class="us">PC Workman</dt><dd class="us">TURBO can pause only 12 known apps, only when idle, never the one in front, and wakes each after 30 minutes at the latest.</dd>
             </dl>
         </article>
-        <article class="rule r-built" data-s="built" id="rule-8">
-            <h3><span class="t">8. Slow down before you freeze</span><span class="chip">Ready in 2.0.0</span></h3>
+        <article class="rule r-live" data-s="live" id="rule-8">
+            <h3><span class="t">8. Slow down before you freeze</span><span class="chip">Works today</span></h3>
             <dl>
                 <dt>What goes wrong</dt><dd>Nobody forgives an optimizer that cuts off a call.</dd>
                 <dt>The careful way</dt><dd>Windows has a gentler tool: <a href="https://devblogs.microsoft.com/performance-diagnostics/introducing-ecoqos/" rel="noopener" target="_blank">EcoQoS</a>, which lets a background program keep working on less power.</dd>
@@ -437,24 +431,24 @@
                 <dt class="us">PC Workman</dt><dd class="us">Paused apps, stopped services and your previous power plan are kept on disk. After a crash or a power cut, the next start puts back whatever is still changed.</dd>
             </dl>
         </article>
-        <article class="rule r-built" data-s="built" id="rule-11">
-            <h3><span class="t">11. One journal, and a guardian that outlives the program</span><span class="chip">Ready in 2.0.0</span></h3>
+        <article class="rule r-live" data-s="live" id="rule-11">
+            <h3><span class="t">11. One journal, and a guardian that outlives the program</span><span class="chip">Works today</span></h3>
             <dl>
                 <dt>What goes wrong</dt><dd>"The next start fixes it" assumes there is a next start.</dd>
                 <dt>The careful way</dt><dd>Databases solved this decades ago: first write down what you are about to do, then do it. Whatever is unfinished is undone.</dd>
                 <dt class="us">PC Workman</dt><dd class="us">One journal for every temporary change: the note is on the disk before the change, and without the note there is no change. One button undoes everything. A tiny guardian exists only while an app is paused and wakes it if PC Workman disappears: 0.3 s in our test on the built program.</dd>
             </dl>
         </article>
-        <article class="rule r-built" data-s="built" id="rule-12">
-            <h3><span class="t">12. A safety net you have actually checked</span><span class="chip">Ready in 2.0.0</span></h3>
+        <article class="rule r-live" data-s="live" id="rule-12">
+            <h3><span class="t">12. A safety net you have actually checked</span><span class="chip">Works today</span></h3>
             <dl>
                 <dt>What goes wrong</dt><dd>Many tools say "a restore point will be created". The PowerShell command for it <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/checkpoint-computer?view=powershell-5.1" rel="noopener" target="_blank">allows one per day</a>, and where System Protection is off, there is none.</dd>
                 <dt>The careful way</dt><dd>Read the answer. If there is no net, say so before the jump.</dd>
                 <dt class="us">PC Workman</dt><dd class="us">Driver Center asks Windows for a restore point before installing. If Windows refuses, it tells you why and asks whether to go on. Drivers come only from Windows Update or the maker's own page.</dd>
             </dl>
         </article>
-        <article class="rule r-built" data-s="built" id="rule-13">
-            <h3><span class="t">13. Safe mode after three failed starts</span><span class="chip">Ready in 2.0.0</span></h3>
+        <article class="rule r-live" data-s="live" id="rule-13">
+            <h3><span class="t">13. Safe mode after three failed starts</span><span class="chip">Works today</span></h3>
             <dl>
                 <dt>What goes wrong</dt><dd>A program that starts with Windows and crashes every time is a bad way to meet someone in the morning.</dd>
                 <dt>The careful way</dt><dd>Browsers and Windows itself count failed starts and come back with less.</dd>
@@ -480,8 +474,8 @@
                 <dt class="us">PC Workman</dt><dd class="us">Every settings file is written that way, and the last good version is kept next to it. Read it in <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/utils/prefs_io.py" rel="noopener" target="_blank"><code>utils/prefs_io.py</code></a>: the comment at the top tells the whole story.</dd>
             </dl>
         </article>
-        <article class="rule r-built" data-s="built" id="rule-16">
-            <h3><span class="t">16. A history that repairs itself</span><span class="chip">Ready in 2.0.0</span></h3>
+        <article class="rule r-live" data-s="live" id="rule-16">
+            <h3><span class="t">16. A history that repairs itself</span><span class="chip">Works today</span></h3>
             <dl>
                 <dt>What goes wrong</dt><dd>PC Workman's value is months of history in one file. SQLite is very solid, but <a href="https://www.sqlite.org/howtocorrupt.html" rel="noopener" target="_blank">its authors list</a> how a disk or a power cut can still damage it.</dd>
                 <dt>The careful way</dt><dd>Check at start, copy every day, keep more than one copy.</dd>
@@ -499,16 +493,16 @@
                 <dt class="us">PC Workman</dt><dd class="us">hck_GPT can change three kinds of things: a startup entry, a service's start type and the power plan. One change per yes, with UNDO. If you connect a local model through Ollama, its answer is only text: it cannot start an action.</dd>
             </dl>
         </article>
-        <article class="rule r-built" data-s="built" id="rule-18">
-            <h3><span class="t">18. Updates happen when you say so</span><span class="chip">Ready in 2.0.0</span></h3>
+        <article class="rule r-live" data-s="live" id="rule-18">
+            <h3><span class="t">18. Updates happen when you say so</span><span class="chip">Works today</span></h3>
             <dl>
                 <dt>What goes wrong</dt><dd>In 2017 a build of CCleaner with a backdoor carried the maker's <a href="https://www.darkreading.com/application-security/avast-ccleaner-compromised-amid-rise-in-supply-chain-threats" rel="noopener" target="_blank">valid signature</a> and reached 2.27 million people.</dd>
                 <dt>The careful way</dt><dd>Do not push one file to everyone at once, and give people a way to check it.</dd>
                 <dt class="us">PC Workman</dt><dd class="us">No silent updates. The program asks GitHub for the newest version number only after your click and sends nothing about your PC. The Store version updates through the Store. How to check a download is in <a href="/guides/verify-a-windows-app-before-you-run-it/">11 checks</a>.</dd>
             </dl>
         </article>
-        <article class="rule r-built" data-s="built" id="rule-19">
-            <h3><span class="t">19. Measure, and say when nothing changed</span><span class="chip">Ready in 2.0.0</span></h3>
+        <article class="rule r-live" data-s="live" id="rule-19">
+            <h3><span class="t">19. Measure, and say when nothing changed</span><span class="chip">Works today</span></h3>
             <dl>
                 <dt>What goes wrong</dt><dd>A button that always reports success teaches people to press it every day.</dd>
                 <dt>The careful way</dt><dd>Measure before and after, and know how big normal noise is.</dd>
@@ -523,15 +517,15 @@
             <dl>
                 <dt>What goes wrong</dt><dd>Most tests check that a feature works. Few check what it does on a bad day.</dd>
                 <dt>The careful way</dt><dd>Write the bad day down as a test, and keep it forever.</dd>
-                <dt class="us">PC Workman</dt><dd class="us">More than 1,600 automated tests in 2.0.0, among them: a frozen app after a crash, a recycled process number, a damaged settings file, an unsafe ZIP, and every name on the protected list being refused.</dd>
+                <dt class="us">PC Workman</dt><dd class="us">More than 1,900 automated tests in 2.0.0, among them: a frozen app after a crash, a recycled process number, a damaged settings file, an unsafe ZIP, and every name on the protected list being refused.</dd>
             </dl>
         </article>
-        <article class="rule r-plan" data-s="plan" id="rule-21">
-            <h3><span class="t">21. Drills on machines we can afford to break</span><span class="chip">Happening now</span></h3>
+        <article class="rule r-live" data-s="live" id="rule-21">
+            <h3><span class="t">21. Drills on machines we can afford to break</span><span class="chip">Works today</span></h3>
             <dl>
                 <dt>What goes wrong</dt><dd>Some failures cannot be faked in a test: a power cut, a full disk, a Windows update arriving in the middle.</dd>
                 <dt>The careful way</dt><dd>Virtual machines, and one question after each drill: is Windows exactly as it was before?</dd>
-                <dt class="us">PC Workman</dt><dd class="us">Running now, on two Windows 11 machines in Hyper-V, before anyone gets 2.0.0: kill the program halfway through TURBO, cut the power, fill the disk, use a standard account and a user name with Polish letters. Test versions go to a small group first and to everyone later.</dd>
+                <dt class="us">PC Workman</dt><dd class="us">Before anyone got 2.0.0, two Windows 11 machines in Hyper-V took the blows: the program killed halfway through TURBO, the power cut, the disk filled to the end, a folder with Polish letters and an emoji in its name, and two days of work without a break.</dd>
             </dl>
         </article>
         </div>

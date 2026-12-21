@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Głęboko w Windows i bezpiecznie: zasady dla narzędzia systemowego</title>
-    <meta name="description" content="Bez sterownika w jądrze, zwykłe uprawnienia, nietykalne procesy i droga powrotna po awarii: jak narzędzie systemowe pozostaje bezpieczne.">
+    <meta name="description" content="Bez sterownika w jądrze, prawa zwykłego użytkownika, lista nietykalnych procesów i droga powrotna, która przetrwa awarię: jak narzędzie systemowe na Windows pozostaje bezpieczne i które zasady PC Workman spełnia już dziś.">
     <meta name="keywords" content="bezpieczny program systemowy Windows, czy optymalizator jest bezpieczny, sterownik jądra ryzyko, najmniejsze uprawnienia Windows, administrator protection Windows 11, cofanie zmian po awarii, bezpieczeństwo asystenta AI, bezpieczeństwo PC Workman">
     <meta name="author" content="Marcin Firmuga">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
@@ -18,7 +18,7 @@
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="PC Workman">
     <meta property="og:title" content="Jak program może sięgać głęboko w Windows i niczego nie zepsuć">
-    <meta property="og:description" content="Co idzie źle, jak robi to ostrożne oprogramowanie i gdzie stoi PC Workman: działa dziś albo gotowe w 2.0.0.">
+    <meta property="og:description" content="Co idzie źle, jak robi to ostrożne oprogramowanie i gdzie dziś stoi PC Workman.">
     <meta property="og:url" content="https://pcworkman.dev/guides/deep-windows-access-safely/index_pl">
     <meta property="og:locale" content="pl_PL">
     <meta property="og:image" content="https://pcworkman.dev/assets/images/security/articles/safe-access-pl.webp">
@@ -128,7 +128,6 @@
           },
           "datePublished": "2026-12-12T18:00:00+01:00",
           "dateModified": "2026-12-12T18:00:00+01:00",
-          "publishingPrinciples": "https://pcworkman.dev/trust/index_pl#guides",
           "inLanguage": "pl",
           "isAccessibleForFree": true,
           "keywords": "bezpieczny program systemowy Windows, czy optymalizator jest bezpieczny, sterownik jądra ryzyko, najmniejsze uprawnienia Windows, administrator protection Windows 11, cofanie zmian po awarii, bezpieczeństwo asystenta AI, bezpieczeństwo PC Workman",
@@ -278,18 +277,18 @@
     <section class="hero">
         <span class="day-badge day-friday">Bezpieczeństwo i prywatność &middot; Dla użytkowników i programistów</span>
         <h1>Jak program może sięgać głęboko w Windows i niczego nie zepsuć: 21 zasad</h1>
-        <p class="tagline">Złe dni innych programów, to, co robią z nimi ostrożni, i otwarta lista, gdzie PC Workman stoi przed 2.0.0.</p>
+        <p class="tagline">Złe dni innych programów, to, co robią z nimi ostrożni, i otwarta lista, gdzie stoi PC Workman.</p>
     </section>
 
     <main class="article">
         <div class="meta">
-            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-12-12</span><span>&middot;</span><span>11 min czytania</span><span>&middot;</span><span><a href="/trust/index_pl.html#guides">Jak sprawdzamy poradniki</a></span>
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Opublikowano 2026-12-12</span><span>&middot;</span><span>11 min czytania</span>
         </div>
-        <!--g-top--><div class="g-top g-two"><div class="g-main">
+
         <div class="quick">
             <b class="h">Krótka odpowiedź</b>
             <p><b>Program może sięgać głęboko w Windows i nie móc mu zaszkodzić,</b> jeśli trzyma się kilku nudnych zasad: nie wchodzi do jądra, działa jako zwykły użytkownik, sprawdza listę, zanim czegokolwiek dotknie, trzyma drogę powrotną na dysku i każdą decyzję zostawia człowiekowi.</p>
-            <p>Takich zasad jest tu 21. Każda mówi, co się psuje bez niej, jak robi to ostrożne oprogramowanie i gdzie stoi PC Workman. Działa dziś: 12, gotowe w 2.0.0: 8, w trakcie: 1.</p>
+            <p>Takich zasad jest tu 21. Każda mówi, co się psuje bez niej, jak robi to ostrożne oprogramowanie i gdzie stoi PC Workman. Działa dziś: 21.</p>
         </div>
 
         <nav class="series-nav" aria-label="Seria o bezpieczeństwie">
@@ -300,12 +299,9 @@
             <a href="/guides/pc-workman-fully-offline/index_pl.html">W pełni lokalnie</a>
             <a href="/guides/monitor-school-office-pcs-without-spying/index_pl.html">Central: monitoring bez szpiegowania</a>
         </nav>
-        <div class="g-notes">
 
         <p>PC Workman obserwuje cały komputer, a na Twoją prośbę zmienia jego części: usługi, autostart, plany zasilania, działające programy. To prawdziwa władza i „zaufaj mi” nie jest na nią odpowiedzią.</p>
-        <p>Dlatego przed 2.0.0 usiadłem z kodem i z ludźmi, którzy znają się na tym lepiej ode mnie: z tekstami inżynierów Microsoftu, autorów SQLite, OWASP oraz z publicznymi raportami o tym, co gdzie indziej poszło bardzo źle. Ta strona jest wynikiem. Była też naszą publiczną listą rzeczy do zrobienia, a ta lista jest już prawie pusta.</p>
-        </div><!--/g-notes-->
-        </div><!--/g-main-->
+        <p>Dlatego przed 2.0.0 usiadłem z kodem i z ludźmi, którzy znają się na tym lepiej ode mnie: z tekstami inżynierów Microsoftu, autorów SQLite, OWASP oraz z publicznymi raportami o tym, co gdzie indziej poszło bardzo źle. Ta strona jest wynikiem. Była też naszą publiczną listą rzeczy do zrobienia, a z wersją 2.0.0 ta lista jest zrobiona.</p>
 
         <div class="toc">
             <b>W tym poradniku</b>
@@ -323,15 +319,13 @@
                 <li><a href="#never">Czego nie dodamy</a></li>
             </ol>
         </div>
-        </div><!--/g-top-->
+
         <h2 id="state">Gdzie jesteśmy dziś</h2>
-        <p>Każda zasada ma swój stan, bo „gotowe” i „w wersji do pobrania” to dwie różne rzeczy. 2.0.0 jest zbudowane i trwają jego testy, a w dniu wydania żółte etykiety zmienią się w zielone.</p>
+        <p>Każda zasada ma swój stan. Gdy ta strona powstała, jedna trzecia etykiet była żółta: gotowe, ale jeszcze niepubliczne. Od wersji 2.0.0, wydanej 22 grudnia 2026, są zielone.</p>
         <div class="sc">
-            <button type="button" class="c-live" data-s="live" aria-pressed="false"><b>12</b><span>Działa dziś, w publicznej wersji</span></button>
-            <button type="button" class="c-built" data-s="built" aria-pressed="false"><b>8</b><span>Gotowe w 2.0.0, zbudowane i przetestowane, publiczne z wydaniem</span></button>
-            <button type="button" class="c-plan" data-s="plan" aria-pressed="false"><b>1</b><span>Trwa teraz, ostatnie sprawdzenie przed wydaniem</span></button>
+            <button type="button" class="c-live" data-s="live" aria-pressed="false"><b>21</b><span>Działa dziś, w publicznej wersji</span></button>
         </div>
-        <div class="sc-bar" aria-hidden="true"><i class="b1" style="flex:12"></i><i class="b2" style="flex:8"></i><i class="b3" style="flex:1"></i></div>
+        <div class="sc-bar" aria-hidden="true"><i class="b1" style="flex:21"></i></div>
         <button type="button" class="sc-all" hidden>Pokaż wszystkie zasady</button>
         <p class="sc-n" aria-live="polite" data-all="Razem 21. Naciśnij liczbę, żeby zobaczyć tylko tę grupę." data-some="Widać % z 21.">Razem 21. Naciśnij liczbę, żeby zobaczyć tylko tę grupę.</p>
 
@@ -375,8 +369,8 @@
                 <dt class="us">PC Workman</dt><dd class="us">Startuje bez uprawnień administratora. Monitorowanie, historia, raporty zdrowia, hck_GPT i czyszczenie Twoich plików tymczasowych działają właśnie tak. Kilka rzeczy, które wymagają więcej, mówi o tym wprost.</dd>
             </dl>
         </article>
-        <article class="rule r-built" data-s="built" id="rule-4">
-            <h3><span class="t">4. Pożyczać uprawnienia administratora i je oddawać</span><span class="chip">Gotowe w 2.0.0</span></h3>
+        <article class="rule r-live" data-s="live" id="rule-4">
+            <h3><span class="t">4. Pożyczać uprawnienia administratora i je oddawać</span><span class="chip">Działa dziś</span></h3>
             <dl>
                 <dt>Co idzie źle</dt><dd>Windows 11 dostaje <a href="https://learn.microsoft.com/en-us/windows/security/application-security/application-control/administrator-protection/" rel="noopener" target="_blank">Administrator protection</a>: podniesiony program działa na osobnym, ukrytym profilu. Narzędzie podniesione w całości przestałoby widzieć Twoje ustawienia i historię.</dd>
                 <dt>Ostrożny sposób</dt><dd>Pytać w chwili, gdy to potrzebne, powiedzieć po co i nie zostawać z tymi prawami na stałe.</dd>
@@ -410,8 +404,8 @@
                 <dt class="us">PC Workman</dt><dd class="us">TURBO może wstrzymać tylko 12 znanych aplikacji, tylko bezczynnych, nigdy tej na wierzchu, i budzi każdą najpóźniej po 30 minutach.</dd>
             </dl>
         </article>
-        <article class="rule r-built" data-s="built" id="rule-8">
-            <h3><span class="t">8. Najpierw zwolnić, dopiero potem zamrażać</span><span class="chip">Gotowe w 2.0.0</span></h3>
+        <article class="rule r-live" data-s="live" id="rule-8">
+            <h3><span class="t">8. Najpierw zwolnić, dopiero potem zamrażać</span><span class="chip">Działa dziś</span></h3>
             <dl>
                 <dt>Co idzie źle</dt><dd>Nikt nie wybaczy optymalizatorowi urwanej rozmowy.</dd>
                 <dt>Ostrożny sposób</dt><dd>Windows ma łagodniejsze narzędzie: <a href="https://devblogs.microsoft.com/performance-diagnostics/introducing-ecoqos/" rel="noopener" target="_blank">EcoQoS</a>, dzięki któremu program w tle pracuje dalej, tylko oszczędniej.</dd>
@@ -437,24 +431,24 @@
                 <dt class="us">PC Workman</dt><dd class="us">Wstrzymane aplikacje, zatrzymane usługi i Twój poprzedni plan zasilania są zapisane na dysku. Po awarii albo zaniku prądu następny start przywraca to, co wciąż jest zmienione.</dd>
             </dl>
         </article>
-        <article class="rule r-built" data-s="built" id="rule-11">
-            <h3><span class="t">11. Jeden dziennik i strażnik, który przeżyje program</span><span class="chip">Gotowe w 2.0.0</span></h3>
+        <article class="rule r-live" data-s="live" id="rule-11">
+            <h3><span class="t">11. Jeden dziennik i strażnik, który przeżyje program</span><span class="chip">Działa dziś</span></h3>
             <dl>
                 <dt>Co idzie źle</dt><dd>„Następny start to naprawi” zakłada, że będzie następny start.</dd>
                 <dt>Ostrożny sposób</dt><dd>Bazy danych rozwiązały to dekady temu: najpierw zapisz, co zamierzasz zrobić, potem to zrób. Co niedokończone, zostaje cofnięte.</dd>
                 <dt class="us">PC Workman</dt><dd class="us">Jeden dziennik dla każdej chwilowej zmiany: wpis jest na dysku przed zmianą, a bez wpisu nie ma zmiany. Jeden przycisk cofa wszystko. Maleńki strażnik istnieje tylko wtedy, gdy jakiś program jest wstrzymany, i budzi go, jeśli PC Workman zniknie: po 0,3 s w naszej próbie na gotowym programie.</dd>
             </dl>
         </article>
-        <article class="rule r-built" data-s="built" id="rule-12">
-            <h3><span class="t">12. Siatka bezpieczeństwa, którą naprawdę sprawdzono</span><span class="chip">Gotowe w 2.0.0</span></h3>
+        <article class="rule r-live" data-s="live" id="rule-12">
+            <h3><span class="t">12. Siatka bezpieczeństwa, którą naprawdę sprawdzono</span><span class="chip">Działa dziś</span></h3>
             <dl>
                 <dt>Co idzie źle</dt><dd>Wiele programów pisze „zostanie utworzony punkt przywracania”. Polecenie PowerShella, które to robi, <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/checkpoint-computer?view=powershell-5.1" rel="noopener" target="_blank">pozwala na jeden dziennie</a>, a przy wyłączonej Ochronie systemu nie powstaje żaden.</dd>
                 <dt>Ostrożny sposób</dt><dd>Przeczytać odpowiedź. Jeśli siatki nie ma, powiedzieć to przed skokiem.</dd>
                 <dt class="us">PC Workman</dt><dd class="us">Centrum sterowników prosi Windows o punkt przywracania przed instalacją. Gdy Windows odmówi, mówi dlaczego i pyta, czy iść dalej. Sterowniki pochodzą tylko z Windows Update albo ze strony producenta.</dd>
             </dl>
         </article>
-        <article class="rule r-built" data-s="built" id="rule-13">
-            <h3><span class="t">13. Tryb bezpieczny po trzech nieudanych startach</span><span class="chip">Gotowe w 2.0.0</span></h3>
+        <article class="rule r-live" data-s="live" id="rule-13">
+            <h3><span class="t">13. Tryb bezpieczny po trzech nieudanych startach</span><span class="chip">Działa dziś</span></h3>
             <dl>
                 <dt>Co idzie źle</dt><dd>Program, który startuje z Windows i za każdym razem się wywraca, to zły sposób na przywitanie kogoś rano.</dd>
                 <dt>Ostrożny sposób</dt><dd>Przeglądarki i sam Windows liczą nieudane starty i wracają w okrojonej wersji.</dd>
@@ -480,8 +474,8 @@
                 <dt class="us">PC Workman</dt><dd class="us">Tak zapisywany jest każdy plik ustawień, a ostatnia dobra wersja leży obok. Przeczytasz to w <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/utils/prefs_io.py" rel="noopener" target="_blank"><code>utils/prefs_io.py</code></a>: komentarz na górze opowiada całą historię.</dd>
             </dl>
         </article>
-        <article class="rule r-built" data-s="built" id="rule-16">
-            <h3><span class="t">16. Historia, która sama się naprawia</span><span class="chip">Gotowe w 2.0.0</span></h3>
+        <article class="rule r-live" data-s="live" id="rule-16">
+            <h3><span class="t">16. Historia, która sama się naprawia</span><span class="chip">Działa dziś</span></h3>
             <dl>
                 <dt>Co idzie źle</dt><dd>Wartością PC Workmana są miesiące historii w jednym pliku. SQLite jest bardzo solidny, ale <a href="https://www.sqlite.org/howtocorrupt.html" rel="noopener" target="_blank">jego autorzy wymieniają</a>, jak dysk albo zanik prądu potrafi go mimo to uszkodzić.</dd>
                 <dt>Ostrożny sposób</dt><dd>Sprawdzać przy starcie, kopiować codziennie, trzymać więcej niż jedną kopię.</dd>
@@ -499,16 +493,16 @@
                 <dt class="us">PC Workman</dt><dd class="us">hck_GPT może zmienić trzy rodzaje rzeczy: wpis autostartu, typ uruchamiania usługi i plan zasilania. Jedna zmiana na jedno „tak”, z cofnięciem. Gdy podłączysz lokalny model przez Ollamę, jego odpowiedź jest tylko tekstem: nie uruchomi żadnej czynności.</dd>
             </dl>
         </article>
-        <article class="rule r-built" data-s="built" id="rule-18">
-            <h3><span class="t">18. Aktualizacja wtedy, gdy się zgodzisz</span><span class="chip">Gotowe w 2.0.0</span></h3>
+        <article class="rule r-live" data-s="live" id="rule-18">
+            <h3><span class="t">18. Aktualizacja wtedy, gdy się zgodzisz</span><span class="chip">Działa dziś</span></h3>
             <dl>
                 <dt>Co idzie źle</dt><dd>W 2017 roku wersja CCleanera z tylnym wejściem miała <a href="https://www.darkreading.com/application-security/avast-ccleaner-compromised-amid-rise-in-supply-chain-threats" rel="noopener" target="_blank">prawdziwy podpis</a> producenta i trafiła do 2,27 miliona osób.</dd>
                 <dt>Ostrożny sposób</dt><dd>Nie wysyłać jednego pliku wszystkim naraz i dać ludziom sposób na sprawdzenie go.</dd>
                 <dt class="us">PC Workman</dt><dd class="us">Żadnych cichych aktualizacji. Program pyta GitHuba o numer najnowszej wersji dopiero po Twoim kliknięciu i nie wysyła nic o komputerze. Wersję ze Sklepu aktualizuje Sklep. Jak sprawdzić pobrany plik, opisuje <a href="/guides/verify-a-windows-app-before-you-run-it/index_pl.html">11 zabezpieczeń</a>.</dd>
             </dl>
         </article>
-        <article class="rule r-built" data-s="built" id="rule-19">
-            <h3><span class="t">19. Mierzyć i mówić, gdy nic się nie zmieniło</span><span class="chip">Gotowe w 2.0.0</span></h3>
+        <article class="rule r-live" data-s="live" id="rule-19">
+            <h3><span class="t">19. Mierzyć i mówić, gdy nic się nie zmieniło</span><span class="chip">Działa dziś</span></h3>
             <dl>
                 <dt>Co idzie źle</dt><dd>Przycisk, który zawsze ogłasza sukces, uczy ludzi naciskać go codziennie.</dd>
                 <dt>Ostrożny sposób</dt><dd>Mierzyć przed i po, i wiedzieć, jak duży jest zwykły szum.</dd>
@@ -523,15 +517,15 @@
             <dl>
                 <dt>Co idzie źle</dt><dd>Większość testów sprawdza, czy funkcja działa. Mało który sprawdza, co robi w zły dzień.</dd>
                 <dt>Ostrożny sposób</dt><dd>Zapisać zły dzień jako test i zostawić go na zawsze.</dd>
-                <dt class="us">PC Workman</dt><dd class="us">Ponad 1600 testów automatycznych w 2.0.0, a wśród nich: zamrożony program po awarii, numer procesu użyty ponownie, uszkodzony plik ustawień, niebezpieczny ZIP i odmowa dla każdej nazwy z listy chronionych.</dd>
+                <dt class="us">PC Workman</dt><dd class="us">Ponad 1900 testów automatycznych w 2.0.0, a wśród nich: zamrożony program po awarii, numer procesu użyty ponownie, uszkodzony plik ustawień, niebezpieczny ZIP i odmowa dla każdej nazwy z listy chronionych.</dd>
             </dl>
         </article>
-        <article class="rule r-plan" data-s="plan" id="rule-21">
-            <h3><span class="t">21. Ćwiczenia na komputerach, które wolno zepsuć</span><span class="chip">Trwa teraz</span></h3>
+        <article class="rule r-live" data-s="live" id="rule-21">
+            <h3><span class="t">21. Ćwiczenia na komputerach, które wolno zepsuć</span><span class="chip">Działa dziś</span></h3>
             <dl>
                 <dt>Co idzie źle</dt><dd>Niektórych awarii nie da się udać w teście: zanik prądu, pełny dysk, aktualizacja Windows w samym środku.</dd>
                 <dt>Ostrożny sposób</dt><dd>Maszyny wirtualne i jedno pytanie po każdym ćwiczeniu: czy Windows jest dokładnie taki jak przed nim?</dd>
-                <dt class="us">PC Workman</dt><dd class="us">Trwa teraz, na dwóch maszynach z Windows 11 w Hyper-V, zanim ktokolwiek dostanie 2.0.0: zabić program w połowie TURBO, odciąć prąd, zapełnić dysk, użyć zwykłego konta i nazwy użytkownika z polskimi znakami. Wersje testowe idą najpierw do małej grupy, dopiero potem do wszystkich.</dd>
+                <dt class="us">PC Workman</dt><dd class="us">Zanim ktokolwiek dostał 2.0.0, ciosy przyjęły dwie maszyny z Windows 11 w Hyper-V: program zabity w połowie TURBO, odcięty prąd, dysk zapełniony do końca, folder z polskimi znakami i emoji w nazwie oraz dwie doby pracy bez przerwy.</dd>
             </dl>
         </article>
         </div>

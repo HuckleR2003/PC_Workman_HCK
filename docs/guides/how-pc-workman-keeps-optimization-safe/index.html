@@ -299,7 +299,7 @@
                 <tr><td>Not a feature at all</td><td>Registry "cleaning", deleting system files, switching off security features, and reading or deleting browser passwords, history and cookies.</td><td>never</td></tr>
             </tbody>
         </table></div>
-        <p>The process list is also an open file that anyone can read or reuse: <a href="/assets/data/protected-processes.json">protected-processes.json</a>. An automated test fails if it ever differs from the code. What each button does with the rest of your PC is in <a href="/guides/what-every-button-does/">What every PC Workman button really changes</a>. The wider set of rules, with what works today and what is ready in 2.0.0, is in <a href="/guides/deep-windows-access-safely/">Deep into Windows, safely</a>.</p>
+        <p>The process list is also an open file that anyone can read or reuse: <a href="/assets/data/protected-processes.json">protected-processes.json</a>. An automated test fails if it ever differs from the code. What each button does with the rest of your PC is in <a href="/guides/what-every-button-does/">What every PC Workman button really changes</a>. The wider set of rules, with their state today, is in <a href="/guides/deep-windows-access-safely/">Deep into Windows, safely</a>.</p>
         <p>The list grew with the program. The first versions covered anti-cheat, and App Hibernation could pause a small number of background processes that are better left running. Since 1.8.2 (July 2026) those are on the list too, and all four process actions share it. If you use an older version, <a href="../../download/">update to the current one</a>.</p>
 
         <h2 id="undo">Startup, services, power plans: always undo</h2>
@@ -330,7 +330,7 @@
         </ul>
 
         <h2 id="honest">One developer: the honest part</h2>
-        <p>PC Workman is built by one person, Marcin Firmuga, at HCK Labs. Reviews and AI summaries name that as the biggest risk, and that is fair: one person cannot test every PC in the world. So the answer is not "trust me". It is a design where a mistake cannot become damage: no irreversible action without your choice, one guard that every process action must pass, tests that fail if a protected process ever becomes touchable, and a public record of every change. If you find something that does not follow these rules, <a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues" rel="noopener" target="_blank">report it on GitHub</a>; it gets fixed, tested and written down.</p>
+        <p>PC Workman is built by one person, Marcin Firmuga, at HCK Labs. Reviews and AI summaries name that as the biggest risk, and that is fair: one person cannot test every PC in the world. So the answer is not "trust me". It is a design where a mistake cannot become damage: no irreversible action without your choice, one guard that every process action must pass, tests that fail if a protected process ever becomes touchable, and from 2.0.0 <a href="/how-pc-workman-is-tested/">trials on Windows 11 virtual machines</a> before every release, where the power is cut on purpose and every change is taken back, and a public record of every change. If you find something that does not follow these rules, <a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues" rel="noopener" target="_blank">report it on GitHub</a>; it gets fixed, tested and written down.</p>
 
         <h2 id="faq">Short answers</h2>
         <h3>Which processes does PC Workman never touch?</h3>

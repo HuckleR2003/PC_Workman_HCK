@@ -250,7 +250,7 @@
                 <li><b>Two things cannot be undone,</b> and both say so first: deleted temporary files and a program you end yourself.</li>
                 <li><b>No button promises FPS.</b> TURBO frees processor time and memory. If your graphics card is the limit, no optimizer can change that.</li>
             </ul>
-            <p>Written for PC Workman 2.0.0. The Driver Center is new there; the rest works the same way in 1.9.8 unless a row says otherwise.</p>
+            <p>Written for PC Workman 2.0.0. The Driver Center is new there; the rest worked the same way in 1.9.8 unless a row says otherwise.</p>
         </div>
 
         <nav class="series-nav" aria-label="Security series">
@@ -285,7 +285,7 @@
                 <tr><td><b>Startup: disable</b></td><td>Sets the same flag Task Manager sets</td><td>The program itself and its files</td><td>Enable, here or in Task Manager</td><td><a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/ui/pages/startup_manager.py" title="ui/pages/startup_manager.py" aria-label="ui/pages/startup_manager.py" rel="noopener" target="_blank">source</a></td></tr>
                 <tr><td><b>Services: start / stop</b></td><td>Starts or stops the services you queued, after a confirmation</td><td>The start type: Windows starts an automatic service again after a restart</td><td>Start it again, or restart the PC</td><td><a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/ui/pages/services_manager.py" title="ui/pages/services_manager.py" aria-label="ui/pages/services_manager.py" rel="noopener" target="_blank">source</a></td></tr>
                 <tr><td><b>hck_GPT: "yes, do it"</b></td><td>One startup entry off, one service set to Manual, or another power plan. One change per yes</td><td>Everything else. hck_GPT never ends a process</td><td>UNDO in the change history, which keeps every decision</td><td><a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/core/gpt_actions.py" title="core/gpt_actions.py" aria-label="core/gpt_actions.py" rel="noopener" target="_blank">source</a></td></tr>
-                <tr><td><b>Driver Center: UPDATE</b></td><td>Creates a restore point, then installs the drivers you ticked from Windows Update</td><td>Drivers you did not tick. Nothing comes from third-party sites</td><td>The restore point, or Roll Back Driver in Device Manager</td><td>public with 2.0.0</td></tr>
+                <tr><td><b>Driver Center: UPDATE</b></td><td>Creates a restore point, then installs the drivers you ticked from Windows Update</td><td>Drivers you did not tick. Nothing comes from third-party sites</td><td>The restore point, or Roll Back Driver in Device Manager</td><td>new in 2.0.0</td></tr>
                 <tr><td><b>Overlay: pause / end</b></td><td>Pauses or ends the program in that row, at once</td><td>Protected processes: the row flashes and nothing happens</td><td>Pause: press again. End: open the program again</td><td><a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/ui/overlay_mini_monitor.py" title="ui/overlay_mini_monitor.py" aria-label="ui/overlay_mini_monitor.py" rel="noopener" target="_blank">source</a></td></tr>
                 <tr><td><b>Fan Dashboard: Apply</b></td><td>Nothing in Windows. It saves your curve in PC Workman</td><td>Fan speeds: PC Workman does not control them yet</td><td>Revert or Reset</td><td><a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/ui/components/fan_dashboard.py" title="ui/components/fan_dashboard.py" aria-label="ui/components/fan_dashboard.py" rel="noopener" target="_blank">source</a></td></tr>
                 <tr><td><b>Delete my data</b></td><td>Removes PC Workman's history, learned normals, notes and settings on the next start</td><td>Windows and your files</td><td>None, so it asks first. Export your data before</td><td><a href="/features/privacy-data/">Privacy &amp; data</a></td></tr>
@@ -325,6 +325,10 @@
             <li>Can someone who is not the author check these answers?</li>
         </ol>
         <p>The longer version is in <a href="/guides/are-pc-cleaners-safe/">10 rules a safe optimizer follows</a>.</p>
+
+        <!-- TESTED:START (scripts/site_tested.py) -->
+        <div class="pcw-tested" role="note" style="margin:1.4rem 0;padding:.75rem 1rem;border-left:3px solid #60a5fa;background:#0c1a2e;border-radius:6px;color:#cfe0f5;font-size:.92rem;line-height:1.6"><b style="color:#93c5fd">Tried before every release.</b> From 2.0.0 the way back is tested too: on Windows 11 virtual machines the services, the power plan and the startup entries are written down before a change, after it and after UNDO, and compared. <a href="/how-pc-workman-is-tested/" style="color:#93c5fd">How PC Workman is tested &rarr;</a></div>
+        <!-- TESTED:END -->
 
         <h2 id="faq">Short answers</h2>
         <h3>Does TURBO increase FPS?</h3>
