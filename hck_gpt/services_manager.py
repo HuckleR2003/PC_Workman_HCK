@@ -8,6 +8,7 @@ import subprocess
 import platform
 import json
 import os
+from utils.win_tools import win_tool
 
 # No console flash + never crash the subprocess reader thread on stray bytes.
 _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -106,7 +107,7 @@ class ServicesManager:
 
         try:
             result = subprocess.run(
-                ["sc", "query", service_name],
+                [win_tool("sc"), "query", service_name],
                 capture_output=True,
                 text=True, errors="replace",
                 timeout=5, creationflags=_NO_WINDOW
@@ -153,13 +154,16 @@ class ServicesManager:
         """Disable a Windows service"""
         if not self.is_windows:
             return False, "Not Windows OS"
+        from core.protected_services import is_protected_service
+        if is_protected_service(service_name):
+            return False, f"Service {service_name} is protected"
 
         try:
             # Change startup configuration first. The old order stopped the
             # service and only then attempted this command, so an access error
             # could leave a service stopped without a saved reversible change.
             result = subprocess.run(
-                ["sc", "config", service_name, "start=", "disabled"],
+                [win_tool("sc"), "config", service_name, "start=", "disabled"],
                 capture_output=True,
                 text=True, errors="replace",
                 timeout=10, creationflags=_NO_WINDOW
@@ -167,7 +171,7 @@ class ServicesManager:
 
             if result.returncode == 0:
                 subprocess.run(
-                    ["sc", "stop", service_name],
+                    [win_tool("sc"), "stop", service_name],
                     capture_output=True,
                     timeout=10, creationflags=_NO_WINDOW
                 )
@@ -183,7 +187,7 @@ class ServicesManager:
             return False, "Not Windows OS"
         try:
             result = subprocess.run(
-                ["sc", "start", service_name],
+                [win_tool("sc"), "start", service_name],
                 capture_output=True,
                 text=True, errors="replace",
                 timeout=10, creationflags=_NO_WINDOW
@@ -223,7 +227,7 @@ class ServicesManager:
             )
             # Enable the service
             result = subprocess.run(
-                ["sc", "config", service_name, "start=", start_type],
+                [win_tool("sc"), "config", service_name, "start=", start_type],
                 capture_output=True,
                 text=True, errors="replace",
                 timeout=10, creationflags=_NO_WINDOW

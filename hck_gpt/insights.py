@@ -33,6 +33,7 @@ class InsightsEngine:
         self._summary_cache: dict[int, tuple[float, dict]] = {}
         self._banner_cache: str = ""
         self._banner_cache_ts: float = 0
+        self._banner_pl = None
 
         self._teaser_templates: dict[str, list[str]] = {
             "Gaming": [
@@ -531,8 +532,12 @@ class InsightsEngine:
 
     def get_banner_status(self) -> str:
         now = time.time()
-        if self._banner_cache and (now - self._banner_cache_ts) < _BANNER_TTL:
+        from utils.i18n import get_lang
+        pl = get_lang() == "pl"
+        if self._banner_cache and (now - self._banner_cache_ts) < _BANNER_TTL and self._banner_pl == pl:
             return self._banner_cache
+        self._banner_pl = pl
+        L = (lambda a, b: a) if pl else (lambda a, b: b)
 
         self._ensure_loaded()
         parts: list[str] = []
@@ -544,7 +549,7 @@ class InsightsEngine:
                 if top:
                     classified = self._classify_processes(top[:1])
                     if classified["games"]:
-                        parts.append(f"{classified['games'][0].get('display_name', '?')} running")
+                        parts.append(f"{classified['games'][0].get('display_name', '?')} " + L("działa", "running"))
                     elif classified["browsers"]:
                         b = classified["browsers"][0]
                         if b.get("ram_avg_mb", 0) > 300:
@@ -558,13 +563,13 @@ class InsightsEngine:
                 total = alerts.get("total", 0)
                 if total > 0:
                     crit = alerts.get("critical", 0)
-                    parts.append(f"{crit} critical" if crit else
-                                 f"{total} alert{'s' if total > 1 else ''}")
+                    parts.append(L(f"krytyczne alerty: {crit}", f"{crit} critical") if crit else
+                                 L(f"alerty: {total}", f"{total} alert{'s' if total > 1 else ''}"))
             except Exception:
                 pass
 
         if not parts:
-            parts.append(f"Session: {self._format_duration(self.get_session_uptime())}")
+            parts.append(L("Sesja: ", "Session: ") + f"{self._format_duration(self.get_session_uptime())}")
 
         result = " | ".join(parts)
         self._banner_cache = result

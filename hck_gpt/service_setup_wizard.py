@@ -8,6 +8,20 @@ import re
 
 from .services_manager import ServicesManager
 
+
+def _L(pl: str, en: str) -> str:
+    """The wizard spoke English only until 2026-12-13."""
+    try:
+        from utils.i18n import get_lang
+        return pl if get_lang() == "pl" else en
+    except Exception:
+        return en
+
+
+_NAMES_PL = {"printer": "Drukowanie", "bluetooth": "Bluetooth", "remote": "Pulpit zdalny i rejestr zdalny",
+             "fax": "Faks", "tablet": "Tablet i pióro", "xbox": "Usługi Xbox",
+             "telemetry": "Telemetria i diagnostyka"}
+
 class ServiceSetupWizard:
     """Interactive wizard for service optimization"""
 
@@ -17,51 +31,32 @@ class ServiceSetupWizard:
         self.current_question = 0
         self.user_responses = {}
 
-        # Questions to ask user
-        self.questions = [
-            {
-                "id": "printer",
-                "question": "Do you have a Printer connected to your PC?",
-                "hint": "(Yes/No)",
-                "service_category": "printer"
-            },
-            {
-                "id": "bluetooth",
-                "question": "Do you use Bluetooth devices?",
-                "hint": "(Yes/No)",
-                "service_category": "bluetooth"
-            },
-            {
-                "id": "remote",
-                "question": "Do you use Remote Desktop or PC sharing?",
-                "hint": "(Yes/No)",
-                "service_category": "remote"
-            },
-            {
-                "id": "fax",
-                "question": "Do you use Fax services?",
-                "hint": "(Yes/No)",
-                "service_category": "fax"
-            },
-            {
-                "id": "tablet",
-                "question": "Do you have a drawing tablet or use pen input?",
-                "hint": "(Yes/No)",
-                "service_category": "tablet"
-            },
-            {
-                "id": "xbox",
-                "question": "Do you use Xbox gaming features?",
-                "hint": "(Yes/No)",
-                "service_category": "xbox"
-            },
-            {
-                "id": "telemetry",
-                "question": "Do you want to keep Windows telemetry enabled?",
-                "hint": "(Yes/No - No recommended for privacy)",
-                "service_category": "telemetry"
-            }
+        # (id, Polish, English); the id is the category in ServicesManager
+        self._asked = [
+            ("printer", "Masz drukarkę podłączoną do komputera?", "Do you have a printer connected to your PC?"),
+            ("bluetooth", "Używasz urządzeń Bluetooth?", "Do you use Bluetooth devices?"),
+            ("remote", "Używasz Pulpitu zdalnego albo dostępu do komputera z zewnątrz?",
+             "Do you use Remote Desktop or reach this PC from outside?"),
+            ("fax", "Używasz faksu?", "Do you use fax?"),
+            ("tablet", "Masz tablet graficzny albo piszesz piórem po ekranie?",
+             "Do you have a drawing tablet or use pen input?"),
+            ("xbox", "Używasz funkcji Xbox w grach?", "Do you use Xbox features in games?"),
+            ("telemetry", "Zostawić włączoną telemetrię Windows?", "Keep Windows telemetry on?"),
         ]
+
+    @property
+    def questions(self):
+        """In the language of the interface now, not at start."""
+        out = []
+        for cat, pl, en in self._asked:
+            hint = _L("(Tak/Nie)", "(Yes/No)")
+            if cat == "telemetry":
+                hint = _L("(Tak/Nie; dla prywatności lepiej Nie)", "(Yes/No; No is better for privacy)")
+            out.append({"id": cat, "question": _L(pl, en), "hint": hint, "service_category": cat})
+        return out
+
+    def _name(self, category, info):
+        return _L(_NAMES_PL.get(category, info["display"]), info["display"])
 
     def start(self):
         """Start the wizard"""
@@ -74,19 +69,17 @@ class ServiceSetupWizard:
         """Get the introduction message"""
         return [
             "━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
-            "📋 Service Setup - Welcome!",
+            _L("📋 Kreator usług", "📋 Service Setup"),
             "━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
             "",
-            "Do you want to quick setup to disable",
-            "useless services for your PC?",
+            _L("Siedem pytań o to, czego używasz. Usługi Windows,", "Seven questions about what you use. The Windows services"),
+            _L("których nie potrzebujesz, wyłączę za Twoją zgodą,", "you do not need are turned off with your consent,"),
+            _L("np. bufor wydruku, Bluetooth, Pulpit zdalny.", "e.g. Print Spooler, Bluetooth, Remote Desktop."),
             "",
-            "E.g. Print Spooler, Bluetooth, Remote Desktop",
-            "and more services that take system resources.",
+            _L("Zysk: trochę mniej zajętej pamięci i mniej rzeczy w tle.", "The gain: a little less memory used and fewer things in the background."),
+            _L("Nic nie zmieni się przed podsumowaniem na końcu.", "Nothing changes before the summary at the end."),
             "",
-            "This can improve your PC performance",
-            "and reduce memory usage.",
-            "",
-            "Type 'Yes' to start or 'No' to cancel",
+            _L("Napisz „Tak”, by zacząć, albo „Nie”, by zrezygnować", "Type 'Yes' to start or 'No' to cancel"),
         ]
 
     def process_input(self, user_input):
@@ -108,7 +101,7 @@ class ServiceSetupWizard:
         elif self.state == "confirmation":
             return self._handle_confirmation_response(user_input)
         else:
-            return ["Error: Invalid wizard state"]
+            return [_L("Błąd: kreator jest w nieznanym stanie", "Error: Invalid wizard state")]
 
     @staticmethod
     def _parse_yes_no(user_input):
@@ -142,13 +135,12 @@ class ServiceSetupWizard:
         elif answer is False:
             self.state = "idle"
             return [
-                "Setup cancelled.",
-                "Type 'service setup' anytime to start again."
+                _L("Przerwane, nic się nie zmieniło.", "Cancelled, nothing was changed."),
+                _L("Napisz „service setup”, by zacząć od nowa.", "Type 'service setup' anytime to start again."),
             ]
         else:
             return [
-                "Please answer Yes or No",
-                "Type 'Yes' to start or 'No' to cancel"
+                _L("Odpowiedz Tak albo Nie", "Please answer Yes or No"),
             ]
 
     def _handle_question_response(self, user_input):
@@ -157,7 +149,7 @@ class ServiceSetupWizard:
 
         if uses_service is None:
             return [
-                "Please answer Yes or No",
+                _L("Odpowiedz Tak albo Nie", "Please answer Yes or No"),
                 self.questions[self.current_question]["question"],
                 self.questions[self.current_question]["hint"]
             ]
@@ -186,13 +178,12 @@ class ServiceSetupWizard:
         elif answer is False:
             self.state = "idle"
             return [
-                "Setup cancelled. No changes were made.",
-                "Type 'service setup' to start again."
+                _L("Przerwane, nic się nie zmieniło.", "Cancelled, nothing was changed."),
+                _L("Napisz „service setup”, by zacząć od nowa.", "Type 'service setup' to start again."),
             ]
         else:
             return [
-                "Please confirm:",
-                "Type 'Yes' to apply or 'No' to cancel"
+                _L("Napisz „Tak”, by zastosować, albo „Nie”, by zrezygnować", "Type 'Yes' to apply or 'No' to cancel"),
             ]
 
     def _get_current_question(self):
@@ -202,7 +193,7 @@ class ServiceSetupWizard:
 
         return [
             "━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
-            f"🔧 Service Setup {progress}",
+            _L("🔧 Kreator usług", "🔧 Service Setup") + f" {progress}",
             "━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
             "",
             question["question"],
@@ -213,11 +204,11 @@ class ServiceSetupWizard:
         """Get the confirmation message with summary"""
         messages = [
             "━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
-            "✅ Service Setup - Summary",
+            _L("✅ Kreator usług: podsumowanie", "✅ Service Setup: summary"),
             "━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
             "",
-            "Based on your answers, these services",
-            "will be DISABLED to optimize your PC:",
+            _L("Z Twoich odpowiedzi wynika, że te usługi", "From your answers, these services"),
+            _L("zostaną WYŁĄCZONE:", "will be TURNED OFF:"),
             ""
         ]
 
@@ -228,17 +219,17 @@ class ServiceSetupWizard:
                 category = response["category"]
                 service_info = self.services_manager.SERVICES.get(category)
                 if service_info:
-                    to_disable.append(f"  • {service_info['display']}")
+                    to_disable.append(f"  • {self._name(category, service_info)}")
 
         if to_disable:
             messages.extend(to_disable)
         else:
-            messages.append("  (None - you use all services)")
+            messages.append(_L("  (żadna, używasz wszystkich)", "  (none, you use them all)"))
 
         messages.extend([
             "",
             "━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
-            "These services will remain ENABLED:",
+            _L("Te usługi ZOSTANĄ włączone:", "These services will STAY on:"),
             ""
         ])
 
@@ -249,20 +240,19 @@ class ServiceSetupWizard:
                 category = response["category"]
                 service_info = self.services_manager.SERVICES.get(category)
                 if service_info:
-                    to_keep.append(f"  • {service_info['display']}")
+                    to_keep.append(f"  • {self._name(category, service_info)}")
 
         if to_keep:
             messages.extend(to_keep)
         else:
-            messages.append("  (None)")
+            messages.append(_L("  (żadna)", "  (none)"))
 
         messages.extend([
             "",
             "━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
-            "⚠️  Note: You can restore services anytime",
-            "    by typing 'restore services'",
+            _L("Wszystko można cofnąć: napisz „restore services”.", "Everything can be undone: type 'restore services'."),
             "",
-            "Type 'Yes' to apply or 'No' to cancel"
+            _L("Napisz „Tak”, by zastosować, albo „Nie”, by zrezygnować", "Type 'Yes' to apply or 'No' to cancel"),
         ])
 
         return messages
@@ -271,7 +261,7 @@ class ServiceSetupWizard:
         """Apply the service optimization based on user responses"""
         messages = [
             "━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
-            "⚙️  Applying optimizations...",
+            _L("⚙️  Zmieniam usługi...", "⚙️  Changing the services..."),
             "━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
             ""
         ]
@@ -291,29 +281,27 @@ class ServiceSetupWizard:
 
                 service_info = self.services_manager.SERVICES.get(category)
                 if success:
-                    messages.append(f"✅ Disabled: {service_info['display']}")
+                    messages.append(_L("✅ Wyłączone: ", "✅ Turned off: ") + f"{self._name(category, service_info)}")
                     success_count += 1
                 else:
-                    messages.append(f"❌ Failed: {service_info['display']}")
+                    messages.append(_L("❌ Nie udało się: ", "❌ Failed: ") + f"{self._name(category, service_info)}")
                     fail_count += 1
 
         messages.extend([
             "",
             "━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
-            "✨ Optimization Complete!",
-            f"   {success_count} services optimized",
+            _L(f"Gotowe. Wyłączone grupy usług: {success_count}", f"Done. Groups of services turned off: {success_count}"),
         ])
 
         if fail_count > 0:
-            messages.append(f"   {fail_count} services failed (may need admin)")
+            messages.append(_L(
+                f"Nie udało się: {fail_count} (może być potrzebny administrator)",
+                f"Failed: {fail_count} (may need administrator)"))
 
         messages.extend([
             "",
-            "Your PC should now use less resources!",
-            "Configuration saved to: data/services_config.json",
-            "",
-            "Type 'restore services' to undo changes",
-            "Type 'service status' to see current state"
+            _L("Cofnięcie: napisz „restore services”", "Undo: type 'restore services'"),
+            _L("Stan usług: napisz „service status”", "State of the services: type 'service status'"),
         ])
 
         self.state = "done"

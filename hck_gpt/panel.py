@@ -6,6 +6,8 @@ from ui.theme import THEME
 import time
 import re
 from import_core import register_component, STATUS_OK
+from hck_gpt.answer_shape import shape
+from hck_gpt.panel_view import PanelView, link_text
 
 try:
     from utils.fonts import UI as _UIF, MONO as _MONOF
@@ -37,22 +39,10 @@ except ImportError:
 # process library and tooltip
 try:
     from hck_gpt.process_library import process_library
-    from hck_gpt.tooltip import ProcessTooltip
     HAS_PROCESS_LIBRARY = True
 except ImportError:
     HAS_PROCESS_LIBRARY = False
     print("[hck_GPT] Process library not available")
-
-# Send button - pure bordeaux terminal style  "> SEND >"
-_SB_BG_N   = "#0e0006"   # very dark bordeaux background
-_SB_BG_H   = "#3b0014"   # hover - mid bordeaux
-_SB_BG_P   = "#5c0020"   # press - richer bordeaux
-_SB_FG_N   = "#9f1239"   # text normal  (rose-900)
-_SB_FG_H   = "#f43f5e"   # text hover   (rose-500)
-_SB_FG_P   = "#ffffff"   # text press   (white flash)
-_SB_BD_N   = "#4c0519"   # border normal
-_SB_BD_H   = "#be123c"   # border hover
-
 
 # ── Component / hardware-brand highlighter ────────────────────────────────────
 # When a bot message names a real device or brand (Intel, RTX 4070, DDR5,
@@ -82,15 +72,27 @@ _COMPONENT_RE = re.compile(
 )
 
 
-class HCKGPTPanel:
-    def __init__(self, parent, width, collapsed_h=34, expanded_h=280, max_h=420):
+def _not_our_settings(before: str, after: str) -> bool:
+    """"Settings > System > Storage" is a path in Windows (or in another
+    program): the word must not open the Settings of PC Workman."""
+    return bool(after.lstrip().startswith(">") or after.lower().startswith((" windows", " systemu"))
+                or before.rstrip().endswith(">") or before.lower().endswith("windows "))
+
+
+class HCKGPTPanel(PanelView):
+    def __init__(self, parent, width, collapsed_h=34, expanded_h=280, max_h=420, host=None, on_dock=None):
+        # host: what holds the page (parent) - with it and on_dock the panel
+        # can stand on the right beside the page (ui/windows/chat_dock.py)
         self.parent = parent
+        self.host = host or parent
+        self.on_dock = on_dock if host is not None else None
         self.width = width
         self.collapsed_h = collapsed_h
         self.expanded_h = expanded_h
         self.max_h = max_h
         self.total_h = collapsed_h + expanded_h
         self.current_mode = "normal"  # normal, maximized
+        self._tall = False            # the higher chat along the bottom (2026-12-19)
 
         # Window-mode height scaling - the main window sets these when it
         # toggles maximized view (taller window → taller chat panel).
@@ -135,7 +137,6 @@ class HCKGPTPanel:
         self.chat_handler = ChatHandler() if HAS_CHAT_HANDLER else None
 
         # tooltip system
-        self.tooltip = ProcessTooltip(parent) if HAS_PROCESS_LIBRARY else None
 
         # Proactive monitor - register thread-safe callbacks, then start
         if HAS_PROACTIVE:
@@ -159,7 +160,7 @@ class HCKGPTPanel:
                 def _pm_item(item):
                     kind, val = item
                     if kind == "push":
-                        self._insert_tip(val) if "\U0001f4a1" in val else self.add_message(val)
+                        self._insert_tip(val) if "\U0001f4a1" in val or "✦" in val else self.add_message(val)
                     elif kind == "banner":
                         self._set_banner_status(val)
                     elif kind == "hot":
@@ -176,8 +177,9 @@ class HCKGPTPanel:
         register_component('hck_gpt.panel', self, STATUS_OK)
 
         # MAIN PANEL - starts off-screen below, slides up via _animate_initial_appearance()
-        self.frame = tk.Frame(parent, bg=THEME["bg_panel"])
-        self.frame.place(x=0, y=800, width=self.width, height=0)
+        self.frame = tk.Frame(self.host, bg=THEME["bg_panel"])
+        self.frame.place(in_=parent, x=0, y=800, width=self.width, height=0)
+        self._edge = tk.Frame(self.frame, bg="#7a0f20")          # its left line, on the right side only
 
         # ========== BANNER GRADIENT ==========
         self.banner = tk.Canvas(
@@ -208,7 +210,7 @@ class HCKGPTPanel:
         self.banner_text = self.banner.create_text(
             42, self.collapsed_h // 2,
             anchor="w",
-            text="hck_GPT  -  Your PC Companion",
+            text=self._bar_text("name"),
             font=(_FONT_UI, 9, "bold"),
             fill="#f0dde0",
             tags="ui"
@@ -216,7 +218,7 @@ class HCKGPTPanel:
 
         # ONLINE badge: dark bordeaux rect + pulsing light-red text (right side)
         _oy = self.collapsed_h // 2
-        _obx1 = self.width - 64
+        _obx1 = self.width - 84
         _obx2 = self.width - 22
         self._online_rect = self.banner.create_rectangle(
             _obx1, _oy - 7, _obx2, _oy + 7,
@@ -225,7 +227,7 @@ class HCKGPTPanel:
         self._online_lbl = self.banner.create_text(
             (_obx1 + _obx2) // 2, _oy,
             anchor="center",
-            text="ONLINE",
+            text=self._L("LOKALNIE", "LOCAL"),
             font=(_FONT_UI, 7, "bold"),
             fill="#ff5566",
             tags="ui"
@@ -255,129 +257,11 @@ class HCKGPTPanel:
         # ========== CHAT AREA ==========
         self.chat = tk.Frame(self.frame, bg=THEME["bg_panel"])
 
-        control_bar = tk.Frame(self.chat, bg=THEME["bg_panel"])
-        control_bar.pack(fill="x", padx=8, pady=(8, 4))
         # TIP and HOT strips are packed just above this bar, right under the
         # banner (2026-11-17), so they never take the input's place
-        self._control_bar = control_bar
-
-        # Optimization guide, always one click away (2026-11-17)
-        _pl = (self._ui_lang if self._ui_lang in ("pl", "en") else "pl") == "pl"
-        self._opt_btn = tk.Button(
-            control_bar,
-            text="⚡ Optymalizacja" if _pl else "⚡ Optimize",
-            bg="#2a0b14",
-            fg="#f6dbe2",
-            activebackground=THEME["accent2"],
-            activeforeground=THEME["text"],
-            font=("Consolas", 9, "bold"),
-            bd=0,
-            padx=10,
-            pady=4,
-            command=self._start_optimize_guide,
-            cursor="hand2"
-        )
-        self._opt_btn.pack(side="left", padx=(0, 4))
-
-        service_btn = tk.Button(
-            control_bar,
-            text="🔧 Service Setup",
-            bg=THEME["bg_main"],
-            fg=THEME["accent"],
-            activebackground=THEME["accent2"],
-            activeforeground=THEME["text"],
-            font=("Consolas", 9, "bold"),
-            bd=0,
-            padx=10,
-            pady=4,
-            command=self._start_service_setup,
-            cursor="hand2"
-        )
-        service_btn.pack(side="left", padx=(0, 4))
-
-        self.expand_btn = tk.Button(
-            control_bar,
-            text="⬜ Maximize",
-            bg=THEME["bg_main"],
-            fg=THEME["muted"],
-            activebackground=THEME["accent2"],
-            activeforeground=THEME["text"],
-            font=("Consolas", 9),
-            bd=0,
-            padx=10,
-            pady=4,
-            command=self._toggle_maximize,
-            cursor="hand2"
-        )
-        self.expand_btn.pack(side="left", padx=(0, 4))
-
-        clear_btn = tk.Button(
-            control_bar,
-            text="🗑 Clear",
-            bg=THEME["bg_main"],
-            fg=THEME["muted"],
-            activebackground=THEME["accent2"],
-            activeforeground=THEME["text"],
-            font=("Consolas", 9),
-            bd=0,
-            padx=8,
-            pady=4,
-            command=self.clear_chat,
-            cursor="hand2"
-        )
-        clear_btn.pack(side="right")
-
-        lang_btn = tk.Button(
-            control_bar,
-            text="Languages",
-            bg="#111520",
-            fg="#8d97a8",
-            activebackground="#1a1d28",
-            activeforeground="#9ca3af",
-            font=("Consolas", 9),
-            bd=0,
-            padx=10,
-            pady=4,
-            command=self._show_language_popup,
-            cursor="hand2",
-            highlightbackground="#2a3040",
-            highlightthickness=1,
-        )
-        lang_btn.pack(side="right", padx=(0, 6))
-
-        report_btn = tk.Button(
-            control_bar,
-            text="Today Report",
-            bg=THEME["bg_main"],
-            fg=THEME["accent2"],
-            activebackground=THEME["accent2"],
-            activeforeground=THEME["text"],
-            font=("Consolas", 9, "bold"),
-            bd=0,
-            padx=10,
-            pady=4,
-            command=self._run_today_report,
-            cursor="hand2"
-        )
-        report_btn.pack(side="left", padx=(0, 4))
-
-        # Observation note (2026-11-17): record what the PC does, stop, compare
-        # with the previous recording. The button shows the running time.
-        self._rec_btn = tk.Button(
-            control_bar,
-            text="⏺ Nagraj" if _pl else "⏺ Record",
-            bg=THEME["bg_main"],
-            fg="#f87171",
-            activebackground=THEME["accent2"],
-            activeforeground=THEME["text"],
-            font=("Consolas", 9, "bold"),
-            bd=0,
-            padx=10,
-            pady=4,
-            command=self._toggle_recording,
-            cursor="hand2"
-        )
-        self._rec_btn.pack(side="left", padx=(0, 4))
+        self._asked: list = []
+        self._topics_view = None
+        self._build_bar()
         self.chat.after(1000, self._tick_recording)
 
         log_container = tk.Frame(self.chat, bg=THEME["bg_panel"])
@@ -386,10 +270,8 @@ class HCKGPTPanel:
         # input and SEND out of the panel (long test, 2026-11-17)
         self._log_container = log_container
 
-        scrollbar = tk.Scrollbar(log_container, bg=THEME["bg_main"],
-                                troughcolor=THEME["bg_panel"],
-                                activebackground=THEME["accent2"],
-                                width=8, bd=0)
+        from ui.components.slim_scroll import SlimScroll
+        scrollbar = SlimScroll(log_container, lambda *a: self.log.yview(*a), bg=THEME["bg_panel"])
         scrollbar.pack(side="right", fill="y")
 
         self.log = tk.Text(
@@ -399,11 +281,10 @@ class HCKGPTPanel:
             bd=0,
             wrap="word",
             font=("Consolas", 10),
-            height=10,
+            height=6,
             yscrollcommand=scrollbar.set
         )
         self.log.pack(side="left", fill="both", expand=True)
-        scrollbar.config(command=self.log.yview)
         self.log.config(state="disabled")
         self._bind_process_tooltips()
 
@@ -447,14 +328,16 @@ class HCKGPTPanel:
         self.log.tag_configure("source_note", background="#facc15",
                                foreground="#1c1500", font=(_MONOF, 9, "bold"),
                                spacing1=4, spacing3=2)
+        # §FACT: a true fact about this PC (core/curiosities.py, 2026-12-18)
+        self.log.tag_configure("fact_card", background="#1b1230",
+                               foreground="#ddd6fe", spacing1=4, spacing3=4)
         # Welcome block: near-black bg so startup table stands out subtly
         self.log.tag_configure("welcome_bg",
                                background="#060810",
                                foreground=THEME["text"])
         # Advisory tips (💡 action hints): very subtle green bg
-        self.log.tag_configure("tip_green",
-                               background="#071a0e",   # ~25% #10b981 on dark bg
-                               foreground="#6ee7b7")
+        self.log.tag_configure("tip_green", foreground="#86efac")
+        self._style_log()
 
         # ── Navigation link tags - clickable [-> Name] markers ────────────────
         # _nav_callbacks: name -> callable (registered from main window)
@@ -463,6 +346,13 @@ class HCKGPTPanel:
         self._nav_link_count: int = 0
         # Pre-wire Virtual Memory - opens Windows sysdm.cpl directly, no nav needed
         self._nav_callbacks["Virtual Memory"] = self._open_virtual_memory
+        from hck_gpt.windows_texts import WIN_PAGES, open_win_page
+        for _page in WIN_PAGES:
+            self._nav_callbacks[_page] = lambda n=_page: open_win_page(n)
+        # settings named by the knowledge cards (2026-12-13)
+        from hck_gpt.knowledge import open_pages
+        for _page, _uri in open_pages().items():
+            self._nav_callbacks.setdefault(_page, lambda u=_uri: open_win_page(u))
         # the official LibreHardwareMonitor releases page ("Zobacz sam" chip)
         self._nav_callbacks["LibreHardwareMonitor"] = self._open_lhm_page
 
@@ -502,10 +392,10 @@ class HCKGPTPanel:
             self.chat, bg=_TIP_BG,
             highlightbackground="#3a3100", highlightthickness=1
         )
-        _tb = tk.Canvas(self._tip_strip, width=30, height=14,
-                        bg="#2e2800", highlightthickness=0)
+        _tb = self._tip_badge = tk.Canvas(self._tip_strip, width=30, height=14,
+                                          bg="#2e2800", highlightthickness=0)
         _tb.create_text(15, 7, text="TIP", fill=_TIP_FG,
-                        font=("Consolas", 7, "bold"), anchor="center")
+                        font=("Consolas", 7, "bold"), anchor="center", tags="t")
         _tb.pack(side="left", padx=(6, 0), pady=2)
         self._tip_label = tk.Label(
             self._tip_strip, text="",
@@ -516,6 +406,10 @@ class HCKGPTPanel:
             padx=5, pady=2
         )
         self._tip_label.pack(side="left", fill="x", expand=True)
+        # CIEKAWOSTKA (2026-12-18): the same one slot, in violet; a click asks for the next one
+        self._fact_until = 0.0
+        for _w in (self._tip_strip, _tb, self._tip_label):
+            _w.bind("<Button-1>", self._on_fact_click, add="+")
         # Hidden by default - _insert_tip() shows it, _remove_active_tip() hides it
 
         # ── Quick replies (2026-11-16): one-click answers above SEND, from
@@ -545,10 +439,12 @@ class HCKGPTPanel:
             fg=THEME["accent"],
             bd=0,
             insertbackground=THEME["accent"],
-            font=("Consolas", 11)
+            font=(_FONT_UI, 11)
         )
-        self.entry.pack(fill="both", expand=True, padx=8, pady=6)
+        self.entry.pack(fill="both", expand=True, padx=10, pady=7)
         self.entry.bind("<Return>", lambda e=None: self._send())
+        self._typed = ""
+        self.entry.bind("<KeyRelease>", self._on_typing)
 
         self.entry.bind("<FocusIn>", lambda e=None: entry_wrapper.config(bg=THEME["accent"]))
         self.entry.bind("<FocusOut>", lambda e=None: entry_wrapper.config(bg=THEME["accent2"]))
@@ -559,42 +455,12 @@ class HCKGPTPanel:
         send_wrapper = tk.Frame(entry_container, bg=THEME["bg_panel"])
         send_wrapper.pack(side="right", padx=(8, 0))
 
-        send_lbl = tk.Label(
-            send_wrapper,
-            text="> SEND >",
-            font=("Consolas", 9, "bold"),
-            bg=_SB_BG_N, fg=_SB_FG_N,
-            padx=14, pady=10,
-            cursor="hand2",
-            highlightthickness=1,
-            highlightbackground=_SB_BD_N,
-        )
-        send_lbl.pack(padx=2, pady=4)
-        self.send_btn = send_lbl   # keep attribute for external compatibility
+        from ui.components.gpt_bar import BarButton
+        self.send_btn = BarButton(send_wrapper, "send", self._bar_text("send"), self._send,
+                                  height=34, strong=True)
+        self.send_btn.pack(padx=(0, 2), pady=2)
         # quick replies are there from the first moment (2026-11-16)
         self.chat.after(300, self._refresh_chips)
-
-        def _on_sb_enter(e):
-            send_lbl.config(bg=_SB_BG_H, fg=_SB_FG_H,
-                            highlightbackground=_SB_BD_H)
-
-        def _on_sb_leave(e):
-            send_lbl.config(bg=_SB_BG_N, fg=_SB_FG_N,
-                            highlightbackground=_SB_BD_N)
-
-        def _on_sb_press(e):
-            send_lbl.config(bg=_SB_BG_P, fg=_SB_FG_P,
-                            highlightbackground=_SB_BD_H)
-
-        def _on_sb_release(e):
-            send_lbl.config(bg=_SB_BG_H, fg=_SB_FG_H,
-                            highlightbackground=_SB_BD_H)
-            self._send()
-
-        send_lbl.bind("<Enter>",           _on_sb_enter)
-        send_lbl.bind("<Leave>",           _on_sb_leave)
-        send_lbl.bind("<ButtonPress-1>",   _on_sb_press)
-        send_lbl.bind("<ButtonRelease-1>", _on_sb_release)
 
         self._welcome()
 
@@ -607,68 +473,33 @@ class HCKGPTPanel:
         parent.bind("<Configure>", self._on_resize)
 
     # BORDEAUX NOIR GRADIENT BANNER (black -> deep crimson, living shimmer)
+    _BAR_INK = ((0.00, (0, 0, 0)), (0.18, (10, 1, 3)), (0.45, (42, 6, 14)), (0.75, (85, 11, 22)), (1.00, (118, 16, 32)))
+
     def _draw_gradient_banner(self, phase=0.0):
-        """Gradient strips with sine-wave shimmer. Tagged 'grad' - UI layer raised on top.
-
-        Strips are created ONCE per width and recoloured via itemconfig on
-        every shimmer tick - delete+create of ~350 rects at 10 fps was a
-        constant CPU drain on the Tk main thread.
-        """
+        """Black into bordeaux with a slow wave of light, as ONE picture that is
+        filled again on every tick (2026-12-19). It was 250 strips recoloured ten
+        times a second: next to a busy worker thread one tick took 2 seconds and
+        the whole window, the sidebar first, stood still."""
         import math
-        w = self.width
-        h = self.collapsed_h
-
-        anchors = [
-            (0.00, (0,   0,   0)),    # Pure black
-            (0.18, (10,  1,   3)),    # Black with crimson ghost
-            (0.45, (42,  6,   14)),   # Very dark bordeaux
-            (0.75, (85,  11,  22)),   # Dark crimson
-            (1.00, (118, 16,  32)),   # Deep bordeaux
-        ]
-
-        strip_w = 5
-        rebuild = getattr(self, "_grad_w", None) != w
-        if rebuild:
+        from PIL import Image, ImageTk
+        w, h = max(1, int(self.width)), max(2, int(self.collapsed_h))
+        n = max(2, w // 8)
+        if getattr(self, "_grad_w", None) != w:
+            self._grad_w, self._grad_base = w, []
+            for i in range(n):
+                t = i / (n - 1)
+                (p, a), (q, b) = next(x for x in zip(self._BAR_INK, self._BAR_INK[1:]) if t <= x[1][0])
+                f = (t - p) / (q - p)
+                self._grad_base.append((t * 5.0, *(a[k] + (b[k] - a[k]) * f for k in range(3))))
+            self._grad_img = ImageTk.PhotoImage("RGB", (w, h - 1), master=self.banner)
             self.banner.delete("grad")
-            self._grad_items = []
-            self._grad_base = []   # cached per-strip (t, base r, g, b)
-            self._grad_w = w
-
-        idx = 0
-        for x in range(0, w, strip_w):
-            if rebuild:
-                t = x / max(w - 1, 1)
-                r, g, b = anchors[-1][1]
-                for j in range(len(anchors) - 1):
-                    if anchors[j][0] <= t <= anchors[j + 1][0]:
-                        seg_t = (t - anchors[j][0]) / (anchors[j + 1][0] - anchors[j][0])
-                        c0, c1 = anchors[j][1], anchors[j + 1][1]
-                        r = int(c0[0] + (c1[0] - c0[0]) * seg_t)
-                        g = int(c0[1] + (c1[1] - c0[1]) * seg_t)
-                        b = int(c0[2] + (c1[2] - c0[2]) * seg_t)
-                        break
-                item = self.banner.create_rectangle(
-                    x, 0, x + strip_w + 1, h,
-                    fill="#000000", outline="#000000", tags="grad")
-                self._grad_items.append(item)
-                self._grad_base.append((t, r, g, b))
-
-            t, r, g, b = self._grad_base[idx]
-            # Living shimmer: broad sine wave travelling across the gradient
-            shimmer = (math.sin(t * 5.0 + phase) + 1) / 2 * 0.16
-            r2 = min(255, int(r + shimmer * 90))
-            g2 = min(255, int(g + shimmer * 9))
-            b2 = min(255, int(b + shimmer * 14))
-            col = f"#{r2:02x}{g2:02x}{b2:02x}"
-            self.banner.itemconfig(self._grad_items[idx], fill=col, outline=col)
-            idx += 1
-
-        if rebuild:
-            # Bottom crimson border (1px)
-            self.banner.create_rectangle(0, h - 1, w, h,
-                                         fill="#9b1630", outline="", tags="grad")
-            # Keep UI items (badge, text, arrow) on top of fresh gradient
+            self.banner.create_image(0, 0, image=self._grad_img, anchor="nw", tags="grad")
+            self.banner.create_rectangle(0, h - 1, w, h, fill="#9b1630", outline="", tags="grad")
             self.banner.tag_raise("ui")
+        strip = Image.new("RGB", (n, 1))
+        wave = [(math.sin(t + phase) + 1) * 0.08 for t, _r, _g, _b in self._grad_base]
+        strip.putdata([(int(r + s * 90), int(g + s * 9), int(b + s * 14)) for s, (_t, r, g, b) in zip(wave, self._grad_base)])
+        self._grad_img.paste(strip.resize((w, h - 1), Image.BILINEAR))
 
     # BORDEAUX LIVING ANIMATION (shimmer + pulse, no moving lines)
     def _start_banner_sweep(self):
@@ -728,6 +559,28 @@ class HCKGPTPanel:
 
     # LANGUAGE SYNC CALLBACKS
 
+    _BAR = {"services": ("Usługi", "Services"), "grow": ("Z boku", "On the side"),
+            "talk": ("Rozmowa", "Chat"), "topics": ("O co zapytać?", "What can I ask?"),
+            "optimize": ("Optymalizacja", "Optimize"), "record": ("Nagraj", "Record"),
+            "optimize_tip": ("Wybierz, co przyspieszyć", "Pick what to speed up"), "back": ("Wróć", "Back"),
+            "services_tip": ("Kreator usług Windows", "The Windows services wizard"),
+            "today_tip": ("Dzisiejszy dzień komputera w liczbach", "This PC's day in numbers"),
+            "record_tip": ("Nagraj, co robi komputer, i porównaj później", "Record what the PC does and compare later"),
+            "grow_tip": ("Postaw czat po prawej, obok strony", "Put the chat on the right, beside the page"),
+            "tall_tip": ("Powiększ czat", "Make the chat bigger"), "low_tip": ("Zmniejsz czat", "Make the chat smaller"),
+            "shrink_tip": ("Przenieś czat na dół", "Move the chat to the bottom"),
+            "name": ("hck_GPT  -  Twój asystent komputera", "hck_GPT  -  Your PC Companion"),
+            "send": ("Wyślij", "Send"),
+            "shrink": ("Na dół", "To the bottom"), "clear": ("Wyczyść rozmowę", "Clear the chat"),
+            "lang": ("Język", "Language"), "today": ("Raport dnia", "Today's report")}
+
+    def _bar_text(self, key: str) -> str:
+        """The buttons above the chat, in the language of the interface (2026-12-13)."""
+        return self._L(*self._BAR[key])
+
+    def _L(self, pl: str, en: str) -> str:
+        return en if self._ui_lang == "en" else pl
+
     def _on_i18n_lang_changed(self):
         """Called by i18n.set_lang() whenever the global language changes."""
         new_lang = _i18n_get_lang()
@@ -735,7 +588,9 @@ class HCKGPTPanel:
             return
         self._ui_lang = new_lang
         try:
-            self._opt_btn.config(text="⚡ Optimize" if new_lang == "en" else "⚡ Optymalizacja")
+            self._bar_language()
+            self.banner.itemconfig(self._online_lbl, text=self._L("LOKALNIE", "LOCAL"))
+            self.banner.itemconfig(self.banner_text, text=self._bar_text("name"))
         except Exception:
             pass
         if HAS_PROACTIVE:
@@ -759,208 +614,7 @@ class HCKGPTPanel:
         self._brand_badge_once = True
         self._welcome()
 
-    # WELCOME MESSAGES
-    def _welcome(self):
-        import threading as _threading
-
-        lang = self._ui_lang   # resolve language once - used throughout this method
-
-        # ── Session hours (quick sync read - DB is ready before panel init) ──
-        session_suffix = ""
-        try:
-            from hck_stats_engine.query_api import query_api as _qapi
-            _s = _qapi.get_summary_stats(days=9999)
-            _hrs = _s.get("total_uptime_hours", 0) if _s else 0
-            if _hrs >= 1:
-                session_suffix = f"  Session: {_hrs:.0f}h"
-            elif _hrs > 0:
-                session_suffix = f"  Session: {int(_hrs * 60)}m"
-        except Exception:
-            pass
-
-        # ── First message: brand badge ("hck_GPT") + welcome + session ──
-        # Applied with welcome_bg tag so it flows into the table block visually
-        try:
-            if self.log.winfo_exists():
-                self.log.config(state="normal")
-                _wb_start = self.log.index("end - 1c")
-        except Exception:
-            _wb_start = None
-
-        if lang == "pl":
-            self.add_message(
-                f"hck_GPT: Witaj z powrotem - PC Workman gotowy do dzialania.{session_suffix}"
-            )
-        else:
-            self.add_message(
-                f"hck_GPT: Welcome back - PC Workman is armed and ready.{session_suffix}"
-            )
-        self.add_message("")
-        # ── 3-column table (Commands | Quick check | OPERATIONS) ──────────
-        self._add_welcome_tables()
-
-        # Extend welcome_bg tag to cover the greeting message above the table
-        try:
-            if _wb_start and self.log.winfo_exists():
-                self.log.config(state="normal")
-                _wb_end = self.log.index("end - 1c")
-                self.log.tag_add("welcome_bg", _wb_start, _wb_end)
-                self.log.config(state="disabled")
-        except Exception:
-            pass
-
-        # Prevent auto-greeting from firing when panel first opens
-        self._last_greeting_session = time.time()
-
-        # ── Async: time-of-day greeting + yesterday's stats ──
-        from ui import bg as _bg_ui
-        _bg_ui.run(self.log, lambda l=lang, q=type(self)._startup_quip_lines: q(l),
-                   lambda msgs: [self.add_message(m) for m in ("",) + tuple(msgs)],
-                   name="hck_gpt-quip")
-
-    def _add_welcome_tables(self):
-        """
-        3-column welcome table rendered directly in the log widget
-        so each title gets its own color tag:
-          Commands     -> teal
-          Quick check  -> orange
-          OPERATIONS   -> light_purple
-
-        Column widths (chars):
-          Commands:    outer=28  inner=26
-          Quick check: outer=22  inner=20
-          OPERATIONS:  outer=28  inner=26
-          Separator:   2 spaces each
-          Total:       82 chars / line
-        """
-        try:
-            if not self.log.winfo_exists():
-                return
-        except Exception:
-            return
-
-        # ── content rows (inner widths: 26 | 20 | 26) ─────────────────────
-        rows = [
-            ("  stats · alerts · report ", "  cpu · ram · gpu   ", "  reset         wipe db   "),
-            ("  temp  · health · uptime ", "  disk  ·  mb       ", "  svc reset   restore svcs"),
-            ("  optimization  · commands", "                    ", "  turbo           [soon]  "),
-        ]
-
-        def _w(text, tag=None):
-            if tag:
-                self.log.insert("end", text, tag)
-            else:
-                self.log.insert("end", text)
-
-        self.log.config(state="normal")
-
-        # Mark start position for welcome_bg tag
-        _start = self.log.index("end - 1c")
-
-        # ── top border with colored titles ────────────────────────────────
-        _w("┌─ ");           _w("Commands",    "teal")
-        _w(" ───────────────┐  ┌─ ")
-        _w("Quick check",   "orange")
-        _w(" ──────┐  ┌─ ")
-        _w("OPERATIONS",    "light_purple")
-        _w(" ─────────────┐\n")
-
-        # ── content rows ──────────────────────────────────────────────────
-        for cmd, qc, ops in rows:
-            _w(f"│{cmd}│  │{qc}│  │{ops}│\n")
-
-        # ── bottom border ─────────────────────────────────────────────────
-        _w("└──────────────────────────┘  └────────────────────┘  └──────────────────────────┘\n")
-
-        # Apply near-black background to the entire welcome table
-        _end = self.log.index("end - 1c")
-        self.log.tag_add("welcome_bg", _start, _end)
-
-        self.log.see("end")
-        self.log.config(state="disabled")
-
-    @staticmethod
-    def _startup_quip_lines(lang="en"):
-        """Time-of-day greeting + yesterday stats, as two chat lines. Runs on
-        a worker thread and holds no Tk object (2026-11-21)."""
-        from datetime import datetime as _dt, timedelta as _td
-
-        # ── Greeting by hour ──────────────────────────────────────────────────
-        hour = _dt.now().hour
-        if lang == "pl":
-            if 5 <= hour < 12:
-                greeting = "Dzien dobry!"
-            elif 12 <= hour < 18:
-                greeting = "Milego popoludnia!"
-            elif 18 <= hour < 22:
-                greeting = "Dobry wieczor!"
-            else:
-                greeting = "Nocna sesja - szacunek."
-        else:
-            if 5 <= hour < 12:
-                greeting = "Good morning!"
-            elif 12 <= hour < 18:
-                greeting = "Good afternoon!"
-            elif 18 <= hour < 22:
-                greeting = "Good evening!"
-            else:
-                greeting = "Late night session - respect."
-
-        # ── Yesterday's data ─────────────────────────────────────────────────
-        cpu_avg  = None
-        top_app  = None
-
-        try:
-            from hck_stats_engine.query_api import query_api as _qapi
-
-            # Overall avg for the last 24 h
-            summary = _qapi.get_summary_stats(days=1)
-            if summary:
-                cpu_avg = summary.get("cpu_avg")
-
-            # Yesterday's heaviest + longest process
-            # Score = cpu_avg × total_active_seconds (impact × duration)
-            yesterday_str = (_dt.now() - _td(days=1)).strftime("%Y-%m-%d")
-            rows = _qapi.get_process_daily_breakdown(yesterday_str, top_n=10)
-            if rows:
-                def _score(r):
-                    return (r.get("cpu_avg") or 0) * (r.get("total_active_seconds") or 0)
-                best = max(rows, key=_score)
-                raw = best.get("display_name") or best.get("process_name") or ""
-                top_app = raw.replace(".exe", "").strip() or None
-        except Exception:
-            pass
-
-        # ── Build messages ────────────────────────────────────────────────────
-        msg1 = f"hck_GPT: {greeting}"
-
-        if lang == "pl":
-            if cpu_avg is not None and top_app:
-                msg2 = (
-                    f"hck_GPT: Wczoraj - CPU srednio {cpu_avg:.0f}%. "
-                    f"Najdluzszy i najciezszy: {top_app}."
-                )
-            elif cpu_avg is not None:
-                msg2 = f"hck_GPT: Wczoraj - CPU srednio {cpu_avg:.0f}%. Czysty przebieg."
-            elif top_app:
-                msg2 = f"hck_GPT: Wczorajszy pozeracz zasobow: {top_app}."
-            else:
-                msg2 = "hck_GPT: Brak danych z wczoraj - jeszcze zbieram dane."
-        else:
-            if cpu_avg is not None and top_app:
-                msg2 = (
-                    f"hck_GPT: Yesterday - CPU averaged {cpu_avg:.0f}%. "
-                    f"Longest & heaviest: {top_app}."
-                )
-            elif cpu_avg is not None:
-                msg2 = f"hck_GPT: Yesterday - CPU averaged {cpu_avg:.0f}%. Clean run."
-            elif top_app:
-                msg2 = f"hck_GPT: Yesterday's top offender: {top_app}."
-            else:
-                msg2 = "hck_GPT: No data from yesterday yet - still collecting."
-
-        return msg1, msg2
-
+    # WELCOME: hck_gpt/panel_view.py
     # TIME BADGE
     def _make_time_badge(self):
         """Create a small inline canvas badge: |R| HH:MM |R|  (red bars, dark center)."""
@@ -1057,17 +711,13 @@ class HCKGPTPanel:
         except Exception:
             return
         self.log.config(state="normal")
-        badge = self._make_user_badge()
-        self.log.window_create("end", window=badge, padx=2, pady=1)
-        start_pos = self.log.index("end - 1c")
-        self.log.insert("end", f" {text}\n", "user_msg")
-        self._apply_inline_colors(start_pos)
+        self.log.insert("end", f"  {text}  \n", "said")
         self.log.see("end")
         self.log.config(state="disabled")
         self._bind_process_tooltips()
 
     # CONVERSATION TURN BACKGROUND - subtle burgundy tint over Q&A pair
-    _TURN_BG = "#1a1014"  # ~10 % blend of bordeaux #7a0f20 onto bg_panel #0f1114
+    _TURN_BG = ""         # no tint since 2026-12-19: the question on the right marks the turn
 
     def _apply_turn_background(self, turn_start: str):
         """
@@ -1121,7 +771,8 @@ class HCKGPTPanel:
         only if the next message asks for them (2026-11-17)."""
         try:
             import subprocess
-            subprocess.Popen("control sysdm.cpl,,3", shell=True)
+            from utils.win_tools import win_tool
+            subprocess.Popen([win_tool("control"), "sysdm.cpl,,3"])
         except Exception:
             pass
         try:
@@ -1152,7 +803,8 @@ class HCKGPTPanel:
         except Exception:
             pass
         try:
-            if self.is_open:
+            # on the right side it covers nothing, so it stays (2026-12-19)
+            if self.is_open and not self.docked:
                 self.frame.after(180, lambda: self.is_open and self.close())
         except Exception:
             pass
@@ -1181,7 +833,7 @@ class HCKGPTPanel:
             self._nav_link_count += 1
             self.log.insert(pos, label, (tag,))
             self.log.tag_configure(tag, foreground="#fbbf24" if unverified else "#5eead4",
-                                   underline=True, font=(_MONOF, 10, "bold"))
+                                   font=(_FONT_UI, 10, "bold"))
             self.log.tag_bind(tag, "<Button-1>", lambda e=None, k=kind, t=target: self.open_action_card(k, t))
             self.log.tag_bind(tag, "<Enter>", lambda e=None: self.log.config(cursor="hand2"))
             self.log.tag_bind(tag, "<Leave>", lambda e=None: self.log.config(cursor=""))
@@ -1189,6 +841,58 @@ class HCKGPTPanel:
             end_pos = self.log.index("end")
 
     def open_action_card(self, kind: str, target: str) -> None:
+        if kind == "shutdown":                 # not a decision: the window with the reasons
+            try:
+                from ui.components.shutdown_window import open_shutdowns
+                open_shutdowns(self.log.winfo_toplevel(), float(target) if target != "last" else None)
+            except Exception as e:
+                print(f"[hck_GPT] shutdowns: {e}")
+            return
+        if kind == "finding":                  # what it is, why, what to do, ignore
+            try:
+                from ui.components.finding_window import open_by_key
+                open_by_key(getattr(self, "main", None) or self, target)
+            except Exception as e:
+                print(f"[hck_GPT] finding: {e}")
+            return
+        if kind == "forum":                    # copied and shown, nothing is sent
+            try:
+                from ui.components.forum_window import open_forum_report
+                open_forum_report(self.log.winfo_toplevel())
+            except Exception as e:
+                print(f"[hck_GPT] forum report: {e}")
+            return
+        if kind == "review":                   # the page for reviews, or never again
+            from core import review_ask
+            if target == "go":
+                review_ask.open_page()
+            else:
+                review_ask.stop()
+                from utils.i18n import get_lang
+                self.add_message("hck_GPT: " + {"pl": "Jasne, więcej nie zapytam."}.get(
+                    get_lang(), "Sure, I will not ask again."))
+            return
+        if kind == "programs":                 # size and last use; removing stays with Windows
+            try:
+                from ui.components.programs_window import open_programs
+                open_programs(self.log.winfo_toplevel())
+            except Exception as e:
+                print(f"[hck_GPT] programs: {e}")
+            return
+        if kind == "game":                     # My PC -> GAMING, the last game on top
+            go = self._nav_callbacks.get("In-Game Overlay")
+            if go:
+                go()
+            return
+        if kind == "engine":                   # CORE or Ollama, the same switch as in Settings
+            try:
+                from hck_gpt.engine.hybrid_engine import hybrid_engine
+                from utils.i18n import t as _tr
+                hybrid_engine.choose(target)
+                self.add_message("hck_GPT: " + _tr(f"settings.hck_gpt.now_{target}"))
+            except Exception as e:
+                print(f"[hck_GPT] engine: {e}")
+            return
         try:
             from ui.components.action_card import open_card
             open_card(self.log.winfo_toplevel(), kind, target,
@@ -1251,8 +955,15 @@ class HCKGPTPanel:
             if not m:
                 idx = f"{pos}+1c"
                 continue
-            match_end  = f"{pos}+{len(m.group(0))}c"
             link_name  = m.group(1)
+            # shown under its name in the language of the interface, without
+            # the brackets (2026-12-19)
+            said = link_text(link_name, "en" if self._ui_lang == "en" else "pl")
+            had = self.log.tag_names(pos)
+            self.log.delete(pos, f"{pos}+{len(m.group(0))}c")
+            self.log.insert(pos, said, had)
+            end_pos = self.log.index("end")
+            match_end  = f"{pos}+{len(said)}c"
             tag        = f"_nav_{self._nav_link_count}"
             self._nav_link_count += 1
             # Guide markers leave the app for pcworkman.dev, so they are amber
@@ -1267,8 +978,7 @@ class HCKGPTPanel:
             self.log.tag_configure(
                 tag,
                 foreground="#f59e0b" if guide else "#c084fc",
-                underline=True,
-                font=(_MONOF, 10, "bold"),
+                font=(_FONT_UI, 10, "bold"),
             )
             self.log.tag_add(tag, pos, match_end)
             if guide:
@@ -1332,15 +1042,21 @@ class HCKGPTPanel:
                 match_end = f"{pos}+{len(visible)}c"
                 before = self.log.get(f"{pos}-1c", pos) if self.log.compare(pos, ">", "1.0") else ""
                 after = self.log.get(match_end, f"{match_end}+1c")
+                if any(t.startswith("_nav_") for t in self.log.tag_names(pos)):
+                    idx = match_end                 # a part of a link already
+                    continue
                 if ((before and (before.isalnum() or before == "_"))
                         or (after and (after.isalnum() or after == "_"))):
+                    idx = match_end
+                    continue
+                if target == "Settings" and _not_our_settings(
+                        self.log.get(f"{pos} linestart", pos), self.log.get(match_end, f"{match_end}+12c")):
                     idx = match_end
                     continue
                 tag = f"_nav_{self._nav_link_count}"
                 self._nav_link_count += 1
                 self.log.tag_configure(
-                    tag, foreground="#c084fc", underline=True,
-                    font=(_MONOF, 10, "bold"),
+                    tag, foreground="#c084fc", font=(_FONT_UI, 10, "bold"),
                 )
                 self.log.tag_add(tag, pos, match_end)
                 cb = self._nav_callbacks.get(target)
@@ -1398,6 +1114,26 @@ class HCKGPTPanel:
         self._hot_active = False
         self._hot_msg    = ""
 
+    FACT_STAYS_S = 25 * 60
+
+    def _style_tip(self, fact: bool) -> None:
+        """TIP is yellow, CIEKAWOSTKA is violet: told apart before reading."""
+        bg, fg, edge, bbg = (("#1b1230", "#c4b5fd", "#4c3a86", "#2e1f52") if fact
+                             else ("#1c1900", "#7a6200", "#3a3100", "#2e2800"))
+        word = self._L("CIEKAWOSTKA", "DID YOU KNOW") if fact else "TIP"
+        cursor = "hand2" if fact else ""
+        self._tip_strip.config(bg=bg, highlightbackground=edge, cursor=cursor)
+        self._tip_label.config(bg=bg, fg=fg, cursor=cursor)
+        w = 30 if not fact else 8 + 6 * len(word)
+        self._tip_badge.config(bg=bbg, width=w, cursor=cursor)
+        self._tip_badge.itemconfig("t", text=word, fill=fg)
+        self._tip_badge.coords("t", w / 2, 7)
+
+    def _on_fact_click(self, e=None) -> None:
+        if self._tip_active and time.time() < self._fact_until:
+            self._remove_active_tip()
+            self.ask(self._L("powiedz ciekawostkę o moim komputerze", "tell me a fun fact about my pc"))
+
     # INSERT TIP - show/update tip strip (guaranteed max 1 tip, instant replace)
     def _insert_tip(self, msg: str) -> None:
         try:
@@ -1409,10 +1145,16 @@ class HCKGPTPanel:
         if not msg or not msg.startswith("hck_GPT:"):
             return
 
-        text = msg[len("hck_GPT:"):].lstrip().lstrip("\U0001f4a1").lstrip()
+        text = msg[len("hck_GPT:"):].lstrip()
+        fact = text.startswith("✦")
+        text = text.lstrip("✦\U0001f4a1").lstrip()
         if not text:
             return
-
+        # a fact stays readable for a while; the six-minute tips wait
+        if not fact and self._tip_active and time.time() < self._fact_until:
+            return
+        self._fact_until = time.time() + self.FACT_STAYS_S if fact else 0.0
+        self._style_tip(fact)
         self._tip_label.config(text=text)
 
         if not self._tip_active:
@@ -1438,25 +1180,24 @@ class HCKGPTPanel:
             except ValueError:
                 pass
             return
+        if msg == "§METHODS":
+            self._method_cards()
+            return
         self.log.config(state="normal")
-        if msg.startswith("hck_GPT:"):
-            if self._brand_badge_once:
-                # First ever hck_GPT message -> brand badge + strip "hck_GPT:" prefix
-                badge = self._make_brand_badge()
-                self._brand_badge_once = False
-                msg = msg[len("hck_GPT:"):].lstrip()
-            elif badge_type == "tip":
-                badge = self._make_tip_badge()
-            else:
-                badge = self._make_time_badge()
-            self.log.window_create("end", window=badge, padx=2, pady=1)
-            self.log.insert("end", " ")
+        _signed = msg.startswith("hck_GPT:")
+        if _signed:
+            # its sign instead of its name in every line; a message nobody
+            # asked for says when it came (2026-12-19)
+            msg = msg[len("hck_GPT:"):].lstrip()
+            self._mark()
+            if not getattr(self, "_answer_pending", False):
+                self.log.insert("end", time.strftime("%H:%M "), ("muted",))
         # Guide step cards and verdict bands (2026-11-16): §STEP / §OK / §WARN
         # at the start of a line pick the style; the marker is not shown
         _card_tag = None
         for _mk, _tg in (("§STEP ", "step_card"), ("§OK ", "verdict_ok"),
                          ("§WARN ", "verdict_warn"), ("§NOTE ", "note_card"),
-                         ("§SRC ", "source_note")):
+                         ("§SRC ", "source_note"), ("§FACT ", "fact_card")):
             if msg.startswith(_mk):
                 msg = f"  {msg[len(_mk):]}  "
                 _card_tag = _tg
@@ -1464,7 +1205,8 @@ class HCKGPTPanel:
         start_pos = self.log.index("end - 1c")  # 'end - 1c' (2026-11-16): 'end' is one line past where the text
         # lands, so the first line of every message was never scanned:
         # its [-> links] were not clickable and its colours not applied
-        self.log.insert("end", msg + "\n")
+        msg, _style = self._line(msg, _signed)
+        self.log.insert("end", msg + "\n", _style if not _card_tag else ())
         end_pos = self.log.index("end - 1c")
         # Advisory tip messages (contain 💡) get a subtle green background
         if "\U0001f4a1" in msg:
@@ -1477,7 +1219,8 @@ class HCKGPTPanel:
         self._apply_inline_colors(start_pos)
         self._apply_component_colors(start_pos)
         self._apply_nav_links(start_pos)
-        self.log.see("end")
+        if not getattr(self, "_answer_pending", False):
+            self.log.see("end")
         self.log.config(state="disabled")
 
         self._bind_process_tooltips()
@@ -1562,8 +1305,10 @@ class HCKGPTPanel:
         toggle()
 
     # WINDOW-MODE HEIGHT SCALING
+    TALL = 1.12                  # a little more than the old Maximize
+
     def _eff_expanded_h(self) -> int:
-        return int(self.expanded_h * self._h_scale_open)
+        return int(self.max_h * self.TALL * self._h_scale_max) if self._tall else int(self.expanded_h * self._h_scale_open)
 
     def _eff_max_h(self) -> int:
         return int(self.max_h * self._h_scale_max)
@@ -1573,7 +1318,7 @@ class HCKGPTPanel:
         Recomputes total_h for the current chat mode and re-docks the panel."""
         self._h_scale_open = open_scale
         self._h_scale_max  = max_scale
-        if self.current_mode == "maximized":
+        if self.current_mode == "maximized" and self.on_dock is None:
             self.total_h = self.collapsed_h + self._eff_max_h()
         else:
             self.total_h = self.collapsed_h + self._eff_expanded_h()
@@ -1596,40 +1341,32 @@ class HCKGPTPanel:
         # taller maximized-mode panel and dead space shows under the entry
         self.chat.pack(side="top", fill="both", expand=True)
         self.banner.itemconfig(self.banner_arrow, text="▲")
-        self.banner.itemconfig(self.banner_text, text="hck_GPT  -  Your PC Companion")
-        self._animate(self.collapsed_h, self.total_h)
+        self.banner.itemconfig(self.banner_text, text=self._bar_text("name"))
+        if self.docked:
+            self._dock_now(True)
+        else:
+            self._animate(self.collapsed_h, self.total_h)
+        self.frame.after(250, self._fit_cards)
 
-        self._show_auto_greeting()
+        self._greet_again()
 
         self._start_insight_ticker()
 
     # CLOSE
     def close(self):
+        was_docked = self.docked
         self.is_open = False
+        if was_docked:
+            self._stop_insight_ticker()
+            self.chat.pack_forget()
+            self._dock_now(False)
+            return
         self.banner.itemconfig(self.banner_arrow, text="▼")
-        self.banner.itemconfig(self.banner_text, text="hck_GPT  -  Your PC Companion")
+        self.banner.itemconfig(self.banner_text, text=self._bar_text("name"))
         self._animate(self.total_h, self.collapsed_h,
                       on_end=lambda: self.chat.pack_forget())
 
         self._stop_insight_ticker()
-
-    # AUTO-GREETING
-    def _show_auto_greeting(self):
-        """Show personalized greeting when panel opens (max once per 30 min)."""
-        now = time.time()
-        if (now - self._last_greeting_session) < 1800:
-            return
-
-        if self.chat_handler and self.chat_handler.insights:
-            try:
-                greeting_lines = self.chat_handler.insights.get_greeting()
-                if greeting_lines:
-                    self.add_message("")
-                    for line in greeting_lines:
-                        self.add_message(line)
-                    self._last_greeting_session = now
-            except Exception:
-                pass
 
     # INSIGHT TICKER (periodic while panel is open)
     def _start_insight_ticker(self):
@@ -1737,14 +1474,14 @@ class HCKGPTPanel:
         fw = self.frame.winfo_width()
         pop_w, pop_h = 188, 148
         px = fx + fw - pop_w - 4
-        py = fy - pop_h - 4
+        py = self._lang_btn.winfo_rooty() + 32 if self.docked else fy - pop_h - 4
         pop.geometry(f"{pop_w}x{pop_h}+{px}+{py}")
 
         # Title bar (thin crimson strip + label)
         tk.Frame(pop, bg="#7a0f20", height=2).pack(fill="x")
         hdr = tk.Frame(pop, bg="#0d0f14")
         hdr.pack(fill="x", padx=10, pady=(6, 4))
-        tk.Label(hdr, text="UI Language",
+        tk.Label(hdr, text=self._L("Język programu", "Language"),
                  font=("Consolas", 8, "bold"),
                  bg="#0d0f14", fg="#8d97a8", anchor="w").pack(side="left")
         tk.Label(hdr, text="✕",
@@ -1756,10 +1493,10 @@ class HCKGPTPanel:
 
         # Language options: (label, code, available, badge_text)
         _LANGS = [
-            ("Default (auto)",  "auto", True,  ""),
+            (self._L("Automatycznie", "Automatic"), "auto", True, ""),
             ("English",         "en",   True,  ""),
             ("Polski",          "pl",   True,  ""),
-            ("Deutsch",         "de",   False, "soon"),
+            ("Deutsch",         "de",   False, self._L("wkrótce", "soon")),
         ]
 
         for label, code, available, badge in _LANGS:
@@ -1809,6 +1546,7 @@ class HCKGPTPanel:
     def _run_today_report(self):
         """Generate Today Report directly in the chat with colored text."""
         self.clear_chat()
+        L = self._L
 
         try:
             data = self._gather_report_data()
@@ -1817,74 +1555,64 @@ class HCKGPTPanel:
 
         # Header
         self.add_colored("=" * 44 + "\n", "divider")
-        self.add_colored("  TODAY REPORT", "header")
-        self.add_colored("  " + time.strftime("%A, %B %d  %H:%M") + "\n", "muted")
+        self.add_colored(L("  RAPORT DNIA", "  TODAY REPORT"), "header")
+        self.add_colored("  " + time.strftime(L("%d.%m.%Y  %H:%M", "%A, %B %d  %H:%M")) + "\n", "muted")
         self.add_colored("=" * 44 + "\n", "divider")
 
         if not data:
-            self.add_colored("\nData not available yet.\n", "muted")
+            self.add_colored(L("\nNie ma jeszcze danych z dzisiaj.\n", "\nData not available yet.\n"), "muted")
             return
 
         # SECTION 1: UPTIME
         self.add_line()
-        self.add_colored("  UPTIME\n", "accent_bold")
+        self.add_colored(L("  CZAS PRACY\n", "  UPTIME\n"), "accent_bold")
 
         session_str = self._fmt_short(data.get("session_uptime", 0))
-        self.add_colored("  Session:  ", "muted")
+        self.add_colored(L("  Teraz:    ", "  Session:  "), "muted")
         self.add_colored(session_str + "\n", "accent")
 
         total_h = data.get("total_uptime_hours", 0)
         if total_h >= 24:
-            total_str = f"{total_h / 24:.1f} days ({total_h:.0f}h)"
+            total_str = f"{total_h / 24:.1f} " + L("dni", "days") + f" ({total_h:.0f}h)"
         elif total_h >= 1:
             total_str = f"{total_h:.1f}h"
         elif total_h > 0:
             total_str = f"{total_h * 60:.0f}min"
         else:
             total_str = "< 1 min"
-        self.add_colored("  Lifetime: ", "muted")
+        self.add_colored(L("  Razem:    ", "  Lifetime: "), "muted")
         self.add_colored(total_str + "\n", "purple")
 
         days = data.get("days_tracked", 0)
         if days > 0:
-            self.add_colored(f"  Tracked:  {days} day{'s' if days != 1 else ''}", "muted")
+            self.add_colored(L(f"  Historia: {days} " + ("dzień" if days == 1 else "dni"),
+                              f"  Tracked:  {days} day{'s' if days != 1 else ''}"), "muted")
             pts = data.get("data_points", 0)
             if pts:
-                self.add_colored(f" / {pts} points today", "muted")
+                self.add_colored(L(f" / dziś {pts} pomiarów", f" / {pts} points today"), "muted")
             self.add_line()
 
         # SECTION 2: AVERAGES
         self.add_line()
-        self.add_colored("  TODAY AVERAGES", "accent_bold")
+        self.add_colored(L("  ŚREDNIE Z DZISIAJ", "  TODAY AVERAGES"), "accent_bold")
         self.add_colored("               ", "muted")
-        self.add_colored("avg    ", "bold")
-        self.add_colored("peak\n", "bold")
+        self.add_colored(L("śr.    ", "avg    "), "bold")
+        self.add_colored(L("szczyt\n", "peak\n"), "bold")
 
-        cpu_avg = data.get("cpu_avg", 0)
-        cpu_max = data.get("cpu_max", 0)
-        self.add_colored("  CPU  ", "muted")
-        self.add_colored(f"{cpu_avg:5.1f}%", "cpu")
-        self.add_colored("  ", "muted")
-        self.add_colored(f"{cpu_max:5.1f}%\n", "cpu")
+        if not data.get("data_points"):
+            self.add_colored(L("  Pierwsze pomiary pojawią się za kilka minut.\n",
+                               "  The first measurements appear in a few minutes.\n"), "muted")
 
-        gpu_avg = data.get("gpu_avg", 0)
-        gpu_max = data.get("gpu_max", 0)
-        self.add_colored("  GPU  ", "muted")
-        self.add_colored(f"{gpu_avg:5.1f}%", "gpu")
-        self.add_colored("  ", "muted")
-        self.add_colored(f"{gpu_max:5.1f}%\n", "gpu")
-
-        ram_avg = data.get("ram_avg", 0)
-        ram_max = data.get("ram_max", 0)
-        self.add_colored("  RAM  ", "muted")
-        self.add_colored(f"{ram_avg:5.1f}%", "ram")
-        self.add_colored("  ", "muted")
-        self.add_colored(f"{ram_max:5.1f}%\n", "ram")
+        for word, key in (("CPU", "cpu"), ("GPU", "gpu"), ("RAM", "ram")) if data.get("data_points") else ():
+            self.add_colored(f"  {word}  ", "muted")
+            self.add_colored(f"{data.get(key + '_avg', 0):5.1f}%", key)
+            self.add_colored("  ", "muted")
+            self.add_colored(f"{data.get(key + '_max', 0):5.1f}%\n", key)
 
         # SECTION 3: TOP SYSTEM PROCESSES
         if data.get("top_system"):
             self.add_line()
-            self.add_colored("  TOP SYSTEM PROCESSES\n", "accent_bold")
+            self.add_colored(L("  PROCESY SYSTEMU\n", "  TOP SYSTEM PROCESSES\n"), "accent_bold")
             for i, p in enumerate(data["top_system"][:5], 1):
                 name = p.get("_display", p.get("process_name", "?"))
                 if len(name) > 20:
@@ -1902,7 +1630,7 @@ class HCKGPTPanel:
         # SECTION 4: TOP APPS
         if data.get("top_apps"):
             self.add_line()
-            self.add_colored("  TOP APPS / GAMES / BROWSERS\n", "accent_bold")
+            self.add_colored(L("  PROGRAMY / GRY / PRZEGLĄDARKI\n", "  TOP APPS / GAMES / BROWSERS\n"), "accent_bold")
             for i, p in enumerate(data["top_apps"][:5], 1):
                 name = p.get("_display", p.get("process_name", "?"))
                 if len(name) > 20:
@@ -1921,7 +1649,8 @@ class HCKGPTPanel:
                 }
                 if cat and cat not in ("Unknown", "System"):
                     ctag = cat_tags.get(cat, "muted")
-                    self.add_colored(f" [{cat}]", ctag)
+                    self.add_colored(" [" + L({"Gaming": "Gra", "Browser": "Przeglądarka", "Development": "Programowanie",
+                                           "Media": "Media"}.get(cat, cat), cat) + "]", ctag)
 
                 self.add_colored(f" {cpu:.1f}%", "cpu")
                 self.add_colored(f" {ram:.0f}MB\n", "muted")
@@ -1933,11 +1662,11 @@ class HCKGPTPanel:
         critical = alerts.get("critical", 0)
 
         if total == 0:
-            self.add_colored("  TEMP & VOLTAGES: NO ALERTS\n", "yellow_bold")
+            self.add_colored(L("  TEMPERATURY I NAPIĘCIA: BEZ ALERTÓW\n", "  TEMP & VOLTAGES: NO ALERTS\n"), "yellow_bold")
         elif critical > 0:
-            self.add_colored(f"  TEMP & VOLTAGES: {critical} CRITICAL\n", "red")
+            self.add_colored(L(f"  TEMPERATURY I NAPIĘCIA: KRYTYCZNE {critical}\n", f"  TEMP & VOLTAGES: {critical} CRITICAL\n"), "red")
         else:
-            self.add_colored(f"  TEMP & VOLTAGES: {total} WARNING(S)\n", "yellow_bold")
+            self.add_colored(L(f"  TEMPERATURY I NAPIĘCIA: OSTRZEŻENIA {total}\n", f"  TEMP & VOLTAGES: {total} WARNING(S)\n"), "yellow_bold")
 
         self.add_colored("=" * 44 + "\n", "divider")
 
@@ -2042,25 +1771,25 @@ class HCKGPTPanel:
         return f"{mins}min"
 
     def _bind_process_tooltips(self):
-        if not HAS_PROCESS_LIBRARY or not self.tooltip:
+        if not HAS_PROCESS_LIBRARY:
             return
-        content = self.log.get("1.0", "end-1c")
-        for match in re.finditer(r'\b\w+\.exe\b', content, re.IGNORECASE):
-            pname = match.group(0)
-            start_idx = match.start()
-            line_num = content[:start_idx].count('\n') + 1
-            col_num = start_idx - content[:start_idx].rfind('\n') - 1
-            start_pos = f"{line_num}.{col_num}"
-            end_pos = f"{line_num}.{col_num + len(pname)}"
+        # Tk finds them itself: positions counted in Python slid to the left
+        # with every name badge and emoji above (2026-12-19)
+        n, end_pos = tk.IntVar(self.log), "1.0"
+        while True:
+            start_pos = self.log.search(r"\m\w+\.exe\M", end_pos, "end", regexp=True, nocase=True, count=n)
+            if not start_pos or not n.get():
+                break
+            end_pos = self.log.index(f"{start_pos} + {n.get()} chars")
+            pname = self.log.get(start_pos, end_pos)
+            start_idx = start_pos.replace(".", "_")
             info = process_library.get_process_info(pname)
             if info:
                 tag = f"process_{pname}_{start_idx}"
                 self.log.tag_add(tag, start_pos, end_pos)
                 self.log.tag_config(tag, foreground=THEME["accent2"], underline=True)
-                tt = process_library.format_tooltip_text(pname)
-                self.log.tag_bind(tag, "<Enter>",
-                                  lambda e=None, n=pname, t=tt: self.tooltip.show(e, n, t))
-                self.log.tag_bind(tag, "<Leave>", lambda e=None: self.tooltip.hide())
+                self.log.tag_bind(tag, "<Enter>", lambda e=None, n=pname: self._process_card(e, n))
+                self.log.tag_bind(tag, "<Leave>", lambda e=None: self._process_card())
                 # a click opens the Process Center on it (2026-11-20)
                 self.log.tag_bind(tag, "<Button-1>",
                                   lambda e=None, n=pname: self._open_process(n))
@@ -2069,14 +1798,19 @@ class HCKGPTPanel:
                 self.log.tag_bind(tag, "<Leave>",
                                   lambda e=None: self.log.config(cursor=""), add="+")
 
+    def _process_card(self, e=None, name=None):
+        """The program's card, the same as on every process list."""
+        try:
+            from ui.components.process_ref import _Card
+            _Card.show(self.log, name, e.x_root, e.y_root) if e is not None and name else _Card.hide()
+        except Exception:
+            pass
+
     # set by the main window: name -> opens the Process Center on it
     on_process_click = None
 
     def _open_process(self, name: str) -> None:
-        try:
-            self.tooltip.hide()
-        except Exception:
-            pass
+        self._process_card()
         cb = self.on_process_click
         if callable(cb):
             self._nav_and_fold(lambda: cb(name))
@@ -2091,6 +1825,11 @@ class HCKGPTPanel:
             if not self.frame.winfo_exists():
                 return
         except Exception:
+            return
+
+        if self.docked:
+            # beside the page it stays on every page
+            self._wrap_strips()
             return
 
         gate = self._visibility_gate
@@ -2119,7 +1858,8 @@ class HCKGPTPanel:
         if new_y < 0:
             new_y = 0
 
-        self.frame.place_configure(
+        self.frame.place(
+            in_=self.parent,
             x=0,
             y=new_y,
             width=self.width,
@@ -2127,8 +1867,14 @@ class HCKGPTPanel:
         )
         # Dashboard rebuilds create new siblings above this place()'d frame -
         # keep the panel on top of the stacking order or it becomes unclickable.
-        self.frame.lift()
+        # (just over the page: the sidebar slides out above it)
+        if self.host is self.parent:
+            self.frame.lift()
+        else:
+            self.frame.lift(self.parent)
+        self._wrap_strips()
 
+    def _wrap_strips(self):
         # Keep strip labels word-wrapped to current panel width
         _wl = max(200, self.width - 80)
         try:
@@ -2142,10 +1888,10 @@ class HCKGPTPanel:
         try:
             _oy = self.collapsed_h // 2
             self.banner.coords(self._online_rect,
-                               self.width - 64, _oy - 7,
+                               self.width - 84, _oy - 7,
                                self.width - 22, _oy + 7)
             self.banner.coords(self._online_lbl,
-                               (self.width - 64 + self.width - 22) // 2, _oy)
+                               (self.width - 84 + self.width - 22) // 2, _oy)
             self.banner.coords(self.banner_arrow, self.width - 8, _oy)
         except Exception:
             pass
@@ -2278,7 +2024,7 @@ class HCKGPTPanel:
             pass
         self._think_start = None
         try:
-            self.send_btn.config(text="> SEND >")
+            self.send_btn.config(text=self._bar_text("send"))
         except Exception:
             pass
 
@@ -2301,6 +2047,10 @@ class HCKGPTPanel:
             return
 
         self.entry.delete(0, "end")
+        self._typed = ""
+        self._show_chat()
+        self._remember_question(text)
+        self._talked = True
 
         # ── Record turn start for background grouping ─────────────────────────
         _turn_start = None
@@ -2359,7 +2109,7 @@ class HCKGPTPanel:
                 return
             self._thinking_hide()
             try:
-                self.send_btn.config(text="> SEND >")
+                self.send_btn.config(text=self._bar_text("send"))
             except Exception:
                 pass
             self._answer_pending = False
@@ -2404,8 +2154,18 @@ class HCKGPTPanel:
                 return
             if i > 0:
                 self._thinking_hide()
-            for response in segments[i]:
+            part = segments[i]
+            start = turn_start if i == 0 and turn_start else self.log.index("end - 1c")
+            last = i + 1 >= len(segments)
+            sh = shape(part, offers_guide=last and self._offers_guide(), whole=self._in_steps() or not last)
+            for response in sh.head:
                 self.add_message(response)
+            if sh.rest:
+                self._show_more(sh.rest, sum(1 for x in sh.rest if x.strip()))
+            if sh.links:
+                self.add_message("  " + "    ".join(f"[-> {n}]" for n in sh.links))
+            if not _chat_cleared:
+                self._scroll_to_answer(start)
             if i + 1 < len(segments):
                 self._thinking_show()
                 self.log.after(self._PAUSE_MS, lambda: _show(i + 1))
@@ -2418,25 +2178,72 @@ class HCKGPTPanel:
 
         _show(0)
 
+    def _offers_guide(self) -> bool:
+        """The button that starts the optimization guide is on the screen."""
+        try:
+            return any(c[2] in ("zoptymalizuj komputer", "optimize my pc") for c in self.chat_handler.suggestions())
+        except Exception:
+            return False
+
+    def _in_steps(self) -> bool:
+        """A guide or the services wizard is open: its steps are shown whole."""
+        try:
+            from hck_gpt.engine.flow_engine import flow_engine
+            return bool(flow_engine.current_chips()) or self.chat_handler.wizard.state in ("intro", "questions", "confirmation")
+        except Exception:
+            return False
+
+    def _save_place(self, side: bool = None, tall: bool = None):
+        """The chat opens next time where it stood, as high as it was."""
+        try:
+            import os
+            from utils.paths import APP_DIR
+            from utils.prefs_io import update_json
+            update_json(os.path.join(APP_DIR, "settings", "app_settings.json"), **{k: bool(v) for k, v in (("gpt_on_side", side), ("gpt_tall", tall)) if v is not None})
+        except Exception:
+            pass
+
+    def _on_typing(self, e=None):
+        """Ready questions that go with what is being typed (hck_gpt/topics.py)."""
+        text = self.entry.get()
+        if text != self._typed:
+            self._typed = text
+            self._refresh_chips()
+
     def _refresh_chips(self):
         """Redraw the quick replies for the current state of the chat."""
         strip = getattr(self, "_chips_strip", None)
         if strip is None:
             return
+        typed = self.entry.get().strip() if len(getattr(self, "_typed", "")) > 2 else ""
         try:
             for w in strip.winfo_children():
                 w.destroy()
             chips = self.chat_handler.suggestions() if self.chat_handler else []
+            if typed and not self._in_steps():
+                from hck_gpt.topics import closest
+                near = closest(typed, self._ui_lang)
+                chips = [(q, "send", q) for q in near] or chips
         except Exception:
             chips = []
+        # a narrow panel shows as many as fit, the first ones first
+        if self.docked:
+            from tkinter import font as _tkf
+            f, room, keep = _tkf.Font(root=strip, font=(_FONT_UI, 8, "bold")), self.width - 24, []
+            for c in chips:
+                room -= f.measure(c[0]) + 26
+                if room < 0 and keep:
+                    break
+                keep.append(c)
+            chips = keep
         # right-aligned over SEND (2026-11-17): packed from the right, so
         # walk the list backwards to keep the reading order
         for label, kind, payload in reversed(chips):
             quiet = label in ("PRZERWIJ", "STOP", "POMIŃ", "SKIP") or not label.isupper()
             bg, fg, bd = (("#11151d", "#aab6c8", "#26303f") if quiet else
                           ("#3a0d1a", "#f6dbe2", "#7a1f35"))
-            chip = tk.Label(strip, text=label, font=(_MONOF, 8, "bold"),
-                            bg=bg, fg=fg, padx=7, pady=1, cursor="hand2",
+            chip = tk.Label(strip, text=label, font=(_FONT_UI, 8, "bold"),
+                            bg=bg, fg=fg, padx=9, pady=2, cursor="hand2",
                             highlightthickness=1, highlightbackground=bd)
             chip.pack(side="right", padx=(4, 0))
 
@@ -2457,6 +2264,18 @@ class HCKGPTPanel:
             chip.bind("<Button-1>", _click)
             chip.bind("<Enter>", lambda e=None, c=chip: c.config(highlightbackground="#c0182a"))
             chip.bind("<Leave>", lambda e=None, c=chip, b=bd: c.config(highlightbackground=b))
+
+    def _clear_chat_button(self):
+        """The Clear button: a clean chat is a new conversation, so the open
+        diagnosis goes with it (audit 2.0 K12)."""
+        try:
+            from hck_gpt.memory.session_memory import session_memory
+            session_memory.clear_conversation_frame()
+        except Exception:
+            pass
+        self._show_chat()
+        self.clear_chat()
+        self._welcome()              # never an empty screen (2026-12-19)
 
     def clear_chat(self):
         """Clear the chat log and hide both TIP and HOT strips."""
@@ -2607,19 +2426,12 @@ class HCKGPTPanel:
             en = self._ui_lang == "en"
             if st["recording"]:
                 s = st["seconds"]
-                self._rec_btn.config(text=f"⏹ {s // 60}:{s % 60:02d}")
+                self._rec_btn.set(text=f"{s // 60}:{s % 60:02d}", icon="stop", on=True)
             else:
-                self._rec_btn.config(text="⏺ Record" if en else "⏺ Nagraj")
+                self._rec_btn.set(text="Record" if en else "Nagraj", icon="rec", on=False)
             self._rec_btn.after(1000, self._tick_recording)
         except Exception:
             pass
-
-    def _start_optimize_guide(self):
-        """The ⚡ Optymalizacja button: starts the optimization guide as if
-        the user had typed it (2026-11-17)."""
-        if getattr(self, "_answer_pending", False):
-            return
-        self.ask("optimize my pc" if self._ui_lang == "en" else "zoptymalizuj komputer")
 
     def _start_service_setup(self):
         """Start the Service Setup wizard via button"""
@@ -2629,14 +2441,25 @@ class HCKGPTPanel:
             for response in responses:
                 self.add_message(response)
         else:
-            self.add_message("hck_GPT: Service Setup not available")
+            self.add_message(self._L("hck_GPT: Kreator usług jest niedostępny", "hck_GPT: Service Setup not available"))
 
     def _toggle_maximize(self):
-        """Toggle between normal and maximized chat log height"""
+        """From the bottom to the right side and back. Without a window to
+        stand in (tests, small hosts) it only grows, as before."""
+        if self.on_dock is not None:
+            side = self.current_mode == "normal"
+            self.current_mode = "maximized" if side else "normal"
+            self._save_place(side)
+            if side:
+                self._dock_now(True)
+            else:
+                self._dock_now(False)
+                self.chat.pack(side="top", fill="both", expand=True)
+            return
         if self.current_mode == "normal":
             self.current_mode = "maximized"
             self.log.config(height=18)
-            self.expand_btn.config(text="⬛ Normal")
+            self.expand_btn.config(text=self._bar_text("shrink"))
 
             if self.is_open:
                 target_h = self.collapsed_h + self._eff_max_h()
@@ -2644,7 +2467,7 @@ class HCKGPTPanel:
         else:
             self.current_mode = "normal"
             self.log.config(height=10)
-            self.expand_btn.config(text="⬜ Maximize")
+            self.expand_btn.config(text=self._bar_text("grow"))
 
             if self.is_open:
                 target_h = self.collapsed_h + self._eff_expanded_h()

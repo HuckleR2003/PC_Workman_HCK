@@ -28,6 +28,10 @@ class ProcessLibrary:
             if os.path.exists(lib_path):
                 with open(lib_path, 'r', encoding='utf-8') as f:
                     self.processes = json.load(f)
+                # one entry for many makers (an "Archive Program"): no maker to name
+                for v in self.processes.values():
+                    if v.get("vendor") in ("Various", "Unknown"):
+                        v["vendor"] = ""
                 print(f"[ProcessLibrary] Loaded {len(self.processes)} process definitions")
             else:
                 print(f"[ProcessLibrary] Warning: {lib_path} not found")
@@ -85,14 +89,17 @@ class ProcessLibrary:
         # tooltip text
         lines = []
         lines.append(f" {info['name']}")
-        lines.append(f" {info['vendor']}")
+        if info["vendor"]:
+            lines.append(f" {info['vendor']}")
         lines.append("")
         lines.append(f" {info['description']}")
         lines.append("")
         lines.append(f" Power: {info['power_usage'].replace('_', ' ').title()}")
         lines.append(f" Safety: {info['safety'].title()}")
-        lines.append(f" CPU: {info['typical_cpu']}")
-        lines.append(f" RAM: {info['typical_ram']}")
+        # programs added in 2.0.0 carry no invented "typical" load
+        for label, key in (("CPU", "typical_cpu"), ("RAM", "typical_ram")):
+            if info.get(key):
+                lines.append(f" {label}: {info[key]}")
         
         return "\n".join(lines)
 

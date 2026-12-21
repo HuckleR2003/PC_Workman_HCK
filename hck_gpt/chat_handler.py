@@ -2,6 +2,7 @@
 from __future__ import annotations
 import json
 import os
+import re
 import time
 from .service_setup_wizard import ServiceSetupWizard
 from .services_manager import ServicesManager
@@ -57,7 +58,7 @@ _ROUTES: list[tuple[tuple[str, ...], str]] = [
     (("insights", "what's up", "whats up", "co nowego",
       "status", "co sie dzieje"),
      "_cmd_insights"),
-    (("teaser", "predict", "guess", "co dzis"),
+    (("teaser", "predict", "guess"),
      "_cmd_teaser"),
     (("report", "raport", "today"),
      "_insights_report_text"),
@@ -73,7 +74,7 @@ _LEGACY_ONLY_KEYWORDS = (
     # ── InsightsEngine commands (must use stats DB, not Ollama) ───────────────
     "alerts", "anomalies", "anomalie", "alerty", "spikes",
     "insights", "co nowego", "co sie dzieje", "whats up", "what's up",
-    "teaser", "predict", "co dzis", "guess",
+    "teaser", "predict", "guess",
     "today report", "raport",
 )
 
@@ -125,8 +126,8 @@ _QUICK_ALIASES: dict[str, str] = {
     "uptime":        "uptime",
     "sesja":         "uptime",
     # System
-    "optimization":  "optimization",
-    "optymalizacja": "optimization",
+    "optimization":  "optimize_menu",
+    "optymalizacja": "optimize_menu",
     "power":         "power_plan",
     "zasilanie":     "power_plan",
     # New intents
@@ -216,15 +217,16 @@ _VM_HELP_CUES = ("gdzie", "jak ", "nie widz", "pomóż", "pomoz", "pomoc", "wyja
                  "cant find", "yes", "please", "steps")
 
 _HELP_KEYWORDS = frozenset({
-    "komendy", "commands", "help", "pomoc",
-    "komendy!", "commands!", "help!", "pomoc!",
-    "?",
+    "help", "pomoc", "help!", "pomoc!", "?",
 })
+# the long list, for who wants the words to type (2026-12-19)
+_COMMAND_KEYWORDS = frozenset({"komendy", "commands", "komendy!", "commands!", "wszystkie komendy", "all commands",
+                               "lista komend", "list of commands"})
 
 # ── Greeting triggers ─────────────────────────────────────────────────────────
 _GREETING_EXACT = frozenset({
     "cześć", "czesc", "hej", "hejka", "hejko", "siema", "siemano",
-    "witaj", "witajcie", "dzień dobry", "dobry wieczór", "dobranoc",
+    "witaj", "witajcie", "dzień dobry", "dobry wieczór",
     "hi", "hello", "hey", "good morning", "good evening", "yo",
     "elo", "eloo", "co tam", "co słychać", "jak tam",
 })
@@ -239,11 +241,27 @@ _GREETING_TASK_CUES = (
     "sprawdź", "sprawdz", "check", "problem", "fps",
 )
 
+
+def _asks_plainly(text: str) -> bool:
+    """A whole question with an answer of its own, although it holds a word that
+    used to be a command ("co nowego w tej wersji", "raport z tygodnia",
+    "cześć, co potrafisz"): everyday7_rules and the first=1 cards."""
+    import re
+    try:
+        from hck_gpt.intents.everyday7_rules import route
+        from hck_gpt.intents.semantic_rules import _fold
+        from hck_gpt.knowledge import route_first
+        folded = re.sub(r"[._-]+", " ", _fold(text))
+        return bool(route_first(folded) or route(folded))
+    except Exception:
+        return False
+
+
 # ── "Tell me more" triggers ───────────────────────────────────────────────────
 _MORE_TRIGGERS = frozenset({
     "więcej", "wiecej", "więcej szczegółów", "rozwiń", "rozwin",
     "tell me more", "more details", "more info", "more", "expand",
-    "co jeszcze", "powiedz więcej", "powiedz wiecej",
+    "co jeszcze", "powiedz więcej", "powiedz wiecej", "powiedz mi więcej", "powiedz mi wiecej",
     "elabor", "szczegóły", "szczegoly",
 })
 
@@ -292,6 +310,14 @@ class ChatHandler:
 
         # Two-step reset flow state
         self._pending_reset: bool = False
+
+        # A new conversation starts without an old diagnosis: session_memory is
+        # one per process, so its frame outlived the chat that opened it
+        # (2026-12-07, audit 2.0 K12).
+        try:
+            session_memory.clear_conversation_frame()
+        except Exception:
+            pass
 
         register_component('hck_gpt.chat_handler', self, STATUS_OK)
 
@@ -361,6 +387,7 @@ class ChatHandler:
                 "question": msg,
                 "parsed": parsed,
                 "fallback": bool(self._trace.get("fallback")),
+                **({"meant": self._trace["meant"]} if self._trace.get("meant") else {}),
                 "ms": int((time.time() - started) * 1000),
                 "answer": [str(x) for x in (answer or [])],
             }
@@ -374,25 +401,106 @@ class ChatHandler:
         started = time.time()
         self._trace = {}
         self._talked = True
+        # "tell me more" under the choice of methods is about the guides
+        if getattr(self, "_menu_open", False) and (user_message or "").strip().lower().rstrip(".!?") in _MORE_TRIGGERS:
+            user_message = "tell me about the guides" if ui_lang == "en" else "opowiedz o poradnikach"
+        self._menu_open = False
         try:
             from hck_gpt.engine.flow_engine import flow_engine as _fe
             _guide_was_open = _fe.is_active()
         except Exception:
             _guide_was_open = False
-        answer = self._process_message_inner(user_message, ui_lang)
+        # a scrap ("a discord?", "a wczoraj?", "czemu?", "tak") becomes the full
+        # question it stands for: hck_gpt/thread.py (2026-12-19)
+        typed, user_message, said = user_message, user_message, None
+        if HAS_AI_LAYER and not _guide_was_open and not self._pending_reset \
+                and not self.wizard.is_active() and not getattr(self, "_vm_help_until", 0):
+            user_message, said = self._follow_thread(user_message, ui_lang)
+        seq = getattr(session_memory, "_turn_seq", 0) if HAS_AI_LAYER else 0
+        parts = None
+        if said is None and HAS_AI_LAYER and not _guide_was_open and not self._pending_reset:
+            # two questions in one message get two answers, in order, the
+            # second one with the first in context (2.0.0 week 2, 2026-12-07)
+            try:
+                from hck_gpt import multi_question as _mq
+                parts = _mq.split(user_message, intent_parser.parse)
+            except Exception:
+                parts = None
+        if said is not None:
+            answer = said
+        elif parts:
+            self._trace["split"] = len(parts)
+            answer = []
+            for i, part in enumerate(parts):
+                piece = self._process_message_inner(part, ui_lang)
+                if i and piece:
+                    answer.append("")
+                answer += list(piece or [])
+        else:
+            answer = self._process_message_inner(user_message, ui_lang)
+        if HAS_AI_LAYER and said is None and not _guide_was_open:
+            try:
+                turn = session_memory._turn_context[-1] if getattr(session_memory, "_turn_seq", 0) != seq else {}
+                session_memory.thread.after(parts[-1] if parts else user_message, str(turn.get("intent") or ""), list(answer or []),
+                                            ok=not self._trace.get("fallback"))
+            except Exception:
+                pass
+        self._menu_open = "§METHODS" in (answer or [])
         answer = self._place_offer(answer, getattr(self, "_last_lang", "pl"))
         # an answer to something else while a guide is open says the guide waits
         try:
             from hck_gpt.engine.flow_engine import flow_engine
             if (_guide_was_open and flow_engine.is_active()
-                    and not self._trace.get("flow_answer")):
-                answer = list(answer) + [flow_engine.waiting_line()]
+                    and not self._trace.get("flow_answer")
+                    and flow_engine.note_detour()):
+                answer = list(answer) + [flow_engine.waiting_line(
+                    getattr(self, "_last_lang", None))]
         except Exception:
             pass
-        if (user_message or "").strip():
-            self._chat_journal(user_message.strip(), answer,
+        if (typed or "").strip():
+            if user_message != typed:
+                self._trace["meant"] = user_message
+            self._chat_journal(typed.strip(), answer,
                                getattr(self, "_last_lang", ui_lang), started)
         return answer
+
+    def _follow_thread(self, msg: str, ui_lang: str):
+        """(message to answer, ready answer or None) for a short follow-up."""
+        text = (msg or "").strip()
+        if not text or len(text) > 60:
+            return msg, None
+        try:
+            lang = ui_lang if ui_lang in ("en", "pl") else detect_language(text, fallback=self._last_lang)
+            from hck_gpt.thread import fold as _tf, _YES
+            # "yes" to the highlighted offer under the last answer
+            offer = getattr(self, "_offer", None)
+            if offer in ("optimize", "record", "export") and _YES.match(_tf(text)) and not (lang == "en" and _tf(text) == "no"):
+                self._last_lang = lang
+                return {"optimize": _t_handler(lang, "zoptymalizuj komputer", "optimize my pc"),
+                        "record": _t_handler(lang, "zacznij nagrywanie", "start recording"),
+                        "export": _t_handler(lang, "zrób export", "export data now")}[offer], None
+            move = session_memory.thread.before(text, lang)
+            if not move:
+                return msg, None
+            self._last_lang = lang
+            self._trace["thread"] = move[0]
+            if move[0] == "ask":
+                return move[1], None
+            if move[0] == "intent":
+                from .intents.parser import ParseResult as _PRT
+                rows = response_builder.build(_PRT(intent=move[1], confidence=0.95, raw_text=move[2]), lang=lang)
+                if not rows:
+                    return msg, None
+            else:
+                rows = list(move[1])
+            session_memory.add_message("user", text)
+            for line in rows:
+                session_memory.add_message("assistant", line)
+            session_memory.thread.asked.append(_tf(text))
+            session_memory.thread.said(rows)
+            return msg, rows
+        except Exception:
+            return msg, None
 
     # ── Offer of the optimization guide (2026-11-17) ──────────────────────
     # An answer that ends with "the guide would help here" carries a line
@@ -476,6 +584,10 @@ class ChatHandler:
         except Exception:
             pass
         _lang_now = getattr(self, "_last_lang", "pl")
+        if getattr(self, "_menu_open", False):
+            from hck_gpt.optimize_menu import ALL_STEPS, MORE
+            n = 1 if _lang_now == "en" else 0
+            return [(ALL_STEPS[n], "send", ALL_STEPS[n]), (MORE[n], "send", MORE[n])]
         # a recording runs: the way to stop it is always one click away
         try:
             from core import observation as _obs
@@ -521,6 +633,17 @@ class ChatHandler:
                 lang = get_lang()
             except Exception:
                 lang = "pl"
+        # the two questions people usually ask next on this topic (2026-12-19)
+        try:
+            th = session_memory.thread
+            follow = ([th.guess] if th.guess else []) + [q for q in th.next_questions(lang) if q != th.guess]
+            follow = follow[:2]
+            if len(follow) == 2 and len(follow[0]) + len(follow[1]) > 58:
+                follow = follow[:1]
+            if follow:
+                return [(q, "send", q) for q in follow]
+        except Exception:
+            pass
         if lang == "en":
             return [("What can you do?", "send", "what can you do?"),
                     ("Is everything OK?", "send", "is everything ok?")]
@@ -531,6 +654,9 @@ class ChatHandler:
                                ui_lang: str = "auto") -> list[str]:
         msg   = user_message.strip()
         lower = msg.lower().strip()
+        # "hey," and "dzięki." are the same words as without the mark
+        if len(lower.split()) <= 3:
+            lower = lower.rstrip(" ,.!;") or lower
 
         # ── Language resolution - resolve ONCE at the top so every path uses it
         # ui_lang comes from the user's Language popup choice:
@@ -651,7 +777,7 @@ class ChatHandler:
 
         # "dalej" / "next" with no guide open used to repeat the last answer
         # (after the guide ended, "dalej" got the GPU card again; 2026-11-16)
-        if lower.strip(" !.") in ("dalej", "next", "kontynuuj", "continue",
+        if lower.strip(" !.") in ("dalej", "next", "kontynuuj", "continue", "pomiń", "pomin", "skip",
                                   "zaczynajmy", "zaczynamy"):
             try:
                 from hck_gpt.engine.flow_engine import flow_engine as _fe2
@@ -665,20 +791,25 @@ class ChatHandler:
                 pass
 
         # ── 2. Hard-route service/insights commands (bypass AI layer) ─────────
-        if any(kw in lower for kw in _LEGACY_ONLY_KEYWORDS):
+        plain = _asks_plainly(lower)
+        if not plain and any(kw in lower for kw in _LEGACY_ONLY_KEYWORDS):
             for keywords, handler in _ROUTES:
                 if any(kw in lower for kw in keywords):
                     return getattr(self, handler)()
 
         # ── 3. Help card - exact trigger words ────────────────────────────────
         if lower in _HELP_KEYWORDS:
-            return self._show_help(ui_lang if ui_lang in ("en", "pl") else self._last_lang)
+            from hck_gpt.topics import help_lines
+            return help_lines(ui_lang if ui_lang in ("en", "pl") else self._last_lang)
+        if lower in _COMMAND_KEYWORDS:
+            out = self._show_help(ui_lang if ui_lang in ("en", "pl") else self._last_lang)
+            return [re.sub(r"\s*<- .*$", "", x) for x in out if not x.startswith("━")]
 
         # ── 3.5. Greeting detection ───────────────────────────────────────────
         greeting_prefix = any(lower.startswith(p) for p in _GREETING_PREFIXES)
         greeting_with_task = any(cue in lower for cue in _GREETING_TASK_CUES)
         if (lower in _GREETING_EXACT
-                or (greeting_prefix and not greeting_with_task
+                or (greeting_prefix and not plain and not greeting_with_task
                     and len(lower.split()) <= 3)):
             return self._handle_greeting(lang)
 
@@ -695,7 +826,7 @@ class ChatHandler:
         # ── 3.8. "What should I do" / action request ─────────────────────────
         if lower in _ACTION_TRIGGERS or any(
             lower.startswith(p) for p in ("co zrobić z ", "how to fix ", "jak naprawić ")
-        ):
+        ) and not plain:
             resp = self._handle_action_request(lang)
             if resp:
                 return resp
@@ -710,6 +841,24 @@ class ChatHandler:
         _WHY_TRIGGERS = frozenset({"dlaczego", "czemu", "skąd", "co powoduje",
                                    "why", "what causes", "why is", "why does"})
         _has_why = any(kw in lower for kw in _WHY_TRIGGERS)
+        if _has_why:
+            # "why does msedgewebview2 use so much ram" is about that program,
+            # not RAM in general: the parser's process_usage rule answers it
+            # (2.0.0 week 2, 2026-12-07)
+            try:
+                from . import process_usage as _pu
+                if _pu.asks_usage(msg) and _pu.name_in_text(msg):
+                    _has_why = False
+                # "czemu internet wolno dziala", "dlaczego excel muli": the
+                # thing named has its own answer (2026-12-13)
+                from .intents.semantic_rules import _fold
+                from .intents.windows_rules import route as _exact
+                from .knowledge import route as _card
+                _f = _fold(msg)
+                if _exact(_f) or _card(_f) or any(w in _f for w in ("internet", "wifi", "wi-fi", "siec ", "network")):
+                    _has_why = False
+            except Exception:
+                pass
         if _has_why and HAS_AI_LAYER:
             _why_map = [
                 (("ram", "pamięć", "pamiec", "memory"), "ram_why_high"),
@@ -1268,10 +1417,7 @@ class ChatHandler:
                 "hck_GPT: Didn't catch that one. 'specs', 'health' or 'help' might be what you need.",
             ]
             lines.append(_rnd.choice(_fallbacks_en))
-            if last_topic and last_topic not in ("unknown", "small_talk"):
-                from hck_gpt.responses.r_everyday4 import topic_label
-                lines.append(f"  (You were just asking about: {topic_label(last_topic, 'en') or last_topic.replace('_', ' ')})")
-            lines.append("  Try: 'specs' · 'health' · 'temps' · 'top' · 'help'")
+            lines += self._closest_questions(msg, "en")
         else:
             _fallbacks_pl = [
                 "hck_GPT: Hmm, nie zrozumiałem. Wpisz 'help' żeby zobaczyć co potrafię.",
@@ -1280,12 +1426,27 @@ class ChatHandler:
                 "hck_GPT: Nie rozpoznałem zapytania. Wpisz 'specyfikacja', 'zdrowie', lub 'help'.",
             ]
             lines.append(_rnd.choice(_fallbacks_pl))
-            if last_topic and last_topic not in ("unknown", "small_talk"):
-                from hck_gpt.responses.r_everyday4 import topic_label
-                topic_clean = topic_label(last_topic, "pl") or last_topic.replace("_", " ").replace("hw ", "")
-                lines.append(f"  (Ostatnio pytałeś o: {topic_clean})")
-            lines.append("  Spróbuj: 'specs' · 'zdrowie' · 'temp' · 'top' · 'help'")
+            lines += self._closest_questions(msg, "pl")
         return lines
+
+    @staticmethod
+    def _closest_questions(msg: str, lang: str) -> list[str]:
+        """Under "I did not understand": the closest question I do understand
+        (a plain "yes" asks it), or the next ones on the open topic."""
+        try:
+            from hck_gpt.thread import closest
+            th = session_memory.thread
+            th.guess = closest(msg, lang)
+            if th.guess:
+                return [_t_handler(lang, f"  Chodziło Ci o: „{th.guess}” Napisz „tak”, a odpowiem.",
+                                   f"  Did you mean: \"{th.guess}\" Type \"yes\" and I will answer.")]
+            nxt = th.next_questions(lang)
+            if nxt:
+                return [_t_handler(lang, "  W tym samym temacie: ", "  On the same topic: ") + " · ".join(nxt)]
+        except Exception:
+            pass
+        return [_t_handler(lang, "  Spróbuj: 'specs' · 'zdrowie' · 'temp' · 'top' · 'help'",
+                           "  Try: 'specs' · 'health' · 'temps' · 'top' · 'help'")]
 
     # ── New conversation flow handlers ────────────────────────────────────────
 
@@ -1346,16 +1507,37 @@ class ChatHandler:
             "hck_GPT: All good! Still monitoring. Let me know if anything changes.",
         ]
         pool = replies_en if lang == "en" else replies_pl
-        return [_rnd.choice(pool)]
+        out = [_rnd.choice(pool)]
+        try:                                  # a quiet question about a review, rarely
+            from core.review_ask import chat_line
+            more = chat_line(lang)
+            if more:
+                out.append(more)
+        except Exception:
+            pass
+        return out
 
     def _handle_more(self, lang: str) -> "list[str] | None":
         """Expand on the last topic - re-run the last intent response."""
         if not HAS_AI_LAYER:
             return None
         try:
-            last_topic = session_memory.current_topic()
-            if not last_topic or last_topic in ("unknown", "small_talk", "help"):
+            # the open topic, not the last word: "tell me more" after "thanks"
+            # got another "you're welcome" (2026-12-19)
+            th = session_memory.thread
+            last_topic = th.intent if th.fresh() else session_memory.current_topic()
+            if not last_topic or last_topic in ("unknown", "small_talk", "help", "thanks", "greeting", "enough"):
                 return None
+            from hck_gpt.thread import PLAIN, family as _fam
+            plain = PLAIN.get(last_topic) or PLAIN.get(_fam(last_topic))
+            if th.fresh() and plain:
+                rows = ["hck_GPT: " + _t_handler(lang, *plain)]
+                figures = th.evidence(3)
+                rows += [f"  · {x}" for x in figures]
+                more = th._all_next(lang)[:3]
+                if more:
+                    rows.append(_t_handler(lang, "  Dalej w tym temacie: ", "  Further on this topic: ") + " · ".join(more))
+                return rows
             from .intents.parser import ParseResult as _PR6
             _more_fake = _PR6(intent=last_topic, confidence=0.80, raw_text="more")
             _more_resp = response_builder.build(_more_fake, lang=lang)

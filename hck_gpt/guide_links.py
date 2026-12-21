@@ -241,6 +241,17 @@ def offer_lines(intent: str, lang: str = "pl"):
     return [_LEAD.get(lang, _LEAD["en"]), marker_for(slug, lang)]
 
 
+# The same steps inside the program (ui/pages/guides_page.py, 2026-12-18).
+IN_APP = {
+    "why-is-my-ram-usage-so-high": "RAM guide",
+    "normal-cpu-temperature": "CPU guide",
+    "cpu-gpu-throttling-thermal-vs-power": "CPU guide",
+    "gpu-dying-or-driver": "GPU guide",
+    "is-my-ssd-dying-drive-health": "Disk guide",
+    "why-is-my-disk-at-100-percent": "Disk guide",
+    "xmp-expo-crashes-ram-stability": "XMP guide",
+}
+
 # Guides already offered in this app run. The point of the offer is to be
 # useful once, not to repeat itself: a user asking about RAM five times gets
 # the link on the first answer and clean answers afterwards. Process lifetime
@@ -257,7 +268,12 @@ def take_offer(intent: str, lang: str = "pl"):
     if not slug or slug in _offered:
         return None
     _offered.add(slug)
-    return offer_lines(intent, lang)
+    lines = offer_lines(intent, lang)
+    here = IN_APP.get(slug)
+    if here:
+        lines.append(("The same here, with ticking and your numbers:" if lang == "en" else
+                      "To samo tutaj, z odhaczaniem i Twoimi liczbami:") + f"  [-> {here}]")
+    return lines
 
 
 def reset_offers() -> None:
