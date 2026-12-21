@@ -1,0 +1,284 @@
+<!-- Marcin HCK Firmuga -->
+<!-- HCK_Labs -> PC_Workman answer page: how-pc-workman-is-tested (en), built by scripts/answer_pages.py -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="description" content="From 2.0.0 every PC Workman release is tried on Windows 11 virtual machines: power cuts, full disks, hundreds of broken starts, and a check that every change can be undone.">
+    <meta name="keywords" content="is PC Workman safe, PC Workman tests, PC Workman virtual machines, tested PC optimizer, undo Windows changes, is a one developer app safe">
+    <meta name="author" content="Marcin Firmuga">
+    <link rel="canonical" href="https://pcworkman.dev/how-pc-workman-is-tested/">
+    <link rel="alternate" hreflang="en" href="https://pcworkman.dev/how-pc-workman-is-tested/">
+    <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/how-pc-workman-is-tested/index_pl">
+    <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/how-pc-workman-is-tested/">
+    <meta property="og:title" content="How PC Workman Is Tested Before Every Release">
+    <meta property="og:description" content="From 2.0.0 every PC Workman release is tried on Windows 11 virtual machines: power cuts, full disks, hundreds of broken starts, and a check that every change can be undone.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://pcworkman.dev/how-pc-workman-is-tested/">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="pl_PL">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/og/answer-tested-en.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="How PC Workman is tested">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="article:published_time" content="2026-12-22T00:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-22T00:00:00+01:00">
+    <meta property="article:author" content="Marcin Firmuga">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+
+    <title>How PC Workman Is Tested Before Every Release</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/blog/series.css">
+    <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
+    <link rel="stylesheet" href="/assets/css/feature.css?v=20261212">
+    <link rel="stylesheet" href="/assets/css/answer.css?v=20261222">
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "How PC Workman is tested",
+  "description": "From 2.0.0 every PC Workman release is tried on Windows 11 virtual machines: power cuts, full disks, hundreds of broken starts, and a check that every change can be undone.",
+  "url": "https://pcworkman.dev/how-pc-workman-is-tested/",
+  "datePublished": "2026-12-22T00:00:00+01:00",
+  "dateModified": "2026-12-22T00:00:00+01:00",
+  "inLanguage": "en",
+  "isAccessibleForFree": true,
+  "image": "https://pcworkman.dev/assets/images/og/answer-tested-en.png",
+  "author": {
+    "@type": "Person",
+    "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+    "name": "Marcin Firmuga",
+    "url": "https://pcworkman.dev/hck-labs/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://pcworkman.dev/hck-labs/#organization",
+    "name": "HCK Labs",
+    "url": "https://pcworkman.dev/hck-labs/"
+  },
+  "about": {
+    "@type": "SoftwareApplication",
+    "@id": "https://pcworkman.dev/#software",
+    "name": "PC Workman",
+    "alternateName": [
+      "PC_Workman_HCK",
+      "PC Workman HCK"
+    ],
+    "url": "https://pcworkman.dev/",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Windows 10, Windows 11",
+    "softwareVersion": "2.0.0",
+    "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "isAccessibleForFree": true,
+    "inLanguage": [
+      "en",
+      "pl"
+    ],
+    "downloadUrl": "https://pcworkman.dev/download/",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "sameAs": [
+      "https://github.com/HuckleR2003/PC_Workman_HCK",
+      "https://apps.microsoft.com/detail/9PGW6WS2N50V",
+      "https://sourceforge.net/projects/pc-workman-hck/"
+    ]
+  }
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "PC Workman",
+      "item": "https://pcworkman.dev/index_en"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "How PC Workman is tested",
+      "item": "https://pcworkman.dev/how-pc-workman-is-tested/"
+    }
+  ]
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is it risky to use a system tool made by one developer?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It is a fair question for any tool that can change Windows. PC Workman answers with things you can check: public GPL-3.0 code, more than 1,900 public automated tests, trials on virtual machines from version 2.0.0, a saved previous state for every change, a signed file and a VirusTotal report."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is PC Workman tested on more than one computer?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. From 2.0.0 every release is tried on Windows 11 virtual machines and on a real PC. The automated tests are also set up to run on GitHub's Windows machines when the code changes."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can PC Workman undo what it changes in Windows?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Changes to startup entries, services, power plans and TURBO can be taken back, one by one or all at once, and that way back is part of the tests. Deleting files is different: Cleanup shows every file first, because an emptied cache does not come back."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What happens if the power goes out during TURBO?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The previous power plan and services are written on the disk before TURBO changes them. At the next start PC Workman reads that note and puts them back."
+      }
+    }
+  ]
+}
+    </script>
+</head>
+<body class="page-feature page-answer">
+    <!-- HEADER:START (written by scripts/site_header.py, do not edit here) -->
+    <header class="hdr" id="siteHeader" data-p="pcw">
+        <div class="hdr__bar">
+            <div class="hdr__brand">
+                <span class="hdr__mark" aria-hidden="true"></span>
+                <div class="hdr__names"><div class="hdr__l1"><a href="/index_en.html" aria-label="HCK Labs / PC Workman, home page">HCK<i class="hdr__us"> </i>Labs<span class="hdr__sl">/</span>PC Workman</a></div><a class="hdr__l2" href="/trust/"><b>/</b>tests</a></div>
+            </div>
+            <a class="hdr__cta" href="/download/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M12 3v11m-4.6-4.4L12 14.2l4.6-4.6"/><path d="M4 20.2h16"/></svg><span><strong>Download</strong><small>free, no account</small></span></a>
+            <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="hdrMenu" aria-label="Open the menu" data-open="Open the menu" data-close="Close the menu"><span></span></button>
+            <div class="hdr__menu" id="hdrMenu">
+                <nav class="hdr__nav" aria-label="Primary navigation"><div class="hdr__pair"><a href="/features/">Features</a><a href="/roadmap/">Roadmap</a></div><div class="hdr__pair"><a href="/blog/" data-b="blog">Articles</a><a href="/guides/" data-b="guides">Guides</a></div><div class="hdr__pair"><a href="/SECURITY_report.html">Security</a><a href="/privacy_en.html">Privacy</a></div><div class="hdr__pair"><a href="/blog/profile.html" data-b="me"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="19" height="19" alt="">About me</a><a href="/hck-labs/" data-b="hck">HCK Labs</a></div><div class="hdr__pair is-extra"><a href="/alternatives/" data-b="alternatives">Compare</a><a href="/trust/" aria-current="page" data-b="trust">Trust</a></div></nav>
+                <nav class="hdr__apps" aria-label="HCK Labs projects"><a class="hdr__app" href="/index_en.html" aria-current="true"><svg class="i-bar" viewBox="0 0 24 24" aria-hidden="true"><rect class="b1" x="2.5" y="10" width="5" height="11.5" rx="1.6"/><rect class="b2" x="9.5" y="5.5" width="5" height="16" rx="1.6"/><rect class="b3" x="16.5" y="2.5" width="5" height="19" rx="1.6"/></svg><span><strong>PC Workman</strong><small>Free Windows monitor</small></span></a><a class="hdr__app" href="/central/"><svg class="i-room" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="1" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="13.6" width="6.2" height="6.4" rx="1.6"/></svg><span><strong>Central</strong><small>For offices, in the works</small></span></a><a class="hdr__app" href="/hck-labs/scaling-laws/"><svg class="i-law" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5C11 20 16.5 14.5 20.6 4.4"/><circle cx="2.8" cy="20.4" r="2"/><circle cx="13" cy="15.9" r="2"/><circle cx="20.8" cy="4" r="2.5"/></svg><span><strong>Scaling Laws</strong><small>AI lab tycoon game</small></span></a></nav>
+                <div class="hdr__lang" role="group" aria-label="Language"><a href="/how-pc-workman-is-tested/index_pl.html" data-lang="pl" lang="pl" hreflang="pl">PL</a><a href="/how-pc-workman-is-tested/" data-lang="en" lang="en" hreflang="en" class="active" aria-current="true">EN</a></div>
+            </div>
+        </div>
+        <nav class="hdr__ctx" aria-label="In this section"><div><a href="/SECURITY_report.html">Security centre</a><a href="/trust/">Trust and transparency</a><a href="/privacy_en.html">Privacy policy</a><a href="/guides/pc-workman-fully-offline/">Works fully offline</a><a href="/guides/verify-a-windows-app-before-you-run-it/">Verify an app yourself</a><a href="/guides/what-every-button-does/">What every button does</a></div></nav>
+    </header>
+    <!-- HEADER:END -->
+
+    <section class="hero">
+        <span class="day-badge">Testing &middot; what happens before a release</span>
+        <h1>How PC Workman is tested</h1>
+        <p class="tagline">A program that can change Windows has to prove that it can put it back. Here is how, with numbers.</p>
+    </section>
+
+    <main class="article">
+        <div class="meta">
+            <span>By Marcin Firmuga</span><span>&middot;</span><span>Updated 2026-12-22</span><span>&middot;</span><a href="/trust/#guides">How we check guides</a>
+        </div>
+        <p class="ans-quick"><b>Quick answer.</b> From version 2.0.0 a PC Workman release goes out only after three rounds: more than 1,900 automated tests, trials on Windows 11 virtual machines where it is broken on purpose, and days of work on a real PC. For 2.0.0 that meant 320 starts in one night, two days of planned work without a break, and a comparison of Windows before a change, after it and after UNDO.</p>
+
+        <div class="toc">
+            <b>On this page</b>
+            <ol>
+                <li><a href="#rounds">Three rounds before a release</a></li>
+                <li><a href="#drills">What we do to it on a virtual machine</a></li>
+                <li><a href="#night">One night, 320 starts</a></li>
+                <li><a href="#long">Two days without a break</a></li>
+                <li><a href="#undo">UNDO is tested as hard as the change</a></li>
+                <li><a href="#one">One developer, many machines</a></li>
+                <li><a href="#limits">What these tests cannot show</a></li>
+                <li><a href="#faq">Questions</a></li>
+            </ol>
+        </div>
+
+        <h2 id="rounds">Three rounds before a release</h2>
+        <ol><li><b>Automated tests.</b> More than 1,900 of them in over 170 files: from reading a sensor to refusing to touch a protected process. They are public, in <a href="https://github.com/HuckleR2003/PC_Workman_HCK/tree/main/tests" target="_blank" rel="noopener">the tests folder ↗</a>, and you can run them yourself.</li><li><b>Virtual machines.</b> Windows 11 in Hyper-V, computers we can afford to break. The finished program goes there, the same file you download.</li><li><b>A real PC.</b> Everyday work and games, with real sensors, a real graphics card and a real history.</li></ol><p>Then the file is signed, scanned on VirusTotal, and the Store version goes through Microsoft's certification. That part is in the <a href="/SECURITY_report.html">security report</a>.</p>
+
+        <h2 id="drills">What we do to it on a virtual machine</h2>
+        <p>Each trial ends with the same question: is Windows the way it was before?</p><div class="ft-table-wrap drills"><table><thead><tr><th>What we do to it</th><th>What has to be true afterwards</th></tr></thead><tbody><tr><td><b>The program is killed in the middle of TURBO</b></td><td>The paused app wakes up by itself, and after the next start the power plan and the services are the ones from before</td></tr><tr><td><b>The power is cut in the middle of TURBO</b></td><td>The same, after Windows starts again</td></tr><tr><td><b>A startup entry, a service, a power plan, TURBO: changed and taken back</b></td><td>Windows is written down before, after and after UNDO. The first and the last have to match, down to the bytes in the registry</td></tr><tr><td><b>The disk is full to the last byte</b></td><td>The program keeps working and starts again, and once there is room everything returns</td></tr><tr><td><b>Three starts in a row are broken off</b></td><td>The fourth one opens in safe mode, with the history repaired from its copy</td></tr><tr><td><b>Settings and history are damaged on purpose</b></td><td>It starts, repairs what it can from its own copies, and writes down what it did</td></tr><tr><td><b>Update from 1.9.8 with old data</b></td><td>The history stays and grows, the privacy switches stay as they were</td></tr><tr><td><b>An ordinary Windows account, a name with Polish letters, an emoji in the folder</b></td><td>It starts and records its history without administrator rights</td></tr><tr><td><b>Windows shuts down while TURBO is on</b></td><td>PC Workman does not hold it up</td></tr></tbody></table></div>
+
+        <h2 id="night">One night, 320 starts</h2>
+        <p>On the night of 20 December 2026 a script started PC Workman 320 times, each time on one of 22 pages, and ended it without warning. Before 189 of those starts something was broken first: a settings file cut in half, filled with zeros, deleted or locked, a damaged history, three starts broken off in a row.</p><ul><li><b>300 of 300</b> starts that were given time to finish reached the ready window, half of them within 4 seconds, the slowest in 9.</li><li>The other 20 were killed during the start itself, also on purpose.</li><li>What the night showed was corrected before the release, and every correction got its own automated test.</li></ul>
+
+        <h2 id="long">Two days without a break</h2>
+        <p>A second machine works on a 48-hour plan: calm hours, heavy load, sudden peaks, a program that keeps taking memory, hundreds of new processes. A separate probe measures the same things next to PC Workman, and the two are compared. After the first 27 hours, with the program running for 1,009 minutes of them:</p><ul><li>no freeze and no error, and the window answered in every checked minute;</li><li>under steady work the processor load differed from the probe by less than 1 percentage point on average, and so did memory;</li><li>PC Workman itself used 0.93% of the processor on average.</li></ul><p>In short sudden peaks the difference was larger, 7.5 points on average, because a one-minute record and a probe do not start at the same second.</p>
+
+        <h2 id="undo">UNDO is tested as hard as the change</h2>
+        <p>A button that works is half of the job. The way back is a test of its own. The list of services, the way each one starts, the power plan and the startup entries are saved before a change, after it and after UNDO, and compared. Before anything changes, PC Workman writes the old state on the disk; without that note it changes nothing. How it works inside: <a href="/features/safety-net/">Safety Net</a>.</p>
+
+        <h2 id="one">One developer, many machines</h2>
+        <p>PC Workman is written by one person, and it is fair to ask whether that is a risk. Large companies have test labs. The answer here is to rely on proof instead of size:</p><ul><li>the trials repeat themselves from a script, so nothing depends on somebody's memory or mood;</li><li>the code and the automated tests are public, so anyone can check them or take the project further;</li><li>the riskiest actions are missing on purpose: no registry cleaning, no kernel driver, no overclocking, one list of protected processes that nothing may touch;</li><li>an outsider looks at every release too: VirusTotal, Sigstore's public log and Microsoft's certification for the Store version.</li></ul>
+
+        <h2 id="limits">What these tests cannot show</h2>
+        <ul><li>A virtual machine has no real graphics card, fans or temperature sensors. Those are checked on a real PC, and no one owns every model.</li><li>Driving a case fan is an experimental option, off by default, because it has not been tried on every motherboard.</li><li>Works differently on your PC? <a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues" target="_blank" rel="noopener">Write on GitHub ↗</a>. A confirmed case becomes a test.</li></ul>
+
+        <h2 id="faq">Questions</h2>
+        <div class="ft-faq">
+            <details open>
+                <summary>Is it risky to use a system tool made by one developer?</summary>
+                <p>It is a fair question for any tool that can change Windows. PC Workman answers with things you can check: public GPL-3.0 code, more than 1,900 public automated tests, trials on virtual machines from version 2.0.0, a saved previous state for every change, a signed file and a VirusTotal report.</p>
+            </details>
+            <details>
+                <summary>Is PC Workman tested on more than one computer?</summary>
+                <p>Yes. From 2.0.0 every release is tried on Windows 11 virtual machines and on a real PC. The automated tests are also set up to run on GitHub's Windows machines when the code changes.</p>
+            </details>
+            <details>
+                <summary>Can PC Workman undo what it changes in Windows?</summary>
+                <p>Changes to startup entries, services, power plans and TURBO can be taken back, one by one or all at once, and that way back is part of the tests. Deleting files is different: Cleanup shows every file first, because an emptied cache does not come back.</p>
+            </details>
+            <details>
+                <summary>What happens if the power goes out during TURBO?</summary>
+                <p>The previous power plan and services are written on the disk before TURBO changes them. At the next start PC Workman reads that note and puts them back.</p>
+            </details>
+        </div>
+
+        <nav class="guide-related" aria-label="Keep reading">
+            <h2>Related</h2>
+            <ul>
+                <li><a href="/trust/">Trust and transparency: every source</a></li>
+                <li><a href="/features/safety-net/">Safety Net: how the way back works</a></li>
+                <li><a href="/guides/what-every-button-does/">What every button changes, and how to undo it</a></li>
+                <li><a href="/guides/deep-windows-access-safely/">21 rules for a program that reaches deep into Windows</a></li>
+                <li><a href="/what-is-pc-workman/">What is PC Workman: facts and limits</a></li>
+            </ul>
+        </nav>
+
+        <div class="author-card">
+            <a class="avatar-link" href="/blog/profile.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="/blog/profile.html">Marcin Firmuga</a></h4>
+                <div class="role">Developer of PC Workman &middot; HCK_Labs</div>
+                <p>From 2.0.0 no release goes out without these trials.</p>
+                <div class="author-links">
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                    <a class="support" href="https://linktr.ee/marcin_firmuga" target="_blank" rel="me noopener">Linktree</a>
+                </div>
+            </div>
+        </div>
+
+        <p class="ft-since">page updated 2026-12-22</p>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="/features/">Features</a> &middot; <a href="/guides/">Guides</a> &middot; <a href="/index_en.html">PC Workman</a> &middot; <a href="/download/">Download</a></p>
+    </footer>
+
+    <script src="/assets/js/site-header.js?v=20261212" defer></script>
+</body>
+</html>

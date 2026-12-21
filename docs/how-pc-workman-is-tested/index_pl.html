@@ -1,0 +1,284 @@
+<!-- Marcin HCK Firmuga -->
+<!-- HCK_Labs -> PC_Workman answer page: how-pc-workman-is-tested (pl), built by scripts/answer_pages.py -->
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="description" content="Od 2.0.0 każde wydanie PC Workmana przechodzi próby na maszynach wirtualnych: odcięty prąd, pełny dysk, setki zepsutych startów i cofanie każdej zmiany.">
+    <meta name="keywords" content="czy PC Workman jest bezpieczny, testy PC Workman, maszyny wirtualne, sprawdzony program do optymalizacji, cofanie zmian w Windows">
+    <meta name="author" content="Marcin Firmuga">
+    <link rel="canonical" href="https://pcworkman.dev/how-pc-workman-is-tested/index_pl">
+    <link rel="alternate" hreflang="en" href="https://pcworkman.dev/how-pc-workman-is-tested/">
+    <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/how-pc-workman-is-tested/index_pl">
+    <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/how-pc-workman-is-tested/">
+    <meta property="og:title" content="Jak testujemy PC Workmana przed każdym wydaniem">
+    <meta property="og:description" content="Od 2.0.0 każde wydanie PC Workmana przechodzi próby na maszynach wirtualnych: odcięty prąd, pełny dysk, setki zepsutych startów i cofanie każdej zmiany.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://pcworkman.dev/how-pc-workman-is-tested/index_pl">
+    <meta property="og:locale" content="pl_PL">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/og/answer-tested-pl.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Jak testujemy PC Workmana">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="article:published_time" content="2026-12-22T00:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-22T00:00:00+01:00">
+    <meta property="article:author" content="Marcin Firmuga">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+
+    <title>Jak testujemy PC Workmana przed każdym wydaniem</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/blog/series.css">
+    <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
+    <link rel="stylesheet" href="/assets/css/feature.css?v=20261212">
+    <link rel="stylesheet" href="/assets/css/answer.css?v=20261222">
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Jak testujemy PC Workmana",
+  "description": "Od 2.0.0 każde wydanie PC Workmana przechodzi próby na maszynach wirtualnych: odcięty prąd, pełny dysk, setki zepsutych startów i cofanie każdej zmiany.",
+  "url": "https://pcworkman.dev/how-pc-workman-is-tested/index_pl",
+  "datePublished": "2026-12-22T00:00:00+01:00",
+  "dateModified": "2026-12-22T00:00:00+01:00",
+  "inLanguage": "pl",
+  "isAccessibleForFree": true,
+  "image": "https://pcworkman.dev/assets/images/og/answer-tested-pl.png",
+  "author": {
+    "@type": "Person",
+    "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+    "name": "Marcin Firmuga",
+    "url": "https://pcworkman.dev/hck-labs/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://pcworkman.dev/hck-labs/#organization",
+    "name": "HCK Labs",
+    "url": "https://pcworkman.dev/hck-labs/"
+  },
+  "about": {
+    "@type": "SoftwareApplication",
+    "@id": "https://pcworkman.dev/#software",
+    "name": "PC Workman",
+    "alternateName": [
+      "PC_Workman_HCK",
+      "PC Workman HCK"
+    ],
+    "url": "https://pcworkman.dev/",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Windows 10, Windows 11",
+    "softwareVersion": "2.0.0",
+    "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "isAccessibleForFree": true,
+    "inLanguage": [
+      "en",
+      "pl"
+    ],
+    "downloadUrl": "https://pcworkman.dev/download/",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "sameAs": [
+      "https://github.com/HuckleR2003/PC_Workman_HCK",
+      "https://apps.microsoft.com/detail/9PGW6WS2N50V",
+      "https://sourceforge.net/projects/pc-workman-hck/"
+    ]
+  }
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "PC Workman",
+      "item": "https://pcworkman.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Jak testujemy PC Workmana",
+      "item": "https://pcworkman.dev/how-pc-workman-is-tested/index_pl"
+    }
+  ]
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Czy program systemowy od jednego programisty to ryzyko?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "To uczciwe pytanie do każdego programu, który potrafi zmienić Windows. PC Workman odpowiada tym, co da się sprawdzić: publiczny kod GPL-3.0, ponad 1900 publicznych testów automatycznych, próby na maszynach wirtualnych od wersji 2.0.0, zapisany poprzedni stan przy każdej zmianie, podpisany plik i raport VirusTotal."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Czy PC Workman jest testowany na więcej niż jednym komputerze?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Tak. Od 2.0.0 każde wydanie przechodzi próby na maszynach wirtualnych z Windows 11 i na prawdziwym komputerze. Testy automatyczne są też ustawione tak, by po zmianie kodu ruszały na maszynach z Windows w GitHubie."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Czy PC Workman potrafi cofnąć to, co zmienił w Windows?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Zmiany w autostarcie, usługach, planach zasilania i TURBO można cofnąć, po jednej albo wszystkie naraz, a ta droga powrotna jest częścią testów. Usuwanie plików to co innego: Oczyszczanie najpierw pokazuje każdy plik, bo opróżniona pamięć podręczna nie wraca."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Co się stanie, gdy w trakcie TURBO zabraknie prądu?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Poprzedni plan zasilania i usługi są zapisane na dysku, zanim TURBO je zmieni. Przy następnym starcie PC Workman czyta tę notatkę i je przywraca."
+      }
+    }
+  ]
+}
+    </script>
+</head>
+<body class="page-feature page-answer">
+    <!-- HEADER:START (written by scripts/site_header.py, do not edit here) -->
+    <header class="hdr" id="siteHeader" data-p="pcw">
+        <div class="hdr__bar">
+            <div class="hdr__brand">
+                <span class="hdr__mark" aria-hidden="true"></span>
+                <div class="hdr__names"><div class="hdr__l1"><a href="/" aria-label="HCK Labs / PC Workman, strona główna">HCK<i class="hdr__us"> </i>Labs<span class="hdr__sl">/</span>PC Workman</a></div><a class="hdr__l2" href="/trust/index_pl.html"><b>/</b>testy</a></div>
+            </div>
+            <a class="hdr__cta" href="/download/index_pl.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M12 3v11m-4.6-4.4L12 14.2l4.6-4.6"/><path d="M4 20.2h16"/></svg><span><strong>Pobierz</strong><small>za darmo, bez konta</small></span></a>
+            <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="hdrMenu" aria-label="Otwórz menu" data-open="Otwórz menu" data-close="Zamknij menu"><span></span></button>
+            <div class="hdr__menu" id="hdrMenu">
+                <nav class="hdr__nav" aria-label="Nawigacja główna"><div class="hdr__pair"><a href="/features/index_pl.html">Funkcje</a><a href="/roadmap/index_pl.html">Roadmapa</a></div><div class="hdr__pair"><a href="/blog/index_pl.html" data-b="blog">Artykuły</a><a href="/guides/index_pl.html" data-b="guides">Poradniki</a></div><div class="hdr__pair"><a href="/SECURITY_report_pl.html">Bezpieczeństwo</a><a href="/privacy.html">Prywatność</a></div><div class="hdr__pair"><a href="/blog/profile_pl.html" data-b="me"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="19" height="19" alt="">O mnie</a><a href="/hck-labs/index_pl.html" data-b="hck">HCK Labs</a></div><div class="hdr__pair is-extra"><a href="/alternatives/index_pl.html" data-b="alternatives">Porównaj</a><a href="/trust/index_pl.html" aria-current="page" data-b="trust">Zaufanie</a></div></nav>
+                <nav class="hdr__apps" aria-label="Projekty HCK Labs"><a class="hdr__app" href="/" aria-current="true"><svg class="i-bar" viewBox="0 0 24 24" aria-hidden="true"><rect class="b1" x="2.5" y="10" width="5" height="11.5" rx="1.6"/><rect class="b2" x="9.5" y="5.5" width="5" height="16" rx="1.6"/><rect class="b3" x="16.5" y="2.5" width="5" height="19" rx="1.6"/></svg><span><strong>PC Workman</strong><small>Darmowy monitor Windows</small></span></a><a class="hdr__app" href="/central/index_pl.html"><svg class="i-room" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="1" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="13.6" width="6.2" height="6.4" rx="1.6"/></svg><span><strong>Central</strong><small>Dla firm, w budowie</small></span></a><a class="hdr__app" href="/hck-labs/scaling-laws/index_pl.html"><svg class="i-law" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5C11 20 16.5 14.5 20.6 4.4"/><circle cx="2.8" cy="20.4" r="2"/><circle cx="13" cy="15.9" r="2"/><circle cx="20.8" cy="4" r="2.5"/></svg><span><strong>Scaling Laws</strong><small>Gra o laboratorium AI</small></span></a></nav>
+                <div class="hdr__lang" role="group" aria-label="Język"><a href="/how-pc-workman-is-tested/index_pl.html" data-lang="pl" lang="pl" hreflang="pl" class="active" aria-current="true">PL</a><a href="/how-pc-workman-is-tested/" data-lang="en" lang="en" hreflang="en">EN</a></div>
+            </div>
+        </div>
+        <nav class="hdr__ctx" aria-label="W tym dziale"><div><a href="/SECURITY_report_pl.html">Centrum bezpieczeństwa</a><a href="/trust/index_pl.html">Zaufanie i jawność</a><a href="/privacy.html">Polityka prywatności</a><a href="/guides/pc-workman-fully-offline/index_pl.html">Pełny offline</a><a href="/guides/verify-a-windows-app-before-you-run-it/index_pl.html">Sprawdź program sam</a><a href="/guides/what-every-button-does/index_pl.html">Co robi każdy przycisk</a></div></nav>
+    </header>
+    <!-- HEADER:END -->
+
+    <section class="hero">
+        <span class="day-badge">Testy &middot; co dzieje się przed wydaniem</span>
+        <h1>Jak testujemy PC Workmana</h1>
+        <p class="tagline">Program, który potrafi zmienić Windows, musi udowodnić, że potrafi go oddać. Oto jak, z liczbami.</p>
+    </section>
+
+    <main class="article">
+        <div class="meta">
+            <span>Marcin Firmuga</span><span>&middot;</span><span>Aktualizacja 2026-12-22</span><span>&middot;</span><a href="/trust/index_pl.html#guides">Jak sprawdzamy poradniki</a>
+        </div>
+        <p class="ans-quick"><b>Krótka odpowiedź.</b> Od wersji 2.0.0 wydanie PC Workmana wychodzi dopiero po trzech rundach: ponad 1900 testów automatycznych, próby na maszynach wirtualnych z Windows 11, gdzie celowo go psujemy, i dni pracy na prawdziwym komputerze. Przy 2.0.0 było to 320 startów w jedną noc, dwie zaplanowane doby pracy bez przerwy i porównanie Windows przed zmianą, po niej i po COFNIJ.</p>
+
+        <div class="toc">
+            <b>Na tej stronie</b>
+            <ol>
+                <li><a href="#rounds">Trzy rundy przed wydaniem</a></li>
+                <li><a href="#drills">Co robimy mu na maszynie wirtualnej</a></li>
+                <li><a href="#night">Jedna noc, 320 startów</a></li>
+                <li><a href="#long">Dwie doby bez przerwy</a></li>
+                <li><a href="#undo">Cofanie sprawdzamy tak samo mocno jak zmianę</a></li>
+                <li><a href="#one">Jeden programista, wiele maszyn</a></li>
+                <li><a href="#limits">Czego te testy nie pokażą</a></li>
+                <li><a href="#faq">Pytania</a></li>
+            </ol>
+        </div>
+
+        <h2 id="rounds">Trzy rundy przed wydaniem</h2>
+        <ol><li><b>Testy automatyczne.</b> Ponad 1900 w ponad 170 plikach: od odczytu czujnika po odmowę dotknięcia chronionego procesu. Są publiczne, w <a href="https://github.com/HuckleR2003/PC_Workman_HCK/tree/main/tests" target="_blank" rel="noopener">folderze tests ↗</a>, i możesz je uruchomić samodzielnie.</li><li><b>Maszyny wirtualne.</b> Windows 11 w Hyper-V, komputery, które wolno zepsuć. Trafia tam gotowy program, taki sam plik, jaki pobierasz.</li><li><b>Prawdziwy komputer.</b> Codzienna praca i gry, z prawdziwymi czujnikami, kartą graficzną i historią.</li></ol><p>Potem plik jest podpisywany i skanowany na VirusTotal, a wersja ze Sklepu przechodzi certyfikację Microsoftu. O tym jest <a href="/SECURITY_report_pl.html">raport bezpieczeństwa</a>.</p>
+
+        <h2 id="drills">Co robimy mu na maszynie wirtualnej</h2>
+        <p>Każda próba kończy się tym samym pytaniem: czy Windows jest taki, jaki był przed nią?</p><div class="ft-table-wrap drills"><table><thead><tr><th>Co mu robimy</th><th>Co musi się potem zgadzać</th></tr></thead><tbody><tr><td><b>Program zabity w połowie TURBO</b></td><td>Uśpiony program budzi się sam, a po następnym starcie plan zasilania i usługi są takie jak przed</td></tr><tr><td><b>Prąd odcięty w połowie TURBO</b></td><td>To samo, gdy Windows wstanie z powrotem</td></tr><tr><td><b>Wpis autostartu, usługa, plan zasilania, TURBO: zmienione i cofnięte</b></td><td>Stan Windows jest zapisany przed, po i po COFNIJ. Pierwszy i ostatni muszą się zgadzać, co do bajtu w rejestrze</td></tr><tr><td><b>Dysk pełny do ostatniego bajtu</b></td><td>Program działa dalej i startuje ponownie, a gdy wróci miejsce, wraca wszystko</td></tr><tr><td><b>Trzy starty z rzędu przerwane</b></td><td>Czwarty otwiera się w trybie bezpiecznym, z historią naprawioną z kopii</td></tr><tr><td><b>Ustawienia i historia celowo uszkodzone</b></td><td>Startuje, naprawia, co się da, z własnych kopii i zapisuje, co zrobił</td></tr><tr><td><b>Aktualizacja z 1.9.8 ze starymi danymi</b></td><td>Historia zostaje i rośnie, przełączniki prywatności zostają takie, jakie były</td></tr><tr><td><b>Zwykłe konto Windows, nazwa z polskimi znakami, emoji w folderze</b></td><td>Startuje i zapisuje historię bez uprawnień administratora</td></tr><tr><td><b>Windows zamyka się przy włączonym TURBO</b></td><td>PC Workman go nie wstrzymuje</td></tr></tbody></table></div>
+
+        <h2 id="night">Jedna noc, 320 startów</h2>
+        <p>W nocy 20 grudnia 2026 skrypt uruchomił PC Workmana 320 razy, za każdym razem na jednej z 22 stron, i kończył go bez ostrzeżenia. Przed 189 z tych startów najpierw coś psuł: plik ustawień ucięty w połowie, wypełniony zerami, skasowany albo zablokowany, uszkodzona historia, trzy przerwane starty z rzędu.</p><ul><li><b>300 z 300</b> startów, które dostały czas, doszło do gotowego okna, połowa w 4 sekundy, najwolniejszy w 9.</li><li>Pozostałe 20 zostało zabite w trakcie samego startu, też celowo.</li><li>To, co pokazała noc, zostało poprawione przed wydaniem, a każda poprawka dostała własny test automatyczny.</li></ul>
+
+        <h2 id="long">Dwie doby bez przerwy</h2>
+        <p>Druga maszyna pracuje według planu na 48 godzin: spokojne godziny, duże obciążenie, nagłe skoki, program, który zabiera coraz więcej pamięci, setki nowych procesów. Osobna sonda mierzy to samo obok PC Workmana, a potem jedno porównujemy z drugim. Po pierwszych 27 godzinach, z których program działał 1009 minut:</p><ul><li>żadnego zamrożenia i żadnego błędu, a okno odpowiadało w każdej sprawdzonej minucie;</li><li>przy równej pracy obciążenie procesora różniło się od sondy średnio o mniej niż 1 punkt procentowy, pamięć też;</li><li>sam PC Workman zajmował średnio 0,93% procesora.</li></ul><p>Przy krótkich, nagłych skokach różnica była większa, średnio 7,5 punktu, bo minutowy zapis i sonda nie zaczynają w tej samej sekundzie.</p>
+
+        <h2 id="undo">Cofanie sprawdzamy tak samo mocno jak zmianę</h2>
+        <p>Działający przycisk to połowa roboty. Droga powrotna ma własną próbę. Lista usług, sposób startu każdej z nich, plan zasilania i wpisy autostartu są zapisywane przed zmianą, po niej i po COFNIJ, a potem porównywane. Zanim cokolwiek się zmieni, PC Workman zapisuje stary stan na dysku; bez tej notatki nie zmienia niczego. Jak to działa w środku: <a href="/features/safety-net/index_pl.html">Siatka bezpieczeństwa</a>.</p>
+
+        <h2 id="one">Jeden programista, wiele maszyn</h2>
+        <p>PC Workmana pisze jedna osoba i uczciwie jest zapytać, czy to ryzyko. Duże firmy mają laboratoria testów. Tutaj odpowiedzią jest dowód zamiast rozmiaru:</p><ul><li>próby powtarza skrypt, więc nic nie zależy od czyjejś pamięci ani nastroju;</li><li>kod i testy automatyczne są publiczne, więc każdy może je sprawdzić albo poprowadzić projekt dalej;</li><li>najbardziej ryzykownych działań celowo nie ma: żadnego czyszczenia rejestru, sterownika w jądrze ani podkręcania, za to jest jedna lista chronionych procesów, których nic nie może ruszyć;</li><li>na każde wydanie patrzy też ktoś z zewnątrz: VirusTotal, publiczny dziennik Sigstore i certyfikacja Microsoftu dla wersji ze Sklepu.</li></ul>
+
+        <h2 id="limits">Czego te testy nie pokażą</h2>
+        <ul><li>Maszyna wirtualna nie ma prawdziwej karty graficznej, wentylatorów ani czujników temperatury. To sprawdzamy na prawdziwym komputerze, a nikt nie ma każdego modelu.</li><li>Sterowanie wentylatorem obudowy to opcja eksperymentalna, domyślnie wyłączona, bo nie była próbowana na każdej płycie głównej.</li><li>U Ciebie działa inaczej? <a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues" target="_blank" rel="noopener">Napisz na GitHubie ↗</a>. Potwierdzony przypadek staje się testem.</li></ul>
+
+        <h2 id="faq">Pytania</h2>
+        <div class="ft-faq">
+            <details open>
+                <summary>Czy program systemowy od jednego programisty to ryzyko?</summary>
+                <p>To uczciwe pytanie do każdego programu, który potrafi zmienić Windows. PC Workman odpowiada tym, co da się sprawdzić: publiczny kod GPL-3.0, ponad 1900 publicznych testów automatycznych, próby na maszynach wirtualnych od wersji 2.0.0, zapisany poprzedni stan przy każdej zmianie, podpisany plik i raport VirusTotal.</p>
+            </details>
+            <details>
+                <summary>Czy PC Workman jest testowany na więcej niż jednym komputerze?</summary>
+                <p>Tak. Od 2.0.0 każde wydanie przechodzi próby na maszynach wirtualnych z Windows 11 i na prawdziwym komputerze. Testy automatyczne są też ustawione tak, by po zmianie kodu ruszały na maszynach z Windows w GitHubie.</p>
+            </details>
+            <details>
+                <summary>Czy PC Workman potrafi cofnąć to, co zmienił w Windows?</summary>
+                <p>Zmiany w autostarcie, usługach, planach zasilania i TURBO można cofnąć, po jednej albo wszystkie naraz, a ta droga powrotna jest częścią testów. Usuwanie plików to co innego: Oczyszczanie najpierw pokazuje każdy plik, bo opróżniona pamięć podręczna nie wraca.</p>
+            </details>
+            <details>
+                <summary>Co się stanie, gdy w trakcie TURBO zabraknie prądu?</summary>
+                <p>Poprzedni plan zasilania i usługi są zapisane na dysku, zanim TURBO je zmieni. Przy następnym starcie PC Workman czyta tę notatkę i je przywraca.</p>
+            </details>
+        </div>
+
+        <nav class="guide-related" aria-label="Czytaj dalej">
+            <h2>Powiązane</h2>
+            <ul>
+                <li><a href="/trust/index_pl.html">Zaufanie i przejrzystość: wszystkie źródła</a></li>
+                <li><a href="/features/safety-net/index_pl.html">Siatka bezpieczeństwa: jak działa droga powrotna</a></li>
+                <li><a href="/guides/what-every-button-does/index_pl.html">Co zmienia każdy przycisk i jak to cofnąć</a></li>
+                <li><a href="/guides/deep-windows-access-safely/index_pl.html">21 zasad dla programu, który sięga głęboko w Windows</a></li>
+                <li><a href="/what-is-pc-workman/index_pl.html">Czym jest PC Workman: fakty i granice</a></li>
+            </ul>
+        </nav>
+
+        <div class="author-card">
+            <a class="avatar-link" href="/blog/profile_pl.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="/blog/profile_pl.html">Marcin Firmuga</a></h4>
+                <div class="role">Twórca PC Workman &middot; HCK_Labs</div>
+                <p>Od 2.0.0 żadne wydanie nie wychodzi bez tych prób.</p>
+                <div class="author-links">
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                    <a class="support" href="https://linktr.ee/marcin_firmuga" target="_blank" rel="me noopener">Linktree</a>
+                </div>
+            </div>
+        </div>
+
+        <p class="ft-since">strona zaktualizowana 2026-12-22</p>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="/features/index_pl.html">Funkcje</a> &middot; <a href="/guides/index_pl.html">Poradniki</a> &middot; <a href="/">PC Workman</a> &middot; <a href="/download/index_pl.html">Pobierz</a></p>
+    </footer>
+
+    <script src="/assets/js/site-header.js?v=20261212" defer></script>
+</body>
+</html>
