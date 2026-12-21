@@ -34,6 +34,7 @@ import os
 import subprocess
 import threading
 import time
+from utils.win_tools import win_tool
 
 try:
     from utils.paths import APP_DIR as _APP_DIR
@@ -50,7 +51,7 @@ try:
     from core.protected_processes import is_protected as _is_protected
 except Exception:
     def _is_protected(name, exe=""):   # noqa: E704
-        return False
+        return True                    # no guard, no trimming
 
 _PREFS_PATH = os.path.join(_APP_DIR, "settings", "user_prefs.json")
 
@@ -97,6 +98,21 @@ def _state_update(**changes) -> None:
         update_json(_STATE_PATH, **changes)
     except Exception:
         pass
+
+
+def _saved_plan() -> str | None:
+    """The plan to go back to, as written down before TURBO changed it.
+    Before 2026-12-12 it was kept in settings/turbo_state.json."""
+    for e in journal.entries("power"):
+        if e["before"].get("guid"):
+            return e["before"]["guid"]
+    return _state_read().get("tpp_original")
+
+
+def _forget_plan() -> None:
+    journal.close(*(e["id"] for e in journal.entries("power")))
+    if _state_read().get("tpp_original"):
+        _state_update(tpp_original=None)
 
 
 # What the power plan becomes while TURBO is on (2026-11-28, Marcin's list):
@@ -146,10 +162,11 @@ _NO_WINDOW     = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
 from utils.admin import is_admin as _is_admin  # single source of truth
+from core import change_journal as journal
 
 def _pp_active_guid() -> str | None:
     try:
-        r = subprocess.run(["powercfg", "/getactivescheme"],
+        r = subprocess.run([win_tool("powercfg"), "/getactivescheme"],
                            capture_output=True, timeout=5,
                            creationflags=_NO_WINDOW)
         for p in r.stdout.decode("utf-8", errors="replace").split():
@@ -162,7 +179,7 @@ def _pp_active_guid() -> str | None:
 
 def _pp_set(guid: str) -> bool:
     try:
-        r = subprocess.run(["powercfg", "/setactive", guid],
+        r = subprocess.run([win_tool("powercfg"), "/setactive", guid],
                            capture_output=True, timeout=5,
                            creationflags=_NO_WINDOW)
         return r.returncode == 0
@@ -175,7 +192,7 @@ def _pp_list() -> dict:
     + safe UTF-8 decode avoids Polish OEM codepage issues)."""
     plans = {}
     try:
-        r = subprocess.run(["powercfg", "/list"],
+        r = subprocess.run([win_tool("powercfg"), "/list"],
                            capture_output=True, timeout=5,
                            creationflags=_NO_WINDOW)
         for line in r.stdout.decode("utf-8", errors="replace").splitlines():
@@ -204,7 +221,7 @@ def _pp_create_turbo() -> str | None:
             return plans[_TURBO_PC_NAME]
         new_guid = None
         for src_guid in CANDIDATE_GUIDS:
-            r = subprocess.run(["powercfg", "/duplicatescheme", src_guid],
+            r = subprocess.run([win_tool("powercfg"), "/duplicatescheme", src_guid],
                                capture_output=True, timeout=8,
                                creationflags=_NO_WINDOW)
             for tok in r.stdout.decode("utf-8", errors="replace").split():
@@ -216,7 +233,7 @@ def _pp_create_turbo() -> str | None:
                 break
         if not new_guid:
             return None
-        subprocess.run(["powercfg", "/changename", new_guid, _TURBO_PC_NAME,
+        subprocess.run([win_tool("powercfg"), "/changename", new_guid, _TURBO_PC_NAME,
                         "PC Workman - custom high-performance profile"],
                        capture_output=True, timeout=5,
                        creationflags=_NO_WINDOW)
@@ -254,7 +271,7 @@ def ram_flush(exclude: set | None = None) -> tuple:
             # thread that is running the flush and stall the window mid-click.
             if pid <= 4 or pid == our_pid:
                 continue
-            if name and (name in exclude or _is_protected(name)):
+            if name in exclude or _is_protected(name):
                 skipped += 1
                 continue
             try:
@@ -437,13 +454,14 @@ class AutoOptimizer:
             return False, "Plan creation failed"
         if not self._tpp_original_guid:
             self._tpp_original_guid = pick_original_plan(
-                _pp_active_guid(), target,
-                _state_read().get("tpp_original"))
+                _pp_active_guid(), target, _saved_plan())
+        # On disk first, until restored: a crash or a kill must not leave the
+        # machine on Turbo PC with nobody remembering what was there.
+        if journal.begin("power", "plan", {"guid": self._tpp_original_guid},
+                         by="turbo", label="Turbo PC") is None:
+            return False, "Could not write down the current plan - nothing changed"
         if _pp_set(target):
             self._tpp_active = True
-            # On disk until restored: a crash or a kill must not leave the
-            # machine on Turbo PC with nobody remembering what was there.
-            _state_update(tpp_original=self._tpp_original_guid)
             try:
                 from import_core import COMPONENTS
                 hibm = COMPONENTS.get("core.hibernation_manager")
@@ -455,18 +473,20 @@ class AutoOptimizer:
                    "eco": "Power saver plan active ✓"}.get(self._tpp_mode, "Turbo PC  active ✓")
             self._emit(msg, kind="tpp")
             return True, msg
+        if not self._tpp_active:
+            _forget_plan()
+            self._tpp_original_guid = None
         return False, "Activation failed"
 
     def tpp_restore(self) -> tuple:
         """Restore the original power plan. (ok, msg)."""
         target = (self._tpp_turbo_guid if self._tpp_mode == "max" else
                   {"default": BALANCED_GUID, "eco": POWER_SAVER_GUID}.get(self._tpp_mode))
-        guid = pick_original_plan(self._tpp_original_guid, target,
-                                  _state_read().get("tpp_original"))
+        guid = pick_original_plan(self._tpp_original_guid, target, _saved_plan())
         if _pp_set(guid):
             self._tpp_active = False
             self._tpp_original_guid = None
-            _state_update(tpp_original=None)
+            _forget_plan()
             try:
                 from import_core import COMPONENTS
                 hibm = COMPONENTS.get("core.hibernation_manager")
@@ -484,7 +504,7 @@ class AutoOptimizer:
         """Once per start: a previous run switched to Turbo PC and never
         switched back (crash, kill, power cut). If TURBO is still meant to be
         on, adopt the state; otherwise put the user's plan back."""
-        saved = _state_read().get("tpp_original")
+        saved = _saved_plan()
         if not saved:
             return
         plans = _pp_list()
@@ -495,7 +515,7 @@ class AutoOptimizer:
         on_turbo_plan = bool(turbo and active
                              and active.lower() == turbo.lower())
         if not on_turbo_plan:
-            _state_update(tpp_original=None)       # user already changed it
+            _forget_plan()                         # user already changed it
             return
         self._tpp_turbo_guid = turbo
         self._tpp_original_guid = saved
@@ -503,7 +523,7 @@ class AutoOptimizer:
             self._tpp_active = True                # still wanted: keep it
         elif _pp_set(saved):
             self._tpp_original_guid = None
-            _state_update(tpp_original=None)
+            _forget_plan()
             self._emit("Previous power plan restored ✓", kind="tpp")
 
     def _tpp_tick(self) -> None:
@@ -578,6 +598,11 @@ class AutoOptimizer:
                 self._tpp_recovered = True
                 try:
                     self._tpp_recover()
+                except Exception:
+                    pass
+                try:
+                    from core.turbo_manager import turbo_services
+                    turbo_services.recover(self._turbo_on)
                 except Exception:
                     pass
             try:

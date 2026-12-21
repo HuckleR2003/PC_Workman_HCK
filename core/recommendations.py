@@ -113,6 +113,19 @@ BACKGROUND_OPTIONAL = frozenset({
 _ACTION_FROM_REC = {"disable": "startup_off", "delay": "delay", "keep": "keep"}
 
 
+def startup_entry_advice(exe: str, name: str = "") -> tuple:
+    """(impact, recommendation, why) for a startup ENTRY: from the file table,
+    else from any word of its name ("Driver Booster Scheduler")."""
+    hit = STARTUP_KNOWN.get(exe)
+    if hit:
+        return hit
+    key = f"{(name or '').lower()} {(exe or '').lower()}"
+    for frag, impact, rec, why in STARTUP_NAME_RULES:
+        if frag in key:
+            return impact, rec, why
+    return ("low", "keep", "")
+
+
 def _startup_advice(exe: str, name: str = ""):
     hit = STARTUP_KNOWN.get(exe)
     if hit:
@@ -160,3 +173,131 @@ def recommend(process_name: str, display_name: str = "") -> dict:
 def worth_switching_off(process_name: str, display_name: str = "") -> bool:
     """True when the advice is to take it out of startup, delay it or close it."""
     return recommend(process_name, display_name)["action"] in ("startup_off", "delay", "close_ok")
+
+# the same reasons in Polish (2026-12-12); a test keeps the two lists equal
+WHY_PL: dict[str, str] = {
+    'High RAM & CPU at boot. Open when you need a meeting.':
+        'Zwalnia start. Otwórz, gdy masz spotkanie.',
+    'Chat app - launch on demand. Saves seconds at boot.':
+        'Otwórz, gdy chcesz pisać, a start będzie szybszy.',
+    'Heavy memory footprint. Open manually at work start.':
+        'Zajmuje dużo pamięci. Otwórz, gdy zaczynasz pracę.',
+    'Video client. Only needed when joining a call.':
+        'Potrzebny tylko do rozmów.',
+    'Music player. Start when you actually want to listen.':
+        'Otwórz, gdy chcesz posłuchać muzyki.',
+    'Legacy VoIP - start manually if still used.':
+        'Otwórz ręcznie, jeśli jeszcze używasz.',
+    'Cloud sync runs fine when delayed or started on-demand.':
+        'Synchronizacja może zacząć się chwilę później.',
+    'Cloud sync - can start delayed after login.':
+        'Synchronizacja może zacząć się chwilę później.',
+    'Google Drive sync - delayed start works fine.':
+        'Synchronizacja może zacząć się chwilę później.',
+    'Game launcher. No reason to start with Windows.':
+        'Otwórz, gdy chcesz zagrać.',
+    'Epic Games - opens fine on demand.':
+        'Otwórz, gdy chcesz zagrać.',
+    'EA Desktop - large, start manually when gaming.':
+        'Otwórz, gdy chcesz zagrać.',
+    'Battle.net - open when you want to play.':
+        'Otwórz, gdy chcesz zagrać.',
+    'Ubisoft Connect - can start on demand.':
+        'Otwórz, gdy chcesz zagrać.',
+    'EA Origin - large process, open when gaming.':
+        'Otwórz, gdy chcesz zagrać.',
+    'Adobe updater - update manually from the app.':
+        'Programy Adobe zaktualizujesz z nich samych.',
+    'PDF viewer - only needed when opening PDF files.':
+        'Potrzebny tylko do otwierania plików PDF.',
+    'Lightweight cleaner - fine to keep in startup.':
+        'Lekki, może zostać.',
+    'Security tool - recommended to keep running.':
+        'Chroni komputer, zostaw.',
+    'GPU OC utility - keep if actively using fan curves.':
+        'Zostaw, jeśli używasz jego ustawień karty lub wentylatorów.',
+    'Hardware monitor - lightweight, keep if using sensors.':
+        'Lekki, zostaw, jeśli patrzysz na czujniki.',
+    'Corsair iCUE - needed for RGB and macros.':
+        'Potrzebny do podświetlenia i makr.',
+    'Razer Synapse - needed for G keys and lighting.':
+        'Potrzebny do podświetlenia i makr.',
+    'Logitech G HUB - needed for G-series devices.':
+        'Potrzebny do ustawień myszy i klawiatury.',
+    'NZXT CAM - can delay startup without issues.':
+        'Może uruchomić się później.',
+    'ShareX screenshot & recording - lightweight, safe to keep.':
+        'Lekki program do zrzutów, może zostać.',
+    'Lightshot screenshot tool - very lightweight.':
+        'Lekki program do zrzutów, może zostać.',
+    'OBS Studio - start manually when streaming/recording.':
+        'Otwórz, gdy nagrywasz.',
+    'OBS Studio (32-bit) - start manually when needed.':
+        'Otwórz, gdy nagrywasz.',
+    'Parsec remote desktop - keep if used regularly.':
+        'Zostaw, jeśli często go używasz.',
+    'RustDesk remote desktop - start on demand.':
+        'Otwórz, gdy potrzebujesz zdalnego pulpitu.',
+    'AnyDesk remote access - start manually when needed.':
+        'Otwórz, gdy potrzebujesz zdalnego pulpitu.',
+    'Bitwarden password manager - keep for autofill.':
+        'Zostaw, wypełnia hasła.',
+    'KeePassXC password manager - keep for autofill.':
+        'Zostaw, wypełnia hasła.',
+    'Nextcloud desktop sync - delayed start is fine.':
+        'Synchronizacja może zacząć się chwilę później.',
+    'MEGA cloud sync - can start delayed.':
+        'Synchronizacja może zacząć się chwilę później.',
+    'Docker Desktop - heavy, start manually when developing.':
+        'Ciężki. Otwórz, gdy programujesz.',
+    'Windows Security - keep it.':
+        'Zabezpieczenia Windows, zostaw.',
+    'Riot anti-cheat - Valorant / LoL need it at boot.':
+        'Anti-cheat Riot. Valorant i LoL wymagają go od startu.',
+    'Anti-cheat - games need it.':
+        'Anti-cheat, gry go wymagają.',
+    'PC Workman itself.':
+        'To PC Workman.',
+    'Heavy at boot. Open it when you have a meeting.':
+        'Zwalnia start. Otwórz, gdy masz spotkanie.',
+    "Driver updater. Windows Update and the card maker's app do this.":
+        'Aktualizuje sterowniki. Robi to już Windows Update i aplikacja producenta karty.',
+    'Edge preloads itself at login even if you use another browser.':
+        'Edge ładuje się sam, nawet jeśli używasz innej przeglądarki.',
+    'Browser helper, not needed at boot.':
+        'Pomocnik przeglądarki, przy starcie niepotrzebny.',
+    'The browser opens itself at login. Start it when you need it.':
+        'Przeglądarka otwiera się sama. Uruchom ją, gdy jest potrzebna.',
+    'LinkedIn app, not needed at boot.':
+        'Przy starcie niepotrzebny.',
+    'Phone Link - only if you connect a phone.':
+        'Potrzebne tylko do łączenia z telefonem.',
+    'Cross-device sync - only if you use a phone with Windows.':
+        'Potrzebne tylko do łączenia z telefonem.',
+    'Xbox app - unless you use Game Pass every day.':
+        'Aplikacja Xbox. Przydaje się, gdy codziennie grasz w Game Pass.',
+    'Starts music at login. Open it when you listen.':
+        'Otwórz, gdy chcesz posłuchać muzyki.',
+    'Launcher. Start it when you play.':
+        'Otwórz, gdy chcesz zagrać.',
+    'Keep only if you use its overclock or fan profile.':
+        'Zostaw tylko wtedy, gdy używasz jego podkręcania albo wentylatorów.',
+    'Needed for MSI fan / lighting profiles.':
+        'Potrzebny do wentylatorów i podświetlenia MSI.',
+    'Updater task, runs briefly.':
+        'Aktualizacje, działa krótko.',
+    'NVIDIA helper, light.':
+        'Lekki pomocnik NVIDIA.',
+    'Keep if you sync files with OneDrive.':
+        'Zostaw, jeśli synchronizujesz pliki z OneDrive.',
+    'Not needed.':
+        'Niepotrzebne.',
+    'Windows, an anti-cheat or PC Workman itself: never switched off.':
+        'Windows, anti-cheat albo sam PC Workman: tego nie wyłączamy.',
+    'Runs in the background without being needed; it can be closed and kept out of startup.':
+        'Działa w tle, choć nie musi. Możesz go zamknąć i wyłączyć w autostarcie.',
+}
+
+
+def why_text(why: str, lang: str = "pl") -> str:
+    return why if lang == "en" else WHY_PL.get(why, why)

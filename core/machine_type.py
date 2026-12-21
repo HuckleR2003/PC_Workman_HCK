@@ -4,7 +4,9 @@ core/machine_type.py - laptop or desktop (2026-11-16).
 hck_GPT told a desktop owner "Most laptops have 1-2 M.2/SATA slots", and
 "thanks, I have a PC" was not remembered. Now:
   - what the user says ("mam PC", "I have a laptop") is stored as a fact
-    and always wins;
+    and wins, except "laptop" on a machine built as a desktop: the power
+    platform role says so and there is no battery (2026-12-18, "my laptop"
+    about another computer turned a tower into a laptop for good);
   - otherwise Windows is asked whether the machine has a system battery
     (GetSystemPowerStatus): a battery means a laptop. A desktop on a UPS
     reports no system battery, so it stays a desktop.
@@ -44,12 +46,23 @@ def detect() -> str | None:
         return None
 
 
+def built_as_desktop() -> bool:
+    """The maker's own word from the firmware: a desktop board, no battery."""
+    try:
+        import ctypes
+        return ctypes.windll.powrprof.PowerDeterminePlatformRoleEx(2) == 1 and detect() == "desktop"
+    except Exception:
+        return False
+
+
 def get() -> str | None:
-    """What the user said, else what Windows reports."""
+    """What the user said, else what Windows reports. "I have a laptop" does
+    not turn a desktop board without a battery into one (2026-12-18: one chat
+    message about another computer changed the advice on every page)."""
     try:
         from hck_gpt.memory.user_knowledge import user_knowledge
         said = user_knowledge.get_fact(FACT_KEY, "")
-        if said in ("laptop", "desktop"):
+        if said == "desktop" or (said == "laptop" and not built_as_desktop()):
             return said
     except Exception:
         pass

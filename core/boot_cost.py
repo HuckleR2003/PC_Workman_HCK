@@ -25,6 +25,7 @@ from __future__ import annotations
 import os
 import statistics
 import time
+from utils.win_tools import win_tool
 
 MEASURE_AT = 180.0
 LATE_LIMIT = 900.0
@@ -132,7 +133,7 @@ def read_boot_events(limit: int = 15) -> list | None:
     import subprocess
     try:
         r = subprocess.run(
-            ["wevtutil", "qe", "Microsoft-Windows-Diagnostics-Performance/Operational",
+            [win_tool("wevtutil"), "qe", "Microsoft-Windows-Diagnostics-Performance/Operational",
              "/q:*[System[(EventID=100)]]", f"/c:{limit}", "/rd:true", "/f:xml"],
             capture_output=True, text=True, errors="replace", timeout=15,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
@@ -180,9 +181,19 @@ def last_startup_change() -> float | None:
     try:
         from core.opt_receipts import get_receipts
         ts = [r.get("ts") for r in get_receipts() if str(r.get("action", "")).startswith("Startup:")]
-        return max(t for t in ts if t) if ts else None
     except Exception:
-        return None
+        ts = []
+    # only the newest 20 receipts are kept, and an automatic RAM flush every
+    # ten minutes pushes the startup one out within hours (2026-12-18)
+    kept = _load().get("startup_change")
+    return max([t for t in ts if t] + ([kept] if kept else []), default=None)
+
+
+def note_startup_change(ts: float | None = None) -> None:
+    """Called with the receipt, so "before / after" outlives the receipt list."""
+    d = _load()
+    d["startup_change"] = time.time() if ts is None else ts
+    _save(d)
 
 
 def boot_summary(data: dict | None = None, change_ts: float | None = None) -> dict:

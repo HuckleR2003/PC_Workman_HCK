@@ -46,8 +46,9 @@ def _fold_cpu(text: str) -> str:
 
 _RX_INTEL = re.compile(r"\bi([3579])\s?(\d{4,5})([a-z]{0,2})\b")
 _RX_ULTRA = re.compile(
-    r"\bultra\s?([579])\s?(\d{3})([a-z]{0,2})(?:\s?(plus))?\b")
-_RX_RYZEN = re.compile(r"\bryzen\s?([3579])\s?(\d{4})([a-z0-9]{0,3})\b")
+    r"\bultra\s?([3579])\s?(\d{3})([a-z]{0,2})(?:\s?(plus))?\b")
+_RX_RYZEN = re.compile(r"\bryzen\s?([3579])\s?(\d{4})([a-z0-9]{0,4})\b")
+_RX_BARE_AMD = re.compile(r"\b([3-9]\d{3})(x3d|xt|x|g|ge)\b")
 _RX_FX    = re.compile(r"\bfx\s?(\d{4})\b")
 _RX_PENT  = re.compile(r"\bpentium\s?(?:gold\s?)?g(\d{4})\b")
 _RX_XEON  = re.compile(r"\bxeon\s?e3\s?(\d{4})\s?(v\d)\b")
@@ -74,6 +75,12 @@ def identify_cpu(text: str) -> Optional[dict]:
     m = _RX_RYZEN.search(s)
     if m:
         return cpu_record(f"ryzen {m.group(1)} {m.group(2)}{m.group(3)}")
+    m = _RX_BARE_AMD.search(s) if not re.search(r"\b(rx|rtx|gtx|radeon)\b", s) else None
+    if m:                                   # "5800X3D", the way people write it
+        for tier in "7953":
+            rec = cpu_record(f"ryzen {tier} {m.group(1)}{m.group(2)}")
+            if rec:
+                return rec
     m = _RX_FX.search(s)
     if m:
         return cpu_record(f"fx-{m.group(1)}")
@@ -94,6 +101,9 @@ def identify_cpu(text: str) -> Optional[dict]:
 
 _RX_NV  = re.compile(r"\b(rtx|gtx|gt|mx)\s?(\d{3,4})\s?(ti\s?super|ti|super)?\b")
 _RX_RX  = re.compile(r"\brx\s?(\d{3,4})\s?(m\s?xt|m|s|xtx|xt|gre)?\b")
+# "Radeon (TM) R9 380 Series", "HD 7850": still in PCs, and in the minimum
+# requirements of many games (2026-12-13)
+_RX_OLD = re.compile(r"\b(r7|r9|hd)\s?(\d{3,4})\s?(x)?\b")
 _RX_ARC = re.compile(r"\barc\s?([ab])\s?(\d{3})(m)?\b")
 _RX_VEGA = re.compile(r"\b(?:rx\s?)?vega\s?(56|64)\b")
 # "Laptop GPU", "Max-Q", "Mobile": the laptop chip, not the desktop card with
@@ -123,9 +133,16 @@ def identify_gpu(text: str) -> Optional[dict]:
         key = f"{m.group(1)} {m.group(2)}" + (f" {suffix}" if suffix else "")
         if m.group(1) == "mx":
             laptop = True                       # MX chips exist only in laptops
+        if key == "gtx 1060" and not laptop and re.search(r"\b3\s?gb\b", s):
+            key = "gtx 1060 3gb"
         if laptop and gpu_record(key + " laptop"):
             return gpu_record(key + " laptop")
         return gpu_record(key)
+    m = _RX_OLD.search(s)
+    if m:
+        return gpu_record(f"{m.group(1)} {m.group(2)}{m.group(3) or ''}")
+    if re.search(r"\br9\s?fury\b", s):
+        return gpu_record("r9 fury")
     m = _RX_RX.search(s)
     if m:
         suf = (m.group(2) or "").replace(" ", "")
@@ -140,6 +157,60 @@ def identify_gpu(text: str) -> Optional[dict]:
     if m:
         return gpu_record(f"arc {m.group(1)}{m.group(2)}{m.group(3) or ''}")
     return None
+
+
+# every part named in a sentence, also by its bare number ("3070 vs 5060",
+# "5800x3d or 7600"), for comparisons (2026-12-13)
+_RX_GPU_ANY = re.compile(
+    r"(?<![\w.])(?:(rtx|gtx|gt|rx|arc)\s?-?)?([ab]\d{3}|\d{3,4})(?:\s?-?(ti super|ti|super|xtx|xt|gre))?(\s(?:laptop\w*|mobile))?(?!\w)")
+_RX_CPU_ANY = re.compile(
+    r"(?<![\w.])(?:(?:core\s)?(i[3579])[\s-]?|(?:ryzen|r)\s?([3579])\s|(ryzen)\s)?(\d{4,5})(x3d2?|xt|x|g|ge|ks|kf|k|f)?(?!\w)")
+
+
+def named_gpus(text: str) -> list:
+    """Graphics cards named in the text, in order, each once."""
+    s = re.sub(r"\s+", " ", (text or "").lower())
+    out, brand = [], ""
+    for m in _RX_GPU_ANY.finditer(s):
+        pre, num, suf = m.group(1) or "", m.group(2), m.group(3) or ""
+        tail = " ".join(x for x in (num, suf) if x) + (" laptop" if m.group(4) else "")
+        tries = [pre] if pre else [b for b in (brand, "rtx", "gtx", "rx", "gt") if b]
+        if not pre and num[0] in "ab":
+            tries = ["arc"]
+        for b in tries:
+            rec = identify_gpu(f"{b} {tail}")
+            if rec:
+                brand = b
+                if rec["key"] not in [r["key"] for r in out]:
+                    out.append(rec)
+                break
+    return out
+
+
+def named_cpus(text: str) -> list:
+    """Processors named in the text, in order, each once."""
+    s = re.sub(r"\s+", " ", (text or "").lower())
+    out = []
+    for m in _RX_CPU_ANY.finditer(s):
+        intel, amd, _ry, num, suf = m.groups()
+        suf = suf or ""
+        if intel:
+            tries = [f"{intel}-{num}{suf}"]
+        elif amd:
+            tries = [f"ryzen {amd} {num}{suf}"]
+        elif len(num) == 5:
+            tries = [f"i{n}-{num}{suf}" for n in "5793"]
+        else:
+            tries = [f"ryzen {n} {num}{suf}" for n in "5793"] + [f"i{n}-{num}{suf}" for n in "5793"]
+            if not _ry and not suf:             # a bare "3070" is a card, not a processor
+                continue
+        for t in tries:
+            rec = identify_cpu(t)
+            if rec and rec["key"].endswith(num + suf):
+                if rec["key"] not in [r["key"] for r in out]:
+                    out.append(rec)
+                break
+    return out
 
 
 _RX_DDR   = re.compile(r"\bddr\s?([2345])\b")
@@ -173,7 +244,9 @@ def identify_part(text: str):
 
 # ── Current machine ──────────────────────────────────────────────────────────
 _PLAT_CACHE: dict = {"t": 0.0, "v": None}
-_RX_CHIP = re.compile(r"\b([ABHQWXZ]\d{2,3}[A-Z]?|760G|970|990X|990FX)\b")
+# ASUS glued the socket family to the chipset in those years: "P8H61-M LX",
+# "P8Z77-V" are H61 and Z77 boards (2026-12-13)
+_RX_CHIP = re.compile(r"(?:\b|\bP8)([ABHPQWXZ]\d{2,3}[A-Z]?|760G|970A?|990XA?|990FXA?)\b")
 
 
 def chipset_from_board(board: str) -> Optional[str]:
@@ -292,7 +365,7 @@ def _chipset_support(chipset: Optional[str], gen: int) -> str:
 
 def _cpu_class(rec: dict) -> float:
     """Coarse CPU performance class on the GPU perf scale (bottleneck hint)."""
-    base = {"intel": {4: 10, 6: 13, 7: 15, 8: 22, 9: 25, 10: 29, 11: 33,
+    base = {"intel": {2: 6, 3: 8, 4: 10, 6: 13, 7: 15, 8: 22, 9: 25, 10: 29, 11: 33,
                       12: 47, 13: 55, 14: 57, 15: 58},
             "amd": {0: 6, 1: 16, 2: 20, 3: 30, 5: 40, 7: 52, 8: 50, 9: 60}}
     b = base.get(rec["vendor"], {}).get(rec["gen"], 20)
@@ -315,7 +388,7 @@ def check_cpu_upgrade(target: str, platform: Optional[dict] = None) -> dict:
         out["verdict"] = "unknown_part"
         out["headline"] = "Not in the offline library yet"
         out["reasons"].append(
-            "That CPU is not in my offline library. It covers Intel 4th-gen "
+            "That CPU is not in my offline library. It covers Intel 2nd-gen "
             "through Core Ultra 200S and AMD FX through Ryzen 9000 "
             f"(desktop, {db_counts()['cpus']} models).")
         return out
@@ -527,8 +600,9 @@ def check_gpu_upgrade(target: str, platform: Optional[dict] = None) -> dict:
 
     cur_cpu = plat.get("cpu")
     if cur_cpu:
-        gap = tgt["perf"] - _cpu_class(cur_cpu)
-        if gap > 35:
+        cls = _cpu_class(cur_cpu)
+        # 2026-12-13: was "gap > 35", which called a Ryzen 5 1600 fine for an RTX 5070
+        if tgt["perf"] - cls > 22 or (cls < 14 and tgt["perf"] >= 20):
             out["bottleneck"] = True
             out["notes"].append(
                 f"Pairing note: {cur_cpu['label']} will hold this card back "
@@ -631,7 +705,8 @@ def check_ram_upgrade(target: str = "", platform: Optional[dict] = None) -> dict
             "notch physically will not line up.")
         return out
 
-    ddr = want["ddr"] or supported[0]
+    # K11: with nothing asked, the board's own generation (DDR4 LGA1700 board)
+    ddr = want["ddr"] or plat.get("ram_actual") or supported[0]
     if want["speed"] and ddr in ram_max:
         official = ram_max[ddr]
         if want["speed"] <= official:
@@ -654,6 +729,8 @@ def check_ram_upgrade(target: str = "", platform: Optional[dict] = None) -> dict
         out["notes"].append("Sweet spot on AM5: DDR5-6000 CL30 (EXPO).")
     elif sock == "LGA1700" and ddr == "DDR5":
         out["notes"].append("Sweet spot on LGA1700: DDR5-6000 or so.")
+    elif sock == "LGA1700" and ddr == "DDR4":
+        out["notes"].append("Sweet spot on a DDR4 LGA1700 board: DDR4-3600 CL16-18.")
     return out
 
 
@@ -721,7 +798,8 @@ def suggest_upgrades(platform: Optional[dict] = None,
         out["gpu"] = [gpu_record(k) for k in ("rtx 4060", "rx 7600",
                                               "rtx 4070")][:limit]
 
-    ram_t = plat.get("ram_type") or ""
+    # K11: the board's generation first; "DDR4/DDR5" alone is the socket
+    ram_t = plat.get("ram_actual") or plat.get("ram_type") or ""
     if "DDR5" in ram_t:
         out["ram"] = ["DDR5 6000"]
     elif "DDR4" in ram_t:

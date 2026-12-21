@@ -12,6 +12,10 @@ suspension, the RAM Flush EmptyWorkingSet, the overlay kill/suspend - calls
 no caller can bypass it.
 
 Games themselves are not on the list; they may still be optimized.
+
+When in doubt the answer is no (2026-12-12): an empty name, a name that cannot
+be read, a process that is already gone or whose number Windows gave to
+another one, and any error in here all count as protected.
 """
 
 # Exact process names (lowercase, with and without .exe where relevant).
@@ -81,6 +85,28 @@ def is_self(pid: int) -> bool:
         import os
         return int(pid) == os.getpid()
     except Exception:
+        return True
+
+
+def may_touch(pid: int, name: str = "", exe: str = "") -> bool:
+    """The question to ask right before suspending, slowing down or ending a
+    process. Reads the live process instead of trusting the caller's list,
+    which may be minutes old: False when it is protected, is us, is gone,
+    cannot be read, or is not the program the caller meant."""
+    try:
+        import psutil
+        if int(pid) <= 4 or is_self(pid):
+            return False
+        p = psutil.Process(int(pid))
+        real = p.name()
+        try:
+            path = p.exe() or exe
+        except (psutil.AccessDenied, OSError):
+            path = exe                      # Windows hides it: judge by the name
+        if name and name.strip().lower() != real.lower():
+            return False
+        return not is_protected(real, path)
+    except Exception:
         return False
 
 
@@ -92,9 +118,9 @@ def is_protected(name: str, exe: str = "") -> bool:
         nl = (name or "").strip().lower()
         el = (exe or "").strip().lower()
     except Exception:
-        return False
-    if not nl and not el:
-        return False
+        return True
+    if not nl:
+        return True
     base = nl.rsplit("\\", 1)[-1].rsplit("/", 1)[-1]
     if nl in PROTECTED_EXES or base in PROTECTED_EXES:
         return True

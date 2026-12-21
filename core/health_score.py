@@ -70,41 +70,60 @@ def collect() -> dict:
     return data
 
 
+# with something ignored a part gets its points back, but not all of them, and
+# the total never says 100 (core/ignored, 2026-12-18)
+IGNORED_PART = 90
+IGNORED_TOTAL = 99
+
+
 def _by_code(findings) -> dict:
-    return {f["code"]: f.get("data") or {} for f in findings or []}
+    """What counts; the ignored findings are handled on their own."""
+    return {f["code"]: f.get("data") or {} for f in findings or [] if not f.get("ignored")}
 
 
 def _state(fill: float) -> str:
     return "ok" if fill >= 0.8 else "warn" if fill >= 0.5 else "bad"
 
 
-def _f(key, value, fill) -> dict:
+def _f(key, value, fill, ignored=False) -> dict:
     fill = max(0.0, min(1.0, float(fill)))
-    return {"key": key, "value": value, "fill": round(fill, 3), "state": _state(fill)}
+    out = {"key": key, "value": value, "fill": round(fill, 3), "state": _state(fill)}
+    return {**out, "ignored": True} if ignored else out
+
+
+def _given_back(s: float) -> int:
+    """Half of what an ignored choice cost, at most IGNORED_PART."""
+    return min(IGNORED_PART, round((s + 100) / 2))
 
 
 def score(data: dict) -> dict:
     f = _by_code(data.get("findings"))
+    left = {x["code"]: x.get("data") or {} for x in data.get("findings") or [] if x.get("ignored")}
     parts = []
 
     # stability: the Windows event log (no log, no score)
-    if any(k in f for k in ("hw_errors", "disk_errors", "restarts", "no_errors")):
+    off = next((k for k in ("hw_errors", "restarts") if k in left), None)
+    if off or any(k in f for k in ("hw_errors", "disk_errors", "restarts", "no_errors")):
         if "hw_errors" in f:
             s, why = 30, "hw_errors"
         elif "disk_errors" in f:
             s, why = 40, "disk_errors"
         elif "restarts" in f:
             s, why = 70, "restarts"
+        elif off:
+            s, why = IGNORED_PART, "ignored"
         else:
             s, why = 100, "no_errors"
-        err = f.get(why) or {}
+        err = f.get(why) or left.get(off) or {}
         n_hw = int(err.get("whea", 0) or 0) + int(err.get("bsod", 0) or 0)
         n_disk = int(err.get("disk", 0) or 0) + int(err.get("ntfs", 0) or 0)
         n_rst = int(err.get("restart", 0) or 0)
         parts.append({"key": "stability", "score": s, "why": why, "factors": [
-            _f("hw_errors", n_hw, 1.0 if n_hw == 0 else 0.2),
+            _f("hw_errors", n_hw, 1.0 if n_hw == 0 else 0.9 if "hw_errors" in left else 0.2,
+               "hw_errors" in left),
             _f("disk_errors", n_disk, 1.0 if n_disk == 0 else 0.3),
-            _f("restarts", n_rst, 1.0 if n_rst == 0 else 0.7 if n_rst < 2 else 0.5),
+            _f("restarts", n_rst, 1.0 if n_rst == 0 else 0.9 if "restarts" in left else
+               0.7 if n_rst < 2 else 0.5, "restarts" in left),
         ]})
 
     # drives: SMART state and room on C:
@@ -166,19 +185,23 @@ def score(data: dict) -> dict:
                       "value": round(float(sh.get(75.0, 0) or 0) * 100) if has_pressure else None})
 
     # drivers: the graphics driver's age
-    if "gpu_driver" in f:
-        m = f["gpu_driver"].get("months", 0)
+    if "gpu_driver" in f or "gpu_driver" in left:
+        m = (f.get("gpu_driver") or left.get("gpu_driver") or {}).get("months", 0)
         s = 100 if m < 6 else 85 if m < 12 else 60 if m < 24 else 40
-        parts.append({"key": "drivers", "score": s, "why": "gpu_driver", "value": m, "factors": [
-            _f("driver_age", m, s / 100),
+        ign = "gpu_driver" in left
+        s = _given_back(s) if ign else s
+        parts.append({"key": "drivers", "score": s, "why": "ignored" if ign else "gpu_driver", "value": m, "factors": [
+            _f("driver_age", m, s / 100, ign),
         ]})
 
     # startup: programs that slow the boot
-    if "startup_heavy" in f:
-        n = f["startup_heavy"].get("n", 0)
+    if "startup_heavy" in f or "startup_heavy" in left:
+        n = (f.get("startup_heavy") or left.get("startup_heavy") or {}).get("n", 0)
         s = max(50, 100 - n * 8)
-        parts.append({"key": "startup", "score": s, "why": "startup_heavy",
-                      "value": n, "factors": [_f("startup_n", n, s / 100)]})
+        ign = "startup_heavy" in left
+        s = _given_back(s) if ign else s
+        parts.append({"key": "startup", "score": s, "why": "ignored" if ign else "startup_heavy",
+                      "value": n, "factors": [_f("startup_n", n, s / 100, ign)]})
     elif data.get("findings"):
         parts.append({"key": "startup", "score": 100, "why": "startup_ok",
                       "factors": [_f("startup_n", 0, 1.0)]})
@@ -206,7 +229,11 @@ def score(data: dict) -> dict:
         p["go"] = GO[p["key"]]
     weight = sum(WEIGHTS[p["key"]] for p in parts)
     total = round(sum(p["score"] * WEIGHTS[p["key"]] for p in parts) / weight) if weight else None
-    return {"total": total, "parts": parts}
+    # process_up never lowered the score, so ignoring it does not touch it
+    gone = [k for k in ("hw_errors", "restarts", "gpu_driver", "startup_heavy") if k in left]
+    if gone and total is not None:
+        total = min(total, IGNORED_TOTAL)
+    return {"total": total, "parts": parts, "ignored": gone}
 
 
 _cache = {"ts": 0.0, "scored": None}
@@ -225,6 +252,17 @@ def cached_score(max_age: float = 1800.0) -> dict:
     with lock:
         _cache["ts"], _cache["scored"] = time.time(), s
     return s
+
+
+def forget() -> None:
+    """Something was ignored or brought back: count again at the next question."""
+    _cache["ts"], _cache["scored"] = 0.0, None
+    _cache["gen"] = generation() + 1
+
+
+def generation() -> int:
+    """Grows with every forget(): whoever shows findings knows they are old."""
+    return _cache.get("gen", 0)
 
 
 def verdict(total) -> str:

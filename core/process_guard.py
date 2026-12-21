@@ -35,6 +35,7 @@ import sys
 import time
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
+from utils.win_tools import win_tool, ps_quote
 
 try:
     from import_core import register_component
@@ -203,10 +204,15 @@ class ProcessGuard:
 
     def _build_typosquat_targets(self) -> List[Tuple[str, str]]:
         """List of (raw_name, homoglyph_normalised) impersonation targets."""
-        names = set(_CRITICAL_SYSTEM) | set(_POPULAR_TARGETS) | set(self._known.keys())
+        watched = set(_CRITICAL_SYSTEM) | set(_POPULAR_TARGETS)
         out = []
-        for n in names:
+        for n in watched | set(self._known.keys()):
             norm = _homoglyph_norm(n)
+            # a library name is a target only when one letter of difference says
+            # something: long, and not a game ("witcher2" is not a fake
+            # "witcher3", "wmplayer" not a fake "vmplayer", 2026-12-13)
+            if n not in watched and (len(norm) < 9 or self._known[n].get("category") == "gaming"):
+                continue
             if len(norm) >= 4:          # skip ultra-short names (too noisy)
                 out.append((n, norm))
         return out
@@ -275,9 +281,9 @@ class ProcessGuard:
     def _powershell_authenticode(exe_path: str) -> Tuple[str, str]:
         try:
             cmd = [
-                "powershell", "-NoProfile", "-NonInteractive", "-Command",
+                win_tool("powershell"), "-NoProfile", "-NonInteractive", "-Command",
                 "$s = Get-AuthenticodeSignature -LiteralPath "
-                f"'{exe_path}'; "
+                f"{ps_quote(exe_path)}; "
                 "$subj = ''; if ($s.SignerCertificate) "
                 "{ $subj = $s.SignerCertificate.Subject }; "
                 "Write-Output (\"{0}|{1}\" -f $s.Status, $subj)",
@@ -404,11 +410,10 @@ class ProcessGuard:
                 # Only show the reassuring note when nothing negative has fired,
                 # so a masquerading "svchost.exe" isn't also called "known good".
                 if f.verdict == "unknown":
+                    maker = f" ({lib['vendor']})" if lib.get("vendor") else ""
                     f.add("lib_safe",
-                          f"✓ Znany, bezpieczny program: {lib.get('name', nm)} "
-                          f"({lib.get('vendor', '?')}).",
-                          f"✓ Known good program: {lib.get('name', nm)} "
-                          f"({lib.get('vendor', '?')}).", 0)
+                          f"✓ Znany, bezpieczny program: {lib.get('name', nm)}{maker}.",
+                          f"✓ Known good program: {lib.get('name', nm)}{maker}.", 0)
 
         # 6. Deep: Authenticode author verification
         if deep and exe and os.path.exists(exe):
@@ -564,6 +569,46 @@ class ProcessGuard:
                 continue
         out.sort(key=lambda x: (_RANK[x.verdict], x.score), reverse=True)
         return out
+
+    def impostors(self, rows=None) -> List[Finding]:
+        """Running programs that use the name of a Windows process, or a name
+        spelled to look like one, from a folder where that process never lives
+        (2026-12-19). Strict on purpose: this one speaks up unasked, so no
+        "similar name", no risky folder alone, nothing the user trusts."""
+        if rows is None:
+            try:
+                import psutil
+                rows = []
+                for p in psutil.process_iter(["name", "pid"]):
+                    nm = (p.info.get("name") or "").lower()
+                    if nm in _CRITICAL_SYSTEM or (nm not in self._known and self._twin(nm)):
+                        try:
+                            rows.append((p.info["pid"], nm, p.exe()))
+                        except Exception:
+                            continue            # Windows did not say where it is: no claim
+            except Exception:
+                return []
+        win = os.path.normcase(os.environ.get("SystemRoot", r"C:\Windows")).rstrip("\\") + "\\"
+        out, seen = [], set()
+        for pid, name, exe in rows:
+            nm, low = (name or "").lower(), os.path.normcase(exe or "")
+            if not low or low in seen or self.is_whitelisted(nm):
+                continue
+            home = low.startswith(win) and not low.startswith((win + "temp\\", win + "tasks\\", win + "tracing\\"))
+            target = nm if nm in _CRITICAL_SYSTEM else self._twin(nm)
+            if home or not target:
+                continue
+            seen.add(low)
+            f = self.analyze(nm, exe=exe, pid=pid)
+            f.expected_vendor = target
+            out.append(f)
+        return out
+
+    @staticmethod
+    def _twin(name: str) -> str:
+        """'svch0st.exe' -> 'svchost.exe': the same letters to the eye."""
+        norm = _homoglyph_norm(name)
+        return next((c for c in _CRITICAL_SYSTEM if c != name and _homoglyph_norm(c) == norm), "")
 
     def scan_summary(self, deep: bool = False) -> dict:
         """Compact dict for UI/proactive: counts by verdict + top threats."""

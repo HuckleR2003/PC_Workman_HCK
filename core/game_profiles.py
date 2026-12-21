@@ -190,7 +190,7 @@ class ProfileRunner:
                 _receipt(f"TURBO services: {key}", detail=f"game profile: {game}"[:64])
             except Exception:
                 pass
-            turbo_services.stop_profile(key)
+            turbo_services.stop_profile(key, by="game")
         except Exception as e:
             print(f"[GameProfiles] turbo: {e}")
 

@@ -3,11 +3,15 @@
 HibernationManager - sleep / wake user applications to reclaim resources.
 
 Two behaviors, per-app configurable:
-  "low"    - SetPriorityClass(IDLE_PRIORITY_CLASS)
-             Process still runs, gets CPU scraps. Safe for everything.
+  "low"    - EcoQoS + SetPriorityClass(IDLE_PRIORITY_CLASS)
+             Process still runs, on less power and CPU scraps.
   "freeze" - psutil.Process.suspend() (NtSuspendProcess internally)
              Process stops executing entirely. User opts in per-app.
   "none"   - no action (default, fully active)
+
+An app that plays sound, has the microphone or camera open, or (when TURBO
+asks) moves files is left alone: core/in_use.py. Every sleep is written to
+core/change_journal.py before it happens.
 
 Settings persisted in:
   data/cache/hibernation_prefs.json
@@ -53,41 +57,12 @@ except Exception:
     )
 
 _PREFS_PATH = os.path.join(_APP_DIR, "data", "cache", "hibernation_prefs.json")
-# Processes we put to sleep, on disk (2026-11-14). The list lived only in
-# memory and nothing woke the apps on exit, so closing PC Workman (or a crash)
-# left a FROZEN app frozen until the next reboot, and a LOW PRIORITY app on
-# idle priority for the rest of its life.
+# Up to 1.9.8: processes we put to sleep. Since 2.0.0 they are entries of
+# core/change_journal.py; this file is only read once, after an update.
 _SLEEPING_PATH = os.path.join(_APP_DIR, "data", "cache",
                               "hibernation_sleeping.json")
 
-
-def _same_process(proc, info: dict) -> bool:
-    """True when *proc* is still the process we put to sleep, not another
-    one that Windows gave the same PID to later."""
-    try:
-        created = float(info.get("created") or 0.0)
-        if created and abs(proc.create_time() - created) > 2.0:
-            return False
-        name = info.get("name") or ""
-        return not name or proc.name().lower() == name.lower()
-    except Exception:
-        return False
-
-
-def _undo_sleep(proc, info: dict) -> None:
-    """Reverse one sleep: resume a frozen process, or give a low-priority
-    one the priority it had before (not always 'normal')."""
-    if info.get("behavior") == "freeze":
-        proc.resume()
-        return
-    original = info.get("original_nice")
-    try:
-        if original is not None:
-            proc.nice(int(original))
-            return
-    except Exception:
-        pass
-    _set_priority(proc.pid, NORMAL_PRIORITY_CLASS)
+from core import change_journal as journal
 
 
 # ── HibernationManager ────────────────────────────────────────────────────────
@@ -101,12 +76,14 @@ class HibernationManager:
     def __init__(self) -> None:
         self._lock = threading.Lock()
 
-        # {pid: {"name", "exe", "behavior", "slept_at", "original_priority"}}
+        # {pid: {"name", "exe", "behavior", "slept_at", "original_nice", "entry"}}
         self._sleeping: Dict[int, dict] = {}
 
         # Loaded from / saved to disk
         self._ignored:         set  = set()       # exe names (lowercase)
         self._turbo_behaviors: dict = {}           # exe_lower -> "low"|"freeze"|"none"
+
+        self.last_refusal = ""                     # in_use reason of the last False
 
         self._load_prefs()
         register_component("core.hibernation_manager", self, STATUS_IDLE)
@@ -122,40 +99,18 @@ class HibernationManager:
 
     # ── Never leave an app asleep behind us ───────────────────────────────────
 
-    def _persist_sleeping(self) -> None:
-        try:
-            with self._lock:
-                snap = {str(pid): {"name": i.get("name", ""),
-                                   "created": i.get("created", 0.0),
-                                   "behavior": i.get("behavior", "low"),
-                                   "original_nice": i.get("original_nice")}
-                        for pid, i in self._sleeping.items()}
-            from utils.prefs_io import save_json, remove_json
-            if snap:
-                save_json(_SLEEPING_PATH, snap)
-            else:
-                remove_json(_SLEEPING_PATH)
-        except Exception:
-            pass
-
     def recover_orphans(self, path: str = None) -> int:
         """Wake what a previous run put to sleep and never woke. Returns how
         many processes were restored."""
+        woken = journal.recover_processes("hibernation")
         path = path or _SLEEPING_PATH
         try:
             with open(path, encoding="utf-8") as f:
                 left = json.load(f)
         except Exception:
-            return 0
-        woken = 0
+            return woken
         for pid_s, info in (left or {}).items():
-            try:
-                proc = psutil.Process(int(pid_s))
-                if _same_process(proc, info):
-                    _undo_sleep(proc, info)
-                    woken += 1
-            except Exception:
-                continue
+            woken += journal.wake({"target": pid_s, "before": info})
         try:
             os.remove(path)
         except Exception:
@@ -181,12 +136,15 @@ class HibernationManager:
             return dict(self._turbo_behaviors)
 
     def sleep_app(self, pid: int, name: str, exe: str,
-                  behavior: str = "low") -> bool:
+                  behavior: str = "low", busy: dict | None = None) -> bool:
         """
         Put a process to sleep.
-        behavior: "low" (priority) | "freeze" (suspend)
-        Returns True on success.
+        behavior: "low" (EcoQoS + priority) | "freeze" (suspend)
+        busy: in_use.reasons() already asked for many apps at once
+        Returns True on success; last_refusal says why an app in use was
+        left alone.
         """
+        self.last_refusal = ""
         behavior = behavior.lower()
         if behavior not in ("low", "freeze"):
             behavior = "low"
@@ -196,12 +154,24 @@ class HibernationManager:
         # freezing our own process hangs the whole app. (This was the cause of
         # the "total freeze after 5-15 min" report.)
         try:
-            from core.protected_processes import is_protected, is_self
-            if is_self(pid) or is_protected(name, exe):
+            from core.protected_processes import is_protected, may_touch
+            if is_protected(name, exe) or not may_touch(pid, name, exe):
                 return False
         except Exception:
-            pass
+            return False            # no guard, no sleeping
 
+        # An app someone is using (sound, microphone, camera) keeps running.
+        try:
+            if busy is None:
+                from core.in_use import reasons
+                busy = reasons([name])
+            self.last_refusal = busy.get((name or "").lower(), "")
+        except Exception:
+            self.last_refusal = "unknown"
+        if self.last_refusal:
+            return False
+
+        from utils import eco_qos
         try:
             proc = psutil.Process(pid)
             original_nice = int(proc.nice())
@@ -209,14 +179,27 @@ class HibernationManager:
         except Exception:
             return False
 
+        # Written down first. No record, no change.
+        entry = journal.begin("process", pid, {
+            "name": name, "created": created, "behavior": behavior,
+            "original_nice": original_nice,
+            "eco": eco_qos.state(pid) if behavior == "low" else None,
+        }, by="hibernation", label=name)
+        if entry is None:
+            return False
+
         try:
             if behavior == "freeze":
+                from core import guardian
+                guardian.ensure()          # wakes it if PC Workman disappears
                 proc.suspend()
             else:
                 # Low priority via kernel32. Report failure honestly: the
                 # row used to turn "sleeping" even when Windows refused.
                 if not _set_priority(pid, IDLE_PRIORITY_CLASS):
+                    journal.close(entry)
                     return False
+                eco_qos.slow_down(pid)     # older Windows: priority alone
 
             with self._lock:
                 self._sleeping[pid] = {
@@ -227,13 +210,14 @@ class HibernationManager:
                     "slept_at":         time.time(),
                     "original_nice":    original_nice,
                     "created":          created,
+                    "entry":            entry,
                 }
-            self._persist_sleeping()
             update_status("core.hibernation_manager", STATUS_OK,
                           f"{len(self._sleeping)} sleeping")
             return True
 
         except Exception:
+            journal.close(entry)
             return False
 
     def wake_app(self, pid: int) -> bool:
@@ -246,16 +230,23 @@ class HibernationManager:
             proc = psutil.Process(pid)
             # Same PID, different program: ours exited and Windows reused the
             # number. Nothing to wake, and the newcomer must not be touched.
-            if _same_process(proc, info):
-                _undo_sleep(proc, info)
+            if journal.same_process(proc, info):
+                kept = next((e["before"] for e in journal.entries("process", target=pid)
+                             if e["id"] == info.get("entry")), info)
+                journal.undo_process(proc, kept)
+            journal.close(info.get("entry"))
             return True
         except psutil.NoSuchProcess:
             # Process already exited - consider it successfully "woken"
+            journal.close(info.get("entry"))
             return True
         except Exception:
+            with self._lock:               # still asleep: keep it on the list
+                self._sleeping.setdefault(pid, info)
             return False
         finally:
-            self._persist_sleeping()
+            from core import guardian
+            guardian.release()
             remaining = len(self._sleeping)
             update_status("core.hibernation_manager",
                           STATUS_OK if remaining == 0 else STATUS_WARN,
@@ -292,8 +283,8 @@ class HibernationManager:
         with self._lock:
             dead = [pid for pid in self._sleeping
                     if not psutil.pid_exists(pid)]
-            for pid in dead:
-                self._sleeping.pop(pid, None)
+            gone = [self._sleeping.pop(pid, {}).get("entry") for pid in dead]
+        journal.close(*gone)
         if dead:
             remaining = len(self._sleeping)
             update_status("core.hibernation_manager",
@@ -373,6 +364,11 @@ class HibernationManager:
 
         count = 0
         try:
+            from core.in_use import reasons
+            busy = reasons([k for k, b in behaviors.items() if b != "none"], files=True)
+        except Exception:
+            return 0                       # cannot tell who is in use: nobody sleeps
+        try:
             for proc in psutil.process_iter(["pid", "name", "exe"]):
                 try:
                     name     = proc.info.get("name") or ""
@@ -383,7 +379,7 @@ class HibernationManager:
                         continue
                     if self.is_sleeping(proc.pid):
                         continue
-                    if self.sleep_app(proc.pid, name, exe, behavior):
+                    if self.sleep_app(proc.pid, name, exe, behavior, busy=busy):
                         count += 1
                 except (psutil.NoSuchProcess, psutil.AccessDenied):
                     pass

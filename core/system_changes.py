@@ -68,14 +68,25 @@ def gpu_driver() -> str:
     return ""
 
 
+def memory_integrity() -> str:
+    """"on" / "off" (2026-12-05: the November 2026 update turns it on by
+    itself on eligible PCs, and it can cost FPS; core/memory_integrity)."""
+    try:
+        from core.memory_integrity import state
+        return state()
+    except Exception:
+        return ""
+
+
 def current() -> dict:
-    return {"windows": windows_version(), "gpu_driver": gpu_driver()}
+    return {"windows": windows_version(), "gpu_driver": gpu_driver(),
+            "memory_integrity": memory_integrity()}
 
 
 def detect(old: dict, new: dict) -> list:
     """[(what, before, after)] for every known value that changed."""
     out = []
-    for what in ("windows", "gpu_driver"):
+    for what in ("windows", "gpu_driver", "memory_integrity"):
         a, b = (old or {}).get(what) or "", new.get(what) or ""
         if a and b and a != b:
             out.append((what, a, b))
@@ -84,7 +95,11 @@ def detect(old: dict, new: dict) -> list:
 
 def describe(what: str, before: str, after: str, lang: str = "en") -> str:
     label = {"windows": ("Windows", "Windows"),
-             "gpu_driver": ("Sterownik karty", "Graphics driver")}[what]
+             "gpu_driver": ("Sterownik karty", "Graphics driver"),
+             "memory_integrity": ("Integralność pamięci", "Memory Integrity")}[what]
+    if what == "memory_integrity" and lang != "en":
+        word = {"on": "włączona", "off": "wyłączona"}
+        before, after = word.get(before, before), word.get(after, after)
     return f"{label[1] if lang == 'en' else label[0]}: {before} → {after}"
 
 

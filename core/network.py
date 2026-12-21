@@ -1,15 +1,21 @@
 """
-Network gate  -  PC Workman is OFFLINE by default.
-==================================================
-Every outbound connection in the whole app must go through `post_json()`, which
-is a no-op unless the user has explicitly turned Network Access ON in Settings.
+Network gate  -  one switch for every outbound connection.
+===========================================================
+Network Access and anonymous telemetry are ON by default: at most
+one small hardware-only report a day, described on pcworkman.dev/privacy.
+Telemetry goes through `post_json()` / `get_json()`, which do nothing once the user
+turns Network Access OFF in Settings. The few other outbound requests check the same
+switch first: the update check (core/update_check.py), the internet test and speed
+test (core/net_check.py) and the Driver Center (core/driver_updates.network_on).
+Local readers on 127.0.0.1 (LibreHardwareMonitor, Ollama) never leave the PC.
 When the master switch is OFF the program makes ZERO network connections - the
 user can verify that with a firewall or Wireshark.
 
 State lives in settings/network.json (human-readable, easy to inspect):
-    network_allowed   master switch (default False = full offline)
-    telemetry_enabled anonymous opt-in telemetry (only meaningful if allowed)
-    install_id        random anonymous UUID, generated once, no personal link
+    network_allowed   master switch (default True; False = full offline)
+    telemetry_enabled anonymous telemetry, on by default, off in Settings (only meaningful if allowed)
+    install_id        random number, generated once; only its one-way hash is sent
+    last_report_at    when the last telemetry report went out (at most one a day)
     consent_at        when the user first turned access on
 
 No usernames, machine names, IPs or any personal data are stored here.
@@ -30,6 +36,7 @@ _DEFAULTS = {
     "telemetry_touched": False,   # has the user flipped the switch at least once
     "install_id":        "",
     "consent_at":        "",
+    "last_report_at":    0,       # 2.0.0: epoch of the last telemetry report (max one a day)
 }
 
 
@@ -107,6 +114,21 @@ def get_install_id() -> str:
         return d["install_id"]
 
 
+def last_report_at() -> float:
+    """Epoch seconds of the last telemetry report (0 = never)."""
+    try:
+        return float(_load().get("last_report_at", 0) or 0)
+    except Exception:
+        return 0.0
+
+
+def mark_reported() -> None:
+    with _lock:
+        d = _load()
+        d["last_report_at"] = int(time.time())
+        _save(d)
+
+
 # ── The single outbound gate ────────────────────────────────────────────────
 
 def post_json(url: str, payload: dict, timeout: float = 6.0) -> bool:
@@ -125,3 +147,18 @@ def post_json(url: str, payload: dict, timeout: float = 6.0) -> bool:
             return 200 <= getattr(resp, "status", 200) < 300
     except Exception:
         return False
+
+
+def get_json(url: str, timeout: float = 6.0, headers: dict | None = None):
+    """GET `url` and parse JSON. NO-OP (returns None) unless network is allowed.
+    Only for things the user asked for by a click (2.0.0: "Check online" for a
+    new version). Raises on a network or parse error, so the caller can tell
+    "offline by choice" (None) from "could not reach"."""
+    if not network_allowed():
+        return None
+    import urllib.request
+    h = {"User-Agent": "PCWorkman"}
+    h.update(headers or {})
+    req = urllib.request.Request(url, headers=h, method="GET")
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8", errors="replace"))

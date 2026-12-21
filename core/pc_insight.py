@@ -34,6 +34,7 @@ import datetime as _dt
 import re
 import threading
 import time
+from utils.win_tools import win_tool
 
 _DAY = 86400.0
 _cache: dict = {}
@@ -173,16 +174,24 @@ def _gpu_year(name: str) -> int:
 
 
 # ── drives ───────────────────────────────────────────────────────────────────
+def _int(v) -> int:
+    try:
+        return int(str(v).strip())
+    except (TypeError, ValueError):
+        return -1
+
+
 def disks() -> list:
-    """[{"name", "media", "bus", "health", "size_gb"}] from Get-PhysicalDisk,
-    cached 30 minutes (the call takes 1-2 s)."""
+    """[{"name", "media", "bus", "health", "size_gb", "num"}] from
+    Get-PhysicalDisk, cached 30 minutes (the call takes 1-2 s). "num" is the
+    disk number (PhysicalDriveN; core/disk_health.py reads it), -1 if unknown."""
     def _read():
         import json
         import subprocess
         try:
             out = subprocess.run(
-                ["powershell", "-NoProfile", "-Command",
-                 "Get-PhysicalDisk | Select-Object FriendlyName,MediaType,BusType,"
+                [win_tool("powershell"), "-NoProfile", "-Command",
+                 "Get-PhysicalDisk | Select-Object DeviceId,FriendlyName,MediaType,BusType,"
                  "HealthStatus,Size | ConvertTo-Json"],
                 capture_output=True, timeout=12,
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
@@ -197,7 +206,8 @@ def disks() -> list:
                         "media": str(d.get("MediaType") or ""),
                         "bus": str(d.get("BusType") or ""),
                         "health": str(d.get("HealthStatus") or ""),
-                        "size_gb": round((d.get("Size") or 0) / 1e9)})
+                        "size_gb": round((d.get("Size") or 0) / 1e9),
+                        "num": _int(d.get("DeviceId"))})
         return res
     return _cached("disks", 1800, _read)
 
@@ -280,7 +290,7 @@ def system_events(query: str, count: int = 200, timeout: float = 8) -> list:
     import subprocess
     try:
         raw = subprocess.run(
-            ["wevtutil", "qe", "System", f"/q:{query}", f"/c:{count}", "/rd:true", "/f:xml"],
+            [win_tool("wevtutil"), "qe", "System", f"/q:{query}", f"/c:{count}", "/rd:true", "/f:xml"],
             capture_output=True, timeout=timeout,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
     except Exception:
@@ -293,7 +303,7 @@ def hardware_errors(days: int = 30) -> dict:
     over `days`, cached 10 minutes."""
     def _read():
         out = {"whea": 0, "disk": 0, "ntfs": 0, "restart": 0, "bsod": 0,
-               "unexpected": 0, "last": None, "ok": False}
+               "unexpected": 0, "closing": 0, "last": None, "ok": False, "events": []}
         events = system_events(_ERR_QUERY, 200, 8)
         if events is None:
             return out
@@ -302,6 +312,8 @@ def hardware_errors(days: int = 30) -> dict:
         for date, eid, src in events:
             if date < since:
                 continue
+            kind = ("whea" if "whea" in src else "disk" if src in ("disk", "stornvme", "storahci") else
+                    "ntfs" if src == "ntfs" else {41: "restart", 1001: "bsod"}.get(eid))
             if "whea" in src:
                 out["whea"] += 1
             elif src in ("disk", "stornvme", "storahci"):
@@ -320,8 +332,20 @@ def hardware_errors(days: int = 30) -> dict:
                 out["unexpected"] += 1
             else:
                 continue
+            if kind:
+                # for the window with the details and core/ignored (2026-12-18)
+                out["events"].append({"ts": date.timestamp(), "kind": kind, "id": eid})
             if out["last"] is None or date > out["last"]:
                 out["last"] = date
+        # power cut while Windows was already shutting down: the strip was
+        # switched off early, nothing is wrong with the PC (2026-12-12)
+        if out["restart"]:
+            from core.shutdown_story import closing_times
+            off = closing_times(days)
+            out["closing"] = min(len(off), out["restart"])
+            out["restart"] -= out["closing"]
+            out["events"] = [e for e in out["events"] if e["kind"] != "restart"
+                             or not any(abs(e["ts"] - b) <= 2 for b in off)]
         return out
     return _cached(f"hwerr{days}", 600, _read)
 
@@ -571,6 +595,13 @@ def findings(deep: bool = True) -> list:
                         "data": {"months": m, "name": g["name"]}})
     except Exception:
         pass
+    try:
+        from core.fan_sensors import old_driver
+        old = old_driver()
+        if old:
+            out.append({"sev": 1, "code": "old_sensor_driver", "data": old})
+    except Exception:
+        pass
     gp = gaming_profile()
     if gp.get("gpu_temp_max") and gp["gpu_temp_max"] >= 84:
         out.append({"sev": 1, "code": "gpu_hot", "data": gp})
@@ -580,21 +611,29 @@ def findings(deep: bool = True) -> list:
     if deep:
         err = hardware_errors()
         if err.get("ok"):
-            if err["whea"] or err["bsod"]:
-                out.append({"sev": 2, "code": "hw_errors", "data": err})
-            elif err["disk"] or err["ntfs"]:
-                out.append({"sev": 2, "code": "disk_errors", "data": err})
-            elif err["restart"] >= 2:
-                out.append({"sev": 1, "code": "restarts", "data": err})
-            else:
-                out.append({"sev": 0, "code": "no_errors", "data": err})
+            # the worst one is the finding. One that the user ignores must not
+            # hide the next kind behind it (2026-12-18)
+            from core.ignored import apply as _ignored
+            for there, sev, code in ((err["whea"] or err["bsod"], 2, "hw_errors"),
+                                     (err["disk"] or err["ntfs"], 2, "disk_errors"),
+                                     (err["restart"] >= 2, 1, "restarts"), (True, 0, "no_errors")):
+                if not there or (code == "no_errors" and any(f["code"] in ("hw_errors", "restarts") for f in out)):
+                    continue
+                f = _ignored([{"sev": sev, "code": code, "data": err}])[0]
+                out.append(f)
+                if not f.get("ignored"):
+                    break
         for d in disks():
             if d["health"] and d["health"].lower() != "healthy":
                 out.append({"sev": 2, "code": "disk_health", "data": d})
         if disk_speed_class(system_disk()) == "hdd":
             out.append({"sev": 1, "code": "system_hdd", "data": {}})
+        out += _from_the_guides()
+    from core.game_detect import is_game
     for a in process_anomalies():
-        out.append({"sev": 1, "code": "process_up", "data": a})
+        # a game that is being played again is not a program gone wrong
+        if not is_game(a["name"]):
+            out.append({"sev": 1, "code": "process_up", "data": a})
     for comp, n in usage_norms().items():
         if (n.get("recent") or {}).get("notable"):
             out.append({"sev": 1, "code": "usage_up", "data": {"comp": comp, **n["recent"]}})
@@ -606,4 +645,23 @@ def findings(deep: bool = True) -> list:
                         "data": {"n": len(flagged), "total": total}})
     except Exception:
         pass
-    return sorted(out, key=lambda f: -f["sev"])
+    from core.ignored import apply as _apply
+    return sorted(_apply(out), key=lambda f: -f["sev"])
+
+
+# steps of the guides this PC can answer at once, worth a line here only when
+# something is to be done (2026-12-18)
+GUIDE_STEPS = ("gpu.hz", "gpu.cable", "cpu.power", "ram.usable", "ram.restart", "disk.trim", "gpu.rebar")
+
+
+def _from_the_guides() -> list:
+    out = []
+    try:
+        from core.guides import check
+        for step in GUIDE_STEPS:
+            r = check(step)
+            if r and r.get("state") == "todo":
+                out.append({"sev": 1, "code": "guide_step", "data": {"step": step, "pl": r["pl"], "en": r["en"]}})
+    except Exception:
+        pass
+    return out

@@ -1,6 +1,7 @@
 # core/scheduler.py
 from import_core import register_component, COMPONENTS
 import threading, time, traceback, statistics
+from core import bench_state, clock
 
 # Stats Engine
 _stats_aggregator = None
@@ -42,11 +43,9 @@ def _measured_temps():
     return cpu, gpu
 
 
-# The loop samples every second. A gap longer than this while the app keeps
-# running means the PC slept (the long test: 16:19-19:32 and 19:54-20:18).
-SLEEP_GAP_S = 120
-
-
+# The loop samples every second. A longer gap while the app keeps running means
+# the PC slept (the long test: 16:19-19:32 and 19:54-20:18) or the clock was
+# changed: core/clock.py tells them apart.
 def _record_sleep(start, end):
     """Store a sleep as an event, so the history can say "the PC slept"
     instead of leaving an unexplained hole (2026-11-16)."""
@@ -89,6 +88,7 @@ class Scheduler:
         self._thread = None
         self._counter = 0
         self._last_sample_ts = 0.0
+        self._last_ticks = 0.0
         register_component('core.scheduler', self)
 
     def _worker(self):
@@ -105,9 +105,7 @@ class Scheduler:
             try:
                 snap = monitor.read_snapshot()
                 _now = float(snap.get('timestamp') or time.time())
-                if self._last_sample_ts and _now - self._last_sample_ts > SLEEP_GAP_S:
-                    _record_sleep(self._last_sample_ts, _now)
-                self._last_sample_ts = _now
+                self._look_at_clock(_now, clock.ticks())
                 row = {
                     'timestamp': snap['timestamp'],
                     'cpu_percent': snap.get('cpu_percent', 0.0),
@@ -116,7 +114,10 @@ class Scheduler:
                 }
                 logger.record_snapshot(row)
 
-                if _process_aggregator:
+                # a benchmark is a load made on purpose: it is not what a
+                # program usually uses and not a spike
+                bench = bench_state.active()
+                if _process_aggregator and not bench:
                     try:
                         proc_list = snap.get('processes', [])
                         classifier = COMPONENTS.get('core.process_classifier')
@@ -155,7 +156,7 @@ class Scheduler:
                             except Exception:
                                 pass
 
-                        if _event_detector:
+                        if _event_detector and not bench:
                             try:
                                 _event_detector.check_and_log_spike(cpu_avg, ram_avg, gpu_avg)
                             except Exception:
@@ -164,16 +165,17 @@ class Scheduler:
                         # Stretches of high load, with the game or process
                         # behind them (2026-11-16): a slow ramp-up never
                         # trips the spike check above.
-                        try:
-                            from hck_stats_engine.load_periods import load_period_tracker
-                            _ct, _gt = _measured_temps()
-                            top, game = _top_and_game(snap.get('processes', []))
-                            load_period_tracker.on_minute(
-                                minute_ts, {"cpu": cpu_avg, "gpu": gpu_avg},
-                                {"cpu": _ct, "gpu": _gt},
-                                top_process=top, game=game)
-                        except Exception:
-                            pass
+                        if not bench:
+                            try:
+                                from hck_stats_engine.load_periods import load_period_tracker
+                                _ct, _gt = _measured_temps()
+                                top, game = _top_and_game(snap.get('processes', []))
+                                load_period_tracker.on_minute(
+                                    minute_ts, {"cpu": cpu_avg, "gpu": gpu_avg},
+                                    {"cpu": _ct, "gpu": _gt},
+                                    top_process=top, game=game)
+                            except Exception:
+                                pass
 
                     self._counter = 0
 
@@ -187,6 +189,15 @@ class Scheduler:
             except Exception:
                 traceback.print_exc()
                 time.sleep(self.sample_interval)
+
+    def _look_at_clock(self, now, ticks):
+        if self._last_sample_ts:
+            away = ticks - self._last_ticks
+            clock.step(now - self._last_sample_ts, away)
+            if away > clock.GAP_S:
+                # counted back from now: the clock may have been set on waking
+                _record_sleep(now - away, now)
+        self._last_sample_ts, self._last_ticks = now, ticks
 
     def start_loop(self):
         if self._thread and self._thread.is_alive():

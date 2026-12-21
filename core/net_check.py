@@ -15,6 +15,11 @@ speed_test() downloads a test file from Cloudflare's speed endpoint and
 measures the download rate. It sends nothing about the user, but it does go
 out to a server, so it runs only when the user asks for it.
 
+Network Access (2026-12-11): both tests go out to the internet, so they obey
+the switch in Settings like every other connection. The privacy policy says
+that nothing leaves the PC once it is off; check() and speed_test() then do
+not ping, resolve or download anything and return {"network_off": True}.
+
     check() -> dict        verdict(result) -> (level, key)
 """
 from __future__ import annotations
@@ -155,8 +160,19 @@ def _tcp_ms(ip: str, port: int = 443, timeout: float = 3.0) -> Optional[float]:
         return None
 
 
+def allowed() -> bool:
+    """True only while Network Access is on in Settings."""
+    try:
+        from core import network
+        return network.network_allowed()
+    except Exception:
+        return False
+
+
 def check() -> Dict:
     """The quick test. Takes 2-4 s; offline it ends sooner."""
+    if not allowed():
+        return {"ts": time.time(), "target": TARGET, "network_off": True}
     res = {"ts": time.time(), "target": TARGET, "adapter": adapter(), "gateway": None,
            "gw": None, "dns_ip": None, "dns_ms": None, "web": None, "raw": None, "tcp_ms": None}
     gw = gateway()
@@ -209,6 +225,8 @@ def verdict(r: Dict) -> Tuple[str, str]:
 
 def speed_test(n_bytes: int = SPEED_BYTES, timeout: float = 25.0) -> Dict:
     """Download speed in Mb/s from Cloudflare's test endpoint. Only on request."""
+    if not allowed():
+        return {"ok": False, "mbps": None, "bytes": 0, "secs": 0.0, "network_off": True}
     import urllib.request
     url = SPEED_URL.format(n=int(n_bytes))
     req = urllib.request.Request(url, headers={"User-Agent": "PCWorkman-speedtest"})

@@ -41,9 +41,12 @@ _POLL_INTERVAL   = 45      # seconds between registry scans
 _FIRST_SCAN_WAIT = 30      # seconds after start() before first scan (let app load)
 _OWN_APP_KEY     = "PC_Workman_HCK"   # ignore our own registry entry
 
-_APP_DIR = os.path.normpath(
-    os.path.join(os.path.dirname(__file__), "..")
-)
+# The folder for saved data, not the folder of this file: in the packaged app
+# this file lives in _internal, which is replaced with every update.
+try:
+    from utils.paths import APP_DIR as _APP_DIR
+except Exception:
+    _APP_DIR = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
 _CACHE_FILE = os.path.join(_APP_DIR, "data", "cache", "system_watchers.json")
 
 # Registry paths for startup entries
@@ -209,6 +212,7 @@ class StartupWatcher:
             self._known_startup = set(cache["startup_known"])
         if "apps_known" in cache:
             self._known_apps = set(cache["apps_known"])
+        self._found = list(cache.get("found") or [])
 
         while not self._stop_evt.is_set():
             try:
@@ -230,6 +234,7 @@ class StartupWatcher:
             new_entries = current_ids - self._known_startup
             for uid in new_entries:
                 info = current_startup[uid]
+                self._note("startup", info["name"])
                 for cb in self._startup_cbs:
                     try:
                         cb(info["name"], info["exe"], info["hive"])
@@ -250,6 +255,7 @@ class StartupWatcher:
             new_apps = current_app_ids - self._known_apps
             for app_id in new_apps:
                 info = current_apps[app_id]
+                self._note("installed", info["name"])
                 for cb in self._app_cbs:
                     try:
                         cb(info["name"], info["exe"])
@@ -259,12 +265,22 @@ class StartupWatcher:
                 self._known_apps = current_app_ids
                 _save_cache(self._build_cache(self._known_startup, current_app_ids))
 
+    def _note(self, kind: str, name: str) -> None:
+        """Remember when it was noticed, for "what changed since yesterday" (2026-12-18)."""
+        self._found = (getattr(self, "_found", []) + [{"ts": time.time(), "kind": kind, "name": name}])[-60:]
+
     def _build_cache(self, startup_ids, app_ids) -> dict:
         return {
             "startup_known": sorted(startup_ids or []),
             "apps_known":    sorted(app_ids    or []),
+            "found":         getattr(self, "_found", []),
             "last_scan":     time.time(),
         }
+
+
+def found(since: float = 0.0) -> list:
+    """[{"ts", "kind": startup | installed, "name"}] noticed since that time, oldest first."""
+    return [f for f in _load_cache().get("found") or [] if f.get("ts", 0) >= since]
 
 
 # ── Module-level singleton ────────────────────────────────────────────────────

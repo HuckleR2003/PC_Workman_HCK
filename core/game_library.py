@@ -1,6 +1,6 @@
 """core.game_library - which game is this, its genre and what to say (2026-11-20).
 
-data/games.json holds about 230 games: their .exe names, a genre, the Steam
+data/games.json holds 1,300 games: their .exe names, a genre, the Steam
 appid and one to three launch messages in Polish and English. Before this the
 list lived inside the toast (42 games), and a game outside it got one line
 for everything ("Dobrej zabawy!").
@@ -106,6 +106,30 @@ def by_exe(exe: str) -> Optional[Dict]:
     load()
     n = (exe or "").lower().strip()
     return _BY_EXE.get(n) or _BY_EXE.get(squash(n)) or _BY_FAMILY.get(_family(n))
+
+
+def known(exe: str) -> Optional[Dict]:
+    """The game of this .exe, None for a name any program could have."""
+    n = (exe or "").lower().strip()
+    g = by_exe(n)
+    return g if g and (n in known_exes() or squash(n) in known_exes()) else None
+
+
+def by_title(text: str) -> Optional[Dict]:
+    """The game whose title stands in the text (folded on both sides), the
+    longest one when several fit. Only for "what game is X" (2026-12-18)."""
+    flat = lambda s: " " + " ".join(re.findall(r"[a-z0-9]+", (s or "").lower())) + " "
+    t = flat(text)
+    hits = [g for g in load().get("games", []) if len(flat(g["name"])) >= 5 and flat(g["name"]) in t]
+    return max(hits, key=lambda g: len(g["name"]), default=None)
+
+
+def same_series(text: str) -> bool:
+    """Another part of a game from the library: the first three words are the
+    same ("Need for Speed Most Wanted" next to "Need for Speed Heat")."""
+    words = lambda s: re.findall(r"[a-z0-9]+", (s or "").lower())[:3]
+    w = words(text)
+    return len(w) == 3 and any(words(g["name"]) == w for g in load().get("games", []))
 
 
 def steam_manifest(exe_path: str) -> Optional[Tuple[int, str]]:

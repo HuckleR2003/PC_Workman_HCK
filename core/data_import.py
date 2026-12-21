@@ -22,8 +22,6 @@ from __future__ import annotations
 import json
 import os
 import shutil
-import subprocess
-import sys
 import time
 import zipfile
 
@@ -200,24 +198,9 @@ def apply_pending() -> dict:
     return {"applied": len(staged), "backup": backup if os.path.isdir(backup) else None}
 
 
-def relaunch_command(delay_s: int = 3) -> list:
-    """The command that starts PC Workman again a few seconds later. The
-    delay matters: PC Workman allows one running copy (a named mutex), so a
-    new copy started at once would see this one and quit."""
-    if getattr(sys, "frozen", False):
-        target = [sys.executable] + sys.argv[1:]
-    else:
-        target = [sys.executable] + [os.path.abspath(sys.argv[0])] + sys.argv[1:]
-    quoted = " ".join(f'"{a}"' for a in target)
-    return ["cmd", "/c", f"ping -n {int(delay_s) + 1} 127.0.0.1 >nul & start \"\" {quoted}"]
-
-
-def relaunch(delay_s: int = 3) -> bool:
-    """Start PC Workman again after `delay_s` seconds; the caller closes this
-    instance right after."""
-    try:
-        subprocess.Popen(relaunch_command(delay_s), cwd=os.getcwd(), close_fds=True,
-                         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        return True
-    except Exception:
-        return False
+def relaunch() -> bool:
+    """Start PC Workman again; the caller closes this copy right after. The
+    new copy waits for it to end (utils/win_tools.py), because only one may
+    run."""
+    from utils.win_tools import restart
+    return restart()

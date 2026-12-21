@@ -12,9 +12,13 @@ What goes (what PC Workman learned and remembers about this PC and you):
     <log_dir>/            history database (hck_stats.db, -wal, -shm), logs
     data/cache/           learning, normals, receipts, notes, last results
     data/observations/    observation recordings
+    data/simulation/      what the Debug centre made up (2026-12-19)
     settings/             settings, except the two shipped defaults
                           (config.json, paths.json)
     user_knowledge.db     what hck_GPT knows (%LOCALAPPDATA%)
+    data/recovery/        the copies of both databases (never
+                          change_journal.json: the way back for Windows)
+    data/backup_before_import_*/   what was here before an import
 What stays: the program and its own files (data/fonts, data/icons,
 games.json, process_library.json, services_config.json, process_info/),
 and anything on the Desktop (exported ZIPs, observation notes are the
@@ -79,7 +83,19 @@ def targets() -> list:
     _files(_log_dir())
     _files(os.path.join(app, "data", "cache"))
     _files(os.path.join(app, "data", "observations"))
+    _files(os.path.join(app, "data", "simulation"))
     _files(os.path.join(app, "settings"), keep=KEEP_SETTINGS)
+    # copies of the same data: the daily ones, a damaged file kept aside, and
+    # what was here before an import (2026-12-12)
+    _files(os.path.join(app, "data", "recovery", "db"))
+    _files(os.path.join(app, "data", "recovery", "damaged"))
+    _files(os.path.join(app, "data", "import_pending"))
+    try:
+        for d in os.listdir(os.path.join(app, "data")):
+            if d.startswith("backup_before_import_"):
+                _files(os.path.join(app, "data", d))
+    except OSError:
+        pass
     kdb = _knowledge_db()
     if kdb:
         for suffix in ("", "-wal", "-shm"):

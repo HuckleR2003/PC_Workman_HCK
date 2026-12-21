@@ -95,6 +95,10 @@ T_INIT        =  15
 T_BASIC       =  60
 T_TRAINED     = 180
 T_CALIBRATED  = 600
+# The whole picture (2026-12-19): after 180 hours even a workload this PC sees
+# for a twentieth of its time (RARE_SHARE) has about ten hours of its own,
+# which is T_CALIBRATED.
+DEEP_HOURS    = 180
 
 # z-multiplier for the displayed normal band (≈ central 90%: p5 / p95)
 _P_Z          = 1.645
@@ -508,6 +512,12 @@ class ThermalBaseline:
         metric = metric or self.primary_metric()
         return self._observed_min(metric) / 60.0
 
+    def deep_learning(self) -> dict:
+        """The long learning: {"hours", "of", "share" 0..1, "stage" 0..4}."""
+        h = self.total_observed_hours()
+        return {"hours": h, "of": DEEP_HOURS, "share": min(1.0, h / DEEP_HOURS),
+                "stage": sum(h >= limit for limit in (15, 60, 120, DEEP_HOURS))}
+
     def observed_hours(self, bucket: str, metric: str = None) -> float:
         metric = metric or self.primary_metric()
         total_n = self._metric_total(metric)
@@ -587,6 +597,8 @@ class ThermalBaseline:
 
             rows, interval = self._query_db_since(last_ts)
             spans = self.game_spans()
+            from core import bench_state
+            made = bench_state.spans()          # benchmark minutes are not this PC's normal
             if not rows:
                 self._last_rebuild = time.time()
                 return 0
@@ -598,6 +610,8 @@ class ThermalBaseline:
                 ts = float(row.get("ts", 0.0) or 0.0)
                 if ts > max_ts:
                     max_ts = ts
+                if made and _in_spans(ts, made):
+                    continue
                 if ts > 0 and (min_ts == 0.0 or ts < min_ts):
                     min_ts = ts
                 cpu_l  = float(row.get("cpu_load", -1.0) or -1.0)

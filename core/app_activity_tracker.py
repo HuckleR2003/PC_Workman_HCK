@@ -76,8 +76,11 @@ class AppActivityTracker:
         self._first_seen:  Dict[int, float] = {}
         # pid -> list of recent cpu% samples (capped at CPU_SAMPLES_NEED + 2)
         self._cpu_samples: Dict[int, list]  = {}
+        self._procs:       Dict[int, object] = {}   # pid -> psutil.Process, kept
         # pid -> process name (cached to survive process death lookup)
         self._pid_names:   Dict[int, str]   = {}
+
+        self._last_tick = 0.0
 
         self._lock    = threading.Lock()
         self._running = False
@@ -211,23 +214,54 @@ class AppActivityTracker:
                 pass
             time.sleep(SAMPLE_INTERVAL)
 
+    def _skip_away(self, now: float) -> None:
+        """Hours the PC slept (or a changed clock) are not hours an app went
+        unused: after a night everything open looked idle for eight hours and
+        could be paused right after waking (2026-12-13)."""
+        last, self._last_tick = self._last_tick, now
+        away = now - last
+        if last and (away < 0 or away > 4 * SAMPLE_INTERVAL):
+            with self._lock:
+                for seen in (self._last_fg, self._first_seen):
+                    for pid in seen:
+                        seen[pid] += away
+
     def _sample(self) -> None:
         now    = time.time()
+        self._skip_away(now)
         fg_pid = self._foreground_pid()
 
-        try:
-            procs = {p.pid: p for p in psutil.process_iter(
-                ["pid", "name", "exe", "status"]
-            )}
-        except Exception:
-            return
+        # Only the window in front and the programs that were in front before
+        # (2026-12-12); all 200+ processes used to be asked here every time.
+        # A kept psutil.Process remembers its last CPU reading.
+        procs = {}
+        with self._lock:
+            wanted = set(self._last_fg)
+        if fg_pid:
+            wanted.add(fg_pid)
+        for pid in wanted:
+            try:
+                p = self._procs.get(pid)
+                if p is None or not p.is_running():
+                    p = psutil.Process(pid)
+                procs[pid] = p
+            except (psutil.NoSuchProcess, psutil.AccessDenied):
+                continue
+        self._procs = procs
+        fg_name = fg_exe = ""
+        if fg_pid in procs:
+            for what in ("name", "exe"):           # an elevated window hides its path
+                try:
+                    v = getattr(procs[fg_pid], what)() or ""
+                except Exception:
+                    v = ""
+                fg_name, fg_exe = (v, fg_exe) if what == "name" else (fg_name, v)
 
         with self._lock:
             # Record foreground PID
             if fg_pid and fg_pid in procs:
-                proc_info = procs[fg_pid].info
-                name      = proc_info.get("name") or ""
-                if not self._is_protected(name, proc_info.get("exe") or ""):
+                name = fg_name
+                if name and not self._is_protected(name, fg_exe):
                     self._last_fg[fg_pid] = now
                     if fg_pid not in self._first_seen:
                         self._first_seen[fg_pid] = now
@@ -249,7 +283,7 @@ class AppActivityTracker:
     def _prune_dead(self) -> None:
         """Remove tracking for processes that no longer exist."""
         try:
-            live = {p.pid for p in psutil.process_iter(["pid"])}
+            live = set(psutil.pids())
         except Exception:
             return
         with self._lock:
@@ -276,7 +310,7 @@ class AppActivityTracker:
             if _central(name, exe):
                 return True
         except Exception:
-            pass
+            return True
         if name in _PROTECTED_NAMES:
             return True
         nl = name.lower()

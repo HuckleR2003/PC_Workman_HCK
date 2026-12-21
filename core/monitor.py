@@ -3,6 +3,7 @@ from import_core import register_component
 import time
 import threading
 import psutil
+from utils.process_table import Load
 
 try:
     import GPUtil
@@ -17,6 +18,7 @@ class Monitor:
         self._cached_snapshot = None
         self._snapshot_lock = threading.Lock()
         self._bg_running = False
+        self._load = Load()
         register_component(self.name, self)
 
     def start_background_collection(self, interval=1.0):
@@ -77,12 +79,35 @@ class Monitor:
         # proactive spike alerts fired for nothing (2026-07-18 fix). Divide
         # so every consumer sees % of the WHOLE machine, same scale as total.
         n_cores = psutil.cpu_count(logical=True) or 1
+        procs = self._from_table(n_cores, _SKIP_NAMES)
+        if procs is None:
+            procs = self._from_psutil(n_cores, _SKIP_NAMES)
+
+        return {
+            'timestamp': ts,
+            'cpu_percent': round(cpu, 2),
+            'ram_percent': round(ram, 2),
+            'gpu_percent': round(gpu, 2),
+            'processes': procs
+        }
+
+    def _from_table(self, n_cores, skip):
+        """One question to Windows for all processes (2026-12-12)."""
+        rows = self._load.look()
+        if rows is None:
+            return None
+        return [{'pid': pid, 'name': name,
+                 'cpu_percent': round(min(load / n_cores, 100.0), 2),
+                 'ram_MB': round(ram, 2)}
+                for pid, name, load, ram in rows if name.lower() not in skip]
+
+    def _from_psutil(self, n_cores, skip):
         procs = []
         for p in psutil.process_iter(['pid', 'name', 'cpu_percent', 'memory_info']):
             try:
                 info = p.info
                 name = (info.get('name') or '').strip()
-                if info.get('pid') == 0 or name.lower() in _SKIP_NAMES:
+                if info.get('pid') == 0 or name.lower() in skip:
                     continue
                 cpu_p = (info.get('cpu_percent') or 0.0) / n_cores
                 mem_info = info.get('memory_info')
@@ -95,14 +120,7 @@ class Monitor:
                 })
             except (psutil.NoSuchProcess, psutil.AccessDenied):
                 continue
-
-        return {
-            'timestamp': ts,
-            'cpu_percent': round(cpu, 2),
-            'ram_percent': round(ram, 2),
-            'gpu_percent': round(gpu, 2),
-            'processes': procs
-        }
+        return procs
 
     def read_snapshot(self):
         with self._snapshot_lock:

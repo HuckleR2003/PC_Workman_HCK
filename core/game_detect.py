@@ -49,6 +49,23 @@ _HELPER_WORDS = ("java", "redist", "setup", "crash", "helper", "uninst", "update
                  "jrun", "jweb", "keytool", "kinit", "klist", "ktab", "rmiregistry",
                  "launchpad", "unitycrash", "vc_")
 
+# helpers with a game's own folder and their own process (2026-12-12): one
+# evening of Red Dead Redemption 2 was four "games" in the history, with the
+# crash reporter and the Rockstar helpers next to it
+_HELPER_NAMES = {"playrdr2", "playgtav", "gtavlauncher", "rockstarservice", "start_protected_game",
+                 "eac_launcher", "eaanticheat.gameservicelauncher"}
+_HELPER_PARTS = ("crashpad", "crashhandler", "crashreport", "crashsender", "crashuploader", "socialclub",
+                 "webhelper", "easyanticheat", "battleye", "beservice", "cefsharp", "qtwebengine",
+                 "vc_redist", "vcredist", "dxsetup", "unins000")
+
+
+def is_helper(name: str) -> bool:
+    """A launcher, crash reporter or anti-cheat that ships with a game."""
+    n = (name or "").strip().lower()
+    n = n[:-4] if n.endswith(".exe") else n
+    return n + ".exe" in _NOT_GAMES or n in _HELPER_NAMES or any(p in n for p in _HELPER_PARTS)
+
+
 _cache: dict = {}
 _lock = threading.Lock()
 
@@ -140,7 +157,7 @@ def is_minecraft_java(pid: int | None) -> bool:
 
 def is_game(name: str, pid: int | None = None, exe_path: str | None = None) -> bool:
     n = (name or "").lower().strip()
-    if not n or n in _NOT_GAMES:
+    if not n or is_helper(n):
         return False
     if n in _JAVA_NAMES:
         # decided per process, never cached by name (2026-11-20)

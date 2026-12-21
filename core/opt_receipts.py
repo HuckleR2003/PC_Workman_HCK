@@ -51,9 +51,27 @@ def _store_path() -> str:
     return os.path.join(d, "opt_receipts.json")
 
 
-def _metrics() -> dict:
-    """Small comparable snapshot: RAM %, CPU %, CPU temp (when real)."""
+def active_processes() -> int:
+    """Processes that are not suspended (TURBO's App Hibernation suspends,
+    it does not close, so a plain process count would never move). Takes
+    about 0.4 s: never on the UI thread. -1 when unknown."""
+    try:
+        import psutil
+        n = 0
+        for p in psutil.process_iter(["status"]):
+            if p.info.get("status") != psutil.STATUS_STOPPED:
+                n += 1
+        return n
+    except Exception:
+        return -1
+
+
+def _metrics(procs: bool = False) -> dict:
+    """Small comparable snapshot: RAM %, CPU %, CPU temp (when real) and,
+    for TURBO, the number of active processes."""
     out = {"ram_pct": -1.0, "cpu_load": -1.0, "cpu_temp": -1.0}
+    if procs:
+        out["procs"] = active_processes()
     try:
         from hck_gpt.data import live_sensors
         s = live_sensors.snapshot() or {}
@@ -82,7 +100,7 @@ def _save(entries: list) -> None:
     save_json(_store_path(), entries[-_MAX_ENTRIES:], indent=1)
 
 
-def record(action: str, delay: float = None, detail=None) -> None:
+def record(action: str, delay: float = None, detail=None, procs: bool = False) -> None:
     """
     Open a receipt for `action`: BEFORE now, AFTER after `delay` seconds.
 
@@ -95,7 +113,8 @@ def record(action: str, delay: float = None, detail=None) -> None:
     `detail` is a callable or a string describing what the action touched
     ("12 processes suspended"). A callable is evaluated at AFTER time, so the
     receipt reports what was true when it measured, not what was hoped for.
-    Never raises.
+    procs=True also counts the active processes (slow: call it off the UI
+    thread, as TURBO's worker does). Never raises.
     """
     try:
         # Unique id, not a timestamp window. Matching the AFTER callback by
@@ -108,7 +127,7 @@ def record(action: str, delay: float = None, detail=None) -> None:
             "id":     rid,
             "ts":     time.time(),
             "action": str(action)[:48],
-            "before": _metrics(),
+            "before": _metrics(procs),
             "after":  None,
             "detail": None if callable(detail) else (
                 str(detail)[:64] if detail else None),
@@ -117,10 +136,13 @@ def record(action: str, delay: float = None, detail=None) -> None:
             entries = _load()
             entries.append(entry)
             _save(entries)
+        if entry["action"].startswith("Startup:"):
+            from core import boot_cost
+            boot_cost.note_startup_change(entry["ts"])
 
         def _capture_after():
             try:
-                after = _metrics()
+                after = _metrics(procs)
                 late = None
                 if callable(detail):
                     try:
@@ -155,3 +177,28 @@ def get_receipts() -> list:
             return list(reversed(_load()))
     except Exception:
         return []
+
+
+# ── Did it change anything? (2026-12-07, TURBO tab) ─────────────────────────
+# A drop smaller than this is noise: RAM moves a point or two by itself and
+# the CPU load jumps several points between two samples. Below it the answer
+# is "no measurable change", never a made-up "faster" (the research's line
+# between a real tool and snake oil).
+MIN_DROP = {"ram_pct": 2.0, "cpu_load": 3.0, "procs": 1.0}
+
+
+def compare(r: dict) -> dict:
+    """{"rows": [(key, before, after, better)], "changed": bool, "done": bool}
+    for one receipt; rows only for values measured on both sides."""
+    b, a = (r or {}).get("before") or {}, (r or {}).get("after")
+    rows = []
+    for key in ("ram_pct", "cpu_load", "procs"):
+        bv = b.get(key)
+        if not isinstance(bv, (int, float)) or bv < 0:
+            continue
+        av = (a or {}).get(key)
+        if a is not None and (not isinstance(av, (int, float)) or av < 0):
+            continue
+        better = a is not None and (bv - av) >= MIN_DROP[key]
+        rows.append((key, bv, av, better))
+    return {"rows": rows, "changed": any(x[3] for x in rows), "done": a is not None}

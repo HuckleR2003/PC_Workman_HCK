@@ -14,12 +14,20 @@ Windows really keeps them, OneDrive-moved too). Program folders, AppData
 and hidden folders are never read: a "duplicate" DLL there is not the
 user's to delete. Nothing is deleted here; the window moves what the user
 ticks to the Recycle Bin through core.cleanup.to_recycle_bin.
+
+One file seen twice is not a duplicate (2026-12-12): links to other folders
+are not entered, and two paths with the same file number (a hard link, or a
+folder reached two ways) count as one. Right before the Recycle Bin,
+still_safe() checks again that the copy that stays is there, is another file
+and did not change.
 """
 from __future__ import annotations
 
 import hashlib
 import os
 import time
+
+from utils import safe_paths
 
 MIN_SIZE = 1024 * 1024
 _SAMPLE = 64 * 1024
@@ -84,19 +92,25 @@ def user_folders() -> list:
 
 
 def _walk(folders, pr: Progress, min_size: int):
+    seen = set()                                # (volume, file number)
     for root in folders:
         for dp, dn, fn in os.walk(root):
             if pr.stop:
                 return
-            dn[:] = [d for d in dn if not d.startswith(".") and d.lower() not in _SKIP_DIRS]
+            dn[:] = [d for d in dn if not d.startswith(".") and d.lower() not in _SKIP_DIRS
+                     and not safe_paths.is_link(os.path.join(dp, d))]
             for f in fn:
                 p = os.path.join(dp, f)
                 try:
                     st = os.stat(p, follow_symlinks=False)
                 except OSError:
                     continue
-                if st.st_size < min_size:
+                if st.st_size < min_size or safe_paths.stat_is_link(st):
                     continue
+                if st.st_ino:
+                    if (st.st_dev, st.st_ino) in seen:
+                        continue
+                    seen.add((st.st_dev, st.st_ino))
                 # files only on OneDrive (not downloaded) would be pulled down
                 # by reading them: FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS / OFFLINE
                 attrs = getattr(st, "st_file_attributes", 0)
@@ -170,6 +184,34 @@ def scan(folders=None, pr: Progress | None = None, min_size: int = MIN_SIZE) -> 
     pr.stage = "done"
     return {"groups": groups, "files": pr.files, "seconds": round(time.time() - t0, 1),
             "folders": folders, "stopped": pr.stop}
+
+
+def still_safe(group: dict, paths: list) -> list:
+    """Of the paths about to go, those that may: a copy that stays exists, is
+    a different file, and neither changed since the scan."""
+    size = group["size"]
+    mtimes = {f["path"]: f["mtime"] for f in group["files"]}
+
+    def _now(p):
+        try:
+            st = os.lstat(p)
+        except OSError:
+            return None
+        same = st.st_size == size and st.st_mtime == mtimes.get(p) and not safe_paths.stat_is_link(st)
+        return st if same else None
+
+    going = set(paths)
+    stays = [st for f in group["files"] if f["path"] not in going for st in [_now(f["path"])] if st]
+    if not stays:
+        return []
+    ids = {(st.st_dev, st.st_ino) for st in stays if st.st_ino}
+    real = {safe_paths.real(f["path"]) for f in group["files"] if f["path"] not in going}
+    out = []
+    for p in paths:
+        st = _now(p)
+        if st and (st.st_dev, st.st_ino) not in ids and safe_paths.real(p) not in real:
+            out.append(p)
+    return out
 
 
 def removable(group: dict, ticked: set) -> list:

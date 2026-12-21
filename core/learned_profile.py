@@ -161,6 +161,40 @@ def held_back_by(ram: Optional[float], gpu: Optional[float], cpu: Optional[float
     return "none"
 
 
+# what the watcher in the game saw -> the word used for the part
+_VERDICT_PART = {"gpu": "gpu", "cpu": "cpu", "ram": "ram", "vram": "vram", "heat": "heat", "cap": "cap",
+                 "free": "none", "mixed": "mixed"}
+
+
+def _verdicts(since: float) -> Dict[str, str]:
+    """{game family: part} from the newest measurement made during play
+    (core/game_verdict.py). It looks every three seconds and sees one busy
+    thread; minute averages do not. Both used to answer for the same game, and
+    the Games view said "memory" where hck_GPT said "nothing" (2026-12-18)."""
+    out: Dict[str, str] = {}
+    try:
+        from core.game_detect import display_name
+        from core.game_verdict import last
+        for r in last(60):                       # newest first
+            part = _VERDICT_PART.get((r.get("verdict") or {}).get("kind"))
+            if part and (r.get("end") or 0) >= since:
+                out.setdefault(display_name(r.get("game") or "").lower(), part)
+    except Exception:
+        pass
+    return out
+
+
+def hardest(rows: List[dict], least: int = 10) -> List[dict]:
+    """The games in the order of how hard they work this PC: the higher of the
+    card's and the processor's average, then both together. Games with fewer
+    than `least` measured minutes are left out."""
+    def _key(g):
+        a, b = g.get("gpu") or 0, g.get("cpu") or 0
+        return max(a, b), a + b
+    return sorted((g for g in rows or [] if (g.get("measured") or 0) >= least
+                   and (g.get("gpu") is not None or g.get("cpu") is not None)), key=_key, reverse=True)
+
+
 def games(con, days: int = 30, now: Optional[float] = None, known: Optional[set] = None) -> List[dict]:
     """One row per game, most played first: sessions, minutes, last played, average and
     highest RAM / GPU / CPU and GPU temperature during its sessions, and what held it back."""
@@ -177,6 +211,9 @@ def games(con, days: int = 30, now: Optional[float] = None, known: Optional[set]
             continue
         sessions[name].append((ts, max(end, ts)))
     out = []
+    seen = _verdicts(now - days * DAY) if sessions else {}
+    if seen:
+        from core.game_detect import display_name
     for name, ss in sessions.items():
         mins = []
         for a, b in ss:
@@ -195,6 +232,10 @@ def games(con, days: int = 30, now: Optional[float] = None, known: Optional[set]
                "gpu_temp": round(statistics.fmean(temps), 0) if temps else None,
                "gpu_temp_max": round(max(temps), 0) if temps else None, "measured": len(mins)}
         row["held_back"] = held_back_by(row["ram"], row["gpu"], row["cpu"]) if mins else "unknown"
+        row["held_from"] = "averages"
+        part = seen.get(display_name(name).lower()) if seen else None
+        if part:
+            row["held_back"], row["held_from"] = part, "play"
         out.append(row)
     out.sort(key=lambda r: -r["minutes"])
     return out
@@ -238,7 +279,7 @@ def daily_programs(con, days: int = 7, now: Optional[float] = None, top: int = 8
     daily = []
     for key, p in per.items():
         if len(p["days"]) >= need:
-            daily.append({"name": _nice(p["label"]), "days": len(p["days"]),
+            daily.append({"name": _nice(p["label"]), "exe": key, "days": len(p["days"]),
                           "cpu": round(statistics.fmean(p["cpu"]), 1),
                           "ram_mb": round(statistics.fmean(p["ram"]))})
     daily.sort(key=lambda r: -r["ram_mb"])
@@ -252,7 +293,7 @@ def daily_programs(con, days: int = 7, now: Optional[float] = None, top: int = 8
             if key and key not in _SYSTEM and key not in before and key not in games_known and not _is_helper(key):
                 first[key] = min(first.get(key, (ts, disp)), (ts, disp or pname))
         new = [{"name": _nice(d), "first": ts} for ts, d in sorted(first.values())]
-    return {"daily": daily[:top], "new": new[:top], "days": len(dates)}
+    return {"daily": daily[:top], "all": daily, "new": new[:top], "days": len(dates)}
 
 
 _HELPER_WORDS = ("update", "installer", "setup", "crashreport", "crashhandler", "splash", "_patch", "uninst")
@@ -440,4 +481,24 @@ def collect(now: Optional[float] = None) -> dict:
             out[key] = fn()
         except Exception as e:      # one broken answer never hides the others
             out[key] = {"error": str(e)}
+    # what is under pressure here all the time (core/standing_issues, 2026-12-05)
+    try:
+        from core.standing_issues import standing_issues
+        out["standing"] = standing_issues()
+    except Exception:
+        out["standing"] = []
+    # small true facts about this PC (core/curiosities, 2026-12-18)
+    try:
+        from core.curiosities import facts
+        out["facts"] = facts(now)
+    except Exception:
+        out["facts"] = []
+    # warmer or cooler than before, today against a usual day, how it all went
+    # (core/monitor_facts, 2026-12-18)
+    from core import monitor_facts as mf
+    for key, fn in (("shift", mf.norm_shift), ("today", mf.today), ("story", mf.story)):
+        try:
+            out[key] = fn()
+        except Exception:
+            out[key] = None
     return out

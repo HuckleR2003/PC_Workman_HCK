@@ -30,6 +30,7 @@ import os
 import re
 import time
 import uuid
+from utils.win_tools import win_tool
 
 KINDS = ("startup", "service", "power")
 MAX_HISTORY = 500
@@ -56,7 +57,7 @@ class Backend:
             return sm._set_task_enabled(entry["reg_path"], enable)
         if entry.get("_uwp"):
             return sm._set_uwp_enabled(entry["reg_path"], enable)
-        return sm._set_startup_approved(entry.get("hive", ""), entry["name"], enable)
+        return sm._set_startup_approved(entry.get("hive", ""), sm._approved_name(entry), enable)
 
     def startup_note(self, entry: dict, disabled: bool) -> None:
         """Keep Startup Manager's own list in step (its Disabled tab)."""
@@ -90,7 +91,7 @@ class Backend:
         flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
         out = {"start": "?", "running": False, "display": name}
         try:
-            qc = subprocess.run(["sc", "qc", name], capture_output=True, text=True, errors="replace",
+            qc = subprocess.run([win_tool("sc"), "qc", name], capture_output=True, text=True, errors="replace",
                                 timeout=8, creationflags=flags).stdout
             m = re.search(r"START_TYPE\s*:\s*\d+\s+(\w+)(?:\s+\(DELAYED\))?", qc)
             if m:
@@ -102,7 +103,7 @@ class Backend:
             d = re.search(r"DISPLAY_NAME\s*:\s*(.+)", qc)
             if d:
                 out["display"] = d.group(1).strip()
-            q = subprocess.run(["sc", "query", name], capture_output=True, text=True, errors="replace",
+            q = subprocess.run([win_tool("sc"), "query", name], capture_output=True, text=True, errors="replace",
                                timeout=8, creationflags=flags).stdout
             out["running"] = "RUNNING" in q
         except Exception:
@@ -111,13 +112,16 @@ class Backend:
 
     def service_set(self, name: str, start: str, run: bool | None) -> bool:
         import subprocess
+        from core.protected_services import allowed
+        if not allowed(["config", name, "start=", start]) or (run is False and not allowed(["stop", name])):
+            return False
         flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
         try:
-            r = subprocess.run(["sc", "config", name, "start=", start], capture_output=True, text=True,
+            r = subprocess.run([win_tool("sc"), "config", name, "start=", start], capture_output=True, text=True,
                                timeout=10, creationflags=flags)
             ok = r.returncode == 0
             if run is not None:
-                r2 = subprocess.run(["sc", "start" if run else "stop", name], capture_output=True,
+                r2 = subprocess.run([win_tool("sc"), "start" if run else "stop", name], capture_output=True,
                                     text=True, timeout=20, creationflags=flags)
                 ok = ok and r2.returncode in (0, 1056, 1062)   # already running / not started
             return ok
@@ -134,7 +138,7 @@ class Backend:
         except Exception:
             OEM_ENCODING = "cp852"
         try:
-            out = subprocess.run(["powercfg", "/list"], capture_output=True, text=True, encoding=OEM_ENCODING,
+            out = subprocess.run([win_tool("powercfg"), "/list"], capture_output=True, text=True, encoding=OEM_ENCODING,
                                  errors="replace", timeout=6,
                                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
         except Exception:
@@ -147,7 +151,7 @@ class Backend:
     def power_set(self, guid: str) -> bool:
         import subprocess
         try:
-            r = subprocess.run(["powercfg", "/setactive", guid], capture_output=True, timeout=8,
+            r = subprocess.run([win_tool("powercfg"), "/setactive", guid], capture_output=True, timeout=8,
                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             return r.returncode == 0
         except Exception:
@@ -209,14 +213,8 @@ def find_startup(target: str, entries=None) -> dict | None:
     for e in entries:
         if e.get("id", "").lower() == t:
             return e
-    words = [w for w in re.split(r"[\s_.-]+", t) if len(w) >= 3]
-    best = None
-    for e in entries:
-        hay = f"{e.get('name', '')} {e.get('exe', '')}".lower()
-        hits = sum(1 for w in words if w in hay)
-        if hits and (best is None or hits > best[0]):
-            best = (hits, e)
-    return best[1] if best else None
+    from core.startup_state import find
+    return find(t, entries)
 
 
 def propose(kind: str, target: str, deep: bool = True) -> dict | None:
@@ -229,7 +227,8 @@ def propose(kind: str, target: str, deep: bool = True) -> dict | None:
                 "impact": e.get("impact", "low"), "rec": e.get("rec", "keep"), "desc": e.get("desc", ""),
                 "enabled": e.get("_enabled", True), "source": e.get("hive", ""),
                 "info": program_info(e.get("exe", ""), path, deep), "reversible": True,
-                "needs_admin": e.get("hive") == "HKLM", "entry": _snapshot(e)}
+                "needs_admin": e.get("hive") in ("HKLM", "HKLM32", "STARTUP_SYS"), "entry": _snapshot(e),
+                "store_blocked": _store_blocked(e)}
     if kind == "power":
         plans = _backend.power_plans()
         tgt = next((p for p in plans if p[0] == (target or "").lower()), None)
@@ -239,11 +238,29 @@ def propose(kind: str, target: str, deep: bool = True) -> dict | None:
         return {"kind": "power", "target": tgt[0], "label": tgt[1], "reversible": True, "needs_admin": False,
                 "enabled": not tgt[2], "from": {"guid": act[0], "name": act[1]} if act else {}}
     if kind == "service":
+        from core.protected_services import is_protected_service
+        if is_protected_service(target):
+            return None                    # never offered, so never asked about
         st = _backend.service_state(target)
         return {"kind": "service", "target": target, "label": st.get("display") or target,
                 "state": st, "reversible": True, "needs_admin": True,
                 "enabled": st.get("start") not in ("disabled", "demand") or st.get("running")}
     return None
+
+
+def _store_blocked(e: dict) -> bool:
+    """A registry or Store-app startup entry, on a Store install whose registry
+    writes are virtualized (a manifest without unvirtualizedResources: every
+    Store package since Microsoft declined it, 2026-11-30): the change would
+    not reach Windows. Scheduled
+    tasks go through the Task Scheduler service and do work."""
+    if e.get("_task"):
+        return False
+    try:
+        from utils.install_kind import registry_virtualized
+        return bool(registry_virtualized())
+    except Exception:
+        return False
 
 
 def _snapshot(e: dict) -> dict:
@@ -271,13 +288,49 @@ def _load() -> list:
         return []
 
 
-def _save(actions: list) -> None:
+def _save(actions: list) -> bool:
     try:
         from utils.prefs_io import save_json
         os.makedirs(os.path.dirname(_path()), exist_ok=True)
-        save_json(_path(), {"actions": actions[-MAX_HISTORY:]})
+        return bool(save_json(_path(), {"actions": actions[-MAX_HISTORY:]}))
     except Exception:
-        pass
+        return False
+
+
+def _put(rec: dict) -> bool:
+    """Write one record: new at the end, known in its place."""
+    acts = _load()
+    for i, a in enumerate(acts):
+        if a.get("id") == rec["id"]:
+            acts[i] = rec
+            return _save(acts)
+    return _save(acts + [rec])
+
+
+def settle_pending() -> int:
+    """At start: a change whose result was never written (the program stopped
+    in the middle of it). Look at Windows and say what is true: changed, so
+    UNDO works, or not changed."""
+    n = 0
+    for rec in _load():
+        if rec.get("status") != "pending":
+            continue
+        try:
+            if rec["kind"] == "startup":
+                e = next((x for x in _backend.startup_entries() if x.get("id") == rec["target"]), None)
+                changed = e is not None and not e.get("_enabled", True)
+            elif rec["kind"] == "service":
+                changed = _backend.service_state(rec["target"]).get("start") == "demand"
+            else:
+                changed = any(p[0] == rec["target"] and p[2] for p in _backend.power_plans())
+        except Exception:
+            changed = True                 # do not know: keep the way back
+        rec["status"] = "applied" if changed else "failed"
+        if not changed:
+            rec["error"] = "interrupted"
+        _put(rec)
+        n += 1
+    return n
 
 
 def history() -> list:
@@ -296,38 +349,58 @@ def _receipt(text: str, detail: str = "") -> None:
 def apply(p: dict) -> dict:
     """{"id", "ts", "kind", "target", "label", "status": applied|failed, "before", "error"}"""
     rec = {"id": uuid.uuid4().hex[:12], "ts": time.time(), "kind": p["kind"], "target": p["target"],
-           "label": p.get("label", p["target"]), "status": "failed", "before": {}, "error": "",
+           "label": p.get("label", p["target"]), "status": "pending", "before": {}, "error": "",
            "by": "hck_GPT"}
-    if p["kind"] == "startup":
+    do, note = None, None
+    from core import safe_mode
+    if safe_mode.active:
+        rec["error"] = "safe_mode"
+    elif p["kind"] == "startup":
         e = _rebuild(p["entry"])
         rec["before"] = {"enabled": bool(p.get("enabled", True)), "entry": p["entry"]}
-        if _backend.startup_set(e, False):
-            _backend.startup_note(e, True)
-            rec["status"] = "applied"
-            _receipt(f"hck_GPT: startup off: {rec['label']}", "effect after restart")
+        if p.get("store_blocked") or _store_blocked(e):
+            # the write would land in the package's private registry: it would
+            # say "done" and Windows would still start the program (2026-11-30)
+            rec["error"] = "store"
         else:
-            rec["error"] = "admin" if p.get("needs_admin") else "write"
+            do = lambda: _backend.startup_set(e, False)  # noqa: E731
+            note = (f"hck_GPT: startup off: {rec['label']}", "effect after restart")
     elif p["kind"] == "service":
-        if not _backend.is_admin():
+        from core.protected_services import is_protected_service
+        if is_protected_service(p["target"]):
+            rec["error"] = "protected"
+        elif not _backend.is_admin():
             rec["error"] = "admin"
         else:
             st = p.get("state") or _backend.service_state(p["target"])
             rec["before"] = {"start": st.get("start", "auto"), "running": bool(st.get("running"))}
-            if _backend.service_set(p["target"], "demand", False):
-                rec["status"] = "applied"
-                _receipt(f"hck_GPT: service manual: {rec['label']}")
-            else:
-                rec["error"] = "write"
+            do = lambda: _backend.service_set(p["target"], "demand", False)  # noqa: E731
+            note = (f"hck_GPT: service manual: {rec['label']}", "")
     elif p["kind"] == "power":
         rec["before"] = dict(p.get("from") or {})
-        if rec["before"].get("guid") and _backend.power_set(p["target"]):
-            rec["status"] = "applied"
-            _receipt(f"hck_GPT: power plan: {rec['label']}", f"from {rec['before'].get('name', '')}")
+        if rec["before"].get("guid"):
+            do = lambda: _backend.power_set(p["target"])  # noqa: E731
+            note = (f"hck_GPT: power plan: {rec['label']}", f"from {rec['before'].get('name', '')}")
         else:
             rec["error"] = "write"
-    acts = _load()
-    acts.append(rec)
-    _save(acts)
+    if do is None:
+        rec["status"] = "failed"
+        _put(rec)
+        return rec
+    # Written down first (2026-12-12): if the program stops in the middle, the
+    # next start finds this record. No record, no change.
+    if not _put(rec):
+        rec["status"], rec["error"] = "failed", "disk"
+        return rec
+    if do():
+        rec["status"] = "applied"
+        if p["kind"] == "startup":
+            _backend.startup_note(e, True)
+        _receipt(*note)
+    else:
+        rec["status"] = "failed"
+        rec["error"] = "admin" if p["kind"] == "startup" and p.get("needs_admin") else "write"
+    _put(rec)
     return rec
 
 

@@ -10,6 +10,10 @@ The rules are in this module, not only on the page:
     Big files from Downloads (the user's own) go to the Recycle Bin. The page
     names the amount and asks before anything happens;
   * files younger than MIN_AGE_S, or in use, are skipped;
+  * links to other places (junctions, symbolic links) are never entered, and
+    right before deleting, each file must still be in the same real folder,
+    with the size and date it had in the scan (2026-12-12);
+  * a scan older than SCAN_MAX_AGE_S is not cleaned from, it is made again;
   * a browser's or a program's cache only while it is closed;
   * a "*" in a folder only stands for profile folders (Default, Profile 1);
   * big files in Downloads are never chosen automatically;
@@ -17,13 +21,19 @@ The rules are in this module, not only on the page:
 
     scan() -> [Category]        category: key, path(s), files, size, note
     clean(categories) -> {"freed", "files", "skipped", "per": {key: bytes}}
+                         or {"stale": True, ...} when the scan is too old
 """
 from __future__ import annotations
 
 import os
+import stat
 import time
 
+from utils import safe_paths
+from utils.win_tools import win_tool
+
 MIN_AGE_S = 24 * 3600
+SCAN_MAX_AGE_S = 30 * 60
 BIG_FILE = 100 * 1024 ** 2
 OLD_DOWNLOAD_S = 90 * 86400
 PREVIEW = 30
@@ -187,15 +197,36 @@ def folder_label(key: str, folder: str) -> str:
     return os.path.basename(folder.rstrip("\\/")) or folder
 
 
-def _expand(folders):
-    """Folders with a "*" become every match; missing folders are dropped."""
+def _is_own_folder(path, pattern, allow_link=False) -> bool:
+    """The folder is really there, not a link to somewhere else. For a "*"
+    pattern that includes every folder below the fixed part."""
+    if safe_paths.holds_user_or_system(path):
+        return False
+    if allow_link:
+        return True
+    fixed = pattern.split("*", 1)[0]
+    stop = safe_paths.norm(os.path.dirname(fixed)) if "*" in pattern else None
+    p = os.path.normpath(path)
+    while True:
+        if safe_paths.is_link(p):
+            return False
+        up = os.path.dirname(p)
+        if stop is None or up == p or safe_paths.norm(up) == stop:
+            return True
+        p = up
+
+
+def _expand(folders, allow_link=False):
+    """Folders with a "*" become every match; missing folders, links to other
+    places and places too wide to clean are dropped. allow_link: the user's
+    own Downloads, often moved to another drive, and never cleaned by itself."""
     import glob
     out = []
     for f in folders or []:
         if not f:
             continue
         for p in (glob.glob(f) if "*" in f else [f]):
-            if os.path.isdir(p) and not os.path.islink(p) and p not in out:
+            if os.path.isdir(p) and p not in out and _is_own_folder(p, f, allow_link):
                 out.append(p)
     return out
 
@@ -209,9 +240,12 @@ class Category:
     def __init__(self, key, folders, opts):
         self.key = key
         self.group = opts.get("group", "windows")
-        self.folders = _expand(folders)
+        self.folders = _expand(folders, allow_link=bool(opts.get("recycle")))
+        self.real = {f: safe_paths.real(f) for f in self.folders}
+        self.scanned = time.time()
         self.opts = opts
         self.files = []          # (path, size)
+        self.seen = {}           # path -> (size, mtime_ns) at the scan
         self.size = 0
         self.note = ""
         self.blocked = False     # e.g. browser running, no admin rights
@@ -231,24 +265,25 @@ def _running(names) -> set:
         return set()
 
 
-def _walk(folder, now, opts, cap=200000):
+def _walk(folder, now, opts, cap=200000, seen=None):
+    """[(path, size)]; seen, when given, gets path -> (size, mtime_ns)."""
     import fnmatch
     out = []
     pattern = (opts.get("pattern") or "").lower()
     min_age = opts.get("min_age", MIN_AGE_S)
     try:
         if opts.get("top_only"):
-            entries = ((folder, [], os.listdir(folder)),)
+            entries = ((folder, os.listdir(folder)),)
         else:
-            entries = os.walk(folder)
-        for root, _dirs, names in entries:
+            entries = safe_paths.walk(folder)
+        for root, names in entries:
             for n in names:
                 p = os.path.join(root, n)
                 try:
-                    st = os.stat(p)
+                    st = os.lstat(p)
                 except OSError:
                     continue
-                if not os.path.isfile(p):
+                if not stat.S_ISREG(st.st_mode) or safe_paths.stat_is_link(st):
                     continue
                 if pattern and not fnmatch.fnmatch(n.lower(), pattern):
                     continue
@@ -258,6 +293,8 @@ def _walk(folder, now, opts, cap=200000):
                 elif now - st.st_mtime < min_age:
                     continue
                 out.append((p, st.st_size))
+                if seen is not None:
+                    seen[p] = (st.st_size, st.st_mtime_ns)
                 if len(out) >= cap:
                     return out
     except OSError:
@@ -297,7 +334,7 @@ def scan(now: float | None = None, spec=None, progress=None) -> list:
             c.note = "admin"
         if not c.blocked:
             for f in c.folders:
-                got = _walk(f, now, opts)
+                got = _walk(f, now, opts, seen=c.seen)
                 c.files += got
                 if opts.get("per_folder"):
                     c.detail.append((folder_label(key, f), sum(sz for _p, sz in got)))
@@ -351,14 +388,14 @@ def flush_dns() -> bool:
     asks the DNS server again on the next visit."""
     try:
         import subprocess
-        r = subprocess.run(["ipconfig", "/flushdns"], capture_output=True, timeout=15,
+        r = subprocess.run([win_tool("ipconfig"), "/flushdns"], capture_output=True, timeout=15,
                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         return r.returncode == 0
     except Exception:
         return False
 
 
-COMPONENTS_CMD = ["dism.exe", "/Online", "/Cleanup-Image", "/StartComponentCleanup"]
+COMPONENTS_CMD = [win_tool("dism"), "/Online", "/Cleanup-Image", "/StartComponentCleanup"]
 
 
 def clean_components(timeout: int = 3600) -> dict:
@@ -450,6 +487,9 @@ def to_recycle_bin(paths, undo: bool = True) -> int:
     FOF = 0x0010 | 0x0004 | 0x0400            # no confirmation, silent, no error UI
     if undo:
         FOF |= 0x0040                          # allow undo = the Recycle Bin
+        # a file the bin cannot hold (too big, a drive without a bin) would
+        # silently go for good: Windows asks about that one instead
+        FOF |= 0x4000                          # FOF_WANTNUKEWARNING
     done = 0
     for i in range(0, len(paths), 200):       # the shell takes a double-NUL list
         chunk = paths[i:i + 200]
@@ -465,10 +505,42 @@ def empty_recycle_bin() -> bool:
     return ctypes.windll.shell32.SHEmptyRecycleBinW(None, None, SHERB) in (0, -2147418113)
 
 
+def _still_safe(c, paths) -> list:
+    """The paths that may go right now: in the same real folder as at the
+    scan, not turned into a link, and not changed since."""
+    out, folders = [], {}
+    for p in paths:
+        d = os.path.dirname(p)
+        if d not in folders:
+            folders[d] = False
+            for f in c.folders:
+                want = c.real.get(f)
+                if want and safe_paths.inside(safe_paths.norm(d), safe_paths.norm(f)):
+                    rel = os.path.relpath(d, f)
+                    folders[d] = safe_paths.real(d) == safe_paths.norm(os.path.join(want, rel))
+                    break
+        if not folders[d]:
+            continue
+        try:
+            st = os.lstat(p)
+        except OSError:
+            continue
+        if safe_paths.stat_is_link(st) or not stat.S_ISREG(st.st_mode):
+            continue
+        if p in c.seen and c.seen[p] != (st.st_size, st.st_mtime_ns):
+            continue
+        out.append(p)
+    return out
+
+
 def clean(categories) -> dict:
     """Clean the chosen categories. The caller (the page, after the user
     confirmed) decides which; blocked ones are left alone."""
     out = {"freed": 0, "files": 0, "skipped": 0, "per": {}}
+    if any(not 0 <= time.time() - c.scanned <= SCAN_MAX_AGE_S
+           for c in categories if c.selected and not c.blocked):
+        out["stale"] = True
+        return out
     try:
         from core import disk_history
         before = disk_history.fixed_drives()
@@ -483,7 +555,11 @@ def clean(categories) -> dict:
                 out["freed"] += c.size
             continue
         gone_before = {p: s for p, s in c.files}
-        moved = to_recycle_bin(list(gone_before), undo=bool(c.opts.get("recycle")))
+        paths, moved = list(gone_before), 0
+        for i in range(0, len(paths), 200):       # checked right before each batch
+            ready = _still_safe(c, paths[i:i + 200])
+            if ready:
+                moved += to_recycle_bin(ready, undo=bool(c.opts.get("recycle")))
         gone = sum(s for p, s in gone_before.items() if not os.path.exists(p))
         out["per"][c.key] = gone
         out["freed"] += gone
@@ -491,6 +567,11 @@ def clean(categories) -> dict:
         out["skipped"] += len(gone_before) - moved
     _receipt(out, before)
     _log(out)
+    try:
+        from core import guides
+        guides.drop("disk.clean", "disk.space")
+    except Exception:
+        pass
     return out
 
 

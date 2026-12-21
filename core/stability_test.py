@@ -16,14 +16,14 @@ runs, ending with one verdict in plain words (2026-11-21).
             back and compared, then removed. Read speed may come from the
             Windows cache and is labelled that way.
 
-Every second a monitor samples CPU load (own window), temperature (real
-sensor or flagged estimate), the real clock and "% Performance Limit". The
-run stops by itself at ABORT_TEMP_C on a real sensor.
+take_sample(): CPU load (own window), temperature (real sensor or flagged
+estimate), the real clock and "% Performance Limit".
 
 The verdict compares the run with what Monitoring & Learning learned for
 this PC (thermal_baseline "heavy" bucket) when that norm is usable.
 
-Nothing here touches the UI; ui/pages/stability_tests.py polls `state`.
+Since 2.0.0 these are the parts of the Benchmark (core/benchmark.py), which
+runs them, stops them at the temperature limit and keeps the results.
 """
 from __future__ import annotations
 
@@ -35,8 +35,6 @@ import threading
 import time
 import zlib
 
-ABORT_TEMP_C = 95.0          # real sensor only
-CPU_SECONDS_DEFAULT = 300
 MEM_MAX_MB = 2048
 MEM_SHARE = 0.5              # of the available RAM
 DISK_MB_DEFAULT = 1024
@@ -318,7 +316,11 @@ def verdict(result: dict, norm=None, lang: str | None = None) -> dict:
     cs = result.get("cpu_sum")
     if cs and cs.get("n"):
         peak, steady = cs.get("peak"), cs.get("steady")
-        throttled = cs["drop_pct"] >= 10 or (cs.get("limit_late") or 0) >= 10
+        # Windows "% Performance Limit" reads 100 when nothing holds the CPU
+        # back and drops while a limit does. ">= 10" counted 100 as throttled,
+        # so every test said "a power limit, not the cooling" (fixed 2026-12-07).
+        lim = cs.get("limit_late")
+        throttled = cs["drop_pct"] >= 10 or (lim is not None and 0 <= lim <= 90)
         if not cs.get("sensor"):
             lines.append(_t(lang,
                 "Procesor: brak prawdziwego czujnika temperatury, więc oceniam tylko zegar i błędy. Z LibreHardwareMonitor zobaczysz temperaturę.",
@@ -390,125 +392,3 @@ def verdict(result: dict, norm=None, lang: str | None = None) -> dict:
                 _t(lang, "Działa, ale są uwagi.", "It runs, with notes.") if level == "warn" else
                 _t(lang, "Niestabilny.", "Not stable."))
     return {"level": level, "headline": head, "lines": lines}
-
-
-# ── the run ───────────────────────────────────────────────────────────────────
-class StabilityRun:
-    """One run in a background thread. The UI reads `state` (a dict) on a timer
-    and calls stop(). `precheck` returns the names of missing program parts."""
-
-    def __init__(self, tests=("cpu", "memory", "disk"), cpu_seconds: float = CPU_SECONDS_DEFAULT,
-                 precheck=None, disk_folder: str | None = None, mem_mb: int | None = None,
-                 disk_mb: int | None = None, lang: str | None = None):
-        self.tests = [t for t in ("cpu", "memory", "disk") if t in tests]
-        self.cpu_seconds = cpu_seconds
-        self.precheck = precheck
-        self.disk_folder = disk_folder
-        self.mem_mb, self.disk_mb = mem_mb, disk_mb
-        self.lang = lang
-        self._stop = threading.Event()
-        self._lock = threading.Lock()
-        self.samples: list = []
-        self.state = {"phase": "idle", "progress": 0.0, "elapsed": 0.0, "last": None,
-                      "done": False, "result": None, "verdict": None}
-        self._thread = None
-        remove_leftover(disk_folder)
-
-    def start(self) -> None:
-        self._thread = threading.Thread(target=self._run, daemon=True, name="stability_run")
-        self._thread.start()
-
-    def stop(self) -> None:
-        self._stop.set()
-
-    def running(self) -> bool:
-        return bool(self._thread and self._thread.is_alive())
-
-    def _set(self, **kw) -> None:
-        with self._lock:
-            self.state.update(kw)
-
-    def _monitor(self, t0: float, mon_stop: threading.Event) -> None:
-        while not mon_stop.is_set():
-            s = take_sample(self.state["phase"], t0)
-            self.samples.append(s)
-            self._set(last=s, elapsed=s["t"])
-            if s["temp_src"] == "sensor" and s["temp"] >= ABORT_TEMP_C:
-                self.aborted_temp = s["temp"]
-                self._stop.set()
-            mon_stop.wait(0.75)
-
-    def _run(self) -> None:
-        t0 = time.time()
-        self.aborted_temp = None
-        result = {"tests": list(self.tests), "started": t0}
-        self._set(phase="precheck")
-        try:
-            result["precheck_missing"] = list(self.precheck() or []) if self.precheck else []
-        except Exception:
-            result["precheck_missing"] = []
-        mon_stop = threading.Event()
-        mon = threading.Thread(target=self._monitor, args=(t0, mon_stop), daemon=True,
-                               name="stability_monitor")
-        mon.start()
-        try:
-            if "cpu" in self.tests and not self._stop.is_set():
-                self._set(phase="cpu", progress=0.0)
-                ts = time.time()
-                ticker = threading.Thread(target=self._tick, args=(ts, self.cpu_seconds), daemon=True)
-                ticker.start()
-                result["cpu"] = run_cpu(self._stop, self.cpu_seconds)
-            if "memory" in self.tests and not self._stop.is_set():
-                self._set(phase="memory", progress=0.0)
-                result["memory"] = run_memory(self._stop, self.mem_mb,
-                                              progress=lambda p: self._set(progress=p))
-            if "disk" in self.tests and not self._stop.is_set():
-                self._set(phase="disk", progress=0.0)
-                result["disk"] = run_disk(self._stop, self.disk_folder, self.disk_mb,
-                                          progress=lambda p: self._set(progress=p))
-        finally:
-            mon_stop.set()
-            mon.join(timeout=3)
-        result["stopped"] = self._stop.is_set()
-        result["aborted_temp"] = self.aborted_temp
-        result["cpu_sum"] = cpu_summary(self.samples)
-        result["seconds"] = round(time.time() - t0, 1)
-        v = verdict(result, _norm(), self.lang)
-        _save_last(result, v)
-        self._set(phase="done", progress=1.0, done=True, result=result, verdict=v)
-
-    def _tick(self, ts: float, seconds: float) -> None:
-        while self.state["phase"] == "cpu" and not self._stop.is_set():
-            self._set(progress=min(1.0, (time.time() - ts) / max(seconds, 1)))
-            time.sleep(0.5)
-
-
-# ── last result, for the Health Report and hck_GPT ────────────────────────────
-def _last_path() -> str:
-    try:
-        from utils.paths import APP_DIR
-    except Exception:
-        APP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    return os.path.join(APP_DIR, "data", "cache", "stability_last.json")
-
-
-def _save_last(result: dict, v: dict) -> None:
-    try:
-        keep = {k: result.get(k) for k in ("tests", "started", "seconds", "stopped",
-                                           "aborted_temp", "cpu_sum", "memory", "disk")}
-        keep["verdict"] = v
-        from utils.prefs_io import save_json
-        p = _last_path()
-        os.makedirs(os.path.dirname(p), exist_ok=True)
-        save_json(p, keep, indent=1)
-    except Exception:
-        pass
-
-
-def last_result() -> dict | None:
-    try:
-        import json
-        with open(_last_path(), encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return None

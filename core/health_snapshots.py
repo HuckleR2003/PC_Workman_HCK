@@ -65,7 +65,7 @@ def latest():
 def entry_from(scored: dict, reason: str = "manual", note: str = "", now=None) -> dict:
     return {"ts": now or time.time(), "total": scored.get("total"),
             "parts": {p["key"]: p["score"] for p in scored.get("parts") or []},
-            "reason": reason, "note": note}
+            "reason": reason, "note": note, "ignored": len(scored.get("ignored") or [])}
 
 
 def save(scored: dict, reason: str = "manual", note: str = "", now=None) -> dict:
@@ -127,6 +127,8 @@ def is_due(sched: dict, last_auto_ts, now=None) -> bool:
     """Pure: does the schedule want a snapshot now? last_auto_ts is the
     newest snapshot of any kind (a manual one also counts as recent)."""
     now = now or time.time()
+    if last_auto_ts is not None and last_auto_ts > now + DAY:
+        last_auto_ts = None                  # saved by a clock that ran ahead
     mode = sched.get("mode")
     if mode == "days":
         return last_auto_ts is None or now - last_auto_ts >= sched.get("days", 7) * DAY - 3600

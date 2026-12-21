@@ -46,8 +46,9 @@ def _norm(s: str) -> str:
 
 
 def installed_programs() -> list:
-    """[{"name", "publisher"}] from the Uninstall keys, without Windows
-    components and updates. [] when the registry cannot be read."""
+    """[{"name", "publisher", "key", "kb", "date", "folder", "icon",
+    "uninstall"}] from the Uninstall keys, without Windows components and
+    updates. [] when the registry cannot be read."""
     try:
         import winreg
     except ImportError:
@@ -77,7 +78,10 @@ def installed_programs() -> list:
                         if key in seen:
                             continue
                         seen.add(key)
-                        out.append({"name": name, "publisher": str(_v("Publisher") or "")})
+                        out.append({"name": name, "publisher": str(_v("Publisher") or ""), "key": sub,
+                                    "kb": _v("EstimatedSize", 0), "date": str(_v("InstallDate") or ""),
+                                    "folder": str(_v("InstallLocation") or ""), "icon": str(_v("DisplayIcon") or ""),
+                                    "uninstall": str(_v("UninstallString") or "")})
                 except OSError:
                     continue
     return out

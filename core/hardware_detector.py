@@ -3,6 +3,7 @@ import platform
 import subprocess
 import threading
 from import_core import register_component, update_status, STATUS_OK, STATUS_STARTING
+from utils.win_tools import win_tool
 
 # Hide the transient console window when shelling out to wmic / PowerShell.
 _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -35,7 +36,7 @@ _WMIC_TO_CIM = {
 def _run_wmic(wmi_path: str, get_fields: list, timeout: int = 8) -> list:
     """Query via the legacy wmic.exe. Returns [] if wmic is missing/failed."""
     try:
-        cmd = ["wmic", wmi_path, "get", ",".join(get_fields), "/format:csv"]
+        cmd = [win_tool("wmic"), wmi_path, "get", ",".join(get_fields), "/format:csv"]
         result = subprocess.run(cmd, capture_output=True, text=True,
                                 errors="replace",
                                 timeout=timeout, creationflags=_NO_WINDOW)
@@ -73,7 +74,7 @@ def _run_cim(wmi_path: str, get_fields: list, timeout: int = 12) -> list:
           f"Select-Object {sel} | ConvertTo-Json -Compress")
     try:
         result = subprocess.run(
-            ["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
+            [win_tool("powershell"), "-NoProfile", "-NonInteractive", "-Command", ps],
             capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=timeout, creationflags=_NO_WINDOW)
         out = (result.stdout or "").strip()
@@ -264,6 +265,20 @@ class HardwareDetector:
                         info["freq_max_mhz"] = int(freq.max)
             except Exception:
                 pass
+        # Windows reports the BASE clock as "max" (an i5-12400F reads 2500/2500
+        # while it boosts to 4400). The boost comes from the CPU table, the same
+        # source hck_GPT uses (2026-12-06, audit 2.0 K7). 0 = not in the table.
+        info["freq_base_mhz"] = info["freq_max_mhz"]
+        info["freq_boost_mhz"] = 0
+        try:
+            from core.pc_insight import cpu_profile
+            prof = cpu_profile()
+            if prof.get("boost"):
+                info["freq_boost_mhz"] = int(prof["boost"])
+            if prof.get("base") and not info["freq_base_mhz"]:
+                info["freq_base_mhz"] = int(prof["base"])
+        except Exception:
+            pass
         return info
 
     def _scan_gpu(self) -> dict:

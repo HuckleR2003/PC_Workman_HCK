@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import threading
 import time
+from utils.win_tools import win_tool
 
 try:
     from import_core import register_component, update_status, STATUS_OK, STATUS_STARTING
@@ -35,6 +36,12 @@ TICK_S = 2.0
 # ── nvidia-smi cache (moved from ui/components/yourpc_page.py) ────────────────
 _GPU_SMI: dict = {}
 _GPU_SMI_TS: float = 0.0
+# clocks_throttle_reasons.active (why the clock is held back, 2026-12-07);
+# a driver that does not know the field fails the whole query, so it is
+# dropped after the first failure and the basic query runs as before.
+_SMI_REASONS = True
+_SMI_BASE = ("temperature.gpu,power.draw,clocks.gr,clocks.mem,"
+             "utilization.gpu,memory.used,memory.total,fan.speed,name")
 
 
 def _smi_num(x: str) -> float:
@@ -44,22 +51,42 @@ def _smi_num(x: str) -> float:
         return -1.0
 
 
+def _smi_mask(x: str):
+    """'0x0000000000000004' -> 4; None when unreadable ('[N/A]')."""
+    try:
+        return int(str(x).strip(), 16)
+    except (TypeError, ValueError):
+        return None
+
+
 def fetch_gpu_smi() -> dict:
     """GPU stats via nvidia-smi, cached 1.5 s. {} / ok=False when unavailable."""
-    global _GPU_SMI, _GPU_SMI_TS
+    global _GPU_SMI, _GPU_SMI_TS, _SMI_REASONS
     import subprocess as _sp
     if time.time() - _GPU_SMI_TS < 1.5:
         return _GPU_SMI
     _GPU_SMI_TS = time.time()
-    try:
-        r = _sp.run(
-            ["nvidia-smi",
-             "--query-gpu=temperature.gpu,power.draw,clocks.gr,clocks.mem,"
-             "utilization.gpu,memory.used,memory.total,fan.speed,name",
-             "--format=csv,noheader,nounits"],
+
+    def _run(fields):
+        return _sp.run(
+            [win_tool("nvidia-smi"), f"--query-gpu={fields}", "--format=csv,noheader,nounits"],
             capture_output=True, text=True, errors="replace", timeout=3,
             creationflags=getattr(_sp, "CREATE_NO_WINDOW", 0),
         )
+    try:
+        reasons = None
+        r = None
+        if _SMI_REASONS:
+            r = _run(_SMI_BASE + ",clocks_throttle_reasons.active")
+            if r.returncode == 0:
+                head, _, last = r.stdout.strip().splitlines()[0].rpartition(",")
+                reasons = _smi_mask(last)
+                r.stdout = head
+            else:
+                _SMI_REASONS = False
+                r = None
+        if r is None:
+            r = _run(_SMI_BASE)
         if r.returncode == 0:
             p = [x.strip() for x in r.stdout.strip().split(",")]
             _GPU_SMI = {
@@ -75,6 +102,7 @@ def fetch_gpu_smi() -> dict:
                 "fan_pct":   _smi_num(p[7]) if len(p) > 8 else -1.0,
                 "name":      (p[8] if len(p) > 8 else p[7] if len(p) > 7 else "NVIDIA GPU"),
                 "ok":        True,
+                "reasons":   reasons,   # NVML bitmask or None
             }
     except Exception:
         _GPU_SMI.setdefault("ok", False)
@@ -182,27 +210,43 @@ def _walk_sensor_tree(node: dict, acc: dict) -> None:
         _walk_sensor_tree(child, acc)
 
 
-def fetch_mb_sensors() -> dict:
-    """Probe OHM (8085) then LHM (8086) web servers for volts/temps.
-    Rails: MB 12V/5V/3.3V + CPU VCore + GPU core (2026-07-17, so voltage
-    learning covers CPU / GPU / MB, not just the board).
-    Returns floats, -1.0 when missing; 'source' is ''/'ohm'/'lhm'. Cached 4 s."""
-    global _MB_CACHE, _MB_CACHE_TS
-    if time.time() - _MB_CACHE_TS < 4.0:
-        return _MB_CACHE
-    _MB_CACHE_TS = time.time()
+# 2.0.0 (2026-12-08): the 1.5-3.5 s freezes in DeepMonitor and My PC.
+# Without OHM/LHM running, Windows refuses a connection to "localhost" only
+# after ~1.6 s (it tries ::1, then 127.0.0.1, with SYN retries), and the old
+# probe asked two ports from the UI thread every 4 s: 3.3 s frozen each time,
+# measured on Marcin's PC and in the stall probe. Now:
+#  - 127.0.0.1 with a 0.25 s connect check before any HTTP request;
+#  - nobody answered: the next probe waits 20 s, not 4;
+#  - called from the UI thread, it never waits: the last result comes back at
+#    once and a fresh one is fetched on a background thread.
+_MB_ABSENT_RETRY_S = 20.0
+_MB_FRESH_S = 4.0
+_MB_LOCK = threading.Lock()
+_MB_BUSY = {"on": False}
 
+
+def _port_open(port: int, timeout: float = 0.25) -> bool:
+    import socket
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
+def _probe_mb_sensors() -> dict:
     result = {"volt_12v": -1.0, "volt_5v": -1.0, "volt_33v": -1.0,
               "volt_vcore": -1.0, "volt_gpu": -1.0,
               "temp_sys": -1.0, "temp_vrm": -1.0, "cpu_temp": -1.0,
               "source": "", "fans": []}
-
     try:
         import urllib.request, json
         for port, src in [(8085, "ohm"), (8086, "lhm")]:
+            if not _port_open(port):
+                continue
             try:
                 with urllib.request.urlopen(
-                        f"http://localhost:{port}/data.json", timeout=0.8) as resp:
+                        f"http://127.0.0.1:{port}/data.json", timeout=0.8) as resp:
                     raw = resp.read().decode("utf-8")
                 data = json.loads(raw)
                 result["answered"] = port
@@ -220,9 +264,47 @@ def fetch_mb_sensors() -> dict:
                 continue
     except Exception:
         pass
-
-    _MB_CACHE = result
     return result
+
+
+def _mb_max_age() -> float:
+    return _MB_FRESH_S if _MB_CACHE.get("answered") else _MB_ABSENT_RETRY_S
+
+
+def _mb_refresh() -> None:
+    global _MB_CACHE, _MB_CACHE_TS
+    try:
+        res = _probe_mb_sensors()
+        with _MB_LOCK:
+            _MB_CACHE = res
+            _MB_CACHE_TS = time.time()
+    finally:
+        _MB_BUSY["on"] = False
+
+
+def fetch_mb_sensors(block=None) -> dict:
+    """Probe OHM (8085) then LHM (8086) web servers for volts/temps.
+    Rails: MB 12V/5V/3.3V + CPU VCore + GPU core (2026-07-17, so voltage
+    learning covers CPU / GPU / MB, not just the board).
+    Returns floats, -1.0 when missing; 'source' is ''/'ohm'/'lhm'.
+    Fresh for 4 s, or 20 s when nothing answered. block=None: waits only off
+    the UI thread; on the UI thread it returns the last result at once and
+    refreshes in the background."""
+    global _MB_CACHE, _MB_CACHE_TS
+    if time.time() - _MB_CACHE_TS < _mb_max_age() and _MB_CACHE_TS > 0:
+        return _MB_CACHE
+    if block is None:
+        block = threading.current_thread() is not threading.main_thread()
+    if block:
+        res = _probe_mb_sensors()
+        with _MB_LOCK:
+            _MB_CACHE = res
+            _MB_CACHE_TS = time.time()
+        return res
+    if not _MB_BUSY["on"]:
+        _MB_BUSY["on"] = True
+        threading.Thread(target=_mb_refresh, daemon=True, name="mb_sensors_probe").start()
+    return _MB_CACHE
 
 
 def _cpu_temp(cpu_load: float) -> tuple:
@@ -270,6 +352,13 @@ class LiveCollector:
         self._thread = threading.Thread(target=self._loop, daemon=True,
                                         name="live_collector")
         self._thread.start()
+        # drive health and temperature: own thread, every 60 s (Get-PhysicalDisk
+        # takes 1-2 s, cached 30 min; the IOCTLs about 10 ms) - core/disk_health.py
+        try:
+            from core import disk_health as _dh
+            _dh.start()
+        except Exception:
+            pass
         if _HAS_REGISTRY:
             try:
                 update_status("core.live_collector", STATUS_OK, "collecting")
@@ -343,6 +432,8 @@ class LiveCollector:
             except Exception:
                 clk = {}
             f = psutil.cpu_freq()
+            if clk.get("limit_pct") is not None:
+                patch["cpu_limit_pct"] = float(clk["limit_pct"])
             if clk.get("actual"):
                 patch["cpu_mhz"] = float(clk["actual"])
             elif f:
@@ -378,6 +469,26 @@ class LiveCollector:
             if smi.get("name"):
                 patch["gpu_name"] = smi["name"]
             patch["gpu_fan_pct"] = float(smi.get("fan_pct", -1.0))
+
+        # Why a clock is held back (core/throttle.py, 2026-12-07)
+        try:
+            from core import throttle as _thr
+            if self._tick % 15 == 1:      # battery state every 30 s
+                try:
+                    import psutil
+                    b = psutil.sensors_battery()
+                    self._on_battery = bool(b is not None and not b.power_plugged)
+                except Exception:
+                    self._on_battery = False
+            patch["cpu_limit"] = _thr.cpu_reasons(
+                patch.get("cpu_limit_pct", -1.0), patch.get("cpu_load"),
+                patch.get("cpu_temp"), patch.get("cpu_temp_src", ""),
+                getattr(self, "_on_battery", False))
+            patch["gpu_limit"] = (_thr.gpu_reasons(smi.get("reasons"), patch.get("gpu_load"))
+                                  if ok else [])
+            patch["gpu_limit_known"] = bool(ok and smi.get("reasons") is not None)
+        except Exception:
+            pass
 
         # Motherboard volts/temps (OHM/LHM web, self-cached)
         mb = fetch_mb_sensors()
@@ -416,6 +527,21 @@ class LiveCollector:
                         }
                     except Exception:
                         continue
+                # drive temperature by letter (core/disk_health.py), so the
+                # history keeps it in disk_json next to the usage
+                try:
+                    from core import disk_health as _dh
+                    drives = _dh.snapshot()
+                    patch["drives"] = drives
+                    for d in drives:
+                        if d.get("temp") is None:
+                            continue
+                        for dl in d.get("letters") or ():
+                            for mount, e in disks.items():
+                                if mount.upper().startswith(dl.upper()):
+                                    e["temp"] = float(d["temp"])
+                except Exception:
+                    pass
                 patch["disks"] = disks
             except Exception:
                 pass
@@ -430,6 +556,16 @@ class LiveCollector:
                 lo, hi = hist.get(k, [v, v])
                 hist[k] = [min(lo, v), max(hi, v)]
             patch["session_hist"] = hist
+        except Exception:
+            pass
+
+        # which clock at which power: the map on the Overclock page
+        try:
+            from core import bench_state, clock_map
+            now = time.monotonic()
+            if not bench_state.active():
+                clock_map.add(patch, now - getattr(self, "_map_t", now - TICK_S))
+            self._map_t = now
         except Exception:
             pass
 
