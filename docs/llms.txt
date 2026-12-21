@@ -386,6 +386,8 @@ Full policy: https://pcworkman.dev/privacy_en.html
   [Polski](https://pcworkman.dev/SECURITY_report_pl.html)
 - Trust and transparency (every verifiable source in one place): [English](https://pcworkman.dev/trust/) |
   [Polski](https://pcworkman.dev/trust/index_pl)
+- What is PC Workman (definition, facts with dates, what it does not do): [English](https://pcworkman.dev/what-is-pc-workman/) |
+  [Polski](https://pcworkman.dev/what-is-pc-workman/index_pl.html)
 - Roadmap: [English](https://pcworkman.dev/roadmap/) |
   [Polski](https://pcworkman.dev/roadmap/index_pl.html)
 - Guides: [English](https://pcworkman.dev/guides/) |
@@ -397,6 +399,12 @@ Full policy: https://pcworkman.dev/privacy_en.html
 
 ## Practical guides by language
 
+- Is my temperature normal? (checker for CPU, GPU and SSD, with makers' limits):
+  [English](https://pcworkman.dev/guides/is-my-temperature-normal/) |
+  [Polski](https://pcworkman.dev/guides/is-my-temperature-normal/index_pl.html)
+- Best free tools to find out why a PC is slow (ten tools, each for one question):
+  [English](https://pcworkman.dev/guides/best-free-tools-to-find-out-why-your-pc-is-slow/) |
+  [Polski](https://pcworkman.dev/guides/best-free-tools-to-find-out-why-your-pc-is-slow/index_pl.html)
 - Normal CPU temperature:
   [English](https://pcworkman.dev/guides/normal-cpu-temperature/) |
   [Polski](https://pcworkman.dev/guides/normal-cpu-temperature/index_pl.html)
@@ -935,6 +943,11 @@ treated as current product facts.
   subjects, and what is not done yet:
   [English](https://pcworkman.dev/blog/pc-workman-1-9-7-know-your-pc/) |
   [Polski](https://pcworkman.dev/blog/pc-workman-1-9-7-know-your-pc/index_pl)
+- A year ago today I lost my job (22 December 2026): what the author did on the 22nd of every month
+  since being let go from a Dutch warehouse on 22 December 2025, read from commits, changelogs, posts
+  and the LinkedIn export, empty days included; first developer contract signed after 344 days:
+  [English](https://pcworkman.dev/blog/a-year-after-losing-my-job/) |
+  [Polski](https://pcworkman.dev/blog/a-year-after-losing-my-job/index_pl)
 - From a taxi to my first developer contract, in the last month of the year (5 December 2026):
   the whole road with dates, from ChatGPT in the author's last school year (November 2022) and almost
   three years without belief, through HuckHub, the Dutch warehouse, the taxi in Radom and about 700 zl
