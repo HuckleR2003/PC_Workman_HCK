@@ -5,6 +5,11 @@ on:
     branches: ["**"]
     tags: ["**"]
 
+# The job only reads this repository; the GitLab token goes in a header for
+# one push, never into a remote URL or .git/config (2026-12-22).
+permissions:
+  contents: read
+
 jobs:
   mirror:
     name: Sync GitHub → GitLab
@@ -12,13 +17,20 @@ jobs:
 
     steps:
       - name: Checkout full history
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          fetch-depth: 0  # pełna historia — bez tego shallow clone, mirror się wysypie
+          fetch-depth: 0  # pełna historia, bez tego shallow clone i mirror się wysypie
+          persist-credentials: false
 
       - name: Push mirror to GitLab
         run: |
-          git remote add gitlab "https://oauth2:${GITLAB_TOKEN}@gitlab.com/kematex2202/PC_Workman_HCK.git"
-          git push --prune gitlab "+refs/heads/*:refs/heads/*" "+refs/tags/*:refs/tags/*"
+          # Branches come from origin's list, not from the local checkout: a run started by a tag
+          # (a release) has no local "main", and --prune then tried to delete main on GitLab.
+          git remote set-head origin -d || true
+          git remote add gitlab "https://gitlab.com/kematex2202/PC_Workman_HCK.git"
+          AUTH=$(printf 'oauth2:%s' "$GITLAB_TOKEN" | base64 -w0)
+          echo "::add-mask::$AUTH"
+          git -c "http.https://gitlab.com/.extraheader=Authorization: Basic $AUTH" \
+            push --prune gitlab "+refs/remotes/origin/*:refs/heads/*" "+refs/tags/*:refs/tags/*"
         env:
           GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
