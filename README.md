@@ -17,7 +17,9 @@
 
 [<img alt="Get it from Microsoft" src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" />](https://apps.microsoft.com/detail/9PGW6WS2N50V)
 
-**[Or download the latest release](https://github.com/HuckleR2003/PC_Workman_HCK/releases)**, one ZIP, no installer, no account.
+On the Microsoft Store since v1.8.0. The Store has v1.9.8 right now; the 2.x line follows after certification.
+
+**[Or download the latest release (v2.0.0)](https://github.com/HuckleR2003/PC_Workman_HCK/releases)**, one ZIP, no installer, no account.
 
 **[pcworkman.dev](https://pcworkman.dev)** - website, [guides](https://pcworkman.dev/guides/), and the build-in-public [blog](https://pcworkman.dev/blog/) (Monday / Wednesday / Friday).
 
