@@ -84,8 +84,24 @@ python startup.py
 ```
 
 Full setup guide: **[GETTING_STARTED.md](./GETTING_STARTED.md)**
--
+
 ## Features
+
+- **It says why.** Why the PC turned off, what held a game back, what changed since yesterday, each with how sure it is.
+- **A way back from every change.** Startup entries, services, power plans and TURBO are written down before they change, and one place takes them back, also after a crash or a power cut.
+- **My PC on one screen:** thirteen places in colour, each with a line that is true now.
+- **hck_GPT, an offline assistant:** 335 kinds of question in English and Polish, answered from your own recorded history. No API key, no cloud LLM.
+- **Learns your machine:** normal temperatures per workload (idle, light, heavy, gaming) from your own history, not a generic limit.
+- **Step-by-step guides:** 76 steps for memory, processor, graphics card, drive and XMP; the program checks 56 of them by itself.
+- **Benchmark:** this PC against its own earlier results, with what changed in between.
+- **Startup, services, cleanup:** every startup source, a services configurator, 28 cleanup places with every file shown first and the registry never touched.
+- **Games:** an in-game overlay that shows only what you choose, and per-game history of what held each game back.
+- **Offline libraries:** 1,834 programs, 1,300 games, 593 hardware parts for upgrade checks.
+
+Every feature with screenshots: **[pcworkman.dev/features](https://pcworkman.dev/features/)**
+
+<details>
+<summary><b>Every feature in detail</b> (long list, with the files that do the work)</summary>
 
 ### Core Monitoring
 - Real-time CPU, GPU, RAM tracking
@@ -124,7 +140,7 @@ Full setup guide: **[GETTING_STARTED.md](./GETTING_STARTED.md)**
 - **Proactive monitor with DeepMonitor integration**: background daemon watches CPU/GPU temps, RAM, throttle, disk on all drives; pushes alerts automatically; banner shows live temps
 - **Conversation flow**: greeting, thanks, "more info", "what should I do" all handled naturally with context-aware routing
 - Local insights engine, habit tracking, anomaly awareness, teasers from Stats Engine
-- SQLite user knowledge base (hardware profile, usage patterns) at `AppData/Local/`
+- SQLite user knowledge base (hardware profile, usage patterns): `%LOCALAPPDATA%\PC_Workman_HCK\user_knowledge.db`, see [Where it is stored](#where-it-is-stored)
 - Background hardware scanner (psutil + WMI, CPU model, GPU, VRAM, mobo, RAM speed, disk model)
 - Chat panel nav links: clickable `[→ Page]` tokens route directly to app pages
 - `_followup()` pool system: 8 keys, every response ends with a contextual next-question hint
@@ -212,8 +228,9 @@ Full setup guide: **[GETTING_STARTED.md](./GETTING_STARTED.md)**
 - Process tooltips on TOP 5 panels, hover any process name for instant library lookup
 
 ### On the roadmap
-- Monitoring & Alerts layout polish pass
-- Per-rail voltage history export (CSV)
+See [pcworkman.dev/roadmap](https://pcworkman.dev/roadmap/).
+
+</details>
 
 ## Architecture
 Modular, scalable design:
@@ -241,9 +258,10 @@ PC_Workman/
 │   ├── components/    # multi_timeline.py, pc_map.py (2.5D isometric), LED bars, tooltips
 │   └── pages/         # Full-page views (monitoring, fan control, startup, services)
 ├── data/
-│   ├── logs/          # CSV logs (raw, hourly, daily, weekly, monthly)
-│   ├── cache/         # Runtime cache & process patterns
-│   └── hck_stats.db   # SQLite long-term storage (WAL mode)
+│   ├── logs/          # hck_stats.db (history, SQLite, WAL), startup.log, CSV logs
+│   ├── cache/         # learned baselines, receipts, runtime cache
+│   └── recovery/      # daily copies of both databases, change journal
+├── settings/          # settings (JSON)
 └── tests/             # Unit tests
 ```
 
@@ -252,7 +270,7 @@ PC_Workman/
 - Direct inter-module communication
 - Designed for future expansion
 - Educational value (demonstrates Python best practices)
--
+
 
 ## What's New [2.0.0] - `2026-12-22` · Celebration - CURRENT
 
@@ -267,235 +285,10 @@ The largest release so far, exactly one year after the night this program was re
 - **Bigger offline libraries:** 1,834 programs, 1,300 games, 778 games checked against this PC.
 - **About 60% less processor time in the background** than 1.9.8, and more than 1,900 automated tests.
 
-## What's New [1.9.8] - `2026-11-29` · What It Learned *(previous)*
-
-1.9.8 carries 1.9.7 "Know Your PC" too. Full list in [CHANGELOG.md](CHANGELOG.md).
-
-### 1.9.8
-- **Monitoring & Learning, rebuilt**: everything PC Workman learned about this PC in one panel with views (Learning centre, Your day, Games, Stability, Programs, Everything), the normal range of each workload in the middle of its learning bar, three 24-hour charts, a "Most played" games ranking, and a calm status line in the top bar.
-- **Minimal mode, redesigned**: one screen in the look of the full window. Every value is measured, or shows "--".
-- **hck_GPT reads what PC Workman learned**: "what GPU temperature is normal for me" (the learned ranges), "what holds back my games" (each game and its limit), "more RAM or a new graphics card?" (decided by the games, not by one 100% peak), "did my PC shut down" (the Windows log, to the minute), and "why?" after any of them. English now matches Polish for startup decisions and program names. [Fourteen real answers](https://pcworkman.dev/features/hck-gpt/).
-
-### 1.9.7 · Know Your PC
-- **One health score** behind the Health report, hck_GPT and Monitoring, with snapshots to compare and "Ask hck_GPT" on every point.
-- **Turbo Boost** has its own page: what it will do before you launch it, options per feature, on by itself when a game starts.
-- **Your board and RAM read from the parts**: 78 motherboards with slots and DDR type, RAM part numbers from eight makers, XMP off said plainly; 264 CPUs and 147 graphics cards in the upgrade advisor; GPU load on AMD and Intel cards.
-- **History says when the PC was off**: long gaps become banners (off, asleep, sudden shutdown, not recorded) read from the Windows System log.
-- **hck_GPT understands more**: 542 everyday questions as tests, 22 new subjects (electricity use, power supply size, Fast Startup, Game Mode, SSD or HDD, a monitor with no signal...).
-
-## What's New [1.9.3] - `2026-11-22` · PC Cleanup Overhaul *(previous)*
-
-The first GitHub release since 1.9.0, so it carries 1.9.2 too.
-
-### 1.9.3
-- **Cleanup 2.0**: 28 places, disk analysis, free space history with a forecast, Duplicates by content. Low space is said once, nothing is deleted without a look.
-- **Stability Tests that test**: CPU, memory and drive under real load, one verdict against this PC's normal.
-- **DeepMonitor knows when a sensor lies**: 127 °C on a board, a rail read as 2 V, a reading flipping 0 to 125 are marked and kept out of alerts and learning. Vcore, the graphics card's fan, the motherboard group, every CPU thread.
-- **Games and startup**: 1% and 0.1% low FPS from RTSS, game profiles (overlay and TURBO per game), the CPU seconds each startup entry costs, Windows' own start time as administrator.
-- **hck_GPT proposes, you decide**: decision cards with UNDO for startup entries, services and power plans; a Data viewer in Settings with CLEANUP for the chat history.
-- **hck_GPT answers what people asked**: reinstalling Windows, Windows 12 (called an estimate), stuttering films, "what do I use most", tutorials.
-- **Optimization Center**: colour bands per category, three buttons, a Feature guide LIVE tour; the LIVE guide speaks Polish.
-
-### 1.9.2
-- **Process Information Center**, **Cleanup**, **Health report** and **Your profile** pages; **My PC** rebuilt with a health centre and a Gaming page.
-- **The PC map** redrawn from scratch: an ATX board at an angle, every part in place, a laptop layout of its own.
-- **Activity Memory** got a Hardware tab: CPU, RAM and GPU on one time axis with temperatures and game sessions; the mouse wheel steps from 1 hour to everything.
-- **The real CPU clock and real CPU temperature everywhere** (LibreHardwareMonitor on a Polish Windows was dropping every reading with a comma).
-- **The sidebar and Optimization Center** renewed; every game is recorded, not only heavy ones.
-
-## What's New [1.9.0] - `2026-11-17` *(previous)*
-
-The largest hck_GPT update so far, built from five long tests on a real PC. Full list in [CHANGELOG.md](CHANGELOG.md).
-
-### hck_GPT draws conclusions
-- Reads the real CPU clock from Windows counters (psutil reports only the base clock), whether heat or a power limit holds the CPU back, each drive's type and health, hardware errors and sudden restarts from the Windows event log, how CPU and GPU behave in games, and which part is the weakest.
-- Answers "is anything to fix?", "do I have a bottleneck?", "is my GPU fully used?", "does my CPU reach its boost?", "is my drive fast?", "how old is my PC?", "should I buy a new one?", and questions of trust: what it reads, stores and sends, whether every svchost.exe is genuine.
-- Conversations of several turns: "what slows it down?" → "can I close it?" → "how?" → "will it help?" (it measures that program and says how much RAM closing it frees).
-
-### Observation note
-- ⏺ Record in the chat: every second CPU, RAM, GPU, GPU temperature, real CPU clock and the busiest process. Stop it and get a note on the Desktop, compared with the previous recording: better, the same or worse.
-
-### hck_GPT knows the program
-- "What is DeepMonitor?", "fan dashboard", "what is a recording?": what each feature does, where it is, and a link that opens it. "What can I do in the program?" gets a tour.
-- "Can I run GTA V?": free space from the drive with the most room (not C: alone), settings estimated from the graphics card's power, corrected requirements.
-- New answers for slow internet (the PC's own traffic and background downloaders first, then the steps), GPU overclocking and LibreHardwareMonitor ("is it needed?": no, and a button to its official page).
-
-### Your data
-- "Move my data to a new Windows": one ZIP on the Desktop with the history, learning, settings and what hck_GPT knows, with import steps inside.
-
-### Fixes
-- My PC no longer gets stuck on the In-Game Overlay view after DeepMonitor was opened.
-- "Check for updates" shows the installed version and opens PC Workman in the Microsoft Store (it showed v1.7.1).
-- One game running as two processes gives one session summary, not two.
-
-## What's New [1.8.8] - `2026-11-16`
-
-A stability release, from a full audit on Windows 11, from the logs the app wrote on real machines since July, and from two long tests in which the app ran for hours and hck_GPT was asked what a user would ask. Full list in [CHANGELOG.md](CHANGELOG.md).
-
-### Activity Memory: the history of CPU, RAM and GPU
-- Click the CPU, RAM or GPU card on the Dashboard to open its history, from the last hour to everything recorded. Drag, zoom and jump months back. Under the chart: average, peak and when it happened, time under high load, temperature, the heaviest processes of the period, the busy stretches (with the game that caused them) and the times the PC slept.
-
-### hck_GPT answers what people actually ask
-- In the first long test 28 of 71 questions ended in "I did not understand". After this release a sweep of 122 everyday questions, in Polish and English, with typos and without Polish letters, has none.
-- Answers read what PC Workman recorded on your PC:
-  - when it was busiest and what ran then;
-  - whether it slept;
-  - what you played and for how long;
-  - today against yesterday;
-  - sudden restarts and blue screens from the Windows event log;
-  - virtual memory;
-  - which apps you can close now;
-  - RAM speed and XMP;
-  - the refresh rate of each screen.
-- Sending a message never freezes the window. Long answers arrive in parts, with a short thinking pause between them.
-- The optimization guide has 6 steps with real numbers, measured before and after. It ends with a check of CPU, GPU and RAM (use now, 7-day average, temperature, virtual memory) and a calm verdict on how old their drivers are. A "⚡ Optymalizacja" button in the chat starts it, and answers about lag or RAM offer it with one click.
-- Quick replies sit above SEND. Links in the chat open pages, and the chat folds to its bar and stays available there.
-- hck_GPT keeps a local record of conversations and of the messages it decided to send or hold back, so mistakes can be found and fixed. Nothing in it leaves the PC.
-
-### Learning that adds up
-- Every recorded minute now counts. A switch of the data source had made learning count only every fifth minute; it is rebuilt once from the minute history. Workloads seen once no longer drag down the learning percentage (14% became 67% on the same data on the test PC).
-- PC Workman tells when a component has been working clearly harder for a few days than in the two weeks before, and what the RAM on your PC usually sits at, so a normal 80% is not reported as a problem.
-
-### Starts without a console window
-- On Windows 11 the console used to stay open behind the app, because Windows Terminal ignores the call that hid it. The exe is now a windowed program. The startup is written to `data/logs/startup.log`, and a failed start shows a window with "Copy details" and "Open log".
-- Settings > General > "Show diagnostic console at startup" shows the startup log live in a window that closes 3 seconds after the app is ready.
-
-### Optimization that does not get in the way
-- Process Guard suspended any idle process, system services included. It now touches only 12 known applications and never the one in front.
-- Paused programs always wake up: after an unexpected exit, the next start does it. Turbo Power Plan returns to your previous plan after a crash too.
-- Auto RAM Flush trimmed every process about once a minute while RAM stayed high. It now waits 5 to 30 minutes between flushes.
-
-### Remembers what you set
-- Settings are written so that a crash or a shutdown cannot leave a broken file, with a backup of the last good version. The window size and position, the chart range and two Optimization thresholds are now remembered. In the exe, the language from Settings now survives a restart.
-
-### Honest numbers
-- The fan pages showed random values. They now show measured fan speed or say that no sensor is connected. Dashboard temperatures were a formula on the load; they are now measured, marked as an estimate, or blank.
-- Text cut off mid-word across the app is fixed, and several controls that were pushed off screen are back.
-
-## What's New [1.8.7] - `2026-08-08` *(previous)*
-
-### hck_GPT - guided flows and a conversation that holds together
-- Multi-step guides are now an engine rather than one hand-written handler, so every flow understands "next", "yes", "skip" and "stop" for free. Four ship: optimize, cooling, desktop repair and upgrade planning. The optimize flow measures first, walks startup and services, asks before touching RAM, then verifies against the numbers it took at the start.
-- A conversation director (11 handlers) keeps a diagnosis coherent when a real person wanders: correcting the subject ("I meant the GPU"), supplying a detail that was missing a moment ago, coming back after trying the advice, or asking why the assistant is confident.
-- A semantic routing layer covers the relationships a keyword parser drops: process plus close plus safe is a different question from process plus memory. Out-of-domain questions are refused openly instead of being forced into the nearest intent.
-
-### The 23 published guides are reachable from inside the app
-- Hard questions now end with an offer to the guide that answers them in full: 22 guides mapped to 54 intents, offered once per guide per session, after the live answer and never instead of it. Guide links are amber because they open a browser; in-app navigation stays purple.
-- The Guide page carries a banner to the same library. Every target is checked by a test against the real files in both languages.
-
-### Optimization Receipts cover TURBO
-- TURBO suspended processes and stopped services without ever saying what it gained. Both now print a before and after receipt with the count of what was touched, measured after the action has had time to work rather than 20 seconds in.
-
-### Safety and accuracy
-- The mini-antivirus stopped flagging the Print Spooler. A process-library note meaning "heavy or bloatware-class" was escalating the security verdict, so `spoolsv.exe` and `dllhost.exe` read as "caution" despite a valid Microsoft signature. Masquerade, homoglyph and miner detection are unchanged and now pinned by tests.
-- The in-game overlay checks the PID before the name, so the app can no longer be asked to freeze itself. Ultrawide screens no longer get a window taller than the screen. The diagnostic console explains itself when Windows Terminal will not let it hide.
-- Process library grew from 485 to 521 entries, with vendors read from the Authenticode signature rather than assumed. Test suite from 229 to 316.
-
-
-## What's New [1.8.5] - `2026-07-21`
-
-### Upgrade Readiness - part compatibility before you buy
-- Type a planned purchase (a CPU, GPU or RAM kit) and get a clear verdict: fits, fits after a BIOS update, or wrong socket with what the swap actually costs you (board, RAM, cooler mount). Fully offline, 188 CPUs and 84 GPUs, 58 chipsets with per-generation support - it knows the traps a spec sheet hides, like a B460 board refusing an 11th-gen chip that shares its exact socket.
-- Live autocomplete: start typing a model and pick it from a list. Entry buttons sit at each part in My PC > Components, and hck_GPT answers the same questions in chat ("will a 5800X3D work on my board?").
-
-### Fan Dashboard - rebuilt
-- Heat-gradient curve that brightens to red as you raise it, dual % and RPM axes, drag-safe points that cannot cross, live fan rings that follow real sensors, and an APPLY rule so the chart draft and the applied plan are two clear states. The hck_GPT [AI] button runs a temperature health check from your learned history and can apply a learned fan profile.
-
-### Monitoring & Learning
-- Voltage learning now covers CPU VCore and GPU core, not just the board rails. Learned-baseline anomalies land in the Events log with context ("82°C in gaming workload, normal 57-71°C"). The Learning Center type and layout were cleaned up and fully localized.
-
-### Performance - the app is faster and leaner
-- My PC used to take about 2 seconds to open. It is now built once and kept alive, so re-entry is 1-17 ms. The real cause was two blocking `wmic` calls on the UI thread; both now read the hardware identity warmed at startup. The sidebar builds its subitems lazily, cutting steady-state window init to roughly 190 ms.
-- One version source (`utils/app_version.py`) drives every title, badge and the build name, guarded by a test. A freeze watchdog and a global error log now leave evidence when something stalls. Per-process CPU is on the whole-machine scale (one busy thread no longer reads "100%" on a 12-thread PC). The process library grew from 373 to 485 definitions.
-
-### Under the hood
-- The 6,533-line hck_GPT response builder is now a facade over eight mixins, guided flows and a response ledger were added (96 intents), and the sidebar was restructured. Test suite grew from 21 in June to 194.
-
-## What's New [1.8.0] - `2026-06-22`
-
-### Patched - `2026-06-28`
-- **Services Manager rebuilt as a real configurator**: one Wyłącz/Włącz per service feeds a single operator drawer at the bottom of the page, and Zatwierdź applies the whole batch at once, no more per-row dialogs or truncated service names. SZCZEGÓŁY expands the queued list inline.
-- **Hardware detection fixed for Windows 11 24H2+** (build ≥ 26100), where `wmic.exe` was removed, My PC → Components now fills in CPU / GPU / RAM / motherboard / disks via a PowerShell CIM fallback.
-- Fixed a Features-page crash, made expanded feature cards widen for readability, scoped Services Manager scrolling to the page, and hardened `sc` / PowerShell output decoding so unusual service names can't crash a reader thread.
-
-### Smart Learning - engines wired in, and they accumulate
-- hck_GPT now answers temperature with the **learned, workload-aware verdict** instead of a fixed 85°C cutoff: 82°C reads *normal* under a gaming load but *critical* at idle. "voltage check" got its own real handler (was silently aliased to the temperature one). The chat handler imported neither learning engine before, months of learning it couldn't reach.
-- The proactive monitor judges CPU temperature against the learned per-workload baseline (z-score), falling back to fixed thresholds until a bucket is trained, so it stops crying wolf during normal gaming. Elevated-but-safe goes out as a 💡 TIP, not an alarm.
-- **Thermal baseline is a real Welford accumulator now**: each pass folds only the newest snapshots into a running per-bucket `{n, mean, M2}`, so learning accumulates for the life of the install and survives 90-day pruning, and a continuous tick in the proactive loop keeps it learning while the app runs.
-- **Learning Center** in Monitoring & Alerts shows live what was learned: per-workload thermal progress + ranges, per-rail voltage SPC baselines, overall %, PSU health score, and a ↻ Rebuild self-check.
-- Voltage rail health now counts **genuine Nelson-rule anomalies** (after GPU-transient suppression + recurrence decay), not the ~1.2% Gaussian tail, a healthy rail no longer reads "critical" once enough samples pile up.
-- hck_GPT volunteers two positive learning notes: a one-time 💡 when a workload reaches full calibration ("I now judge temperature against YOUR normal"), and a 💡 "new normal" when a recurring voltage blip becomes your baseline. Both deduped so they never nag.
-
-### GAMING - In-Game Overlay
-- New **GAMING / In-Game** tile in My PC: a translucent always-on-top HUD that floats over borderless / windowed games without stealing focus. Left/right-click moves it between the four corners.
-- Real HUD table, one row per component (CPU / GPU / RAM / 12V), FPS as a side box, with live values.
-- A form-style configurator: 3 presets, or Create Custom where each field is a ▼ dropdown to pick the metric per row, plus a style panel (size / theme / opacity). Live preview matches the overlay 1:1.
-- **Live FPS** read from RTSS (RivaTuner / MSI Afterburner), no admin, no DLL injection; shows "-" when RTSS isn't running. Per-pixel transparency is on the way.
-- **Game launch greetings**: a one-second corner toast when a known game starts, now bilingual (PL/EN) with random variants across 40+ games (Planet Zoo, Terraria, Minecraft, Helldivers 2, GTA V, Hades…).
-
-### Startup Manager - sees everything
-- Now enumerates Task Scheduler logon/boot tasks and Microsoft Store (UWP) startup apps, not just Run keys + Startup folders. GPU Tweak, ShareX, LinkedIn, MSI Center and others finally appear, each with a reversible enable/disable and a source badge (⏰ Task · ⊞ Store).
-
-### Services Manager - configurator + MANAGER mode
-- Rebuilt as a configurator: per-service **G/E/M** chips assign services to Gaming, Economy or the new custom **MANAGER** mode, plus a guided question strip. All modes share one config, synced live with the Features buttons.
-- New **MANAGER** mode in Features (white chip) with a click-through **ⓘ** that jumps to the Services Manager.
-
-### hck_GPT
-- **Process Suspect Guard** mini-AV: author (Authenticode) verification, typosquat/homoglyph detection (svhost, ciaude…) and masquerade checks, wired into "virus check" and process identity.
-- Natural-language routing overhaul (everyday phrasings hit the right intent) and purple highlighting of hardware names in chat.
-- **Four new data-driven answers:** *"what should I upgrade?"* (the real bottleneck from your own load + temperature history), *"do you spy / what do you collect?"* (honest, local-only, links to Stability Tests), greetings that name your favourite app (*"Fancy CS2 again today?"*), and *"what starts with Windows?"* (your real startup list, links straight to the Manager). Vocabulary now **92 intents**.
-
 ## Earlier releases
 
-Every release from v1.5.7 onward is documented in [CHANGELOG.md](CHANGELOG.md), including v1.8.5 (Upgrade Readiness, Fan Dashboard rebuild), v1.8.0 (Smart Learning, Microsoft Store) and the full v1.7.x line.
+Every release from v1.0.0 is in [CHANGELOG.md](CHANGELOG.md), and the [Versioning](#versioning) table below has one line for each.
 
-
-## Project Structure
-```
-HCK_Labs/PC_Workman_HCK/
-├── core/
-│   ├── monitor.py           # Background-threaded system monitoring
-│   ├── logger.py            # File logging system
-│   ├── analyzer.py          # Data analysis & trends
-│   ├── scheduler.py         # Background scheduler
-│   ├── process_classifier.py # Process categorization (Gaming/Browser/Dev/etc.)
-│   └── process_data_manager.py # Process tracking & statistics
-├── hck_gpt/
-│   ├── chat_handler.py      # Command routing (stats, alerts, insights, etc.)
-│   ├── insights.py          # Local InsightsEngine (habits, anomalies, teasers)
-│   ├── panel.py             # Chat panel UI (gradient banner, ticker, greeting)
-│   └── services_manager.py  # Windows services optimization
-├── hck_stats_engine/
-│   ├── db_manager.py        # WAL-mode SQLite, thread-local connections
-│   ├── aggregator.py        # Minute/hourly/daily/monthly aggregation
-│   ├── process_aggregator.py # Per-process CPU/RAM tracking
-│   ├── query_api.py         # Range queries with auto-granularity
-│   ├── events.py            # Spike/anomaly detection
-│   └── constants.py         # Retention config (7d/90d/forever)
-├── ui/
-│   ├── windows/
-│   │   ├── main_window_expanded.py  # Full dashboard (980x575)
-│   │   └── main_window.py           # Minimal mode
-│   ├── components/
-│   │   ├── charts.py, led_bars.py, yourpc_page.py, ...
-│   └── pages/
-│       ├── monitoring_alerts.py     # Time-Travel Statistics Center
-│       ├── fan_control/             # Fan curves & hardware
-│       ├── startup_manager.py       # Startup programs manager (new)
-│       ├── services_manager.py      # Windows services + TURBO (new)
-│       ├── optimization_services.py # Optimization Center
-│       └── first_setup_drivers.py  # Driver health & checklist
-├── data/
-│   ├── logs/                # CSV logs (raw, hourly, daily)
-│   ├── cache/               # Runtime cache
-│   └── hck_stats.db         # SQLite long-term storage
-├── tests/
-├── CHANGELOG.md
-├── requirements.txt
-├── startup.py
-└── import_core.py
-```
--
 ## Installation
 
 ### Requirements
@@ -523,7 +316,7 @@ python startup.py
 
 ### From .exe
 [Download from Releases](https://github.com/HuckleR2003/PC_Workman_HCK/releases) → Double-click → Done
--
+
 ## Usage
 ### First Launch
 1. Dashboard opens showing real-time metrics
@@ -545,7 +338,7 @@ python startup.py
 - **Red (85%+)** - Critical
 
 Click any process to see more details.
--
+
 ## Security & Verification
 
 PC Workman reads hardware sensors and, when you ask, changes startup entries, services and power plans. You should not have to take that on trust, so every release can be checked independently:
@@ -572,28 +365,38 @@ Full policy: [SECURITY.md](SECURITY.md) · Evidence in one place: [pcworkman.dev
 
 ## Data & Privacy
 
-### What's Collected
-- CPU/GPU/RAM usage (on your device only)
-- Process names (to identify running applications)
-- Temperature readings (from hardware sensors)
-- Network usage (local tracking)
+**Monitoring, history, learning and hck_GPT run 100% on your machine.** One thing leaves it, and it is on by default: an anonymous hardware snapshot, at most once a day. One switch turns it off.
 
-### Anonymous telemetry
-- On by default. Each session sends an anonymous report when it starts, once an hour, and when it closes: a random install id, app version, Windows version, the country from the system locale (never from the IP), hardware models (CPU, GPU, RAM size and speed, disks, motherboard) and how long the app has been open.
-- Never sent: names, file paths, process names, IP addresses or anything you type.
-- Settings > PC Workman > Access to Internet shows the exact data before it is sent and turns it off. Off means no connections at all.
+### What stays on your PC
+- CPU, GPU and RAM load, temperatures, network use per program
+- Process and program names (to tell you what runs and what it is)
+- The history, learned baselines, settings and every hck_GPT conversation
 
-### Where It's Stored
-- **Local only:** `/data/logs/hck_stats.db` (SQLite) + learned baselines in `/data/cache/`
-- **Never personal:** no files, keystrokes, browsing, or content, ever
-- **You control the network:** every outbound connection goes through one gate in Settings; turn it off and the app makes zero connections
-- **You control the data:** delete `/data/` anytime to start fresh
+None of this is sent anywhere. No account, no cloud sync, no external AI API.
 
-### Privacy Assurance
-- All monitoring runs locally on your machine
-- Open source, the code is auditable
-- Network access is optional and off-able in Settings (off = firewall-verifiable zero traffic)
--
+### Anonymous telemetry (on by default)
+- **What:** an install ID (a one-way hash of a random number made on your PC; not your name, account or a serial number), app version, Windows version, the region from the Windows language setting (never from the IP) and hardware models: CPU, GPU, RAM size and speed, drives, motherboard, screens.
+- **When:** at most once a day, shortly after the app starts. No usage, no session length, no report on exit.
+- **Never sent:** your name, user or computer name, file names or paths, the programs you run, IP addresses or anything you type.
+- **Your switch:** Settings > PC Workman > Access to Internet shows the exact snapshot before it is sent and turns it off. Off means no outbound connections at all, which a firewall can confirm.
+- Reports are deleted automatically after 365 days; send your install ID (shown in Settings) to have them deleted sooner. The code: [`core/telemetry.py`](core/telemetry.py), the receiver: [`cloudflare/telemetry-worker.js`](cloudflare/telemetry-worker.js). Full policy: [PRIVACY.md](PRIVACY.md) · [pcworkman.dev/privacy_en](https://pcworkman.dev/privacy_en)
+
+### Where it is stored
+
+PC Workman keeps two separate SQLite databases, plus files:
+
+| What | ZIP version | Microsoft Store version |
+|---|---|---|
+| History of load, temperatures and events (`hck_stats.db`) | `data\logs\` next to the exe | `%LOCALAPPDATA%\PC_Workman_HCK\data\logs\` |
+| What hck_GPT knows about this PC (`user_knowledge.db`) | `%LOCALAPPDATA%\PC_Workman_HCK\` | `%LOCALAPPDATA%\PC_Workman_HCK\` |
+| Learned baselines, receipts, cache | `data\cache\` next to the exe | `%LOCALAPPDATA%\PC_Workman_HCK\data\cache\` |
+| Daily copies of both databases, the change journal | `data\recovery\` next to the exe | `%LOCALAPPDATA%\PC_Workman_HCK\data\recovery\` |
+| Settings | `settings\` next to the exe | `%LOCALAPPDATA%\PC_Workman_HCK\settings\` |
+
+The Store version cannot write next to its own exe (Windows keeps that folder read-only), so everything moves to `%LOCALAPPDATA%`. The knowledge database lives there in both versions.
+
+**Delete everything at once:** Your profile > "Delete my data". It removes both databases, the copies, the learning and the settings at the next start, and can be cancelled until then.
+
 ## Versioning
 
 | Version | Status | Key Features |
@@ -629,7 +432,7 @@ Full policy: [SECURITY.md](SECURITY.md) · Evidence in one place: [pcworkman.dev
 | v2.1 | Planned | See the [roadmap](https://pcworkman.dev/roadmap/) |
 
 **[Full Changelog](./CHANGELOG.md)**
--
+
 ## Contributing
 
 ### For Users
@@ -642,7 +445,7 @@ Full policy: [SECURITY.md](SECURITY.md) · Evidence in one place: [pcworkman.dev
 - Follow existing code style
 - Include tests for new features
 - Update documentation
--
+
 ## System Requirements
 
 **Minimum:**
@@ -660,19 +463,21 @@ Full policy: [SECURITY.md](SECURITY.md) · Evidence in one place: [pcworkman.dev
 **For Gaming Analytics:**
 - NVIDIA/AMD GPU drivers updated
 - DirectX 12 compatible system
--
+
 ## Documentation
 
 - **[GETTING_STARTED.md](./GETTING_STARTED.md)** - Installation & setup guide
 - **[CHANGELOG.md](./CHANGELOG.md)** - Version history & updates
 - **[CONTRIBUTING.md](./CONTRIBUTING.md)** - How to contribute
-- **[docs/TECHNICAL.md](./docs/TECHNICAL.md)** - Architecture deep dive (coming)
--
+- **[ARCHITECTURE.md](./ARCHITECTURE.md)** - How the program is built
+- **[PRIVACY.md](./PRIVACY.md)** - What leaves your PC, and what never does
+- **[SECURITY.md](./SECURITY.md)** - Reporting a vulnerability, verifying a release
+
 ## About
 
-**Marcin Firmuga** | Software Engineer
+**Marcin Firmuga** | Junior developer
 
-Building PC Workman in public, physical work by day, code by night.
+Building PC Workman in public since 2025: evenings after shifts at a convenience store, a welding line and a taxi, and from December 2026 evenings after a full-time job as a junior developer.
 
 - **Website:** [pcworkman.dev](https://pcworkman.dev)
 - **Blog:** [Build-in-public series](https://pcworkman.dev/blog/), Monday / Wednesday / Friday
@@ -682,7 +487,7 @@ Building PC Workman in public, physical work by day, code by night.
 - **Email:** firmuga.marcin.s@gmail.com
 
 Part of **[HCK_Labs](https://github.com/HuckleR2003/HCK_Labs)** initiative.
--
+
 
 ---
 
@@ -703,6 +508,6 @@ Free to use, study, share and change. Anyone who distributes PC Workman or a cha
 Versions up to and including 1.9.2 were released under MIT and stay MIT.
 
 The name and logo "PC Workman" are not covered by the licence: see [TRADEMARKS.md](TRADEMARKS.md). A commercial licence for closed use is available on request through [pcworkman.dev/hire](https://pcworkman.dev/hire/). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
--
+
 
 **Ship what you have. Improve it later.** 💙
