@@ -231,3 +231,6 @@
 @media (max-width: 620px) { .is-js:not(.is-open) .st-a { grid-template-columns: minmax(0, 1fr); align-content: start; padding: 1rem; } .is-js:not(.is-open) .st-img { aspect-ratio: 8 / 5; } }
 @media (prefers-reduced-motion: reduce) { .is-js .st-a { transition: none; } }
 .gm-c:not(.gm-wide) .gm-term { margin-bottom: 1rem; }
+
+/* a small photo next to one timeline entry (2023 to 2025, 24 Dec 2026) */
+.tv-l li.ph { display: flow-root; } .tv-l .tv-ph { float: right; width: 84px; height: 84px; object-fit: cover; border-radius: 12px; margin: .15rem 0 .5rem 1rem; border: 1px solid rgba(255, 255, 255, .18); }
