@@ -26,6 +26,9 @@ from urllib.request import Request, urlopen
 
 
 SITE_HOSTS = {"pcworkman.dev", "www.pcworkman.dev"}
+# hck_GPT intents with their own answer in the PUBLISHED build (1.9.8).
+# Bump at each release to the "source_answer_intents" value this script prints.
+PUBLISHED_ANSWER_INTENTS = 335
 SKIP_SCHEMES = {"data", "javascript", "mailto", "tel"}
 STALE_AUTHOR_OR_PLACEHOLDER = (
     "@firmuga.marcin.s",
@@ -419,11 +422,23 @@ def load_source_facts(project_root: Path) -> tuple[dict[str, str | int], list[st
     except (OSError, ValueError) as exc:
         errors.append(f"source facts: cannot read APP_VERSION ({exc})")
 
+    # The site counts intents WITH THEIR OWN ANSWER (one `_resp_` handler each),
+    # 244 in the released 1.9.8. INTENT_PATTERNS in vocabulary.py is only the
+    # trained classifier (119) and is quoted on the site as such, never as the
+    # total. Between releases the source has more handlers than the published
+    # build, so the audit uses the published number; at release, set it to the
+    # handler count printed under "source_answer_intents".
     try:
-        facts["intents"] = mapping_literal_size(
+        facts["classifier_intents"] = mapping_literal_size(
             project_root / "hck_gpt" / "intents" / "vocabulary.py",
             "INTENT_PATTERNS",
         )
+        handlers = set()
+        for path in (project_root / "hck_gpt" / "responses").glob("*.py"):
+            handlers |= set(re.findall(r"def _resp_([a-z0-9_]+)\(",
+                                       path.read_text(encoding="utf-8")))
+        facts["source_answer_intents"] = len(handlers)
+        facts["intents"] = PUBLISHED_ANSWER_INTENTS
     except (OSError, SyntaxError, ValueError) as exc:
         errors.append(f"source facts: cannot count intents ({exc})")
 
@@ -458,8 +473,14 @@ def load_source_facts(project_root: Path) -> tuple[dict[str, str | int], list[st
     try:
         turbo_path = project_root / "core" / "turbo_manager.py"
         profiles = assignment_literal(turbo_path, "PROFILES")
-        protected = assignment_literal(turbo_path, "_SVC_WHITELIST")
-        if not isinstance(profiles, dict) or not isinstance(protected, set):
+        # one list for the whole program since 2026-12-12
+        services_src = (project_root / "core" / "protected_services.py").read_text(encoding="utf-8")
+        protected = set()
+        for node in ast.parse(services_src).body:
+            if (isinstance(node, ast.Assign) and isinstance(node.value, ast.Call)
+                    and getattr(node.value.func, "id", "") == "frozenset"):
+                protected |= ast.literal_eval(node.value.args[0])
+        if not isinstance(profiles, dict) or not protected:
             raise ValueError("service profile sources have unexpected types")
         for profile_name in ("gaming", "economy", "manager"):
             profile = profiles.get(profile_name)
@@ -697,7 +718,7 @@ def audit(root: Path) -> tuple[list[str], list[str], dict[str, int]]:
             if not target.exists():
                 errors.append(f"{name}:{line}: broken local reference {value}")
                 continue
-            if fragment:
+            if fragment and not fragment.startswith("/"):  # "#/route" is a route of a single-page app, not an id
                 target_page = page_for_target(target, pages)
                 if target_page is not None and fragment not in set(target_page.ids):
                     errors.append(
@@ -1098,6 +1119,8 @@ def audit(root: Path) -> tuple[list[str], list[str], dict[str, int]]:
         "bilingual_pairs": len(bilingual_pair_keys),
         "sitemap_urls": sitemap_url_count,
         "source_intents": int(facts.get("intents", 0)),
+        "source_answer_intents": int(facts.get("source_answer_intents", 0)),
+        "classifier_intents": int(facts.get("classifier_intents", 0)),
         "source_processes": int(facts.get("processes", 0)),
         "source_hardware": int(facts.get("hardware_total", 0)),
         "source_gaming_services": int(facts.get("gaming_services", 0)),

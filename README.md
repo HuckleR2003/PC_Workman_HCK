@@ -466,6 +466,17 @@ The Store version cannot write next to its own exe (Windows keeps that folder re
 - NVIDIA/AMD GPU drivers updated
 - DirectX 12 compatible system
 
+## PC Workman Central
+
+A separate product built on PC Workman, for school computer labs and offices: the hardware health of every PC on one screen, inside your own network. It is a preview today.
+
+- **Demo in your browser:** [pcworkman.dev/central/demo](https://pcworkman.dev/central/demo/), a school with 42 simulated PCs, nothing to install, nothing sent.
+- **Security:** [what leaves the network, and how to check it](https://pcworkman.dev/central/security/). The only outside connection is a licence check once a month, one line, only with the admin's consent.
+- **Features:** [one page each](https://pcworkman.dev/central/features/), with what works in the demo and what is planned.
+- **History:** [two years of PC Workman behind it](https://pcworkman.dev/central/history/).
+
+Central has its own licence. PC Workman itself stays free and open source.
+
 ## Documentation
 
 - **[GETTING_STARTED.md](./GETTING_STARTED.md)** - Installation & setup guide

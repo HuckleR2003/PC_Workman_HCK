@@ -10,7 +10,8 @@ from search_words import EN, PL, SAME, STOP
 
 DOCS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs")
 V = "20261212"
-KIND = {"guides": ("Guide", "Poradnik"), "features": ("Feature", "Funkcja"), "alternatives": ("Comparison", "Porównanie"), "blog": ("Article", "Artykuł"), "page": ("Page", "Strona")}
+KIND = {"guides": ("Guide", "Poradnik"), "features": ("Feature", "Funkcja"), "alternatives": ("Comparison", "Porównanie"), "blog": ("Article", "Artykuł"), "page": ("Page", "Strona"),
+        "central": ("PC Workman Central", "PC Workman Central")}
 SINGLE = {"download": ("download/index.html", "download/index_pl.html"), "security": ("SECURITY_report.html", "SECURITY_report_pl.html"),
           "privacy": ("privacy_en.html", "privacy.html"), "central": ("central/index.html", "central/index_pl.html"),
           "feedback": ("feedback/index.html", "feedback/index_pl.html")}
@@ -70,6 +71,15 @@ def build(lang):
                 if re.search(r'<meta name="robots" content="noindex', t) or one(r'<html[^>]*lang="(\w\w)', t) != lang:
                     continue
                 out.append(entry(f"{d}/{slug}", rel, lang))
+    # the Central section: demo, security, features, history (not the demo app itself, which is noindex)
+    for f in sorted(glob.glob(os.path.join(DOCS, "central", "**", "index*.html"), recursive=True)):
+        rel = os.path.relpath(f, DOCS).replace("\\", "/")
+        if rel.count("/") < 2 or rel.startswith(("central/demo/app/", "central/plan/")):
+            continue
+        t = read(rel)
+        if re.search(r'<meta name="robots" content="noindex', t) or one(r'<html[^>]*lang="(\w\w)', t) != lang:
+            continue
+        out.append(entry("central/" + rel[len("central/"):].rsplit("/", 1)[0], rel, lang))
     for key, pair in SINGLE.items():
         out.append(entry(key, pair[0 if lang == "en" else 1], lang))
     # every process of the list, so "svchost.exe" goes straight to its card

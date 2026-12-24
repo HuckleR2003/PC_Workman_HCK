@@ -1,0 +1,176 @@
+<h2 id="who">Dla kogo</h2>
+<ul>
+    <li><b>Szkolne pracownie komputerowe.</b> Dwadzieścia do czterdziestu komputerów, jeden nauczyciel informatyki i brak czasu, żeby chodzić od stanowiska do stanowiska.</li>
+    <li><b>Małe biura.</b> Dziesięć do pięćdziesięciu komputerów i nikt, czyim zadaniem jest zauważyć, że na jednym zaraz skończy się dysk.</li>
+    <li><b>Kafejki i salony gier.</b> Maszyny pod obciążeniem cały dzień, gdzie zapchany radiator wychodzi jako reklamacja klienta.</li>
+    <li><b>Serwisy komputerowe.</b> Szybki, uczciwy obraz zdrowia każdej maszyny, która przychodzi do naprawy.</li>
+</ul>
+
+<h2 id="sees">Co widzi administrator</h2>
+<p>
+    <b>Kafelek dla każdego komputera</b> z kolorem stanu, nazwą i trzema liczbami: temperatura CPU,
+    pamięć i dysk systemowy. Kliknięcie otwiera pełny PC Workman tej maszyny w trybie odczytu: Mój PC,
+    jego historię i procesy.
+</p>
+<p><b>Ostrzeżenia ludzkim językiem</b>, pisane przez hck_GPT dla administratora, na przykład:</p>
+<div class="ct-msg"><b>PC-14:</b> dysk C: ma 4% wolnego, aktualizacje Windows się nie zmieszczą.</div>
+<div class="ct-msg"><b>PC-07:</b> procesor o 15 °C cieplejszy niż jego własna norma przy tym samym obciążeniu. Sprawdź kurz.</div>
+<div class="ct-msg"><b>PC-22:</b> trzy restarty bez zamknięcia w tydzień.</div>
+<p>
+    Każdy komputer jest oceniany względem <span class="hl">własnej wyuczonej normy</span>, tak jak robi to
+    <a href="/features/deepmonitor/index_pl.html">DeepMonitor</a> na jednym komputerze, więc pracownia
+    różnych maszyn nie tonie w fałszywych alarmach z jednego stałego progu.
+</p>
+<ul>
+    <li><b>Porównania:</b> średnie pracowni, pięć najgorszych komputerów, ten, który grzeje się bardziej niż identyczni bliźniacy, wiek sterowników w całej sali.</li>
+    <li><b>Historia całej pracowni</b> ponad pół roku, z widocznymi godzinami obciążenia (lekcje, zmiany).</li>
+    <li><b>Raport dla dyrekcji albo właściciela:</b> stan sprzętu, co wymienić najpierw, które komputery oddać do serwisu.</li>
+</ul>
+
+<h2 id="not">Czego nigdy nie zbiera</h2>
+<p>
+    Programy do pracowni zwykle patrzą na ludzi: ekrany, strony, to, co pisze uczeń. Tam zaczynają się
+    kłopoty. UODO ukarało szkołę na <b>52 511 zł</b> za monitoring w salach lekcyjnych bez podstawy prawnej
+    i nakazało go wyłączyć w 14 dni
+    (<a href="https://www.prawo.pl/szkoly-i-uczelnie/uodo-szkola-ukarana-za-monitoring-w-salach-lekcyjnych,1557823.html" target="_blank" rel="noopener">Prawo.pl</a>).
+    Central patrzy na sprzęt, nie na ludzi.
+</p>
+<div class="ft-table-wrap">
+    <table>
+        <thead><tr><th>Zbiera</th><th>Nigdy nie zbiera</th></tr></thead>
+        <tbody>
+            <tr><td>Temperatury, obciążenie, zegary</td><td class="n">Ekranów i zrzutów ekranu</td></tr>
+            <tr><td>Dyski: wolne miejsce, kondycja</td><td class="n">Naciśnięć klawiszy</td></tr>
+            <tr><td>Sterowniki i ich wiek</td><td class="n">Stron WWW i historii przeglądania</td></tr>
+            <tr><td>Programy jako nazwy, ze średnim zużyciem</td><td class="n">Treści dokumentów i nazw plików</td></tr>
+            <tr><td>Awarie i nieoczekiwane restarty</td><td class="n">Nazw użytkowników Windows</td></tr>
+        </tbody>
+    </table>
+</div>
+<ul>
+    <li><b>Tryb szkolny:</b> programy są pokazane w grupach (przeglądarki, gry, biuro) zamiast pełnej listy, więc z danych nie da się odczytać, co robił jeden uczeń.</li>
+    <li><b>Widoczny agent:</b> każdy komputer mówi, że należy do pracowni zarządzanej przez PC Workman Central. Nie ma trybu ukrytego.</li>
+    <li><b>Pakiet dla dyrektora i inspektora ochrony danych:</b> lista zbieranych danych, wzór klauzuli informacyjnej dla uczniów, rodziców i pracowników, szablon oceny skutków (art. 35 RODO) i domyślny okres przechowywania, który można skrócić.</li>
+</ul>
+
+<h2 id="how">Jak działa</h2>
+<ol class="ct-steps">
+    <li><b>Agent</b> to PC Workman działający bez okna na każdym komputerze. Zbiera lokalnie przez cały czas, uczy się normy tej maszyny i trzyma jej historię, nawet gdy Central jest wyłączony.</li>
+    <li><b>Central</b> działa na komputerze administratora i tylko czyta z agentów.</li>
+    <li><b>Parowanie kodem</b>, jak Bluetooth: kod na agencie, wpisany w Centralu. Połączenie jest szyfrowane kluczem z parowania, więc nikt inny w sieci nie przeczyta cudzego komputera.</li>
+    <li><b>Tylko sieć lokalna</b> w wersji 1, albo Twoja zabezpieczona sieć dla miejsc na odległość. Żadna chmura nie przechowuje danych i nie wychodzą one z budynku. Jedyne konto to licencja w Centralu, sprawdzana raz w miesiącu i tylko za zgodą admina. <a href="/central/security/licence-check/index_pl.html">Co wysyła sprawdzenie licencji</a>.</li>
+    <li><b>Wersja 1 tylko do podglądu.</b> Bez zdalnego zamykania procesów, restartów i instalacji: zdalna akcja na czterdziestu komputerach to największe ryzyko dla pracowni. Zdalne akcje mogą przyjść później, za uprawnieniami i z dziennikiem.</li>
+    <li><b>Cicha instalacja dla administratora:</b> instalator z parametrami (cicha instalacja, kod parowania), żeby czterdzieści komputerów nie oznaczało dnia klikania.</li>
+</ol>
+
+<h2 id="why">Dlaczego warto</h2>
+<p>
+    W pracowni o zepsutym komputerze dowiadujesz się na lekcji: uczeń podnosi rękę, bo jego stanowisko
+    się wiesza, a dysk jest pełny od tygodnia. W biurze dzieje się to samo, tylko ręka podnosi się
+    w poniedziałek o ósmej. Każdy z tych komputerów wiedział o problemie wcześniej. Nikt go nie zapytał.
+</p>
+<ul>
+    <li><b>Luka na rynku.</b> Programy do pracowni patrzą na ludzi (ekrany, strony, blokady). Narzędzia do zdalnego zarządzania patrzą na łatki i skrypty, są w chmurze i są pisane dla działów IT. Nikt nie mówi zwykłym językiem, który komputer w sali zaraz zawiedzie i dlaczego.</li>
+    <li><b>Fundament już działa.</b> PC Workman na jednym komputerze zbiera w tle, uczy się normy przy każdym obciążeniu, trzyma historię i tłumaczy odczyty przez hck_GPT. Central to ta sama praca na każdym stanowisku plus to, czego jeden komputer nie umie: porównanie z bliźniakami.</li>
+    <li><b>Bliźniacy to przewaga, której nie ma pojedynczy PC.</b> W pracowni stoi zwykle dwadzieścia identycznych komputerów. Jeśli jeden z nich grzeje się o 12 °C bardziej niż pozostałe przy tej samej lekcji, to nie jest „gorący dzień”, tylko kurz albo zaschnięta pasta. Taki sygnał jest prawie pewny i nie potrzebuje stałego progu.</li>
+    <li><b>Prywatność jako argument, nie przeszkoda.</b> Szkoły boją się monitoringu, bo monitoring zwykle patrzy na ludzi. Central od pierwszego dnia patrzy tylko na sprzęt, więc dyrektor może go wdrożyć bez strachu przed kolejną decyzją UODO.</li>
+</ul>
+
+<h2 id="already">Co już istnieje w PC Workman</h2>
+<p>Central nie zaczyna od zera. Każdy kafelek pracowni to funkcja, która dziś działa na jednym komputerze:</p>
+<div class="ft-table-wrap">
+    <table>
+        <thead><tr><th>W Centralu</th><th>Dziś w PC Workman</th></tr></thead>
+        <tbody>
+            <tr><td>Ocena względem normy każdego komputera</td><td><a href="/features/deepmonitor/index_pl.html">DeepMonitor</a> i <a href="/features/learning/index_pl.html">Monitoring &amp; Learning</a>: norma wyuczona dla każdego obciążenia, fałszywe czujniki odrzucone</td></tr>
+            <tr><td>Historia sali ponad pół roku</td><td><a href="/features/time-travel/index_pl.html">Activity Memory</a>: historia jednego komputera z wykresami</td></tr>
+            <tr><td>Ostrzeżenia zwykłym językiem</td><td><a href="/features/hck-gpt/index_pl.html">hck_GPT</a>: lokalny asystent, który tłumaczy odczyty</td></tr>
+            <tr><td>Wiek sterowników w całej sali</td><td><a href="/features/drivers/index_pl.html">Konfiguracja i sterowniki</a>: wiek oceniany według klasy urządzenia</td></tr>
+            <tr><td>Pełny dysk, zanim zablokuje aktualizacje</td><td><a href="/features/cleanup/index_pl.html">Oczyszczanie</a>: historia wolnego miejsca z prognozą</td></tr>
+            <tr><td>Raport dla dyrekcji</td><td><a href="/features/health-report/index_pl.html">Raport zdrowia</a>: stan jednego komputera na jednej stronie</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="first">Najpierw stabilność</h2>
+<p>
+    Agent zainstalowany na czterdziestu komputerach, który raz w tygodniu zamrozi system, to czterdzieści
+    zgłoszeń w tydzień i koniec zaufania szkoły. Dlatego stabilność jest fundamentem Centrala, a nie osobnym
+    tematem. Zanim agent trafi na pierwszy komputer w sali, PC Workman przechodzi audyt:
+</p>
+<ul>
+    <li>żadne zapytanie do systemu (karta graficzna, WMI, czujniki) nie idzie na wątku interfejsu i każde ma limit czasu;</li>
+    <li>nic, co zatrzymuje albo zamyka procesy, nie działa w agencie wersji 1;</li>
+    <li>agent ma budżet: cel to poniżej 1% procesora i kilkudziesięciu MB pamięci, mierzony na najsłabszym komputerze w sali, nie na najmocniejszym;</li>
+    <li>błąd w agencie kończy się wpisem w dzienniku i ponownym startem agenta, nigdy oknem przed uczniem.</li>
+</ul>
+
+<h2 id="plan">Plan, etap po etapie</h2>
+<p>Każdy etap kończy się czymś, co działa i co można pokazać. Skala rośnie w czterech etapach, <b>10, 20, 40 i 60 komputerów</b> na jednej maszynie admina, każdy dopiero po siedmiodniowym teście poprzedniego. <a href="/central/plan/index_pl.html#scale">Etapy i ich kryteria &rarr;</a></p>
+<ol class="ct-steps">
+    <li><b>Stabilność PC Workman.</b> Audyt zamrażania, limity czasu, konsola tylko wtedy, gdy coś nie gra, i obsługa wielu rozdzielczości. To samo, czego wymaga każdy komputer w sali.</li>
+    <li><b>Agent bez okna.</b> PC Workman działający jako cichy agent: zbiera, uczy się, trzyma historię, wystawia tylko odczyt. Parowanie kodem i szyfrowanie.</li>
+    <li><b>Widok sali.</b> Kafelki z kolorem stanu, klik w kafelek otwiera PC Workman tego komputera w trybie odczytu, ostrzeżenia hck_GPT dla administratora.</li>
+    <li><b>Porównania i historia.</b> Średnie sali, pięć najgorszych, komputer odstający od bliźniaków, historia ponad pół roku z godzinami lekcji.</li>
+    <li><b>Raport i pilotaż.</b> Raport dla dyrekcji, pakiet RODO, pierwsza pracownia szkolna i pierwsze biuro. Dopiero po pilotażu cena.</li>
+    <li><b>Później, za uprawnieniami.</b> Zdalne akcje z dziennikiem (kto, co, kiedy, z cofnięciem), wiele sal i budynków, eksport do systemów inwentaryzacji.</li>
+</ol>
+
+<h2 id="rules">Zasady techniczne, zapisane z góry</h2>
+<p>Rzeczy, które łatwo pominąć na początku, a potem kosztują najwięcej:</p>
+<ul>
+    <li><b>Agent łączy się sam do Centrala.</b> Komputery uczniów nie nasłuchują na żadnym porcie. Jedna reguła zapory na komputerze administratora zamiast czterdziestu, i nic do zaatakowania na stanowiskach.</li>
+    <li><b>Agent działa bez Centrala.</b> Gdy komputer administratora jest wyłączony albo sieć leży, agent dalej zbiera i po powrocie nadrabia historię. Dziury w wykresie nie wolno brać za awarię.</li>
+    <li><b>Plan sali zamiast listy nazw.</b> Kafelki ułożone tak jak stanowiska w sali (rząd, miejsce), a nie jako DESKTOP-7F3K2. Nauczyciel szuka „trzeciego w drugim rzędzie”, nie nazwy z Windowsa.</li>
+    <li><b>Historia, która się mieści.</b> Próbki co minutę przez 7 dni, potem średnie godzinowe. Szacunek dla 40 komputerów i pół roku: rząd 100-150 MB, czyli tyle, ile zniesie każdy komputer administratora.</li>
+    <li><b>Jeden zegar.</b> Komputery w pracowniach mają rozjechane zegary. Central koryguje znaczniki czasu agentów, inaczej porównanie „w tej samej lekcji” kłamie.</li>
+    <li><b>Wersje agentów.</b> Central czyta agentów co najmniej jedną wersję starszych, a aktualizacja idzie etapami: najpierw jeden komputer, potem reszta sali.</li>
+    <li><b>Wdrożenie jak w szkole.</b> Podpisany instalator z parametrami (cicha instalacja, kod parowania), do rozesłania przez zasady grupy albo Intune. Szkoły blokują niepodpisane programy, i słusznie.</li>
+    <li><b>Role.</b> Nauczyciel widzi swoją salę, dyrektor raport, administrator paruje komputery i ustawia okres przechowywania. Wszystkie role w wersji 1 tylko czytają.</li>
+    <li><b>Dziennik dostępu.</b> Central zapisuje, kto i kiedy oglądał który komputer. Przy danych o sprzęcie to formalność, ale inspektor ochrony danych zapyta o to pierwszy.</li>
+    <li><b>Cisza przy uczniu.</b> Agent nie pokazuje dymków ani okien na stanowisku i nie robi ciężkich rzeczy w czasie lekcji. Uczeń widzi tylko informację, że komputer należy do pracowni z Centralem.</li>
+    <li><b>Inwentarz przy okazji.</b> Model, procesor, pamięć, dysk i wiek każdego stanowiska w jednej tabeli. Szkoły robią to dziś w arkuszu, ręcznie, raz w roku.</li>
+    <li><b>Energia.</b> Pomysł do sprawdzenia w pilotażu: ile godzin komputery pracują poza lekcjami i ile to kosztuje prądu. To argument, który dyrektor rozumie od razu, bo dotyczy budżetu.</li>
+</ul>
+
+<h2 id="risks">Ryzyka, o których pamiętamy</h2>
+<ul>
+    <li><b>Prywatność.</b> Jeden zrzut ekranu ucznia w danych i produkt nie ma prawa istnieć w szkole. Lista „nigdy nie zbiera” jest zasadą, nie ustawieniem.</li>
+    <li><b>Zdalne akcje.</b> Restart czterdziestu komputerów w środku sprawdzianu to szkoda, której nie cofnie żadne UNDO. Dlatego wersja 1 tylko patrzy.</li>
+    <li><b>Zakres.</b> Central buduje jedna osoba. Wersja 1 ma być mała i pewna: widok sali, porównania, raport. Reszta czeka na pilotaż.</li>
+    <li><b>Darmowa konkurencja.</b> Veyon jest darmowy i otwarty. Central nie konkuruje z nim o prowadzenie lekcji, tylko robi to, czego Veyon nie robi wcale, i może działać obok niego.</li>
+</ul>
+
+<h2 id="compare">Central, Veyon, NetSupport School, NinjaOne</h2>
+<div class="ft-table-wrap">
+    <table>
+        <thead>
+            <tr><th></th><th>PC Workman Central</th><th>Veyon</th><th>NetSupport School</th><th>NinjaOne (RMM)</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>Główne zadanie</td><td>Zdrowie sprzętu</td><td>Ekrany i prowadzenie lekcji</td><td>Ekrany i prowadzenie lekcji</td><td>Łatki, skrypty, zdalny pulpit</td></tr>
+            <tr><td>Temperatury względem normy każdego komputera</td><td class="y">Tak</td><td class="n">Nie</td><td class="n">Nie</td><td class="p">Podstawowe alerty sprzętowe</td></tr>
+            <tr><td>Wyjaśnia ludzkim językiem</td><td class="y">Tak, hck_GPT</td><td class="n">Nie</td><td class="n">Nie</td><td class="n">Nie</td></tr>
+            <tr><td>Podgląda ekrany</td><td class="y">Nigdy</td><td class="n">Tak</td><td class="n">Tak</td><td class="n">Zdalny pulpit</td></tr>
+            <tr><td>Konto w chmurze</td><td class="y">Niepotrzebne</td><td class="y">Niepotrzebne</td><td class="p">Zależy od wersji</td><td class="n">Chmura</td></tr>
+            <tr><td>Cena</td><td class="p">Pilotaż za darmo, potem za pracownię</td><td class="y">Za darmo, otwarty kod</td><td class="p">Płatny</td><td class="p">Od około 1,50 USD za komputer miesięcznie</td></tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    <b>Uczciwie:</b> Veyon i NetSupport School prowadzą lekcję: pokazują i blokują ekrany, czego Central nigdy
+    nie będzie robił. NinjaOne i inne narzędzia do zdalnego zarządzania łatają i naprawiają maszyny zdalnie.
+    Central robi jedno, co one pomijają: mówi, zanim lekcja się posypie, który komputer zaraz zawiedzie
+    i dlaczego. Wiele szkół będzie używać Centrala obok programu do prowadzenia lekcji, a nie zamiast niego.
+</p>
+
+<h2 id="pilot">Dołącz do pilotażu</h2>
+<p>
+    Szukam jednej pracowni szkolnej i jednego małego biura, z którymi uruchomię pierwszą wersję. Napisz,
+    ile masz komputerów i jakie to miejsce. Dane uczniów ani pracowników nie są potrzebne.
+</p>
+<div class="ft-open">
+    <a class="btn" href="mailto:firmuga.marcin.s@gmail.com?subject=PC%20Workman%20Central%20-%20pilota%C5%BC">Napisz, żeby dołączyć</a>
+    <a class="btn ghost" href="/download/">Wypróbuj PC Workman na jednym komputerze</a>
+    <span class="path">Central jest zbudowany na PC Workman: czego uczy się na jednym komputerze, uczy się na każdym w pracowni.</span>
+</div>

@@ -25,6 +25,8 @@ HCK_HOME = {"en": "/index_en.html", "pl": "/"}
 
 SKIP_DIRS = ("backup", "1.5.0_official_annouce_screens", "kierowca", "hire")
 SKIP_FILES = ("google9bc8246e2e876106.html",)
+# The Central demo app is the program itself (noindex, its own header): only its landing pages get ours.
+SKIP_PREFIXES = ("central/demo/app/",)
 
 # Guides about making the game. They wear the Scaling Laws header, not the PC Workman one.
 GAME_GUIDES = {
@@ -51,7 +53,9 @@ URL = {
     "security": {"en": "/SECURITY_report.html", "pl": "/SECURITY_report_pl.html"},
     "privacy": {"en": "/privacy_en.html", "pl": "/privacy.html"},
     "trust": p("/trust/"), "download": p("/download/"), "alternatives": p("/alternatives/"),
-    "central": p("/central/"), "central-plan": p("/central/plan/"),
+    "central": p("/central/"), "central-plan": p("/central/plan/"), "central-demo": p("/central/demo/"),
+    "central-sec": p("/central/security/"), "central-hist": p("/central/history/"), "central-feat": p("/central/features/"),
+    "central-app": {"en": "/central/demo/app/?lang=en", "pl": "/central/demo/app/?lang=pl"},
     "me": {"en": "/blog/profile.html", "pl": "/blog/profile_pl.html"}, "cv": p("/cv/"),
     "hck": p("/hck-labs/"), "sl": p("/hck-labs/scaling-laws/"),
     "sl-dev": p("/hck-labs/scaling-laws/development/"), "sl-road": p("/hck-labs/scaling-laws/roadmap/"),
@@ -80,6 +84,7 @@ T = {
                pcw2="Free Windows monitor", cen2="For offices, in the works", sl2="AI lab tycoon game",
                game="The game", how="How it works", devlog="Devlog", media="Media", feedback="Feedback", source="Source code",
                play="Play now", play2="free build 0.8.0", projects="Projects", about="About", cv="CV",
+               demo="Try the demo", demo2="in your browser",
                story="My story", story2="from a taxi to IT"),
     "pl": dict(nav="Nawigacja główna", apps="Projekty HCK Labs", ctx="W tym dziale", open="Otwórz menu",
                close="Zamknij menu", lang="Język", home="HCK Labs / PC Workman, strona główna", hck="HCK Labs, strona główna",
@@ -88,6 +93,7 @@ T = {
                pcw2="Darmowy monitor Windows", cen2="Dla firm, w budowie", sl2="Gra o laboratorium AI",
                game="O grze", how="Jak to działa", devlog="Devlog", media="Media", feedback="Opinie", source="Kod źródłowy",
                play="Zagraj", play2="darmowa wersja 0.8.0", projects="Projekty", about="O HCK Labs", cv="CV",
+               demo="Wypróbuj demo", demo2="w przeglądarce",
                story="Moja historia", story2="z taksówki do IT"),
 }
 
@@ -149,7 +155,9 @@ CTX = {
                  ("Privacy policy", "Polityka prywatności", URL["privacy"], ""), ("Works fully offline", "Pełny offline", g("pc-workman-fully-offline"), ""),
                  ("Verify an app yourself", "Sprawdź program sam", g("verify-a-windows-app-before-you-run-it"), ""),
                  ("What every button does", "Co robi każdy przycisk", g("what-every-button-does"), "")],
-    "central": [("Overview", "Przegląd", URL["central"], ""), ("The plan", "Plan", URL["central-plan"], ""),
+    "central": [("Overview", "Przegląd", URL["central"], ""), ("Demo", "Demo", URL["central-demo"], ""),
+                ("Features", "Funkcje", URL["central-feat"], ""), ("Security", "Bezpieczeństwo", URL["central-sec"], ""),
+                ("History", "Historia", URL["central-hist"], ""), ("The plan", "Plan", URL["central-plan"], ""),
                 ("Monitoring without spying", "Monitoring bez szpiegowania", g("monitor-school-office-pcs-without-spying"), "")],
     "about": [("Who I am", "Kim jestem", URL["me"], ""), ("From a taxi to my first contract", "Z taksówki do umowy", URL["taxi"], ""),
               ("Fourteen months", "Czternaście miesięcy", URL["fourteen"], ""), ("CV", "CV", URL["cv"], "")],
@@ -273,6 +281,8 @@ def header(path, lang, langs):
                  pair(("me", u["me"], t["me"]), ("hck", u["hck"], "HCK Labs")),
                  pair(("alternatives", u["alternatives"], t["compare"]), ("trust", u["trust"], t["trust"]), extra=True)]
         cta = (u["download"], ICON["dl"], t["dl"], t["dl2"], active == "download")
+        if product == "central":
+            cta = (u["central-app"], ICON["play"], t["demo"], t["demo2"], False)
     elif product == "sl":
         pairs = [pair(("sl", u["sl"], t["game"]), ("sl-road", u["sl-road"], t["roadmap"])),
                  pair(("sl-dev", u["sl-dev"], t["how"]), ("sl-log", u["sl-log"], t["devlog"])),
@@ -355,7 +365,7 @@ def find_langs(text, path):
 
 
 def exists(href):
-    h = href.split("#")[0]
+    h = href.split("#")[0].split("?")[0]
     if not h or h.startswith("http"):
         return True
     h = h.lstrip("/")
@@ -402,8 +412,9 @@ def pages():
     for d, dirs, files in os.walk(DOCS):
         dirs[:] = sorted(x for x in dirs if x not in SKIP_DIRS)
         for name in sorted(files):
-            if name.endswith(".html") and name not in SKIP_FILES:
-                yield os.path.relpath(os.path.join(d, name), DOCS).replace("\\", "/")
+            rel = os.path.relpath(os.path.join(d, name), DOCS).replace("\\", "/")
+            if name.endswith(".html") and name not in SKIP_FILES and not rel.startswith(SKIP_PREFIXES):
+                yield rel
 
 
 def main(argv):

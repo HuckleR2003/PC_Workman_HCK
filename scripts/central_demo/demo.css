@@ -1,0 +1,15 @@
+/* PC Workman Central demo: the loading screen while Python starts in the browser. */
+#demoLoad { position: fixed; inset: 0; z-index: 1100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  background: #090a0f; color: #e9eaf2; font: 500 15px/1.45 system-ui, "Segoe UI", sans-serif; text-align: center; padding: 24px; transition: opacity .35s; }
+#demoLoad h1 { font-size: 18px; font-weight: 700; letter-spacing: .2px; margin: 0; }
+#demoLoad span { max-width: 34rem; color: #c9cbe0; }
+#demoLoad small { color: #8b8fa8; font-size: 12.5px; max-width: 30rem; margin-top: 10px; }
+#demoLoad .bar { display: block; width: 220px; height: 4px; border-radius: 4px; background: #1d1f2b; overflow: hidden; position: relative; }
+#demoLoad .bar::after { content: ""; position: absolute; inset: 0; width: 40%; background: #e5484d; border-radius: 4px; animation: demoBar 1.25s ease-in-out infinite; }
+#demoLoad.err .bar { display: none; }
+#demoLoad.err span { color: #ffb4b4; }
+#demoLoad button, #demoLoad a { font: inherit; color: #fff; background: #23253a; border: 1px solid #3a3d57; border-radius: 8px; padding: 6px 14px; text-decoration: none; cursor: pointer; }
+#demoLoad.gone { opacity: 0; pointer-events: none; }
+/* Central's own splash leaves after 4 s; while Python loads, our screen stays on top of it. */
+@keyframes demoBar { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) { #demoLoad .bar::after { animation: none; width: 100%; opacity: .5; } }
