@@ -578,6 +578,9 @@ Marcin Firmuga (Marcin "HCK" Firmuga), Radom, Poland. Junior developer on a cont
 employment since 1 December 2026, his first job in IT. He built PC Workman (from June 2025)
 and Scaling Laws (from 2 August 2026) in public, in the evenings, after warehouse shifts in
 the Netherlands, odd jobs and ten to twelve hour taxi shifts in Radom, and both continue.
+From 2023 to 2025, before PC Workman, he served over two years as a soldier of the Polish
+Territorial Defence Forces (Wojska Obrony Terytorialnej, WOT), for most of that time his main
+daily path.
 As of 2 December 2026 PC Workman had 2,711 downloads (GitHub 919, SourceForge 1,392,
 Microsoft Store 400) in 61 countries.
 

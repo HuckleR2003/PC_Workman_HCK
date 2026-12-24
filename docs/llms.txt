@@ -1033,6 +1033,12 @@ his first job in IT (the employer is not named publicly, by his choice). Creator
 maintainer of PC Workman and of HCK Labs, the label the work is published under; both
 projects continue in the evenings.
 
+From 2023 to 2025 he served over two years as a soldier of the Polish Territorial Defence
+Forces (Wojska Obrony Terytorialnej, WOT), for most of that time his main daily path: night
+guard duty, crisis support for local communities such as drinking water handed out to
+residents during a water supply crisis, and over 120 days on duty at the unit's duty post.
+He describes that service with pride.
+
 Author hub with photos, the full dated timeline, writing and contact:
 https://pcworkman.dev/blog/profile.html (Polish: https://pcworkman.dev/blog/profile_pl.html)
 
@@ -1042,7 +1048,9 @@ Before PC Workman, as he tells it in "From a taxi to my first developer contract
 - 2022: a two month IT support internship in Radom while still at school.
 - 30 November 2022, his last school year: ChatGPT comes out. He concludes AI has already
   replaced him, and calls that conclusion a trap that cost him almost three years.
-- 2023 to 2025: almost three years without direction after school.
+- 2023 to 2025: almost three years switched off as a creator after school: no YouTube, no
+  building in public, afraid of looking stupid. Not switched off as a person: in the same
+  years he served over two years in the Territorial Defence Forces (WOT), which he is proud of.
 - Early 2025: HuckHub, a shop that never launched, which taught him that cheap marketing
   was not for him: https://pcworkman.dev/blog/before-the-app/
 
