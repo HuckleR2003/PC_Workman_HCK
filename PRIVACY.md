@@ -14,7 +14,6 @@ That page is the only authoritative version. This file is a short summary so the
 - **Where it goes:** a private Cloudflare Worker and storage that only the developer can access. No IP address or request headers are stored, and each report is deleted automatically after 365 days. Results are used only as totals.
 - **Deletion:** send your `install_id` (shown in Settings) and every report tied to it will be deleted.
 - **What PC Workman changes on your PC** (startup entries, services, power plans, cleanup) happens only after you choose it, and is never reported anywhere. Details are on the policy page.
-- **The activity log** (from v2.1.0) stays on your PC. It records what each feature did on its own (an app paused and woken, a service stopped, a cleanup), with program names only: no folders, no user or computer name. Nothing from it goes to telemetry or anywhere else. It keeps 90 days and at most 4 MB, and "Delete my data" removes it. An export to a text file happens only when you click it.
 
 ## Check it yourself
 
