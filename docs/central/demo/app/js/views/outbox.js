@@ -1,0 +1,70 @@
+// Outbox: what Central would send (support messages, e-mail notifications, reports), with a
+// delivery status that moves on its own. Simulated: nothing leaves this computer.
+import { t } from "../i18n.js";
+import { api, store } from "../store.js";
+import { esc, setActions, shell, updateBadges } from "../shell.js";
+import { help } from "../help.js";
+import { replace } from "../nav.js";
+import { when } from "../when.js";
+
+const STATES = ["all", "queued", "sending", "delivered", "failed", "held"];
+
+export function outboxView(params) {
+  const f = STATES.includes(params.get("f")) ? params.get("f") : "all";
+  const open = params.get("m") || "";
+  const content = shell("outbox", t("outboxTitle"), t("outboxTitle"));
+  setActions(`<span class="ro-chip">${t("simulated")}</span> ${help("outbox")}`, [
+    { id: "obTest", label: t("obTestBtn"), run: () => {
+      const el = document.getElementById("obTo"), box = el.closest(".card");
+      el.scrollIntoView({ block: "center", behavior: "smooth" }); el.focus();
+      box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash");
+    } },
+    { id: "obClear", label: t("obClear"), kind: "ghost", run: async () => { if (confirm(t("obClearAsk"))) { await api("/api/outbox/clear", {}); draw(); } } },
+  ]);
+  content.innerHTML = `<div class="outbox">
+    <div class="card ob-safe"><b>${t("obSafeT")}</b><p class="mini">${t("obSafe")}</p></div>
+    <div class="ob-grid"><div class="card"><div class="card-h"><h2>${t("obList")}</h2><span class="sub" id="obCount"></span></div>
+      <div class="ob-filter" role="group" aria-label="${t("obFilter")}">${STATES.map((s) => `<button class="chip ${f === s ? "on" : ""}" data-f="${s}">${t("ob_" + s)} <span data-n="${s}"></span></button>`).join("")}</div>
+      <div id="obRows" class="ob-rows"></div></div>
+    <div class="card"><div class="card-h"><h2>${t("obSendT")}</h2></div>
+      <form class="pad ob-send" id="obForm"><label>${t("obTo")}<input id="obTo" type="email" placeholder="admin@school.example" autocomplete="off"></label>
+        <label>${t("obWhat")}<select id="obKind"><option value="test">${t("obK_test")}</option><option value="mgmt">${t("obK_mgmt")}</option><option value="report">${t("obK_report")}</option></select></label>
+        <button class="btn primary" type="submit">${t("obSendBtn")}</button><div class="err" id="obErr" aria-live="polite"></div>
+        <p class="mini">${t("obTry")}</p></form>
+      <div class="card-h"><h2>${t("obRules")}</h2></div><ul class="ob-rules mini">${["r1", "r2", "r3", "r4"].map((k) => `<li>${t("obRule_" + k)}</li>`).join("")}</ul></div></div></div>`;
+  let alive = true, last = null;
+  async function draw() {
+    const r = await api("/api/outbox");
+    if (!alive || !r.ok) return;
+    last = r.data;
+    const c = r.data.count;
+    store.outboxAttention = c.failed + c.held;
+    updateBadges();
+    document.getElementById("obCount").textContent = t("obCountT", { n: r.data.items.length });
+    STATES.forEach((s) => { const el = document.querySelector(`[data-n="${s}"]`); if (el) el.textContent = s === "all" ? r.data.items.length : c[s] || ""; });
+    const rows = r.data.items.filter((i) => f === "all" || i.status === f);
+    document.getElementById("obRows").innerHTML = rows.length ? rows.map((i) => `
+      <details class="ob-it st-${i.status}" ${i.id === open ? "open" : ""} data-m="${i.id}"><summary>
+        <span class="ob-st ${i.status}">${t("ob_" + i.status)}</span><b>${esc(i.meta ? `${i.meta.pc}: ${t("pn_" + i.meta.code)}` : i.subject)}</b>
+        <span class="mini">${t("obK_" + i.kind)} · ${i.to.map((x) => esc(x === "support" ? t("obSupport") : x)).join(", ")} · ${when(i.created)}</span></summary>
+        <div class="ob-body">${i.summary ? `<p>${esc(i.summary)}</p>` : ""}
+          <ol class="ob-steps">${i.steps.map((s) => `<li class="${s.step}"><b>${t("ob_" + s.step)}</b> <span class="mini">${new Date(s.at * 1000).toLocaleTimeString()}</span></li>`).join("")}</ol>
+          ${i.reason ? `<p class="ob-why">${t("obWhy_" + i.reason)}</p>` : ""}
+          <p class="mini">${t("obSize", { kb: i.size_kb })}${i.tries.length > 1 ? " · " + t("obTries", { n: i.tries.length }) : ""}</p>
+          ${i.status === "failed" && i.reason === "refused" ? `<button class="btn sm" data-retry="${i.id}">${t("obRetry")}</button>` : ""}</div></details>`).join("")
+      : `<p class="empty pad">${f === "all" ? t("obEmpty") : t("obEmptyF")}</p>`;
+    document.querySelectorAll("[data-retry]").forEach((b) => (b.onclick = async () => { await api("/api/outbox/retry", { id: b.dataset.retry }); draw(); }));
+  }
+  document.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => replace(`#/outbox${b.dataset.f === "all" ? "" : "?f=" + b.dataset.f}`)));
+  document.getElementById("obForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const to = document.getElementById("obTo").value.trim(), kind = document.getElementById("obKind").value, err = document.getElementById("obErr");
+    if (!to) { err.textContent = t("obNeedTo"); return; }
+    const r = await api("/api/outbox/send", { kind, to: [to], subject: t("obSubj_" + kind), summary: t("obSum_" + kind) });
+    err.textContent = r.ok ? "" : t("obErr_" + (r.data.error || "x"));
+    if (r.ok) { document.getElementById("obTo").value = ""; draw(); }
+  };
+  draw();
+  const timer = setInterval(() => { if (last && last.items.some((i) => i.status === "queued" || i.status === "sending")) draw(); }, 1000);
+  return () => { alive = false; clearInterval(timer); };
+}

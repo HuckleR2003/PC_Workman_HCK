@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC Workman Central Demo (simulated data)</title>
+<link rel="icon" href="assets/logo_small.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<style>
+  /* Splash: on screen only while the page starts. It leaves the moment the first page is drawn,
+     so it never makes the start longer; if a script fails it still leaves after 4 s. */
+  #splash { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    background: #090a0f; color: #e9eaf2; font: 600 15px/1.2 system-ui, sans-serif; letter-spacing: .3px; pointer-events: none;
+    animation: splashGone .2s 4s forwards; }
+  #splash img { width: 112px; height: 112px; }
+  #splash span { opacity: .75; }
+  .ready #splash { opacity: 0; transition: opacity .18s; }
+  @keyframes splashGone { to { opacity: 0; visibility: hidden; } }
+</style>
+<link rel="stylesheet" href="assets/central.css">
+<link rel="stylesheet" href="assets/app.css">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="PC Workman Central demo running in your browser on simulated data.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="stylesheet" href="demo.css?v=58540883d0">
+<script src="demo-bridge.js?v=58540883d0"></script>
+</head>
+<body>
+<div id="splash" aria-hidden="true"><img src="assets/splash.svg" alt=""><span>PC Workman Central</span></div>
+<div id="demoLoad" role="status" aria-live="polite" data-nosnippet>
+  <img src="assets/logo.svg" alt="" width="96" height="96">
+  <h1>PC Workman Central &middot; Demo</h1>
+  <span data-line>Loading</span>
+  <i class="bar" aria-hidden="true"></i>
+  <div data-actions hidden><button type="button" data-retry>Try again</button> <a data-back href="/central/demo/">Back</a></div>
+  <small>Demo: simulated data. Everything runs in this tab, nothing is sent anywhere.</small>
+</div>
+<div id="app"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

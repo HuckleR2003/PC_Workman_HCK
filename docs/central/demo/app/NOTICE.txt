@@ -1,0 +1,30 @@
+PC Workman Central demo on pcworkman.dev
+
+PC Workman Central (pcw_central, interface and Python code): Copyright Marcin Firmuga, HCK_Labs.
+PolyForm Strict License 1.0.0, see the demo repository. Source-available, not open source.
+
+Pyodide 314.0.8 (files in py/): Mozilla Public License 2.0, https://github.com/pyodide/pyodide
+It contains CPython 3.14.2, under the Python Software Foundation License, https://docs.python.org/3/license.html
+Source of Pyodide: https://github.com/pyodide/pyodide/tree/314.0.8
+
+Inter font (assets/InterVariable.ttf): SIL Open Font License 1.1, see assets/InterVariable-OFL.txt
+
+PC Workman Central (public preview)
+Copyright 2026 Marcin Firmuga (HCK_Labs). The code is under the licence in LICENSE.
+
+This package also contains third-party material:
+
+1. Map data
+   pcw_central/web/assets/map/world-110m.json is made from Natural Earth
+   1:110m Cultural Vectors, Admin 0 Countries.
+   Natural Earth is in the public domain: no permission is needed to use,
+   change or share it.
+   Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.
+   Terms: https://www.naturalearthdata.com/about/terms-of-use/
+   tools/make_map.py shows how the file was made (it simplifies the outlines and
+   leaves out Antarctica). The page draws the map from this file only: no map
+   tiles or other data are loaded from the internet.
+
+2. Font
+   Inter (pcw_central/web/assets), SIL Open Font License 1.1,
+   see pcw_central/web/assets/InterVariable-OFL.txt.
