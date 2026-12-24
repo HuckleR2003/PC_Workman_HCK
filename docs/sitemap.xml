@@ -3519,6 +3519,26 @@
   </url>
 
   <url>
+    <loc>https://pcworkman.dev/feedback/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/feedback/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/feedback/"/>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/feedback/index_pl</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/feedback/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/feedback/"/>
+  </url>
+
+  <url>
     <loc>https://pcworkman.dev/hck-labs/index_pl</loc>
     <lastmod>2026-11-06</lastmod>
     <changefreq>monthly</changefreq>

@@ -95,6 +95,7 @@ EN = {
     "security": "is it safe virus false positive smartscreen trusted",
     "privacy": "privacy policy gdpr data telemetry delete my data",
     "central": "school classroom company fleet many computers lab",
+    "feedback": "contact bug report problem idea question author email feedback form",
 }
 
 PL = {
@@ -169,6 +170,7 @@ PL = {
     "security": "czy bezpieczny wirus fałszywy alarm smartscreen",
     "privacy": "polityka prywatności rodo dane telemetria",
     "central": "szkoła pracownia firma wiele komputerów",
+    "feedback": "kontakt zgłoś błąd problem pomysł pytanie autor e-mail formularz opinia",
 }
 
 # Words that mean the same to somebody with a problem. Typing one also finds the others, a little lower.
