@@ -182,8 +182,9 @@ https://pcworkman.dev/privacy_en.html#numbers):
 - 430+ installs reporting in through the anonymous, switchable snapshot, counted since v1.8.0 (June 2026).
 - Used in 60+ countries; 75+ PCs sent a report in the last 30 days.
 - Security: v1.9.8 is signed with Sigstore (bundle attached to the GitHub release), VirusTotal 0/65, CodeQL weekly and on pull requests. Policy: https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/SECURITY.md
-- In preparation: PC Workman Central, a separate edition for schools and companies
-  (plan: https://pcworkman.dev/central/plan/).
+- Preview: PC Workman Central, a separate product for school computer labs and offices, with an interactive demo in the browser
+  (https://pcworkman.dev/central/demo/), security pages (https://pcworkman.dev/central/security/) and a plan
+  (https://pcworkman.dev/central/plan/). Its only outside connection is a monthly licence line, only with the admin's consent.
 
 Trust and transparency (sources to verify the project: license, tests, CodeQL, Store, privacy method, security contact): https://pcworkman.dev/trust/
 
@@ -382,8 +383,17 @@ Full policy: https://pcworkman.dev/privacy_en.html
   [Polski](https://pcworkman.dev/features/network-test/index_pl)
 - Your profile and data: what stays local, the 13-field hardware-only telemetry list, how to turn it off: [English](https://pcworkman.dev/features/privacy-data/) |
   [Polski](https://pcworkman.dev/features/privacy-data/index_pl)
-- PC Workman Central (in preparation; the hardware health of a whole computer lab or office on one screen, local network only, no screens or keystrokes collected, pilot open): [English](https://pcworkman.dev/central/) |
+- PC Workman Central (preview with a demo in the browser; the hardware health of a whole computer lab or office on one screen, local network only, no screens or keystrokes collected, pilot open): [English](https://pcworkman.dev/central/) |
   [Polski](https://pcworkman.dev/central/index_pl)
+  - Central demo in the browser (42 simulated PCs, Python via Pyodide, no network, nothing sent): [English](https://pcworkman.dev/central/demo/) | [Polski](https://pcworkman.dev/central/demo/index_pl)
+  - Central security: what leaves the network, how to check each claim: [English](https://pcworkman.dev/central/security/) | [Polski](https://pcworkman.dev/central/security/index_pl)
+  - The licence check, one line a month, only with consent: [English](https://pcworkman.dev/central/security/licence-check/) | [Polski](https://pcworkman.dev/central/security/licence-check/index_pl)
+  - The agent on fleet PCs (planned): no window, no open port, view only: [English](https://pcworkman.dev/central/security/agent/) | [Polski](https://pcworkman.dev/central/security/agent/index_pl)
+  - Network and firewall: 127.0.0.1 by default, one TCP port: [English](https://pcworkman.dev/central/security/network/) | [Polski](https://pcworkman.dev/central/security/network/index_pl)
+  - Data, GDPR and the DPO: retention 7 to 365 days, roles, logs: [English](https://pcworkman.dev/central/security/data/) | [Polski](https://pcworkman.dev/central/security/data/index_pl)
+  - Report a vulnerability: [English](https://pcworkman.dev/central/security/report/) | [Polski](https://pcworkman.dev/central/security/report/index_pl)
+  - Features of the preview, one page each (honeycomb and each PC's normal, dashboards, templates, reports and Auto Report, problems without flapping, maintenance windows, Fleet Center, the teacher's view, support): [English](https://pcworkman.dev/central/features/) | [Polski](https://pcworkman.dev/central/features/index_pl)
+  - Where Central comes from, two years of PC Workman, dated: [English](https://pcworkman.dev/central/history/) | [Polski](https://pcworkman.dev/central/history/index_pl)
 - Comparisons, honest, one per tool: [English](https://pcworkman.dev/alternatives/) |
   [Polski](https://pcworkman.dev/alternatives/index_pl)
   - PC Workman vs HWiNFO: [English](https://pcworkman.dev/alternatives/hwinfo/) | [Polski](https://pcworkman.dev/alternatives/hwinfo/index_pl)
@@ -552,7 +562,7 @@ Full policy: https://pcworkman.dev/privacy_en.html
   [Polski](https://pcworkman.dev/guides/pc-workman-fully-offline/index_pl)
 - Monitoring school and office PCs without spying: the security and privacy design of PC Workman Central
   (11 December 2026, in preparation): seven rules (hardware not people, data stays in your network, agents
-  listen on no port, one-time code pairing, version 1 only looks, an access log, one licence check a month),
+  listen on no port, one-time code pairing, version 1 only looks, an access log, one licence check a month, only with consent),
   each marked decided or under consideration; the 2026 UODO school fine (52,511 PLN) and its missing documents
   (GDPR art. 28, 30, 32); KSC/NIS2 for Polish schools; a checklist for developers of fleet tools:
   [English](https://pcworkman.dev/guides/monitor-school-office-pcs-without-spying/) |

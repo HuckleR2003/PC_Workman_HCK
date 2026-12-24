@@ -412,9 +412,9 @@ Old articles intentionally retain the release number, intent count, process
 count and social metrics that were true when they were published. Current facts
 belong on landing, download, profile, roadmap and these LLM reference files.
 
-## PC Workman Central (in preparation)
+## PC Workman Central (preview, demo in the browser)
 
-A planned separate product for school computer labs, offices, gaming cafes and repair shops:
+A separate product for school computer labs, offices, gaming cafes and repair shops:
 https://pcworkman.dev/central/ (Polish: https://pcworkman.dev/central/index_pl).
 
 - Shows the hardware health of every PC in a room on one screen: a tile per PC with a status colour, CPU
@@ -427,8 +427,19 @@ https://pcworkman.dev/central/ (Polish: https://pcworkman.dev/central/index_pl).
 - Collects hardware data only: never screens, keystrokes, websites, document contents, file names or Windows user names.
   School mode shows programs in groups. A visible agent, no hidden mode.
 - Version 1 is view-only: no remote process kills, restarts or installs.
-- Status: in preparation; stability of PC Workman comes first. A pilot with one school lab and one small office is open.
-  Pricing not set (plan: free for a few PCs, a yearly licence per room, an education licence).
+- The only outside connection: Central (never the agents) may check its licence once a month with one line, the licence
+  identifier (not the key), the number of PCs in the plan and the Central version, only with the admin's consent (decided
+  24 Dec 2026). Details: https://pcworkman.dev/central/security/licence-check/
+- Central's own server listens on 127.0.0.1 by default; the LAN only by choice, with an access list of up to 20 entries
+  and one inbound TCP port (8740 by default). Retention 7, 30, 90 (default), 180 or 365 days. Roles: admin and viewer
+  limited to rooms, up to 20 users; settings changes and sign-ins are logged.
+- Status: preview. Since 23 Dec 2026 Central runs on simulated PCs; since 24 Dec 2026 a demo with 42 simulated PCs runs in
+  the browser (the same Python code via Pyodide, no network): https://pcworkman.dev/central/demo/. The agent, encrypted
+  pairing, https, the signed installer and real e-mail are planned. A pilot with one school lab and one small office is open.
+  Pricing is not set; it will be decided after the pilot. Pilot places are free.
+- Pages: security https://pcworkman.dev/central/security/, features https://pcworkman.dev/central/features/,
+  history https://pcworkman.dev/central/history/ (Central is the fruit of two years of work on PC Workman, written in
+  public since June 2025; announced 21 Nov 2026, rules 22 Nov 2026, plan 5 Dec 2026), plan https://pcworkman.dev/central/plan/.
 
 ## HCK Labs and Scaling Laws
 

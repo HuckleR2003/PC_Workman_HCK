@@ -42,7 +42,7 @@
    "inLanguage": "en",
    "url": "https://pcworkman.dev/central/plan/",
    "datePublished": "2026-12-05T22:00:00+01:00",
-   "dateModified": "2026-12-07T18:00:00+01:00",
+   "dateModified": "2026-12-24T12:00:00+01:00",
    "about": {
     "@id": "https://pcworkman.dev/central/#software"
    },
@@ -149,7 +149,7 @@
                 <span class="hdr__mark" aria-hidden="true"></span>
                 <div class="hdr__names"><div class="hdr__l1"><a href="/index_en.html" aria-label="HCK Labs / PC Workman, home page">HCK<i class="hdr__us"> </i>Labs<span class="hdr__sl">/</span>PC Workman</a></div><a class="hdr__l2" href="/central/"><b>/</b>central</a></div>
             </div>
-            <a class="hdr__cta" href="/download/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M12 3v11m-4.6-4.4L12 14.2l4.6-4.6"/><path d="M4 20.2h16"/></svg><span><strong>Download</strong><small>free, no account</small></span></a>
+            <a class="hdr__cta" href="/central/demo/app/?lang=en"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.2c0-1 1-1.6 1.9-1.1l12 7.1c.9.5.9 1.8 0 2.3l-12 7.1c-.8.5-1.9-.1-1.9-1.1z"/></svg><span><strong>Try the demo</strong><small>in your browser</small></span></a>
             <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="hdrMenu" aria-label="Open the menu" data-open="Open the menu" data-close="Close the menu"><span></span></button>
             <div class="hdr__menu" id="hdrMenu">
                 <nav class="hdr__nav" aria-label="Primary navigation"><div class="hdr__pair"><a href="/features/">Features</a><a href="/roadmap/">Roadmap</a></div><div class="hdr__pair"><a href="/blog/" data-b="blog">Articles</a><a href="/guides/" data-b="guides">Guides</a></div><div class="hdr__pair"><a href="/SECURITY_report.html">Security</a><a href="/privacy_en.html">Privacy</a></div><div class="hdr__pair"><a href="/blog/profile.html" data-b="me"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="19" height="19" alt="">About me</a><a href="/hck-labs/" data-b="hck">HCK Labs</a></div><div class="hdr__pair is-extra"><a href="/alternatives/" data-b="alternatives">Compare</a><a href="/trust/" data-b="trust">Trust</a></div></nav>
@@ -157,7 +157,7 @@
                 <div class="hdr__lang" role="group" aria-label="Language"><a href="/central/plan/index_pl.html" data-lang="pl" lang="pl" hreflang="pl">PL</a><a href="/central/plan/" data-lang="en" lang="en" hreflang="en" class="active" aria-current="true">EN</a></div>
             </div>
         </div>
-        <nav class="hdr__ctx" aria-label="In this section"><div><a href="/central/">Overview</a><a href="/central/plan/" aria-current="page">The plan</a><a href="/guides/monitor-school-office-pcs-without-spying/">Monitoring without spying</a></div></nav>
+        <nav class="hdr__ctx" aria-label="In this section"><div><a href="/central/">Overview</a><a href="/central/demo/">Demo</a><a href="/central/features/">Features</a><a href="/central/security/">Security</a><a href="/central/history/">History</a><a href="/central/plan/" aria-current="page">The plan</a><a href="/guides/monitor-school-office-pcs-without-spying/">Monitoring without spying</a></div></nav>
     </header>
     <!-- HEADER:END -->
 
@@ -198,21 +198,21 @@
 
         <h2 id="licence">What leaves the network: the licence check</h2>
         <p>Nothing collected by the agents ever leaves your network. The only outside connection is Central checking its licence, and it works like this:</p>
-        <ol><li>The admin signs in to PC Workman Central. When the account's licence allows it, Central can download and configure the agents for the room.</li><li>Once a month, counted from the last sign-in with an active licence, Central asks to sign in again, in one click. That is the one time a month it connects outside, to check the licence and nothing else. The admin goes straight back to work, and data collection does not stop.</li><li>If the licence no longer allows access, collection continues for three weeks and then stops. Nothing is deleted: the history stays with you.</li></ol>
-        <div class="callout"><b>Only Central checks the licence. Agents never connect outside the network.</b></div>
+        <ol><li>The admin signs in to PC Workman Central. When the account's licence allows it, Central can download and configure the agents for the room.</li><li>Once a month, Central may check the licence with one line: a short licence identifier (not the key), the number of PCs in the plan and the Central version. <b>Only if the admin allows it</b>: the admin sees the exact line first and can withdraw consent at any time. That is the one time a month it connects outside, to check the licence and nothing else, and data collection does not stop.</li><li>If the licence no longer allows access, collection continues for three weeks and then stops. Nothing is deleted: the history stays with you.</li></ol>
+        <div class="callout"><b>Only Central checks the licence, and only with the admin's consent. Agents never connect outside the network.</b> <a href="/central/security/licence-check/">The line, field by field</a>.</div>
 
         <h2 id="scale">Scale: 10, 20, 40, 60 PCs on one machine</h2>
         <p>Central grows in stages. A stage starts only when the one before it passes a seven-day test without a freeze, and every stage is measured on an ordinary admin PC, not a server.</p>
         <ol class="cp-scale"><li><div class="n"><small>Stage 1</small><b>10 PCs</b></div><div><p>A small office or half a lab, rock solid.</p><ul><li>the room view refreshes within 2 seconds</li><li>Central under 5% CPU on an ordinary admin PC</li><li>each agent under 1% CPU on the weakest PC</li><li>seven days without a freeze; after a network outage the history fills itself in</li></ul></div></li><li><div class="n"><small>Stage 2</small><b>20 PCs</b></div><div><p>A typical school lab.</p><ul><li>twins compared live</li><li>scheduled reports</li><li>the room plan laid out like the real seats</li></ul></div></li><li><div class="n"><small>Stage 3</small><b>40 PCs</b></div><div><p>A large lab or an office floor.</p><ul><li>six months of history in about 100 to 150 MB</li><li>agent updates rolled out in stages: one PC first</li><li>the main view configurable per role</li></ul></div></li><li><div class="n"><small>Stage 4</small><b>60 PCs</b></div><div><p>A whole hall from one machine, on site or at a distance over your own secured network.</p><ul><li>the same refresh and budget as stage 1</li><li>several rooms on one Central</li><li>a report for the owner or the head across all rooms</li></ul></div></li><li><div class="n"><small>Later</small><b>Beyond 60</b></div><div><p>Many rooms and buildings.</p><ul><li>remote actions behind permissions, with a log of who, what and when, and undo</li><li>export to inventory systems</li></ul></div></li></ol>
 
         <h2 id="decisions">Decisions so far</h2>
-        <ul class="cp-dec"><li><time>21 Nov 2026</time><span>Central announced on pcworkman.dev as "in preparation", with a pilot list.</span></li><li><time>22 Nov 2026</time><span>Written down: hardware only, view only in version 1, agents listen on no port, a GDPR pack for schools.</span></li><li><time>5 Dec 2026</time><span>Written down: scale stages 10, 20, 40, 60; live fleet comparison of processes; scheduled reports; one licence check a month as the only outside connection; collection stops three weeks after the licence ends.</span></li></ul>
+        <ul class="cp-dec"><li><time>21 Nov 2026</time><span>Central announced on pcworkman.dev as "in preparation", with a pilot list.</span></li><li><time>22 Nov 2026</time><span>Written down: hardware only, view only in version 1, agents listen on no port, a GDPR pack for schools.</span></li><li><time>5 Dec 2026</time><span>Written down: scale stages 10, 20, 40, 60; live fleet comparison of processes; scheduled reports; one licence check a month as the only outside connection; collection stops three weeks after the licence ends.</span></li><li><time>24 Dec 2026</time><span>Written down: the monthly licence check goes only with the admin's consent, and the admin sees the exact line first. The demo of the preview goes live on pcworkman.dev.</span></li></ul>
 
         <h2 id="open">Open questions</h2>
         <ul><li>Reading some temperatures needs administrator rights; how the agent gets them safely on locked school PCs.</li><li>Clock drift between PCs: Central corrects timestamps, but how often.</li><li>One admin or several: when a teacher and an administrator share a room.</li><li>Pricing is not set; pilot places are free.</li></ul>
 
         <div class="ft-open"><a class="btn" href="/central/">What Central is</a><a class="btn ghost" href="/roadmap/#central">Roadmap</a><a class="btn ghost" href="mailto:firmuga.marcin.s@gmail.com?subject=PC%20Workman%20Central%20pilot">Join the pilot</a></div>
-        <p class="ft-since"><b>Design notes, updated 2026-12-05</b> &middot; Windows 10 and 11</p>
+        <p class="ft-since"><b>Design notes, updated 2026-12-24</b> &middot; Windows 10 and 11</p>
     </main>
     <footer class="foot"><p>&copy; 2026 HCK_Labs &middot; <a href="/central/">PC Workman Central</a> &middot; <a href="/roadmap/">Roadmap</a> &middot; <a href="/index_en.html">PC Workman</a></p></footer>
     <script src="/assets/js/site-header.js?v=20261212" defer></script>
