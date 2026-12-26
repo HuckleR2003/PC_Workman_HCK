@@ -515,7 +515,7 @@ NETWORK = {
         "tagline": "Which address Central listens on, which port, who may connect, what one firewall rule looks like, and what you would see in the network traffic.",
         "applies": "Central's server in the demo, and the network settings for version 1",
         "summary": ("PC Workman Central runs a small web server on the admin PC, and by default it listens on 127.0.0.1 only, so nothing else on the network can reach it. "
-                    "Opening it to the local network is a deliberate choice in Network settings, with an access list of allowed addresses and one TCP port (8740 by default). "
+                    "Opening it to the local network is a deliberate choice in Network settings, with an access list of allowed addresses and one TCP port (8740 by default). The address list is saved only after the admin password is set, and it takes only the school's private addresses, never 0.0.0.0/0 or a public address. "
                     "The agents connect to Central, so the PCs of the fleet need no open port, and the admin PC needs one inbound firewall rule on the private profile. "
                     "https with Central's own certificate and the encrypted pairing are written and tested, waiting for real PCs; in the preview package the server always stays on 127.0.0.1."),
         "toc": [("check", "What we do, and how to check it"), ("bind", "127.0.0.1 first"), ("lan", "Opening it to the LAN"),
@@ -529,7 +529,7 @@ NETWORK = {
         ],
         "body": f"""
 <h2 id="bind">127.0.0.1 first</h2>
-<p>Central is a program on the admin's PC with a page you open in a window. That page is served by a small server, and the server starts on 127.0.0.1: the computer talking to itself. A deliberate decision of the prototype, kept in the demo: viewing from other computers comes only together with pairing and https. {st("demo", "en")}</p>
+<p>Central is a program on the admin's PC with a page you open in a window. That page is served by a small server, and the server starts on 127.0.0.1: the computer talking to itself. A deliberate decision, kept in the demo: Central opens to the school network only after the admin password is set, and only for the school's private addresses. {st("demo", "en")}</p>
 
 <h2 id="lan">Opening it to the LAN</h2>
 <ul>
@@ -565,9 +565,9 @@ NETWORK = {
 """,
         "faq": [
             ("Which port does PC Workman Central use?", "TCP 8740 by default, on the admin PC only, inbound on the private profile. You can change it. The fleet PCs need no open port."),
-            ("Can other computers open the Central page?", "Not by default: Central listens on 127.0.0.1. Opening it to the LAN is a choice in Network settings, with an access list; viewing from other computers comes together with pairing and https, which are written and tested and wait for first tests on real PCs."),
+            ("Can other computers open the Central page?", "Not by default: Central listens on 127.0.0.1. Opening it to the school network is a choice in Network settings, possible only after the admin password is set, with an access list of the school's private addresses (never 0.0.0.0/0). Each browser then signs in on its own; https and pairing are written and tested and wait for first tests on real PCs."),
             ("Does Central need an internet connection?", "No. It works inside your network. The only optional outside connection is the monthly licence line, with consent."),
-            ("Is the connection between agents and Central encrypted?", "That is the plan: encryption with a key from the pairing, and https with Central's own certificate. Neither is in the demo yet."),
+            ("Is the connection between agents and Central encrypted?", "Yes, in the written code: each PC gets a client certificate from the school's own CA when it pairs, and Central serves https with its own certificate. Both are written and tested and wait for first tests on real PCs; in the demo they are simulated."),
         ],
         "related": [("/central/security/", "Central security: the overview"), ("/central/security/agent/", "The agent on the PCs"),
                     ("/central/security/licence-check/", "The licence check")],
@@ -581,7 +581,7 @@ NETWORK = {
         "tagline": "Na jakim adresie nasłuchuje Central, na jakim porcie, kto może się połączyć, jak wygląda jedna reguła zapory i co zobaczysz w ruchu sieciowym.",
         "applies": "serwer Centrala w demie i ustawienia sieci dla wersji 1",
         "summary": ("PC Workman Central uruchamia na komputerze admina mały serwer stron i domyślnie nasłuchuje on tylko na 127.0.0.1, więc nic innego w sieci go nie dosięgnie. "
-                    "Otwarcie na sieć lokalną to świadomy wybór w Ustawieniach sieciowych, z listą dozwolonych adresów i jednym portem TCP (domyślnie 8740). "
+                    "Otwarcie na sieć lokalną to świadomy wybór w Ustawieniach sieciowych, z listą dozwolonych adresów i jednym portem TCP (domyślnie 8740). Lista adresów zapisuje się dopiero po ustawieniu hasła administratora i przyjmuje tylko prywatne adresy szkoły, nigdy 0.0.0.0/0 ani adresu publicznego. "
                     "Agenci łączą się z Centralem, więc komputery floty nie potrzebują żadnego otwartego portu, a komputer admina potrzebuje jednej reguły przychodzącej w profilu prywatnym. "
                     "https z własnym certyfikatem Centrala i szyfrowane parowanie są napisane i przetestowane, czekają na prawdziwe komputery; w paczce podglądu serwer zawsze zostaje na 127.0.0.1."),
         "toc": [("check", "Co robimy i jak to sprawdzić"), ("bind", "Najpierw 127.0.0.1"), ("lan", "Otwarcie na sieć lokalną"),
@@ -595,7 +595,7 @@ NETWORK = {
         ],
         "body": f"""
 <h2 id="bind">Najpierw 127.0.0.1</h2>
-<p>Central to program na komputerze admina ze stroną otwieraną w oknie. Tę stronę podaje mały serwer, a serwer startuje na 127.0.0.1: komputer rozmawia sam ze sobą. To świadoma decyzja prototypu, zachowana w demie: podgląd z innych komputerów przyjdzie dopiero razem z parowaniem i https. {st("demo", "pl")}</p>
+<p>Central to program na komputerze admina ze stroną otwieraną w oknie. Tę stronę podaje mały serwer, a serwer startuje na 127.0.0.1: komputer rozmawia sam ze sobą. To świadoma decyzja, zachowana w demie: Central otwiera się na sieć szkoły dopiero po ustawieniu hasła administratora i tylko dla prywatnych adresów szkoły. {st("demo", "pl")}</p>
 
 <h2 id="lan">Otwarcie na sieć lokalną</h2>
 <ul>
@@ -631,9 +631,9 @@ NETWORK = {
 """,
         "faq": [
             ("Jakiego portu używa PC Workman Central?", "Domyślnie TCP 8740, tylko na komputerze admina, przychodzący w profilu prywatnym. Można go zmienić. Komputery floty nie potrzebują otwartego portu."),
-            ("Czy inne komputery mogą otworzyć stronę Centrala?", "Domyślnie nie: Central nasłuchuje na 127.0.0.1. Otwarcie na sieć lokalną to wybór w Ustawieniach sieciowych, z listą dostępu; podgląd z innych komputerów przyjdzie razem z parowaniem i https, które są napisane i przetestowane i czekają na pierwsze testy na prawdziwych komputerach."),
+            ("Czy inne komputery mogą otworzyć stronę Centrala?", "Domyślnie nie: Central nasłuchuje na 127.0.0.1. Otwarcie na sieć szkoły to wybór w Ustawieniach sieciowych, możliwy dopiero po ustawieniu hasła administratora, z listą prywatnych adresów szkoły (nigdy 0.0.0.0/0). Każda przeglądarka loguje się wtedy osobno; https i parowanie są napisane i przetestowane i czekają na pierwsze testy na prawdziwych komputerach."),
             ("Czy Central potrzebuje internetu?", "Nie. Działa w Twojej sieci. Jedyne opcjonalne połączenie na zewnątrz to comiesięczna linia licencji, za zgodą."),
-            ("Czy połączenie agentów z Centralem jest szyfrowane?", "Taki jest plan: szyfrowanie kluczem z parowania i https z własnym certyfikatem Centrala. Żadnego z nich nie ma jeszcze w demie."),
+            ("Czy połączenie agentów z Centralem jest szyfrowane?", "Tak, w napisanym kodzie: każdy komputer dostaje przy parowaniu certyfikat klienta z własnego CA szkoły, a Central podaje https z własnym certyfikatem. Oba są napisane i przetestowane i czekają na pierwsze testy na prawdziwych komputerach; w demie są symulowane."),
         ],
         "related": [("/central/security/index_pl.html", "Bezpieczeństwo Centrala: przegląd"), ("/central/security/agent/index_pl.html", "Agent na komputerach"),
                     ("/central/security/licence-check/index_pl.html", "Sprawdzenie licencji")],
@@ -655,7 +655,7 @@ DATA = {
         "applies": "the demo (retention, roles, logs) and the DPO pack planned for version 1",
         "summary": ("PC Workman Central keeps hardware data about each PC on the admin's computer inside your network: readings, problems, history and an inventory of the hardware. "
                     "The retention period is the admin's choice, from 7 to 365 days, with 90 days as the default and an estimate of the disk space it takes. "
-                    "Access is split into roles: the admin, and viewers such as teachers who see only their rooms and cannot change anything; settings changes and sign-ins are logged. "
+                    "Access is split into roles held by the server: administrators, and teachers who get only their own rooms from every part of Central (a viewer reads, a room caretaker may also take problems and answer messages); pairing, settings and the logs are refused to them. Settings changes and sign-ins are logged. "
                     "The school or company remains the controller and decides on the legal basis; Central gives its DPO the list of data and templates, and never collects anything about people's activity."),
         "toc": [("check", "What we do, and how to check it"), ("list", "The data, field by field"), ("people", "Is it personal data?"),
                 ("keep", "Retention and deletion"), ("roles", "Roles and logs"), ("dpo", "The pack for the DPO"), ("not", "What we do not claim"), ("faq", "Questions")],
@@ -723,7 +723,7 @@ DATA = {
         "applies": "demo (przechowywanie, role, dzienniki) i pakiet dla IOD planowany w wersji 1",
         "summary": ("PC Workman Central trzyma dane sprzętu każdego komputera na komputerze admina w Twojej sieci: odczyty, problemy, historię i inwentarz sprzętu. "
                     "Okres przechowywania wybiera admin, od 7 do 365 dni, domyślnie 90 dni, z szacunkiem zajętego miejsca na dysku. "
-                    "Dostęp jest podzielony na role: admin oraz osoby z podglądem, na przykład nauczyciele, którzy widzą tylko swoje sale i niczego nie zmieniają; zmiany ustawień i logowania trafiają do dziennika. "
+                    "Dostęp jest podzielony na role pilnowane przez serwer: administratorów i nauczycieli, którzy z każdej części Centrala dostają tylko swoje sale (podgląd czyta, opiekun sali może też brać problemy i odpowiadać na wiadomości); parowania, ustawień i dzienników serwer im odmawia. Zmiany ustawień i logowania trafiają do dziennika. "
                     "Szkoła albo firma pozostaje administratorem i decyduje o podstawie prawnej; Central daje jej IOD listę danych i wzory, a nigdy nie zbiera niczego o aktywności ludzi."),
         "toc": [("check", "Co robimy i jak to sprawdzić"), ("list", "Dane pole po polu"), ("people", "Czy to dane osobowe?"),
                 ("keep", "Przechowywanie i usuwanie"), ("roles", "Role i dzienniki"), ("dpo", "Pakiet dla IOD"), ("not", "Czego nie twierdzimy"), ("faq", "Pytania")],

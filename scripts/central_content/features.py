@@ -603,7 +603,7 @@ TEACHER = gem("teacher-view", {
     "h1": "The teacher's view: one room, read only",
     "tagline": "The IT teacher looks after the whole school; the teacher of Lab 2 only wants to know whether Lab 2 is ready for the next lesson. Central gives each of them the right view.",
     "summary": ("PC Workman Central has the admin, who pairs PCs and changes settings, and limited users, for example teachers, who see only the rooms given to them: a viewer only reads, a room caretaker may also take problems and answer messages there. "
-                "A viewer cannot change anything: every change answers that the view is read only, and a green bar leads back to the admin. "
+                "The server holds the roles: it refuses a teacher every part of Central by default and cuts the allowed ones down to their rooms, from history and restarts to reports and the wall display. A viewer cannot change anything, and a green bar leads back to the admin. "
                 "Up to 20 users can be created, each with their rooms, and the admin can check exactly what a teacher sees with View as. "
                 "Each user signs in with their own name on the welcome screen; from another PC that comes over https, which is written and tested and waits for first tests on real PCs."),
     "body": f"""
@@ -633,7 +633,7 @@ TEACHER = gem("teacher-view", {
     "h1": "Widok nauczyciela: jedna sala, tylko podgląd",
     "tagline": "Informatyk opiekuje się całą szkołą; nauczyciel z sali 2 chce tylko wiedzieć, czy sala 2 jest gotowa na następną lekcję. Central daje każdemu z nich właściwy widok.",
     "summary": ("PC Workman Central ma admina, który paruje komputery i zmienia ustawienia, oraz użytkowników z ograniczonym dostępem, na przykład nauczycieli, którzy widzą tylko przydzielone im sale: podgląd tylko czyta, opiekun sali może też brać problemy i odpowiadać na wiadomości. "
-                "Osoba z podglądem niczego nie zmieni: każda zmiana kończy się odpowiedzią, że widok jest tylko do odczytu, a zielony pasek prowadzi z powrotem do admina. "
+                "Role pilnuje serwer: domyślnie odmawia nauczycielowi każdej części Centrala, a dozwolone przycina do jego sal, od historii i restartów po raporty i ekran na ścianę. Osoba z podglądem niczego nie zmieni, a zielony pasek prowadzi z powrotem do admina. "
                 "Można utworzyć do 20 użytkowników, każdego z jego salami, a admin może sprawdzić dokładnie, co widzi nauczyciel, przyciskiem Zobacz jako. "
                 "Każdy użytkownik loguje się swoją nazwą na ekranie powitalnym; z innego komputera przyjdzie to przez https, które jest napisane i przetestowane i czeka na pierwsze testy na prawdziwych komputerach."),
     "body": f"""

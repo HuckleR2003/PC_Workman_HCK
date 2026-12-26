@@ -56,6 +56,7 @@ from pcw_central.storage import JsonStore
 SEED = 2312
 _state: CentralState | None = None
 _opened: list[str] = []          # addresses Central asked to open (docs, plan, mailto): the page decides
+_cookie = ""                     # the one browser tab's session cookie, as a browser would keep it
 
 
 class _MemoryRequest(Handler):
@@ -65,11 +66,14 @@ class _MemoryRequest(Handler):
         # BaseHTTPRequestHandler.__init__ would read a socket: set only what the handlers use.
         self.state = state
         self.command = method
+        self.client_address = ("127.0.0.1", 0)   # the tab is the Central PC itself
         self.path = path
         data = (body or "").encode("utf-8")
         headers = Message()
         headers["Host"] = "127.0.0.1"
         headers["Content-Length"] = str(len(data))
+        if _cookie:
+            headers["Cookie"] = _cookie
         if method == "POST":
             headers["X-Central"] = "1"
             headers["Content-Type"] = "application/json"
@@ -78,12 +82,18 @@ class _MemoryRequest(Handler):
         self.answer = (500, {"error": "no_answer"})
 
     def _json(self, code: int, payload: dict) -> None:   # the server writes to a socket; here we keep it
+        global _cookie
+        set_cookie = getattr(self, "_set_cookie", None)
+        if set_cookie:                                   # keep it like a browser: name=value, or forget it at Max-Age=0
+            first = set_cookie.split(";", 1)[0]
+            _cookie = "" if "Max-Age=0" in set_cookie or first.endswith("=") else first
         self.answer = (code, payload)
 
 
 def start(lang: str = "", fleet: int = 42) -> str:
     """Build the simulated school, start the test licence and sign the admin in."""
-    global _state
+    global _state, _cookie
+    _cookie = ""
     lic = SimulatedLicenceService()
     lic.simulate("none")
     _state = CentralState(SimulatedFleetSource(fleet, SEED), lic, SEED, demo=True, store=JsonStore(None))

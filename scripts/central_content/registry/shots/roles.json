@@ -10,26 +10,26 @@
    "pl": "Użytkownicy i role: PC Workman Central"
   },
   "caption": {
-   "en": "Teachers who see only their rooms: a viewer reads, a room caretaker may also take problems and answer messages.",
-   "pl": "Nauczyciele, którzy widzą tylko swoje sale: podgląd czyta, opiekun sali może też brać problemy i odpowiadać na wiadomości."
+   "en": "Administrators, and teachers who see only their rooms: a viewer reads, a room caretaker may also take problems and answer messages.",
+   "pl": "Administratorzy i nauczyciele, którzy widzą tylko swoje sale: podgląd czyta, opiekun sali może też brać problemy i odpowiadać na wiadomości."
   },
   "callouts": [
    {
     "n": 1,
     "x": 0.1925,
-    "y": 0.492,
+    "y": 0.44,
     "en": "Admin, room caretakers and viewers, each with their rooms.",
     "pl": "Administrator, opiekunowie sal i podgląd, każdy ze swoimi salami."
    },
    {
     "n": 2,
     "x": 0.9087,
-    "y": 0.427,
+    "y": 0.375,
     "en": "Add a user and give them rooms.",
     "pl": "Dodaj użytkownika i przydziel mu sale.",
     "xy_pl": [
      0.8775,
-     0.427
+     0.375
     ]
    }
   ],

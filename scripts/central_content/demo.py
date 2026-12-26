@@ -59,6 +59,7 @@ PAGE = {
         "applies": "the Central preview, the same code as the public preview package",
         "summary": ("The PC Workman Central demo runs the real preview in your browser, on a simulated school with 42 PCs and four more sites. "
                     "It is the same Python code as the preview package, started with Pyodide, a version of Python made for web browsers, so nothing is installed and no server takes part. "
+                    "Pyodide has no cryptography library, so for licence signatures and backups the demo uses a small stand-in written in pure Python; the installed preview uses the library. "
                     "The demo makes no network connections of its own, sends nothing anywhere and forgets everything when you close the tab. "
                     "The first visit loads about 15 MB, and the demo is made for a computer screen."),
         "toc": [("check", "What the demo does, and how to check it"), ("try", "What to try"), ("how", "How it works"),
@@ -115,6 +116,7 @@ PAGE = {
         "applies": "podgląd Centrala, ten sam kod co w publicznej paczce podglądu",
         "summary": ("Demo PC Workman Central uruchamia prawdziwy podgląd w Twojej przeglądarce, na symulowanej szkole z 42 komputerami i czterema kolejnymi placówkami. "
                     "To ten sam kod w Pythonie co w paczce podglądu, uruchomiony przez Pyodide, czyli wersję Pythona dla przeglądarek, więc nic się nie instaluje i żaden serwer nie bierze w tym udziału. "
+                    "Pyodide nie ma biblioteki cryptography, więc do podpisów licencji i kopii zapasowych demo używa małego zastępstwa napisanego w czystym Pythonie; zainstalowana paczka podglądu używa biblioteki. "
                     "Demo nie nawiązuje własnych połączeń sieciowych, niczego nie wysyła i zapomina wszystko po zamknięciu karty. "
                     "Pierwsza wizyta pobiera około 15 MB, a demo jest zrobione na ekran komputera."),
         "toc": [("check", "Co robi demo i jak to sprawdzić"), ("try", "Co wypróbować"), ("how", "Jak to działa"),

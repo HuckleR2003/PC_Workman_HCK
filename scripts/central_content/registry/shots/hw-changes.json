@@ -17,36 +17,36 @@
    {
     "n": 1,
     "x": 0.1812,
-    "y": 0.29,
+    "y": 0.3625,
     "en": "A hardware change shows as an event: what it was and what it is now.",
     "pl": "Zmiana sprzętu pokazuje się jako zdarzenie: co było i co jest teraz."
    },
    {
     "n": 2,
     "x": 0.1806,
-    "y": 0.226,
-    "en": "Search the events.",
-    "pl": "Wyszukiwanie w zdarzeniach."
+    "y": 0.2825,
+    "en": "Search the events: here everything with GB, so only the hardware change is left.",
+    "pl": "Wyszukiwanie w zdarzeniach: tu wszystko z GB, więc zostaje tylko zmiana sprzętu."
    },
    {
     "n": 3,
-    "x": 0.7837,
-    "y": 0.191,
+    "x": 0.7562,
+    "y": 0.2387,
     "en": "Filter by room.",
     "pl": "Filtr po sali.",
     "xy_pl": [
-     0.8175,
-     0.191
+     0.7931,
+     0.2387
     ]
    }
   ],
   "baked": false,
   "size": [
    1600,
-   1000
+   800
   ],
   "kind": "overview",
-  "url": "#/fleet?tab=events",
+  "url": "#/fleet?tab=events&g=hardware&q=gb",
   "og": {
    "en": "01_overview_og_en.jpg",
    "pl": "01_overview_og_pl.jpg"

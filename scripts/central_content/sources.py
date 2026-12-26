@@ -42,7 +42,7 @@ S = {
         name="SP 800-63B-4, Digital Identity Guidelines: Authentication and Authenticator Management", publisher="NIST", date="2025-07",
         url="https://csrc.nist.gov/pubs/sp/800/63/b/4/final",
         says="Limit consecutive failed attempts to no more than 100 (lower limits allowed). Inactivity timeout: no more than 1 hour at AAL2, 15 minutes at AAL3.",
-        central="screenlock.py: default idle lock 15 minutes (choices 0, 5, 15, 30). accounts.py: from the 5th wrong try in a row a wait of 30 s doubling to 15 min; after 100 in a row sign-in stops until cleared on the Central PC (tests/test_signin_security.py)."),
+        central="screenlock.py: default idle lock 15 minutes (choices 0, 5, 15, 30). accounts.py: wrong tries counted per account, apart at the Central PC and from the network; from the 5th in a row a wait of 30 s doubling to 15 min; after 100 the account stops at that place until cleared on the Central PC (tests/test_signin_security.py)."),
     "sre_monitoring": dict(
         name="Monitoring Distributed Systems (Site Reliability Engineering, chapter 6), Rob Ewaschuk", publisher="Google / O'Reilly", date="2017",
         url="https://sre.google/sre-book/monitoring-distributed-systems/",

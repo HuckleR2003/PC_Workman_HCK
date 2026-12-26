@@ -10,8 +10,8 @@
    "pl": "Logowanie i hasło: PC Workman Central"
   },
   "caption": {
-   "en": "The admin password, two-step sign-in and a limit on wrong tries, on one page.",
-   "pl": "Hasło administratora, logowanie dwuetapowe i limit błędnych prób na jednej stronie."
+   "en": "The admin password, two-step sign-in, a session for each browser and a limit on wrong tries.",
+   "pl": "Hasło administratora, logowanie dwuetapowe, osobna sesja w każdej przeglądarce i limit błędnych prób."
   },
   "callouts": [
    {
@@ -31,7 +31,7 @@
    {
     "n": 3,
     "x": 0.1925,
-    "y": 0.8885,
+    "y": 0.9145,
     "en": "Every sign-in, sign-out and failed try, with the place it came from.",
     "pl": "Każde logowanie, wylogowanie i nieudana próba, z miejscem, skąd przyszła."
    },

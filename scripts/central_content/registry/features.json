@@ -1,6 +1,6 @@
 {
  "version": "0.1.0-preview",
- "date": "2026-12-25",
+ "date": "2026-12-26",
  "source": "pcw_central/features.json",
  "statuses": {
   "built": {
@@ -1264,12 +1264,12 @@
    "slug": "signin",
    "id": "signin",
    "name": {
-    "en": "Admin password and the failed sign-in limit",
-    "pl": "Hasło admina i limit nieudanych logowań"
+    "en": "Sign-in: a session per browser, wrong tries counted per account",
+    "pl": "Logowanie: osobna sesja w każdej przeglądarce, błędne próby liczone na konto"
    },
    "line": {
-    "en": "The admin password, two-step sign-in and a limit on wrong tries, on one page.",
-    "pl": "Hasło administratora, logowanie dwuetapowe i limit błędnych prób na jednej stronie."
+    "en": "The admin password, two-step sign-in, a session for each browser and a limit on wrong tries.",
+    "pl": "Hasło administratora, logowanie dwuetapowe, osobna sesja w każdej przeglądarce i limit błędnych prób."
    },
    "status": "built",
    "demo": "#/account",
@@ -1299,6 +1299,28 @@
       "test_signed_in_teacher_cannot_become_someone_else"
      ],
      "count": 19
+    },
+    {
+     "file": "tests/test_sessions_and_network.py",
+     "names": [
+      "test_lan_mode_waits_for_the_admin_password",
+      "test_local_settings_save_without_a_password",
+      "test_a_dry_run_only_checks",
+      "test_everyone_and_public_addresses_are_refused",
+      "test_cookie_is_http_only_strict_and_random",
+      "test_two_browsers_do_not_share_a_sign_in",
+      "test_view_as_stays_in_its_browser",
+      "test_session_expires_and_ends",
+      "test_a_forged_or_old_cookie_opens_nothing",
+      "test_deleted_user_and_new_password_sign_out",
+      "test_a_second_admin_administers",
+      "test_two_step_works_for_every_account",
+      "test_one_account_never_locks_another",
+      "test_the_network_never_locks_the_owner_at_the_central_pc",
+      "test_soft_limit_for_the_whole_network_only_slows",
+      "test_old_one_counter_file_is_read"
+     ],
+     "count": 16
     }
    ],
    "guide": null,
@@ -1352,12 +1374,12 @@
    "slug": "totp",
    "id": "totp",
    "name": {
-    "en": "Two-step sign-in with an authenticator app",
-    "pl": "Logowanie dwuetapowe z aplikacją"
+    "en": "Two-step sign-in with an authenticator app, for every account",
+    "pl": "Logowanie dwuetapowe z aplikacją, dla każdego konta"
    },
    "line": {
-    "en": "A six-digit code from an authenticator app on top of the password.",
-    "pl": "Sześciocyfrowy kod z aplikacji uwierzytelniającej oprócz hasła."
+    "en": "A six-digit code from an authenticator app on top of the password, for every account that turns it on.",
+    "pl": "Sześciocyfrowy kod z aplikacji uwierzytelniającej oprócz hasła, dla każdego konta, które go włączy."
    },
    "status": "built",
    "demo": "#/account",
@@ -1381,14 +1403,35 @@
       "test_seeded_messages_arrive_with_the_pc_state",
       "test_simulate_reply_and_close",
       "test_a_viewer_sees_only_their_rooms_messages_and_cannot_answer",
-      "test_closing_needs_the_pc_name_and_removes_the_problem",
-      "test_a_windows_process_is_never_closed_and_the_attempt_is_logged",
-      "test_a_viewer_cannot_close_a_program",
+      "test_v1_only_watches_nothing_closes_a_program",
+      "test_no_page_offers_to_close_a_program",
       "test_every_program_has_its_own_pid",
       "test_unknown_pc",
       "test_login_asks_for_the_code"
      ],
-     "count": 21
+     "count": 20
+    },
+    {
+     "file": "tests/test_sessions_and_network.py",
+     "names": [
+      "test_lan_mode_waits_for_the_admin_password",
+      "test_local_settings_save_without_a_password",
+      "test_a_dry_run_only_checks",
+      "test_everyone_and_public_addresses_are_refused",
+      "test_cookie_is_http_only_strict_and_random",
+      "test_two_browsers_do_not_share_a_sign_in",
+      "test_view_as_stays_in_its_browser",
+      "test_session_expires_and_ends",
+      "test_a_forged_or_old_cookie_opens_nothing",
+      "test_deleted_user_and_new_password_sign_out",
+      "test_a_second_admin_administers",
+      "test_two_step_works_for_every_account",
+      "test_one_account_never_locks_another",
+      "test_the_network_never_locks_the_owner_at_the_central_pc",
+      "test_soft_limit_for_the_whole_network_only_slows",
+      "test_old_one_counter_file_is_read"
+     ],
+     "count": 16
     }
    ],
    "guide": null,
@@ -1398,12 +1441,12 @@
    "slug": "roles",
    "id": "roles",
    "name": {
-    "en": "Roles: admin and viewer limited to rooms",
-    "pl": "Role: admin i podgląd ograniczony do sal"
+    "en": "Roles held by the server: admins, room caretakers and viewers limited to their rooms",
+    "pl": "Role pilnowane przez serwer: administratorzy, opiekunowie i podgląd tylko swoich sal"
    },
    "line": {
-    "en": "Teachers who see only their rooms: a viewer reads, a room caretaker may also take problems and answer messages.",
-    "pl": "Nauczyciele, którzy widzą tylko swoje sale: podgląd czyta, opiekun sali może też brać problemy i odpowiadać na wiadomości."
+    "en": "Administrators, and teachers who see only their rooms: a viewer reads, a room caretaker may also take problems and answer messages.",
+    "pl": "Administratorzy i nauczyciele, którzy widzą tylko swoje sale: podgląd czyta, opiekun sali może też brać problemy i odpowiadać na wiadomości."
    },
    "status": "built",
    "demo": "#/account",
@@ -1514,6 +1557,19 @@
       "test_signed_in_teacher_cannot_become_someone_else"
      ],
      "count": 19
+    },
+    {
+     "file": "tests/test_role_scope.py",
+     "names": [
+      "test_every_get_is_scoped_or_refused",
+      "test_admin_only_reads_are_refused",
+      "test_own_account_only",
+      "test_a_pc_of_another_room_is_unknown",
+      "test_own_room_still_works",
+      "test_every_post_is_refused_or_scoped",
+      "test_caretaker_take_answers_only_with_own_rooms"
+     ],
+     "count": 7
     }
    ],
    "guide": null,
@@ -1578,12 +1634,12 @@
    "slug": "backup-file",
    "id": "backup_file",
    "name": {
-    "en": "Backup to one password-protected file",
-    "pl": "Kopia zapasowa do jednego pliku z hasłem"
+    "en": "Backup to one password-protected file (AES-256-GCM)",
+    "pl": "Kopia zapasowa do jednego pliku z hasłem (AES-256-GCM)"
    },
    "line": {
-    "en": "All settings, problems and reviews in one password-protected file.",
-    "pl": "Wszystkie ustawienia, problemy i przeglądy w jednym pliku chronionym hasłem."
+    "en": "All settings, problems and reviews in one password-protected file, encrypted with AES-256-GCM.",
+    "pl": "Wszystkie ustawienia, problemy i przeglądy w jednym pliku chronionym hasłem, zaszyfrowanym AES-256-GCM."
    },
    "status": "built",
    "demo": "#/settings",
@@ -1649,6 +1705,19 @@
       "test_signed_in_teacher_cannot_become_someone_else"
      ],
      "count": 19
+    },
+    {
+     "file": "tests/test_crypto_lib.py",
+     "names": [
+      "test_desktop_runs_the_library",
+      "test_library_and_reference_agree_on_ed25519",
+      "test_licence_files_still_check",
+      "test_new_files_are_aes_gcm",
+      "test_any_changed_byte_or_header_fails",
+      "test_older_files_still_open",
+      "test_central_certificates_pass_the_library"
+     ],
+     "count": 7
     }
    ],
    "guide": null,
@@ -1764,6 +1833,19 @@
       "test_only_the_demo_key_and_format_are_in_the_code"
      ],
      "count": 18
+    },
+    {
+     "file": "tests/test_crypto_lib.py",
+     "names": [
+      "test_desktop_runs_the_library",
+      "test_library_and_reference_agree_on_ed25519",
+      "test_licence_files_still_check",
+      "test_new_files_are_aes_gcm",
+      "test_any_changed_byte_or_header_fails",
+      "test_older_files_still_open",
+      "test_central_certificates_pass_the_library"
+     ],
+     "count": 7
     }
    ],
    "guide": null,
@@ -1959,7 +2041,7 @@
     "pl": "Central zauważa, gdy RAM, dysk albo procesor komputera różni się od tego, co zapamiętał."
    },
    "status": "built",
-   "demo": "#/fleet?tab=events",
+   "demo": "#/fleet?tab=events&g=hardware&q=gb",
    "material": true,
    "tests": [
     {
