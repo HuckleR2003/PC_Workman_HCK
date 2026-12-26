@@ -170,7 +170,7 @@
 
         <div class="ct-meta"><span><b>Updated</b> 2026-12-24</span><span><b>Applies to:</b> the agent for version 1, written and tested, waiting for first tests on real PCs</span><span><b>Labels:</b> <span class="ct-st demo">works in the demo</span> <span class="ct-st plan">planned</span> <span class="ct-st never">never</span></span></div>
 
-        <div class="toc"><b>On this page</b><ol><li><a href="#check">What we do, and how to check it</a></li><li><a href="#reads">What the agent reads</a></li><li><a href="#talks">How it talks to Central</a></li><li><a href="#seat">Quiet at the seat</a></li><li><a href="#install">Install and updates</a></li><li><a href="#base">What it inherits from PC Workman</a></li><li><a href="#open">Open questions</a></li><li><a href="#faq">Questions</a></li></ol></div>
+        <div class="toc"><b>On this page</b><ol><li><a href="#check">What we do, and how to check it</a></li><li><a href="#reads">What the agent reads</a></li><li><a href="#talks">How it talks to Central</a></li><li><a href="#seat">Quiet at the seat</a></li><li><a href="#install">Install and updates</a></li><li><a href="#system">SYSTEM rights</a></li><li><a href="#base">What it inherits from PC Workman</a></li><li><a href="#open">Open questions</a></li><li><a href="#faq">Questions</a></li></ol></div>
 
         <h2 id="check">What we do, and how to check it yourself</h2>
 <p>Every line below is something you can verify without taking our word for it.</p>
@@ -207,12 +207,20 @@
 </ul>
 <div class="ct-try"><a class="btn" href="/central/demo/app/?lang=en#/tests">Try it in the demo</a><span>Open Tests and quality in the demo: the pairing queue and the agent checklist, on simulated PCs. <a href="/central/demo/">About the demo</a></span></div>
 
+<h2 id="system">SYSTEM rights, and what they are for</h2>
+<p>The agent runs in the background with the SYSTEM account of Windows. The installer registers it in Task Scheduler as the task <code>PC Workman Agent</code>, started at every boot and restarted if it stops, so it reads and reports while nobody is signed in, and it opens no window at the seat. <span class="ct-st written">written and tested</span></p>
+<ul>
+<li><b>What the rights are used for:</b> reading what Windows shows only to an administrator: drive health counters (temperature, wear, power-on hours, read errors), the ACPI temperature sensors and the System event log (unexpected shutdowns, restarts and who asked for a planned one). Without the rights these readings come back empty.</li>
+<li><b>What the agent does not do with them:</b> it only reads, through one read-only script, and changes nothing on the PC. It installs, deletes and runs nothing on Central's request, opens no network port, does not look at screens, keystrokes, documents or user folders, and connects only to your Central. Version 1 only looks.</li>
+<li><b>How an admin can check it:</b> Task Scheduler shows the task <code>PC Workman Agent</code> with the account SYSTEM; the program is in <code>C:&#92;Program Files&#92;PC Workman Agent</code> and its key and settings in <code>%ProgramData%&#92;PC Workman Agent</code>; <code>Get-NetTCPConnection -State Listen</code> lists no port of the agent.</li>
+<li><b>How to remove it:</b> uninstall <b>PC Workman Agent</b> in Settings, Apps, or with the same MSI through Group Policy or Intune. The uninstall removes the task first and then the program.</li>
+</ul>
+
 <h2 id="base">What it inherits from PC Workman</h2>
 <p>The agent is mostly a program that already exists. PC Workman, the free monitor for one PC, has been public since 2025 and does on one machine what the agent needs: it collects in the background, learns the normal of each workload and keeps months of history. Its releases are signed with Sigstore and recorded in a public log, scanned on VirusTotal and analysed by CodeQL (<a href="/trust/">trust page</a>). One difference matters: the free PC Workman sends anonymous hardware statistics by default, as its <a href="/privacy_en.html">privacy policy</a> describes. The Central agent does not connect outside your network at all.</p>
 
 <h2 id="open">Open questions</h2>
 <ul>
-<li>Some temperatures need administrator rights to read. How the agent gets them safely on locked school PCs is open (<a href="/central/plan/#open">plan</a>). PC Workman itself runs without administrator rights by default.</li>
 <li>How often Central corrects the drift of the PCs' clocks.</li>
 </ul>
 

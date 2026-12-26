@@ -170,7 +170,7 @@
 
         <div class="ct-meta"><span><b>Aktualizacja</b> 2026-12-24</span><span><b>Dotyczy:</b> agent dla wersji 1, napisany i przetestowany, czeka na pierwsze testy na prawdziwych komputerach</span><span><b>Oznaczenia:</b> <span class="ct-st demo">działa w demie</span> <span class="ct-st plan">planowane</span> <span class="ct-st never">nigdy</span></span></div>
 
-        <div class="toc"><b>Na tej stronie</b><ol><li><a href="#check">Co robimy i jak to sprawdzić</a></li><li><a href="#reads">Co czyta agent</a></li><li><a href="#talks">Jak rozmawia z Centralem</a></li><li><a href="#seat">Cisza przy stanowisku</a></li><li><a href="#install">Instalacja i aktualizacje</a></li><li><a href="#base">Co dziedziczy po PC Workmanie</a></li><li><a href="#open">Otwarte pytania</a></li><li><a href="#faq">Pytania</a></li></ol></div>
+        <div class="toc"><b>Na tej stronie</b><ol><li><a href="#check">Co robimy i jak to sprawdzić</a></li><li><a href="#reads">Co czyta agent</a></li><li><a href="#talks">Jak rozmawia z Centralem</a></li><li><a href="#seat">Cisza przy stanowisku</a></li><li><a href="#install">Instalacja i aktualizacje</a></li><li><a href="#system">Uprawnienia SYSTEM</a></li><li><a href="#base">Co dziedziczy po PC Workmanie</a></li><li><a href="#open">Otwarte pytania</a></li><li><a href="#faq">Pytania</a></li></ol></div>
 
         <h2 id="check">Co robimy i jak to sprawdzić samemu</h2>
 <p>Każdą linijkę poniżej możesz sprawdzić bez wierzenia nam na słowo.</p>
@@ -207,12 +207,20 @@
 </ul>
 <div class="ct-try"><a class="btn" href="/central/demo/app/?lang=pl#/tests">Wypróbuj w demie</a><span>Otwórz w demie Testy i jakość: kolejka parowania i lista kontrolna agentów, na symulowanych komputerach. <a href="/central/demo/index_pl.html">O demie</a></span></div>
 
+<h2 id="system">Uprawnienia SYSTEM i do czego służą</h2>
+<p>Agent działa w tle na koncie SYSTEM systemu Windows. Instalator rejestruje go w Harmonogramie zadań jako zadanie <code>PC Workman Agent</code>, uruchamiane przy każdym starcie i wznawiane, gdy się zatrzyma, więc czyta i raportuje także wtedy, gdy nikt nie jest zalogowany, i nie otwiera żadnego okna przy stanowisku. <span class="ct-st written">napisane i przetestowane</span></p>
+<ul>
+<li><b>Do czego służą uprawnienia:</b> do odczytu tego, co Windows pokazuje tylko administratorowi: liczników zdrowia dysków (temperatura, zużycie, godziny pracy, błędy odczytu), czujników temperatury ACPI i dziennika System (nieoczekiwane wyłączenia, restarty i to, kto zlecił zaplanowany). Bez tych uprawnień te odczyty wracają puste.</li>
+<li><b>Czego agent z nimi nie robi:</b> tylko czyta, jednym skryptem tylko do odczytu, i niczego na komputerze nie zmienia. Na życzenie Centrala niczego nie instaluje, nie usuwa ani nie uruchamia, nie otwiera portu sieciowego, nie patrzy na ekran, klawiaturę, dokumenty ani foldery użytkowników i łączy się tylko z Twoim Centralem. Wersja 1 tylko patrzy.</li>
+<li><b>Jak admin może to sprawdzić:</b> Harmonogram zadań pokazuje zadanie <code>PC Workman Agent</code> z kontem SYSTEM; program jest w <code>C:&#92;Program Files&#92;PC Workman Agent</code>, a jego klucz i ustawienia w <code>%ProgramData%&#92;PC Workman Agent</code>; <code>Get-NetTCPConnection -State Listen</code> nie pokazuje żadnego portu agenta.</li>
+<li><b>Jak go usunąć:</b> odinstaluj <b>PC Workman Agent</b> w Ustawieniach, w Aplikacjach, albo tym samym MSI przez zasady grupy lub Intune. Odinstalowanie najpierw usuwa zadanie, potem program.</li>
+</ul>
+
 <h2 id="base">Co dziedziczy po PC Workmanie</h2>
 <p>Agent to w dużej mierze program, który już istnieje. PC Workman, darmowy monitor dla jednego komputera, jest publiczny od 2025 roku i robi na jednej maszynie to, czego agent potrzebuje: zbiera w tle, uczy się normy każdego obciążenia i trzyma miesiące historii. Jego wydania są podpisywane Sigstore i zapisywane w publicznym rejestrze, skanowane w VirusTotal i analizowane przez CodeQL (<a href="/trust/index_pl.html">strona zaufania</a>). Jedna różnica jest ważna: darmowy PC Workman domyślnie wysyła anonimowe statystyki sprzętu, co opisuje jego <a href="/privacy.html">polityka prywatności</a>. Agent Centrala w ogóle nie łączy się poza Twoją sieć.</p>
 
 <h2 id="open">Otwarte pytania</h2>
 <ul>
-<li>Część temperatur wymaga uprawnień administratora. Jak agent ma je bezpiecznie dostać na zablokowanych komputerach szkolnych, jest otwarte (<a href="/central/plan/index_pl.html#open">plan</a>). Sam PC Workman domyślnie działa bez uprawnień administratora.</li>
 <li>Jak często Central koryguje przesunięcie zegarów komputerów.</li>
 </ul>
 
