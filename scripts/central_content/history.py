@@ -8,7 +8,7 @@ D = DATE
 
 def timeline(lang: str) -> str:
     en = [
-        ("", "June 2025", "The first lines of PC Workman", "A monitor for one PC, written in public on GitHub."),
+        ("", "June 2025", "The first commit of PC Workman", "The first files in the repository that is public today. The work on PC Workman had started before that."),
         ("", "27 Oct 2025", "PC Workman 1.0.0", "The first release."),
         ("", "8 Nov 2025", "The repository goes public", "Code, history and issues open to everyone."),
         ("", "7 Dec 2025", "PC Workman 1.5.0", "A new dashboard with real-time hardware health."),
@@ -24,7 +24,7 @@ def timeline(lang: str) -> str:
         ("c", "24 Dec 2026", "The demo on this site, and consent for the licence check", "The preview runs in the browser; the monthly licence line goes only with the admin's consent."),
     ]
     pl = [
-        ("", "czerwiec 2025", "Pierwsze linijki PC Workmana", "Monitor dla jednego komputera, pisany publicznie na GitHubie."),
+        ("", "czerwiec 2025", "Pierwszy commit PC Workmana", "Pierwsze pliki w repozytorium, które dziś jest publiczne. Praca nad PC Workmanem zaczęła się wcześniej."),
         ("", "27.10.2025", "PC Workman 1.0.0", "Pierwsze wydanie."),
         ("", "08.11.2025", "Repozytorium staje się publiczne", "Kod, historia i zgłoszenia otwarte dla wszystkich."),
         ("", "07.12.2025", "PC Workman 1.5.0", "Nowy dashboard ze zdrowiem sprzętu na żywo."),
@@ -48,10 +48,10 @@ PAGE = {
     "en": {
         "title": "Where PC Workman Central Comes From: Two Years of PC Workman",
         "crumb": "History",
-        "desc": "PC Workman Central is the fruit of two years of work on PC Workman. The dated history, from the first lines in June 2025 to the demo in December 2026.",
+        "desc": "PC Workman Central is the fruit of two years of work on PC Workman. The dated history, from the first commit in June 2025 to the demo in December 2026.",
         "badge": "History &middot; 2025 to 2026",
         "h1": "Where Central comes from: two years of PC Workman",
-        "tagline": "Central did not start from an empty file. It is what a monitor for one PC became after two years of public work, when the question changed from \"how is my PC\" to \"how is the whole room\".",
+        "tagline": "Central did not start from an empty file. It is what a monitor for one PC became after two years of work, most of it in public, when the question changed from \"how is my PC\" to \"how is the whole room\".",
         "summary": ("PC Workman Central is the fruit of two years of work on PC Workman, the free hardware monitor for one Windows PC, written in public since June 2025. "
                     "Central was announced on 21 November 2026, its rules were written down the next day, and the plan with six public issues followed on 5 December 2026. "
                     "The first working Central ran on simulated PCs on 23 December 2026, and the demo went live on this site a day later. "
@@ -99,10 +99,10 @@ PAGE = {
     "pl": {
         "title": "Skąd się wziął PC Workman Central: dwa lata PC Workmana",
         "crumb": "Historia",
-        "desc": "PC Workman Central to owoc dwóch lat pracy nad PC Workmanem. Historia z datami, od pierwszych linijek w czerwcu 2025 do dema w grudniu 2026.",
+        "desc": "PC Workman Central to owoc dwóch lat pracy nad PC Workmanem. Historia z datami, od pierwszego commita w czerwcu 2025 do dema w grudniu 2026.",
         "badge": "Historia &middot; 2025 do 2026",
         "h1": "Skąd się wziął Central: dwa lata PC Workmana",
-        "tagline": "Central nie zaczął się od pustego pliku. To tym stał się monitor dla jednego komputera po dwóch latach publicznej pracy, gdy pytanie zmieniło się z „jak się ma mój komputer” na „jak się ma cała sala”.",
+        "tagline": "Central nie zaczął się od pustego pliku. To tym stał się monitor dla jednego komputera po dwóch latach pracy, w większości publicznej, gdy pytanie zmieniło się z „jak się ma mój komputer” na „jak się ma cała sala”.",
         "summary": ("PC Workman Central to owoc dwóch lat pracy nad PC Workmanem, darmowym monitorem sprzętu dla jednego komputera z Windows, pisanym publicznie od czerwca 2025. "
                     "Central został zapowiedziany 21 listopada 2026, jego zasady spisano następnego dnia, a plan z sześcioma publicznymi zgłoszeniami przyszedł 5 grudnia 2026. "
                     "Pierwszy działający Central ruszył na symulowanych komputerach 23 grudnia 2026, a dzień później demo pojawiło się na tej stronie. "

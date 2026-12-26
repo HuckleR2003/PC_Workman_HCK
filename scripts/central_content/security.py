@@ -92,8 +92,8 @@ HUB = {
 <thead><tr><th>Rule</th><th>Status</th><th>Written down</th></tr></thead>
 <tbody>
 <tr><td>Hardware only: never screens, keystrokes, websites, names of your files or Windows user names</td><td>{st("now", "en")}</td><td>22 Nov 2026, <a href="/central/#not">overview</a></td></tr>
-<tr><td>Version 1 only looks: no remote actions</td><td>{st("now", "en")}</td><td>22 Nov 2026, issue #109</td></tr>
-<tr><td>Agents connect to Central and listen on no port</td><td>{st("now", "en")} {st("written", "en")}</td><td>22 Nov 2026, issue #109; the agent is written and tested</td></tr>
+<tr><td>Version 1 only looks: no remote actions</td><td>{st("now", "en")}</td><td>22 Nov 2026, <a href="/central/#not">overview</a>; issue #109 since 5 Dec 2026</td></tr>
+<tr><td>Agents connect to Central and listen on no port</td><td>{st("now", "en")} {st("written", "en")}</td><td>22 Nov 2026, <a href="/central/#not">overview</a>; issue #109 since 5 Dec 2026; the agent is written and tested</td></tr>
 <tr><td>Agents never connect outside the network</td><td>{st("now", "en")}</td><td>5 Dec 2026, <a href="/central/plan/#licence">plan</a></td></tr>
 <tr><td>The licence check: once a month, one line, only with the admin's consent</td><td>{st("now", "en")} {st("demo", "en")}</td><td>24 Dec 2026; the consent screen is in the demo</td></tr>
 <tr><td>Central's server on 127.0.0.1 by default; allowed host names only; no network client in the Preview package</td><td>{st("demo", "en")}</td><td>the demo and its tests</td></tr>
@@ -158,8 +158,8 @@ HUB = {
 <thead><tr><th>Zasada</th><th>Stan</th><th>Zapisane</th></tr></thead>
 <tbody>
 <tr><td>Tylko sprzęt: nigdy ekrany, klawisze, strony, nazwy Twoich plików ani nazwy użytkowników Windows</td><td>{st("now", "pl")}</td><td>22.11.2026, <a href="/central/index_pl.html#not">przegląd</a></td></tr>
-<tr><td>Wersja 1 tylko patrzy: żadnych zdalnych akcji</td><td>{st("now", "pl")}</td><td>22.11.2026, issue #109</td></tr>
-<tr><td>Agenci łączą się z Centralem i nie nasłuchują na żadnym porcie</td><td>{st("now", "pl")} {st("written", "pl")}</td><td>22.11.2026, issue #109; agent jest napisany i przetestowany</td></tr>
+<tr><td>Wersja 1 tylko patrzy: żadnych zdalnych akcji</td><td>{st("now", "pl")}</td><td>22.11.2026, <a href="/central/index_pl.html#not">przegląd</a>; issue #109 od 05.12.2026</td></tr>
+<tr><td>Agenci łączą się z Centralem i nie nasłuchują na żadnym porcie</td><td>{st("now", "pl")} {st("written", "pl")}</td><td>22.11.2026, <a href="/central/index_pl.html#not">przegląd</a>; issue #109 od 05.12.2026; agent jest napisany i przetestowany</td></tr>
 <tr><td>Agenci nigdy nie łączą się poza sieć</td><td>{st("now", "pl")}</td><td>05.12.2026, <a href="/central/plan/index_pl.html#licence">plan</a></td></tr>
 <tr><td>Sprawdzenie licencji: raz w miesiącu, jedna linia, tylko za zgodą admina</td><td>{st("now", "pl")} {st("demo", "pl")}</td><td>24.12.2026; ekran zgody jest w demie</td></tr>
 <tr><td>Serwer Centrala domyślnie na 127.0.0.1; tylko dozwolone nazwy hosta; brak klienta sieci w paczce Preview</td><td>{st("demo", "pl")}</td><td>demo i jego testy</td></tr>
