@@ -132,7 +132,6 @@
             "https://www.gov.pl/web/cyfryzacja/nowelizacja-ustawy-o-krajowym-systemie-cyberbezpieczenstwa-ksc---kogo-obejmuje",
             "https://www.portaloswiatowy.pl/zmiany-w-prawie-oswiatowym/nowa-ustawa-o-krajowym-systemie-cyberbezpieczenstwa-czy-obejmuje-szkoly-27494.html",
             "https://www.rfc-editor.org/rfc/rfc9382.html",
-            "https://www.zabbix.com/documentation/8.0/en/manual/security/using_pre_shared_keys",
             "https://learn.netdata.cloud/docs/streaming/streaming-configuration-reference",
             "https://docs.veyon.io/en/latest/admin/reference.html",
             "https://docs.veyon.io/pl/latest/admin/troubleshooting.html",
@@ -157,7 +156,7 @@
               "name": "Can PC Workman Central see pupils' or employees' screens?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "No. Central is designed to collect hardware health only: temperatures, load, drives, drivers, crashes and programs as names with average use, shown as groups in school mode. It never collects screens, keystrokes, websites, file names or contents, or Windows user names."
+                "text": "No. Central is designed to collect hardware health only: temperatures, load, drives, drivers, crashes and programs as names with average use, shown as groups in school mode. It never collects screens, keystrokes, websites, names or contents of your files, or Windows user names."
               }
             },
             {
@@ -320,12 +319,12 @@
         <h2 id="rules">Seven rules and what each one stops</h2>
 
             <figure class="shot">
-                <img src="/assets/images/security/articles/central-data-flow-en.webp" width="2000" height="1060" loading="lazy" alt="Diagram: agents on every PC in your network connect out to Central, paired by a one-time code and encrypted; agents listen on no port. Central checks its licence once a month, one line, only with the admin's consent, and nothing else. Never collected: screens, keystrokes, websites, file names, Windows user names.">
+                <img src="/assets/images/security/articles/central-data-flow-en.webp" width="2000" height="1060" loading="lazy" alt="Diagram: agents on every PC in your network connect out to Central, paired by a one-time code and encrypted; agents listen on no port. Central checks its licence once a month, one line, only with the admin's consent, and nothing else. Never collected: screens, keystrokes, websites, names of your files, Windows user names.">
                 <figcaption>The whole design on one picture. Agents report to Central inside your network; Central alone talks to the outside, once a month, about the licence.</figcaption>
             </figure>
         <div class="tw"><table class="t">
             <tr><th>Rule</th><th>What it stops</th><th>Status</th></tr>
-            <tr><td>Hardware, not people: never screens, keystrokes, websites, file names or Windows user names</td><td>The tool turning into surveillance</td><td><span class="ok">decided</span> 22 Nov 2026</td></tr>
+            <tr><td>Hardware, not people: never screens, keystrokes, websites, names of your files or Windows user names</td><td>The tool turning into surveillance</td><td><span class="ok">decided</span> 22 Nov 2026</td></tr>
             <tr><td>Everything runs inside the network you choose; no cloud stores the data</td><td>A breach at a vendor leaking your fleet</td><td><span class="ok">decided</span></td></tr>
             <tr><td>Watched PCs listen on no port; the agent connects to Central</td><td>Anyone on the network connecting to a pupil's PC</td><td><span class="ok">decided</span> 22 Nov 2026</td></tr>
             <tr><td>Pairing with a one-time code; encrypted with a key from the pairing</td><td>A fake Central or a fake agent joining</td><td><span class="ok">decided</span></td></tr>
@@ -340,7 +339,7 @@
             <tr><td>Temperatures, load, clocks</td><td>Screens or screenshots</td></tr>
             <tr><td>Drives: free space, health</td><td>Keystrokes</td></tr>
             <tr><td>Drivers and their age</td><td>Websites and browsing history</td></tr>
-            <tr><td>Programs as names, with average use</td><td>Document contents and file names</td></tr>
+            <tr><td>Programs as names, with average use</td><td>Document contents and the names of your files</td></tr>
             <tr><td>Crashes, unexpected restarts, uptime</td><td>Windows user names</td></tr>
         </table></div>
         <p><b>Is this personal data?</b> Hardware readings on their own describe a machine. Once a PC is linked to a person ("PC-12 is Ms Kowalska's desk"), what that PC did can describe that person. The parts that do it most are when it was in use and which programs ran. GDPR (article 4) counts anything that relates to an identifiable person, so Central is designed as if this is personal data:</p>
@@ -374,7 +373,6 @@
             </figure>
         <p>Most monitoring tools in a LAN prove who is who with a secret shared in advance:</p>
         <ul>
-            <li><b>Zabbix</b> uses a pre-shared key whose identity part travels unencrypted, and <a href="https://www.zabbix.com/documentation/8.0/en/manual/security/using_pre_shared_keys" rel="noopener" target="_blank">its documentation</a> warns not to put anything sensitive in it.</li>
             <li><b>Netdata</b> streaming uses a shared API key. With self-signed certificates, <a href="https://learn.netdata.cloud/docs/streaming/streaming-configuration-reference" rel="noopener" target="_blank">its documentation</a> tells you to turn on <code>ssl skip certificate verification</code>.</li>
         </ul>
         <p>That switch is exactly what someone in the middle of your network hopes for.</p>
@@ -460,7 +458,7 @@
 
         <h2 id="faq">Short answers</h2>
         <h3>Can PC Workman Central see pupils&#x27; or employees&#x27; screens?</h3>
-        <p>No. Central is designed to collect hardware health only: temperatures, load, drives, drivers, crashes and programs as names with average use, shown as groups in school mode. It never collects screens, keystrokes, websites, file names or contents, or Windows user names.</p>
+        <p>No. Central is designed to collect hardware health only: temperatures, load, drives, drivers, crashes and programs as names with average use, shown as groups in school mode. It never collects screens, keystrokes, websites, names or contents of your files, or Windows user names.</p>
         <h3>Does PC Workman Central send data to the cloud?</h3>
         <p>No. Agents report to Central inside your own network. The only outside connection is Central checking its licence once a month, and it carries nothing about your computers.</p>
         <h3>Is monitoring school computers legal under GDPR?</h3>
@@ -482,7 +480,6 @@
             <li>gov.pl, <a href="https://www.gov.pl/web/cyfryzacja/nowelizacja-ustawy-o-krajowym-systemie-cyberbezpieczenstwa-ksc---kogo-obejmuje" rel="noopener" target="_blank">who the amended KSC covers</a></li>
             <li>Portal Oświatowy, <a href="https://www.portaloswiatowy.pl/zmiany-w-prawie-oswiatowym/nowa-ustawa-o-krajowym-systemie-cyberbezpieczenstwa-czy-obejmuje-szkoly-27494.html" rel="noopener" target="_blank">does the new KSC cover schools</a></li>
             <li>IETF, <a href="https://www.rfc-editor.org/rfc/rfc9382.html" rel="noopener" target="_blank">RFC 9382, SPAKE2</a></li>
-            <li>Zabbix, <a href="https://www.zabbix.com/documentation/8.0/en/manual/security/using_pre_shared_keys" rel="noopener" target="_blank">Using pre-shared keys</a></li>
             <li>Netdata, <a href="https://learn.netdata.cloud/docs/streaming/streaming-configuration-reference" rel="noopener" target="_blank">Streaming configuration reference</a></li>
             <li>Veyon, <a href="https://docs.veyon.io/en/latest/admin/reference.html" rel="noopener" target="_blank">Administrator manual, configuration reference</a></li>
             <li>Veyon, <a href="https://docs.veyon.io/pl/latest/admin/troubleshooting.html" rel="noopener" target="_blank">Troubleshooting</a></li>

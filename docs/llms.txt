@@ -166,7 +166,7 @@ Initial devlog notes:
 > (HCK_Labs). It explains live and historical system data, learns the normal
 > behaviour of a specific machine and includes the local hck_GPT assistant.
 
-Current release: 2.0.0, published 22 December 2026 (previous: 1.9.8, 29 November 2026).
+Current release: 2.0.0, published 21 December 2026 (previous: 1.9.8, 29 November 2026).
 Platform: Windows 10/11 64-bit.
 Source: Python 3.13+ and Tkinter.
 License: GPL-3.0-only from 1.9.3 (versions up to 1.9.2: MIT).
@@ -321,7 +321,7 @@ Full policy: https://pcworkman.dev/privacy_en.html
   [Polski](https://pcworkman.dev/download/index_pl.html)
 - Features, one page per feature: [English](https://pcworkman.dev/features/) |
   [Polski](https://pcworkman.dev/features/index_pl)
-- PC Workman 2.0.0, what is new on one page (released 22 December 2026, the version to download): [English](https://pcworkman.dev/features/pc-workman-2-0/) |
+- PC Workman 2.0.0, what is new on one page (released 21 December 2026, the version to download): [English](https://pcworkman.dev/features/pc-workman-2-0/) |
   [Polski](https://pcworkman.dev/features/pc-workman-2-0/index_pl)
 - Benchmark: the PC against its own earlier results, 1 to 15 minutes, processor, memory, card and drive, with what changed since the last run: [English](https://pcworkman.dev/features/benchmark/) |
   [Polski](https://pcworkman.dev/features/benchmark/index_pl)

@@ -117,7 +117,7 @@
       "name": "Can the agent take screenshots or log keystrokes?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. The agent reads hardware only. Screens, keystrokes, websites, file names and Windows user names are never collected, and there is no setting that changes it."
+        "text": "No. The agent reads hardware only. Screens, keystrokes, websites, names of your files and Windows user names are never collected, and there is no setting that changes it."
       }
     },
     {
@@ -183,10 +183,10 @@
 <tr><td>Temperatures, load and clocks of CPU and GPU</td><td class="n">Screens or screenshots</td></tr>
 <tr><td>Memory use, drives: free space and health</td><td class="n">Keystrokes</td></tr>
 <tr><td>Unexpected restarts and hardware errors (for example WHEA)</td><td class="n">Websites and browsing history</td></tr>
-<tr><td>Drivers and their age</td><td class="n">Document contents and file names</td></tr>
+<tr><td>Drivers and their age</td><td class="n">Document contents and the names of your files</td></tr>
 <tr><td>Programs as names with average use; in school mode, as groups</td><td class="n">Windows user names</td></tr>
 </tbody></table></div>
-<p>This list was written down on 22 November 2026, before the first line of Central, and it is a rule, not a setting: there is no switch that turns on screenshots.</p>
+<p>This list was written down on 22 November 2026, before the first line of Central, and it is a rule, not a setting: there is no switch that turns on screenshots. One exception, from the Windows System log: for a planned restart the agent takes the name of the program that scheduled it (event 1074), so you can see whether it was Windows Update or a person's shutdown. The names of your files and documents are never read.</p>
 
 <h2 id="talks">How it talks to Central</h2>
 <ul>
@@ -225,7 +225,7 @@
 </ul>
 
         <h2 id="faq">Questions</h2>
-<div class="ft-faq"><details open><summary>Does the PC Workman Central agent slow down student PCs?</summary><p>It must not. The target is under 1% CPU on the weakest PC of the room, measured in a seven-day test at each scale stage before the next one starts.</p></details><details><summary>Can the agent take screenshots or log keystrokes?</summary><p>No. The agent reads hardware only. Screens, keystrokes, websites, file names and Windows user names are never collected, and there is no setting that changes it.</p></details><details><summary>Does the agent open a port on each PC?</summary><p>No. The agent connects to Central and listens on no port, so a scan of a fleet PC finds nothing new.</p></details><details><summary>Is the agent available now?</summary><p>Not yet to download. The agent is written and covered by tests, and waits for first tests on real PCs in classrooms. The demo shows Central with simulated PCs.</p></details></div>
+<div class="ft-faq"><details open><summary>Does the PC Workman Central agent slow down student PCs?</summary><p>It must not. The target is under 1% CPU on the weakest PC of the room, measured in a seven-day test at each scale stage before the next one starts.</p></details><details><summary>Can the agent take screenshots or log keystrokes?</summary><p>No. The agent reads hardware only. Screens, keystrokes, websites, names of your files and Windows user names are never collected, and there is no setting that changes it.</p></details><details><summary>Does the agent open a port on each PC?</summary><p>No. The agent connects to Central and listens on no port, so a scan of a fleet PC finds nothing new.</p></details><details><summary>Is the agent available now?</summary><p>Not yet to download. The agent is written and covered by tests, and waits for first tests on real PCs in classrooms. The demo shows Central with simulated PCs.</p></details></div>
 
         <nav class="guide-related" aria-label="Keep reading"><h2>Related</h2><ul><li><a href="/central/security/">Central security: the overview</a></li><li><a href="/central/security/network/">Network and firewall</a></li><li><a href="/features/deepmonitor/">DeepMonitor: the normal of one PC, learned per workload</a></li></ul></nav>
 

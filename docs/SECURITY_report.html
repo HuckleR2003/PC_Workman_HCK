@@ -34,7 +34,7 @@
       "name": "PC Workman Security Center",
       "description": "Where to download PC Workman safely, how releases are signed with Sigstore and scanned on VirusTotal, the security and privacy policies, supported versions and how to report a vulnerability.",
       "inLanguage": "en",
-      "dateModified": "2026-12-22T00:00:00+01:00",
+      "dateModified": "2026-12-26T00:00:00+01:00",
       "primaryImageOfPage": "https://pcworkman.dev/assets/images/security/virustotal-1.9.8.webp",
       "isPartOf": { "@type": "WebSite", "name": "PC Workman", "url": "https://pcworkman.dev/" },
       "publisher": { "@id": "https://pcworkman.dev/hck-labs/#organization" },
@@ -77,7 +77,7 @@
             <p class="sh-kicker">PC Workman Security Center</p>
             <h1>Safe to download.<br><span>Easy to check.</span></h1>
             <p class="sh-lead">PC Workman reads low-level system data and, when you ask, can change power plans, services and startup entries. Software with that kind of access should not ask for your trust. It should give you proof. Everything on this page links to a source you can open yourself.</p>
-            <p class="sh-updated">Last updated 22 December 2026 &middot; revision 2.1 &middot; latest release v1.9.8</p>
+            <p class="sh-updated">Last updated 26 December 2026 &middot; revision 2.2 &middot; latest release v2.0.0 on GitHub (21 December 2026) &middot; Microsoft Store: v1.9.8</p>
             <ul class="sh-status">
                 <li><a href="https://apps.microsoft.com/detail/9PGW6WS2N50V">Microsoft Store certified</a></li>
                 <li><a href="https://search.sigstore.dev/?logIndex=4287585754">Signed with Sigstore</a></li>
@@ -178,7 +178,7 @@
         <div class="sh-proof">
             <a class="sh-shot" href="https://www.virustotal.com/gui/file/ad07dffc38590966a7703aafe3d410fd85d6ceec99cebd4bdd9b6290c0b5c40f">
                 <img src="/assets/images/security/virustotal-1.9.8.webp" width="1000" height="517" loading="lazy" alt="VirusTotal report for PC_Workman_HCK_1.9.8.zip: 0 of 65 security vendors flagged the file">
-                <figcaption><b>VirusTotal: 0 of 65 engines</b>The exact v1.9.8 ZIP from GitHub, identified by its SHA-256. Open the report and compare the hash with the release notes.</figcaption>
+                <figcaption><b>VirusTotal: 0 of 65 engines</b>The exact v1.9.8 ZIP from GitHub (the version still in the Microsoft Store), identified by its SHA-256. Open the report and compare the hash with the release notes.</figcaption>
             </a>
             <div class="sh-proof-col">
                 <a class="sh-shot" href="https://search.sigstore.dev/?logIndex=4287585754">
@@ -199,19 +199,19 @@
                 <h3>Check the signature</h3>
                 <p>Download the ZIP and its <code>.sigstore.json</code> from the same GitHub release. The result must end with <b>OK</b>.</p>
 <pre><code>py -m pip install -U sigstore
-py -m sigstore verify identity PC_Workman_HCK_1.9.8.zip `
-  --bundle PC_Workman_HCK_1.9.8.zip.sigstore.json `
+py -m sigstore verify identity PC_Workman_HCK_2.0.0.zip `
+  --bundle PC_Workman_HCK_2.0.0.zip.sigstore.json `
   --cert-identity firmuga.marcin.s@gmail.com `
   --cert-oidc-issuer https://accounts.google.com</code></pre>
                 <p><small>On Windows you may see <b>Failed to refresh TUF metadata</b>. It is not about the file: add <code>--offline</code> after <code>identity</code>. <a href="/guides/verify-a-windows-app-before-you-run-it/#c3">Why, with real output</a>.</small></p>
             </div>
             <div class="sh-step">
                 <h3>Compare the hash</h3>
-                <p>In PowerShell. The result must match the SHA-256 in the release notes. For v1.9.8:</p>
-<pre><code>Get-FileHash PC_Workman_HCK_1.9.8.zip -Algorithm SHA256
+                <p>In PowerShell. The result must match the SHA-256 in the release notes. For v2.0.0:</p>
+<pre><code>Get-FileHash PC_Workman_HCK_2.0.0.zip -Algorithm SHA256
 
-ad07dffc38590966a7703aafe3d410fd
-85d6ceec99cebd4bdd9b6290c0b5c40f</code></pre>
+d7279de3c0355919f4aed9834adf3e50
+22f9a4016f0395e4d55536004e86088a</code></pre>
             </div>
             <div class="sh-step">
                 <h3>Look it up</h3>
@@ -247,7 +247,8 @@ ad07dffc38590966a7703aafe3d410fd
                     <li><time>January 2026</time><b>First signatures.</b> Releases signed with Sigstore, VirusTotal reports linked, CodeQL on, OpenSSF questionnaire started.</li>
                     <li><time>1 July 2026</time><b>Microsoft Store.</b> Every Store version certified by Microsoft before it reaches you.</li>
                     <li><time>November 2026</time><b>GPL-3.0.</b> The license that keeps every copy of the code open, with trademark rules for the name.</li>
-                    <li class="now"><time>7 December 2026</time><b>v1.9.8.</b> Signed under a public identity, 0/65 on VirusTotal, this Security Center and privacy policy 2.0.</li>
+                    <li><time>7 December 2026</time><b>v1.9.8.</b> Signed under a public identity, 0/65 on VirusTotal, this Security Center and privacy policy 2.0. Still the version in the Microsoft Store.</li>
+                    <li class="now"><time>21 December 2026</time><b>v2.0.0 on GitHub.</b> Released with its Sigstore file and its SHA-256 in the release notes.</li>
                 </ol>
                 <div class="sh-reads">
                     <p>The security series on Medium</p>
@@ -290,8 +291,8 @@ ad07dffc38590966a7703aafe3d410fd
             <thead><tr><th>Measure</th><th>Status</th><th>Source</th></tr></thead>
             <tbody>
                 <tr><td>Microsoft Store</td><td class="ok">Listed since 1 July 2026</td><td><a href="https://apps.microsoft.com/detail/9PGW6WS2N50V">Store listing</a></td></tr>
-                <tr><td>Sigstore signature</td><td class="ok">v1.9.8, public identity, first signature January 2026</td><td><a href="https://search.sigstore.dev/?logIndex=4287585754">Rekor entry</a></td></tr>
-                <tr><td>VirusTotal</td><td class="ok">0/65, v1.9.8, 7 December 2026</td><td><a href="https://www.virustotal.com/gui/file/ad07dffc38590966a7703aafe3d410fd85d6ceec99cebd4bdd9b6290c0b5c40f">Report</a></td></tr>
+                <tr><td>Sigstore signature</td><td class="ok">v2.0.0 and v1.9.8, public identity, first signature January 2026 (the linked entry is v1.9.8)</td><td><a href="https://search.sigstore.dev/?logIndex=4287585754">Rekor entry</a></td></tr>
+                <tr><td>VirusTotal</td><td class="ok">0/65, v1.9.8 (the Microsoft Store version), 7 December 2026</td><td><a href="https://www.virustotal.com/gui/file/ad07dffc38590966a7703aafe3d410fd85d6ceec99cebd4bdd9b6290c0b5c40f">Report</a></td></tr>
                 <tr><td>Trials on virtual machines</td><td class="ok">From 2.0.0, before every release</td><td><a href="/how-pc-workman-is-tested/">How it is tested</a></td></tr>
                 <tr><td>CodeQL</td><td class="ok">Weekly and on every pull request</td><td><a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/.github/workflows/codeql.yml">Workflow</a></td></tr>
                 <tr><td>Private vulnerability reporting</td><td class="ok">Enabled on GitHub</td><td><a href="https://github.com/HuckleR2003/PC_Workman_HCK/security">Security tab</a></td></tr>

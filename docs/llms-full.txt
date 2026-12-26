@@ -5,7 +5,7 @@ engines. Historical articles on pcworkman.dev preserve the product numbers that
 were true at publication time.
 
 Verified: 22 December 2026.
-Current release: 2.0.0 (22 December 2026).
+Current release: 2.0.0 (21 December 2026).
 Platform: Windows 10/11 64-bit.
 Source runtime: Python 3.13+ and Tkinter.
 License: GPL-3.0-only from 1.9.3 (versions up to 1.9.2: MIT).

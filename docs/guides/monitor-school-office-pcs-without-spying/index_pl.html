@@ -132,7 +132,6 @@
             "https://www.gov.pl/web/cyfryzacja/nowelizacja-ustawy-o-krajowym-systemie-cyberbezpieczenstwa-ksc---kogo-obejmuje",
             "https://www.portaloswiatowy.pl/zmiany-w-prawie-oswiatowym/nowa-ustawa-o-krajowym-systemie-cyberbezpieczenstwa-czy-obejmuje-szkoly-27494.html",
             "https://www.rfc-editor.org/rfc/rfc9382.html",
-            "https://www.zabbix.com/documentation/8.0/en/manual/security/using_pre_shared_keys",
             "https://learn.netdata.cloud/docs/streaming/streaming-configuration-reference",
             "https://docs.veyon.io/en/latest/admin/reference.html",
             "https://docs.veyon.io/pl/latest/admin/troubleshooting.html",
@@ -320,12 +319,12 @@
         <h2 id="rules">Siedem zasad i przed czym chroni każda</h2>
 
             <figure class="shot">
-                <img src="/assets/images/security/articles/central-data-flow-pl.webp" width="2000" height="1060" loading="lazy" alt="Schemat: agenci na każdym komputerze w Twojej sieci łączą się do Central, sparowani jednorazowym kodem, z szyfrowaniem; agenci nie nasłuchują na żadnym porcie. Central raz w miesiącu sprawdza licencję jedną linią, tylko za zgodą admina, i nic więcej. Nigdy nie zbiera: ekranów, naciśnięć klawiszy, stron WWW, nazw plików, nazw użytkowników Windows.">
+                <img src="/assets/images/security/articles/central-data-flow-pl.webp" width="2000" height="1060" loading="lazy" alt="Schemat: agenci na każdym komputerze w Twojej sieci łączą się do Central, sparowani jednorazowym kodem, z szyfrowaniem; agenci nie nasłuchują na żadnym porcie. Central raz w miesiącu sprawdza licencję jedną linią, tylko za zgodą admina, i nic więcej. Nigdy nie zbiera: ekranów, naciśnięć klawiszy, stron WWW, nazw Twoich plików, nazw użytkowników Windows.">
                 <figcaption>Cały projekt na jednym obrazku. Agenci raportują do Central w Twojej sieci; tylko Central łączy się na zewnątrz, raz w miesiącu, w sprawie licencji.</figcaption>
             </figure>
         <div class="tw"><table class="t">
             <tr><th>Zasada</th><th>Przed czym chroni</th><th>Status</th></tr>
-            <tr><td>Sprzęt, nie ludzie: nigdy ekrany, naciśnięcia klawiszy, strony WWW, nazwy plików ani nazwy użytkowników Windows</td><td>Przed zamianą narzędzia w inwigilację</td><td><span class="ok">zdecydowane</span> 22.11.2026</td></tr>
+            <tr><td>Sprzęt, nie ludzie: nigdy ekrany, naciśnięcia klawiszy, strony WWW, nazwy Twoich plików ani nazwy użytkowników Windows</td><td>Przed zamianą narzędzia w inwigilację</td><td><span class="ok">zdecydowane</span> 22.11.2026</td></tr>
             <tr><td>Wszystko działa w wybranej przez Ciebie sieci; żadna chmura nie przechowuje danych</td><td>Przed wyciekiem Twojej floty po włamaniu do dostawcy</td><td><span class="ok">zdecydowane</span></td></tr>
             <tr><td>Monitorowane komputery nie nasłuchują na żadnym porcie; to agent łączy się do Central</td><td>Przed połączeniem się kogokolwiek z sieci z komputerem ucznia</td><td><span class="ok">zdecydowane</span> 22.11.2026</td></tr>
             <tr><td>Parowanie jednorazowym kodem; szyfrowanie kluczem z parowania</td><td>Przed fałszywym Central albo fałszywym agentem</td><td><span class="ok">zdecydowane</span></td></tr>
@@ -340,7 +339,7 @@
             <tr><td>Temperatury, obciążenie, taktowania</td><td>Ekrany i zrzuty ekranu</td></tr>
             <tr><td>Dyski: wolne miejsce, stan zdrowia</td><td>Naciśnięcia klawiszy</td></tr>
             <tr><td>Sterowniki i ich wiek</td><td>Strony WWW i historia przeglądania</td></tr>
-            <tr><td>Programy jako nazwy, ze średnim użyciem</td><td>Treść dokumentów i nazwy plików</td></tr>
+            <tr><td>Programy jako nazwy, ze średnim użyciem</td><td>Treść dokumentów i nazwy Twoich plików</td></tr>
             <tr><td>Awarie, nieoczekiwane restarty, czas pracy</td><td>Nazwy użytkowników Windows</td></tr>
         </table></div>
         <p><b>Czy to dane osobowe?</b> Same odczyty sprzętu opisują maszynę. Gdy komputer zostaje powiązany z osobą („PC-12 to stanowisko pani Kowalskiej”), to, co robił ten komputer, może opisywać tę osobę. Najbardziej robią to informacje o tym, kiedy był używany i jakie programy działały. RODO (art. 4) obejmuje wszystko, co dotyczy możliwej do zidentyfikowania osoby, więc Central jest projektowany tak, jakby to były dane osobowe:</p>
@@ -374,7 +373,6 @@
             </figure>
         <p>Większość narzędzi monitorujących w sieci lokalnej ustala, kto jest kim, za pomocą wcześniej rozdanego wspólnego sekretu:</p>
         <ul>
-            <li><b>Zabbix</b> używa klucza współdzielonego, którego część z tożsamością idzie siecią bez szyfrowania, a <a href="https://www.zabbix.com/documentation/8.0/en/manual/security/using_pre_shared_keys" rel="noopener" target="_blank">jego dokumentacja</a> ostrzega, żeby nie umieszczać w niej niczego wrażliwego.</li>
             <li><b>Netdata</b> przy przesyłaniu danych używa wspólnego klucza API. Przy certyfikatach samopodpisanych <a href="https://learn.netdata.cloud/docs/streaming/streaming-configuration-reference" rel="noopener" target="_blank">jej dokumentacja</a> każe włączyć <code>ssl skip certificate verification</code>.</li>
         </ul>
         <p>Właśnie na taki przełącznik liczy ktoś, kto wpiął się w środek Twojej sieci.</p>
@@ -482,7 +480,6 @@
             <li>gov.pl, <a href="https://www.gov.pl/web/cyfryzacja/nowelizacja-ustawy-o-krajowym-systemie-cyberbezpieczenstwa-ksc---kogo-obejmuje" rel="noopener" target="_blank">who the amended KSC covers</a></li>
             <li>Portal Oświatowy, <a href="https://www.portaloswiatowy.pl/zmiany-w-prawie-oswiatowym/nowa-ustawa-o-krajowym-systemie-cyberbezpieczenstwa-czy-obejmuje-szkoly-27494.html" rel="noopener" target="_blank">does the new KSC cover schools</a></li>
             <li>IETF, <a href="https://www.rfc-editor.org/rfc/rfc9382.html" rel="noopener" target="_blank">RFC 9382, SPAKE2</a></li>
-            <li>Zabbix, <a href="https://www.zabbix.com/documentation/8.0/en/manual/security/using_pre_shared_keys" rel="noopener" target="_blank">Using pre-shared keys</a></li>
             <li>Netdata, <a href="https://learn.netdata.cloud/docs/streaming/streaming-configuration-reference" rel="noopener" target="_blank">Streaming configuration reference</a></li>
             <li>Veyon, <a href="https://docs.veyon.io/en/latest/admin/reference.html" rel="noopener" target="_blank">Administrator manual, configuration reference</a></li>
             <li>Veyon, <a href="https://docs.veyon.io/pl/latest/admin/troubleshooting.html" rel="noopener" target="_blank">Troubleshooting</a></li>
