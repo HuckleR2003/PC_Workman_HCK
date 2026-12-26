@@ -1,0 +1,125 @@
+[
+ {
+  "id": "01_overview",
+  "files": {
+   "en": "01_overview_en.webp",
+   "pl": "01_overview_pl.webp"
+  },
+  "alt": {
+   "en": "Narrow windows and phones: PC Workman Central",
+   "pl": "Wąskie okna i telefony: PC Workman Central"
+  },
+  "caption": {
+   "en": "Central on a laptop, a tablet or a phone: below 1280 px the layout changes, nothing is cut.",
+   "pl": "Central na laptopie, tablecie albo telefonie: poniżej 1280 px układ się zmienia, nic nie jest ucięte."
+  },
+  "callouts": [
+   {
+    "n": 1,
+    "x": 0.0462,
+    "y": 0.0213,
+    "en": "The menu button opens the side menu as a drawer.",
+    "pl": "Przycisk menu otwiera menu boczne jako szufladę."
+   }
+  ],
+  "baked": false,
+  "size": [
+   390,
+   844
+  ],
+  "kind": "overview",
+  "url": "#/dashboard",
+  "og": {
+   "en": "01_overview_og_en.jpg",
+   "pl": "01_overview_og_pl.jpg"
+  }
+ },
+ {
+  "id": "02_drawer",
+  "kind": "drawer",
+  "url": "#/dashboard",
+  "files": {
+   "en": "02_drawer_en.webp",
+   "pl": "02_drawer_pl.webp"
+  },
+  "alt": {
+   "en": "Narrow windows and phones: The side menu open as a drawer.",
+   "pl": "Wąskie okna i telefony: Menu boczne otwarte jako szuflada."
+  },
+  "caption": {
+   "en": "The side menu open as a drawer.",
+   "pl": "Menu boczne otwarte jako szuflada."
+  },
+  "callouts": [],
+  "size": [
+   390,
+   844
+  ]
+ },
+ {
+  "id": "03_phone",
+  "kind": "phone",
+  "url": "#/guides?g=firewall",
+  "files": {
+   "en": "03_phone_en.webp",
+   "pl": "03_phone_pl.webp"
+  },
+  "alt": {
+   "en": "Narrow windows and phones: A setup guide on a phone.",
+   "pl": "Wąskie okna i telefony: Przewodnik konfiguracji na telefonie."
+  },
+  "caption": {
+   "en": "A setup guide on a phone.",
+   "pl": "Przewodnik konfiguracji na telefonie."
+  },
+  "callouts": [],
+  "size": [
+   390,
+   844
+  ]
+ },
+ {
+  "id": "04_phone",
+  "kind": "phone",
+  "url": "#/rooms?room=lab1",
+  "files": {
+   "en": "04_phone_en.webp",
+   "pl": "04_phone_pl.webp"
+  },
+  "alt": {
+   "en": "Narrow windows and phones: A room map on a phone.",
+   "pl": "Wąskie okna i telefony: Mapa sali na telefonie."
+  },
+  "caption": {
+   "en": "A room map on a phone.",
+   "pl": "Mapa sali na telefonie."
+  },
+  "callouts": [],
+  "size": [
+   390,
+   844
+  ]
+ },
+ {
+  "id": "05_phone",
+  "kind": "phone",
+  "url": "#/messages",
+  "files": {
+   "en": "05_phone_en.webp",
+   "pl": "05_phone_pl.webp"
+  },
+  "alt": {
+   "en": "Narrow windows and phones: Messages from users on a phone.",
+   "pl": "Wąskie okna i telefony: Wiadomości od użytkowników na telefonie."
+  },
+  "caption": {
+   "en": "Messages from users on a phone.",
+   "pl": "Wiadomości od użytkowników na telefonie."
+  },
+  "callouts": [],
+  "size": [
+   390,
+   844
+  ]
+ }
+]

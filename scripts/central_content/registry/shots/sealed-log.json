@@ -1,0 +1,58 @@
+[
+ {
+  "id": "01_overview",
+  "files": {
+   "en": "01_overview_en.webp",
+   "pl": "01_overview_pl.webp"
+  },
+  "alt": {
+   "en": "Sealed access log: PC Workman Central",
+   "pl": "Zapieczętowany dziennik dostępu: PC Workman Central"
+  },
+  "caption": {
+   "en": "A log of who signed in, who failed and what changed in the accounts, sealed so that an edited entry shows.",
+   "pl": "Dziennik tego, kto się logował, komu się nie udało i co zmieniło się w kontach, zapieczętowany tak, żeby zmieniony wpis było widać."
+  },
+  "callouts": [
+   {
+    "n": 1,
+    "x": 0.1819,
+    "y": 0.638,
+    "en": "The seal check: how many entries were checked and whether the chain is whole.",
+    "pl": "Sprawdzenie pieczęci: ile wpisów sprawdzono i czy łańcuch jest cały."
+   },
+   {
+    "n": 2,
+    "x": 0.1812,
+    "y": 0.282,
+    "en": "Sign-ins, failed tries and account changes, newest first.",
+    "pl": "Logowania, nieudane próby i zmiany kont, od najnowszych."
+   },
+   {
+    "n": 3,
+    "x": 0.1806,
+    "y": 0.218,
+    "en": "Search by user or action.",
+    "pl": "Wyszukiwanie po użytkowniku albo działaniu."
+   },
+   {
+    "n": 4,
+    "x": 0.1806,
+    "y": 0.252,
+    "en": "Copy the view or save it as CSV.",
+    "pl": "Skopiuj widok albo zapisz go jako CSV."
+   }
+  ],
+  "baked": false,
+  "size": [
+   1600,
+   1000
+  ],
+  "kind": "overview",
+  "url": "#/fleet?tab=access",
+  "og": {
+   "en": "01_overview_og_en.jpg",
+   "pl": "01_overview_og_pl.jpg"
+  }
+ }
+]

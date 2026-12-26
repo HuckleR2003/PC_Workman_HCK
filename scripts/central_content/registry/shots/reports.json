@@ -1,0 +1,121 @@
+[
+ {
+  "id": "01_overview",
+  "files": {
+   "en": "01_overview_en.webp",
+   "pl": "01_overview_pl.webp"
+  },
+  "alt": {
+   "en": "Reports and reviews: PC Workman Central",
+   "pl": "Raporty i przeglądy: PC Workman Central"
+  },
+  "caption": {
+   "en": "A record of who looked at the fleet, when, and what they decided.",
+   "pl": "Zapis tego, kto patrzył na flotę, kiedy i co postanowił."
+  },
+  "callouts": [
+   {
+    "n": 1,
+    "x": 0.1963,
+    "y": 0.302,
+    "en": "Regular reports: whether they are set up and what happens next.",
+    "pl": "Regularne raporty: czy są ustawione i co dalej."
+   },
+   {
+    "n": 2,
+    "x": 0.1963,
+    "y": 0.354,
+    "en": "How many reviews wait, the last decision and the share done on time.",
+    "pl": "Ile przeglądów czeka, ostatnia decyzja i odsetek zrobionych na czas.",
+    "xy_pl": [
+     0.1963,
+     0.38
+    ]
+   },
+   {
+    "n": 3,
+    "x": 0.7425,
+    "y": 0.228,
+    "en": "A calendar map of the reviews; pick a day to see it.",
+    "pl": "Kalendarz przeglądów; wybierz dzień, żeby go zobaczyć."
+   },
+   {
+    "n": 4,
+    "x": 0.1812,
+    "y": 0.621,
+    "en": "History: who looked, when, and what they saw.",
+    "pl": "Historia: kto patrzył, kiedy i co zobaczył.",
+    "xy_pl": [
+     0.1812,
+     0.623
+    ]
+   },
+   {
+    "n": 5,
+    "x": 0.7212,
+    "y": 0.579,
+    "en": "Highlighted notes you chose to keep at hand.",
+    "pl": "Wyróżnione notatki, które chcesz mieć pod ręką.",
+    "xy_pl": [
+     0.7212,
+     0.581
+    ]
+   }
+  ],
+  "baked": false,
+  "size": [
+   1600,
+   1000
+  ],
+  "kind": "overview",
+  "url": "#/reports",
+  "og": {
+   "en": "01_overview_og_en.jpg",
+   "pl": "01_overview_og_pl.jpg"
+  }
+ },
+ {
+  "id": "02_detail",
+  "kind": "detail",
+  "url": "#/fleet?tab=out",
+  "files": {
+   "en": "02_detail_en.webp",
+   "pl": "02_detail_pl.webp"
+  },
+  "alt": {
+   "en": "Reports and reviews: The fleet tab with PCs that need a look, per room.",
+   "pl": "Raporty i przeglądy: Zakładka floty z komputerami do obejrzenia, według sal."
+  },
+  "caption": {
+   "en": "The fleet tab with PCs that need a look, per room.",
+   "pl": "Zakładka floty z komputerami do obejrzenia, według sal."
+  },
+  "callouts": [],
+  "size": [
+   1600,
+   1000
+  ]
+ },
+ {
+  "id": "03_detail",
+  "kind": "detail",
+  "url": "#/fleet?tab=inv",
+  "files": {
+   "en": "03_detail_en.webp",
+   "pl": "03_detail_pl.webp"
+  },
+  "alt": {
+   "en": "Reports and reviews: Inventory of every PC: model, CPU, RAM, disks, year.",
+   "pl": "Raporty i przeglądy: Inwentarz każdego komputera: model, procesor, RAM, dyski, rok."
+  },
+  "caption": {
+   "en": "Inventory of every PC: model, CPU, RAM, disks, year.",
+   "pl": "Inwentarz każdego komputera: model, procesor, RAM, dyski, rok."
+  },
+  "callouts": [],
+  "size": [
+   1600,
+   1000
+  ]
+ }
+]

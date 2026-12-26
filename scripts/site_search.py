@@ -14,7 +14,8 @@ KIND = {"guides": ("Guide", "Poradnik"), "features": ("Feature", "Funkcja"), "al
         "central": ("PC Workman Central", "PC Workman Central")}
 SINGLE = {"download": ("download/index.html", "download/index_pl.html"), "security": ("SECURITY_report.html", "SECURITY_report_pl.html"),
           "privacy": ("privacy_en.html", "privacy.html"), "central": ("central/index.html", "central/index_pl.html"),
-          "feedback": ("feedback/index.html", "feedback/index_pl.html")}
+          "feedback": ("feedback/index.html", "feedback/index_pl.html"),
+          "hckgpt-demo": ("features/hck-gpt/demo/index.html", "features/hck-gpt/demo/index_pl.html")}
 # about making games, not about a broken PC: shown lower
 GAMEDEV = {"ai-accelerator-depreciation", "bug-reports-that-mean-something", "game-balance-tests", "godot-to-unity", "indie-game-release-cadence", "save-migration-without-breaking-saves",
            "tycoon-game-economy", "unity-deterministic-random", "unity-screenshot-tests", "unity-testable-game-logic", "unity-ui-toolkit-uss-limitations", "unreachable-code-in-games",

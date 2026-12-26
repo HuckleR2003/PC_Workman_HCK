@@ -1,0 +1,128 @@
+[
+ {
+  "id": "01_overview",
+  "files": {
+   "en": "01_overview_en.webp",
+   "pl": "01_overview_pl.webp"
+  },
+  "alt": {
+   "en": "One PC over time: PC Workman Central",
+   "pl": "Jeden komputer w czasie: PC Workman Central"
+  },
+  "caption": {
+   "en": "Everything about one PC: readings over time, its normal, restarts, problems and notes.",
+   "pl": "Wszystko o jednym komputerze: odczyty w czasie, jego norma, restarty, problemy i notatki."
+  },
+  "callouts": [
+   {
+    "n": 1,
+    "x": 0.2069,
+    "y": 0.193,
+    "en": "Time range: 1 hour to 30 days.",
+    "pl": "Zakres czasu: od godziny do 30 dni.",
+    "xy_pl": [
+     0.2087,
+     0.193
+    ]
+   },
+   {
+    "n": 2,
+    "x": 0.3956,
+    "y": 0.1948,
+    "en": "Lines to show: CPU, RAM, temperature, GPU, disk.",
+    "pl": "Linie do pokazania: CPU, RAM, temperatura, GPU, dysk.",
+    "xy_pl": [
+     0.3819,
+     0.1948
+    ]
+   },
+   {
+    "n": 3,
+    "x": 0.1812,
+    "y": 0.3017,
+    "en": "The history chart with problems marked on it.",
+    "pl": "Wykres historii z zaznaczonymi problemami."
+   },
+   {
+    "n": 4,
+    "x": 0.1812,
+    "y": 0.6878,
+    "en": "Where each threshold comes from: default, room or this PC.",
+    "pl": "Skąd się bierze każdy próg: domyślny, sali czy tego PC."
+   },
+   {
+    "n": 5,
+    "x": 0.6544,
+    "y": 0.7017,
+    "en": "Restarts in 30 days, split into planned and unexpected.",
+    "pl": "Restarty z 30 dni, podzielone na planowane i nieoczekiwane."
+   },
+   {
+    "n": 6,
+    "x": 0.8137,
+    "y": 0.2313,
+    "en": "Export the range as CSV or save the view.",
+    "pl": "Eksport zakresu do CSV albo zapis widoku.",
+    "xy_pl": [
+     0.7944,
+     0.2313
+    ]
+   }
+  ],
+  "baked": false,
+  "size": [
+   1600,
+   1150
+  ],
+  "kind": "overview",
+  "url": "#/pc?name=PC-07",
+  "og": {
+   "en": "01_overview_og_en.jpg",
+   "pl": "01_overview_og_pl.jpg"
+  }
+ },
+ {
+  "id": "02_detail",
+  "kind": "detail",
+  "url": "#/fleet?tab=events",
+  "files": {
+   "en": "02_detail_en.webp",
+   "pl": "02_detail_pl.webp"
+  },
+  "alt": {
+   "en": "One PC over time: Events of the whole fleet in one list, with search and room filter.",
+   "pl": "Jeden komputer w czasie: Zdarzenia całej floty na jednej liście, z wyszukiwaniem i filtrem sali."
+  },
+  "caption": {
+   "en": "Events of the whole fleet in one list, with search and room filter.",
+   "pl": "Zdarzenia całej floty na jednej liście, z wyszukiwaniem i filtrem sali."
+  },
+  "callouts": [],
+  "size": [
+   1600,
+   1000
+  ]
+ },
+ {
+  "id": "03_guide",
+  "kind": "guide",
+  "url": "#/guides?g=agent",
+  "files": {
+   "en": "03_guide_en.webp",
+   "pl": "03_guide_pl.webp"
+  },
+  "alt": {
+   "en": "One PC over time: The agent guide: what to install and how to check it.",
+   "pl": "Jeden komputer w czasie: Przewodnik agenta: co zainstalować i jak to sprawdzić."
+  },
+  "caption": {
+   "en": "The agent guide: what to install and how to check it.",
+   "pl": "Przewodnik agenta: co zainstalować i jak to sprawdzić."
+  },
+  "callouts": [],
+  "size": [
+   1600,
+   1000
+  ]
+ }
+]

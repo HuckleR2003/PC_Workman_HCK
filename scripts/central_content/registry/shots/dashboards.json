@@ -1,0 +1,162 @@
+[
+ {
+  "id": "01_overview",
+  "files": {
+   "en": "01_overview_en.webp",
+   "pl": "01_overview_pl.webp"
+  },
+  "alt": {
+   "en": "Main dashboard: PC Workman Central",
+   "pl": "Główny dashboard: PC Workman Central"
+  },
+  "caption": {
+   "en": "The whole school on one screen: which PCs need you today, what changed and where.",
+   "pl": "Cała szkoła na jednym ekranie: które komputery dziś Cię potrzebują, co się zmieniło i gdzie."
+  },
+  "callouts": [
+   {
+    "n": 1,
+    "x": 0.1806,
+    "y": 0.4345,
+    "en": "Ready for lessons: per room, how many PCs are ready and what stops the rest.",
+    "pl": "Gotowe do lekcji: dla każdej sali, ile PC jest gotowych i co blokuje resztę.",
+    "xy_pl": [
+     0.1806,
+     0.4473
+    ]
+   },
+   {
+    "n": 2,
+    "x": 0.1806,
+    "y": 0.5127,
+    "en": "Fleet counts. Every tile opens the filtered list behind it.",
+    "pl": "Liczby floty. Każdy kafelek otwiera listę, z której pochodzi.",
+    "xy_pl": [
+     0.1806,
+     0.5255
+    ]
+   },
+   {
+    "n": 3,
+    "x": 0.19,
+    "y": 0.7255,
+    "en": "Room maps: one hexagon per PC, coloured by state, with three load bars.",
+    "pl": "Mapy sal: jeden sześciokąt na PC, kolor to stan, w środku trzy paski obciążenia.",
+    "xy_pl": [
+     0.19,
+     0.7382
+    ]
+   },
+   {
+    "n": 4,
+    "x": 0.7219,
+    "y": 0.67,
+    "en": "Needs you today: problems sorted by weight, each with a suggested action.",
+    "pl": "Dziś do Ciebie: problemy od najważniejszych, każdy z proponowanym działaniem.",
+    "xy_pl": [
+     0.7219,
+     0.6827
+    ]
+   }
+  ],
+  "baked": false,
+  "size": [
+   1600,
+   1100
+  ],
+  "kind": "overview",
+  "url": "#/dashboard",
+  "og": {
+   "en": "01_overview_og_en.jpg",
+   "pl": "01_overview_og_pl.jpg"
+  }
+ },
+ {
+  "id": "02_detail",
+  "kind": "detail",
+  "url": "#/dashboards",
+  "files": {
+   "en": "02_detail_en.webp",
+   "pl": "02_detail_pl.webp"
+  },
+  "alt": {
+   "en": "Main dashboard: Every dashboard of the school in one list, with its group of PCs.",
+   "pl": "Główny dashboard: Wszystkie dashboardy szkoły na jednej liście, z ich grupą komputerów."
+  },
+  "caption": {
+   "en": "Every dashboard of the school in one list, with its group of PCs.",
+   "pl": "Wszystkie dashboardy szkoły na jednej liście, z ich grupą komputerów."
+  },
+  "callouts": [],
+  "size": [
+   1600,
+   1000
+  ]
+ },
+ {
+  "id": "03_detail",
+  "kind": "detail",
+  "url": "#/templates",
+  "files": {
+   "en": "03_detail_en.webp",
+   "pl": "03_detail_pl.webp"
+  },
+  "alt": {
+   "en": "Main dashboard: Starting points: a template becomes an ordinary dashboard to edit.",
+   "pl": "Główny dashboard: Punkty startowe: szablon staje się zwykłym dashboardem do edycji."
+  },
+  "caption": {
+   "en": "Starting points: a template becomes an ordinary dashboard to edit.",
+   "pl": "Punkty startowe: szablon staje się zwykłym dashboardem do edycji."
+  },
+  "callouts": [],
+  "size": [
+   1600,
+   1000
+  ]
+ },
+ {
+  "id": "04_detail",
+  "kind": "detail",
+  "url": "#/wall",
+  "files": {
+   "en": "04_detail_en.webp",
+   "pl": "04_detail_pl.webp"
+  },
+  "alt": {
+   "en": "Main dashboard: The wall view for a screen in the IT room, read from across the room.",
+   "pl": "Główny dashboard: Widok na ścianę, na ekran w pokoju IT, czytelny z drugiego końca sali."
+  },
+  "caption": {
+   "en": "The wall view for a screen in the IT room, read from across the room.",
+   "pl": "Widok na ścianę, na ekran w pokoju IT, czytelny z drugiego końca sali."
+  },
+  "callouts": [],
+  "size": [
+   1600,
+   900
+  ]
+ },
+ {
+  "id": "05_phone",
+  "kind": "phone",
+  "url": "#/dashboard",
+  "files": {
+   "en": "05_phone_en.webp",
+   "pl": "05_phone_pl.webp"
+  },
+  "alt": {
+   "en": "Main dashboard: The same dashboard on a phone.",
+   "pl": "Główny dashboard: Ten sam dashboard na telefonie."
+  },
+  "caption": {
+   "en": "The same dashboard on a phone.",
+   "pl": "Ten sam dashboard na telefonie."
+  },
+  "callouts": [],
+  "size": [
+   390,
+   844
+  ]
+ }
+]

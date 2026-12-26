@@ -1,0 +1,58 @@
+[
+ {
+  "id": "01_overview",
+  "files": {
+   "en": "01_overview_en.webp",
+   "pl": "01_overview_pl.webp"
+  },
+  "alt": {
+   "en": "Messages from classrooms: PC Workman Central",
+   "pl": "Wiadomości z sal: PC Workman Central"
+  },
+  "caption": {
+   "en": "A teacher or student reports a problem from the classroom PC; the admin sees it with the PC's readings and answers.",
+   "pl": "Nauczyciel albo uczeń zgłasza problem z komputera w sali; administrator widzi go z odczytami komputera i odpowiada."
+  },
+  "callouts": [
+   {
+    "n": 1,
+    "x": 0.1812,
+    "y": 0.323,
+    "en": "Messages from users, newest first, with room and PC.",
+    "pl": "Wiadomości od użytkowników, od najnowszych, z salą i komputerem."
+   },
+   {
+    "n": 2,
+    "x": 0.535,
+    "y": 0.254,
+    "en": "The selected message with what the PC showed at that moment.",
+    "pl": "Wybrana wiadomość z tym, co komputer pokazywał w tej chwili."
+   },
+   {
+    "n": 3,
+    "x": 0.5419,
+    "y": 0.655,
+    "en": "Ready-made replies, one click each.",
+    "pl": "Gotowe odpowiedzi, po jednym kliknięciu."
+   },
+   {
+    "n": 4,
+    "x": 0.5419,
+    "y": 0.566,
+    "en": "Or write your own reply.",
+    "pl": "Albo napisz własną odpowiedź."
+   }
+  ],
+  "baked": false,
+  "size": [
+   1600,
+   1000
+  ],
+  "kind": "overview",
+  "url": "#/messages",
+  "og": {
+   "en": "01_overview_og_en.jpg",
+   "pl": "01_overview_og_pl.jpg"
+  }
+ }
+]

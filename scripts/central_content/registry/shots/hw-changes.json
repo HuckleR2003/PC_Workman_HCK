@@ -1,0 +1,55 @@
+[
+ {
+  "id": "01_overview",
+  "files": {
+   "en": "01_overview_en.webp",
+   "pl": "01_overview_pl.webp"
+  },
+  "alt": {
+   "en": "Hardware changes: PC Workman Central",
+   "pl": "Zmiany sprzętu: PC Workman Central"
+  },
+  "caption": {
+   "en": "Central notices when a PC's RAM, disk or processor is different from what it remembers.",
+   "pl": "Central zauważa, gdy RAM, dysk albo procesor komputera różni się od tego, co zapamiętał."
+  },
+  "callouts": [
+   {
+    "n": 1,
+    "x": 0.1812,
+    "y": 0.29,
+    "en": "A hardware change shows as an event: what it was and what it is now.",
+    "pl": "Zmiana sprzętu pokazuje się jako zdarzenie: co było i co jest teraz."
+   },
+   {
+    "n": 2,
+    "x": 0.1806,
+    "y": 0.226,
+    "en": "Search the events.",
+    "pl": "Wyszukiwanie w zdarzeniach."
+   },
+   {
+    "n": 3,
+    "x": 0.7837,
+    "y": 0.191,
+    "en": "Filter by room.",
+    "pl": "Filtr po sali.",
+    "xy_pl": [
+     0.8175,
+     0.191
+    ]
+   }
+  ],
+  "baked": false,
+  "size": [
+   1600,
+   1000
+  ],
+  "kind": "overview",
+  "url": "#/fleet?tab=events",
+  "og": {
+   "en": "01_overview_og_en.jpg",
+   "pl": "01_overview_og_pl.jpg"
+  }
+ }
+]

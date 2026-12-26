@@ -1,0 +1,121 @@
+[
+ {
+  "id": "01_overview",
+  "files": {
+   "en": "01_overview_en.webp",
+   "pl": "01_overview_pl.webp"
+  },
+  "alt": {
+   "en": "Network and firewall: PC Workman Central",
+   "pl": "Sieć i zapora: PC Workman Central"
+  },
+  "caption": {
+   "en": "How PCs reach Central: address, ports, who may connect, and a check when a PC is missing.",
+   "pl": "Jak komputery docierają do Centrala: adres, porty, kto może się łączyć i sprawdzenie, gdy PC brakuje."
+  },
+  "callouts": [
+   {
+    "n": 1,
+    "x": 0.1925,
+    "y": 0.2945,
+    "en": "Listening address, page port and TLS.",
+    "pl": "Adres nasłuchu, port strony i TLS.",
+    "xy_pl": [
+     0.1925,
+     0.3091
+    ]
+   },
+   {
+    "n": 2,
+    "x": 0.2006,
+    "y": 0.6909,
+    "en": "The one firewall rule to run as administrator: port 8744, local network only.",
+    "pl": "Jedna reguła zapory do uruchomienia jako administrator: port 8744, tylko sieć lokalna.",
+    "xy_pl": [
+     0.2006,
+     0.7182
+    ]
+   },
+   {
+    "n": 3,
+    "x": 0.6306,
+    "y": 0.0991,
+    "en": "Access list: addresses that may open the page.",
+    "pl": "Lista dostępu: adresy, z których można otworzyć stronę."
+   },
+   {
+    "n": 4,
+    "x": 0.6425,
+    "y": 0.3945,
+    "en": "Certificate status, with the https guide.",
+    "pl": "Stan certyfikatu, z przewodnikiem https."
+   },
+   {
+    "n": 5,
+    "x": 0.1806,
+    "y": 0.8264,
+    "en": "Why don't I see a PC? Step-by-step check for one name.",
+    "pl": "Dlaczego nie widzę komputera? Sprawdzenie krok po kroku dla jednej nazwy.",
+    "xy_pl": [
+     0.1806,
+     0.8536
+    ]
+   }
+  ],
+  "baked": false,
+  "size": [
+   1600,
+   1100
+  ],
+  "kind": "overview",
+  "url": "#/network",
+  "og": {
+   "en": "01_overview_og_en.jpg",
+   "pl": "01_overview_og_pl.jpg"
+  }
+ },
+ {
+  "id": "02_guide",
+  "kind": "guide",
+  "url": "#/guides?g=firewall",
+  "files": {
+   "en": "02_guide_en.webp",
+   "pl": "02_guide_pl.webp"
+  },
+  "alt": {
+   "en": "Network and firewall: The firewall guide with the exact rule to give the administrator.",
+   "pl": "Sieć i zapora: Przewodnik zapory z dokładną regułą dla administratora."
+  },
+  "caption": {
+   "en": "The firewall guide with the exact rule to give the administrator.",
+   "pl": "Przewodnik zapory z dokładną regułą dla administratora."
+  },
+  "callouts": [],
+  "size": [
+   1600,
+   1000
+  ]
+ },
+ {
+  "id": "03_detail",
+  "kind": "detail",
+  "url": "#/network?card=1",
+  "files": {
+   "en": "03_detail_en.webp",
+   "pl": "03_detail_pl.webp"
+  },
+  "alt": {
+   "en": "Network and firewall: The network card: one printable page with addresses, ports and the allow list.",
+   "pl": "Sieć i zapora: Karta sieci: jedna strona do druku z adresami, portami i listą dozwolonych."
+  },
+  "caption": {
+   "en": "The network card: one printable page with addresses, ports and the allow list.",
+   "pl": "Karta sieci: jedna strona do druku z adresami, portami i listą dozwolonych."
+  },
+  "callouts": [],
+  "size": [
+   1600,
+   1100
+  ]
+ }
+]

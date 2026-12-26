@@ -1,0 +1,106 @@
+[
+ {
+  "id": "01_overview",
+  "files": {
+   "en": "01_overview_en.webp",
+   "pl": "01_overview_pl.webp"
+  },
+  "alt": {
+   "en": "Pairing PCs: PC Workman Central",
+   "pl": "Parowanie komputerów: PC Workman Central"
+  },
+  "caption": {
+   "en": "Adding PCs to Central one by one or a whole room at once, without typing serial numbers.",
+   "pl": "Dodawanie komputerów do Centrala pojedynczo albo całą salą, bez przepisywania numerów."
+  },
+  "callouts": [
+   {
+    "n": 1,
+    "x": 0.1812,
+    "y": 0.18,
+    "en": "Open a pairing window for a whole room, for 10 to 60 minutes.",
+    "pl": "Okno parowania dla całej sali, na 10 do 60 minut."
+   },
+   {
+    "n": 2,
+    "x": 0.2025,
+    "y": 0.267,
+    "en": "The simulation badge: what works in the demo and what needs real PCs.",
+    "pl": "Plakietka symulacji: co działa w demie, a co wymaga prawdziwych PC."
+   },
+   {
+    "n": 3,
+    "x": 0.1812,
+    "y": 0.469,
+    "en": "PCs waiting: each shows a code on its own screen to compare.",
+    "pl": "Czekające PC: każdy pokazuje kod na swoim ekranie do porównania.",
+    "xy_pl": [
+     0.1812,
+     0.483
+    ]
+   },
+   {
+    "n": 4,
+    "x": 0.5238,
+    "y": 0.171,
+    "en": "PCs already paired and configured.",
+    "pl": "Komputery już sparowane i skonfigurowane."
+   }
+  ],
+  "baked": false,
+  "size": [
+   1600,
+   1000
+  ],
+  "kind": "overview",
+  "url": "#/tests",
+  "og": {
+   "en": "01_overview_og_en.jpg",
+   "pl": "01_overview_og_pl.jpg"
+  }
+ },
+ {
+  "id": "02_guide",
+  "kind": "guide",
+  "url": "#/guides?g=pairing",
+  "files": {
+   "en": "02_guide_en.webp",
+   "pl": "02_guide_pl.webp"
+  },
+  "alt": {
+   "en": "Pairing PCs: The pairing guide, step by step, with a check after each step.",
+   "pl": "Parowanie komputerów: Przewodnik parowania krok po kroku, ze sprawdzeniem po każdym kroku."
+  },
+  "caption": {
+   "en": "The pairing guide, step by step, with a check after each step.",
+   "pl": "Przewodnik parowania krok po kroku, ze sprawdzeniem po każdym kroku."
+  },
+  "callouts": [],
+  "size": [
+   1600,
+   1000
+  ]
+ },
+ {
+  "id": "03_phone",
+  "kind": "phone",
+  "url": "#/guides?g=pairing",
+  "files": {
+   "en": "03_phone_en.webp",
+   "pl": "03_phone_pl.webp"
+  },
+  "alt": {
+   "en": "Pairing PCs: The pairing guide on a phone, next to the PC being paired.",
+   "pl": "Parowanie komputerów: Przewodnik parowania na telefonie, obok parowanego komputera."
+  },
+  "caption": {
+   "en": "The pairing guide on a phone, next to the PC being paired.",
+   "pl": "Przewodnik parowania na telefonie, obok parowanego komputera."
+  },
+  "callouts": [],
+  "size": [
+   390,
+   844
+  ]
+ }
+]

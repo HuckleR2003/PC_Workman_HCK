@@ -1,0 +1,87 @@
+[
+ {
+  "id": "01_overview",
+  "files": {
+   "en": "01_overview_en.webp",
+   "pl": "01_overview_pl.webp"
+  },
+  "alt": {
+   "en": "Backup to a folder on a schedule: PC Workman Central",
+   "pl": "Kopia zapasowa do folderu według harmonogramu: PC Workman Central"
+  },
+  "caption": {
+   "en": "Automatic password-protected backups of Central's settings, problems and reviews to a folder.",
+   "pl": "Automatyczne kopie ustawień, problemów i przeglądów Centrala do folderu, chronione hasłem."
+  },
+  "callouts": [
+   {
+    "n": 1,
+    "x": 0.19,
+    "y": 0.0722,
+    "en": "The badge: folder writes happen on the school's server.",
+    "pl": "Plakietka: zapis do folderu dzieje się na serwerze szkoły."
+   },
+   {
+    "n": 2,
+    "x": 0.2225,
+    "y": 0.2348,
+    "en": "Backup password, checked.",
+    "pl": "Hasło kopii, sprawdzone."
+   },
+   {
+    "n": 3,
+    "x": 0.2225,
+    "y": 0.4104,
+    "en": "Folder: a local disk or a network share.",
+    "pl": "Folder: dysk lokalny albo udział sieciowy."
+   },
+   {
+    "n": 4,
+    "x": 0.2225,
+    "y": 0.5983,
+    "en": "Schedule and how many copies to keep.",
+    "pl": "Harmonogram i ile kopii trzymać."
+   },
+   {
+    "n": 5,
+    "x": 0.2225,
+    "y": 0.9139,
+    "en": "Try a restore before you need one.",
+    "pl": "Próba odtworzenia, zanim będzie potrzebna."
+   }
+  ],
+  "baked": false,
+  "size": [
+   1600,
+   1150
+  ],
+  "kind": "overview",
+  "url": "#/guides?g=backup",
+  "og": {
+   "en": "01_overview_og_en.jpg",
+   "pl": "01_overview_og_pl.jpg"
+  }
+ },
+ {
+  "id": "02_detail",
+  "kind": "detail",
+  "url": "#/tests",
+  "files": {
+   "en": "02_detail_en.webp",
+   "pl": "02_detail_pl.webp"
+  },
+  "alt": {
+   "en": "Backup to a folder on a schedule: The Tests page, where a backup is made and restored by hand.",
+   "pl": "Kopia zapasowa do folderu według harmonogramu: Strona Testy, na której kopię robi się i przywraca ręcznie."
+  },
+  "caption": {
+   "en": "The Tests page, where a backup is made and restored by hand.",
+   "pl": "Strona Testy, na której kopię robi się i przywraca ręcznie."
+  },
+  "callouts": [],
+  "size": [
+   1600,
+   1000
+  ]
+ }
+]

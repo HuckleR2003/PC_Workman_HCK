@@ -1,0 +1,124 @@
+[
+ {
+  "id": "01_overview",
+  "files": {
+   "en": "01_overview_en.webp",
+   "pl": "01_overview_pl.webp"
+  },
+  "alt": {
+   "en": "Outbox and e-mail: PC Workman Central",
+   "pl": "Skrzynka nadawcza i e-mail: PC Workman Central"
+  },
+  "caption": {
+   "en": "Alerts and reports by e-mail, with a visible outbox of what was sent, held or failed.",
+   "pl": "Alerty i raporty mailem, z widoczną skrzynką tego, co wysłano, wstrzymano albo się nie udało."
+  },
+  "callouts": [
+   {
+    "n": 1,
+    "x": 0.1812,
+    "y": 0.3522,
+    "en": "Every message: what, to whom, and its state.",
+    "pl": "Każda wiadomość: co, do kogo i w jakim stanie."
+   },
+   {
+    "n": 2,
+    "x": 0.19,
+    "y": 0.1244,
+    "en": "Simulation badge: in the demo nothing leaves the PC.",
+    "pl": "Plakietka symulacji: w demie nic nie wychodzi z komputera."
+   },
+   {
+    "n": 3,
+    "x": 0.6794,
+    "y": 0.3111,
+    "en": "Send a test message or a report.",
+    "pl": "Wysłanie wiadomości testowej albo raportu."
+   },
+   {
+    "n": 4,
+    "x": 0.6906,
+    "y": 0.6122,
+    "en": "Rules: what is sent and when.",
+    "pl": "Reguły: co jest wysyłane i kiedy."
+   }
+  ],
+  "baked": false,
+  "size": [
+   1600,
+   900
+  ],
+  "kind": "overview",
+  "url": "#/outbox",
+  "og": {
+   "en": "01_overview_og_en.jpg",
+   "pl": "01_overview_og_pl.jpg"
+  }
+ },
+ {
+  "id": "02_state",
+  "kind": "state",
+  "url": "#/outbox?f=failed",
+  "files": {
+   "en": "02_state_en.webp",
+   "pl": "02_state_pl.webp"
+  },
+  "alt": {
+   "en": "Outbox and e-mail: The outbox filtered to failed mail, each with the reason.",
+   "pl": "Skrzynka nadawcza i e-mail: Skrzynka nadawcza z filtrem nieudanych, każda z powodem."
+  },
+  "caption": {
+   "en": "The outbox filtered to failed mail, each with the reason.",
+   "pl": "Skrzynka nadawcza z filtrem nieudanych, każda z powodem."
+  },
+  "callouts": [],
+  "size": [
+   1600,
+   900
+  ]
+ },
+ {
+  "id": "03_settings",
+  "kind": "settings",
+  "url": "#/central?sec=notify",
+  "files": {
+   "en": "03_settings_en.webp",
+   "pl": "03_settings_pl.webp"
+  },
+  "alt": {
+   "en": "Outbox and e-mail: Who gets mail, about what, and how often.",
+   "pl": "Skrzynka nadawcza i e-mail: Kto dostaje maile, o czym i jak często."
+  },
+  "caption": {
+   "en": "Who gets mail, about what, and how often.",
+   "pl": "Kto dostaje maile, o czym i jak często."
+  },
+  "callouts": [],
+  "size": [
+   1600,
+   1000
+  ]
+ },
+ {
+  "id": "04_guide",
+  "kind": "guide",
+  "url": "#/guides?g=mail",
+  "files": {
+   "en": "04_guide_en.webp",
+   "pl": "04_guide_pl.webp"
+  },
+  "alt": {
+   "en": "Outbox and e-mail: The mail guide: the school's own mail server, checked step by step.",
+   "pl": "Skrzynka nadawcza i e-mail: Przewodnik poczty: własny serwer pocztowy szkoły, sprawdzany krok po kroku."
+  },
+  "caption": {
+   "en": "The mail guide: the school's own mail server, checked step by step.",
+   "pl": "Przewodnik poczty: własny serwer pocztowy szkoły, sprawdzany krok po kroku."
+  },
+  "callouts": [],
+  "size": [
+   1600,
+   1000
+  ]
+ }
+]

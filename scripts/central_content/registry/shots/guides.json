@@ -1,0 +1,95 @@
+[
+ {
+  "id": "01_overview",
+  "files": {
+   "en": "01_overview_en.webp",
+   "pl": "01_overview_pl.webp"
+  },
+  "alt": {
+   "en": "Setup guides: PC Workman Central",
+   "pl": "Przewodniki konfiguracji: PC Workman Central"
+  },
+  "caption": {
+   "en": "Step-by-step setup inside Central, with a check for each step where one is possible.",
+   "pl": "Konfiguracja krok po kroku w Centralu, ze sprawdzeniem każdego kroku, gdzie się da."
+  },
+  "callouts": [
+   {
+    "n": 1,
+    "x": 0.1806,
+    "y": 0.221,
+    "en": "Seven guides: agent rollout, pairing, mail, https, Windows Hello, backup, firewall.",
+    "pl": "Siedem przewodników: wdrożenie agenta, parowanie, poczta, https, Windows Hello, kopia, zapora."
+   },
+   {
+    "n": 2,
+    "x": 0.1913,
+    "y": 0.337,
+    "en": "Progress is kept between visits.",
+    "pl": "Postęp zostaje między wizytami."
+   },
+   {
+    "n": 3,
+    "x": 0.1806,
+    "y": 0.599,
+    "en": "Every feature with its status, from the same registry as the badges.",
+    "pl": "Każda funkcja ze statusem, z tego samego rejestru co plakietki."
+   }
+  ],
+  "baked": false,
+  "size": [
+   1600,
+   1000
+  ],
+  "kind": "overview",
+  "url": "#/guides",
+  "og": {
+   "en": "01_overview_og_en.jpg",
+   "pl": "01_overview_og_pl.jpg"
+  }
+ },
+ {
+  "id": "02_guide",
+  "kind": "guide",
+  "url": "#/guides?g=agent",
+  "files": {
+   "en": "02_guide_en.webp",
+   "pl": "02_guide_pl.webp"
+  },
+  "alt": {
+   "en": "Setup guides: One guide open: steps, the check and the commands to copy.",
+   "pl": "Przewodniki konfiguracji: Otwarty przewodnik: kroki, sprawdzenie i polecenia do skopiowania."
+  },
+  "caption": {
+   "en": "One guide open: steps, the check and the commands to copy.",
+   "pl": "Otwarty przewodnik: kroki, sprawdzenie i polecenia do skopiowania."
+  },
+  "callouts": [],
+  "size": [
+   1600,
+   1000
+  ]
+ },
+ {
+  "id": "03_phone",
+  "kind": "phone",
+  "url": "#/guides?g=firewall",
+  "files": {
+   "en": "03_phone_en.webp",
+   "pl": "03_phone_pl.webp"
+  },
+  "alt": {
+   "en": "Setup guides: A setup guide on a phone.",
+   "pl": "Przewodniki konfiguracji: Przewodnik konfiguracji na telefonie."
+  },
+  "caption": {
+   "en": "A setup guide on a phone.",
+   "pl": "Przewodnik konfiguracji na telefonie."
+  },
+  "callouts": [],
+  "size": [
+   390,
+   844
+  ]
+ }
+]

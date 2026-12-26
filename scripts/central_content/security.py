@@ -1,7 +1,8 @@
 """Security of PC Workman Central: the overview and five topic pages, English and Polish.
 
 Every claim is either true in the demo (label "works in the demo"), decided and written down with a date
-(label "decided"), or planned (label "planned"). Sources: the demo package (pcw_central: server.py,
+(label "decided"), written and tested for real PCs but simulated in the demo (label "written and tested"),
+or planned (label "planned"). Sources: the demo package (pcw_central: server.py,
 licence_check.py, config.py, accounts.py), /central/plan/, issues #108 to #113, SECURITY.md."""
 
 from .common import DATE, IMG, shot, st, try_demo, u
@@ -80,7 +81,7 @@ HUB = {
 <h2 id="flow">Where data goes</h2>
 <p>Three places, two arrows. Everything the agents read stays on the left and in the middle: inside the network you choose, the room's LAN or your own secured network between sites. The arrow to the right is optional and carries one line a month.</p>
 {FLOW["en"]}
-<p class="ct-note">The licence server and the agents are planned; what you can open today is Central itself, as a demo on simulated data.</p>
+<p class="ct-note">The agent and the other parts that talk to real PCs are written and tested, waiting for first tests on real PCs in classrooms; what you can open today is Central itself, as a demo on simulated data.</p>
 
 <h2 id="topics">The five topics in detail</h2>
 <p>Each topic has its own page with a short summary, a table of checks and the full explanation.</p>
@@ -92,19 +93,19 @@ HUB = {
 <tbody>
 <tr><td>Hardware only: never screens, keystrokes, websites, file names or Windows user names</td><td>{st("now", "en")}</td><td>22 Nov 2026, <a href="/central/#not">overview</a></td></tr>
 <tr><td>Version 1 only looks: no remote actions</td><td>{st("now", "en")}</td><td>22 Nov 2026, issue #109</td></tr>
-<tr><td>Agents connect to Central and listen on no port</td><td>{st("now", "en")} {st("plan", "en")}</td><td>22 Nov 2026, issue #109 (the agent itself is planned)</td></tr>
+<tr><td>Agents connect to Central and listen on no port</td><td>{st("now", "en")} {st("written", "en")}</td><td>22 Nov 2026, issue #109; the agent is written and tested</td></tr>
 <tr><td>Agents never connect outside the network</td><td>{st("now", "en")}</td><td>5 Dec 2026, <a href="/central/plan/#licence">plan</a></td></tr>
 <tr><td>The licence check: once a month, one line, only with the admin's consent</td><td>{st("now", "en")} {st("demo", "en")}</td><td>24 Dec 2026; the consent screen is in the demo</td></tr>
-<tr><td>Central's server on 127.0.0.1 by default; allowed host names only; no network client in the code</td><td>{st("demo", "en")}</td><td>the demo and its tests</td></tr>
-<tr><td>Pairing with a one-time code, an encrypted connection</td><td>{st("plan", "en")}</td><td>issue #109; the pairing queue is in the demo, the encryption is not</td></tr>
-<tr><td>https with Central's own certificate on the LAN</td><td>{st("plan", "en")}</td><td>demo README, "planned"</td></tr>
-<tr><td>A signed installer (MSI) with parameters for Group Policy or Intune</td><td>{st("plan", "en")}</td><td>plan and demo README</td></tr>
+<tr><td>Central's server on 127.0.0.1 by default; allowed host names only; no network client in the Preview package</td><td>{st("demo", "en")}</td><td>the demo and its tests</td></tr>
+<tr><td>Pairing with a one-time code, an encrypted connection (mutual TLS)</td><td>{st("demo", "en")} {st("written", "en")}</td><td>the pairing queue is in the demo; the encrypted connection is written and tested (<a href="/central/features/pairing/">pairing</a>)</td></tr>
+<tr><td>https with Central's own certificate on the LAN</td><td>{st("written", "en")}</td><td><a href="/central/features/https/">https</a></td></tr>
+<tr><td>A signed installer (MSI) with parameters for Group Policy or Intune</td><td>{st("written", "en")}</td><td>the scripts are written; the package is built and signed at the first release of the agent</td></tr>
 <tr><td>Roles: admin and viewer limited to rooms, a log of settings changes and sign-ins</td><td>{st("demo", "en")}</td><td>the demo: Your account</td></tr>
 <tr><td>Screenshots, keystrokes, browsing history, hidden mode</td><td>{st("never", "en")}</td><td>22 Nov 2026</td></tr>
 </tbody></table></div>
 
 <h2 id="honest">What is not built yet</h2>
-<p>Central is a preview. The demo runs on simulated PCs, so some of the most important security parts can only be described today, not shown: the agent itself, the encryption of the pairing, the https certificate, the signed installer and the real licence server. Each of them carries the label {st("plan", "en")} on these pages and will get a "how to check it" line the day it exists. One question is open on purpose: what happens to the licence if the admin does not allow the monthly check. The demo says that it is not decided, and so do we.</p>
+<p>Central is a preview. The demo runs on simulated PCs, so the parts that talk to real PCs are shown simulated: the agent, the encrypted pairing, the https certificate, Windows Hello and the scheduled backup. Their code is written and covered by tests, so they carry the label {st("written", "en")} on these pages, and each will get a "how to check it" line after the first tests on real PCs in classrooms. The signed installer is built at the first release of the agent. The real licence server is not live yet: the licence check in the demo is simulated and sends nothing, and a school that does not allow the check can activate with a signed licence file instead.</p>
 
 <h2 id="who">Who stands behind it</h2>
 <p>Central is built by Marcin Firmuga (HCK Labs, Poland), the author of <a href="/index_en.html">PC Workman</a>, identifiable by full name and <a href="https://orcid.org/0009-0005-4138-587X" rel="noopener" target="_blank">ORCID iD 0009-0005-4138-587X</a>. PC Workman releases are signed with Sigstore and recorded in a public log, scanned on VirusTotal and analysed by CodeQL every week and on every pull request; the details are on the <a href="/trust/">trust page</a> and in the <a href="/SECURITY_report.html">security centre</a>. Central inherits the same practice. There are no certifications such as SOC 2 or ISO 27001, and we do not claim any: what we offer instead is a design you can verify yourself.</p>
@@ -112,9 +113,9 @@ HUB = {
         "faq": [
             ("Does PC Workman Central send our data to the cloud?", "No. Fleet data stays in your network: agents report only to Central on the admin's PC. The only outside connection is a licence check once a month, one line with the licence identifier, the number of PCs in the plan and the Central version, and only if the admin allows it."),
             ("Can Central restart or change a PC remotely?", "No. Version 1 only looks. There is no remote restart, process kill, install or script, so a mistake on the admin PC cannot reach forty computers."),
-            ("Can anything connect to the computers in the fleet?", "No. The agent opens the connection to Central; it listens on no network port, so there is nothing on the PCs to connect to. The agent is planned; the rule is decided."),
+            ("Can anything connect to the computers in the fleet?", "No. The agent opens the connection to Central; it listens on no network port, so there is nothing on the PCs to connect to. The rule is decided, and the agent is written and tested."),
             ("Is PC Workman Central certified (SOC 2, ISO 27001)?", "No, and we do not claim it. Central is built by one identifiable author. Instead of a certificate, every rule on this page comes with a way to check it yourself."),
-            ("What does not work yet?", "The agent, the encrypted pairing, the https certificate, the signed installer and the real licence server are planned. The demo shows Central itself on simulated PCs."),
+            ("What does not work yet?", "The parts that talk to real PCs (the agent, the encrypted pairing, the https certificate) are written and tested and wait for first tests on real PCs in classrooms; the signed installer comes with the first release of the agent, and the real licence server is not live yet. The demo shows Central itself on simulated PCs."),
         ],
         "related": [("/central/", "PC Workman Central: overview"), ("/central/demo/", "Try the demo in your browser"),
                     ("/guides/monitor-school-office-pcs-without-spying/", "Monitoring school and office PCs without spying"),
@@ -146,7 +147,7 @@ HUB = {
 <h2 id="flow">Dokąd płyną dane</h2>
 <p>Trzy miejsca, dwie strzałki. Wszystko, co czytają agenci, zostaje po lewej i w środku: w sieci, którą wybierasz, czyli w sieci lokalnej sali albo we własnej zabezpieczonej sieci między placówkami. Strzałka w prawo jest opcjonalna i niesie jedną linię w miesiącu.</p>
 {FLOW["pl"]}
-<p class="ct-note">Serwer licencji i agenci są planowani; dziś możesz otworzyć sam Central, jako demo na danych symulowanych.</p>
+<p class="ct-note">Agent i pozostałe części, które rozmawiają z prawdziwymi komputerami, są napisane i przetestowane, czekają na pierwsze testy na prawdziwych komputerach w salach; dziś możesz otworzyć sam Central, jako demo na danych symulowanych.</p>
 
 <h2 id="topics">Pięć tematów w szczegółach</h2>
 <p>Każdy temat ma własną stronę ze streszczeniem, tabelą sprawdzeń i pełnym wyjaśnieniem.</p>
@@ -158,19 +159,19 @@ HUB = {
 <tbody>
 <tr><td>Tylko sprzęt: nigdy ekrany, klawisze, strony, nazwy plików ani nazwy użytkowników Windows</td><td>{st("now", "pl")}</td><td>22.11.2026, <a href="/central/index_pl.html#not">przegląd</a></td></tr>
 <tr><td>Wersja 1 tylko patrzy: żadnych zdalnych akcji</td><td>{st("now", "pl")}</td><td>22.11.2026, issue #109</td></tr>
-<tr><td>Agenci łączą się z Centralem i nie nasłuchują na żadnym porcie</td><td>{st("now", "pl")} {st("plan", "pl")}</td><td>22.11.2026, issue #109 (sam agent jest planowany)</td></tr>
+<tr><td>Agenci łączą się z Centralem i nie nasłuchują na żadnym porcie</td><td>{st("now", "pl")} {st("written", "pl")}</td><td>22.11.2026, issue #109; agent jest napisany i przetestowany</td></tr>
 <tr><td>Agenci nigdy nie łączą się poza sieć</td><td>{st("now", "pl")}</td><td>05.12.2026, <a href="/central/plan/index_pl.html#licence">plan</a></td></tr>
 <tr><td>Sprawdzenie licencji: raz w miesiącu, jedna linia, tylko za zgodą admina</td><td>{st("now", "pl")} {st("demo", "pl")}</td><td>24.12.2026; ekran zgody jest w demie</td></tr>
-<tr><td>Serwer Centrala domyślnie na 127.0.0.1; tylko dozwolone nazwy hosta; brak klienta sieci w kodzie</td><td>{st("demo", "pl")}</td><td>demo i jego testy</td></tr>
-<tr><td>Parowanie jednorazowym kodem, szyfrowane połączenie</td><td>{st("plan", "pl")}</td><td>issue #109; kolejka parowania jest w demie, szyfrowania nie ma</td></tr>
-<tr><td>https z własnym certyfikatem Centrala w sieci lokalnej</td><td>{st("plan", "pl")}</td><td>README dema, „planowane”</td></tr>
-<tr><td>Podpisany instalator (MSI) z parametrami dla zasad grupy albo Intune</td><td>{st("plan", "pl")}</td><td>plan i README dema</td></tr>
+<tr><td>Serwer Centrala domyślnie na 127.0.0.1; tylko dozwolone nazwy hosta; brak klienta sieci w paczce Preview</td><td>{st("demo", "pl")}</td><td>demo i jego testy</td></tr>
+<tr><td>Parowanie jednorazowym kodem, szyfrowane połączenie (wzajemny TLS)</td><td>{st("demo", "pl")} {st("written", "pl")}</td><td>kolejka parowania jest w demie; szyfrowane połączenie jest napisane i przetestowane (<a href="/central/features/pairing/index_pl.html">parowanie</a>)</td></tr>
+<tr><td>https z własnym certyfikatem Centrala w sieci lokalnej</td><td>{st("written", "pl")}</td><td><a href="/central/features/https/index_pl.html">https</a></td></tr>
+<tr><td>Podpisany instalator (MSI) z parametrami dla zasad grupy albo Intune</td><td>{st("written", "pl")}</td><td>skrypty są napisane; paczka jest budowana i podpisywana przy pierwszym wydaniu agenta</td></tr>
 <tr><td>Role: admin i podgląd ograniczony do sal, dziennik zmian ustawień i logowań</td><td>{st("demo", "pl")}</td><td>demo: Twoje konto</td></tr>
 <tr><td>Zrzuty ekranu, klawisze, historia przeglądania, tryb ukryty</td><td>{st("never", "pl")}</td><td>22.11.2026</td></tr>
 </tbody></table></div>
 
 <h2 id="honest">Czego jeszcze nie ma</h2>
-<p>Central to podgląd. Demo działa na symulowanych komputerach, więc części najważniejszych zabezpieczeń dziś da się tylko opisać, nie pokazać: samego agenta, szyfrowania parowania, certyfikatu https, podpisanego instalatora i prawdziwego serwera licencji. Każda z nich ma na tych stronach oznaczenie {st("plan", "pl")} i dostanie linijkę „jak to sprawdzić” w dniu, w którym powstanie. Jedno pytanie jest celowo otwarte: co dzieje się z licencją, jeśli admin nie zgodzi się na comiesięczne sprawdzenie. Demo mówi, że to nie jest postanowione, i my też.</p>
+<p>Central to podgląd. Demo działa na symulowanych komputerach, więc części, które rozmawiają z prawdziwymi komputerami, są pokazane jako symulowane: agent, szyfrowane parowanie, certyfikat https, Windows Hello i kopia według harmonogramu. Ich kod jest napisany i pokryty testami, więc mają na tych stronach oznaczenie {st("written", "pl")}, a każda dostanie linijkę „jak to sprawdzić” po pierwszych testach na prawdziwych komputerach w salach. Podpisany instalator powstaje przy pierwszym wydaniu agenta. Prawdziwy serwer licencji jeszcze nie działa: sprawdzenie licencji w demie jest symulowane i nic nie wysyła, a szkoła, która nie zgodzi się na sprawdzenie, może aktywować licencję podpisanym plikiem.</p>
 
 <h2 id="who">Kto za tym stoi</h2>
 <p>Centrala tworzy Marcin Firmuga (HCK Labs, Polska), autor <a href="/">PC Workmana</a>, rozpoznawalny po imieniu i nazwisku oraz <a href="https://orcid.org/0009-0005-4138-587X" rel="noopener" target="_blank">ORCID iD 0009-0005-4138-587X</a>. Wydania PC Workmana są podpisywane Sigstore i zapisywane w publicznym rejestrze, skanowane w VirusTotal i analizowane przez CodeQL co tydzień oraz przy każdym pull requeście; szczegóły są na <a href="/trust/index_pl.html">stronie zaufania</a> i w <a href="/SECURITY_report_pl.html">centrum bezpieczeństwa</a>. Central dziedziczy te same praktyki. Nie ma certyfikatów takich jak SOC 2 czy ISO 27001 i nie twierdzimy, że są: w zamian dajemy projekt, który możesz sprawdzić sam.</p>
@@ -178,9 +179,9 @@ HUB = {
         "faq": [
             ("Czy PC Workman Central wysyła nasze dane do chmury?", "Nie. Dane floty zostają w Twojej sieci: agenci raportują tylko do Centrala na komputerze admina. Jedyne połączenie na zewnątrz to sprawdzenie licencji raz w miesiącu, jedna linia z identyfikatorem licencji, liczbą komputerów w planie i wersją Centrala, i tylko jeśli admin się zgodzi."),
             ("Czy Central może zdalnie zrestartować albo zmienić komputer?", "Nie. Wersja 1 tylko patrzy. Nie ma zdalnego restartu, zabijania procesów, instalacji ani skryptów, więc pomyłka na komputerze admina nie dosięgnie czterdziestu komputerów."),
-            ("Czy coś może połączyć się z komputerami floty?", "Nie. Agent sam otwiera połączenie do Centrala i nie nasłuchuje na żadnym porcie sieciowym, więc na komputerach nie ma do czego się połączyć. Agent jest planowany, zasada jest postanowiona."),
+            ("Czy coś może połączyć się z komputerami floty?", "Nie. Agent sam otwiera połączenie do Centrala i nie nasłuchuje na żadnym porcie sieciowym, więc na komputerach nie ma do czego się połączyć. Zasada jest postanowiona, a agent jest napisany i przetestowany."),
             ("Czy PC Workman Central ma certyfikaty (SOC 2, ISO 27001)?", "Nie i nie twierdzimy, że ma. Central tworzy jeden rozpoznawalny autor. Zamiast certyfikatu każda zasada na tej stronie ma sposób, żeby sprawdzić ją samemu."),
-            ("Co jeszcze nie działa?", "Agent, szyfrowane parowanie, certyfikat https, podpisany instalator i prawdziwy serwer licencji są planowane. Demo pokazuje sam Central na symulowanych komputerach."),
+            ("Co jeszcze nie działa?", "Części, które rozmawiają z prawdziwymi komputerami (agent, szyfrowane parowanie, certyfikat https), są napisane i przetestowane i czekają na pierwsze testy na prawdziwych komputerach w salach; podpisany instalator przyjdzie z pierwszym wydaniem agenta, a prawdziwy serwer licencji jeszcze nie działa. Demo pokazuje sam Central na symulowanych komputerach."),
         ],
         "related": [("/central/index_pl.html", "PC Workman Central: przegląd"), ("/central/demo/index_pl.html", "Wypróbuj demo w przeglądarce"),
                     ("/guides/monitor-school-office-pcs-without-spying/index_pl.html", "Monitoring komputerów w szkole i biurze bez szpiegowania"),
@@ -199,19 +200,19 @@ LICENCE = {
         "desc": "The only connection PC Workman Central makes outside your network: one line every 30 days, three fields, only if the admin allows it.",
         "badge": "Security &middot; The one outside connection",
         "h1": "The licence check: one line a month, and only with your consent",
-        "tagline": "Central's only connection outside your network, field by field: what goes, what never goes, how to see it before it is sent, and what is still undecided.",
+        "tagline": "Central's only connection outside your network, field by field: what goes, what never goes, how to see it before it is sent, and how to do without it.",
         "applies": "the consent screen in the demo, and the decision of 24 Dec 2026",
         "summary": ("The only connection PC Workman Central makes outside your network is a licence check, at most once every 30 days. "
                     "It sends one line with three fields: a short licence identifier (not the key), the number of PCs the plan covers and the Central version. "
                     "It runs only after the admin allows it, the admin sees the exact line first and can withdraw consent at any time. "
                     "The agents on the PCs never connect outside the network, and no reading, name, room or file is ever part of the line."),
         "toc": [("check", "What we do, and how to check it"), ("line", "The line, field by field"), ("never", "What never goes"),
-                ("consent", "How consent works"), ("open", "What is not decided"), ("why", "Why a check at all"), ("faq", "Questions")],
+                ("consent", "How consent works"), ("open", "Without the check"), ("why", "Why a check at all"), ("faq", "Questions")],
         "check": [
             ("The line has exactly three fields.", "In the demo: <b>Your account</b> &gt; Licence check shows the line as it would be sent, with each field explained."),
             ("Nothing is sent without consent.", "In the demo, choose <b>Do not allow</b>: the next check reads \"none: no consent\" and <b>Check now</b> needs your consent first."),
             ("Consent can be withdrawn at any time.", "In the demo, change the choice in Your account; the decision and its date are kept with the check history."),
-            ("Only Central connects; the agents never do.", "On an agent PC (planned), a packet capture shows traffic only to your Central's address."),
+            ("Only Central connects; the agents never do.", "On an agent PC (after the first tests on real PCs), a packet capture shows traffic only to your Central's address."),
             ("Each check is written down: date, line, result.", "In the demo, <b>Check now (simulated)</b> adds an entry with the date and the exact line. Nothing leaves the computer in the demo."),
         ],
         "body": f"""
@@ -247,8 +248,9 @@ LICENCE = {
 <p>This is a decision of 24 December 2026 and it is already on screen in the demo {st("demo", "en")}. In the demo nothing is really sent: a check only writes down the date and the line.</p>
 {try_demo("en", "account", "Open Your account in the demo and scroll to the licence check. Simulated: nothing leaves your browser.")}
 
-<h2 id="open">What is not decided</h2>
-<p>How a licence stays active when the admin does not allow the check is still open, and the demo does not pretend otherwise. What is written down already: if a licence ends, data collection continues for three weeks and then pauses; nothing is deleted and the history stays with you (<a href="/central/plan/#licence">plan, 5 Dec 2026</a>). The real licence server is {st("plan", "en")}.</p>
+<h2 id="open">Without the check: a signed licence file</h2>
+<p>A school that does not allow the check activates offline instead. Central shows a request code made from this installation, with nothing personal in it; the school sends it to HCK Labs and gets back a licence file signed for that code. Central checks the signature (Ed25519) with a public key it carries, so an edited file or a copy from another installation is refused. {st("demo", "en")} In the demo the file is signed with a demo key and marked as demo, and nothing is sent anywhere.</p>
+<p>What is written down already: if a licence ends, data collection continues for three weeks and then pauses; nothing is deleted and the history stays with you (<a href="/central/plan/#licence">plan, 5 Dec 2026</a>). The real licence server is not live yet {st("plan", "en")}.</p>
 
 <h2 id="why">Why a check at all</h2>
 <p>Central is a paid product for fleets, and a licence has to be renewable without a person posting files back and forth. A monthly check is the smallest connection that does this. Making it one visible line, and making it optional, means a school or a company can decide with full knowledge, and a firewall rule can confirm the decision.</p>
@@ -256,7 +258,7 @@ LICENCE = {
         "faq": [
             ("What exactly does PC Workman Central send to HCK Labs?", "One line at most every 30 days: a short licence identifier (not the key), the number of PCs in the plan and the Central version. Only if the admin allowed it."),
             ("Do the agents on student or employee PCs connect to the internet?", "No. Agents report only to Central inside your network. Only Central may make the licence check."),
-            ("Can we block the licence check with a firewall?", "Yes. Do not allow it in Central, or block it in your firewall. What happens to the licence without the check is not decided yet, and we say so openly."),
+            ("Can we block the licence check with a firewall?", "Yes. Do not allow it in Central, or block it in your firewall. Without the check, the licence comes as a signed file instead (offline activation)."),
             ("Is the licence key sent?", "No. The key stays in Central. The line carries a short identifier derived from the licence."),
         ],
         "related": [("/central/security/", "Central security: the overview"), ("/central/security/network/", "Network and firewall"),
@@ -268,19 +270,19 @@ LICENCE = {
         "desc": "Jedyne połączenie PC Workman Central poza Twoją sieć: jedna linia raz na 30 dni, trzy pola, tylko jeśli admin się zgodzi.",
         "badge": "Bezpieczeństwo &middot; Jedyne połączenie na zewnątrz",
         "h1": "Sprawdzenie licencji: jedna linia w miesiącu i tylko za Twoją zgodą",
-        "tagline": "Jedyne połączenie Centrala poza Twoją sieć, pole po polu: co idzie, co nigdy nie idzie, jak to zobaczyć przed wysłaniem i co jeszcze nie jest postanowione.",
+        "tagline": "Jedyne połączenie Centrala poza Twoją sieć, pole po polu: co idzie, co nigdy nie idzie, jak to zobaczyć przed wysłaniem i jak obejść się bez niego.",
         "applies": "ekran zgody w demie i decyzja z 24.12.2026",
         "summary": ("Jedyne połączenie, jakie PC Workman Central wykonuje poza Twoją sieć, to sprawdzenie licencji, najwyżej raz na 30 dni. "
                     "Wysyła jedną linię z trzema polami: krótki identyfikator licencji (nie klucz), liczbę komputerów objętych planem i wersję Centrala. "
                     "Działa dopiero po zgodzie admina, admin najpierw widzi dokładną linię i może wycofać zgodę w każdej chwili. "
                     "Agenci na komputerach nigdy nie łączą się poza sieć, a żaden odczyt, nazwa, sala ani plik nigdy nie trafia do tej linii."),
         "toc": [("check", "Co robimy i jak to sprawdzić"), ("line", "Linia pole po polu"), ("never", "Co nigdy nie idzie"),
-                ("consent", "Jak działa zgoda"), ("open", "Co nie jest postanowione"), ("why", "Po co w ogóle sprawdzać"), ("faq", "Pytania")],
+                ("consent", "Jak działa zgoda"), ("open", "Bez sprawdzania"), ("why", "Po co w ogóle sprawdzać"), ("faq", "Pytania")],
         "check": [
             ("Linia ma dokładnie trzy pola.", "W demie: <b>Twoje konto</b> &gt; Sprawdzanie licencji pokazuje linię tak, jak zostałaby wysłana, z opisem każdego pola."),
             ("Bez zgody nic nie jest wysyłane.", "W demie wybierz <b>Nie pozwalaj</b>: następne sprawdzenie to „brak: bez zgody”, a <b>Sprawdź teraz</b> czeka na Twoją zgodę."),
             ("Zgodę można wycofać w każdej chwili.", "W demie zmień wybór w Twoim koncie; decyzja i jej data zostają w historii sprawdzeń."),
-            ("Łączy się tylko Central; agenci nigdy.", "Na komputerze z agentem (planowany) przechwycony ruch pokazuje połączenia tylko do adresu Twojego Centrala."),
+            ("Łączy się tylko Central; agenci nigdy.", "Na komputerze z agentem (po pierwszych testach na prawdziwych komputerach) przechwycony ruch pokazuje połączenia tylko do adresu Twojego Centrala."),
             ("Każde sprawdzenie jest zapisane: data, linia, wynik.", "W demie <b>Sprawdź teraz (symulacja)</b> dodaje wpis z datą i dokładną linią. W demie nic nie wychodzi z komputera."),
         ],
         "body": f"""
@@ -316,8 +318,9 @@ LICENCE = {
 <p>To decyzja z 24 grudnia 2026 i już jest na ekranie w demie {st("demo", "pl")}. W demie nic naprawdę nie wychodzi: sprawdzenie tylko zapisuje datę i linię.</p>
 {try_demo("pl", "account", "Otwórz Twoje konto w demie i przewiń do sprawdzania licencji. Symulacja: nic nie opuszcza Twojej przeglądarki.")}
 
-<h2 id="open">Co nie jest postanowione</h2>
-<p>Jak licencja ma zostać aktywna, gdy admin nie zgodzi się na sprawdzenie, wciąż jest otwarte, i demo nie udaje, że jest inaczej. Co już jest zapisane: gdy licencja się kończy, zbieranie danych trwa jeszcze trzy tygodnie i się zatrzymuje; nic nie jest usuwane, a historia zostaje u Ciebie (<a href="/central/plan/index_pl.html#licence">plan, 05.12.2026</a>). Prawdziwy serwer licencji jest {st("plan", "pl")}.</p>
+<h2 id="open">Bez sprawdzania: podpisany plik licencji</h2>
+<p>Szkoła, która nie zgodzi się na sprawdzenie, aktywuje licencję offline. Central pokazuje kod prośby zrobiony z tej instalacji, bez niczego osobistego; szkoła wysyła go do HCK Labs i dostaje z powrotem plik licencji podpisany dla tego kodu. Central sprawdza podpis (Ed25519) kluczem publicznym, który ma w sobie, więc zmieniony plik albo kopia z innej instalacji jest odrzucana. {st("demo", "pl")} W demie plik jest podpisany kluczem demo i oznaczony jako demo, a nic nie jest nigdzie wysyłane.</p>
+<p>Co już jest zapisane: gdy licencja się kończy, zbieranie danych trwa jeszcze trzy tygodnie i się zatrzymuje; nic nie jest usuwane, a historia zostaje u Ciebie (<a href="/central/plan/index_pl.html#licence">plan, 05.12.2026</a>). Prawdziwy serwer licencji jeszcze nie działa {st("plan", "pl")}.</p>
 
 <h2 id="why">Po co w ogóle sprawdzać</h2>
 <p>Central to płatny produkt dla flot, a licencję trzeba móc odnowić bez przesyłania plików tam i z powrotem przez człowieka. Comiesięczne sprawdzenie to najmniejsze połączenie, które to załatwia. Jedna widoczna linia i dobrowolność oznaczają, że szkoła albo firma decyduje z pełną wiedzą, a reguła zapory może tę decyzję potwierdzić.</p>
@@ -325,7 +328,7 @@ LICENCE = {
         "faq": [
             ("Co dokładnie PC Workman Central wysyła do HCK Labs?", "Jedną linię najwyżej co 30 dni: krótki identyfikator licencji (nie klucz), liczbę komputerów w planie i wersję Centrala. Tylko jeśli admin się zgodził."),
             ("Czy agenci na komputerach uczniów albo pracowników łączą się z internetem?", "Nie. Agenci raportują tylko do Centrala w Twojej sieci. Sprawdzenie licencji może wykonać wyłącznie Central."),
-            ("Czy możemy zablokować sprawdzanie licencji zaporą?", "Tak. Nie zezwalaj na nie w Centralu albo zablokuj je w zaporze. Co dzieje się z licencją bez sprawdzenia, nie jest jeszcze postanowione, i mówimy to otwarcie."),
+            ("Czy możemy zablokować sprawdzanie licencji zaporą?", "Tak. Nie zezwalaj na nie w Centralu albo zablokuj je w zaporze. Bez sprawdzenia licencja przychodzi jako podpisany plik (aktywacja offline)."),
             ("Czy wysyłany jest klucz licencji?", "Nie. Klucz zostaje w Centralu. Linia niesie krótki identyfikator wyliczony z licencji."),
         ],
         "related": [("/central/security/index_pl.html", "Bezpieczeństwo Centrala: przegląd"), ("/central/security/network/index_pl.html", "Sieć i zapora"),
@@ -344,12 +347,12 @@ AGENT = {
         "desc": "What the PC Workman Central agent does on each school or office PC: no window, no open port, view only, hardware readings only. Status of every part.",
         "badge": "Security &middot; On every PC of the fleet",
         "h1": "PC Workman on 100 PCs: what the agent does, and what it never does",
-        "tagline": "The agent is the part that runs on every computer of the fleet, so it carries the most trust. Here is what it reads, how it talks to Central, how it is installed and updated, and which parts are still planned.",
-        "applies": "the agent as decided for version 1 (the agent itself is planned)",
+        "tagline": "The agent is the part that runs on every computer of the fleet, so it carries the most trust. Here is what it reads, how it talks to Central, how it is installed and updated, and which parts wait for real PCs.",
+        "applies": "the agent for version 1, written and tested, waiting for first tests on real PCs",
         "summary": ("On every computer of the fleet, Central uses an agent: PC Workman running without a window, which reads the hardware and keeps that PC's own history. "
                     "The agent opens the connection to Central inside your network and listens on no port, so nothing can connect to the PC through it. "
                     "Version 1 only looks: the agent cannot restart, kill processes, install or run scripts, and it never connects outside your network. "
-                    "It reads hardware data only, and the agent is planned: the rules on this page are decided, the program is not built yet."),
+                    "It reads hardware data only, and the agent is written and tested: the rules on this page are in its code, and it waits for first tests on real PCs in classrooms."),
         "toc": [("check", "What we do, and how to check it"), ("reads", "What the agent reads"), ("talks", "How it talks to Central"),
                 ("seat", "Quiet at the seat"), ("install", "Install and updates"), ("base", "What it inherits from PC Workman"), ("open", "Open questions"), ("faq", "Questions")],
         "check": [
@@ -375,8 +378,8 @@ AGENT = {
 <h2 id="talks">How it talks to Central</h2>
 <ul>
 <li><b>Outbound only.</b> The agent connects to Central; Central never connects to the agent. One firewall rule on the admin PC instead of forty on the seats. {st("now", "en")}</li>
-<li><b>Paired with a one-time code.</b> A new PC waits in Central's pairing queue until the admin compares the code and lets it in. {st("demo", "en")} (the queue) {st("plan", "en")} (the real exchange)</li>
-<li><b>Encrypted with a key from the pairing</b>, so another device on the network cannot read or pretend to be a PC. {st("plan", "en")}</li>
+<li><b>Paired with a one-time code.</b> A new PC waits in Central's pairing queue until the admin compares the code and lets it in. {st("demo", "en")} (the queue) {st("written", "en")} (the real exchange)</li>
+<li><b>Encrypted with a key from the pairing</b>, so another device on the network cannot read or pretend to be a PC. {st("written", "en")}</li>
 <li><b>Works without Central.</b> When the admin PC is off or the network is down, the agent keeps collecting and fills in the history later. A gap in a chart never reads as a failure. {st("now", "en")}</li>
 </ul>
 
@@ -385,7 +388,7 @@ AGENT = {
 
 <h2 id="install">Install and updates</h2>
 <ul>
-<li>A signed installer (MSI) with parameters, for a silent install with Central's address, through Group Policy or Intune. {st("plan", "en")}</li>
+<li>A signed installer (MSI) with parameters, for a silent install with Central's address, through Group Policy or Intune. {st("written", "en")} (built and signed at the first release)</li>
 <li>Updates in stages: one PC first, then the rest of the room; Central reads agents at least one version older. {st("plan", "en")}</li>
 <li>The agent checklist in Central shows each PC's agent version, clock drift and whether its readings are complete. {st("demo", "en")}</li>
 </ul>
@@ -404,7 +407,7 @@ AGENT = {
             ("Does the PC Workman Central agent slow down student PCs?", "It must not. The target is under 1% CPU on the weakest PC of the room, measured in a seven-day test at each scale stage before the next one starts."),
             ("Can the agent take screenshots or log keystrokes?", "No. The agent reads hardware only. Screens, keystrokes, websites, file names and Windows user names are never collected, and there is no setting that changes it."),
             ("Does the agent open a port on each PC?", "No. The agent connects to Central and listens on no port, so a scan of a fleet PC finds nothing new."),
-            ("Is the agent available now?", "Not yet. The rules are decided and written down; the agent is planned. The demo shows Central with simulated PCs."),
+            ("Is the agent available now?", "Not yet to download. The agent is written and covered by tests, and waits for first tests on real PCs in classrooms. The demo shows Central with simulated PCs."),
         ],
         "related": [("/central/security/", "Central security: the overview"), ("/central/security/network/", "Network and firewall"),
                     ("/features/deepmonitor/", "DeepMonitor: the normal of one PC, learned per workload")],
@@ -415,12 +418,12 @@ AGENT = {
         "desc": "Co agent PC Workman Central robi na każdym komputerze szkoły albo biura: bez okna, bez otwartego portu, tylko podgląd, tylko odczyty sprzętu.",
         "badge": "Bezpieczeństwo &middot; Na każdym komputerze floty",
         "h1": "PC Workman na 100 komputerach: co robi agent, a czego nigdy nie robi",
-        "tagline": "Agent działa na każdym komputerze floty, więc niesie najwięcej zaufania. Tu jest to, co czyta, jak rozmawia z Centralem, jak się go instaluje i aktualizuje oraz które części są jeszcze planowane.",
-        "applies": "agent w kształcie postanowionym dla wersji 1 (sam agent jest planowany)",
+        "tagline": "Agent działa na każdym komputerze floty, więc niesie najwięcej zaufania. Tu jest to, co czyta, jak rozmawia z Centralem, jak się go instaluje i aktualizuje oraz które części czekają na prawdziwe komputery.",
+        "applies": "agent dla wersji 1, napisany i przetestowany, czeka na pierwsze testy na prawdziwych komputerach",
         "summary": ("Na każdym komputerze floty Central korzysta z agenta: PC Workmana działającego bez okna, który czyta sprzęt i trzyma własną historię tego komputera. "
                     "Agent sam otwiera połączenie do Centrala w Twojej sieci i nie nasłuchuje na żadnym porcie, więc nic nie połączy się przez niego z komputerem. "
                     "Wersja 1 tylko patrzy: agent nie restartuje, nie zabija procesów, nie instaluje ani nie uruchamia skryptów i nigdy nie łączy się poza Twoją sieć. "
-                    "Czyta wyłącznie dane sprzętu, a sam agent jest planowany: zasady z tej strony są postanowione, programu jeszcze nie ma."),
+                    "Czyta wyłącznie dane sprzętu, a agent jest napisany i przetestowany: zasady z tej strony są w jego kodzie, a on czeka na pierwsze testy na prawdziwych komputerach w salach."),
         "toc": [("check", "Co robimy i jak to sprawdzić"), ("reads", "Co czyta agent"), ("talks", "Jak rozmawia z Centralem"),
                 ("seat", "Cisza przy stanowisku"), ("install", "Instalacja i aktualizacje"), ("base", "Co dziedziczy po PC Workmanie"), ("open", "Otwarte pytania"), ("faq", "Pytania")],
         "check": [
@@ -446,8 +449,8 @@ AGENT = {
 <h2 id="talks">Jak rozmawia z Centralem</h2>
 <ul>
 <li><b>Tylko połączenia wychodzące.</b> Agent łączy się z Centralem; Central nigdy nie łączy się z agentem. Jedna reguła zapory na komputerze admina zamiast czterdziestu na stanowiskach. {st("now", "pl")}</li>
-<li><b>Parowanie jednorazowym kodem.</b> Nowy komputer czeka w kolejce parowania, aż admin porówna kod i go wpuści. {st("demo", "pl")} (kolejka) {st("plan", "pl")} (prawdziwa wymiana)</li>
-<li><b>Szyfrowanie kluczem z parowania</b>, więc inne urządzenie w sieci nie odczyta danych komputera ani się pod niego nie podszyje. {st("plan", "pl")}</li>
+<li><b>Parowanie jednorazowym kodem.</b> Nowy komputer czeka w kolejce parowania, aż admin porówna kod i go wpuści. {st("demo", "pl")} (kolejka) {st("written", "pl")} (prawdziwa wymiana)</li>
+<li><b>Szyfrowanie kluczem z parowania</b>, więc inne urządzenie w sieci nie odczyta danych komputera ani się pod niego nie podszyje. {st("written", "pl")}</li>
 <li><b>Działa bez Centrala.</b> Gdy komputer admina jest wyłączony albo sieć leży, agent dalej zbiera dane i uzupełnia historię później. Dziura na wykresie nigdy nie wygląda jak awaria. {st("now", "pl")}</li>
 </ul>
 
@@ -456,7 +459,7 @@ AGENT = {
 
 <h2 id="install">Instalacja i aktualizacje</h2>
 <ul>
-<li>Podpisany instalator (MSI) z parametrami, do cichej instalacji z adresem Centrala, przez zasady grupy albo Intune. {st("plan", "pl")}</li>
+<li>Podpisany instalator (MSI) z parametrami, do cichej instalacji z adresem Centrala, przez zasady grupy albo Intune. {st("written", "pl")} (budowany i podpisywany przy pierwszym wydaniu)</li>
 <li>Aktualizacje etapami: najpierw jeden komputer, potem reszta sali; Central czyta agentów co najmniej o jedną wersję starszych. {st("plan", "pl")}</li>
 <li>Lista kontrolna agentów w Centralu pokazuje wersję agenta, przesunięcie zegara i kompletność odczytów każdego komputera. {st("demo", "pl")}</li>
 </ul>
@@ -475,7 +478,7 @@ AGENT = {
             ("Czy agent PC Workman Central spowalnia komputery uczniów?", "Nie może. Celem jest poniżej 1% procesora na najsłabszym komputerze w sali, mierzone w siedmiodniowym teście na każdym etapie skali, zanim ruszy następny."),
             ("Czy agent może robić zrzuty ekranu albo zapisywać klawisze?", "Nie. Agent czyta tylko sprzęt. Ekrany, klawisze, strony, nazwy plików i nazwy użytkowników Windows nigdy nie są zbierane i żadne ustawienie tego nie zmienia."),
             ("Czy agent otwiera port na każdym komputerze?", "Nie. Agent łączy się z Centralem i nie nasłuchuje na żadnym porcie, więc skan komputera floty nie znajdzie niczego nowego."),
-            ("Czy agent jest już dostępny?", "Jeszcze nie. Zasady są postanowione i zapisane; agent jest planowany. Demo pokazuje Central z symulowanymi komputerami."),
+            ("Czy agent jest już dostępny?", "Jeszcze nie do pobrania. Agent jest napisany i pokryty testami, czeka na pierwsze testy na prawdziwych komputerach w salach. Demo pokazuje Central z symulowanymi komputerami."),
         ],
         "related": [("/central/security/index_pl.html", "Bezpieczeństwo Centrala: przegląd"), ("/central/security/network/index_pl.html", "Sieć i zapora"),
                     ("/features/deepmonitor/index_pl.html", "DeepMonitor: norma jednego komputera dla każdego obciążenia")],
@@ -490,7 +493,7 @@ NETWORK = {
     "en": {
         "title": "Central Network Security: 127.0.0.1, Pairing, One Port",
         "crumb": "Network and firewall",
-        "desc": "PC Workman Central listens on 127.0.0.1 by default, opens to the LAN only when you choose it, with an access list, one TCP port and https planned.",
+        "desc": "PC Workman Central listens on 127.0.0.1 by default, opens to the LAN only when you choose it, with an access list, one TCP port and https written.",
         "badge": "Security &middot; Network",
         "h1": "Network security: 127.0.0.1 by default, the LAN only when you choose it",
         "tagline": "Which address Central listens on, which port, who may connect, what one firewall rule looks like, and what you would see in the network traffic.",
@@ -498,7 +501,7 @@ NETWORK = {
         "summary": ("PC Workman Central runs a small web server on the admin PC, and by default it listens on 127.0.0.1 only, so nothing else on the network can reach it. "
                     "Opening it to the local network is a deliberate choice in Network settings, with an access list of allowed addresses and one TCP port (8740 by default). "
                     "The agents connect to Central, so the PCs of the fleet need no open port, and the admin PC needs one inbound firewall rule on the private profile. "
-                    "https with Central's own certificate and the encrypted pairing are planned; in the preview package the server always stays on 127.0.0.1."),
+                    "https with Central's own certificate and the encrypted pairing are written and tested, waiting for real PCs; in the preview package the server always stays on 127.0.0.1."),
         "toc": [("check", "What we do, and how to check it"), ("bind", "127.0.0.1 first"), ("lan", "Opening it to the LAN"),
                 ("fw", "Ports and the firewall"), ("traffic", "What you see in the traffic"), ("web", "Protections of the local page"), ("faq", "Questions")],
         "check": [
@@ -514,10 +517,10 @@ NETWORK = {
 
 <h2 id="lan">Opening it to the LAN</h2>
 <ul>
-<li><b>A choice, not a default.</b> Network settings: "this PC only" or "the local network", with the PC's LAN address and the port. {st("demo", "en")} (settings) {st("plan", "en")} (really listening on the LAN)</li>
+<li><b>A choice, not a default.</b> Network settings: "this PC only" or "the local network", with the PC's LAN address and the port. {st("demo", "en")} (settings) {st("written", "en")} (really listening on the LAN)</li>
 <li><b>An access list</b> of single addresses or networks, for example <code>10.0.1.0/24</code>, up to 20 entries; 127.0.0.1 is always allowed. {st("demo", "en")}</li>
-<li><b>https with Central's own certificate</b>, so the address works over https inside the school network. {st("plan", "en")}</li>
-<li><b>Pairing</b>: a PC is let in only after the admin compares its one-time code. {st("demo", "en")} (the queue) {st("plan", "en")} (encryption)</li>
+<li><b>https with Central's own certificate</b>, so the address works over https inside the school network. {st("written", "en")}</li>
+<li><b>Pairing</b>: a PC is let in only after the admin compares its one-time code. {st("demo", "en")} (the queue) {st("written", "en")} (encryption)</li>
 <li><b>"Why don't I see a PC"</b>: eight checks one by one (known, agent reported, switched on, reachable, firewall, paired, fresh data, room in the licence), stopping at the first thing to fix. {st("demo", "en")}</li>
 </ul>
 {try_demo("en", "network", "Open Network settings in the demo: the access list, the firewall line and the step-by-step check.")}
@@ -546,7 +549,7 @@ NETWORK = {
 """,
         "faq": [
             ("Which port does PC Workman Central use?", "TCP 8740 by default, on the admin PC only, inbound on the private profile. You can change it. The fleet PCs need no open port."),
-            ("Can other computers open the Central page?", "Not by default: Central listens on 127.0.0.1. Opening it to the LAN is a choice in Network settings, with an access list; viewing from other computers comes together with pairing and https, which are planned."),
+            ("Can other computers open the Central page?", "Not by default: Central listens on 127.0.0.1. Opening it to the LAN is a choice in Network settings, with an access list; viewing from other computers comes together with pairing and https, which are written and tested and wait for first tests on real PCs."),
             ("Does Central need an internet connection?", "No. It works inside your network. The only optional outside connection is the monthly licence line, with consent."),
             ("Is the connection between agents and Central encrypted?", "That is the plan: encryption with a key from the pairing, and https with Central's own certificate. Neither is in the demo yet."),
         ],
@@ -556,7 +559,7 @@ NETWORK = {
     "pl": {
         "title": "Bezpieczeństwo sieci Centrala: 127.0.0.1, parowanie, jeden port",
         "crumb": "Sieć i zapora",
-        "desc": "PC Workman Central domyślnie nasłuchuje na 127.0.0.1, sieć lokalną otwiera dopiero na Twoje życzenie, z listą adresów, jednym portem TCP i planowanym https.",
+        "desc": "PC Workman Central domyślnie nasłuchuje na 127.0.0.1, sieć lokalną otwiera dopiero na Twoje życzenie, z listą adresów, jednym portem TCP i napisanym https.",
         "badge": "Bezpieczeństwo &middot; Sieć",
         "h1": "Bezpieczeństwo sieci: domyślnie 127.0.0.1, sieć lokalna tylko z wyboru",
         "tagline": "Na jakim adresie nasłuchuje Central, na jakim porcie, kto może się połączyć, jak wygląda jedna reguła zapory i co zobaczysz w ruchu sieciowym.",
@@ -564,7 +567,7 @@ NETWORK = {
         "summary": ("PC Workman Central uruchamia na komputerze admina mały serwer stron i domyślnie nasłuchuje on tylko na 127.0.0.1, więc nic innego w sieci go nie dosięgnie. "
                     "Otwarcie na sieć lokalną to świadomy wybór w Ustawieniach sieciowych, z listą dozwolonych adresów i jednym portem TCP (domyślnie 8740). "
                     "Agenci łączą się z Centralem, więc komputery floty nie potrzebują żadnego otwartego portu, a komputer admina potrzebuje jednej reguły przychodzącej w profilu prywatnym. "
-                    "https z własnym certyfikatem Centrala i szyfrowane parowanie są planowane; w paczce podglądu serwer zawsze zostaje na 127.0.0.1."),
+                    "https z własnym certyfikatem Centrala i szyfrowane parowanie są napisane i przetestowane, czekają na prawdziwe komputery; w paczce podglądu serwer zawsze zostaje na 127.0.0.1."),
         "toc": [("check", "Co robimy i jak to sprawdzić"), ("bind", "Najpierw 127.0.0.1"), ("lan", "Otwarcie na sieć lokalną"),
                 ("fw", "Porty i zapora"), ("traffic", "Co widać w ruchu"), ("web", "Ochrona lokalnej strony"), ("faq", "Pytania")],
         "check": [
@@ -580,10 +583,10 @@ NETWORK = {
 
 <h2 id="lan">Otwarcie na sieć lokalną</h2>
 <ul>
-<li><b>Wybór, nie domyślne ustawienie.</b> Ustawienia sieciowe: „tylko ten komputer” albo „sieć lokalna”, z adresem komputera w sieci i portem. {st("demo", "pl")} (ustawienia) {st("plan", "pl")} (prawdziwe nasłuchiwanie w sieci)</li>
+<li><b>Wybór, nie domyślne ustawienie.</b> Ustawienia sieciowe: „tylko ten komputer” albo „sieć lokalna”, z adresem komputera w sieci i portem. {st("demo", "pl")} (ustawienia) {st("written", "pl")} (prawdziwe nasłuchiwanie w sieci)</li>
 <li><b>Lista dostępu</b> z pojedynczych adresów albo sieci, na przykład <code>10.0.1.0/24</code>, do 20 wpisów; 127.0.0.1 jest zawsze dozwolony. {st("demo", "pl")}</li>
-<li><b>https z własnym certyfikatem Centrala</b>, żeby adres działał przez https w sieci szkoły. {st("plan", "pl")}</li>
-<li><b>Parowanie</b>: komputer wchodzi dopiero, gdy admin porówna jego jednorazowy kod. {st("demo", "pl")} (kolejka) {st("plan", "pl")} (szyfrowanie)</li>
+<li><b>https z własnym certyfikatem Centrala</b>, żeby adres działał przez https w sieci szkoły. {st("written", "pl")}</li>
+<li><b>Parowanie</b>: komputer wchodzi dopiero, gdy admin porówna jego jednorazowy kod. {st("demo", "pl")} (kolejka) {st("written", "pl")} (szyfrowanie)</li>
 <li><b>„Dlaczego nie widzę komputera”</b>: osiem sprawdzeń po kolei (znany, agent się zgłosił, włączony, osiągalny, zapora, sparowany, świeże dane, miejsce w licencji), z zatrzymaniem na pierwszej rzeczy do naprawy. {st("demo", "pl")}</li>
 </ul>
 {try_demo("pl", "network", "Otwórz w demie Ustawienia sieciowe: lista dostępu, linia zapory i sprawdzanie krok po kroku.")}
@@ -612,7 +615,7 @@ NETWORK = {
 """,
         "faq": [
             ("Jakiego portu używa PC Workman Central?", "Domyślnie TCP 8740, tylko na komputerze admina, przychodzący w profilu prywatnym. Można go zmienić. Komputery floty nie potrzebują otwartego portu."),
-            ("Czy inne komputery mogą otworzyć stronę Centrala?", "Domyślnie nie: Central nasłuchuje na 127.0.0.1. Otwarcie na sieć lokalną to wybór w Ustawieniach sieciowych, z listą dostępu; podgląd z innych komputerów przyjdzie razem z parowaniem i https, które są planowane."),
+            ("Czy inne komputery mogą otworzyć stronę Centrala?", "Domyślnie nie: Central nasłuchuje na 127.0.0.1. Otwarcie na sieć lokalną to wybór w Ustawieniach sieciowych, z listą dostępu; podgląd z innych komputerów przyjdzie razem z parowaniem i https, które są napisane i przetestowane i czekają na pierwsze testy na prawdziwych komputerach."),
             ("Czy Central potrzebuje internetu?", "Nie. Działa w Twojej sieci. Jedyne opcjonalne połączenie na zewnątrz to comiesięczna linia licencji, za zgodą."),
             ("Czy połączenie agentów z Centralem jest szyfrowane?", "Taki jest plan: szyfrowanie kluczem z parowania i https z własnym certyfikatem Centrala. Żadnego z nich nie ma jeszcze w demie."),
         ],
@@ -672,9 +675,9 @@ DATA = {
 <h2 id="roles">Roles and logs</h2>
 <ul>
 <li><b>Admin</b>: pairs PCs, changes settings, sees everything. Password with at least 10 characters, stored as PBKDF2. {st("demo", "en")}</li>
-<li><b>Viewer</b>, for example a teacher: only the rooms given to them, nothing to change; up to 20 users. {st("demo", "en")} Signing in as such a user on another PC is {st("plan", "en")}.</li>
+<li><b>Viewer</b>, for example a teacher: only the rooms given to them, nothing to change; up to 20 users. {st("demo", "en")} Each user signs in with their own name {st("demo", "en")}; from another PC over https it is {st("written", "en")}.</li>
 <li><b>Logs</b>: settings changes (who, when, old and new value), sign-ins, and problems with who took them. {st("demo", "en")} An access log of who looked at which PC is {st("plan", "en")}.</li>
-<li><b>Windows Hello</b> for the admin: {st("plan", "en")}</li>
+<li><b>Windows Hello</b> or a security key for the admin: {st("written", "en")} (<a href="/central/features/hello/">sign-in with Windows Hello</a>)</li>
 </ul>
 {try_demo("en", "account", "Open Your account in the demo: users and roles, the session log, and \"View as\".")}
 
@@ -740,9 +743,9 @@ DATA = {
 <h2 id="roles">Role i dzienniki</h2>
 <ul>
 <li><b>Admin</b>: paruje komputery, zmienia ustawienia, widzi wszystko. Hasło co najmniej 10 znaków, zapisane jako PBKDF2. {st("demo", "pl")}</li>
-<li><b>Podgląd</b>, na przykład nauczyciel: tylko przydzielone sale, nic do zmiany; do 20 użytkowników. {st("demo", "pl")} Logowanie takiej osoby na innym komputerze jest {st("plan", "pl")}.</li>
+<li><b>Podgląd</b>, na przykład nauczyciel: tylko przydzielone sale, nic do zmiany; do 20 użytkowników. {st("demo", "pl")} Każdy użytkownik loguje się swoją nazwą {st("demo", "pl")}; z innego komputera przez https jest to {st("written", "pl")}.</li>
 <li><b>Dzienniki</b>: zmiany ustawień (kto, kiedy, stara i nowa wartość), logowania oraz problemy z tym, kto je wziął. {st("demo", "pl")} Dziennik dostępu, kto oglądał który komputer, jest {st("plan", "pl")}.</li>
-<li><b>Windows Hello</b> dla admina: {st("plan", "pl")}</li>
+<li><b>Windows Hello</b> albo klucz bezpieczeństwa dla admina: {st("written", "pl")} (<a href="/central/features/hello/index_pl.html">logowanie przez Windows Hello</a>)</li>
 </ul>
 {try_demo("pl", "account", "Otwórz w demie Twoje konto: użytkownicy i role, dziennik sesji i „Zobacz jako”.")}
 

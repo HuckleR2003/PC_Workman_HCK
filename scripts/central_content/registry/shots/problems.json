@@ -1,0 +1,165 @@
+[
+ {
+  "id": "01_overview",
+  "files": {
+   "en": "01_overview_en.webp",
+   "pl": "01_overview_pl.webp"
+  },
+  "alt": {
+   "en": "Problems: PC Workman Central",
+   "pl": "Problemy: PC Workman Central"
+  },
+  "caption": {
+   "en": "One list of everything that needs attention, with who took what and why.",
+   "pl": "Jedna lista wszystkiego, co wymaga uwagi, z tym, kto co wziął i dlaczego."
+  },
+  "callouts": [
+   {
+    "n": 1,
+    "x": 0.1806,
+    "y": 0.1833,
+    "en": "To do, taken, snoozed, in maintenance: every problem has one place.",
+    "pl": "Do zrobienia, wzięte, odłożone, w serwisie: każdy problem ma jedno miejsce."
+   },
+   {
+    "n": 2,
+    "x": 0.1806,
+    "y": 0.2422,
+    "en": "Filter by room.",
+    "pl": "Filtr po sali."
+   },
+   {
+    "n": 3,
+    "x": 0.1812,
+    "y": 0.3556,
+    "en": "The list: state, PC, what, since when, status.",
+    "pl": "Lista: stan, PC, co, od kiedy, status.",
+    "xy_pl": [
+     0.1812,
+     0.3567
+    ]
+   },
+   {
+    "n": 4,
+    "x": 0.7331,
+    "y": 0.3544,
+    "en": "Details of the selected problem, with a link to the PC.",
+    "pl": "Szczegóły wybranego problemu, z linkiem do komputera.",
+    "xy_pl": [
+     0.7331,
+     0.3556
+    ]
+   },
+   {
+    "n": 5,
+    "x": 0.7338,
+    "y": 0.7711,
+    "en": "Take it, snooze it or leave a comment for the next person.",
+    "pl": "Weź go, odłóż albo zostaw komentarz dla następnej osoby.",
+    "xy_pl": [
+     0.7338,
+     0.8267
+    ]
+   }
+  ],
+  "baked": false,
+  "size": [
+   1600,
+   900
+  ],
+  "kind": "overview",
+  "url": "#/problems",
+  "og": {
+   "en": "01_overview_og_en.jpg",
+   "pl": "01_overview_og_pl.jpg"
+  }
+ },
+ {
+  "id": "02_state",
+  "kind": "state",
+  "url": "#/problems?status=taken",
+  "files": {
+   "en": "02_state_en.webp",
+   "pl": "02_state_pl.webp"
+  },
+  "alt": {
+   "en": "Problems: The Taken tab: who took what, with their comment.",
+   "pl": "Problemy: Zakładka Wzięte: kto co wziął, z komentarzem."
+  },
+  "caption": {
+   "en": "The Taken tab: who took what, with their comment.",
+   "pl": "Zakładka Wzięte: kto co wziął, z komentarzem."
+  },
+  "callouts": [],
+  "size": [
+   1600,
+   900
+  ]
+ },
+ {
+  "id": "03_state",
+  "kind": "state",
+  "url": "#/problems?status=resolved",
+  "files": {
+   "en": "03_state_en.webp",
+   "pl": "03_state_pl.webp"
+  },
+  "alt": {
+   "en": "Problems: Resolved problems with how long each one lasted.",
+   "pl": "Problemy: Rozwiązane problemy z tym, jak długo każdy trwał."
+  },
+  "caption": {
+   "en": "Resolved problems with how long each one lasted.",
+   "pl": "Rozwiązane problemy z tym, jak długo każdy trwał."
+  },
+  "callouts": [],
+  "size": [
+   1600,
+   900
+  ]
+ },
+ {
+  "id": "04_settings",
+  "kind": "settings",
+  "url": "#/central?sec=alerts",
+  "files": {
+   "en": "04_settings_en.webp",
+   "pl": "04_settings_pl.webp"
+  },
+  "alt": {
+   "en": "Problems: Thresholds that turn readings into problems, with a preview.",
+   "pl": "Problemy: Progi, które zamieniają odczyty w problemy, z podglądem."
+  },
+  "caption": {
+   "en": "Thresholds that turn readings into problems, with a preview.",
+   "pl": "Progi, które zamieniają odczyty w problemy, z podglądem."
+  },
+  "callouts": [],
+  "size": [
+   1600,
+   1100
+  ]
+ },
+ {
+  "id": "05_phone",
+  "kind": "phone",
+  "url": "#/problems",
+  "files": {
+   "en": "05_phone_en.webp",
+   "pl": "05_phone_pl.webp"
+  },
+  "alt": {
+   "en": "Problems: The problem list on a phone.",
+   "pl": "Problemy: Lista problemów na telefonie."
+  },
+  "caption": {
+   "en": "The problem list on a phone.",
+   "pl": "Lista problemów na telefonie."
+  },
+  "callouts": [],
+  "size": [
+   390,
+   844
+  ]
+ }
+]

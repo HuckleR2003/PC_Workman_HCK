@@ -1,0 +1,48 @@
+[
+ {
+  "id": "01_overview",
+  "files": {
+   "en": "01_overview_en.webp",
+   "pl": "01_overview_pl.webp"
+  },
+  "alt": {
+   "en": "First week: PC Workman Central",
+   "pl": "Pierwszy tydzień: PC Workman Central"
+  },
+  "caption": {
+   "en": "A short list on the dashboard: licence, first PC, a whole room, mail, password, backup.",
+   "pl": "Krótka lista na dashboardzie: licencja, pierwszy komputer, cała sala, poczta, hasło, kopia."
+  },
+  "callouts": [
+   {
+    "n": 1,
+    "x": 0.1806,
+    "y": 0.27,
+    "en": "Six steps for the first week, ticked by Central itself.",
+    "pl": "Sześć kroków na pierwszy tydzień, odhaczanych przez sam Central."
+   },
+   {
+    "n": 2,
+    "x": 0.9387,
+    "y": 0.2867,
+    "en": "Hide the card when it is no longer needed.",
+    "pl": "Ukryj kartę, gdy nie jest już potrzebna.",
+    "xy_pl": [
+     0.9363,
+     0.2867
+    ]
+   }
+  ],
+  "baked": false,
+  "size": [
+   1600,
+   900
+  ],
+  "kind": "overview",
+  "url": "#/dashboard",
+  "og": {
+   "en": "01_overview_og_en.jpg",
+   "pl": "01_overview_og_pl.jpg"
+  }
+ }
+]

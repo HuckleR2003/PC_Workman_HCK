@@ -28,7 +28,7 @@ TITLES = {
 
 
 def st(kind: str, lang: str) -> str:
-    words = {"demo": ("works in the demo", "działa w demie"), "plan": ("planned", "planowane"),
+    words = {"demo": ("works in the demo", "działa w demie"), "plan": ("planned", "planowane"), "written": ("written and tested", "napisane i przetestowane"),
              "never": ("never", "nigdy"), "now": ("decided", "postanowione")}[kind]
     return f'<span class="ct-st {kind}">{words[0] if lang == "en" else words[1]}</span>'
 
@@ -51,6 +51,32 @@ def shot(name: str, alt: str, cap: str, w: int = 1280, h: int = 720, lazy: bool 
     load = ' loading="lazy" decoding="async"' if lazy else ' fetchpriority="high"'
     return (f'<figure class="ft-shot"><img src="{IMG}{name}" alt="{alt}" width="{w}" height="{h}"{load}>'
             f"<figcaption>{cap}</figcaption></figure>")
+
+
+# lesson anchors of /central/what-pc-workman-taught-us/ (taught.py), for links from other pages
+LESSON_TITLES = {
+    "lesson-measured": ("Lesson 1: measured, or nothing", "Lekcja 1: zmierzone albo nic"),
+    "lesson-normal": ("Lesson 2: each PC has its own normal", "Lekcja 2: każdy komputer ma własną normę"),
+    "lesson-alerts": ("Lesson 3: an alert says it once", "Lekcja 3: alarm mówi raz"),
+    "lesson-freezes": ("Lesson 4: never make the window wait", "Lekcja 4: okno nigdy nie czeka"),
+    "lesson-honesty": ("Lesson 5: say exactly what leaves the PC", "Lekcja 5: mów dokładnie, co wychodzi z komputera"),
+    "lesson-looks-only": ("Lesson 6: a change needs a way back", "Lekcja 6: zmiana potrzebuje drogi powrotu"),
+    "lesson-languages": ("Lesson 7: two languages, every text", "Lekcja 7: dwa języki, każdy tekst"),
+    "lesson-vm": ("Lesson 8: clean machines, then real ones", "Lekcja 8: czyste maszyny, potem prawdziwe"),
+    "evolution": ("From one window to a whole room", "Od jednego okna do całej sali"),
+}
+
+
+def taught_cta(lang: str, anchor: str = "") -> str:
+    """The highlighted link to /central/what-pc-workman-taught-us/, to one lesson when an anchor is given."""
+    href = u("what-pc-workman-taught-us", lang) + (f"#{anchor}" if anchor else "")
+    if lang == "en":
+        head, line = "What PC Workman taught us", (LESSON_TITLES[anchor][0] + ": the dated event in PC Workman, and the rule Central follows because of it."
+                                                   if anchor else "Eight dated lessons from two years of PC Workman, counted, and the rule Central follows because of each.")
+    else:
+        head, line = "Czego nauczył nas PC Workman", (LESSON_TITLES[anchor][1] + ": zdarzenie z datą w PC Workmanie i zasada, którą Central stosuje z tego powodu."
+                                                      if anchor else "Osiem lekcji z datami z dwóch lat PC Workmana, policzonych, i zasada, którą Central stosuje z powodu każdej.")
+    return f'<a class="ct-taught-cta" href="{href}"><b>{head} &rarr;</b><span>{line}</span></a>'
 
 
 def author(lang: str) -> str:

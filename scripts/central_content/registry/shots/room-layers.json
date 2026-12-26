@@ -1,0 +1,51 @@
+[
+ {
+  "id": "01_overview",
+  "files": {
+   "en": "01_overview_en.webp",
+   "pl": "01_overview_pl.webp"
+  },
+  "alt": {
+   "en": "Room map layers: PC Workman Central",
+   "pl": "Warstwy mapy sali: PC Workman Central"
+  },
+  "caption": {
+   "en": "The room map shaded by temperature, load or age, to see the hot corner or the oldest row at a glance.",
+   "pl": "Mapa sali zacieniona temperaturą, obciążeniem albo wiekiem, żeby od razu widzieć gorący róg albo najstarszy rząd."
+  },
+  "callouts": [
+   {
+    "n": 1,
+    "x": 0.1812,
+    "y": 0.1836,
+    "en": "State, temperature, load or age: one map, four views.",
+    "pl": "Stan, temperatura, obciążenie albo wiek: jedna mapa, cztery widoki."
+   },
+   {
+    "n": 2,
+    "x": 0.6081,
+    "y": 0.19,
+    "en": "The legend says what each shade means.",
+    "pl": "Legenda mówi, co znaczy każdy odcień."
+   },
+   {
+    "n": 3,
+    "x": 0.1812,
+    "y": 0.2536,
+    "en": "Seats in the room as they stand, shaded by the chosen layer.",
+    "pl": "Stanowiska w sali tak, jak stoją, zacienione wybraną warstwą."
+   }
+  ],
+  "baked": false,
+  "size": [
+   1600,
+   1100
+  ],
+  "kind": "overview",
+  "url": "#/rooms?room=lab1&layer=temp",
+  "og": {
+   "en": "01_overview_og_en.jpg",
+   "pl": "01_overview_og_pl.jpg"
+  }
+ }
+]

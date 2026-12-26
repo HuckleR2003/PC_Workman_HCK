@@ -1,0 +1,48 @@
+[
+ {
+  "id": "01_overview",
+  "files": {
+   "en": "01_overview_en.webp",
+   "pl": "01_overview_pl.webp"
+  },
+  "alt": {
+   "en": "School calendar: PC Workman Central",
+   "pl": "Kalendarz szkoły: PC Workman Central"
+  },
+  "caption": {
+   "en": "Holidays and closed days, so Central does not count empty rooms as problems.",
+   "pl": "Ferie i dni wolne, żeby Central nie liczył pustych sal jako problemów."
+  },
+  "callouts": [
+   {
+    "n": 1,
+    "x": 0.7525,
+    "y": 0.25,
+    "en": "Holidays and closed days, for one room or the whole school.",
+    "pl": "Ferie i dni wolne, dla jednej sali albo całej szkoły.",
+    "xy_pl": [
+     0.7525,
+     0.2718
+    ]
+   },
+   {
+    "n": 2,
+    "x": 0.7525,
+    "y": 0.18,
+    "en": "Ready for lessons: on a closed day the room shows as closed.",
+    "pl": "Gotowe do lekcji: w dzień wolny sala pokazuje się jako zamknięta."
+   }
+  ],
+  "baked": false,
+  "size": [
+   1600,
+   1100
+  ],
+  "kind": "overview",
+  "url": "#/rooms?room=lab1",
+  "og": {
+   "en": "01_overview_og_en.jpg",
+   "pl": "01_overview_og_pl.jpg"
+  }
+ }
+]

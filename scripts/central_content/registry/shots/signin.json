@@ -1,0 +1,58 @@
+[
+ {
+  "id": "01_overview",
+  "files": {
+   "en": "01_overview_en.webp",
+   "pl": "01_overview_pl.webp"
+  },
+  "alt": {
+   "en": "Sign-in and password: PC Workman Central",
+   "pl": "Logowanie i hasło: PC Workman Central"
+  },
+  "caption": {
+   "en": "The admin password, two-step sign-in and a limit on wrong tries, on one page.",
+   "pl": "Hasło administratora, logowanie dwuetapowe i limit błędnych prób na jednej stronie."
+  },
+  "callouts": [
+   {
+    "n": 1,
+    "x": 0.1925,
+    "y": 0.0875,
+    "en": "The admin password: at least the minimum length, stored only as a hash.",
+    "pl": "Hasło administratora: co najmniej minimalna długość, zapisane tylko jako skrót."
+   },
+   {
+    "n": 2,
+    "x": 0.1806,
+    "y": 0.4005,
+    "en": "Two-step sign-in with a code from an authenticator app.",
+    "pl": "Logowanie dwuetapowe z kodem z aplikacji uwierzytelniającej."
+   },
+   {
+    "n": 3,
+    "x": 0.1925,
+    "y": 0.8885,
+    "en": "Every sign-in, sign-out and failed try, with the place it came from.",
+    "pl": "Każde logowanie, wylogowanie i nieudana próba, z miejscem, skąd przyszła."
+   },
+   {
+    "n": 4,
+    "x": 0.1806,
+    "y": 0.4935,
+    "en": "The licence check: when it runs and what it sends.",
+    "pl": "Sprawdzanie licencji: kiedy działa i co wysyła."
+   }
+  ],
+  "baked": false,
+  "size": [
+   1600,
+   2000
+  ],
+  "kind": "overview",
+  "url": "#/account",
+  "og": {
+   "en": "01_overview_og_en.jpg",
+   "pl": "01_overview_og_pl.jpg"
+  }
+ }
+]

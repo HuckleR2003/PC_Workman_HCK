@@ -6,7 +6,7 @@ New on top: the demo, what the preview already does, security, history. Below it
 
 import os
 
-from .common import APP, DATE, IMG, shot, try_demo, u
+from .common import APP, DATE, IMG, shot, taught_cta, try_demo, u
 from .features import cards
 from .security import sec_links
 
@@ -110,7 +110,7 @@ PAGE = {
 <h2 id="preview">What the preview does today</h2>
 <p>Since 23 December 2026 Central runs, on simulated PCs. Nine parts worth a closer look, each with its own page and a link straight into the demo:</p>
 {cards("en")}
-<p><a href="{u("features", "en")}">All features, with what is planned &rarr;</a></p>
+<p><a href="{u("features", "en")}">All features, with the status of each &rarr;</a></p>
 
 <h2 id="security">Security in short</h2>
 <p>Fleet data stays in your network. The agents will listen on no port and only look. Central's own server listens on 127.0.0.1 unless you choose the LAN. One line a month may leave, with three fields, and only if the admin allows it. Every claim comes with a way to check it yourself.</p>
@@ -120,6 +120,7 @@ PAGE = {
 <h2 id="history">Two years of PC Workman behind it</h2>
 <p>Central is the fruit of two years of work on <a href="/index_en.html">PC Workman</a>, the free monitor for one PC, written in public since June 2025. One would not exist without the other: each PC's normal, the history, the plain-word explanations and the reports all started there. Central was announced on 21 November 2026, its rules were written the next day, the plan followed on 5 December, and the first working Central ran on 23 December 2026.</p>
 <p><a href="{u("history", "en")}">The full history, with dates &rarr;</a></p>
+{taught_cta("en")}
 
 <h2 id="design">The design for version 1</h2>
 <div class="ct-design">The sections below are the design written on 21 and 22 November 2026, before the first line of Central, with the facts updated since. The demo shows how much of it already works; the <a href="/central/plan/">plan</a> has the scale, the licence and the decisions.</div>
@@ -163,7 +164,7 @@ PAGE = {
 <h2 id="preview">Co podgląd potrafi dziś</h2>
 <p>Od 23 grudnia 2026 Central działa, na symulowanych komputerach. Dziewięć części wartych bliższego spojrzenia, każda z własną stroną i linkiem prosto do dema:</p>
 {cards("pl")}
-<p><a href="{u("features", "pl")}">Wszystkie funkcje, z tym, co planowane &rarr;</a></p>
+<p><a href="{u("features", "pl")}">Wszystkie funkcje, ze statusem każdej &rarr;</a></p>
 
 <h2 id="security">Bezpieczeństwo w skrócie</h2>
 <p>Dane floty zostają w Twojej sieci. Agenci nie będą nasłuchiwać na żadnym porcie i będą tylko patrzeć. Serwer Centrala nasłuchuje na 127.0.0.1, dopóki nie wybierzesz sieci lokalnej. Na zewnątrz może wyjść jedna linia w miesiącu, z trzema polami, i tylko za zgodą admina. Każde zdanie ma sposób, żeby sprawdzić je samemu.</p>
@@ -173,6 +174,7 @@ PAGE = {
 <h2 id="history">Dwa lata PC Workmana za nim</h2>
 <p>Central to owoc dwóch lat pracy nad <a href="/">PC Workmanem</a>, darmowym monitorem dla jednego komputera, pisanym publicznie od czerwca 2025. Jedno nie istniałoby bez drugiego: norma każdego komputera, historia, wyjaśnienia ludzkim językiem i raporty zaczęły się właśnie tam. Central został zapowiedziany 21 listopada 2026, jego zasady spisano następnego dnia, plan przyszedł 5 grudnia, a pierwszy działający Central ruszył 23 grudnia 2026.</p>
 <p><a href="{u("history", "pl")}">Pełna historia z datami &rarr;</a></p>
+{taught_cta("pl")}
 
 <h2 id="design">Projekt wersji 1</h2>
 <div class="ct-design">Sekcje poniżej to projekt spisany 21 i 22 listopada 2026, przed pierwszą linijką Centrala, z faktami uzupełnionymi od tamtej pory. Demo pokazuje, ile z niego już działa; <a href="/central/plan/index_pl.html">plan</a> ma skalę, licencję i decyzje.</div>

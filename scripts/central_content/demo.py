@@ -91,9 +91,9 @@ PAGE = {
 <h2 id="limits">What the demo is not</h2>
 <ul>
 <li>It does not read your computer: every PC in it is simulated, including "this PC".</li>
-<li>It has no agent, no pairing, no https and no real e-mail: those are planned for the product and labelled so in the demo.</li>
+<li>It has no real agent, pairing, https or e-mail: their code for real PCs is written and tested, and the demo simulates them and says so on screen.</li>
 <li>Time runs faster: in the demo one minute of a setting lasts one second, so you can see problems open and close.</li>
-<li>It is made for a computer screen, 1280 pixels wide or more. On a phone it opens, but the screens are crowded.</li>
+<li>It works on a computer, a tablet and a phone: below 1280 pixels the layout changes and nothing is cut (<a href="/central/features/narrow-layout/">narrow windows and phones</a>).</li>
 </ul>
 """,
         "faq": [
@@ -147,9 +147,9 @@ PAGE = {
 <h2 id="limits">Czym demo nie jest</h2>
 <ul>
 <li>Nie czyta Twojego komputera: każdy komputer w nim jest symulowany, także „ten komputer”.</li>
-<li>Nie ma agenta, parowania, https ani prawdziwej poczty: są planowane w produkcie i tak oznaczone w demie.</li>
+<li>Nie ma prawdziwego agenta, parowania, https ani poczty: ich kod dla prawdziwych komputerów jest napisany i przetestowany, a demo je symuluje i mówi to na ekranie.</li>
 <li>Czas płynie szybciej: w demie minuta ustawienia trwa sekundę, więc widać, jak problemy się otwierają i zamykają.</li>
-<li>Jest zrobione na ekran komputera, od 1280 pikseli szerokości. Na telefonie się otworzy, ale ekrany są ciasne.</li>
+<li>Działa na komputerze, tablecie i telefonie: poniżej 1280 pikseli układ się zmienia i nic nie jest ucięte (<a href="/central/features/narrow-layout/index_pl.html">wąskie okna i telefony</a>).</li>
 </ul>
 """,
         "faq": [

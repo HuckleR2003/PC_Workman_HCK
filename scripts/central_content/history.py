@@ -1,7 +1,7 @@
 """/central/history/: where Central comes from. Only dated, checkable facts: releases (CHANGELOG, GitHub),
 the pages of this site (their dates), issues #108 to #113. Never why the idea came, never a workplace."""
 
-from .common import DATE, u
+from .common import DATE, taught_cta, u
 
 D = DATE
 
@@ -74,6 +74,7 @@ PAGE = {
 <tr><td>The management report</td><td>the <a href="/features/health-report/">Health report</a> of one PC</td></tr>
 <tr><td>Signed, scanned, analysed releases</td><td>Sigstore, VirusTotal and CodeQL, described on the <a href="/trust/">trust page</a></td></tr>
 </tbody></table></div>
+{taught_cta("en")}
 <p>It also works the other way. Building the view for forty PCs showed what a single PC needs too: an activity log of what the program did and why, now in tests for the next PC Workman release.</p>
 
 <h2 id="rules">Rules before code</h2>
@@ -124,6 +125,7 @@ PAGE = {
 <tr><td>Raport dla dyrekcji</td><td><a href="/features/health-report/index_pl.html">Raport zdrowia</a> jednego komputera</td></tr>
 <tr><td>Podpisane, skanowane, analizowane wydania</td><td>Sigstore, VirusTotal i CodeQL, opisane na <a href="/trust/index_pl.html">stronie zaufania</a></td></tr>
 </tbody></table></div>
+{taught_cta("pl")}
 <p>Działa to też w drugą stronę. Budowa widoku dla czterdziestu komputerów pokazała, czego potrzebuje także pojedynczy komputer: dziennika aktywności, czyli tego, co program zrobił i dlaczego; jest teraz w testach do następnego wydania PC Workmana.</p>
 
 <h2 id="rules">Zasady przed kodem</h2>

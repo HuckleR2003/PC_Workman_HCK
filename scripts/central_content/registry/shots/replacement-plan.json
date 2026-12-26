@@ -1,0 +1,55 @@
+[
+ {
+  "id": "01_overview",
+  "files": {
+   "en": "01_overview_en.webp",
+   "pl": "01_overview_pl.webp"
+  },
+  "alt": {
+   "en": "Replacement plan: PC Workman Central",
+   "pl": "Plan wymian: PC Workman Central"
+  },
+  "caption": {
+   "en": "What to buy next year and roughly how much it costs, from the fleet's own readings.",
+   "pl": "Co kupić w przyszłym roku i ile to mniej więcej kosztuje, z odczytów samej floty."
+  },
+  "callouts": [
+   {
+    "n": 1,
+    "x": 0.1806,
+    "y": 0.1417,
+    "en": "Prices per item, the currency and the age at which a PC is replaced.",
+    "pl": "Ceny za pozycję, waluta i wiek, od którego komputer się wymienia."
+   },
+   {
+    "n": 2,
+    "x": 0.1806,
+    "y": 0.3008,
+    "en": "The plan: what to buy, for which PCs, and the total.",
+    "pl": "Plan: co kupić, dla których komputerów i ile razem."
+   },
+   {
+    "n": 3,
+    "x": 0.6719,
+    "y": 0.1,
+    "en": "Save it as CSV for the budget.",
+    "pl": "Zapisz jako CSV do budżetu.",
+    "xy_pl": [
+     0.6562,
+     0.1
+    ]
+   }
+  ],
+  "baked": false,
+  "size": [
+   1600,
+   1200
+  ],
+  "kind": "overview",
+  "url": "#/reports?view=plan",
+  "og": {
+   "en": "01_overview_og_en.jpg",
+   "pl": "01_overview_og_pl.jpg"
+  }
+ }
+]

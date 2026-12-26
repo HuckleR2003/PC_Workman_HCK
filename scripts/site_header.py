@@ -25,8 +25,8 @@ HCK_HOME = {"en": "/index_en.html", "pl": "/"}
 
 SKIP_DIRS = ("backup", "1.5.0_official_annouce_screens", "kierowca", "hire")
 SKIP_FILES = ("google9bc8246e2e876106.html",)
-# The Central demo app is the program itself (noindex, its own header): only its landing pages get ours.
-SKIP_PREFIXES = ("central/demo/app/",)
+# The Central and hck_GPT demo apps are the programs themselves (noindex, their own header): only their landing pages get ours.
+SKIP_PREFIXES = ("central/demo/app/", "features/hck-gpt/demo/app/")
 
 # Guides about making the game. They wear the Scaling Laws header, not the PC Workman one.
 GAME_GUIDES = {

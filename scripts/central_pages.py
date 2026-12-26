@@ -26,12 +26,12 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from central_content import common, demo, features, history, hub, security  # noqa: E402
+from central_content import common, demo, features, history, hub, pearl_texts, pearls, security, taught  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "docs")
 SITE = "https://pcworkman.dev"
-CSS_V = "20261224"
+CSS_V = "20261226"
 FORBIDDEN = ("\u2014", "\u2013", "subscription", "subskrypc", "Zabbix")
 
 
@@ -64,7 +64,7 @@ def render(page: dict, lang: str) -> str:
     en_url, pl_url = SITE + url(slug, "en"), SITE + url(slug, "pl").removesuffix(".html")
     canon = en_url if lang == "en" else pl_url
     t = common.T[lang]
-    og_img = SITE + (page.get("og") or ("/assets/images/og-central-en.png" if lang == "en" else "/assets/images/og-central-pl.png"))
+    og_img = SITE + (L.get("og") or page.get("og") or ("/assets/images/og-central-en.png" if lang == "en" else "/assets/images/og-central-pl.png"))
 
     crumbs = [("PC Workman", SITE + ("/index_en.html" if lang == "en" else "/")), ("PC Workman Central", SITE + url("", lang).removesuffix(".html"))]
     for c_slug in page.get("parents", []):
@@ -92,6 +92,7 @@ def render(page: dict, lang: str) -> str:
         "about": {"@id": SITE + "/central/#software"},
         "isPartOf": {"@type": "WebSite", "name": "PC Workman", "url": SITE + "/"},
         "abstract": plain(L["summary"]),
+        **L.get("ld", {}),   # feature pages: citation (sources), image, keywords
     })
     graph.append({"@context": "https://schema.org", "@type": "BreadcrumbList",
                   "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(crumbs)]})
@@ -220,7 +221,9 @@ def check_page(page: dict, lang: str, out: str, new: frozenset = frozenset()) ->
 def main(argv: list[str]) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     check = "--check" in argv
-    pages = hub.PAGES + security.PAGES + demo.PAGES + history.PAGES + features.PAGES
+    pages = hub.PAGES + security.PAGES + demo.PAGES + history.PAGES + taught.PAGES + features.PAGES
+    pearl = pearls.build(pearl_texts.TEXT)  # a registry page replaces an old hand-written one at the same address
+    pages = [p for p in pages if p["slug"] not in {q["slug"] for q in pearl}] + pearl
     errs, stale, written = [], [], 0
     outs = {}
     for page in pages:

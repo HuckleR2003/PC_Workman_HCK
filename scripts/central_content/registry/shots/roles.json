@@ -1,0 +1,48 @@
+[
+ {
+  "id": "01_overview",
+  "files": {
+   "en": "01_overview_en.webp",
+   "pl": "01_overview_pl.webp"
+  },
+  "alt": {
+   "en": "Users and roles: PC Workman Central",
+   "pl": "Użytkownicy i role: PC Workman Central"
+  },
+  "caption": {
+   "en": "Teachers who see only their rooms: a viewer reads, a room caretaker may also take problems and answer messages.",
+   "pl": "Nauczyciele, którzy widzą tylko swoje sale: podgląd czyta, opiekun sali może też brać problemy i odpowiadać na wiadomości."
+  },
+  "callouts": [
+   {
+    "n": 1,
+    "x": 0.1925,
+    "y": 0.492,
+    "en": "Admin, room caretakers and viewers, each with their rooms.",
+    "pl": "Administrator, opiekunowie sal i podgląd, każdy ze swoimi salami."
+   },
+   {
+    "n": 2,
+    "x": 0.9087,
+    "y": 0.427,
+    "en": "Add a user and give them rooms.",
+    "pl": "Dodaj użytkownika i przydziel mu sale.",
+    "xy_pl": [
+     0.8775,
+     0.427
+    ]
+   }
+  ],
+  "baked": false,
+  "size": [
+   1600,
+   1000
+  ],
+  "kind": "overview",
+  "url": "#/account",
+  "og": {
+   "en": "01_overview_og_en.jpg",
+   "pl": "01_overview_og_pl.jpg"
+  }
+ }
+]

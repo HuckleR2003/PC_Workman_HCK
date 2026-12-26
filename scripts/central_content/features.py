@@ -1,9 +1,10 @@
 """The gems of PC Workman Central: one page each, plus /central/features/ that lists them.
 
-Everything described as working is in the demo (simulated PCs); the rest says "planned".
+Everything described as working is in the demo (simulated PCs); parts for real PCs say "written and tested".
 Screenshots: docs/assets/images/central/ (from the demo package, and demo_* taken from the demo on this site)."""
 
-from .common import DATE, IMG, shot, st, try_demo, u
+from . import pearl_texts, pearls
+from .common import DATE, IMG, shot, st, taught_cta, try_demo, u
 
 D = DATE
 
@@ -53,7 +54,15 @@ def cards(lang: str, skip: str = "") -> str:
     return '<div class="ct-gems">' + "".join(out) + "</div>"
 
 
+# which lesson of /central/what-pc-workman-taught-us/ each page links to ("" = the whole page)
+LESSON_OF = {"honeycomb": "lesson-normal", "dashboards": "evolution", "templates": "evolution", "reports": "",
+             "problems": "lesson-alerts", "maintenance": "lesson-alerts", "fleet-center": "lesson-measured",
+             "teacher-view": "lesson-looks-only", "support": "lesson-honesty"}
+
+
 def gem(slug, en, pl, parents=("features",)):
+    for lang, L in (("en", en), ("pl", pl)):
+        L["body"] = L["body"].rstrip() + "\n" + taught_cta(lang, LESSON_OF.get(slug, "")) + "\n"
     return {"slug": "features/" + slug, "parents": list(parents), "date": D, "legend": True, "en": en, "pl": pl}
 
 
@@ -74,7 +83,7 @@ HUB = {
         "summary": ("PC Workman Central shows the hardware health of a whole school or office on one screen and turns it into a short list of things to do. "
                     "The preview already has the honeycomb of PCs, dashboards and categories, templates, regular reviews with reports, problems that do not flap, maintenance windows, Fleet Center with an inventory, the teacher's view and a support window. "
                     "All of it runs in the demo on simulated PCs, in your browser. "
-                    "What depends on real PCs, such as the agent and the real calculation of each PC's normal, is marked as planned."),
+                    "What depends on real PCs, such as the agent, pairing, https and real e-mail, is marked as simulated in the demo, with the real code written and tested."),
         "body": f"""
 <h2 id="gems">Nine parts worth a closer look</h2>
 {cards("en")}
@@ -87,8 +96,11 @@ HUB = {
 <li><b>First setup:</b> Quick (three questions) or Step by step, with a summary before saving. {st("demo", "en")}</li>
 <li><b>Search</b> with Ctrl K across PCs, problems, pages, dashboards, rooms and sites; English and Polish everywhere. {st("demo", "en")}</li>
 </ul>
-<h2 id="planned">Still planned</h2>
-<p>The agent on each PC, the installer package (MSI), the https certificate, Windows Hello and real e-mail. They cannot be shown honestly with simulated data, so the demo does not pretend. {st("plan", "en")}</p>
+<h2 id="pages">Every feature page</h2>
+{pearls.hub_cards("en", pearl_texts.TEXT, skip=("dashboards", "problems", "reports"))}
+<h2 id="planned">Written, waiting for real PCs</h2>
+<p>The agent on each PC, pairing, the installer package (MSI), the https certificate, Windows Hello and real e-mail. Their real code is written and covered by tests, but it cannot be shown honestly with simulated data, so the demo simulates them and says so.</p>
+{pearls.status_section("en", pearl_texts.TEXT)}
 """,
         "related": [(u("", "en"), "PC Workman Central: overview"), (u("security", "en"), "Central security"), (u("history", "en"), "Where Central comes from")],
     },
@@ -102,7 +114,7 @@ HUB = {
         "summary": ("PC Workman Central pokazuje zdrowie sprzętu całej szkoły albo biura na jednym ekranie i zamienia je w krótką listę rzeczy do zrobienia. "
                     "Podgląd ma już plaster miodu komputerów, dashboardy i kategorie, szablony, regularne przeglądy z raportami, problemy, które nie migają, okna serwisowe, Centrum floty z inwentarzem, widok nauczyciela i okno wsparcia. "
                     "Wszystko to działa w demie na symulowanych komputerach, w Twojej przeglądarce. "
-                    "To, co zależy od prawdziwych komputerów, jak agent i prawdziwe liczenie normy każdego PC, jest oznaczone jako planowane."),
+                    "To, co zależy od prawdziwych komputerów, jak agent, parowanie, https i prawdziwa poczta, jest oznaczone jako symulacja w demie, z prawdziwym kodem napisanym i przetestowanym."),
         "body": f"""
 <h2 id="gems">Dziewięć części wartych bliższego spojrzenia</h2>
 {cards("pl")}
@@ -115,8 +127,11 @@ HUB = {
 <li><b>Pierwsza konfiguracja:</b> Szybko (trzy pytania) albo Krok po kroku, z podsumowaniem przed zapisem. {st("demo", "pl")}</li>
 <li><b>Wyszukiwarka</b> pod Ctrl K po komputerach, problemach, stronach, dashboardach, salach i placówkach; polski i angielski wszędzie. {st("demo", "pl")}</li>
 </ul>
-<h2 id="planned">Wciąż planowane</h2>
-<p>Agent na każdym komputerze, paczka instalacyjna (MSI), certyfikat https, Windows Hello i prawdziwa poczta. Nie da się ich uczciwie pokazać na danych symulowanych, więc demo nie udaje. {st("plan", "pl")}</p>
+<h2 id="pages">Każda strona funkcji</h2>
+{pearls.hub_cards("pl", pearl_texts.TEXT, skip=("dashboards", "problems", "reports"))}
+<h2 id="planned">Napisane, czekają na prawdziwe komputery</h2>
+<p>Agent na każdym komputerze, parowanie, paczka instalacyjna (MSI), certyfikat https, Windows Hello i prawdziwa poczta. Ich prawdziwy kod jest napisany i pokryty testami, ale nie da się go uczciwie pokazać na danych symulowanych, więc demo je symuluje i o tym mówi.</p>
+{pearls.status_section("pl", pearl_texts.TEXT)}
 """,
         "related": [(u("", "pl"), "PC Workman Central: przegląd"), (u("security", "pl"), "Bezpieczeństwo Centrala"), (u("history", "pl"), "Skąd się wziął Central")],
     },
@@ -346,7 +361,7 @@ REPORTS = gem("reports", {
 <p>A head of a school does not read dashboards. They read one page once a month, and they decide on the budget. A record of regular looks also answers the question every auditor asks: who checked the hardware, and when.</p>
 """,
     "faq": [
-        ("Can PC Workman Central send a weekly report by e-mail?", "In the demo, reports and notifications go to the outbox with a simulated delivery. Sending through the school's mail server is planned."),
+        ("Can PC Workman Central send a weekly report by e-mail?", "In the demo, reports and notifications go to the outbox with a simulated delivery. Sending through the school's mail server, Microsoft 365 or Google is written and tested, always over TLS, and waits for the school's mail server to be set."),
         ("What is Auto Report Support?", "When a review is due and nothing is wrong, Central can mark it OK for you and say so in the history. You can turn it off per page."),
     ],
     "related": REL_EN((u("features/problems", "en"), "Problems that do not flap")),
@@ -378,7 +393,7 @@ REPORTS = gem("reports", {
 <p>Dyrektor szkoły nie czyta dashboardów. Czyta jedną stronę raz w miesiącu i decyduje o budżecie. Zapis regularnych przeglądów odpowiada też na pytanie, które zadaje każdy kontroler: kto sprawdzał sprzęt i kiedy.</p>
 """,
     "faq": [
-        ("Czy PC Workman Central wyśle tygodniowy raport e-mailem?", "W demie raporty i powiadomienia trafiają do skrzynki nadawczej z symulowanym doręczeniem. Wysyłka przez serwer poczty szkoły jest planowana."),
+        ("Czy PC Workman Central wyśle tygodniowy raport e-mailem?", "W demie raporty i powiadomienia trafiają do skrzynki nadawczej z symulowanym doręczeniem. Wysyłka przez serwer poczty szkoły, Microsoft 365 albo Google jest napisana i przetestowana, zawsze przez TLS, i czeka na ustawienie serwera poczty szkoły."),
         ("Czym jest Auto Report Support?", "Gdy przegląd jest należny, a nic się nie dzieje, Central może oznaczyć go za Ciebie jako OK i zapisać to w historii. Możesz to wyłączyć dla każdej strony."),
     ],
     "related": REL_PL((u("features/problems", "pl"), "Problemy, które nie migają")),
@@ -587,10 +602,10 @@ TEACHER = gem("teacher-view", {
     "badge": "Feature &middot; Roles",
     "h1": "The teacher's view: one room, read only",
     "tagline": "The IT teacher looks after the whole school; the teacher of Lab 2 only wants to know whether Lab 2 is ready for the next lesson. Central gives each of them the right view.",
-    "summary": ("PC Workman Central has two roles: the admin, who pairs PCs and changes settings, and the viewer, for example a teacher, who sees only the rooms given to them. "
+    "summary": ("PC Workman Central has the admin, who pairs PCs and changes settings, and limited users, for example teachers, who see only the rooms given to them: a viewer only reads, a room caretaker may also take problems and answer messages there. "
                 "A viewer cannot change anything: every change answers that the view is read only, and a green bar leads back to the admin. "
                 "Up to 20 users can be created, each with their rooms, and the admin can check exactly what a teacher sees with View as. "
-                "In the demo the sign-in as a teacher is simulated from the avatar menu; signing in on another PC is planned."),
+                "Each user signs in with their own name on the welcome screen; from another PC that comes over https, which is written and tested and waits for first tests on real PCs."),
     "body": f"""
 {shot("24_nauczyciel_widok_pl.webp", "The teacher's view in PC Workman Central (Polish screen): only Lab 1 is visible, with a green bar to return to the admin", "View as a teacher in the demo (Polish screen). Only their room, nothing to change. Sample data.", lazy=False)}
 <h2 id="what">What it does</h2>
@@ -617,10 +632,10 @@ TEACHER = gem("teacher-view", {
     "badge": "Funkcja &middot; Role",
     "h1": "Widok nauczyciela: jedna sala, tylko podgląd",
     "tagline": "Informatyk opiekuje się całą szkołą; nauczyciel z sali 2 chce tylko wiedzieć, czy sala 2 jest gotowa na następną lekcję. Central daje każdemu z nich właściwy widok.",
-    "summary": ("PC Workman Central ma dwie role: admina, który paruje komputery i zmienia ustawienia, oraz podgląd, na przykład dla nauczyciela, który widzi tylko przydzielone mu sale. "
+    "summary": ("PC Workman Central ma admina, który paruje komputery i zmienia ustawienia, oraz użytkowników z ograniczonym dostępem, na przykład nauczycieli, którzy widzą tylko przydzielone im sale: podgląd tylko czyta, opiekun sali może też brać problemy i odpowiadać na wiadomości. "
                 "Osoba z podglądem niczego nie zmieni: każda zmiana kończy się odpowiedzią, że widok jest tylko do odczytu, a zielony pasek prowadzi z powrotem do admina. "
                 "Można utworzyć do 20 użytkowników, każdego z jego salami, a admin może sprawdzić dokładnie, co widzi nauczyciel, przyciskiem Zobacz jako. "
-                "W demie logowanie jako nauczyciel jest symulowane z menu avatara; logowanie na innym komputerze jest planowane."),
+                "Każdy użytkownik loguje się swoją nazwą na ekranie powitalnym; z innego komputera przyjdzie to przez https, które jest napisane i przetestowane i czeka na pierwsze testy na prawdziwych komputerach."),
     "body": f"""
 {shot("24_nauczyciel_widok_pl.webp", "Widok nauczyciela w PC Workman Central: widoczna tylko sala 1, z zielonym paskiem powrotu do admina", "Zobacz jako nauczyciel w demie. Tylko jego sala, nic do zmiany. Dane przykładowe.", lazy=False)}
 <h2 id="what">Co robi</h2>

@@ -1,0 +1,2181 @@
+{
+ "version": "0.1.0-preview",
+ "date": "2026-12-25",
+ "source": "pcw_central/features.json",
+ "statuses": {
+  "built": {
+   "en": "Built and tested on simulated fleets.",
+   "pl": "Zbudowane i przetestowane na symulowanych flotach.",
+   "short": {
+    "en": "Built, tested on simulation",
+    "pl": "Zbudowane, sprawdzone na symulacji"
+   }
+  },
+  "sim_real": {
+   "en": "Built and tested on simulated fleets. The real-hardware path is written and covered by tests. Waiting for first tests on real PCs in classrooms.",
+   "pl": "Zbudowane i przetestowane na symulowanych flotach. Ścieżka na prawdziwy sprzęt jest napisana i pokryta testami. Czeka na pierwsze testy na prawdziwych komputerach w salach.",
+   "short": {
+    "en": "Simulated here, real path tested",
+    "pl": "Symulowane tu, prawdziwa ścieżka sprawdzona"
+   }
+  },
+  "simulated": {
+   "en": "Simulation only; no real-hardware path yet.",
+   "pl": "Tylko symulacja; bez ścieżki na prawdziwy sprzęt.",
+   "short": {
+    "en": "Simulation only",
+    "pl": "Tylko symulacja"
+   }
+  },
+  "planned": {
+   "en": "Planned.",
+   "pl": "W planach.",
+   "short": {
+    "en": "Planned",
+    "pl": "W planach"
+   }
+  }
+ },
+ "features": [
+  {
+   "slug": "agent-transport",
+   "id": "agent_transport",
+   "name": {
+    "en": "Agent reports over mutual TLS",
+    "pl": "Raporty agenta przez wzajemne TLS"
+   },
+   "line": {
+    "en": "The agent sends a report every few seconds over mutual TLS; Central accepts only certificates it issued.",
+    "pl": "Agent wysyła raport co kilka sekund wzajemnym TLS; Central przyjmuje tylko wystawione przez siebie certyfikaty."
+   },
+   "status": "sim_real",
+   "demo": "#/tests",
+   "material": false,
+   "tests": [
+    {
+     "file": "tests/test_real_agent.py",
+     "names": [
+      "test_pair_report_and_see_it_in_the_fleet",
+      "test_a_revoked_agent_is_refused_and_stops",
+      "test_a_certificate_from_another_ca_is_refused_at_the_handshake",
+      "test_no_report_without_a_client_certificate",
+      "test_a_wrong_ca_pin_keeps_nothing",
+      "test_window_rules",
+      "test_code_is_stored_only_as_a_hash",
+      "test_five_failures_a_minute_then_slow_down",
+      "test_window_ends_by_itself",
+      "test_codes_are_typed_loosely",
+      "test_bad_input_is_refused",
+      "test_both_fixtures_pass_cleaning",
+      "test_too_much_or_wrong_values_are_cut"
+     ],
+     "count": 13
+    }
+   ],
+   "guide": {
+    "id": "agent",
+    "steps": {
+     "en": [
+      "Plan the rooms",
+      "Open the agents' port",
+      "Open a pairing window",
+      "Install the agent",
+      "First report",
+      "Seven days of learning"
+     ],
+     "pl": [
+      "Zaplanuj sale",
+      "Otwórz port dla agentów",
+      "Otwórz okno parowania",
+      "Zainstaluj agenta",
+      "Pierwszy raport",
+      "Siedem dni nauki"
+     ]
+    }
+   },
+   "module": "pcw_central/real/agent_protocol.py",
+   "why": {
+    "en": "The demo has no PCs to report: the fleet is simulated.",
+    "pl": "W demie nie ma komputerów, które raportują: flota jest symulowana."
+   },
+   "needs": {
+    "en": "after the agent is installed on the PCs",
+    "pl": "po zainstalowaniu agenta na komputerach"
+   }
+  },
+  {
+   "slug": "pairing",
+   "id": "pairing",
+   "name": {
+    "en": "Pairing a PC or a whole room",
+    "pl": "Parowanie PC albo całej sali"
+   },
+   "line": {
+    "en": "Adding PCs to Central one by one or a whole room at once, without typing serial numbers.",
+    "pl": "Dodawanie komputerów do Centrala pojedynczo albo całą salą, bez przepisywania numerów."
+   },
+   "status": "sim_real",
+   "demo": "#/tests",
+   "material": true,
+   "tests": [
+    {
+     "file": "tests/test_real_agent.py",
+     "names": [
+      "test_pair_report_and_see_it_in_the_fleet",
+      "test_a_revoked_agent_is_refused_and_stops",
+      "test_a_certificate_from_another_ca_is_refused_at_the_handshake",
+      "test_no_report_without_a_client_certificate",
+      "test_a_wrong_ca_pin_keeps_nothing",
+      "test_window_rules",
+      "test_code_is_stored_only_as_a_hash",
+      "test_five_failures_a_minute_then_slow_down",
+      "test_window_ends_by_itself",
+      "test_codes_are_typed_loosely",
+      "test_bad_input_is_refused",
+      "test_both_fixtures_pass_cleaning",
+      "test_too_much_or_wrong_values_are_cut"
+     ],
+     "count": 13
+    },
+    {
+     "file": "tests/test_real_crypto.py",
+     "names": [
+      "test_public_key_matches_the_vector",
+      "test_signature_matches_the_vector",
+      "test_wrong_message_key_or_signature_fails",
+      "test_der_round_trip_and_bad_points",
+      "test_signed_by_its_ca_only",
+      "test_mutual_tls_with_our_certificates",
+      "test_a_client_from_another_ca_is_refused"
+     ],
+     "count": 7
+    }
+   ],
+   "guide": {
+    "id": "pairing",
+    "steps": {
+     "en": [
+      "Pick the room",
+      "Set the window",
+      "Give the code to the PCs",
+      "Watch them join",
+      "Close the window"
+     ],
+     "pl": [
+      "Wybierz salę",
+      "Ustaw okno",
+      "Przekaż kod komputerom",
+      "Obserwuj dołączanie",
+      "Zamknij okno"
+     ]
+    }
+   },
+   "module": "pcw_central/real/agent_protocol.py",
+   "why": {
+    "en": "Pairing codes and certificates work; in the demo no real PC asks to join.",
+    "pl": "Kody parowania i certyfikaty działają; w demie żaden prawdziwy PC nie prosi o dołączenie."
+   },
+   "needs": {
+    "en": "after the agent is installed on the PCs",
+    "pl": "po zainstalowaniu agenta na komputerach"
+   }
+  },
+  {
+   "slug": "inventory",
+   "id": "inventory",
+   "name": {
+    "en": "Inventory: model, serial, BIOS, CPU, GPU, RAM, Windows",
+    "pl": "Inwentarz: model, numer, BIOS, procesor, grafika, RAM, Windows"
+   },
+   "line": {
+    "en": "Model, serial number, BIOS, CPU, GPU, RAM and Windows version of every PC.",
+    "pl": "Model, numer seryjny, BIOS, CPU, GPU, RAM i wersja Windows każdego komputera."
+   },
+   "status": "sim_real",
+   "demo": "#/fleet",
+   "material": false,
+   "tests": [
+    {
+     "file": "tests/test_real_parts.py",
+     "names": [
+      "test_recorded_desktop_without_admin_rights",
+      "test_written_laptop_with_admin_rights",
+      "test_script_only_reads",
+      "test_private_network_without_the_rule",
+      "test_public_network_and_a_rule_open_to_anyone",
+      "test_a_good_setup_and_a_rule_for_another_port",
+      "test_folder_checks",
+      "test_writes_a_backup_that_opens_with_the_password_and_keeps_n",
+      "test_only_its_own_files_are_pruned",
+      "test_when_it_is_due",
+      "test_a_missing_folder_is_reported_not_crashed",
+      "test_buckets_episodes_and_restarts",
+      "test_old_samples_are_deleted",
+      "test_sealed_not_plain",
+      "test_installer_definition",
+      "test_scripts",
+      "test_agent_command_line"
+     ],
+     "count": 17
+    }
+   ],
+   "guide": {
+    "id": "agent",
+    "steps": {
+     "en": [
+      "Plan the rooms",
+      "Open the agents' port",
+      "Open a pairing window",
+      "Install the agent",
+      "First report",
+      "Seven days of learning"
+     ],
+     "pl": [
+      "Zaplanuj sale",
+      "Otwórz port dla agentów",
+      "Otwórz okno parowania",
+      "Zainstaluj agenta",
+      "Pierwszy raport",
+      "Siedem dni nauki"
+     ]
+    }
+   },
+   "module": "pcw_central/real/collectors.py",
+   "why": {
+    "en": "Read by the agent from Windows; the demo shows simulated values.",
+    "pl": "Czyta to agent z Windows; demo pokazuje wartości symulowane."
+   },
+   "needs": {
+    "en": "after the agent is installed on the PCs",
+    "pl": "po zainstalowaniu agenta na komputerach"
+   }
+  },
+  {
+   "slug": "sensors",
+   "id": "sensors",
+   "name": {
+    "en": "Temperatures and fan speeds",
+    "pl": "Temperatury i obroty wentylatorów"
+   },
+   "line": {
+    "en": "Temperatures and fan speeds where the PC has the sensors.",
+    "pl": "Temperatury i obroty wentylatorów tam, gdzie komputer ma czujniki."
+   },
+   "status": "sim_real",
+   "demo": "#/deepmonitor",
+   "material": false,
+   "tests": [
+    {
+     "file": "tests/test_real_parts.py",
+     "names": [
+      "test_recorded_desktop_without_admin_rights",
+      "test_written_laptop_with_admin_rights",
+      "test_script_only_reads",
+      "test_private_network_without_the_rule",
+      "test_public_network_and_a_rule_open_to_anyone",
+      "test_a_good_setup_and_a_rule_for_another_port",
+      "test_folder_checks",
+      "test_writes_a_backup_that_opens_with_the_password_and_keeps_n",
+      "test_only_its_own_files_are_pruned",
+      "test_when_it_is_due",
+      "test_a_missing_folder_is_reported_not_crashed",
+      "test_buckets_episodes_and_restarts",
+      "test_old_samples_are_deleted",
+      "test_sealed_not_plain",
+      "test_installer_definition",
+      "test_scripts",
+      "test_agent_command_line"
+     ],
+     "count": 17
+    }
+   ],
+   "guide": {
+    "id": "agent",
+    "steps": {
+     "en": [
+      "Plan the rooms",
+      "Open the agents' port",
+      "Open a pairing window",
+      "Install the agent",
+      "First report",
+      "Seven days of learning"
+     ],
+     "pl": [
+      "Zaplanuj sale",
+      "Otwórz port dla agentów",
+      "Otwórz okno parowania",
+      "Zainstaluj agenta",
+      "Pierwszy raport",
+      "Siedem dni nauki"
+     ]
+    }
+   },
+   "module": "pcw_central/real/collectors.py",
+   "why": {
+    "en": "Only where the board exposes a sensor; many mini PCs and laptops have none, shown as missing.",
+    "pl": "Tylko tam, gdzie płyta udostępnia czujnik; wiele mini PC i laptopów go nie ma, co widać jako brak."
+   },
+   "needs": {
+    "en": "after the agent is installed on the PCs",
+    "pl": "po zainstalowaniu agenta na komputerach"
+   }
+  },
+  {
+   "slug": "events",
+   "id": "events",
+   "name": {
+    "en": "Restarts and unexpected shutdowns",
+    "pl": "Restarty i nagłe wyłączenia"
+   },
+   "line": {
+    "en": "Everything about one PC: readings over time, its normal, restarts, problems and notes.",
+    "pl": "Wszystko o jednym komputerze: odczyty w czasie, jego norma, restarty, problemy i notatki."
+   },
+   "status": "sim_real",
+   "demo": "#/pc?name=PC-07",
+   "material": true,
+   "tests": [
+    {
+     "file": "tests/test_real_parts.py",
+     "names": [
+      "test_recorded_desktop_without_admin_rights",
+      "test_written_laptop_with_admin_rights",
+      "test_script_only_reads",
+      "test_private_network_without_the_rule",
+      "test_public_network_and_a_rule_open_to_anyone",
+      "test_a_good_setup_and_a_rule_for_another_port",
+      "test_folder_checks",
+      "test_writes_a_backup_that_opens_with_the_password_and_keeps_n",
+      "test_only_its_own_files_are_pruned",
+      "test_when_it_is_due",
+      "test_a_missing_folder_is_reported_not_crashed",
+      "test_buckets_episodes_and_restarts",
+      "test_old_samples_are_deleted",
+      "test_sealed_not_plain",
+      "test_installer_definition",
+      "test_scripts",
+      "test_agent_command_line"
+     ],
+     "count": 17
+    },
+    {
+     "file": "tests/test_real_agent.py",
+     "names": [
+      "test_pair_report_and_see_it_in_the_fleet",
+      "test_a_revoked_agent_is_refused_and_stops",
+      "test_a_certificate_from_another_ca_is_refused_at_the_handshake",
+      "test_no_report_without_a_client_certificate",
+      "test_a_wrong_ca_pin_keeps_nothing",
+      "test_window_rules",
+      "test_code_is_stored_only_as_a_hash",
+      "test_five_failures_a_minute_then_slow_down",
+      "test_window_ends_by_itself",
+      "test_codes_are_typed_loosely",
+      "test_bad_input_is_refused",
+      "test_both_fixtures_pass_cleaning",
+      "test_too_much_or_wrong_values_are_cut"
+     ],
+     "count": 13
+    }
+   ],
+   "guide": {
+    "id": "agent",
+    "steps": {
+     "en": [
+      "Plan the rooms",
+      "Open the agents' port",
+      "Open a pairing window",
+      "Install the agent",
+      "First report",
+      "Seven days of learning"
+     ],
+     "pl": [
+      "Zaplanuj sale",
+      "Otwórz port dla agentów",
+      "Otwórz okno parowania",
+      "Zainstaluj agenta",
+      "Pierwszy raport",
+      "Siedem dni nauki"
+     ]
+    }
+   },
+   "module": "pcw_central/real/collectors.py",
+   "why": {
+    "en": "Read from the Windows System event log by the agent.",
+    "pl": "Agent czyta je z dziennika System w Windows."
+   },
+   "needs": {
+    "en": "after the agent is installed on the PCs",
+    "pl": "po zainstalowaniu agenta na komputerach"
+   }
+  },
+  {
+   "slug": "smart",
+   "id": "smart",
+   "name": {
+    "en": "Disk health (SMART), wear, temperature, hours",
+    "pl": "Stan dysków (SMART), zużycie, temperatura, godziny pracy"
+   },
+   "line": {
+    "en": "Disk health from SMART: wear, temperature and hours of use.",
+    "pl": "Zdrowie dysków ze SMART: zużycie, temperatura i godziny pracy."
+   },
+   "status": "sim_real",
+   "demo": "#/deepmonitor",
+   "material": false,
+   "tests": [
+    {
+     "file": "tests/test_real_parts.py",
+     "names": [
+      "test_recorded_desktop_without_admin_rights",
+      "test_written_laptop_with_admin_rights",
+      "test_script_only_reads",
+      "test_private_network_without_the_rule",
+      "test_public_network_and_a_rule_open_to_anyone",
+      "test_a_good_setup_and_a_rule_for_another_port",
+      "test_folder_checks",
+      "test_writes_a_backup_that_opens_with_the_password_and_keeps_n",
+      "test_only_its_own_files_are_pruned",
+      "test_when_it_is_due",
+      "test_a_missing_folder_is_reported_not_crashed",
+      "test_buckets_episodes_and_restarts",
+      "test_old_samples_are_deleted",
+      "test_sealed_not_plain",
+      "test_installer_definition",
+      "test_scripts",
+      "test_agent_command_line"
+     ],
+     "count": 17
+    }
+   ],
+   "guide": {
+    "id": "agent",
+    "steps": {
+     "en": [
+      "Plan the rooms",
+      "Open the agents' port",
+      "Open a pairing window",
+      "Install the agent",
+      "First report",
+      "Seven days of learning"
+     ],
+     "pl": [
+      "Zaplanuj sale",
+      "Otwórz port dla agentów",
+      "Otwórz okno parowania",
+      "Zainstaluj agenta",
+      "Pierwszy raport",
+      "Siedem dni nauki"
+     ]
+    }
+   },
+   "module": "pcw_central/real/collectors.py",
+   "why": {
+    "en": "Read by the agent's service account from Windows storage counters.",
+    "pl": "Czyta to konto usługi agenta z liczników dysków w Windows."
+   },
+   "needs": {
+    "en": "after the agent is installed on the PCs",
+    "pl": "po zainstalowaniu agenta na komputerach"
+   }
+  },
+  {
+   "slug": "network",
+   "id": "network",
+   "name": {
+    "en": "Network: address, MAC, link speed, network profile",
+    "pl": "Sieć: adres, MAC, prędkość łącza, profil sieci"
+   },
+   "line": {
+    "en": "Address, MAC, link speed and the Windows network profile of every PC.",
+    "pl": "Adres, MAC, prędkość łącza i profil sieci Windows każdego komputera."
+   },
+   "status": "sim_real",
+   "demo": "#/network",
+   "material": false,
+   "tests": [
+    {
+     "file": "tests/test_real_parts.py",
+     "names": [
+      "test_recorded_desktop_without_admin_rights",
+      "test_written_laptop_with_admin_rights",
+      "test_script_only_reads",
+      "test_private_network_without_the_rule",
+      "test_public_network_and_a_rule_open_to_anyone",
+      "test_a_good_setup_and_a_rule_for_another_port",
+      "test_folder_checks",
+      "test_writes_a_backup_that_opens_with_the_password_and_keeps_n",
+      "test_only_its_own_files_are_pruned",
+      "test_when_it_is_due",
+      "test_a_missing_folder_is_reported_not_crashed",
+      "test_buckets_episodes_and_restarts",
+      "test_old_samples_are_deleted",
+      "test_sealed_not_plain",
+      "test_installer_definition",
+      "test_scripts",
+      "test_agent_command_line"
+     ],
+     "count": 17
+    }
+   ],
+   "guide": {
+    "id": "firewall",
+    "steps": {
+     "en": [
+      "Network profile",
+      "The rule",
+      "Check"
+     ],
+     "pl": [
+      "Profil sieci",
+      "Reguła",
+      "Sprawdź"
+     ]
+    }
+   },
+   "module": "pcw_central/real/collectors.py",
+   "why": {
+    "en": "The demo has no network to look at.",
+    "pl": "Demo nie ma sieci, którą mogłoby sprawdzić."
+   },
+   "needs": {
+    "en": "after Central runs on the school's server",
+    "pl": "po uruchomieniu Centrala na serwerze szkoły"
+   }
+  },
+  {
+   "slug": "firewall",
+   "id": "firewall",
+   "name": {
+    "en": "Firewall rule for Central's port",
+    "pl": "Reguła zapory dla portu Centrala"
+   },
+   "line": {
+    "en": "How PCs reach Central: address, ports, who may connect, and a check when a PC is missing.",
+    "pl": "Jak komputery docierają do Centrala: adres, porty, kto może się łączyć i sprawdzenie, gdy PC brakuje."
+   },
+   "status": "sim_real",
+   "demo": "#/network",
+   "material": true,
+   "tests": [
+    {
+     "file": "tests/test_real_parts.py",
+     "names": [
+      "test_recorded_desktop_without_admin_rights",
+      "test_written_laptop_with_admin_rights",
+      "test_script_only_reads",
+      "test_private_network_without_the_rule",
+      "test_public_network_and_a_rule_open_to_anyone",
+      "test_a_good_setup_and_a_rule_for_another_port",
+      "test_folder_checks",
+      "test_writes_a_backup_that_opens_with_the_password_and_keeps_n",
+      "test_only_its_own_files_are_pruned",
+      "test_when_it_is_due",
+      "test_a_missing_folder_is_reported_not_crashed",
+      "test_buckets_episodes_and_restarts",
+      "test_old_samples_are_deleted",
+      "test_sealed_not_plain",
+      "test_installer_definition",
+      "test_scripts",
+      "test_agent_command_line"
+     ],
+     "count": 17
+    }
+   ],
+   "guide": {
+    "id": "firewall",
+    "steps": {
+     "en": [
+      "Network profile",
+      "The rule",
+      "Check"
+     ],
+     "pl": [
+      "Profil sieci",
+      "Reguła",
+      "Sprawdź"
+     ]
+    }
+   },
+   "module": "pcw_central/real/netprofile.py",
+   "why": {
+    "en": "Changing the firewall needs the admin on the real server.",
+    "pl": "Zmiana zapory wymaga admina na prawdziwym serwerze."
+   },
+   "needs": {
+    "en": "after Central runs on the school's server",
+    "pl": "po uruchomieniu Centrala na serwerze szkoły"
+   }
+  },
+  {
+   "slug": "mail",
+   "id": "mail",
+   "name": {
+    "en": "Sending e-mail (SMTP, Microsoft 365, Google)",
+    "pl": "Wysyłanie poczty (SMTP, Microsoft 365, Google)"
+   },
+   "line": {
+    "en": "Alerts and reports by e-mail, with a visible outbox of what was sent, held or failed.",
+    "pl": "Alerty i raporty mailem, z widoczną skrzynką tego, co wysłano, wstrzymano albo się nie udało."
+   },
+   "status": "sim_real",
+   "demo": "#/outbox",
+   "material": true,
+   "tests": [
+    {
+     "file": "tests/test_real_mail.py",
+     "names": [
+      "test_starttls_and_password",
+      "test_implicit_tls_on_465",
+      "test_wrong_password",
+      "test_untrusted_certificate_is_refused",
+      "test_refused_recipient_and_unreachable_server",
+      "test_plain_text_and_bad_settings_never_connect",
+      "test_oauth_token_refresh_and_xoauth2"
+     ],
+     "count": 7
+    }
+   ],
+   "guide": {
+    "id": "mail",
+    "steps": {
+     "en": [
+      "Choose the mail service",
+      "Server and encryption",
+      "Sign in",
+      "Recipients",
+      "Test message"
+     ],
+     "pl": [
+      "Wybierz usługę poczty",
+      "Serwer i szyfrowanie",
+      "Logowanie",
+      "Odbiorcy",
+      "Wiadomość testowa"
+     ]
+    }
+   },
+   "module": "pcw_central/real/mail_smtp.py",
+   "why": {
+    "en": "The demo sends nothing; the outbox shows what would go out.",
+    "pl": "Demo nic nie wysyła; skrzynka nadawcza pokazuje, co by wyszło."
+   },
+   "needs": {
+    "en": "after the school's mail server is set",
+    "pl": "po podaniu serwera poczty szkoły"
+   }
+  },
+  {
+   "slug": "hello",
+   "id": "hello",
+   "name": {
+    "en": "Sign-in with Windows Hello or a security key",
+    "pl": "Logowanie przez Windows Hello albo klucz bezpieczeństwa"
+   },
+   "line": {
+    "en": "Who can open Central and how: password, two-step codes, Windows Hello or a security key.",
+    "pl": "Kto może otworzyć Central i jak: hasło, kody dwuetapowe, Windows Hello albo klucz bezpieczeństwa."
+   },
+   "status": "sim_real",
+   "demo": "#/account",
+   "material": true,
+   "tests": [
+    {
+     "file": "tests/test_real_webauthn.py",
+     "names": [
+      "test_register_and_sign_in_es256",
+      "test_register_and_sign_in_rs256",
+      "test_refusals",
+      "test_a_challenge_works_once_and_expires",
+      "test_registration_needs_the_person_verified_and_this_site",
+      "test_another_users_key_does_not_sign_in",
+      "test_removed_key_is_gone_and_options_list_keys",
+      "test_cbor_round_trip_and_refusals"
+     ],
+     "count": 8
+    }
+   ],
+   "guide": {
+    "id": "hello",
+    "steps": {
+     "en": [
+      "https first",
+      "Register this PC",
+      "Test the sign-in",
+      "Keep the password"
+     ],
+     "pl": [
+      "Najpierw https",
+      "Zarejestruj ten PC",
+      "Sprawdź logowanie",
+      "Zostaw hasło"
+     ]
+    }
+   },
+   "module": "pcw_central/real/webauthn.py",
+   "why": {
+    "en": "Browsers allow it only on https or on this computer; the demo keeps it simulated.",
+    "pl": "Przeglądarki pozwalają na to tylko przez https albo na tym komputerze; demo zostawia to jako symulację."
+   },
+   "needs": {
+    "en": "after https is on",
+    "pl": "po włączeniu https"
+   }
+  },
+  {
+   "slug": "https",
+   "id": "https",
+   "name": {
+    "en": "https with Central's own certificate",
+    "pl": "https z własnym certyfikatem Centrala"
+   },
+   "line": {
+    "en": "Opening Central over https on the school network, with a certificate Central makes itself.",
+    "pl": "Otwieranie Centrala przez https w sieci szkoły, z certyfikatem, który Central wystawia sam."
+   },
+   "status": "sim_real",
+   "demo": "#/guides?g=https",
+   "material": true,
+   "tests": [
+    {
+     "file": "tests/test_real_crypto.py",
+     "names": [
+      "test_public_key_matches_the_vector",
+      "test_signature_matches_the_vector",
+      "test_wrong_message_key_or_signature_fails",
+      "test_der_round_trip_and_bad_points",
+      "test_signed_by_its_ca_only",
+      "test_mutual_tls_with_our_certificates",
+      "test_a_client_from_another_ca_is_refused"
+     ],
+     "count": 7
+    },
+    {
+     "file": "tests/test_real_https.py",
+     "names": [
+      "test_made_once_and_kept",
+      "test_renewed_when_addresses_change_or_it_nears_its_end",
+      "test_served_over_https_to_a_client_that_trusts_the_ca",
+      "test_a_client_without_the_ca_refuses"
+     ],
+     "count": 4
+    }
+   ],
+   "guide": {
+    "id": "https",
+    "steps": {
+     "en": [
+      "Server names and addresses",
+      "Make the certificate",
+      "Trust the CA on admin PCs",
+      "Switch to https"
+     ],
+     "pl": [
+      "Nazwy i adresy serwera",
+      "Wystaw certyfikat",
+      "Zaufaj CA na komputerach adminów",
+      "Przełącz na https"
+     ]
+    }
+   },
+   "module": "pcw_central/real/https.py",
+   "why": {
+    "en": "The demo stays on this computer only, over http.",
+    "pl": "Demo zostaje tylko na tym komputerze, przez http."
+   },
+   "needs": {
+    "en": "after Central runs on the school's server",
+    "pl": "po uruchomieniu Centrala na serwerze szkoły"
+   }
+  },
+  {
+   "slug": "backup-schedule",
+   "id": "backup_schedule",
+   "name": {
+    "en": "Backup to a folder on a schedule",
+    "pl": "Kopia zapasowa do folderu według harmonogramu"
+   },
+   "line": {
+    "en": "Automatic password-protected backups of Central's settings, problems and reviews to a folder.",
+    "pl": "Automatyczne kopie ustawień, problemów i przeglądów Centrala do folderu, chronione hasłem."
+   },
+   "status": "sim_real",
+   "demo": "#/guides?g=backup",
+   "material": true,
+   "tests": [
+    {
+     "file": "tests/test_real_parts.py",
+     "names": [
+      "test_recorded_desktop_without_admin_rights",
+      "test_written_laptop_with_admin_rights",
+      "test_script_only_reads",
+      "test_private_network_without_the_rule",
+      "test_public_network_and_a_rule_open_to_anyone",
+      "test_a_good_setup_and_a_rule_for_another_port",
+      "test_folder_checks",
+      "test_writes_a_backup_that_opens_with_the_password_and_keeps_n",
+      "test_only_its_own_files_are_pruned",
+      "test_when_it_is_due",
+      "test_a_missing_folder_is_reported_not_crashed",
+      "test_buckets_episodes_and_restarts",
+      "test_old_samples_are_deleted",
+      "test_sealed_not_plain",
+      "test_installer_definition",
+      "test_scripts",
+      "test_agent_command_line"
+     ],
+     "count": 17
+    }
+   ],
+   "guide": {
+    "id": "backup",
+    "steps": {
+     "en": [
+      "Backup password",
+      "Folder",
+      "Schedule and how many to keep",
+      "First backup",
+      "Try a restore"
+     ],
+     "pl": [
+      "Hasło kopii",
+      "Folder",
+      "Harmonogram i ile trzymać",
+      "Pierwsza kopia",
+      "Spróbuj przywrócić"
+     ]
+    }
+   },
+   "module": "pcw_central/real/backup_folder.py",
+   "why": {
+    "en": "The browser demo cannot write to your folders.",
+    "pl": "Demo w przeglądarce nie może zapisywać w Twoich folderach."
+   },
+   "needs": {
+    "en": "after Central runs on the school's server",
+    "pl": "po uruchomieniu Centrala na serwerze szkoły"
+   }
+  },
+  {
+   "slug": "msi",
+   "id": "msi",
+   "name": {
+    "en": "Agent installer (MSI) and Windows service",
+    "pl": "Instalator agenta (MSI) i usługa Windows"
+   },
+   "line": {
+    "en": "An installer package that pairs the agent during installation and runs it as a Windows task.",
+    "pl": "Paczka instalatora, która paruje agenta przy instalacji i uruchamia go jako zadanie Windows."
+   },
+   "status": "sim_real",
+   "demo": "#/guides?g=agent",
+   "material": false,
+   "tests": [
+    {
+     "file": "tests/test_real_parts.py",
+     "names": [
+      "test_recorded_desktop_without_admin_rights",
+      "test_written_laptop_with_admin_rights",
+      "test_script_only_reads",
+      "test_private_network_without_the_rule",
+      "test_public_network_and_a_rule_open_to_anyone",
+      "test_a_good_setup_and_a_rule_for_another_port",
+      "test_folder_checks",
+      "test_writes_a_backup_that_opens_with_the_password_and_keeps_n",
+      "test_only_its_own_files_are_pruned",
+      "test_when_it_is_due",
+      "test_a_missing_folder_is_reported_not_crashed",
+      "test_buckets_episodes_and_restarts",
+      "test_old_samples_are_deleted",
+      "test_sealed_not_plain",
+      "test_installer_definition",
+      "test_scripts",
+      "test_agent_command_line"
+     ],
+     "count": 17
+    }
+   ],
+   "guide": {
+    "id": "agent",
+    "steps": {
+     "en": [
+      "Plan the rooms",
+      "Open the agents' port",
+      "Open a pairing window",
+      "Install the agent",
+      "First report",
+      "Seven days of learning"
+     ],
+     "pl": [
+      "Zaplanuj sale",
+      "Otwórz port dla agentów",
+      "Otwórz okno parowania",
+      "Zainstaluj agenta",
+      "Pierwszy raport",
+      "Siedem dni nauki"
+     ]
+    }
+   },
+   "module": "tools/packaging/agent.wxs",
+   "why": {
+    "en": "Scripts are written; the package is built and signed at release.",
+    "pl": "Skrypty są napisane; paczkę buduje się i podpisuje przy wydaniu."
+   },
+   "needs": {
+    "en": "at the first release of the agent",
+    "pl": "przy pierwszym wydaniu agenta"
+   }
+  },
+  {
+   "slug": "dashboards",
+   "id": "dashboards",
+   "name": {
+    "en": "Dashboards, tabs, slideshow, wall display",
+    "pl": "Dashboardy, zakładki, pokaz slajdów, ekran ścienny"
+   },
+   "line": {
+    "en": "The whole school on one screen: which PCs need you today, what changed and where.",
+    "pl": "Cała szkoła na jednym ekranie: które komputery dziś Cię potrzebują, co się zmieniło i gdzie."
+   },
+   "status": "built",
+   "demo": "#/dashboard",
+   "material": true,
+   "tests": [
+    {
+     "file": "tests/test_dashboards.py",
+     "names": [
+      "test_a_pc_is_in_the_group_if_it_matches_any_choice",
+      "test_every_way_of_choosing_works",
+      "test_examples_show_groups_of_different_sizes",
+      "test_tags_do_not_change_the_readings",
+      "test_good_dashboard",
+      "test_rejected",
+      "test_widget_order_is_kept_and_duplicates_dropped",
+      "test_presets_use_known_widgets",
+      "test_first_start_writes_the_examples",
+      "test_save_edit_move_delete_survive_a_restart",
+      "test_editing_an_example_makes_it_yours",
+      "test_moving_past_the_ends_does_nothing",
+      "test_dashboards_need_the_licence",
+      "test_list_has_groups_resolved_on_the_server",
+      "test_save_and_errors",
+      "test_history_is_the_recent_ticks",
+      "test_every_widget_has_a_name_and_a_description",
+      "test_every_widget_has_a_width",
+      "test_create_edit_reorder_delete"
+     ],
+     "count": 19
+    },
+    {
+     "file": "tests/test_dashboard_tabs.py",
+     "names": [
+      "test_a_new_dashboard_starts_with_five_tabs",
+      "test_every_starting_tab_has_a_layout_the_grid_accepts",
+      "test_rejected",
+      "test_a_custom_tab_always_has_a_layout_and_others_only_when_changed",
+      "test_save_keeps_tabs_and_reorder_rename_delete_work",
+      "test_built_in_dashboards_arrange_each_tab_per_user",
+      "test_hardware_for_a_group",
+      "test_viewers_see_only_their_rooms",
+      "test_fan_series",
+      "test_the_highest_point_names_its_pc",
+      "test_unexpected_shutdowns_match_the_restart_list",
+      "test_export_and_import_keep_the_tabs",
+      "test_relative_to_the_group",
+      "test_outdated_ones_say_why",
+      "test_missing_sensors_are_missing_not_zero",
+      "test_new_widgets_and_texts_exist_in_both_languages",
+      "test_no_network_and_no_dashes_in_the_new_files",
+      "test_chart_legend_has_min_avg_max_and_last",
+      "test_tab_ids_in_the_url_and_slide_times"
+     ],
+     "count": 19
+    },
+    {
+     "file": "tests/test_gridboard.py",
+     "names": [
+      "test_every_type_has_size_settings_and_a_category",
+      "test_overlaps_are_settled_and_holes_closed",
+      "test_locked_widgets_keep_their_place",
+      "test_positions_and_sizes_are_checked",
+      "test_settings_are_filtered_by_type_and_checked",
+      "test_ids_are_kept_or_made_unique",
+      "test_vars_are_checked",
+      "test_old_dashboards_become_the_same_rows",
+      "test_room_names_are_mapped_in_widgets",
+      "test_v1_and_v2_save",
+      "test_old_files_get_a_layout_on_load",
+      "test_copy_widget",
+      "test_round_trip_keeps_the_grid",
+      "test_version_1_files_still_import",
+      "test_hostile_layouts_are_refused_one_by_one",
+      "test_rooms_in_widgets_are_offered_for_mapping",
+      "test_slope",
+      "test_filling_steady_and_full_disks",
+      "test_forecast_reaches_the_page_problems_and_report",
+      "test_lower_is_worse_for_days_left",
+      "test_the_documented_example_imports_as_written",
+      "test_payload_has_the_kit_and_layouts",
+      "test_save_layout_and_copy_a_widget",
+      "test_series",
+      "test_series_keeps_a_viewer_in_their_rooms",
+      "test_series_needs_a_licence",
+      "test_grid_rules_in_node",
+      "test_widget_files_follow_the_page_rules"
+     ],
+     "count": 28
+    }
+   ],
+   "guide": null,
+   "module": "pcw_central/dashboards.py"
+  },
+  {
+   "slug": "problems",
+   "id": "problems",
+   "name": {
+    "en": "Problems, thresholds and their exceptions",
+    "pl": "Problemy, progi i wyjątki"
+   },
+   "line": {
+    "en": "One list of everything that needs attention, with who took what and why.",
+    "pl": "Jedna lista wszystkiego, co wymaga uwagi, z tym, kto co wziął i dlaczego."
+   },
+   "status": "built",
+   "demo": "#/problems",
+   "material": true,
+   "tests": [
+    {
+     "file": "tests/test_operations.py",
+     "names": [
+      "test_every_size_has_off_stale_and_learning_pcs",
+      "test_switched_off_is_grey_never_red",
+      "test_off_since_friday_afternoon",
+      "test_learning_pcs_raise_no_alarm_from_their_own_normal",
+      "test_every_problem_has_a_start_time",
+      "test_hardware_is_reported",
+      "test_open_problems_start_as_to_do",
+      "test_take_keeps_it_listed_but_out_of_to_do",
+      "test_snooze_comes_back_when_the_time_is_up",
+      "test_refused",
+      "test_a_problem_that_goes_away_is_resolved_and_forgets_its_actions",
+      "test_actions_survive_a_restart",
+      "test_maintenance_needs_a_reason_and_mutes_the_room",
+      "test_layout_moves_swap_and_persist",
+      "test_join_reject_undo",
+      "test_first_look_sets_the_baseline_then_changes_show",
+      "test_demo_starts_from_a_marked_simulated_visit",
+      "test_everything_needs_the_licence",
+      "test_fleet_carries_what_the_admin_decided",
+      "test_new_pages_are_real_not_planned",
+      "test_every_text_exists_in_both_languages",
+      "test_monday_morning_through_the_page"
+     ],
+     "count": 22
+    },
+    {
+     "file": "tests/test_stage4.py",
+     "names": [
+      "test_summary_counts_every_site_and_marks_it_simulated",
+      "test_detail_gives_machines_and_at_most_twelve_problems",
+      "test_a_quiet_site_says_so_and_an_unknown_one_is_none",
+      "test_queued_sending_delivered",
+      "test_bad_address_and_no_recipient_fail_at_once",
+      "test_a_refusing_domain_fails_then_retry_delivers",
+      "test_empty_report_and_quiet_hours_are_held",
+      "test_clear_empties_the_outbox",
+      "test_a_new_problem_is_mailed_once_and_a_show_only_category_is_not",
+      "test_a_viewer_sees_only_their_rooms_and_cannot_change_anything",
+      "test_a_viewers_counts_come_only_from_their_rooms",
+      "test_back_to_admin_sees_the_whole_fleet_again",
+      "test_only_a_viewer_can_be_acted_as",
+      "test_a_pc_let_in_waits_on_the_shelf_until_placed",
+      "test_a_taken_cell_is_refused",
+      "test_the_closest_level_wins_and_explain_says_where_from",
+      "test_set_checks_range_target_and_the_drive_order_and_restore_removes",
+      "test_a_room_exception_changes_which_pcs_are_flagged",
+      "test_restarts_are_fixed_per_pc_and_counted_by_kind",
+      "test_unexpected_restarts_match_the_pc_history",
+      "test_agent_checklist_lists_old_versions_clocks_and_gaps",
+      "test_widget_sizes_are_checked_and_kept",
+      "test_deleted_and_replaced_dashboards_wait_in_the_bin_and_come_back",
+      "test_the_bin_forgets_after_thirty_days",
+      "test_rooms_from_another_file_are_matched_or_left_out",
+      "test_an_import_that_replaces_keeps_the_old_one_in_the_bin",
+      "test_nothing_is_decided_and_nothing_checked_at_first",
+      "test_the_line_has_exactly_three_fields_and_no_key",
+      "test_with_consent_a_check_writes_the_date_and_the_next_one",
+      "test_withdrawing_consent_stops_the_checks",
+      "test_the_decision_is_kept",
+      "test_endpoints_and_a_viewer_cannot_decide",
+      "test_the_new_endpoints_answer",
+      "test_new_endpoints_need_a_licence"
+     ],
+     "count": 34
+    },
+    {
+     "file": "tests/test_reliability.py",
+     "names": [
+      "test_a_reading_must_last_before_it_is_a_problem",
+      "test_events_open_at_once",
+      "test_a_problem_waits_before_it_closes_and_coming_back_is_the_same_problem",
+      "test_hysteresis_and_silence_hold_a_problem_open",
+      "test_short_incidents_wait_and_old_ones_are_open_at_once",
+      "test_without_timing_the_old_behaviour_holds",
+      "test_a_dead_switch_is_one_problem_not_one_per_pc",
+      "test_switched_off_pcs_stay_off_not_unreachable",
+      "test_weekly_window_is_on_only_in_its_hours",
+      "test_tag_window_silences_only_tagged_pcs",
+      "test_holiday_range_covers_whole_days_for_the_whole_fleet",
+      "test_bad_windows_are_refused",
+      "test_end_and_delete",
+      "test_older_files_with_one_window_per_room_still_load",
+      "test_every_pc_has_hardware_that_matches_its_model",
+      "test_school_hours_only",
+      "test_numbers_hold_together",
+      "test_absent_days_are_empty_in_the_history_too",
+      "test_today_is_never_an_absent_day",
+      "test_models_are_compared_only_with_enough_pcs",
+      "test_same_answer_every_time",
+      "test_insights_and_pc_availability",
+      "test_switch_failure_button_is_demo_only_and_checked",
+      "test_windows_through_the_api",
+      "test_timing_comes_from_central_settings",
+      "test_trust_features_through_the_pages"
+     ],
+     "count": 26
+    }
+   ],
+   "guide": null,
+   "module": "pcw_central/operations.py"
+  },
+  {
+   "slug": "reports",
+   "id": "reports",
+   "name": {
+    "en": "Reports and reviews",
+    "pl": "Raporty i przeglądy"
+   },
+   "line": {
+    "en": "A record of who looked at the fleet, when, and what they decided.",
+    "pl": "Zapis tego, kto patrzył na flotę, kiedy i co postanowił."
+   },
+   "status": "built",
+   "demo": "#/reports",
+   "material": true,
+   "tests": [
+    {
+     "file": "tests/test_reviews.py",
+     "names": [
+      "test_fixed_rhythms",
+      "test_never_reviewed_waits_from_the_first_moment",
+      "test_day_of_the_month",
+      "test_across_midnight_and_within_a_day",
+      "test_launch_mode_your_dashboards_wait_once_per_start",
+      "test_real_rhythm_counts_from_the_last_decision",
+      "test_opened_page_loses_the_bottom_bar_and_a_window_pauses_it",
+      "test_decisions_are_checked_and_edited_only_by_id",
+      "test_auto_report_support_finishes_waiting_pages",
+      "test_settings_are_checked_before_saving",
+      "test_bell_follows_the_notification_rules",
+      "test_demo_starts_without_quiet_hours",
+      "test_simulated_history",
+      "test_dev_time_switch",
+      "test_review_flow",
+      "test_settings_and_the_dev_clock",
+      "test_a_maintenance_window_pauses_reviews",
+      "test_management_report",
+      "test_needs_a_licence",
+      "test_a_review_through_the_pages"
+     ],
+     "count": 20
+    },
+    {
+     "file": "tests/test_stage4.py",
+     "names": [
+      "test_summary_counts_every_site_and_marks_it_simulated",
+      "test_detail_gives_machines_and_at_most_twelve_problems",
+      "test_a_quiet_site_says_so_and_an_unknown_one_is_none",
+      "test_queued_sending_delivered",
+      "test_bad_address_and_no_recipient_fail_at_once",
+      "test_a_refusing_domain_fails_then_retry_delivers",
+      "test_empty_report_and_quiet_hours_are_held",
+      "test_clear_empties_the_outbox",
+      "test_a_new_problem_is_mailed_once_and_a_show_only_category_is_not",
+      "test_a_viewer_sees_only_their_rooms_and_cannot_change_anything",
+      "test_a_viewers_counts_come_only_from_their_rooms",
+      "test_back_to_admin_sees_the_whole_fleet_again",
+      "test_only_a_viewer_can_be_acted_as",
+      "test_a_pc_let_in_waits_on_the_shelf_until_placed",
+      "test_a_taken_cell_is_refused",
+      "test_the_closest_level_wins_and_explain_says_where_from",
+      "test_set_checks_range_target_and_the_drive_order_and_restore_removes",
+      "test_a_room_exception_changes_which_pcs_are_flagged",
+      "test_restarts_are_fixed_per_pc_and_counted_by_kind",
+      "test_unexpected_restarts_match_the_pc_history",
+      "test_agent_checklist_lists_old_versions_clocks_and_gaps",
+      "test_widget_sizes_are_checked_and_kept",
+      "test_deleted_and_replaced_dashboards_wait_in_the_bin_and_come_back",
+      "test_the_bin_forgets_after_thirty_days",
+      "test_rooms_from_another_file_are_matched_or_left_out",
+      "test_an_import_that_replaces_keeps_the_old_one_in_the_bin",
+      "test_nothing_is_decided_and_nothing_checked_at_first",
+      "test_the_line_has_exactly_three_fields_and_no_key",
+      "test_with_consent_a_check_writes_the_date_and_the_next_one",
+      "test_withdrawing_consent_stops_the_checks",
+      "test_the_decision_is_kept",
+      "test_endpoints_and_a_viewer_cannot_decide",
+      "test_the_new_endpoints_answer",
+      "test_new_endpoints_need_a_licence"
+     ],
+     "count": 34
+    },
+    {
+     "file": "tests/test_closing_round.py",
+     "names": [
+      "test_card_has_ports_rooms_and_what_goes_out",
+      "test_card_route_and_texts",
+      "test_on_my_way_then_reply",
+      "test_ready_replies_cover_every_template",
+      "test_one_pc_is_limited_per_hour",
+      "test_diff_only_real_differences",
+      "test_baseline_change_and_accept",
+      "test_demo_seeds_one_marked_change",
+      "test_change_is_an_event_and_can_be_accepted",
+      "test_steps_follow_the_state_and_hide",
+      "test_every_step_has_texts",
+      "test_old_pc_counts_once_and_sums_use_admin_prices",
+      "test_endpoint_and_prices_kept",
+      "test_day_off_closes_the_room_and_points_to_the_next_school_day",
+      "test_bad_days_off_are_refused",
+      "test_endpoint",
+      "test_layers_and_their_texts",
+      "test_no_text_below_ten_and_a_half_pixels",
+      "test_repeat_for_each_room_makes_room_sources",
+      "test_new_pages_are_in_the_layout_check",
+      "test_many_at_once_go_out_as_one_mail"
+     ],
+     "count": 21
+    }
+   ],
+   "guide": null,
+   "module": "pcw_central/reports.py"
+  },
+  {
+   "slug": "signin",
+   "id": "signin",
+   "name": {
+    "en": "Admin password and the failed sign-in limit",
+    "pl": "Hasło admina i limit nieudanych logowań"
+   },
+   "line": {
+    "en": "The admin password, two-step sign-in and a limit on wrong tries, on one page.",
+    "pl": "Hasło administratora, logowanie dwuetapowe i limit błędnych prób na jednej stronie."
+   },
+   "status": "built",
+   "demo": "#/account",
+   "material": true,
+   "tests": [
+    {
+     "file": "tests/test_signin_security.py",
+     "names": [
+      "test_new_password_uses_600000_iterations",
+      "test_an_older_hash_still_signs_in_and_is_redone",
+      "test_backups_written_with_600000_and_older_files_open",
+      "test_waits_grow_and_stop_at_15_minutes",
+      "test_limit_waits_clear_and_stop_at_100",
+      "test_counter_is_not_in_backups",
+      "test_fifth_wrong_password_makes_the_next_try_wait",
+      "test_reset_flag_exists",
+      "test_intact_chain_verifies",
+      "test_an_edited_entry_is_found",
+      "test_a_removed_entry_is_found",
+      "test_trimming_keeps_the_chain_checkable",
+      "test_entries_from_before_sealing_are_counted",
+      "test_access_log_reports_the_chain",
+      "test_password_is_hashed_and_hidden_from_the_page",
+      "test_wrong_password_and_unknown_name_count_as_failures",
+      "test_caretaker_signs_in_and_is_held_to_their_rooms",
+      "test_back_to_admin_needs_the_admin_password",
+      "test_signed_in_teacher_cannot_become_someone_else"
+     ],
+     "count": 19
+    }
+   ],
+   "guide": null,
+   "module": "pcw_central/accounts.py"
+  },
+  {
+   "slug": "sealed-log",
+   "id": "sealed_log",
+   "name": {
+    "en": "Sealed activity log",
+    "pl": "Zapieczętowany dziennik zdarzeń"
+   },
+   "line": {
+    "en": "A log of who signed in, who failed and what changed in the accounts, sealed so that an edited entry shows.",
+    "pl": "Dziennik tego, kto się logował, komu się nie udało i co zmieniło się w kontach, zapieczętowany tak, żeby zmieniony wpis było widać."
+   },
+   "status": "built",
+   "demo": "#/fleet?tab=access",
+   "material": true,
+   "tests": [
+    {
+     "file": "tests/test_signin_security.py",
+     "names": [
+      "test_new_password_uses_600000_iterations",
+      "test_an_older_hash_still_signs_in_and_is_redone",
+      "test_backups_written_with_600000_and_older_files_open",
+      "test_waits_grow_and_stop_at_15_minutes",
+      "test_limit_waits_clear_and_stop_at_100",
+      "test_counter_is_not_in_backups",
+      "test_fifth_wrong_password_makes_the_next_try_wait",
+      "test_reset_flag_exists",
+      "test_intact_chain_verifies",
+      "test_an_edited_entry_is_found",
+      "test_a_removed_entry_is_found",
+      "test_trimming_keeps_the_chain_checkable",
+      "test_entries_from_before_sealing_are_counted",
+      "test_access_log_reports_the_chain",
+      "test_password_is_hashed_and_hidden_from_the_page",
+      "test_wrong_password_and_unknown_name_count_as_failures",
+      "test_caretaker_signs_in_and_is_held_to_their_rooms",
+      "test_back_to_admin_needs_the_admin_password",
+      "test_signed_in_teacher_cannot_become_someone_else"
+     ],
+     "count": 19
+    }
+   ],
+   "guide": null,
+   "module": "pcw_central/accounts.py"
+  },
+  {
+   "slug": "totp",
+   "id": "totp",
+   "name": {
+    "en": "Two-step sign-in with an authenticator app",
+    "pl": "Logowanie dwuetapowe z aplikacją"
+   },
+   "line": {
+    "en": "A six-digit code from an authenticator app on top of the password.",
+    "pl": "Sześciocyfrowy kod z aplikacji uwierzytelniającej oprócz hasła."
+   },
+   "status": "built",
+   "demo": "#/account",
+   "material": false,
+   "tests": [
+    {
+     "file": "tests/test_pearls.py",
+     "names": [
+      "test_rfc_6238_vectors",
+      "test_the_uri_is_a_plain_otpauth_line",
+      "test_turning_on_needs_a_right_code_and_gives_8_recovery_codes",
+      "test_a_code_works_once_and_a_neighbour_step_is_accepted",
+      "test_a_recovery_code_works_once",
+      "test_turning_off_needs_a_code",
+      "test_the_demo_code_is_only_in_the_demo",
+      "test_windows_and_the_agent_are_protected",
+      "test_a_room_value_wins_over_the_fleet_and_a_pc_value_over_the_room",
+      "test_only_show_takes_a_rule_out_of_problems_but_keeps_it_visible",
+      "test_a_bad_rule_or_mode_is_refused_and_a_viewer_cannot_change_it",
+      "test_a_pc_taken_off_the_map_waits_on_the_shelf_and_goes_back",
+      "test_seeded_messages_arrive_with_the_pc_state",
+      "test_simulate_reply_and_close",
+      "test_a_viewer_sees_only_their_rooms_messages_and_cannot_answer",
+      "test_closing_needs_the_pc_name_and_removes_the_problem",
+      "test_a_windows_process_is_never_closed_and_the_attempt_is_logged",
+      "test_a_viewer_cannot_close_a_program",
+      "test_every_program_has_its_own_pid",
+      "test_unknown_pc",
+      "test_login_asks_for_the_code"
+     ],
+     "count": 21
+    }
+   ],
+   "guide": null,
+   "module": "pcw_central/totp.py"
+  },
+  {
+   "slug": "roles",
+   "id": "roles",
+   "name": {
+    "en": "Roles: admin and viewer limited to rooms",
+    "pl": "Role: admin i podgląd ograniczony do sal"
+   },
+   "line": {
+    "en": "Teachers who see only their rooms: a viewer reads, a room caretaker may also take problems and answer messages.",
+    "pl": "Nauczyciele, którzy widzą tylko swoje sale: podgląd czyta, opiekun sali może też brać problemy i odpowiadać na wiadomości."
+   },
+   "status": "built",
+   "demo": "#/account",
+   "material": true,
+   "tests": [
+    {
+     "file": "tests/test_config.py",
+     "names": [
+      "test_defaults_are_the_safe_ones",
+      "test_a_section_saves_whole_or_not_at_all",
+      "test_field_checks",
+      "test_cross_field_rules",
+      "test_access_list_keeps_loopback_and_tidies",
+      "test_change_log_and_reset",
+      "test_saved_and_read_back",
+      "test_storage_estimate",
+      "test_setup_mode",
+      "test_semicolons_header_and_errors",
+      "test_commas_and_limits",
+      "test_formula_text_is_only_text",
+      "test_rooms_section",
+      "test_lower_disk_threshold_turns_more_pcs_amber",
+      "test_higher_disk_threshold_clears_them",
+      "test_uptime_and_restart",
+      "test_defaults_change_nothing",
+      "test_learning_pcs_never_get_norm_problems",
+      "test_healthy_pc_on_a_local_only_central",
+      "test_on_the_lan_the_same_pc_is_ok",
+      "test_switched_off_unknown_and_waiting",
+      "test_planned_station_not_reporting",
+      "test_bad_input",
+      "test_timing_only_when_reachable",
+      "test_password_rules_and_hash",
+      "test_users_and_roles",
+      "test_demo_has_a_sample_log_marked_simulated",
+      "test_settings_round_trip_changes_the_fleet",
+      "test_network_settings_never_move_the_server",
+      "test_bad_requests",
+      "test_station_preview_saves_nothing",
+      "test_account",
+      "test_licence_required",
+      "test_group_counts_reload_with_the_fleet_size",
+      "test_quick_setup_through_the_page"
+     ],
+     "count": 35
+    },
+    {
+     "file": "tests/test_stage4.py",
+     "names": [
+      "test_summary_counts_every_site_and_marks_it_simulated",
+      "test_detail_gives_machines_and_at_most_twelve_problems",
+      "test_a_quiet_site_says_so_and_an_unknown_one_is_none",
+      "test_queued_sending_delivered",
+      "test_bad_address_and_no_recipient_fail_at_once",
+      "test_a_refusing_domain_fails_then_retry_delivers",
+      "test_empty_report_and_quiet_hours_are_held",
+      "test_clear_empties_the_outbox",
+      "test_a_new_problem_is_mailed_once_and_a_show_only_category_is_not",
+      "test_a_viewer_sees_only_their_rooms_and_cannot_change_anything",
+      "test_a_viewers_counts_come_only_from_their_rooms",
+      "test_back_to_admin_sees_the_whole_fleet_again",
+      "test_only_a_viewer_can_be_acted_as",
+      "test_a_pc_let_in_waits_on_the_shelf_until_placed",
+      "test_a_taken_cell_is_refused",
+      "test_the_closest_level_wins_and_explain_says_where_from",
+      "test_set_checks_range_target_and_the_drive_order_and_restore_removes",
+      "test_a_room_exception_changes_which_pcs_are_flagged",
+      "test_restarts_are_fixed_per_pc_and_counted_by_kind",
+      "test_unexpected_restarts_match_the_pc_history",
+      "test_agent_checklist_lists_old_versions_clocks_and_gaps",
+      "test_widget_sizes_are_checked_and_kept",
+      "test_deleted_and_replaced_dashboards_wait_in_the_bin_and_come_back",
+      "test_the_bin_forgets_after_thirty_days",
+      "test_rooms_from_another_file_are_matched_or_left_out",
+      "test_an_import_that_replaces_keeps_the_old_one_in_the_bin",
+      "test_nothing_is_decided_and_nothing_checked_at_first",
+      "test_the_line_has_exactly_three_fields_and_no_key",
+      "test_with_consent_a_check_writes_the_date_and_the_next_one",
+      "test_withdrawing_consent_stops_the_checks",
+      "test_the_decision_is_kept",
+      "test_endpoints_and_a_viewer_cannot_decide",
+      "test_the_new_endpoints_answer",
+      "test_new_endpoints_need_a_licence"
+     ],
+     "count": 34
+    },
+    {
+     "file": "tests/test_signin_security.py",
+     "names": [
+      "test_new_password_uses_600000_iterations",
+      "test_an_older_hash_still_signs_in_and_is_redone",
+      "test_backups_written_with_600000_and_older_files_open",
+      "test_waits_grow_and_stop_at_15_minutes",
+      "test_limit_waits_clear_and_stop_at_100",
+      "test_counter_is_not_in_backups",
+      "test_fifth_wrong_password_makes_the_next_try_wait",
+      "test_reset_flag_exists",
+      "test_intact_chain_verifies",
+      "test_an_edited_entry_is_found",
+      "test_a_removed_entry_is_found",
+      "test_trimming_keeps_the_chain_checkable",
+      "test_entries_from_before_sealing_are_counted",
+      "test_access_log_reports_the_chain",
+      "test_password_is_hashed_and_hidden_from_the_page",
+      "test_wrong_password_and_unknown_name_count_as_failures",
+      "test_caretaker_signs_in_and_is_held_to_their_rooms",
+      "test_back_to_admin_needs_the_admin_password",
+      "test_signed_in_teacher_cannot_become_someone_else"
+     ],
+     "count": 19
+    }
+   ],
+   "guide": null,
+   "module": "pcw_central/accounts.py"
+  },
+  {
+   "slug": "lock",
+   "id": "lock",
+   "name": {
+    "en": "Screen lock after inactivity",
+    "pl": "Blokada po bezczynności"
+   },
+   "line": {
+    "en": "Central locks itself after a chosen time without activity.",
+    "pl": "Central blokuje się sam po wybranym czasie bez aktywności."
+   },
+   "status": "built",
+   "demo": "#/account",
+   "material": false,
+   "tests": [
+    {
+     "file": "tests/test_stage_c.py",
+     "names": [
+      "test_rooms_fit_the_box",
+      "test_the_card_is_never_taller_than_the_window",
+      "test_overview_groups_tiles_by_room",
+      "test_lesson_state",
+      "test_plans_are_checked",
+      "test_server_counts_and_saves",
+      "test_overview_and_rooms_show_it",
+      "test_a_mini_pc_has_no_gpu_sensor",
+      "test_every_widget_type_gets_the_line",
+      "test_missing_is_never_drawn_as_zero",
+      "test_freshness_is_counted_every_second",
+      "test_a_same_values_change_nothing",
+      "test_b_higher_values_say_what_is_missed_and_save_nothing",
+      "test_c_mails_follow_the_notify_level",
+      "test_d_bad_values_are_refused",
+      "test_e_viewer_cannot_preview",
+      "test_f_runs_and_rules_on_a_small_history",
+      "test_a_idle_timer",
+      "test_b_choice_is_kept",
+      "test_c_locked_server_gives_no_data_and_takes_no_changes",
+      "test_d_idle_lock_on_the_server",
+      "test_e_unlock_needs_the_password_outside_the_demo",
+      "test_f_wall_needs_a_session",
+      "test_g_page_parts",
+      "test_a_seal_and_open",
+      "test_b_licence_stays_out",
+      "test_c_backup_and_restore_on_a_new_pc",
+      "test_d_restore_needs_the_admin_once_set_up",
+      "test_e_pairing_window",
+      "test_f_window_stops_at_the_limit"
+     ],
+     "count": 30
+    }
+   ],
+   "guide": null,
+   "module": "pcw_central/screenlock.py"
+  },
+  {
+   "slug": "backup-file",
+   "id": "backup_file",
+   "name": {
+    "en": "Backup to one password-protected file",
+    "pl": "Kopia zapasowa do jednego pliku z hasłem"
+   },
+   "line": {
+    "en": "All settings, problems and reviews in one password-protected file.",
+    "pl": "Wszystkie ustawienia, problemy i przeglądy w jednym pliku chronionym hasłem."
+   },
+   "status": "built",
+   "demo": "#/settings",
+   "material": false,
+   "tests": [
+    {
+     "file": "tests/test_stage_c.py",
+     "names": [
+      "test_rooms_fit_the_box",
+      "test_the_card_is_never_taller_than_the_window",
+      "test_overview_groups_tiles_by_room",
+      "test_lesson_state",
+      "test_plans_are_checked",
+      "test_server_counts_and_saves",
+      "test_overview_and_rooms_show_it",
+      "test_a_mini_pc_has_no_gpu_sensor",
+      "test_every_widget_type_gets_the_line",
+      "test_missing_is_never_drawn_as_zero",
+      "test_freshness_is_counted_every_second",
+      "test_a_same_values_change_nothing",
+      "test_b_higher_values_say_what_is_missed_and_save_nothing",
+      "test_c_mails_follow_the_notify_level",
+      "test_d_bad_values_are_refused",
+      "test_e_viewer_cannot_preview",
+      "test_f_runs_and_rules_on_a_small_history",
+      "test_a_idle_timer",
+      "test_b_choice_is_kept",
+      "test_c_locked_server_gives_no_data_and_takes_no_changes",
+      "test_d_idle_lock_on_the_server",
+      "test_e_unlock_needs_the_password_outside_the_demo",
+      "test_f_wall_needs_a_session",
+      "test_g_page_parts",
+      "test_a_seal_and_open",
+      "test_b_licence_stays_out",
+      "test_c_backup_and_restore_on_a_new_pc",
+      "test_d_restore_needs_the_admin_once_set_up",
+      "test_e_pairing_window",
+      "test_f_window_stops_at_the_limit"
+     ],
+     "count": 30
+    },
+    {
+     "file": "tests/test_signin_security.py",
+     "names": [
+      "test_new_password_uses_600000_iterations",
+      "test_an_older_hash_still_signs_in_and_is_redone",
+      "test_backups_written_with_600000_and_older_files_open",
+      "test_waits_grow_and_stop_at_15_minutes",
+      "test_limit_waits_clear_and_stop_at_100",
+      "test_counter_is_not_in_backups",
+      "test_fifth_wrong_password_makes_the_next_try_wait",
+      "test_reset_flag_exists",
+      "test_intact_chain_verifies",
+      "test_an_edited_entry_is_found",
+      "test_a_removed_entry_is_found",
+      "test_trimming_keeps_the_chain_checkable",
+      "test_entries_from_before_sealing_are_counted",
+      "test_access_log_reports_the_chain",
+      "test_password_is_hashed_and_hidden_from_the_page",
+      "test_wrong_password_and_unknown_name_count_as_failures",
+      "test_caretaker_signs_in_and_is_held_to_their_rooms",
+      "test_back_to_admin_needs_the_admin_password",
+      "test_signed_in_teacher_cannot_become_someone_else"
+     ],
+     "count": 19
+    }
+   ],
+   "guide": null,
+   "module": "pcw_central/backup.py"
+  },
+  {
+   "slug": "catalog",
+   "id": "catalog",
+   "name": {
+    "en": "Dashboard files: export and import",
+    "pl": "Pliki dashboardów: eksport i import"
+   },
+   "line": {
+    "en": "Dashboards saved to a file and loaded on another Central.",
+    "pl": "Dashboardy zapisane do pliku i wczytane w innym Centralu."
+   },
+   "status": "built",
+   "demo": "#/dashboards",
+   "material": false,
+   "tests": [
+    {
+     "file": "tests/test_catalog.py",
+     "names": [
+      "test_rules_follow_the_inventory",
+      "test_templates_are_valid_dashboards",
+      "test_place_icon_and_rules_are_checked",
+      "test_slug_keeps_polish_names_readable",
+      "test_sidebar_holds_at_most_eight",
+      "test_old_files_become_ordinary_dashboards",
+      "test_builtin_copies_never_keep_the_builtin_id",
+      "test_export_then_import_round_trip",
+      "test_replace_and_skip",
+      "test_preview_writes_nothing",
+      "test_unknown_fields_are_dropped_and_listed",
+      "test_broken_files",
+      "test_hostile_files",
+      "test_hostile_items_are_refused_one_by_one",
+      "test_apply_checks_again_and_ignores_odd_choices",
+      "test_limits_are_kept_on_import",
+      "test_payload_has_templates_and_limits",
+      "test_category_flow",
+      "test_export_preview_import",
+      "test_export_errors",
+      "test_bad_files_over_http",
+      "test_map_comes_from_central",
+      "test_needs_a_licence",
+      "test_offline_map_file",
+      "test_cities_and_no_network",
+      "test_licence_notice_in_the_package_files",
+      "test_closes_every_way",
+      "test_templates_copies_import_and_focus"
+     ],
+     "count": 28
+    }
+   ],
+   "guide": null,
+   "module": "pcw_central/catalog.py"
+  },
+  {
+   "slug": "licence",
+   "id": "licence",
+   "name": {
+    "en": "Licence, also offline from a file",
+    "pl": "Licencja, także offline z pliku"
+   },
+   "line": {
+    "en": "The licence is checked at most once a month and only with consent; it also works offline from a file.",
+    "pl": "Licencja jest sprawdzana najwyżej raz w miesiącu i tylko za zgodą; działa też offline z pliku."
+   },
+   "status": "built",
+   "demo": "#/account",
+   "material": false,
+   "tests": [
+    {
+     "file": "tests/test_licence.py",
+     "names": [
+      "test_no_licence_means_no_server",
+      "test_active",
+      "test_grace_keeps_everything_running",
+      "test_last_day_of_grace_then_expired",
+      "test_clock_moved_back_cannot_buy_time",
+      "test_small_clock_drift_is_tolerated",
+      "test_monthly_online_check_after_the_lease",
+      "test_formats",
+      "test_developer_switch",
+      "test_activation_needs_key_then_code",
+      "test_login_needs_a_licence_and_the_admin_account",
+      "test_grace_runs_out_with_time",
+      "test_remembered_time_blocks_a_clock_moved_back"
+     ],
+     "count": 13
+    },
+    {
+     "file": "tests/test_offline_licence.py",
+     "names": [
+      "test_rfc8032_vector",
+      "test_the_demo_key_is_the_one_central_checks_with",
+      "test_format_and_nothing_personal",
+      "test_the_code_stays_with_the_installation",
+      "test_a_good_file_loads_and_says_when_it_asks_again",
+      "test_an_edited_file_is_refused",
+      "test_a_file_from_another_installation_is_refused",
+      "test_an_ended_file_is_refused",
+      "test_a_clock_moved_back_is_refused",
+      "test_the_interval_is_never_longer_than_the_validity",
+      "test_garbage_is_not_a_licence_file",
+      "test_activation_from_nothing_with_a_file",
+      "test_pcs_above_the_plan_are_outside_plan_without_details",
+      "test_each_refusal_comes_back_with_its_reason",
+      "test_the_issuer_refuses_an_interval_longer_than_the_term",
+      "test_a_viewer_cannot_load_a_file",
+      "test_a_loaded_file_survives_a_restart",
+      "test_only_the_demo_key_and_format_are_in_the_code"
+     ],
+     "count": 18
+    }
+   ],
+   "guide": null,
+   "module": "pcw_central/licence.py"
+  },
+  {
+   "slug": "guides",
+   "id": "guides",
+   "name": {
+    "en": "Setup guides with step checks",
+    "pl": "Przewodniki konfiguracji ze sprawdzaniem kroków"
+   },
+   "line": {
+    "en": "Step-by-step setup inside Central, with a check for each step where one is possible.",
+    "pl": "Konfiguracja krok po kroku w Centralu, ze sprawdzeniem każdego kroku, gdzie się da."
+   },
+   "status": "built",
+   "demo": "#/guides",
+   "material": true,
+   "tests": [
+    {
+     "file": "tests/test_guides.py",
+     "names": [
+      "test_every_guide_and_step_has_texts",
+      "test_every_possible_result_has_a_text",
+      "test_every_input_has_a_label",
+      "test_badges_point_at_registry_features",
+      "test_no_dashes_or_forbidden_words_in_new_texts",
+      "test_real_checks",
+      "test_mail_refuses_plain_text",
+      "test_backup_and_https_checks",
+      "test_firewall_command_is_local_network_only",
+      "test_progress_is_kept_and_reset",
+      "test_pairing_window_unlocks_the_agent_step",
+      "test_guides_page_is_routed_and_viewer_blocked",
+      "test_narrow_layout_has_a_drawer",
+      "test_welcome_fits_a_phone"
+     ],
+     "count": 14
+    }
+   ],
+   "guide": null,
+   "module": "pcw_central/guides.py"
+  },
+  {
+   "slug": "narrow-layout",
+   "id": "narrow_layout",
+   "name": {
+    "en": "Narrow windows and phones (below 1280 px)",
+    "pl": "Wąskie okna i telefony (poniżej 1280 px)"
+   },
+   "line": {
+    "en": "Central on a laptop, a tablet or a phone: below 1280 px the layout changes, nothing is cut.",
+    "pl": "Central na laptopie, tablecie albo telefonie: poniżej 1280 px układ się zmienia, nic nie jest ucięte."
+   },
+   "status": "built",
+   "demo": "#/dashboard",
+   "material": true,
+   "tests": [
+    {
+     "file": "tests/test_guides.py",
+     "names": [
+      "test_every_guide_and_step_has_texts",
+      "test_every_possible_result_has_a_text",
+      "test_every_input_has_a_label",
+      "test_badges_point_at_registry_features",
+      "test_no_dashes_or_forbidden_words_in_new_texts",
+      "test_real_checks",
+      "test_mail_refuses_plain_text",
+      "test_backup_and_https_checks",
+      "test_firewall_command_is_local_network_only",
+      "test_progress_is_kept_and_reset",
+      "test_pairing_window_unlocks_the_agent_step",
+      "test_guides_page_is_routed_and_viewer_blocked",
+      "test_narrow_layout_has_a_drawer",
+      "test_welcome_fits_a_phone"
+     ],
+     "count": 14
+    }
+   ],
+   "guide": null,
+   "module": "pcw_central/web/assets/app.css"
+  },
+  {
+   "slug": "network-card",
+   "id": "network_card",
+   "name": {
+    "en": "Network card for print",
+    "pl": "Karta sieci do druku"
+   },
+   "line": {
+    "en": "Everything the network administrator needs to let Central work, on one printable page.",
+    "pl": "Wszystko, czego administrator sieci potrzebuje, żeby Central działał, na jednej stronie do druku."
+   },
+   "status": "built",
+   "demo": "#/network?card=1",
+   "material": true,
+   "tests": [
+    {
+     "file": "tests/test_closing_round.py",
+     "names": [
+      "test_card_has_ports_rooms_and_what_goes_out",
+      "test_card_route_and_texts",
+      "test_on_my_way_then_reply",
+      "test_ready_replies_cover_every_template",
+      "test_one_pc_is_limited_per_hour",
+      "test_diff_only_real_differences",
+      "test_baseline_change_and_accept",
+      "test_demo_seeds_one_marked_change",
+      "test_change_is_an_event_and_can_be_accepted",
+      "test_steps_follow_the_state_and_hide",
+      "test_every_step_has_texts",
+      "test_old_pc_counts_once_and_sums_use_admin_prices",
+      "test_endpoint_and_prices_kept",
+      "test_day_off_closes_the_room_and_points_to_the_next_school_day",
+      "test_bad_days_off_are_refused",
+      "test_endpoint",
+      "test_layers_and_their_texts",
+      "test_no_text_below_ten_and_a_half_pixels",
+      "test_repeat_for_each_room_makes_room_sources",
+      "test_new_pages_are_in_the_layout_check",
+      "test_many_at_once_go_out_as_one_mail"
+     ],
+     "count": 21
+    }
+   ],
+   "guide": null,
+   "module": "pcw_central/server.py"
+  },
+  {
+   "slug": "user-messages",
+   "id": "user_messages",
+   "name": {
+    "en": "Messages from the people at the PCs",
+    "pl": "Wiadomości od ludzi przy komputerach"
+   },
+   "line": {
+    "en": "A teacher or student reports a problem from the classroom PC; the admin sees it with the PC's readings and answers.",
+    "pl": "Nauczyciel albo uczeń zgłasza problem z komputera w sali; administrator widzi go z odczytami komputera i odpowiada."
+   },
+   "status": "simulated",
+   "demo": "#/messages",
+   "material": true,
+   "tests": [
+    {
+     "file": "tests/test_closing_round.py",
+     "names": [
+      "test_card_has_ports_rooms_and_what_goes_out",
+      "test_card_route_and_texts",
+      "test_on_my_way_then_reply",
+      "test_ready_replies_cover_every_template",
+      "test_one_pc_is_limited_per_hour",
+      "test_diff_only_real_differences",
+      "test_baseline_change_and_accept",
+      "test_demo_seeds_one_marked_change",
+      "test_change_is_an_event_and_can_be_accepted",
+      "test_steps_follow_the_state_and_hide",
+      "test_every_step_has_texts",
+      "test_old_pc_counts_once_and_sums_use_admin_prices",
+      "test_endpoint_and_prices_kept",
+      "test_day_off_closes_the_room_and_points_to_the_next_school_day",
+      "test_bad_days_off_are_refused",
+      "test_endpoint",
+      "test_layers_and_their_texts",
+      "test_no_text_below_ten_and_a_half_pixels",
+      "test_repeat_for_each_room_makes_room_sources",
+      "test_new_pages_are_in_the_layout_check",
+      "test_many_at_once_go_out_as_one_mail"
+     ],
+     "count": 21
+    }
+   ],
+   "guide": null,
+   "module": "pcw_central/usermsg.py",
+   "why": {
+    "en": "Messages are written in PC Workman on a fleet PC; that side does not send them yet, so the demo seeds them.",
+    "pl": "Wiadomości pisze się w PC Workman na komputerze floty; ta strona jeszcze ich nie wysyła, więc demo je podsuwa."
+   },
+   "needs": {
+    "en": "A PC Workman build that sends a message to its paired Central.",
+    "pl": "Wersja PC Workman, która wysyła wiadomość do sparowanego Centrala."
+   }
+  },
+  {
+   "slug": "hw-changes",
+   "id": "hw_changes",
+   "name": {
+    "en": "Hardware changes against a baseline",
+    "pl": "Zmiany sprzętu wobec punktu odniesienia"
+   },
+   "line": {
+    "en": "Central notices when a PC's RAM, disk or processor is different from what it remembers.",
+    "pl": "Central zauważa, gdy RAM, dysk albo procesor komputera różni się od tego, co zapamiętał."
+   },
+   "status": "built",
+   "demo": "#/fleet?tab=events",
+   "material": true,
+   "tests": [
+    {
+     "file": "tests/test_closing_round.py",
+     "names": [
+      "test_card_has_ports_rooms_and_what_goes_out",
+      "test_card_route_and_texts",
+      "test_on_my_way_then_reply",
+      "test_ready_replies_cover_every_template",
+      "test_one_pc_is_limited_per_hour",
+      "test_diff_only_real_differences",
+      "test_baseline_change_and_accept",
+      "test_demo_seeds_one_marked_change",
+      "test_change_is_an_event_and_can_be_accepted",
+      "test_steps_follow_the_state_and_hide",
+      "test_every_step_has_texts",
+      "test_old_pc_counts_once_and_sums_use_admin_prices",
+      "test_endpoint_and_prices_kept",
+      "test_day_off_closes_the_room_and_points_to_the_next_school_day",
+      "test_bad_days_off_are_refused",
+      "test_endpoint",
+      "test_layers_and_their_texts",
+      "test_no_text_below_ten_and_a_half_pixels",
+      "test_repeat_for_each_room_makes_room_sources",
+      "test_new_pages_are_in_the_layout_check",
+      "test_many_at_once_go_out_as_one_mail"
+     ],
+     "count": 21
+    }
+   ],
+   "guide": null,
+   "module": "pcw_central/hwchanges.py"
+  },
+  {
+   "slug": "first-week",
+   "id": "first_week",
+   "name": {
+    "en": "Your first week",
+    "pl": "Twój pierwszy tydzień"
+   },
+   "line": {
+    "en": "A short list on the dashboard: licence, first PC, a whole room, mail, password, backup.",
+    "pl": "Krótka lista na dashboardzie: licencja, pierwszy komputer, cała sala, poczta, hasło, kopia."
+   },
+   "status": "built",
+   "demo": "#/dashboard",
+   "material": true,
+   "tests": [
+    {
+     "file": "tests/test_closing_round.py",
+     "names": [
+      "test_card_has_ports_rooms_and_what_goes_out",
+      "test_card_route_and_texts",
+      "test_on_my_way_then_reply",
+      "test_ready_replies_cover_every_template",
+      "test_one_pc_is_limited_per_hour",
+      "test_diff_only_real_differences",
+      "test_baseline_change_and_accept",
+      "test_demo_seeds_one_marked_change",
+      "test_change_is_an_event_and_can_be_accepted",
+      "test_steps_follow_the_state_and_hide",
+      "test_every_step_has_texts",
+      "test_old_pc_counts_once_and_sums_use_admin_prices",
+      "test_endpoint_and_prices_kept",
+      "test_day_off_closes_the_room_and_points_to_the_next_school_day",
+      "test_bad_days_off_are_refused",
+      "test_endpoint",
+      "test_layers_and_their_texts",
+      "test_no_text_below_ten_and_a_half_pixels",
+      "test_repeat_for_each_room_makes_room_sources",
+      "test_new_pages_are_in_the_layout_check",
+      "test_many_at_once_go_out_as_one_mail"
+     ],
+     "count": 21
+    }
+   ],
+   "guide": null,
+   "module": "pcw_central/firstweek.py"
+  },
+  {
+   "slug": "replacement-plan",
+   "id": "replacement_plan",
+   "name": {
+    "en": "Replacement plan with your prices",
+    "pl": "Plan wymiany z Twoimi cenami"
+   },
+   "line": {
+    "en": "What to buy next year and roughly how much it costs, from the fleet's own readings.",
+    "pl": "Co kupić w przyszłym roku i ile to mniej więcej kosztuje, z odczytów samej floty."
+   },
+   "status": "built",
+   "demo": "#/reports?view=plan",
+   "material": true,
+   "tests": [
+    {
+     "file": "tests/test_closing_round.py",
+     "names": [
+      "test_card_has_ports_rooms_and_what_goes_out",
+      "test_card_route_and_texts",
+      "test_on_my_way_then_reply",
+      "test_ready_replies_cover_every_template",
+      "test_one_pc_is_limited_per_hour",
+      "test_diff_only_real_differences",
+      "test_baseline_change_and_accept",
+      "test_demo_seeds_one_marked_change",
+      "test_change_is_an_event_and_can_be_accepted",
+      "test_steps_follow_the_state_and_hide",
+      "test_every_step_has_texts",
+      "test_old_pc_counts_once_and_sums_use_admin_prices",
+      "test_endpoint_and_prices_kept",
+      "test_day_off_closes_the_room_and_points_to_the_next_school_day",
+      "test_bad_days_off_are_refused",
+      "test_endpoint",
+      "test_layers_and_their_texts",
+      "test_no_text_below_ten_and_a_half_pixels",
+      "test_repeat_for_each_room_makes_room_sources",
+      "test_new_pages_are_in_the_layout_check",
+      "test_many_at_once_go_out_as_one_mail"
+     ],
+     "count": 21
+    }
+   ],
+   "guide": null,
+   "module": "pcw_central/upgrade_plan.py"
+  },
+  {
+   "slug": "school-calendar",
+   "id": "school_calendar",
+   "name": {
+    "en": "School calendar: days off",
+    "pl": "Kalendarz szkoły: dni wolne"
+   },
+   "line": {
+    "en": "Holidays and closed days, so Central does not count empty rooms as problems.",
+    "pl": "Ferie i dni wolne, żeby Central nie liczył pustych sal jako problemów."
+   },
+   "status": "built",
+   "demo": "#/rooms?room=lab1",
+   "material": true,
+   "tests": [
+    {
+     "file": "tests/test_closing_round.py",
+     "names": [
+      "test_card_has_ports_rooms_and_what_goes_out",
+      "test_card_route_and_texts",
+      "test_on_my_way_then_reply",
+      "test_ready_replies_cover_every_template",
+      "test_one_pc_is_limited_per_hour",
+      "test_diff_only_real_differences",
+      "test_baseline_change_and_accept",
+      "test_demo_seeds_one_marked_change",
+      "test_change_is_an_event_and_can_be_accepted",
+      "test_steps_follow_the_state_and_hide",
+      "test_every_step_has_texts",
+      "test_old_pc_counts_once_and_sums_use_admin_prices",
+      "test_endpoint_and_prices_kept",
+      "test_day_off_closes_the_room_and_points_to_the_next_school_day",
+      "test_bad_days_off_are_refused",
+      "test_endpoint",
+      "test_layers_and_their_texts",
+      "test_no_text_below_ten_and_a_half_pixels",
+      "test_repeat_for_each_room_makes_room_sources",
+      "test_new_pages_are_in_the_layout_check",
+      "test_many_at_once_go_out_as_one_mail"
+     ],
+     "count": 21
+    }
+   ],
+   "guide": null,
+   "module": "pcw_central/lessons.py"
+  },
+  {
+   "slug": "room-layers",
+   "id": "room_layers",
+   "name": {
+    "en": "Room plan layers",
+    "pl": "Warstwy na planie sali"
+   },
+   "line": {
+    "en": "The room map shaded by temperature, load or age, to see the hot corner or the oldest row at a glance.",
+    "pl": "Mapa sali zacieniona temperaturą, obciążeniem albo wiekiem, żeby od razu widzieć gorący róg albo najstarszy rząd."
+   },
+   "status": "built",
+   "demo": "#/rooms?room=lab1&layer=temp",
+   "material": true,
+   "tests": [
+    {
+     "file": "tests/test_closing_round.py",
+     "names": [
+      "test_card_has_ports_rooms_and_what_goes_out",
+      "test_card_route_and_texts",
+      "test_on_my_way_then_reply",
+      "test_ready_replies_cover_every_template",
+      "test_one_pc_is_limited_per_hour",
+      "test_diff_only_real_differences",
+      "test_baseline_change_and_accept",
+      "test_demo_seeds_one_marked_change",
+      "test_change_is_an_event_and_can_be_accepted",
+      "test_steps_follow_the_state_and_hide",
+      "test_every_step_has_texts",
+      "test_old_pc_counts_once_and_sums_use_admin_prices",
+      "test_endpoint_and_prices_kept",
+      "test_day_off_closes_the_room_and_points_to_the_next_school_day",
+      "test_bad_days_off_are_refused",
+      "test_endpoint",
+      "test_layers_and_their_texts",
+      "test_no_text_below_ten_and_a_half_pixels",
+      "test_repeat_for_each_room_makes_room_sources",
+      "test_new_pages_are_in_the_layout_check",
+      "test_many_at_once_go_out_as_one_mail"
+     ],
+     "count": 21
+    }
+   ],
+   "guide": null,
+   "module": "pcw_central/web/js/views/rooms.js"
+  }
+ ]
+}

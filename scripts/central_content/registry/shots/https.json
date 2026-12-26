@@ -1,0 +1,87 @@
+[
+ {
+  "id": "01_overview",
+  "files": {
+   "en": "01_overview_en.webp",
+   "pl": "01_overview_pl.webp"
+  },
+  "alt": {
+   "en": "https with Central's own certificate: PC Workman Central",
+   "pl": "https z własnym certyfikatem Centrala: PC Workman Central"
+  },
+  "caption": {
+   "en": "Opening Central over https on the school network, with a certificate Central makes itself.",
+   "pl": "Otwieranie Centrala przez https w sieci szkoły, z certyfikatem, który Central wystawia sam."
+  },
+  "callouts": [
+   {
+    "n": 1,
+    "x": 0.19,
+    "y": 0.0874,
+    "en": "The badge says what the demo can and cannot do here.",
+    "pl": "Plakietka mówi, co demo tu może, a czego nie."
+   },
+   {
+    "n": 2,
+    "x": 0.2225,
+    "y": 0.2842,
+    "en": "Step 1, checked: server names and addresses.",
+    "pl": "Krok 1, sprawdzony: nazwy i adresy serwera."
+   },
+   {
+    "n": 3,
+    "x": 0.2225,
+    "y": 0.4968,
+    "en": "Make the certificate.",
+    "pl": "Wystawienie certyfikatu."
+   },
+   {
+    "n": 4,
+    "x": 0.2225,
+    "y": 0.6505,
+    "en": "Trust the school CA on admin PCs.",
+    "pl": "Zaufanie do CA szkoły na komputerach adminów."
+   },
+   {
+    "n": 5,
+    "x": 0.2225,
+    "y": 0.8232,
+    "en": "Switch to https.",
+    "pl": "Przełączenie na https."
+   }
+  ],
+  "baked": false,
+  "size": [
+   1600,
+   950
+  ],
+  "kind": "overview",
+  "url": "#/guides?g=https",
+  "og": {
+   "en": "01_overview_og_en.jpg",
+   "pl": "01_overview_og_pl.jpg"
+  }
+ },
+ {
+  "id": "02_detail",
+  "kind": "detail",
+  "url": "#/network",
+  "files": {
+   "en": "02_detail_en.webp",
+   "pl": "02_detail_pl.webp"
+  },
+  "alt": {
+   "en": "https with Central's own certificate: The network page, where the certificate state is shown.",
+   "pl": "https z własnym certyfikatem Centrala: Strona sieci, na której widać stan certyfikatu."
+  },
+  "caption": {
+   "en": "The network page, where the certificate state is shown.",
+   "pl": "Strona sieci, na której widać stan certyfikatu."
+  },
+  "callouts": [],
+  "size": [
+   1600,
+   1000
+  ]
+ }
+]

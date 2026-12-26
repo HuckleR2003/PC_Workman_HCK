@@ -1,0 +1,84 @@
+[
+ {
+  "id": "01_overview",
+  "files": {
+   "en": "01_overview_en.webp",
+   "pl": "01_overview_pl.webp"
+  },
+  "alt": {
+   "en": "Sign-in and account: PC Workman Central",
+   "pl": "Logowanie i konto: PC Workman Central"
+  },
+  "caption": {
+   "en": "Who can open Central and how: password, two-step codes, Windows Hello or a security key.",
+   "pl": "Kto może otworzyć Central i jak: hasło, kody dwuetapowe, Windows Hello albo klucz bezpieczeństwa."
+  },
+  "callouts": [
+   {
+    "n": 1,
+    "x": 0.1925,
+    "y": 0.175,
+    "en": "Local administrator password.",
+    "pl": "Hasło lokalnego administratora."
+   },
+   {
+    "n": 2,
+    "x": 0.5119,
+    "y": 0.483,
+    "en": "Windows Hello and security keys: simulation badge and guide.",
+    "pl": "Windows Hello i klucze bezpieczeństwa: plakietka symulacji i przewodnik.",
+    "xy_pl": [
+     0.5094,
+     0.483
+    ]
+   },
+   {
+    "n": 3,
+    "x": 0.1806,
+    "y": 0.571,
+    "en": "Screen lock after inactivity, and the wall display.",
+    "pl": "Blokada ekranu po bezczynności i ekran ścienny."
+   },
+   {
+    "n": 4,
+    "x": 0.1806,
+    "y": 0.801,
+    "en": "Two-step sign-in with an authenticator app.",
+    "pl": "Logowanie dwuetapowe z aplikacją uwierzytelniającą."
+   }
+  ],
+  "baked": false,
+  "size": [
+   1600,
+   1000
+  ],
+  "kind": "overview",
+  "url": "#/account",
+  "og": {
+   "en": "01_overview_og_en.jpg",
+   "pl": "01_overview_og_pl.jpg"
+  }
+ },
+ {
+  "id": "02_guide",
+  "kind": "guide",
+  "url": "#/guides?g=hello",
+  "files": {
+   "en": "02_guide_en.webp",
+   "pl": "02_guide_pl.webp"
+  },
+  "alt": {
+   "en": "Sign-in and account: The Windows Hello guide.",
+   "pl": "Logowanie i konto: Przewodnik Windows Hello."
+  },
+  "caption": {
+   "en": "The Windows Hello guide.",
+   "pl": "Przewodnik Windows Hello."
+  },
+  "callouts": [],
+  "size": [
+   1600,
+   1000
+  ]
+ }
+]

@@ -1,0 +1,55 @@
+[
+ {
+  "id": "01_overview",
+  "files": {
+   "en": "01_overview_en.webp",
+   "pl": "01_overview_pl.webp"
+  },
+  "alt": {
+   "en": "Network card: PC Workman Central",
+   "pl": "Karta sieci: PC Workman Central"
+  },
+  "caption": {
+   "en": "Everything the network administrator needs to let Central work, on one printable page.",
+   "pl": "Wszystko, czego administrator sieci potrzebuje, żeby Central działał, na jednej stronie do druku."
+  },
+  "callouts": [
+   {
+    "n": 1,
+    "x": 0.1806,
+    "y": 0.1308,
+    "en": "One page: Central's address, ports, the allow list and every room's subnet.",
+    "pl": "Jedna strona: adres Centrala, porty, lista dozwolonych i podsieć każdej sali."
+   },
+   {
+    "n": 2,
+    "x": 0.7106,
+    "y": 0.0923,
+    "en": "Print it or save it as PDF for the network administrator.",
+    "pl": "Wydrukuj albo zapisz jako PDF dla administratora sieci.",
+    "xy_pl": [
+     0.6956,
+     0.0923
+    ]
+   },
+   {
+    "n": 3,
+    "x": 0.2019,
+    "y": 0.5769,
+    "en": "Rooms with their PCs and subnets.",
+    "pl": "Sale z komputerami i podsieciami."
+   }
+  ],
+  "baked": false,
+  "size": [
+   1600,
+   1300
+  ],
+  "kind": "overview",
+  "url": "#/network?card=1",
+  "og": {
+   "en": "01_overview_og_en.jpg",
+   "pl": "01_overview_og_pl.jpg"
+  }
+ }
+]
