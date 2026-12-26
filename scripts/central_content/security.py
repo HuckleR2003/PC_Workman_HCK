@@ -354,7 +354,7 @@ AGENT = {
                     "Version 1 only looks: the agent cannot restart, kill processes, install or run scripts, and it never connects outside your network. "
                     "It reads hardware data only, and the agent is written and tested: the rules on this page are in its code, and it waits for first tests on real PCs in classrooms."),
         "toc": [("check", "What we do, and how to check it"), ("reads", "What the agent reads"), ("talks", "How it talks to Central"),
-                ("seat", "Quiet at the seat"), ("install", "Install and updates"), ("base", "What it inherits from PC Workman"), ("open", "Open questions"), ("faq", "Questions")],
+                ("seat", "Quiet at the seat"), ("install", "Install and updates"), ("system", "SYSTEM rights"), ("base", "What it inherits from PC Workman"), ("open", "Open questions"), ("faq", "Questions")],
         "check": [
             ("The agent listens on no port.", "<code>Get-NetTCPConnection -State Listen</code> on a PC before and after installing the agent: the list does not grow."),
             ("It talks only to your Central, inside your network.", "A packet capture (Wireshark, or <code>pktmon</code> built into Windows) shows one peer: your Central's address."),
@@ -394,12 +394,20 @@ AGENT = {
 </ul>
 {try_demo("en", "tests", "Open Tests and quality in the demo: the pairing queue and the agent checklist, on simulated PCs.")}
 
+<h2 id="system">SYSTEM rights, and what they are for</h2>
+<p>The agent runs in the background with the SYSTEM account of Windows. The installer registers it in Task Scheduler as the task <code>PC Workman Agent</code>, started at every boot and restarted if it stops, so it reads and reports while nobody is signed in, and it opens no window at the seat. {st("written", "en")}</p>
+<ul>
+<li><b>What the rights are used for:</b> reading what Windows shows only to an administrator: drive health counters (temperature, wear, power-on hours, read errors), the ACPI temperature sensors and the System event log (unexpected shutdowns, restarts and who asked for a planned one). Without the rights these readings come back empty.</li>
+<li><b>What the agent does not do with them:</b> it only reads, through one read-only script, and changes nothing on the PC. It installs, deletes and runs nothing on Central's request, opens no network port, does not look at screens, keystrokes, documents or user folders, and connects only to your Central. Version 1 only looks.</li>
+<li><b>How an admin can check it:</b> Task Scheduler shows the task <code>PC Workman Agent</code> with the account SYSTEM; the program is in <code>C:&#92;Program Files&#92;PC Workman Agent</code> and its key and settings in <code>%ProgramData%&#92;PC Workman Agent</code>; <code>Get-NetTCPConnection -State Listen</code> lists no port of the agent.</li>
+<li><b>How to remove it:</b> uninstall <b>PC Workman Agent</b> in Settings, Apps, or with the same MSI through Group Policy or Intune. The uninstall removes the task first and then the program.</li>
+</ul>
+
 <h2 id="base">What it inherits from PC Workman</h2>
 <p>The agent is mostly a program that already exists. PC Workman, the free monitor for one PC, has been public since 2025 and does on one machine what the agent needs: it collects in the background, learns the normal of each workload and keeps months of history. Its releases are signed with Sigstore and recorded in a public log, scanned on VirusTotal and analysed by CodeQL (<a href="/trust/">trust page</a>). One difference matters: the free PC Workman sends anonymous hardware statistics by default, as its <a href="/privacy_en.html">privacy policy</a> describes. The Central agent does not connect outside your network at all.</p>
 
 <h2 id="open">Open questions</h2>
 <ul>
-<li>Some temperatures need administrator rights to read. How the agent gets them safely on locked school PCs is open (<a href="/central/plan/#open">plan</a>). PC Workman itself runs without administrator rights by default.</li>
 <li>How often Central corrects the drift of the PCs' clocks.</li>
 </ul>
 """,
@@ -425,7 +433,7 @@ AGENT = {
                     "Wersja 1 tylko patrzy: agent nie restartuje, nie zabija procesów, nie instaluje ani nie uruchamia skryptów i nigdy nie łączy się poza Twoją sieć. "
                     "Czyta wyłącznie dane sprzętu, a agent jest napisany i przetestowany: zasady z tej strony są w jego kodzie, a on czeka na pierwsze testy na prawdziwych komputerach w salach."),
         "toc": [("check", "Co robimy i jak to sprawdzić"), ("reads", "Co czyta agent"), ("talks", "Jak rozmawia z Centralem"),
-                ("seat", "Cisza przy stanowisku"), ("install", "Instalacja i aktualizacje"), ("base", "Co dziedziczy po PC Workmanie"), ("open", "Otwarte pytania"), ("faq", "Pytania")],
+                ("seat", "Cisza przy stanowisku"), ("install", "Instalacja i aktualizacje"), ("system", "Uprawnienia SYSTEM"), ("base", "Co dziedziczy po PC Workmanie"), ("open", "Otwarte pytania"), ("faq", "Pytania")],
         "check": [
             ("Agent nie nasłuchuje na żadnym porcie.", "<code>Get-NetTCPConnection -State Listen</code> na komputerze przed instalacją agenta i po niej: lista się nie wydłuża."),
             ("Rozmawia tylko z Twoim Centralem, w Twojej sieci.", "Przechwycony ruch (Wireshark albo wbudowany w Windows <code>pktmon</code>) pokazuje jednego rozmówcę: adres Twojego Centrala."),
@@ -465,12 +473,20 @@ AGENT = {
 </ul>
 {try_demo("pl", "tests", "Otwórz w demie Testy i jakość: kolejka parowania i lista kontrolna agentów, na symulowanych komputerach.")}
 
+<h2 id="system">Uprawnienia SYSTEM i do czego służą</h2>
+<p>Agent działa w tle na koncie SYSTEM systemu Windows. Instalator rejestruje go w Harmonogramie zadań jako zadanie <code>PC Workman Agent</code>, uruchamiane przy każdym starcie i wznawiane, gdy się zatrzyma, więc czyta i raportuje także wtedy, gdy nikt nie jest zalogowany, i nie otwiera żadnego okna przy stanowisku. {st("written", "pl")}</p>
+<ul>
+<li><b>Do czego służą uprawnienia:</b> do odczytu tego, co Windows pokazuje tylko administratorowi: liczników zdrowia dysków (temperatura, zużycie, godziny pracy, błędy odczytu), czujników temperatury ACPI i dziennika System (nieoczekiwane wyłączenia, restarty i to, kto zlecił zaplanowany). Bez tych uprawnień te odczyty wracają puste.</li>
+<li><b>Czego agent z nimi nie robi:</b> tylko czyta, jednym skryptem tylko do odczytu, i niczego na komputerze nie zmienia. Na życzenie Centrala niczego nie instaluje, nie usuwa ani nie uruchamia, nie otwiera portu sieciowego, nie patrzy na ekran, klawiaturę, dokumenty ani foldery użytkowników i łączy się tylko z Twoim Centralem. Wersja 1 tylko patrzy.</li>
+<li><b>Jak admin może to sprawdzić:</b> Harmonogram zadań pokazuje zadanie <code>PC Workman Agent</code> z kontem SYSTEM; program jest w <code>C:&#92;Program Files&#92;PC Workman Agent</code>, a jego klucz i ustawienia w <code>%ProgramData%&#92;PC Workman Agent</code>; <code>Get-NetTCPConnection -State Listen</code> nie pokazuje żadnego portu agenta.</li>
+<li><b>Jak go usunąć:</b> odinstaluj <b>PC Workman Agent</b> w Ustawieniach, w Aplikacjach, albo tym samym MSI przez zasady grupy lub Intune. Odinstalowanie najpierw usuwa zadanie, potem program.</li>
+</ul>
+
 <h2 id="base">Co dziedziczy po PC Workmanie</h2>
 <p>Agent to w dużej mierze program, który już istnieje. PC Workman, darmowy monitor dla jednego komputera, jest publiczny od 2025 roku i robi na jednej maszynie to, czego agent potrzebuje: zbiera w tle, uczy się normy każdego obciążenia i trzyma miesiące historii. Jego wydania są podpisywane Sigstore i zapisywane w publicznym rejestrze, skanowane w VirusTotal i analizowane przez CodeQL (<a href="/trust/index_pl.html">strona zaufania</a>). Jedna różnica jest ważna: darmowy PC Workman domyślnie wysyła anonimowe statystyki sprzętu, co opisuje jego <a href="/privacy.html">polityka prywatności</a>. Agent Centrala w ogóle nie łączy się poza Twoją sieć.</p>
 
 <h2 id="open">Otwarte pytania</h2>
 <ul>
-<li>Część temperatur wymaga uprawnień administratora. Jak agent ma je bezpiecznie dostać na zablokowanych komputerach szkolnych, jest otwarte (<a href="/central/plan/index_pl.html#open">plan</a>). Sam PC Workman domyślnie działa bez uprawnień administratora.</li>
 <li>Jak często Central koryguje przesunięcie zegarów komputerów.</li>
 </ul>
 """,
