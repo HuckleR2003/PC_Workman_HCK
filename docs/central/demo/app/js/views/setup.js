@@ -8,6 +8,8 @@ import { esc, shell, updateBadges } from "../shell.js";
 import { fieldHtml, readSection, saveSection, showErrors } from "../form.js";
 import { go } from "../nav.js";
 import { chosen, licenceCheckHtml, loadLicenceCheck, wireLicenceCheck } from "../licencecheck.js";
+import { AGENT_PORT, fwLine, fwPort, fwProfilesHtml } from "../firewall.js";
+import { simNote } from "../simbadge.js";
 
 const STEPS = { steps: ["place", "rooms", "network", "agents", "alerts", "notify", "retention", "licence", "summary"], quick: ["place", "network", "alerts", "licence", "summary"] };
 const SAVE_ORDER = ["place", "rooms", "network", "agents", "alerts", "notify", "retention"];
@@ -175,14 +177,14 @@ const STEP_UI = {
       <div id="suLan" ${n.bind === "lan" ? "" : "hidden"}>${fieldHtml("network", "lan_address", n.lan_address, { placeholder: "10.0.1.20" })}</div>
       ${fieldHtml("network", "port", n.port)}
       <p class="su-cons" id="suCons"></p>
-      <div class="su-box"><b>${t("suFirewall")}</b><p class="mini">${t("suFwText", { port: `<span id="fwPort">${n.port}</span>` })}</p>
-        <code class="su-code" id="fwLine"></code></div>
+      <div class="su-box"><b>${t("suFirewall")}</b><p class="mini">${t("suFwText", { port: AGENT_PORT, page: `<span id="fwPort">${n.port}</span>` })}</p>
+        ${fwProfilesHtml()}<code class="su-code" id="fwLine"></code></div>
       <div class="su-box"><b>${t("cf_network_tls")}</b><p class="mini">${t("suTlsText")}</p></div>`;
     const upd = () => {
       const port = body.querySelector("#f_network_port").value || n.port;
       body.querySelector("#suCons").textContent = cons();
-      body.querySelector("#fwPort").textContent = port;
-      body.querySelector("#fwLine").textContent = `New-NetFirewallRule -DisplayName "PC Workman Central" -Direction Inbound -Protocol TCP -LocalPort ${port} -Profile Private -Action Allow`;
+      body.querySelector("#fwPort").textContent = fwPort(port, n.port);
+      body.querySelector("#fwLine").textContent = fwLine(AGENT_PORT);
     };
     wireCards(body, "bind", (b) => { body.querySelector("#suLan").hidden = b !== "lan"; upd(); });
     body.querySelector("#f_network_port").oninput = upd;
@@ -193,7 +195,7 @@ const STEP_UI = {
     body.innerHTML = `<div class="cf-row"><div class="cf-l"><label>${t("cf_agents_pairing")}</label><span>${t("ch_agents_pairing")}</span></div><div class="cf-c">
         ${radioCards("pairing", [["code", t("co_agents_pairing_code"), t("suCodeHow")], ["msi", t("co_agents_pairing_msi"), t("suMsiHow")]], v.agents.pairing)}
         <code class="su-code" id="msiLine" ${v.agents.pairing === "msi" ? "" : "hidden"}>msiexec /i PCWorkmanAgent.msi CENTRAL=${esc(v.network.bind === "lan" && v.network.lan_address ? v.network.lan_address : "127.0.0.1")}:${v.network.port} /qn</code>
-        <div class="cf-err" id="f_agents_pairing_e"></div></div></div>
+        <div class="cf-err" id="f_agents_pairing_e"></div>${simNote("pairing")}</div></div>
       ${fieldHtml("agents", "auto_accept", v.agents.auto_accept)}
       <div class="su-box"><div class="su-arr-h"><b>${t("suAppear")}</b><span class="mini" id="arrN"></span><button class="btn sm" id="arrGo">${t("suAppearGo")}</button></div>
         <div class="su-arr" id="arr" aria-live="polite"></div></div>`;

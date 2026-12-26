@@ -5,6 +5,8 @@ import { onFleet, startPolling, store } from "../store.js";
 import { help } from "../help.js";
 import { setActions, shell, updateBadges } from "../shell.js";
 import { dupHref, exportItems } from "../catalog.js";
+import { mountSections, SXI } from "../sections.js";
+import { deepSections } from "../sxdetails.js";
 
 const CATS = [["overall", "#a78bfa"], ["cpu", "var(--cpu)"], ["gpu", "var(--gpu)"], ["ram", "var(--ram)"], ["disk", "#a78bfa"], ["temp", "#f87171"], ["net", "#67e8f9"]];
 const MIN_MODEL = 5;  // fewer PCs of a model than this: no average, it would mislead
@@ -40,34 +42,35 @@ function norm(k, v) {
 export function deepmonitorView() {
   const content = shell("deep", t("dmCrumb"), t("dmTitle"));
   setActions(`<span class="ro-chip">${t("roBuiltin")}</span><span class="mini">${t("acPageHint")}</span>`, [
+    { id: "acMove", label: `${SXI.grip} ${t("sxMovePage")}`, run: () => sx.start(), title: t("sxMoveTitle") },
     { id: "acDup", label: t("acDuplicate"), kind: "primary", href: dupHref("page", "deepmonitor"), title: t("acPageDupHint") },
     { id: "acExp", label: t("acExport"), run: () => exportItems([], [{ kind: "page", id: "deepmonitor" }], "deepmonitor") },
   ]);
 
   content.innerHTML = `
   <div class="deep">
-    <div class="deep-top">
-      <div class="card"><div class="card-h"><h2>${t("dmCompare")}</h2>
+    <div class="deep-sx" id="deepSx">
+      <div class="card" data-sx="compare"><div class="card-h"><h2>${t("dmCompare")}</h2>
         <div class="right"><div class="legend"><span><span class="sw ok"></span>${t("stOk")}</span><span><span class="sw warn"></span>${t("stWarn")}</span><span><span class="sw crit"></span>${t("stCrit")}</span><span><span class="sw grey"></span>${t("stGrey")}</span></div></div></div>
         <div class="card-note">${t("dmCompareSub")}</div><div class="segs" id="segs"></div></div>
-      <div class="card diffs-card"><div class="card-h"><h2>${t("diffs")}</h2></div><div class="dl" id="diffs"></div>
+      <div class="card diffs-card" data-sx="diffs"><div class="card-h"><h2>${t("diffs")}</h2></div><div class="dl" id="diffs"></div>
         <div class="card-h" style="padding-top:10px"><h2 style="font-size:13.5px">${t("errs")}</h2></div><div class="dl" id="errs"></div>
         <div class="cta"><a class="btn primary" href="#/fleet?from=dm">${t("goCenter")} →</a></div></div>
-    </div>
-    <div class="card"><div class="card-h"><h2>${t("spread")}</h2><span class="sub">${t("spreadSub")}</span></div><div class="strips" id="strips"></div></div>
-    <div class="card topn-card"><div class="card-h"><h2>${t("tnTitle")}</h2><span class="sub">${t("tnSub")}</span>
+    <div class="card" data-sx="spread"><div class="card-h"><h2>${t("spread")}</h2><span class="sub">${t("spreadSub")}</span></div><div class="strips" id="strips"></div></div>
+    <div class="card topn-card" data-sx="topn"><div class="card-h"><h2>${t("tnTitle")}</h2><span class="sub">${t("tnSub")}</span>
       <div class="right tn-tools"><select id="tnM" aria-label="${t("tnMetric")}">${TOPN.map(([k]) => `<option value="${k}">${t("tn_" + k)}</option>`).join("")}</select>
         <div class="sg sm" id="tnDir" role="group" aria-label="${t("tnDir")}"><button data-d="top">${t("tnTop")}</button><button data-d="bottom">${t("tnBottom")}</button></div>
         <div class="sg sm" id="tnN" role="group" aria-label="${t("tnCount")}">${[5, 10].map((n) => `<button data-n="${n}">${n}</button>`).join("")}</div></div></div>
       <div class="tn-list" id="tnList"></div><p class="mini pad" id="tnNote"></p></div>
-    <div class="deep-two">
-      <div class="card"><div class="card-h"><h2>${t("byModel")}</h2><span class="sub">${t("byModelSub", { n: MIN_MODEL })}</span></div><div class="models" id="models"></div></div>
-      <div class="card"><div class="card-h"><h2>${t("upgTitle")}</h2><span class="sub">${t("upgSub")}</span></div><div class="upg" id="upg"></div></div>
-    </div>
-    <div class="card grow"><div class="card-h"><h2>${t("params")}</h2><span class="sub" id="range"></span>
+      <div class="card" data-sx="models"><div class="card-h"><h2>${t("byModel")}</h2><span class="sub">${t("byModelSub", { n: MIN_MODEL })}</span></div><div class="models" id="models"></div></div>
+      <div class="card" data-sx="upg"><div class="card-h"><h2>${t("upgTitle")}</h2><span class="sub">${t("upgSub")}</span></div><div class="upg" id="upg"></div></div>
+    <div class="card grow" data-sx="params"><div class="card-h"><h2>${t("params")}</h2><span class="sub" id="range"></span>
       <div class="right"><span class="mini">${t("show")}</span><div class="pager" id="per"></div><div class="pager" id="pages"></div></div></div>
       <div class="mtx-wrap" id="mtx"></div></div>
+    </div>
   </div>`;
+  const sx = mountSections(document.getElementById("deepSx"), "deepmonitor", deepSections({}),
+    { pageTitle: t("deepmonitor"), duplicate: () => (location.hash = dupHref("page", "deepmonitor")) });
   const unsub = onFleet(update);
   startPolling();
   const tnSel = document.getElementById("tnM");
@@ -121,7 +124,7 @@ export function deepmonitorView() {
     upgrades(f);
     matrix(f);
   }
-  return unsub;
+  return () => { unsub(); sx.destroy(); };
 }
 
 function strips(f) {
@@ -197,8 +200,10 @@ function matrix(f) {
   let h = `<table class="mtx ${all ? "dense" : ""} ${heat ? "heat" : ""}"><tr><th class="rh"></th>${show.map((m) =>
     `<th class="${m.state !== "ok" ? "hl" : ""}"><a href="#/fleet?pc=${m.name}&from=dm">${all ? m.name.slice(3) : m.name}</a><span class="pst" style="background:${stc[m.state]}"></span></th>`).join("")}</tr>`;
   PARAMS.forEach(([k, get, cls, u]) => {
-    h += `<tr><td class="rh">${t(k)}</td>${show.map((m) => {
-      if (!m.paired || !m.online) return `<td class="c x" title="${m.name}: ${stateLabel("grey", m)}">${heat ? "" : "·"}</td>`;
+    const missing = show.filter((m) => m.paired && m.online && !m.outside_plan && get(m) == null).length;    // no sensor: said, never drawn as 0
+    h += `<tr><td class="rh">${t(k)}${missing ? `<small class="nosens-n">${t("noSensorN", { n: missing })}</small>` : ""}</td>${show.map((m) => {
+      if (!m.paired || !m.online || m.outside_plan) return `<td class="c x" title="${m.name}: ${m.outside_plan ? t("stOutPlan") : stateLabel("grey", m)}">${heat ? "" : "·"}</td>`;
+      if (get(m) == null) return `<td class="c nosens" title="${m.name} · ${t(k)}: ${t("noSensor")}">${heat || all ? "" : t("noSensorShort")}</td>`;
       const v = get(m), txt = u === "up" ? fmtUp(v) : all ? v : v + (u === "°" ? "°" : u);
       const c = cls(v, m);
       const tint = heat && !c ? ` style="background:rgba(167,139,250,${(0.06 + 0.5 * norm(k, v)).toFixed(2)})"` : "";

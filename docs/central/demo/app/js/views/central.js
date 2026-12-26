@@ -6,6 +6,7 @@ import { api, loadConfig, onFleet, pollOnce, startPolling, store } from "../stor
 import { esc, shell, updateBadges } from "../shell.js";
 import { fieldHtml, readSection, resetSection, saveSection, showErrors, stationImport } from "../form.js";
 import { when } from "../when.js";
+import { mountPreview } from "../thpreview.js";
 
 const SECTIONS = ["place", "rooms", "agents", "alerts", "notify", "retention"];
 const FIELDS = { place: ["name", "kind"], agents: ["pairing", "auto_accept"], alerts: ["temp_over_norm", "disk_warn", "disk_crit", "uptime_days", "unexpected_restart", "confirm_min", "close_min"],
@@ -43,15 +44,20 @@ export async function centralView(params) {
     <div class="cf-foot"><button class="btn sm primary" data-save="${s}">${t("saveSection")}</button><span class="cf-reset" data-reset-box="${s}"><button class="btn sm" data-reset="${s}">${t("resetSection")}</button></span>
       <span class="cf-msg" id="msg_${s}" role="status"></span></div></section>`).join("");
 
+  let prev = null;                       // the threshold preview under the alerts fields
   function drawSection(s) {
     const body = document.getElementById("body_" + s);
     if (s === "rooms") return drawRooms(body);
     body.innerHTML = FIELDS[s].map((k) => fieldHtml(s, k, v()[s][k], { placeholder: s === "place" && k === "name" ? t("siteName") : "" })).join("")
       + (s === "notify" ? recipientsHtml(v().notify.recipients) : "")
       + (s === "retention" ? `<div class="rt-est" id="rtEst"></div>` : "")
-      + (s === "alerts" ? `<div class="th-exc" id="thExc"></div>` : "");
+      + (s === "alerts" ? `<div class="tp" id="thPrev" hidden aria-live="polite"></div><div class="th-exc" id="thRules"></div><div class="th-exc" id="thExc"></div>` : "");
     if (s === "notify") bindRecipients(body);
-    if (s === "alerts") drawExceptions();
+    if (s === "alerts") {
+      drawRules(); drawExceptions();
+      const sec = document.getElementById("sec_alerts");
+      prev = mountPreview(body, document.getElementById("thPrev"), () => readSection(sec, "alerts"), () => v().alerts);
+    }
     if (s === "retention") { estimate(); body.querySelector("[data-f='retention.days']").onchange = estimate; }
   }
 
@@ -99,6 +105,21 @@ export async function centralView(params) {
   };
 
   // -- exceptions: a room or one PC with its own threshold (closest wins)
+  // Per rule: alert (a problem, the bell, e-mail) or only show (on the tile and the PC's page).
+  async function drawRules() {
+    const el = document.getElementById("thRules"), r = await api("/api/rules");
+    if (!el || !r.ok) return;
+    el.innerHTML = `<h3>${t("ruT")} ${help("rulemode")}</h3><p class="mini">${t("ruSub")}</p>
+      <table class="tbl ru-tbl"><thead><tr><th>${t("thRule")}</th><th class="num">${t("ruNow")}</th><th>${t("ruMode")}</th></tr></thead><tbody>
+      ${r.data.rules.map((x) => `<tr class="${x.mode === "show" ? "dim" : ""}"><td>${t("code_" + x.code)}</td><td class="num">${x.now ? t("ruNowN", { n: x.now }) : "·"}</td>
+        <td><span class="seg" role="radiogroup" aria-label="${t("code_" + x.code)}">${["alert", "show"].map((m) => `<button type="button" role="radio" aria-checked="${x.mode === m}" class="${x.mode === m ? "on" : ""}" data-rule="${x.code}" data-mode="${m}">${t("ruM_" + m)}</button>`).join("")}</span></td></tr>`).join("")}</tbody></table>
+      <p class="mini" id="ruMsg">${t("ruNote")} <a href="#/problems?status=shown">${t("prTab_shown")} →</a></p>`;
+    el.querySelectorAll("[data-rule]").forEach((b) => (b.onclick = async () => {
+      const res = await api("/api/rules/set", { code: b.dataset.rule, mode: b.dataset.mode });
+      if (res.ok) drawRules();
+    }));
+  }
+
   async function drawExceptions() {
     const el = document.getElementById("thExc");
     if (!el) return;
@@ -213,6 +234,14 @@ export async function centralView(params) {
   log();
   if (params.get("q")) search();
   if (params.get("sec")) document.getElementById("sec_" + params.get("sec"))?.scrollIntoView();
+  // ?try=temp_over_norm-25.uptime_days-7: fills the threshold fields (nothing is saved) and shows their preview
+  if (params.get("try")) {
+    for (const part of params.get("try").split(".")) {
+      const [k, val] = part.split("-"), el = document.querySelector(`[data-f="alerts.${k}"]`);
+      if (el && /^\d{1,3}$/.test(val || "")) { el.value = val; el.dispatchEvent(new Event("input", { bubbles: true })); }
+    }
+    setTimeout(() => document.getElementById("thPrev")?.scrollIntoView({ block: "center" }), 1500);
+  }
   const unsub = onFleet(() => updateBadges());
   startPolling();
   return unsub;

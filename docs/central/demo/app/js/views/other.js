@@ -6,6 +6,8 @@ import { Honeycomb } from "../honeycomb.js";
 import { backTarget, nav, openWelcome } from "../nav.js";
 import { when } from "../when.js";
 import { fillIntro, help, introsOn, setIntros } from "../help.js";
+import { mountBackup } from "../backup.js";
+import { simNote } from "../simbadge.js";
 
 // The agent checklist: is every agent current, is its clock right, are its readings complete?
 function agentChecks(c) {
@@ -29,6 +31,7 @@ export function testsView() {
     <div class="tests-top">
       <div class="card dashed"><div class="card-h"><h2 class="caps">${t("pqTitle")} ${help("pair")}</h2><span class="sub" id="nNot"></span></div>
         <div class="mini pad">${t("pqSub")}</div>
+        <div class="pw" id="pw"></div>
         <div class="pq" id="pq"></div>
         <div class="pad2 two"><a class="btn wide" href="#/network">${t("addBtn")}</a><a class="btn wide" href="#/network?why=1">${t("tWhy")}</a></div></div>
       <div class="card glow"><div class="card-h"><h2 class="caps">${t("availYes")}</h2><span class="sub" id="nYes"></span></div>
@@ -63,6 +66,7 @@ export function testsView() {
     const q = r.data, el = document.getElementById("pq");
     if (!el) return;
     agentChecks(q.checks);
+    pairWindow(q.window);
     const card = (c, rejected) => `<div class="pqc ${rejected ? "rej" : ""}"><div class="pq1"><b>${c.pc}</b><span class="mini">${roomName(c.room)}, ${t("seat")} ${c.seat}</span><span class="mini r">${t("pqAsked", { at: when(c.asked_at) })}</span></div>
       <div class="pq2"><span>${c.model}</span><span>${c.ram_gb} GB RAM</span><span>${c.disk_kind}</span></div>
       ${rejected ? `<div class="pq3"><span class="mini">${t("pqRejected")}</span><button class="btn" data-pa="undo" data-pc="${c.pc}">${t("pqUndo")}</button></div>`
@@ -75,6 +79,48 @@ export function testsView() {
       const x = await api("/api/pairing/" + b.dataset.pa, { pc: b.dataset.pc });
       if (x.ok) { queue(x); pollOnce(); }
     }));
+  }
+  // Pairing window: a whole room joins on its own for some minutes instead of one click per PC.
+  let pwTimer = null;
+  function pairWindow(w) {
+    const el = document.getElementById("pw");
+    if (!el || !w) return;
+    const ro = !!store.status?.acting;
+    const rooms = Object.keys(w.waiting_by_room);
+    const mm = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    clearInterval(pwTimer);
+    if (w.open) {
+      const until = Date.now() + w.left_s * 1000;
+      el.innerHTML = `<div class="pw-on"><div class="pw-h"><span class="pw-dot"></span><b>${t("pwOpen", { room: roomName(w.room) })}</b><span class="pw-left num" id="pwLeft">${mm(w.left_s)}</span></div>
+        <div class="pw-bar"><i style="width:${Math.min(100, (w.joined.length / w.max) * 100)}%"></i></div>
+        <p class="mini">${t("pwCount", { n: w.joined.length, max: w.max })}${w.subnet ? " · " + t("pwFrom", { net: w.subnet }) : ""}${w.joined.length ? " · " + w.joined.join(", ") : ""}</p>
+        <p class="mini">${w.waiting_by_room[w.room] ? t("pwWaiting", { n: w.waiting_by_room[w.room] }) : t("pwNoneWaiting")}</p>
+        ${ro ? "" : `<button class="btn sm" id="pwClose">${t("pwClose")}</button>`}</div>`;
+      pwTimer = setInterval(() => {
+        const left = Math.max(0, Math.round((until - Date.now()) / 1000)), x = document.getElementById("pwLeft");
+        if (!x) return clearInterval(pwTimer);
+        x.textContent = mm(left);
+        if (left % 5 === 0) queue();                    // new arrivals show within a few seconds
+      }, 1000);
+      el.querySelector("#pwClose")?.addEventListener("click", async () => { const x = await api("/api/pairing/window_close", {}); if (x.ok) { queue(x); pollOnce(); } });
+      return;
+    }
+    const last = w.last ? `<p class="mini pw-last">${t("pwLast", { room: roomName(w.last.room), n: w.last.joined.length, why: t("pwWhy_" + w.last.why) })}</p>` : "";
+    el.innerHTML = `<details class="pw-box"${w.last ? "" : " open"}><summary>${t("pwTitle")}</summary>
+      <p class="mini">${t("pwSub")}</p>${simNote("pairing")}
+      <div class="pw-form"><label><span class="mini">${t("room")}</span><select id="pwRoom" ${ro ? "disabled" : ""}>${rooms.map((r) => `<option value="${r}">${roomName(r)}${w.waiting_by_room[r] ? ` (${t("pwWaitShort", { n: w.waiting_by_room[r] })})` : ""}</option>`).join("")}</select></label>
+        <label><span class="mini">${t("pwFor")}</span><select id="pwMin" ${ro ? "disabled" : ""}>${w.minute_choices.map((m) => `<option value="${m}" ${m === 30 ? "selected" : ""}>${t("swMinutes", { n: m })}</option>`).join("")}</select></label>
+        <label><span class="mini">${t("pwMax")}</span><input id="pwMax" type="number" min="1" max="${w.max_pcs}" value="24" ${ro ? "disabled" : ""}></label>
+        <label><span class="mini">${t("pwNet")}</span><input id="pwNet" placeholder="10.0.12.0/24" ${ro ? "disabled" : ""}></label>
+        ${ro ? "" : `<button class="btn primary" id="pwGo">${t("pwGo")}</button>`}</div>
+      <p class="mini pw-err" id="pwErr" role="alert"></p>${last}</details>`;
+    const go = el.querySelector("#pwGo");
+    if (go) go.onclick = async () => {
+      const x = await api("/api/pairing/window_open", { room: el.querySelector("#pwRoom").value, minutes: Number(el.querySelector("#pwMin").value),
+        max: Number(el.querySelector("#pwMax").value), subnet: el.querySelector("#pwNet").value });
+      if (x.ok) queue(x);
+      else el.querySelector("#pwErr").textContent = t("pwErr_" + (x.data?.error || "x"));
+    };
   }
   // a simulated switch failure: shows how the PCs behind one device become one problem
   async function switchCard(r) {
@@ -99,10 +145,10 @@ export function testsView() {
   queue();
   if (store.status?.demo !== false) switchCard();
   startPolling();
-  return () => { unsub(); hy.destroy(); };
+  return () => { unsub(); hy.destroy(); clearInterval(pwTimer); };
 }
 
-export function settingsView() {
+export function settingsView(params = new URLSearchParams()) {
   const content = shell("app", t("appSettings"), t("setTitle"));
   const lic = store.status.licence;
   content.innerHTML = `
@@ -112,18 +158,23 @@ export function settingsView() {
       <div class="set-row"><div><b>${t("welcomeAgain")}</b><span>${t("welcomeAgainSub")}</span></div><button class="btn" id="openW">${t("openWelcome")}</button></div>
       <div class="set-row"><div><b>${t("setIntros")}</b><span>${t("setIntrosSub")}</span></div><label class="sw"><input type="checkbox" id="introsOn" ${introsOn() ? "checked" : ""}> ${t("setIntrosOn")}</label></div>
       <div class="set-row"><div><b>${t("supSettings")}</b><span>${t("supSettingsSub")}</span></div><a class="btn" href="#/support">${t("supSettings")} →</a></div></div>
-    <div class="card set dev"><div class="card-h"><h2>${t("dev")}</h2><span class="sim-pill">${t("simulated")}</span></div><p class="mini pad">${t("devSub")}</p>
+    <div class="card set" id="bkCard"><div class="card-h"><h2>${t("bkTitle")}</h2></div><p class="mini pad">${t("bkSub")}</p><div class="bk" id="bkBox"></div></div>
+    ${store.status.dev_tools ? `<div class="card set dev"><div class="card-h"><h2>${t("dev")}</h2><span class="sim-pill">${t("simulated")}</span></div><p class="mini pad">${t("devSub")}</p>
       <div class="set-row"><div><b>${t("simLicence")}</b></div><div class="ctl">
         <select id="sl">${["none", "active", "grace", "expired"].map((s) => `<option ${lic.status === s ? "selected" : ""} value="${s}">${s.toUpperCase()}</option>`).join("")}</select>
         <label class="mini">${t("graceLeft")} <input id="gd" type="number" min="1" max="21" value="${lic.grace_days_left ?? 14}"></label>
         <button class="btn" id="applyL">${t("apply")}</button></div></div>
       <div class="set-row"><div><b>${t("fleetSize")}</b></div><div class="ctl">${store.status.sizes.map((n) => `<span class="chip ${store.status.fleet.size === n ? "on" : ""}" data-n="${n}">${n} ${t("pcs")}</span>`).join("")}</div></div>
-    </div>
+    </div>` : ""}
   </div>`;
   content.querySelectorAll("[data-l]").forEach((el) => (el.onclick = () => { setLang(el.dataset.l); settingsView(); }));
   document.getElementById("openW").onclick = openWelcome;
   document.getElementById("introsOn").onchange = (e) => { setIntros(e.target.checked); fillIntro(); };
-  document.getElementById("applyL").onclick = async () => {
+  if (!store.status.acting) mountBackup(document.getElementById("bkBox"), "settings").then(() => { if (params.get("scroll") === "bkCard") document.getElementById("bkCard")?.scrollIntoView({ block: "center" }); });
+  else document.getElementById("bkBox").innerHTML = `<p class="mini pad">${t("bkViewer")}</p>`;
+  // the developer card exists only in the prototype and the public demo (store.status.dev_tools), never in a real build
+  const applyL = document.getElementById("applyL");
+  if (applyL) applyL.onclick = async () => {
     await api("/api/licence/simulate", { status: document.getElementById("sl").value, grace_days_left: +document.getElementById("gd").value || 14 });
     await refreshStatus();
     if (store.status.licence.server_live && store.status.signed_in) settingsView();

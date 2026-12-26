@@ -1,11 +1,12 @@
 // Outbox: what Central would send (support messages, e-mail notifications, reports), with a
 // delivery status that moves on its own. Simulated: nothing leaves this computer.
-import { t } from "../i18n.js";
+import { roomName, t } from "../i18n.js";
 import { api, store } from "../store.js";
 import { esc, setActions, shell, updateBadges } from "../shell.js";
 import { help } from "../help.js";
 import { replace } from "../nav.js";
 import { when } from "../when.js";
+import { simBadge } from "../simbadge.js";
 
 const STATES = ["all", "queued", "sending", "delivered", "failed", "held"];
 
@@ -13,7 +14,8 @@ export function outboxView(params) {
   const f = STATES.includes(params.get("f")) ? params.get("f") : "all";
   const open = params.get("m") || "";
   const content = shell("outbox", t("outboxTitle"), t("outboxTitle"));
-  setActions(`<span class="ro-chip">${t("simulated")}</span> ${help("outbox")}`, [
+  setActions(`${simBadge("mail", { compact: true })} ${help("outbox")}`, [
+    { id: "obGuide", label: t("gdOpen"), kind: "ghost", run: () => (location.hash = "#/guides?g=mail") },
     { id: "obTest", label: t("obTestBtn"), run: () => {
       const el = document.getElementById("obTo"), box = el.closest(".card");
       el.scrollIntoView({ block: "center", behavior: "smooth" }); el.focus();
@@ -45,9 +47,10 @@ export function outboxView(params) {
     const rows = r.data.items.filter((i) => f === "all" || i.status === f);
     document.getElementById("obRows").innerHTML = rows.length ? rows.map((i) => `
       <details class="ob-it st-${i.status}" ${i.id === open ? "open" : ""} data-m="${i.id}"><summary>
-        <span class="ob-st ${i.status}">${t("ob_" + i.status)}</span><b>${esc(i.meta ? `${i.meta.pc}: ${t("pn_" + i.meta.code)}` : i.subject)}</b>
+        <span class="ob-st ${i.status}">${t("ob_" + i.status)}</span><b>${esc(i.meta?.digest ? t("obDigest", { n: i.meta.n }) : i.meta ? `${i.meta.pc}: ${t("pn_" + i.meta.code)}` : i.subject)}</b>
         <span class="mini">${t("obK_" + i.kind)} · ${i.to.map((x) => esc(x === "support" ? t("obSupport") : x)).join(", ")} · ${when(i.created)}</span></summary>
         <div class="ob-body">${i.summary ? `<p>${esc(i.summary)}</p>` : ""}
+          ${i.meta?.digest ? `<p class="mini">${t("obDigestWhy")}</p><ul class="ob-dig">${i.meta.digest.map((d) => `<li><span class="sw ${d.severity === "crit" ? "crit" : "warn"}"></span><b>${esc(d.pc)}</b> ${esc(roomName(d.room))} · ${t("pn_" + d.code)}</li>`).join("")}</ul>` : ""}
           <ol class="ob-steps">${i.steps.map((s) => `<li class="${s.step}"><b>${t("ob_" + s.step)}</b> <span class="mini">${new Date(s.at * 1000).toLocaleTimeString()}</span></li>`).join("")}</ol>
           ${i.reason ? `<p class="ob-why">${t("obWhy_" + i.reason)}</p>` : ""}
           <p class="mini">${t("obSize", { kb: i.size_kb })}${i.tries.length > 1 ? " · " + t("obTries", { n: i.tries.length }) : ""}</p>

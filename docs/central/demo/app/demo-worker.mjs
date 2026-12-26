@@ -12,7 +12,7 @@ async function boot(lang) {
   say("runtime");
   const py = await loadPyodide({ indexURL: new URL("./py/", import.meta.url).href, stdout: () => {}, stderr: () => {} });
   say("code");
-  const res = await fetch(new URL("./central_py.zip?v=12a4939df6", import.meta.url));
+  const res = await fetch(new URL("./central_py.zip?v=e5c23cf6b8", import.meta.url));
   if (!res.ok) throw new Error("code_" + res.status);
   py.unpackArchive(await res.arrayBuffer(), "zip", { extractDir: "/home/pyodide/app" });
   py.runPython("import sys; sys.path.insert(0, '/home/pyodide/app')");

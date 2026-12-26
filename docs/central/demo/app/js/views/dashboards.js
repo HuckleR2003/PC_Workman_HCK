@@ -2,22 +2,30 @@
 // and the admin's own dashboards: a group of PCs plus an ordered list of widgets.
 //   #/dashboards               the default, with the large type tiles on top
 //   #/dashboards?d=performance a built-in type (the tiles shrink to a small row)
-//   #/dashboards?d=office      one of my dashboards (&del=1 asks to delete it)
+//   #/dashboards?d=office      one of my dashboards (&del=1 asks to delete it, &arrange=1 opens it for arranging,
+//                              &vroom= &vtag= &vrange= the dashboard's variables)
 //   #/dashboards?edit=new|id   the editor (&copy=preset, &dup=mine, &tpl=template, &page=built-in page: a copy)
 //   #/cat?c=lab                one of my dashboards shown as its own sidebar category
 // Definitions come from the server (dashboards.json), so the program window and
 // the web page show the same dashboards.
 import { reasonText, roomName, shortText, stateLabel, t } from "../i18n.js";
 import { api, loadDashboards, onDashboards, onFleet, setDashboards, startPolling, store } from "../store.js";
-import { CI, I, dashMenu, esc, setActions, shell, updateBadges } from "../shell.js";
+import { CI, I, dashMenu, esc, setActions, shell, toast, updateBadges } from "../shell.js";
 import { Honeycomb } from "../honeycomb.js";
-import { back, replace } from "../nav.js";
+import { back, replace, replaceQuiet } from "../nav.js";
+import { addTab, packTabs, tabMenu, tabsHtml } from "../dashtabs.js";
+import { SLIDE_SECONDS, rotator } from "../rotate.js";
+import { hardwareFor } from "../hwwidgets.js";
 import { openFocus } from "../focus.js";
 import { dupHref, exportItems } from "../catalog.js";
 import { loadReviews, statusOf } from "../review.js";
 import { tipHtml } from "./dashboard.js";
 import { help } from "../help.js";
 import { when } from "../when.js";
+import { mountGrid } from "../dashgrid.js";
+import { bottom } from "../gridlayout.js";
+import { SXI } from "../sections.js";
+import { groupSeries, lineChart, liveStats } from "../chartkit.js";
 
 const ICON = { quality: I.honey, pulse: I.pulse, temp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 4a2 2 0 014 0v9.5a4 4 0 11-4 0z"/><path d="M12 10v6"/></svg>', alert: I.alert, clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>' };
 const SPAN = { quality: 4, status: 4, trend: 4, problems: 6, honeycomb: 6, cpu: 6, gpu: 6, ram: 6, temp: 6, uptime: 6, table: 12 };
@@ -30,8 +38,13 @@ export function dashboardsView(params, asCat = false) {
   if (!asCat && params.get("edit")) return builderView(params.get("edit"), params);
   const did = (asCat ? params.get("c") : params.get("d")) || "";
   const content = shell(asCat ? "cat" : "dash", "", asCat ? t("myCategories") : t("dashboards"));
-  content.innerHTML = `<div class="dbs"><div id="types"></div><div id="dbHead"></div><div class="db-grid" id="grid"></div></div>`;
-  let built = "", widgets = [], def = null;
+  content.innerHTML = `<div class="dbs"><div id="types"></div><div id="dbHead"></div><div id="dbRot"></div><div id="dbVars"></div><div class="db-grid" id="grid"></div></div>`;
+  let built = "", grid = null, def = null, full = null, rot = null;
+  let tabId = params.get("tab") || "main";
+  let show = SLIDE_SECONDS.includes(Number(params.get("show"))) ? Number(params.get("show")) : 0;
+  let calm = params.get("calm") === "1";
+  let all = params.get("all") === "1";          // after the last tab the slideshow goes on to the next dashboard        // the slideshow skips tabs with nothing that needs attention
+  let dots = {};                                // tab id -> "warn" | "crit" | "": the dot on the tab
   const offD = onDashboards(draw);
   const offF = onFleet(() => def && refresh());
   if (!store.dashboards) loadDashboards();
@@ -42,7 +55,12 @@ export function dashboardsView(params, asCat = false) {
     const mine = !preset && ds.mine.find((d) => d.id === did);
     if (!preset && !mine) { replace(asCat ? "#/templates" : "#/dashboards"); return; }   // deleted or unknown: back to the list
     if (mine && (mine.place === "sidebar") !== asCat) { replace(mine.place === "sidebar" ? `#/cat?c=${did}` : `#/dashboards?d=${did}`); return; }
-    def = preset ? { ...preset, name: t("db_" + preset.id), preset: true } : mine;
+    full = preset ? { ...preset, name: t("db_" + preset.id), preset: true } : mine;
+    full.tabs = full.tabs || [{ id: "main", kind: "main", name: "", own: true, layout: full.layout }];
+    const tb = full.tabs.find((x) => x.id === tabId) || full.tabs[0];
+    tabId = tb.id;
+    // the grid of the chosen tab: the same dashboard (its group, its name) with this tab's layout
+    def = { ...full, tab: tb.id, tabKind: tb.kind, mainLayout: full.layout, layout: tb.layout, arranged: tb.kind === "main" ? full.arranged : !!tb.arranged };
     const h1 = document.querySelector(".header h1");
     if (h1) h1.textContent = did ? def.name : t("dashboards");
     document.getElementById("types").innerHTML = asCat ? "" : did ? smallTypes(ds, did) : bigTypes(ds) + trashHtml(ds);
@@ -51,14 +69,19 @@ export function dashboardsView(params, asCat = false) {
       if (r.ok) { setDashboards(r.data); location.hash = `#/dashboards?d=${r.data.dashboard.id}`; }
       else b.closest("li").querySelector(".mini").textContent = t("bErr_" + r.data.error);
     }));
-    document.getElementById("dbHead").innerHTML = headHtml(def, did, asCat);
-    actions(def, params.get("del") === "1", asCat);
-    const key = def.id + ":" + def.widgets.join(",") + ":" + (def.pcs || []).join(",");
+    document.getElementById("dbHead").innerHTML = headHtml(def, did, asCat).replace("<!--tabs-->", tabsHtml(full, tabId, show, calm, all));
+    wireTabs();
+    paintDots();
+    if (grid?.editing()) return;          // arranging: the page keeps its own unsaved layout until Save or Cancel
+    const arrange = () => { stopShow(); grid?.edit(); };
+    const restore = () => actions(def, false, asCat, arrange);
+    actions(def, params.get("del") === "1", asCat, arrange);
+    const key = def.id + ":" + tabId + ":" + JSON.stringify(def.layout) + ":" + (def.pcs || []).join(",");
     if (key !== built) {
-      widgets.forEach((w) => w.destroy && w.destroy());
-      widgets = layout(def.widgets, def.sizes || {}).map(([type, span]) => makeWidget(type, span, def));
-      widgets.forEach((w) => { const b = w.el.querySelector(".w-exp"); if (b) b.onclick = () => focusWidget(w.el.dataset.w, def); });
-      document.getElementById("grid").replaceChildren(...widgets.map((w) => w.el));
+      grid?.destroy();
+      const g = document.getElementById("grid");
+      g.replaceChildren();
+      grid = mountGrid(g, document.getElementById("dbVars"), def, { params, asCat, restoreActions: restore });
       built = key;
     }
     if (store.fleet) refresh();
@@ -68,13 +91,111 @@ export function dashboardsView(params, asCat = false) {
     const f = store.fleet;
     updateBadges();
     const ms = groupOf(def, f);
-    widgets.forEach((w) => w.update(ms, f));
+    grid?.refresh(f);
     statNumbers(f);
+    paintDots();
     const cnt = document.getElementById("dbCount");
     if (cnt) cnt.textContent = t("inGroup", { n: ms.length });
   }
 
-  return () => { offD(); offF(); widgets.forEach((w) => w.destroy && w.destroy()); };
+  // ---- tabs and the slideshow
+  function setUrl() {
+    const q = new URLSearchParams(location.hash.split("?")[1] || "");
+    if (tabId === "main") q.delete("tab"); else q.set("tab", tabId);
+    if (show) q.set("show", show); else q.delete("show");
+    if (show && calm) q.set("calm", "1"); else q.delete("calm");
+    if (show && all) q.set("all", "1"); else q.delete("all");
+    replaceQuiet(`${location.hash.split("?")[0]}?${q}`);
+  }
+  function go(id) {
+    if (grid?.editing()) { toast(t("tabBusy")); return; }
+    tabId = id;
+    setUrl();
+    if (store.dashboards) draw(store.dashboards);
+    rot?.restart();
+    document.querySelector(`#dbHead [data-tab="${id}"]`)?.focus({ preventScroll: true });
+  }
+  function wireTabs() {
+    const head = document.getElementById("dbHead");
+    head.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => go(b.dataset.tab)));
+    head.querySelector(".dt-list")?.addEventListener("keydown", (e) => {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key) || !e.target.dataset.tab) return;
+      e.preventDefault();
+      const ids = full.tabs.map((x) => x.id), i = ids.indexOf(tabId);
+      go(ids[e.key === "Home" ? 0 : e.key === "End" ? ids.length - 1 : (i + (e.key === "ArrowLeft" ? ids.length - 1 : 1)) % ids.length]);
+    });
+    head.querySelector("#dtAdd")?.addEventListener("click", () => addTab(def, go));
+    head.querySelector("#dtMore")?.addEventListener("click", (e) => tabMenu(def, tabId, e.currentTarget, go));
+    head.querySelector("#dtShow").onclick = () => (show ? stopShow() : startShow(20));
+    head.querySelector("#dtSecs")?.addEventListener("change", (e) => startShow(Number(e.target.value)));
+    head.querySelector("#dtCalm")?.addEventListener("change", (e) => { calm = e.target.checked; setUrl(); });
+    head.querySelector("#dtAll")?.addEventListener("change", (e) => { all = e.target.checked; setUrl(); });
+  }
+  // a dot on a tab when something in it needs attention: red or amber PCs (Overview), hot processors or a SMART
+  // warning (Hardware), PCs outdated next to the rest (Performance), Windows without updates (Info)
+  function tabDots() {
+    const f = store.fleet, out = {};
+    if (!f || !full) return out;
+    const ms = groupOf(full, f).filter((m) => m.paired && !m.outside_plan);
+    const lvl = (a) => (a.includes("crit") ? "crit" : a.includes("warn") ? "warn" : "");
+    const hw = ms.length ? hardwareFor(ms.map((m) => m.name), () => paintDots()) : null;
+    for (const x of full.tabs) {
+      out[x.id] = x.kind === "main" ? lvl(ms.map((m) => m.state))
+        : x.kind === "hw" ? lvl([...ms.flatMap((m) => [m.categories.temp, ...m.issues.filter((i) => i.code === "smart_reallocated").map((i) => i.state)]),
+                                 ...(hw && Object.values(hw.pcs).some((d) => d?.fans.some((f) => f.stopped)) ? ["crit"] : [])])
+        : x.kind === "perf" ? (hw && Object.values(hw.rating).some((r) => r.outdated) ? "warn" : "")
+        : x.kind === "info" ? (hw && Object.values(hw.pcs).some((d) => d && d.os_ended) ? "warn" : "")
+        : x.kind === "prob" ? lvl(ms.flatMap((m) => m.issues.map((i) => i.state))) : "";
+    }
+    return out;
+  }
+  function paintDots() {
+    dots = tabDots();
+    document.querySelectorAll("#dbHead [data-tab]").forEach((b) => {
+      const d = dots[b.dataset.tab] || "";
+      if (b.dataset.dot === d) return;
+      b.dataset.dot = d;
+      if (d) b.setAttribute("aria-description", t("tabDot_" + d)); else b.removeAttribute("aria-description");
+      b.title = d ? `${b.textContent.trim()}: ${t("tabDot_" + d)}` : "";
+    });
+  }
+  function startShow(secs) {
+    if (grid?.editing()) { toast(t("tabBusy")); return; }
+    rot?.stop();
+    show = secs;
+    const ids = () => full.tabs.map((x) => x.id);
+    rot = rotator({ host: document.getElementById("dbRot"), seconds: secs, next: () => {
+      const l = ids(), busy = l.filter((id) => dots[id]), use = calm && busy.length ? busy : l;
+      const at = use.indexOf(tabId);
+      if (all && at === use.length - 1) return nextDashboard();
+      go(use[(at + 1) % use.length] ?? use[0]);
+    } });
+    setUrl();
+    if (store.dashboards) draw(store.dashboards);
+  }
+  // the next dashboard in the menu's order (built-in, then your own), its first tab, the show going on
+  function nextDashboard() {
+    const d = store.dashboards, order = [...(d?.presets || []).map((p) => p.id), ...(d?.mine || []).map((m) => m.id)];
+    const nxt = order[(order.indexOf(full.id) + 1) % order.length];
+    if (!nxt || nxt === full.id) { go(full.tabs[0].id); return; }
+    const q = new URLSearchParams({ d: nxt, show: String(show), all: "1", ...(calm ? { calm: "1" } : {}) });
+    location.hash = `#/dashboards?${q}`;
+  }
+  function stopShow() {
+    if (!show && !rot) return;
+    rot?.stop(); rot = null; show = 0;
+    setUrl();
+    if (store.dashboards) draw(store.dashboards);
+  }
+  const gridEl = document.getElementById("grid");
+  const hoverOn = () => rot?.hover(true), hoverOff = () => rot?.hover(false);
+  gridEl.addEventListener("pointerenter", hoverOn);
+  gridEl.addEventListener("pointerleave", hoverOff);
+  const onKey = (e) => { if (e.key === "Escape" && show && !grid?.editing() && !document.querySelector(".focus-veil")) stopShow(); };
+  document.addEventListener("keydown", onKey);
+  if (show) setTimeout(() => show && !rot && startShow(show), 0);
+
+  return () => { offD(); offF(); grid?.destroy(); rot?.stop(); document.removeEventListener("keydown", onKey); };
 }
 
 export function groupOf(def, f = store.fleet) {
@@ -153,18 +274,19 @@ function statNumbers(f) {
 
 // --------------------------------------------------------------- header
 function headHtml(def, did, asCat) {
-  if (def.preset) return `<div class="db-head"><div><h2>${def.name}</h2><p class="mini">${t("db_" + def.id + "_d")} · ${t("dbIntro")}</p></div></div>`;
+  if (def.preset) return `<div class="db-head"><div><h2>${def.name}</h2><p class="mini">${t("db_" + def.id + "_d")} · ${t("dbIntro")}</p></div><!--tabs--></div>`;
   const how = def.how.reduce((acc, [k, v]) => { (acc[k] ||= []).push(k === "rooms" ? roomName(v) : k === "kinds" ? t("kind_" + v) : k === "tags" ? t("tag_" + v) : v); return acc; }, {});
   const chips = Object.entries(how).map(([k, vs]) => `<span class="chip how"><small>${t("sel_" + k)}</small> ${vs.length > 4 ? esc(vs.slice(0, 3).join(", ")) + ` +${vs.length - 3}` : esc(vs.join(", "))}</span>`).join("");
   return `<div class="db-head mine"><div><h2>${asCat ? `<span class="cat-ic">${CI[def.icon] || CI.grid}</span>` : ""}${esc(def.name)} <span class="db-n" id="dbCount">${t("inGroup", { n: def.pcs.length })}</span>${def.example ? `<span class="db-ex">${t("dbExample")}</span>` : ""}</h2>
-      <div class="db-how"><span class="mini">${t("dbHow")}:</span>${chips}<a class="chip how link" href="#/fleet?group=${did}">${t("dbOpenAll")} →</a></div></div></div>`;
+      <div class="db-how"><span class="mini">${t("dbHow")}:</span>${chips}<a class="chip how link" href="#/fleet?group=${did}">${t("dbOpenAll")} →</a></div></div><!--tabs--></div>`;
 }
 
 // The action bar: built-in items can only be duplicated or exported; your own can also be edited and deleted.
-function actions(def, ask, asCat) {
+function actions(def, ask, asCat, arrange) {
   const here = asCat ? `#/cat?c=${def.id}` : `#/dashboards?d=${def.id}`;
   if (def.preset) {
-    setActions(`<span class="ro-chip">${t("roBuiltin")}</span><span class="mini">${t("acBuiltinHint")}</span>`, [
+    setActions(`<span class="ro-chip">${t("roBuiltin")}</span>${def.arranged ? `<span class="own-chip">${t("sxArranged")}</span>` : ""}<span class="mini">${t("acBuiltinHint")}</span>`, [
+      { id: "acArrange", label: `${SXI.grip} ${t("glArrange")}`, run: arrange, title: t("sxMoveBuiltinTitle") },
       { id: "acDup", label: t("acDuplicate"), kind: "primary", href: dupHref("preset", def.id), title: t("dbCopyHint") },
       { id: "acExp", label: t("acExport"), run: () => exportItems([], [{ kind: "preset", id: def.id }], def.id) },
     ]);
@@ -181,7 +303,8 @@ function actions(def, ask, asCat) {
     return;
   }
   setActions(`<span class="own-chip">${t(asCat ? "acOwnCat" : "acOwn")}</span>${def.from ? `<span class="mini">${t("acFrom")}</span>` : ""}`, [
-    { id: "acEdit", label: t("dbEdit"), kind: "primary", href: `#/dashboards?edit=${def.id}` },
+    { id: "acArrange", label: `${SXI.grip} ${t("glArrange")}`, kind: "primary", run: arrange, title: t("glArrangeTitle") },
+    { id: "acEdit", label: t("dbEdit"), href: `#/dashboards?edit=${def.id}`, title: t("dbEditTitle") },
     { id: "acDup", label: t("acDuplicate"), href: dupHref("mine", def.id) },
     { id: "acExp", label: t("acExport"), run: () => exportItems([def.id], [], def.name) },
     { id: "dbDel", label: t("dbDelete"), kind: "ghost", run: () => replace(`${here}&del=1`) },
@@ -254,15 +377,14 @@ export function makeWidget(type, span, def) {
     const [j, key, col, unit] = METRIC[type];
     w.update = (ms) => {
       const p = ms.filter((m) => m.paired), names = p.map((m) => m.name);
-      const series = store.history.slice(-60).map((pt) => {
-        const v = names.map((n) => pt.perPc[n]?.[j]).filter((x) => x != null);
-        return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
-      }).filter((x) => x != null);
+      const st = liveStats(names, j);
       const now = p.length ? Math.round(p.reduce((s, m) => s + m[key], 0) / p.length) : 0;
       const top = type === "temp" ? [...p].sort((a, b) => (b.cpu_temp - b.cpu_temp_normal) - (a.cpu_temp - a.cpu_temp_normal)).slice(0, 5)
         : [...p].sort((a, b) => b[key] - a[key]).slice(0, 5);
       sub.textContent = `${t("avgGroup")}: ${now}${unit}`;
-      body.innerHTML = `<div class="mchart">${line(series, col, type === "temp" ? 100 : 100)}
+      const plot = st.avg.filter((v) => v != null).length < 2 ? `<div class="chart empty-chart"><span>${t("chartCollecting")}</span></div>`
+        : lineChart(groupSeries(st, col), { top: 100, unit: unit.trim() === "%" ? "%" : unit, times: st.times, ends: [t("rngAgoLive"), t("now")], band: [st.min, st.max], col });
+      body.innerHTML = `<div class="mchart">${plot}
         <div class="mtop"><div class="mini">${t("topNow")}</div>${top.map((m) => {
           const over = m.cpu_temp - m.cpu_temp_normal;
           return `<a class="mt" href="#/fleet?pc=${m.name}&from=dash"><span>${m.name}</span><div><i style="width:${Math.min(100, m[key])}%;background:${col}"></i></div><b class="num">${m[key]}${unit}</b>${type === "temp" ? `<small class="${over > 12 ? "hot" : ""}">${over >= 0 ? "+" : ""}${over} ${t("overNormal")}</small>` : ""}</a>`;
@@ -315,14 +437,6 @@ function stackBar(c, n) {
   return ["crit", "warn", "ok", "grey"].map((s) => c[s] ? `<i style="flex:${c[s]};background:var(--${s})" title="${stateLabel(s)}: ${c[s]}"></i>` : "").join("") || `<i style="flex:1;background:var(--grey)"></i>`;
 }
 
-function line(series, col, max) {
-  if (series.length < 2) return `<div class="chart empty-chart"><span>${t("chartCollecting")}</span></div>`;
-  const W = 400, H = 120, x = (i) => (i / (series.length - 1)) * W, y = (v) => H - (Math.min(v, max) / max) * H;
-  const pts = series.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-    ${[25, 50, 75].map((g) => `<line x1="0" x2="${W}" y1="${y(g)}" y2="${y(g)}" stroke="#2a2e44" stroke-dasharray="3 5"/>`).join("")}
-    <polygon points="0,${H} ${pts} ${W},${H}" fill="${col}" opacity=".12"/><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.2"/></svg>`;
-}
 
 // --------------------------------------------------------------- editor
 const SEL_TABS = ["rooms", "kinds", "models", "tags", "rules", "names"];
@@ -355,11 +469,11 @@ function builderView(edit, params) {
     const src = isNew ? null : ds.mine.find((d) => d.id === edit);
     if (!isNew && !src) { replace("#/dashboards"); return; }
     const all = { ...empty(), rooms: [...ds.options.rooms] };
-    st = preset ? { id: "", name: t("bCopyOf", { name: t("db_" + preset.id) }), select: all, widgets: [...preset.widgets], place: "dashboards", icon: "grid", from: "preset:" + preset.id }
-      : twin ? { id: "", name: t("bCopyOf", { name: twin.name }).slice(0, 40), select: fill(twin.select), widgets: [...twin.widgets], place: twin.place, icon: twin.icon, from: "copy:" + twin.id }
-      : tpl ? { id: "", name: t("tpl_" + tpl.id), select: fill(tpl.select), widgets: [...tpl.widgets], place: tpl.place, icon: tpl.icon, from: "tpl:" + tpl.id, pick: !Object.keys(tpl.select).length }
-      : page ? { id: "", name: t("bCopyOf", { name: t(pageId === "overview" ? "overview" : pageId) }), select: all, widgets: [...page.widgets], place: "sidebar", icon: page.icon, from: "page:" + pageId }
-      : src ? { id: src.id, name: src.name, select: fill(src.select), widgets: [...src.widgets], place: src.place || "dashboards", icon: src.icon || "grid" }
+    st = preset ? { id: "", name: t("bCopyOf", { name: t("db_" + preset.id) }), select: all, widgets: [...preset.widgets], place: "dashboards", icon: "grid", from: "preset:" + preset.id, layout: preset.layout, tabs: preset.tabs }
+      : twin ? { id: "", name: t("bCopyOf", { name: twin.name }).slice(0, 40), select: fill(twin.select), widgets: [...twin.widgets], place: twin.place, icon: twin.icon, from: "copy:" + twin.id, layout: twin.layout, tabs: twin.tabs }
+      : tpl ? { id: "", name: t("tpl_" + tpl.id), select: fill(tpl.select), widgets: [...tpl.widgets], place: tpl.place, icon: tpl.icon, from: "tpl:" + tpl.id, pick: !Object.keys(tpl.select).length, layout: tpl.layout }
+      : page ? { id: "", name: t("bCopyOf", { name: t(pageId === "overview" ? "overview" : pageId) }), select: all, widgets: [...page.widgets], place: "sidebar", icon: page.icon, from: "page:" + pageId, layout: page.layout }
+      : src ? { id: src.id, name: src.name, select: fill(src.select), widgets: [...src.widgets], place: src.place || "dashboards", icon: src.icon || "grid", layout: src.layout }
       : { id: "", name: "", select: empty(), widgets: ["honeycomb", "status", "problems"], place: params.get("place") === "sidebar" ? "sidebar" : "dashboards", icon: "grid" };
     st.sizes = { ...((src || twin)?.sizes || {}) };
     st.review = (src && statusOf("dash:" + src.id)?.cfg?.cadence) || "24h";
@@ -379,7 +493,7 @@ function builderView(edit, params) {
         <div class="bld-tabs" id="selTabs" role="tablist"></div><div class="bld-opts" id="selBody"></div>
         <h3>${t("bWidgets")}</h3><p class="mini">${t("bWidgetsHint")}</p>
         <div class="wpal" id="wpal"></div>
-        <h3>${t("bOrder")}</h3><ol class="word" id="word"></ol>
+        <h3>${t("bOrder")}</h3><ol class="word" id="word"></ol><p class="mini word-hint" id="wordHint"></p>
       </div>
       <div class="card bld-side">
         <div class="card-h"><h2>${t("bPreview")}</h2><span class="sub" id="bCount"></span></div>
@@ -444,17 +558,19 @@ function builderView(edit, params) {
       const i = +li.dataset.i;
       li.querySelectorAll("[data-mv]").forEach((b) => (b.onclick = () => { move(i, i + +b.dataset.mv); }));
       li.querySelector("[data-rm]").onclick = () => { delete st.sizes[st.widgets[i]]; st.widgets.splice(i, 1); drawWidgets(); };
-      li.querySelector("[data-size]").onchange = (e) => { if (e.target.value === "n") delete st.sizes[e.target.dataset.size]; else st.sizes[e.target.dataset.size] = e.target.value; };
+      li.querySelector("[data-size]").onchange = (e) => { if (e.target.value === "n") delete st.sizes[e.target.dataset.size]; else st.sizes[e.target.dataset.size] = e.target.value; st.rows = true; drawHint(); };
       li.ondragstart = (e) => { e.dataTransfer.setData("text/plain", String(i)); li.classList.add("drag"); };
       li.ondragend = () => li.classList.remove("drag");
       li.ondragover = (e) => { e.preventDefault(); li.classList.add("over"); };
       li.ondragleave = () => li.classList.remove("over");
       li.ondrop = (e) => { e.preventDefault(); move(+e.dataTransfer.getData("text/plain"), i); };
     });
+    drawHint();
   }
 
   function move(from, to) {
     if (to < 0 || to >= st.widgets.length || from === to) return;
+    st.rows = true;                 // order changed here: the widgets are laid out again in rows on save
     const [w] = st.widgets.splice(from, 1);
     st.widgets.splice(to, 0, w);
     drawWidgets();
@@ -469,11 +585,45 @@ function builderView(edit, params) {
     map.querySelectorAll("[data-pc]").forEach((b) => (b.onclick = () => { toggle(st.select.names, b.dataset.pc); drawTabs(); drawOpts(); drawPreview(); }));
   }
 
+  // The grid as it was, less the widget types taken off; types added here go to the bottom, one below the other.
+  function keepLayout(lo, types) {
+    const kit = store.dashboards.kit;
+    const items = lo.items.filter((it) => types.includes(it.type)).map((it) => ({ ...it, cfg: { ...it.cfg } }));
+    let y = bottom(items);
+    for (const ty of types) {
+      if (items.some((it) => it.type === ty)) continue;
+      const k = kit.types[ty];
+      items.push({ id: Math.random().toString(36).slice(2, 8), type: ty, x: 0, y, w: k.w, h: k.h, title: "", locked: false, cfg: { ...(k.defaults || {}) } });
+      y += k.h;
+    }
+    return { v: 2, vars: { ...lo.vars }, items };
+  }
+
+  // Order or size changed in this list: rows as the list says, each widget keeping its own settings.
+  function rowsLayout(lo, types, sizes) {
+    const kit = store.dashboards.kit, items = [];
+    let x = 0, y = 0, rowH = 0;
+    for (const [ty, span] of layout(types, sizes)) {
+      if (x + span > 12) { y += rowH; x = 0; rowH = 0; }
+      const old = lo.items.find((it) => it.type === ty), k = kit.types[ty];
+      items.push({ ...(old || { id: Math.random().toString(36).slice(2, 8), title: "", cfg: { ...(k.defaults || {}) } }), type: ty, x, y, w: span, h: k.h, locked: false });
+      x += span; rowH = Math.max(rowH, k.h);
+      if (x >= 12) { y += rowH; x = 0; rowH = 0; }
+    }
+    return { v: 2, vars: { ...lo.vars }, items };
+  }
+  function drawHint() {
+    const el = document.getElementById("wordHint");
+    if (el) el.textContent = st.layout ? t(st.rows ? "bRowsHint" : st.id ? "bArrangeHint" : "bArrangeHintNew") : "";
+  }
+
   async function save() {
     const select = Object.fromEntries(SEL_TABS.filter((k) => st.select[k].length).map((k) => [k, st.select[k]]));
     const sizes = Object.fromEntries(Object.entries(st.sizes).filter(([k]) => st.widgets.includes(k)));
     const body = { id: st.id, name: st.name.trim(), select, widgets: st.widgets, place: st.place, icon: st.icon, sizes };
     if (st.from) body.from = st.from;
+    if (st.tabs && !st.id) body.tabs = packTabs(st.tabs);      // a copy brings its tabs; an edit keeps them on the server
+    if (st.layout) body.layout = st.rows ? rowsLayout(st.layout, st.widgets, st.sizes) : keepLayout(st.layout, st.widgets);
     const r = await api("/api/dashboards/save", body);
     if (!r.ok || !r.data.ok) {
       const known = ["bad_name", "empty_group", "bad_widgets", "too_many", "too_many_side"];

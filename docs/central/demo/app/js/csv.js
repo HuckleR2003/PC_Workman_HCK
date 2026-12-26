@@ -1,7 +1,8 @@
 // CSV the way a spreadsheet opens it: UTF-8 with a BOM, ";" for Polish Excel and "," for English,
 // and a text cell that starts like a formula gets a leading ' so a spreadsheet never runs it.
 // Built in the page from what the table shows; saved by the browser. Nothing goes over the network.
-import { lang } from "./i18n.js";
+import { lang, t } from "./i18n.js";
+import { store } from "./store.js";
 
 export function toCsv(header, rows, language = lang()) {
   const sep = language === "pl" ? ";" : ",";
@@ -20,8 +21,15 @@ export function stamp(d = new Date()) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
 }
 
-export function download(name, text) {
-  const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+// Every CSV saved from Central ends with one line naming who the licence belongs to.
+export function licenceLine() {
+  const org = store.status?.licence?.organisation;
+  return org ? t("licensedTo", { org }) + " · PC Workman Central" : "";
+}
+
+export function download(name, text, { footer = true, type = "text/csv;charset=utf-8" } = {}) {
+  if (footer && name.endsWith(".csv") && licenceLine()) text += licenceLine() + "\r\n";
+  const url = URL.createObjectURL(new Blob([text], { type }));
   const a = Object.assign(document.createElement("a"), { href: url, download: name });
   document.body.appendChild(a);
   a.click();

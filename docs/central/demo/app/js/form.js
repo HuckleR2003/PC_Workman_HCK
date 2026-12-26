@@ -91,7 +91,7 @@ export function stationImport(el, done) {
   };
   q("#impSample").onclick = async () => {
     const { download } = await import("./csv.js");
-    download("stations-sample.csv", "\ufeffname;room;seat\nPC-01;lab1;1\nPC-02;lab1;2\nLIB-01;library;1\n");
+    download("stations-sample.csv", "\ufeffname;room;seat\nPC-01;lab1;1\nPC-02;lab1;2\nLIB-01;library;1\n", { footer: false });
   };
   q("#impPrev").onclick = async () => {
     const text = q("#impText").value;

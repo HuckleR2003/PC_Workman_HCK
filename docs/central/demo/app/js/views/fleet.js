@@ -34,7 +34,7 @@ const CONN = ["live", "stale", "offline", "never"];
 
 export function fleetView(params) {
   const P = new URLSearchParams(params);
-  if (["out", "inv"].includes(P.get("tab"))) return fleetMoreView(P);
+  if (["out", "inv", "events", "access"].includes(P.get("tab"))) return fleetMoreView(P);
   const content = shell("fleet", t("fcCrumb"), t("fcTitle"));
   const from = P.get("from");
   const query = () => P.toString().replace(/\+/g, "%20");
@@ -167,6 +167,7 @@ export function fleetView(params) {
 
 function whyText(m, issues) {
   if (!m.paired) return t("availNotSub");
+  if (m.outside_plan) return t("outPlanWhy");
   if (m.unreachable) return t("unreachWhy", { dev: m.unreachable });
   if (!m.online) return t("offSince", { at: when(Date.now() / 1000 - m.last_seen_s) }) + ". " + t("offWhy");
   return issues.length ? issues.map((i) => reasonText(i, m)).join(" ") : t("noIssues");
@@ -215,7 +216,7 @@ function detail(f, m) {
     <div class="det">
       <div class="mini">${roomName(m.room)}, ${t("seat")} ${m.seat} · ${m.model} · ${m.cpu_model} · ${m.ram_gb} GB RAM · ${m.disk_kind} ${m.disk_gb} GB · ${t("invBoughtY", { y: m.year })} · ${t("readOnly")}${m.paired && m.online ? " · " + t("lastSeen", { s: m.last_seen_s }) : ""}</div>
       ${notes}
-      ${m.unreachable ? `<div class="todo"><b>${t("unreachWhy", { dev: m.unreachable })}</b><p>${t("unreachTodo", { dev: m.unreachable })}</p><p><a href="#/problems">${t("problems")} →</a></p></div>${ranges}` : m.paired && !m.online ? `<div class="todo"><b>${t("offSince", { at: when(Date.now() / 1000 - m.last_seen_s) })}</b><p>${t("offWhy")}</p><p>${t("offTodo")}</p></div>${ranges}` : m.paired ? `<div class="det-k">
+      ${m.outside_plan ? `<div class="todo"><b>${t("stOutPlan")}</b><p>${t("outPlanWhy")}</p><p><a href="#/account">${t("account")} →</a></p></div>` : m.unreachable ? `<div class="todo"><b>${t("unreachWhy", { dev: m.unreachable })}</b><p>${t("unreachTodo", { dev: m.unreachable })}</p><p><a href="#/problems">${t("problems")} →</a></p></div>${ranges}` : m.paired && !m.online ? `<div class="todo"><b>${t("offSince", { at: when(Date.now() / 1000 - m.last_seen_s) })}</b><p>${t("offWhy")}</p><p>${t("offTodo")}</p></div>${ranges}` : m.paired ? `<div class="det-k">
         ${kpi("CPU", m.cpu + "%", m.cpu > 80 ? "crit" : "")}${kpi("RAM", m.ram + "%", m.ram > 85 ? "warn" : "")}
         ${kpi(t("cpuTemp"), m.cpu_temp + " °C", m.cpu_temp - m.cpu_temp_normal > 12 ? "crit" : "")}${kpi(t("pDisk"), m.disk + "%", m.disk > 90 ? "warn" : "")}
         ${kpi(t("uptime"), (d ? d + " d " : "") + h + " h")}${kpi(t("pScore"), m.score, m.score < 50 ? "crit" : m.score < 75 ? "warn" : "")}</div>

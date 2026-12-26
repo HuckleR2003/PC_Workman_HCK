@@ -9,7 +9,7 @@ import { replace } from "../nav.js";
 import { contextMenu } from "../ctxmenu.js";
 import { dur, fromLocalInput, presets, toLocalInput, when } from "../when.js";
 
-const TABS = ["todo", "taken", "snoozed", "maint", "resolved", "all"];
+const TABS = ["todo", "taken", "snoozed", "maint", "shown", "resolved", "all"];
 
 export function problemsView(params) {
   const content = shell("problems", t("problems"), t("prTitle"));
@@ -47,7 +47,7 @@ export function problemsView(params) {
   const machine = (pc) => store.fleet?.byName[pc] || { name: pc, uptime_h: 0, room: "", seat: "" };
   const where = (p) => p.group ? `${roomName(p.room)} · ${t("prGroupN", { n: p.group.length })}` : `${roomName(p.room)}, ${t("seat")} ${p.seat}`;
   const rowsFor = () => {
-    const list = tab === "resolved" ? data.resolved : tab === "all" ? data.problems : data.problems.filter((p) => p.status === tab);
+    const list = tab === "resolved" ? data.resolved : tab === "shown" ? data.shown || [] : tab === "all" ? data.problems : data.problems.filter((p) => p.status === tab);
     return list.filter((p) => (!pcOnly || p.pc === pcOnly) && (!room || p.room === room));
   };
 
@@ -128,7 +128,7 @@ export function problemsView(params) {
   function table(rows) {
     const tbl = document.getElementById("tbl");
     if (!rows.length) {
-      tbl.innerHTML = `<tr><td class="empty pr-empty">${t(tab === "todo" ? "prEmptyTodo" : "prEmpty")}</td></tr>`;
+      tbl.innerHTML = `<tr><td class="empty pr-empty">${t(tab === "todo" ? "prEmptyTodo" : tab === "shown" ? "prEmptyShown" : "prEmpty")}</td></tr>`;
       return;
     }
     if (tab === "resolved") {

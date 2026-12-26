@@ -3,6 +3,8 @@ import { lang, setLang, t } from "../i18n.js";
 import { api, refreshStatus, store } from "../store.js";
 import { I, logo } from "../shell.js";
 import { mountScene } from "../scene.js";
+import { loadOffline, offlineHtml, wireOffline } from "../offline.js";
+import { mountBackup } from "../backup.js";
 
 const info = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7c7f99" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.3"/></svg>`;
 const shield = (c, ok) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/>${ok ? '<path d="M8.5 12l2.5 2.5 4.5-5"/>' : '<path d="M12 8v5M12 16v.3"/>'}</svg>`;
@@ -53,7 +55,9 @@ function render(error = "") {
       (demo ? `<div class="field"><label for="key">${t("demoKey")}</label><input id="key" class="input" spellcheck="false" autocomplete="off" maxlength="24" value="${st.demo_key}"></div>
        <div class="hint">${info}<span>${t("demoKeyHint")}</span></div>` :
       `<div class="field"><label for="key">${t("key")}<a>${t("where")}</a></label><input id="key" class="input" spellcheck="false" autocomplete="off" placeholder="PCWC-XXXX-XXXX-XXXX-XXXX" maxlength="24"></div>
-       <div class="hint">${info}<span>${t("keyHint")}</span></div>`);
+       <div class="hint">${info}<span>${t("keyHint")}</span></div>`)
+      + `<details class="w-off" id="wOffD"><summary>${t("wOffline")}</summary><div id="wOff"></div></details>`
+      + (st.licence.status === "none" ? `<details class="w-off" id="wBkD"><summary>${t("wBackup")}</summary><div class="bk" id="wBk"></div></details>` : "");
   } else if (step === "code") {
     form = `<div class="field"><label>${t("key")}<a id="changeKey" href="#">${t("changeKey")}</a></label><div class="input ro">${store.pendingKey || ""}</div></div>
       <div class="field" style="margin-top:16px"><label>${t("code")}<span style="color:var(--dim);font-weight:500">${t("sentTo", { email: sentTo })}</span></label>
@@ -63,11 +67,14 @@ function render(error = "") {
     const g = lic.status === "grace";
     form = `<div class="lic ${g ? "grace" : ""}"><div class="ic">${shield(g ? "#f5b400" : "#34d399", !g)}</div><div>
         <b>${g ? t("licGr", { until: fmtDate(lic.valid_until) }) : t("licOk", { org: lic.organisation })}</b>
-        <p>${g ? t("licGrP", { d: lic.grace_days_left }) : t("licOkP", { max: lic.max_pcs, until: fmtDate(lic.valid_until), next: lic.next_online_check_days })}</p>
+        <p>${g ? t("licGrP", { d: lic.grace_days_left }) : t(st.licence_mode === "offline" ? "licOkPOff" : "licOkP", { max: lic.max_pcs, until: fmtDate(lic.valid_until), next: lic.next_online_check_days })}</p>
         ${g ? `<p style="margin-top:6px"><a style="color:#fcd34d;font-weight:600">${t("renew")} →</a></p>` : ""}</div></div>
       ${demo ? `<input id="user" type="hidden" value="admin"><input id="pass" type="hidden" value="">` : `<div class="row2"><div class="field"><label for="user">${t("user")}</label><input id="user" class="input sans" value="admin" autocomplete="username"></div>
         <div class="field"><label for="pass">${t("pass")}</label><input id="pass" class="input" type="password" autocomplete="current-password"></div></div>
-      <button class="hello" id="hello"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8.5 10v1M15.5 10v1M8.5 15c2 2 5 2 7 0"/></svg>${t("hello")} <span class="mini">(${t("helloSim")})</span></button>`}`;
+      <button class="hello" id="hello"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8.5 10v1M15.5 10v1M8.5 15c2 2 5 2 7 0"/></svg>${t("hello")} <span class="mini">(${t("helloSim")})</span></button>`}
+      ${st.twostep?.enabled ? `<div class="field" style="margin-top:12px"><label for="totp">${t("tsCodeL")}<span style="color:var(--dim);font-weight:500">${t("tsLoginHint")}</span></label>
+        <input id="totp" class="input" inputmode="numeric" autocomplete="one-time-code" maxlength="11" placeholder="123456">
+        ${st.twostep.demo_code ? `<div class="hint"><span>${t("tsDemoCode")} <code>${st.twostep.demo_code}</code></span></div>` : ""}</div>` : ""}`;
   }
   const sim = demo ? (step === "login" ? t("demoLoginHint") : "") : step === "key" || step === "code" ? t("simHint") : step === "login" ? t("loginHint") : "";
   const hub = `<div class="hub">
@@ -82,8 +89,8 @@ function render(error = "") {
   document.getElementById("app").innerHTML = `
   <div class="win">
     <div class="chrome">${logo(18)}<span>PC Workman Central</span><span style="color:#3d4160">·</span><span>v${st.version}</span>${demoPill}
-      <label class="simsel">${t("simulated")}
-        <select id="simLic">${["none", "active", "grace", "expired"].map((s) => `<option value="${s}" ${lic.status === s ? "selected" : ""}>${s.toUpperCase()}</option>`).join("")}</select></label>
+      ${st.dev_tools ? `<label class="simsel">${t("simulated")}
+        <select id="simLic">${["none", "active", "grace", "expired"].map((s) => `<option value="${s}" ${lic.status === s ? "selected" : ""}>${s.toUpperCase()}</option>`).join("")}</select></label>` : ""}
       <div class="lang" style="margin-left:auto"><span data-lang="en" class="${lang() === "en" ? "on" : ""}">EN</span><span data-lang="pl" class="${lang() === "pl" ? "on" : ""}">PL</span></div></div>
     <div class="wbody">
       <div class="left">
@@ -110,9 +117,27 @@ function render(error = "") {
   wire();
 }
 
+// Offline activation from the welcome window: a good licence file opens the sign-in step.
+async function drawWelcomeOffline(p, msg) {
+  const box = document.getElementById("wOff");
+  p = p || await loadOffline();
+  if (!box || !p) return;
+  box.innerHTML = offlineHtml(p, { compact: true });
+  wireOffline(box, { onChange: async (np, m) => {
+    await refreshStatus();
+    if (store.status.licence.server_live && np.loaded) { step = "login"; return render(); }
+    drawWelcomeOffline(np, m);
+  } });
+  if (msg) box.querySelector("#ofMsg").textContent = msg;
+}
+
 function wire() {
+  const wb = document.getElementById("wBkD");
+  if (wb) wb.addEventListener("toggle", () => { if (wb.open && !wb.dataset.done) { wb.dataset.done = "1"; mountBackup(document.getElementById("wBk"), "welcome"); } });
+  const wo = document.getElementById("wOffD");
+  if (wo) wo.addEventListener("toggle", () => { if (wo.open && !document.getElementById("wOff").innerHTML) drawWelcomeOffline(); });
   document.querySelectorAll("[data-lang]").forEach((el) => el.addEventListener("click", () => { setLang(el.dataset.lang); render(); }));
-  document.getElementById("simLic").addEventListener("change", async (e) => {
+  document.getElementById("simLic")?.addEventListener("change", async (e) => {
     await api("/api/licence/simulate", { status: e.target.value });
     await refreshStatus();
     step = store.status.licence.server_live ? "login" : "key";
@@ -158,7 +183,8 @@ async function next() {
     await refreshStatus(); step = "login"; return render();
   }
   if (step === "login") {
-    const r = await api("/api/session/login", { user: document.getElementById("user").value, password: document.getElementById("pass").value });
+    const r = await api("/api/session/login", { user: document.getElementById("user").value, password: document.getElementById("pass").value,
+      code: document.getElementById("totp")?.value || "" });
     if (!r.ok) return err(r.data.error || "net");
     await refreshStatus();
     step = "hub"; return render();

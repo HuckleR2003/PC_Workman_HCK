@@ -6,8 +6,47 @@ import { api, loadConfig, onFleet, startPolling, store } from "../store.js";
 import { esc, shell, updateBadges } from "../shell.js";
 import { fieldHtml, readSection, saveSection, showErrors } from "../form.js";
 import { when } from "../when.js";
+import { AGENT_PORT, fwLine, fwPort, fwProfilesHtml } from "../firewall.js";
+import { simBadge } from "../simbadge.js";
+
+const PRINT = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 8V3.5h10V8M7 17H4.5v-7.5h15V17H17"/><rect x="7" y="14" width="10" height="6.5" rx="1"/></svg>';
+
+// One page for whoever runs the school network (an IT company, the district): ports, rule, subnets, what goes out.
+async function networkCard() {
+  const content = shell("network", t("network"), t("ncTitle"));
+  content.innerHTML = `<div class="mg"><div class="card mg-tools no-print"><a class="btn sm" href="#/network">${t("ncBack")}</a><span class="mg-sp"></span>
+    <button class="btn sm primary" id="ncPrint">${PRINT} ${t("mgPrint")}</button></div><div id="ncSheet"><p class="mini">${t("loading")}</p></div></div>`;
+  document.getElementById("ncPrint").onclick = () => window.print();
+  const r = await api("/api/network/card");
+  const el = document.getElementById("ncSheet");
+  if (!el) return null;
+  if (!r.ok) { el.innerHTML = `<div class="card"><p class="mini pad">${t("sxErr")}</p></div>`; return null; }
+  const d = r.data, sv = d.server;
+  const where = sv.bind === "lan" ? (sv.lan_address || t("ncNoAddr")) : "127.0.0.1";
+  const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
+  el.innerHTML = `<article class="mg-sheet nc-sheet">
+    <div class="mg-head"><div><span class="mg-kicker">${t("ncKicker")}</span><h2>${t("ncTitle")}</h2><p>${t("ncLead")}</p></div>
+      <div class="mg-brand">PC Workman Central · ${new Date(d.at * 1000).toLocaleDateString()}</div></div>
+    ${d.simulated ? `<p class="nc-sim">${t("ncSim")}</p>` : ""}
+    <h3>${t("ncServer")}</h3>
+    <table class="nc-tbl">${row(t("ncAddr"), `<code>${esc(where)}</code>`)}
+      ${row(t("ncPagePort"), `<code>TCP ${sv.page_port}</code> · ${t("ncPageWho")}`)}
+      ${row(t("ncAgentPort"), `<code>TCP ${sv.agent_port}</code> · ${t("ncAgentWho")}`)}
+      ${row(t("ncDir"), t("ncDirText"))}
+      ${row(t("ncAllow"), d.allow.length ? d.allow.map((a) => `<code>${esc(a)}</code>`).join(" ") : t("ncAllowNone"))}</table>
+    <h3>${t("ncRule")}</h3><p>${t("ncRuleText")}</p><code class="nc-code">${esc(fwLine(sv.agent_port))}</code>
+    <h3>${t("ncRooms")}</h3>
+    <table class="nc-tbl nc-rooms"><tr><th>${t("room")}</th><th>${t("ncPcs")}</th><th>${t("ncSubnet")}</th></tr>
+      ${d.rooms.map((x) => `<tr><td>${esc(roomName(x.room))}</td><td>${x.pcs}</td><td>${x.subnets.map((s) => `<code>${esc(s)}</code>`).join(" ")}</td></tr>`).join("")}</table>
+    <h3>${t("ncOut")}</h3>
+    <ul class="mg-notes"><li>${t(d.outbound.licence_check ? "ncOutLicOn" : "ncOutLicOff")}</li><li>${t(d.outbound.mail ? "ncOutMailOn" : "ncOutMailOff")}</li><li>${t("ncOutNothing")}</li></ul>
+    <h3>${t("ncAsk")}</h3><ul class="mg-notes"><li>${t("ncAsk1")}</li><li>${t("ncAsk2", { port: sv.agent_port })}</li><li>${t("ncAsk3")}</li></ul>
+  </article>`;
+  return null;
+}
 
 export async function networkView(params) {
+  if (params.get("card") === "1") return networkCard();
   const content = shell("network", t("navSetup"), t("network"));
   await loadConfig();
   if (!store.config) return null;
@@ -22,14 +61,14 @@ export async function networkView(params) {
         <p class="mini nw-local">${t("nwLocal")}</p>
         <div id="nwForm"></div>
         <div class="cf-foot"><button class="btn sm primary" id="nwSave">${t("saveSection")}</button><span class="cf-msg" id="nwMsg" role="status"></span></div>
-        <div class="su-box"><b>${t("suFirewall")}</b><p class="mini" id="nwFw"></p><code class="su-code" id="nwFwLine"></code></div></section>
+        <div class="su-box"><b>${t("suFirewall")}</b><p class="mini" id="nwFw"></p>${fwProfilesHtml()}<code class="su-code" id="nwFwLine"></code><div class="simrow">${simBadge("firewall", { compact: true })}<a class="btn sm" href="#/network?card=1">${PRINT} ${t("ncOpen")}</a><a class="btn sm" href="#/guides?g=firewall">${t("gdOpen")}</a></div></div></section>
       <div class="nw-side">
         <section class="card nw-sec" id="nwAccess"><div class="cf-h"><h2>${t("nwAccess")}</h2><p>${t("nwAccessSub")}</p></div>
           <ul class="nw-allow" id="nwAllow"></ul>
           <div class="cf-add"><input type="text" id="nwAddr" maxlength="18" placeholder="${t("nwAddPh")}" aria-label="${t("nwAccess")}"><button class="btn sm" id="nwAddBtn">${t("nwAdd")}</button></div>
           <div class="cf-err" id="f_network_allow_e" role="alert"></div></section>
         <section class="card nw-sec"><div class="cf-h"><h2>${t("nwCert")}</h2></div>
-          <p class="nw-cert"><span class="dot grey"></span>${t("nwCertNone")}</p><p class="mini">${t("nwCertPlanned")} <span class="pill-planned">${t("cfPlanned")}</span></p></section>
+          <p class="nw-cert"><span class="dot grey"></span>${t("nwCertNone")}</p><p class="mini">${t("nwCertPlanned")}</p><div class="simrow">${simBadge("https")}<a class="btn sm" href="#/guides?g=https">${t("gdStart")}</a></div></section>
       </div>
     </div>
     <section class="card nw-sec" id="nwWhyCard"><div class="cf-h"><h2>${t("nwWhy")}</h2><p>${t("nwWhySub")}</p></div>
@@ -46,8 +85,8 @@ export async function networkView(params) {
     document.getElementById("nwForm").innerHTML = ["bind", "lan_address", "port", "tls"].map((k) => fieldHtml("network", k, v[k], { placeholder: k === "lan_address" ? "10.0.1.20" : "" })).join("");
     const fw = () => {
       const p = document.getElementById("f_network_port").value || v.port;
-      document.getElementById("nwFw").textContent = t("suFwText", { port: p });
-      document.getElementById("nwFwLine").textContent = `New-NetFirewallRule -DisplayName "PC Workman Central" -Direction Inbound -Protocol TCP -LocalPort ${p} -Profile Private -Action Allow`;
+      document.getElementById("nwFw").textContent = t("suFwText", { port: AGENT_PORT, page: fwPort(p, v.port) });
+      document.getElementById("nwFwLine").textContent = fwLine(AGENT_PORT);
       document.querySelector('[data-row="network.lan_address"]').hidden = document.getElementById("f_network_bind").value !== "lan";
     };
     document.getElementById("f_network_port").oninput = fw;
@@ -75,7 +114,12 @@ export async function networkView(params) {
     document.getElementById("f_network_allow_e").textContent = r.ok ? "" : t("ce_" + Object.values(r.fields || { x: "bad_body" })[0]);
     if (r.ok) { document.getElementById("nwAddr").value = ""; drawAllow(); }
   }
-  document.getElementById("nwAddBtn").onclick = () => { const a = document.getElementById("nwAddr").value.trim(); if (a) saveAllow([...n().allow, a]); };
+  document.getElementById("nwAddBtn").onclick = () => {
+    const el = document.getElementById("nwAddr"), a = el.value.trim();
+    if (a) return saveAllow([...n().allow, a]);
+    document.getElementById("f_network_allow_e").textContent = t("nwAddEmpty");      // say what is needed, never a silent button
+    el.focus();
+  };
   document.getElementById("nwAddr").onkeydown = (e) => { if (e.key === "Enter") document.getElementById("nwAddBtn").click(); };
 
   // -- why don't I see a PC / test the connection
@@ -97,7 +141,7 @@ export async function networkView(params) {
     };
     const icon = { ok: "✓", warn: "!", fail: "✕", skip: "·" };
     out.innerHTML = `<div class="nw-res v-${d.verdict}"><div class="nw-verdict"><b>${t("nwV_" + d.verdict)}</b>${d.first ? ` <span>${t("nst_" + d.first)}</span>` : ""}
-        <span class="sim-pill">${t("nwSim")}</span>${test && d.timing ? `<span class="mini">${t("nwTiming", { c: d.timing.connect_ms, r: d.timing.reply_ms })}</span>` : ""}</div>
+        ${simBadge("network", { compact: true })}${test && d.timing ? `<span class="mini">${t("nwTiming", { c: d.timing.connect_ms, r: d.timing.reply_ms })}</span>` : ""}</div>
       <ol class="nw-steps">${d.steps.map((s, i) => `<li class="st-${s.state} ${s.id === d.first ? "first" : ""}" style="--i:${i}" hidden><i>${icon[s.state]}</i><div><b>${t("nst_" + s.id)}</b>
         <span>${t(`ns_${s.id}_${s.state}`, params(s))}</span>${s.id === d.first ? fix(s) : ""}</div></li>`).join("")}</ol></div>`;
     out.querySelectorAll("[data-jump]").forEach((a) => (a.onclick = () => { document.getElementById("nwListen").scrollIntoView({ behavior: "smooth" }); document.getElementById("f_network_bind").focus(); }));
@@ -125,5 +169,6 @@ export async function networkView(params) {
   startPolling();
   if (params.get("pc")) check(false);
   if (params.get("why") === "1") setTimeout(() => document.getElementById("nwWhyCard")?.scrollIntoView(), 50);
+  if (params.get("fw") === "1") setTimeout(() => document.getElementById("nwFwLine")?.scrollIntoView({ block: "center" }), 120);
   return () => { unsub(); clearInterval(reveal); };
 }

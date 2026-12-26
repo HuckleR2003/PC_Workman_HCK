@@ -5,11 +5,13 @@
 import { help } from "../help.js";
 import { lang, num, placeName, roomName, t } from "../i18n.js";
 import { api, onFleet, startPolling, store } from "../store.js";
-import { esc, shell, toast, updateBadges } from "../shell.js";
+import { esc, shell, toast, updateBadges, setActions } from "../shell.js";
 import { replaceQuiet } from "../nav.js";
 import { download, stamp, toCsv } from "../csv.js";
 import { when } from "../when.js";
 import { commentText, highlightedHtml, loadReviews, onReviews, pageHref, pageName, rhythmText, setReviews, STAR, verdictChip } from "../review.js";
+import { mountSections, SXI } from "../sections.js";
+import { reportsSections } from "../sxdetails.js";
 
 const loc = () => (lang() === "pl" ? "pl-PL" : "en-GB");
 const dayLabel = (iso) => new Date(iso + "T12:00:00").toLocaleDateString(loc(), { weekday: "short", day: "numeric", month: "short" });
@@ -24,6 +26,7 @@ const ICON = {
 
 export function reportsView(params) {
   if (params.get("view") === "mgmt") return mgmtView(params);
+  if (params.get("view") === "plan") return planView();
   if (params.get("cfg")) return configView(params);
   return mainView(params);
 }
@@ -36,8 +39,8 @@ function mainView(params) {
   let day = params.get("day"), filter = params.get("f") || "all", editing = null, more = 0;
   const entry = params.get("entry");
   if (entry) filter = "all";
-  content.innerHTML = `<div class="rp">
-    <section class="card rp-hero">
+  content.innerHTML = `<div class="rp"><div class="rp-sx" id="rpSx">
+    <section class="card rp-hero" data-sx="hero">
       <div class="rp-hero-l">
         <span class="rp-kicker">${t("rpKicker")}</span>
         <h2>${t("rpHead")}</h2>
@@ -52,16 +55,21 @@ function mainView(params) {
         <div id="rpDay" class="rp-day"></div>
       </div>
     </section>
-    <section class="rp-steps" aria-label="${t("rpStepsAria")}">
+    <section class="rp-steps" data-sx="steps" aria-label="${t("rpStepsAria")}">
       ${[["cal", 1], ["bell", 2], ["check", 3]].map(([ic, n]) => `<div class="rp-step"><span class="rp-si">${ICON[ic]}</span><div><b>${n}. ${t("rpStep" + n)}</b><span>${t("rpStep" + n + "s")}</span></div></div>`).join('<span class="rp-arrow" aria-hidden="true">→</span>')}
     </section>
-    <div class="rp-grid">
-      <section class="card rp-hist"><div class="card-h"><h2>${t("rpHistory")}</h2><div class="rp-chips" id="rpF" role="group" aria-label="${t("rpFilter")}"></div></div><div id="rpList" class="rp-list"></div></section>
-      <aside class="rp-side"><div id="rpHl"></div>
+      <section class="card rp-hist" data-sx="hist"><div class="card-h"><h2>${t("rpHistory")}</h2><div class="rp-chips" id="rpF" role="group" aria-label="${t("rpFilter")}"></div></div><div id="rpList" class="rp-list"></div></section>
+      <aside class="rp-side" data-sx="side"><div id="rpHl"></div>
         <section class="card rp-mg"><span class="rp-si">${ICON.print}</span><h2>${t("mgTitle")}</h2><p class="mini">${t("rpMgText")}</p>
           <div class="rp-mg-b"><a class="btn sm primary" href="#/reports?view=mgmt&period=week">${t("mgWeek")}</a><a class="btn sm" href="#/reports?view=mgmt&period=month">${t("mgMonth")}</a></div></section>
+        <section class="card rp-mg"><span class="rp-si">${ICON.print}</span><h2>${t("upTitle")}</h2><p class="mini">${t("upTile")}</p>
+          <div class="rp-mg-b"><a class="btn sm primary" href="#/reports?view=plan">${t("upOpen")}</a></div></section>
       </aside>
     </div></div>`;
+  const sx = mountSections(document.getElementById("rpSx"), "reports", reportsSections(), { pageTitle: t("reports") });
+  setActions(`<span class="mini">${t("sxMoveTitle")}</span>`, [
+    { id: "acMove", label: `${SXI.grip} ${t("sxMovePage")}`, run: () => sx.start(), title: t("sxMoveTitle") },
+  ]);
 
   function draw() {
     const r = store.reviews;
@@ -175,6 +183,7 @@ function mainView(params) {
   const hl = document.getElementById("rpHl");
   offs.push(onReviews(() => { const d = hl.querySelector("details"); hl.innerHTML = highlightedHtml({ open: d ? d.open : true, limit: 6 }); }));
   loadReviews();
+  offs.push(() => sx.destroy());
   return () => offs.forEach((f) => f());
 }
 
@@ -360,4 +369,59 @@ async function sendReport(kind, subject, summary, empty) {
   }
   toast(r.data.error === "no_recipient" ? t("mgNoRecipients") : t("obErr_x"));
   if (r.data.error === "no_recipient") setTimeout(() => { location.hash = "#/central?sec=notify"; }, 1200);
+}
+
+// -- the replacement plan: what to buy for which PC, priced with the admin's own numbers
+async function planView() {
+  const content = shell("reports", t("reports"), t("upTitle"));
+  const viewer = store.status?.acting?.role === "viewer";
+  content.innerHTML = `<div class="mg"><div class="card mg-tools no-print"><a class="btn sm" href="#/reports">${t("upBack")}</a><span class="mg-sp"></span>
+      <button class="btn sm" id="upCsv">CSV</button><button class="btn sm primary" id="upPrint">${ICON.print} ${t("mgPrint")}</button></div>
+    ${viewer ? "" : `<form class="card up-form no-print" id="upForm"><div class="card-h"><h2>${t("upPrices")}</h2><span class="sub">${t("upPricesSub")}</span></div>
+      <div class="up-fields">${["pc", "drive", "ssd", "ram"].map((k) => `<label>${t("upI_" + k)}<input type="number" min="0" max="100000" step="1" id="up_${k}" inputmode="numeric"></label>`).join("")}
+        <label>${t("upCurrency")}<input type="text" id="up_currency" maxlength="6" placeholder="${t("upCurrencyPh")}"></label>
+        <label>${t("upOld")}<input type="number" min="3" max="15" step="1" id="up_old_years"></label></div>
+      <div class="cf-foot"><button class="btn sm primary" type="submit">${t("saveSection")}</button><span class="cf-msg" id="upMsg" role="status"></span></div></form>`}
+    <div id="upSheet"><p class="mini">${t("loading")}</p></div></div>`;
+  let data = null;
+  const money = (n, cur) => (n ? `${num(n)}${cur ? " " + esc(cur) : ""}` : t("upNoPrice"));
+  async function load() {
+    const r = await api("/api/upgrade_plan");
+    const el = document.getElementById("upSheet");
+    if (!el) return;
+    if (!r.ok) { el.innerHTML = `<div class="card"><p class="mini pad">${t("sxErr")}</p></div>`; return; }
+    data = r.data;
+    const p = data.prices;
+    if (!viewer) ["pc", "drive", "ssd", "ram", "currency", "old_years"].forEach((k) => { const i = document.getElementById("up_" + k); if (i && document.activeElement !== i) i.value = p[k] || (k === "currency" ? "" : k === "old_years" ? 8 : ""); });
+    el.innerHTML = `<article class="mg-sheet up-sheet">
+      <div class="mg-head"><div><span class="mg-kicker">${t("upKicker")}</span><h2>${t("upTitle")}</h2><p>${t("upLead", { y: p.old_years })}</p></div>
+        <div class="mg-brand">PC Workman Central · ${new Date().toLocaleDateString()}</div></div>
+      ${data.groups.length ? `<div class="mg-big">${data.groups.map((g) => `<div><b>${g.n}</b><span>${t("upI_" + g.item)}</span></div>`).join("")}</div>
+      <table class="nc-tbl up-tbl"><tr><th>${t("upWhat")}</th><th>${t("ncPcs")}</th><th>${t("upEach")}</th><th>${t("upSum")}</th></tr>
+        ${data.groups.map((g) => `<tr><td><b>${t("upI_" + g.item)}</b><br><span class="mini">${t("upWhy_" + g.item, { y: p.old_years })}</span></td><td>${g.n}</td><td>${money(g.price, p.currency)}</td><td><b>${money(g.sum, p.currency)}</b></td></tr>`).join("")}
+        <tr class="up-total"><td colspan="3">${t("upTotal")}</td><td><b>${money(data.total, p.currency)}</b></td></tr></table>
+      ${data.priced ? "" : `<p class="nc-sim">${t("upUnpriced")}</p>`}
+      <h3>${t("upWhich")}</h3>
+      <table class="nc-tbl nc-rooms"><tr><th>${t("pc")}</th><th>${t("room")}</th><th>${t("upWhat")}</th></tr>
+        ${data.rows.map((r) => `<tr><td>${esc(r.pc)}</td><td>${esc(roomName(r.room))}</td><td>${t("upI_" + r.item)}${r.why.age ? ` · ${t("upAge", { n: r.why.age })}` : ""}${r.why.gb ? ` · ${r.why.gb} GB` : ""}</td></tr>`).join("")}</table>
+      <p class="mini">${t("upNote")}</p>` : `<p class="mg-sum">${t("upNone")}</p>`}
+    </article>`;
+  }
+  document.getElementById("upPrint").onclick = () => window.print();
+  document.getElementById("upCsv").onclick = () => {
+    if (!data) return;
+    const rows = data.rows.map((r) => [r.pc, roomName(r.room), t("upI_" + r.item), data.prices[r.item] || ""]);
+    download(`central_replacement_plan_${stamp()}.csv`, toCsv([t("pc"), t("room"), t("upWhat"), t("upEach")], rows));
+  };
+  const form = document.getElementById("upForm");
+  if (form) form.onsubmit = async (e) => {
+    e.preventDefault();
+    const v = (k) => Number(document.getElementById("up_" + k).value || 0);
+    const r = await api("/api/upgrade_plan/prices", { pc: v("pc"), drive: v("drive"), ssd: v("ssd"), ram: v("ram"), old_years: v("old_years") || 8,
+      currency: document.getElementById("up_currency").value.trim() });
+    document.getElementById("upMsg").textContent = r.ok ? t("saved") : t("upErr_" + (r.data?.error || "bad_price"));
+    if (r.ok) load();
+  };
+  await load();
+  return withFleet();
 }

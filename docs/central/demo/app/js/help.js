@@ -3,7 +3,7 @@
 import { t } from "./i18n.js";
 
 const HIDE_KEY = "pcwc.intros";
-export const CONCEPTS = ["norm", "twins", "hyst", "maint", "autorep", "learn", "score", "stale", "pair", "review", "viewer", "outbox", "sites", "inherit", "rooms_map", "trash", "shelf", "lcheck"];
+export const CONCEPTS = ["norm", "twins", "hyst", "maint", "autorep", "learn", "score", "stale", "pair", "review", "viewer", "outbox", "sites", "inherit", "rooms_map", "trash", "shelf", "lcheck", "offline", "usermsg", "procs", "rulemode", "twostep", "arrange", "dvars"];
 
 // which sentence a page gets: the route, or the route with its tab
 export function introKey(hash = location.hash) {

@@ -2,12 +2,13 @@
 import { lang, placeName, roomName, setLang, t } from "./i18n.js";
 import { fillIntro, help, installHelp } from "./help.js";
 import { installSearchKey, openSearch } from "./palette.js";
-import { api, loadDashboards, onDashboards, setDashboards, store } from "./store.js";
+import { api, loadDashboards, onDashboards, refreshStatus, setDashboards, store } from "./store.js";
 import { back, backTarget, parse, trail } from "./nav.js";
 import { contextMenu } from "./ctxmenu.js";
 import { bellCount, bindBell, markSidebar, startReviews } from "./review.js";
 
 export const I = {
+  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5h16v10H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>',
   globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5S9.4 5.9 12 3.5z"/></svg>',
   outbox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 13.5V19h16v-5.5M4 13.5l2.5-7h11l2.5 7M4 13.5h4.5l1 2h5l1-2H20"/><path d="M12 3v6M9.5 5.5 12 3l2.5 2.5"/></svg>',
   honey: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3.5l3.5 2v4L8 11.5l-3.5-2v-4z"/><path d="M16 3.5l3.5 2v4L16 11.5l-3.5-2v-4z"/><path d="M12 12.5l3.5 2v4L12 20.5l-3.5-2v-4z"/></svg>',
@@ -20,6 +21,7 @@ export const I = {
   cog: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg>',
   net: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></svg>',
   flask: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9.5 3h5M10.5 3v6L5 19.5A1.2 1.2 0 006 21h12a1.2 1.2 0 001-1.5L13.5 9V3"/><path d="M7.5 15h9"/></svg>',
+  route: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="19" r="2"/><path d="M8 5h7.5a3.5 3.5 0 010 7h-7a3.5 3.5 0 000 7H16"/></svg>',
   user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.5-4 4.3-5.5 7.5-5.5s6 1.5 7.5 5.5"/></svg>',
   sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>',
   search: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
@@ -56,7 +58,7 @@ export function setActions(left, buttons) {
   el.hidden = false;
   el.innerHTML = `<div class="act-l">${left || ""}</div><div class="act-bar" role="toolbar" aria-label="${t("actBar")}">${buttons.map((b) => b.href
     ? `<a class="btn sm ${b.kind || ""}" id="${b.id}" href="${b.href}" ${b.title ? `title="${esc(b.title)}"` : ""}>${b.label}</a>`
-    : `<button class="btn sm ${b.kind || ""}" id="${b.id}" ${b.title ? `title="${esc(b.title)}"` : ""}>${b.label}</button>`).join("")}</div>`;
+    : `<button class="btn sm ${b.kind || ""}" id="${b.id}" ${b.title ? `title="${esc(b.title)}"` : ""} ${b.disabled ? "disabled" : ""}>${b.label}</button>`).join("")}</div>`;
   buttons.forEach((b) => { if (b.run) document.getElementById(b.id).onclick = b.run; });
 }
 
@@ -68,6 +70,7 @@ export function logo(size = 34) {
 const NAV = [
   ["overview", "#/dashboard", "honey", "overview"], "DASH", ["deep", "#/deepmonitor", "pulse", "deepmonitor"],
   ["fleet", "#/fleet", "target", "fleetCenter", "b-crit"], ["problems", "#/problems", "alert", "problems", "b-warn"],
+  ["messages", "#/messages", "chat", "umNav", "b-msg"],
   ["reports", "#/reports", "doc", "reports"], ["rooms", "#/rooms", "seats", "rooms"], ["sites", "#/sites", "globe", "sitesTitle"],
 ];
 const DNAV_KEY = "pcwc.dnav";
@@ -125,7 +128,7 @@ export function dashMenu(id, x, y) {
 onDashboards(() => { fillDashNav(); refreshTrail(); });
 
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const SETUP = [["central", "#/central", "cog", "centralSettings"], ["network", "#/network", "net", "network"], ["tests", "#/tests", "flask", "tests", "b-grey"]];
+const SETUP = [["central", "#/central", "cog", "centralSettings"], ["guides", "#/guides", "route", "gdNav"], ["network", "#/network", "net", "network"], ["tests", "#/tests", "flask", "tests", "b-grey"]];
 
 export function crumbsHtml() {
   return trail().map((c, i, all) => {
@@ -145,14 +148,21 @@ export function backHtml() {
 
 // Renders the shell and returns the content element of the page.
 // `crumb` is kept for old callers; breadcrumbs now come from routes.json.
+let licListening = false;
+// "Licensed to: <organisation>" from the licence Central runs on (none before activation).
+export function licText() {
+  const org = store.status?.licence?.organisation;
+  return org ? t("licensedTo", { org }) : "";
+}
+
 export function shell(active, crumb, title) {
   const a = (id, href, icon, key, badge) => `<a href="${href}" class="${active === id ? "active" : ""}">${I[icon]}<span>${t(key)}</span>${badge ? `<span class="badge ${badge}" data-badge="${badge}"></span>` : ""}</a>`;
   const size = store.status?.fleet?.size ?? "";
   document.getElementById("app").innerHTML = `
   <div class="app">
-    <aside class="sidebar">
+    <aside class="sidebar" id="sideNav">
       <a class="brand" href="#/dashboard">${logo(36)}<div><b>PC Workman Central</b><span>${t("productSub")}</span></div></a>
-      <div class="side-site"><div><small>${t("site")}</small>${esc(placeName())} · ${size} ${t("pcs")}</div><span class="sim-pill">${t("simulated")}</span></div>
+      <div class="side-site"><div><small>${t("site")}</small>${esc(placeName())} · ${size} ${t("pcs")}</div><span class="sim-pill">${t("simulated")}</span><small class="side-lic" id="sideLic">${licText()}</small></div>
       <div class="nav-label">${t("navMain")}</div>
       <nav class="nav">${NAV.map((n) => (n === "DASH" ? dashNav(active) : a(...n))).join("")}</nav>
       <div class="nav-label cat-label" style="margin-top:8px">${t("myCategories")}</div>
@@ -167,9 +177,11 @@ export function shell(active, crumb, title) {
     </aside>
     <section class="main">
       <header class="header">
-        <div class="h-left">${backHtml()}<div><nav class="crumbs" aria-label="breadcrumbs">${crumbsHtml()}</nav><h1>${title}</h1></div></div>
+        <div class="h-left"><button class="icon-btn nav-toggle" id="navToggle" type="button" aria-label="${t("navMenu")}" aria-expanded="false" aria-controls="sideNav">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>${backHtml()}<div><nav class="crumbs" aria-label="breadcrumbs">${crumbsHtml()}</nav><h1>${title}</h1></div></div>
         <div class="live-pill" id="livePill"></div>
         <div class="h-right">
+          <span class="lic-pill" id="licPill" title="${esc(licText())}" ${licText() ? "" : "hidden"}>${esc(licText())}</span>
           ${store.status?.demo ? `<span class="demo-pill">${t("demoLabel")}</span>` : ""}
           <button class="search" id="searchBtn" type="button" title="${t("srTitle")} (Ctrl K)">${I.search}<span>${t("search")}</span><kbd>Ctrl K</kbd></button>
           <div class="bell-wrap"><button class="icon-btn" id="bellBtn" aria-haspopup="true" aria-expanded="false" aria-controls="bellPop" title="${t("bpTitle")}">${I.bell}<span class="pip" data-bell></span></button>
@@ -185,10 +197,13 @@ export function shell(active, crumb, title) {
       <div class="rv-bar" id="rvBar" hidden></div>
       <div class="act-row" id="actRow" hidden></div>
       <div class="content" id="content"></div>
+      <div class="nav-scrim" id="navScrim"></div>
+      <footer class="print-lic" id="printLic">${esc(licText())}${licText() ? " · " : ""}PC Workman Central</footer>
     </section>
   </div>`;
   document.querySelectorAll("[data-lang]").forEach((el) => el.addEventListener("click", () => { setLang(el.dataset.lang); window.dispatchEvent(new HashChangeEvent("hashchange")); }));
   document.getElementById("backBtn").addEventListener("click", back);
+  bindNarrowNav();
   document.getElementById("dnavTog").addEventListener("click", () => {
     const d = document.getElementById("dnav"), open = !d.classList.contains("open");
     d.classList.toggle("open", open);
@@ -197,6 +212,16 @@ export function shell(active, crumb, title) {
   });
   fillDashNav();
   fillIntro();
+  if (!licListening) {                         // a licence file loaded: the name in the header, the sidebar and on prints
+    licListening = true;
+    document.addEventListener("pcwc-licence", async () => {
+      await refreshStatus();
+      const s = licText(), pill = document.getElementById("licPill");
+      if (pill) { pill.textContent = s; pill.title = s; pill.hidden = !s; }
+      const side = document.getElementById("sideLic"); if (side) side.textContent = s;
+      const pr = document.getElementById("printLic"); if (pr) pr.textContent = (s ? s + " · " : "") + "PC Workman Central";
+    });
+  }
   installHelp();
   installSearchKey();
   document.getElementById("searchBtn").onclick = () => openSearch();
@@ -206,6 +231,7 @@ export function shell(active, crumb, title) {
     window.addEventListener("pcw-readonly", () => toast(t("vbBlocked")));
   }
   document.body.classList.toggle("viewer", !!store.status?.acting);
+  document.body.classList.toggle("caretaker", store.status?.acting?.role === "caretaker");
   document.getElementById("vbBack")?.addEventListener("click", () => actAs("admin"));
   if (!store.dashboards && store.status?.licence?.server_live && !shell.loading) {
     shell.loading = true;
@@ -216,6 +242,24 @@ export function shell(active, crumb, title) {
   bindBell();
   if (store.status?.licence?.server_live) startReviews();
   return document.getElementById("content");
+}
+
+// Below 1280 px the sidebar is a drawer: the menu button opens it, a link, the dimmed page or Escape closes it.
+function bindNarrowNav() {
+  const btn = document.getElementById("navToggle"), side = document.getElementById("sideNav");
+  const set = (open) => {
+    document.body.classList.toggle("nav-open", open);
+    btn.setAttribute("aria-expanded", open);
+    if (open) side.querySelector("a.active, a")?.focus();
+  };
+  btn.onclick = () => set(!document.body.classList.contains("nav-open"));
+  document.getElementById("navScrim").onclick = () => set(false);
+  side.addEventListener("click", (e) => { if (e.target.closest("a[href]")) set(false); });
+  if (!bindNarrowNav.keys) {
+    bindNarrowNav.keys = true;
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("nav-open")) { document.body.classList.remove("nav-open"); document.getElementById("navToggle")?.focus(); } });
+  }
+  document.body.classList.remove("nav-open");
 }
 
 export function toast(text) {
@@ -254,7 +298,7 @@ function bindAvatar() {
     if (!pop.hidden) return close();
     const a = store.status?.acting;
     const acc = await api("/api/account");
-    const viewers = acc.ok ? acc.data.users.filter((u) => u.role === "viewer") : [];
+    const viewers = acc.ok ? acc.data.users.filter((u) => u.role === "viewer" || u.role === "caretaker") : [];
     pop.innerHTML = `<div class="av-who"><b>${esc(a ? a.name : "admin")}</b><span class="mini">${a ? t("vbRole") : t("avAdmin")}</span></div>
       ${a ? `<button role="menuitem" class="av-it" data-as="admin">${t("vbBack")}</button>` : ""}
       ${!a ? `<div class="av-sec">${t("avViewAs")} ${help("viewer")}</div>` + (viewers.length ? viewers.map((u) => `<button role="menuitem" class="av-it" data-as="${esc(u.id)}">${esc(u.name)}
@@ -263,12 +307,17 @@ function bindAvatar() {
       <a role="menuitem" class="av-it" href="#/account">${t("account")}</a>
       <a role="menuitem" class="av-it" href="#/outbox">${t("outboxTitle")}</a>
       <a role="menuitem" class="av-it" href="#/settings">${t("appSettings")}</a>
-      <button role="menuitem" class="av-it" id="avSearch">${t("srTitle")} <kbd>Ctrl K</kbd></button>`;
+      <button role="menuitem" class="av-it" id="avSearch">${t("srTitle")} <kbd>Ctrl K</kbd></button>
+      <div class="av-sep"></div>
+      <button role="menuitem" class="av-it" id="avLock">🔒 ${t("slNow")} <kbd>Ctrl Shift L</kbd></button>
+      <button role="menuitem" class="av-it" id="avWall">${t("lkWall")}</button>`;
     pop.hidden = false;
     btn.setAttribute("aria-expanded", "true");
     pop.querySelectorAll("[data-as]").forEach((b) => (b.onclick = () => { close(); actAs(b.dataset.as); }));
     pop.querySelectorAll("a").forEach((x) => x.addEventListener("click", close));
     pop.querySelector("#avSearch").onclick = () => { close(); openSearch(); };
+    pop.querySelector("#avLock").onclick = async () => { close(); (await import("./views/lock.js")).lockNow(); };
+    pop.querySelector("#avWall").onclick = async () => { close(); (await import("./views/lock.js")).lockNow("wall"); };
     pop.querySelector(".av-it")?.focus();
   };
   document.addEventListener("click", (e) => { if (!pop.hidden && !e.target.closest(".av-wrap")) close(); });
@@ -304,7 +353,7 @@ export function updateBadges() {
   const f = store.fleet;
   if (!f) return;
   const v = { "b-crit": f.counts.crit, "b-warn": f.ops ? f.ops.todo : f.counts.warn + f.counts.crit, "b-grey": f.waiting?.length ?? f.counts.grey,
-    "b-out": store.outboxAttention || 0 };
+    "b-out": store.outboxAttention || 0, "b-msg": f.usermsg_unread || 0 };
   document.querySelectorAll("[data-badge]").forEach((el) => { const n = v[el.dataset.badge]; el.textContent = n || ""; el.style.display = n ? "" : "none"; });
   const pip = document.querySelector("[data-bell]");
   if (pip) { const n = bellCount(); pip.textContent = n || ""; pip.style.display = n ? "" : "none"; }

@@ -3,12 +3,16 @@
 // The address holds PC, range and the lines shown, so a link or a saved view opens the same picture.
 import { lang, num, roomName, stateLabel, t } from "../i18n.js";
 import { api, onFleet, startPolling, store } from "../store.js";
-import { esc, refreshTrail, shell, updateBadges } from "../shell.js";
+import { esc, refreshTrail, shell, updateBadges, setActions } from "../shell.js";
 import { replace, replaceQuiet } from "../nav.js";
 import { dur, when } from "../when.js";
 import { stamp, toCsv } from "../csv.js";
 import { shareBar } from "../sharebar.js";
+import { drawProcesses, drawThresholdCard } from "../thcard.js";
 import { help } from "../help.js";
+import { mountSections, SXI } from "../sections.js";
+import { pcSections } from "../sxdetails.js";
+import { simBadge } from "../simbadge.js";
 
 const RANGES = ["1h", "24h", "7d", "30d"];
 const METRICS = {
@@ -32,6 +36,10 @@ export function pcView(params) {
   const name = P.get("name");
   if (!RANGES.includes(P.get("range"))) P.set("range", "24h");
   const content = shell("fleet", t("fcCrumb"), `${t("fullView")}: ${esc(name)}`);
+  if (store.fleet?.byName?.[name]?.outside_plan) {   // above the licence's plan: no readings, no history
+    content.innerHTML = `<div class="card ac-sec"><h2>${esc(name)} · ${t("stOutPlan")}</h2><p>${t("outPlanWhy")}</p><p><a class="btn sm" href="#/account">${t("account")} →</a></p></div>`;
+    return;
+  }
   const query = () => P.toString().replace(/\+/g, "%20");
   // Lines shown: from the address, or by default the three main ones plus whatever this PC's problems are about.
   const defaults = () => ["cpu", "ram", "temp", ...(data?.episodes.some((e) => e.code === "disk_almost_full") ? ["disk"] : [])].join(".");
@@ -47,19 +55,20 @@ export function pcView(params) {
       <span class="mini" style="margin-left:14px">${t("pcMetrics")}</span><span id="mets"></span>
     </div>
     <div id="share"></div>
-    <div class="card pcv-chart">
+    <div class="pcv-sx" id="pcSx">
+    <div class="card pcv-chart" data-sx="chart">
       <div class="pcv-sum" id="sum"></div>
       <div class="pcv-plot" id="plot"><div class="chart empty-chart"><span>${t("chartCollecting")}</span></div></div>
       <div class="pcv-tip" id="tip" hidden></div>
       <p class="mini pcv-note">${t("pcNote")}</p>
     </div>
-    <div class="pcv-two">
-      <div class="card"><div class="card-h"><h2>${t("thTitle")} ${help("inherit")}</h2><span class="sub">${t("thSub")}</span></div><div id="thBox" class="th-box"></div></div>
-      <div class="card"><div class="card-h"><h2>${t("rsTitle")}</h2><span class="sub">${t("rsSub")}</span></div><div id="rsBox" class="rs-box"></div></div>
-    </div>
-    <div class="card">
+      <div class="card" data-sx="th"><div class="card-h"><h2>${t("thTitle")} ${help("inherit")}</h2><span class="sub">${t("thSub")}</span></div><div id="thBox" class="th-box"></div></div>
+      <div class="card" data-sx="rs"><div class="card-h"><h2>${t("rsTitle")}</h2><span class="sub">${t("rsSub")}</span>${simBadge("events", { compact: true })}</div><div id="rsBox" class="rs-box"></div></div>
+      <div class="card pr-card" data-sx="pr"><div class="card-h"><h2>${t("procTitle")} ${help("procs")}</h2><span class="sub">${t("procSub")}</span><span class="ro-chip">${t("simulated")}</span></div><div id="prBox"></div></div>
+    <div class="card" data-sx="events">
       <div class="card-h"><h2>${t("pcEvents")}</h2></div>
       <table class="tbl" id="events"></table>
+    </div>
     </div>
   </div>`;
 
@@ -93,6 +102,7 @@ export function pcView(params) {
     if (!m) { el.innerHTML = `<div class="card-h"><h2>${esc(name)}</h2></div><p>${t("pcUnknown")} <a href="#/fleet">${t("fleetCenter")} →</a></p>`; return; }
     el.innerHTML = `<div class="card-h"><h2>${m.name}</h2><span class="pillst ${m.state}">${stateLabel(m.state, m)}</span>
       <span class="mini">${roomName(m.room)}, ${t("seat")} ${m.seat} · ${m.model} · ${m.ram_gb} GB RAM · ${m.disk_kind} · ${t("agent_" + m.agent)}</span>
+      ${m.disk_days ? `<span class="chip dk-fc ${m.disk_days <= 30 ? "st-warn on" : ""}" title="${t("pcDiskFcHow")}">${t("pcDiskFc", { n: m.disk_days, d: num(m.disk_per_day, 1) })}</span>` : ""}
       <div class="right"><a class="chip" href="#/fleet?pc=${m.name}">${t("fleetCenter")}</a><a class="chip" href="#/rooms?room=${m.room}&pc=${m.name}">${t("showOnMap")}</a><a class="chip" href="#/problems?status=all&pc=${m.name}">${t("problems")}</a></div></div>`;
   }
 
@@ -114,6 +124,7 @@ export function pcView(params) {
   function draw() {
     if (!data) return;
     const plot = document.getElementById("plot");
+    if (!plot) return;                                   // the page was left while a redraw was waiting
     if (data.never) {
       plot.innerHTML = `<div class="chart empty-chart"><span>${t("pcNever")} <a href="#/tests">${t("tests")} →</a></span></div>`;
       document.getElementById("sum").innerHTML = ""; document.getElementById("events").innerHTML = "";
@@ -160,26 +171,10 @@ export function pcView(params) {
   load();
   drawThresholds();
   drawRestarts();
+  drawProcesses(document.getElementById("prBox"), name);
 
   // Where each threshold of this PC comes from: the fleet, its room or this PC (closest wins).
-  async function drawThresholds() {
-    const r = await api(`/api/thresholds?pc=${encodeURIComponent(name)}`), el = document.getElementById("thBox");
-    if (!el) return;
-    if (!r.ok) { el.innerHTML = `<p class="pad mini">${t("pcUnknown")}</p>`; return; }
-    const d = r.data, src = (f) => f === "pc" ? t("thFromPc") : f === "room" ? t("thFromRoom", { room: esc(roomName(d.room)) }) : t("thFromFleet");
-    el.innerHTML = `<table class="tbl th-tbl"><tbody>${Object.entries(d.keys).map(([k, x]) => `<tr><td>${t("cf_alerts_" + k)}</td>
-      <td class="num"><b>${x.value}</b> ${t("cu_alerts_" + k)}</td><td><span class="th-src ${x.from}">${src(x.from)}</span>${x.from !== "fleet" ? `<span class="mini"> ${t("thUp", { v: x.up, from: src(x.up_from) })}</span>` : ""}</td>
-      <td class="th-act"><input type="number" data-k="${k}" value="${x.value}" aria-label="${t("thChange")}: ${t("cf_alerts_" + k)}">
-        <button class="btn sm" data-set="${k}">${t("thSetPc")}</button>${x.from === "pc" ? `<button class="btn sm" data-restore="${k}">${t("thRestore")}</button>` : ""}</td></tr>`).join("")}</tbody></table>
-      <p class="mini pad th-msg" id="thMsg">${t("thNote")} <a href="#/central?sec=alerts">${t("thAll")} →</a></p>`;
-    const set = async (k, value) => {
-      const res = await api("/api/thresholds/set", { scope: "pcs", target: name, key: k, value });
-      if (!res.ok) { document.getElementById("thMsg").textContent = t("the_" + res.data.error); return; }
-      drawThresholds();
-    };
-    el.querySelectorAll("[data-set]").forEach((b) => (b.onclick = () => set(b.dataset.set, +el.querySelector(`input[data-k="${b.dataset.set}"]`).value)));
-    el.querySelectorAll("[data-restore]").forEach((b) => (b.onclick = () => set(b.dataset.restore, null)));
-  }
+  function drawThresholds() { drawThresholdCard(document.getElementById("thBox"), "pcs", name); }
 
   async function drawRestarts() {
     const r = await api(`/api/restarts?pc=${encodeURIComponent(name)}`), el = document.getElementById("rsBox");
@@ -188,9 +183,13 @@ export function pcView(params) {
     const d = r.data;
     el.innerHTML = `<div class="rs-kinds">${Object.entries(d.count).map(([k, n]) => `<div class="rs-k ${k} ${n ? "" : "zero"}"><b>${n}</b><span>${t("rs_" + k)}</span></div>`).join("")}</div>
       <ul class="rs-list">${d.rows.slice(0, 8).map((x) => `<li class="${x.kind}"><span class="rs-dot"></span><b>${t("rs_" + x.kind)}</b><span class="mini">${when(x.at)}</span></li>`).join("")}</ul>
-      <p class="mini pad">${d.count.unexpected + d.count.power_button ? t("rsHint") : t("rsCalm")} ${t("rsSim")}</p>`;
+      <p class="mini pad">${d.count.unexpected + d.count.power_button ? t("rsHint") : t("rsCalm")}</p>`;
   }
-  return () => { unsub(); clearTimeout(timer); window.removeEventListener("resize", onResize); };
+  const sx = mountSections(document.getElementById("pcSx"), "pc", pcSections({ name, data: () => data }), { pageTitle: name });
+  setActions(`<span class="mini">${t("sxMoveTitle")}</span>`, [
+    { id: "acMove", label: `${SXI.grip} ${t("sxMovePage")}`, run: () => sx.start(), title: t("sxMoveTitle") },
+  ]);
+  return () => { unsub(); clearTimeout(timer); clearTimeout(onResize.t); window.removeEventListener("resize", onResize); sx.destroy(); };
 }
 
 // ---- the picture

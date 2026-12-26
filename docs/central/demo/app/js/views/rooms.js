@@ -1,4 +1,5 @@
 // Rooms and seats: each room as it stands, PCs in their real places, maintenance windows.
+import { drawThresholdCard } from "../thcard.js";
 import { help } from "../help.js";
 import { roomName, shortText, stateLabel, t } from "../i18n.js";
 import { api, onFleet, startPolling, store } from "../store.js";
@@ -7,13 +8,32 @@ import { replace } from "../nav.js";
 import { contextMenu } from "../ctxmenu.js";
 import { tipHtml } from "./dashboard.js";
 import { fromLocalInput, presets, toLocalInput, when } from "../when.js";
+import { closuresEditor, planEditor, readySentence } from "../lessons.js";
 
 const WRENCH = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14.5 6.5a4 4 0 005 5L13 18a2.1 2.1 0 01-3-3z"/><path d="M14.5 6.5L17 4l3 3-2.5 2.5"/></svg>';
+
+// map layers: the room plan coloured by a reading instead of the state (one hue, darker = more)
+const LAYERS = ["state", "temp", "load", "age"];
+const RAMP = ["rgba(167,139,250,.10)", "rgba(167,139,250,.22)", "rgba(167,139,250,.34)", "rgba(167,139,250,.48)", "rgba(167,139,250,.64)"];
+function layerValue(layer, m) {
+  if (layer === "age") return m.year ? new Date().getFullYear() - m.year : null;
+  if (!m.paired || !m.online || m.outside_plan || m.unreachable) return null;
+  if (layer === "temp") return m.cpu_temp && m.cpu_temp_normal ? m.cpu_temp - m.cpu_temp_normal : null;
+  if (layer === "load") return m.cpu;
+  return null;
+}
+function layerText(layer, v, m) {
+  if (layer === "temp") return m ? t("lyTempV", { d: (v > 0 ? "+" : "") + v, n: m.cpu_temp }) : `${v > 0 ? "+" : ""}${v} °C`;
+  if (layer === "load") return `CPU ${v}%`;
+  if (layer === "age") return t("lyAgeV", { n: v });
+  return "";
+}
 
 export function roomsView(params) {
   const content = shell("rooms", t("rooms"), t("rmTitle"));
   const want = params.get("pc") || "";
   let roomId = params.get("room") || "";
+  let layer = LAYERS.includes(params.get("layer")) ? params.get("layer") : "state";
   let rooms = null, edit = false, pos = null, grabbed = "";
 
   content.innerHTML = `
@@ -24,6 +44,8 @@ export function roomsView(params) {
       <div class="card rm-card">
         <div class="card-h"><h2 id="rmName"></h2><span class="sub" id="rmSub"></span><div class="right" id="mapBtns"></div></div>
         <div id="maintBanner"></div>
+        <div class="rm-layers" id="rmLayers" role="group" aria-label="${t("lyShow")}"><span class="mini">${t("lyShow")}</span>${LAYERS.map((k) =>
+          `<button class="chip ${k === layer ? "on" : ""}" data-layer="${k}" aria-pressed="${k === layer}">${t("ly_" + k)}</button>`).join("")}<span class="ly-legend" id="lyLegend"></span></div>
         <div class="rm-front">${t("rmFront")}</div>
         <div class="rm-map" id="map" role="grid" aria-label="${t("rmMapLabel")}"></div>
         <div class="honey-foot rm-foot"><div class="legend"><span><span class="sw ok"></span>${t("stOk")}</span><span><span class="sw warn"></span>${t("stWarn")}</span><span><span class="sw crit"></span>${t("stCrit")}</span><span><span class="sw grey"></span>${t("stGrey")}</span><span class="lg-m">${WRENCH} ${t("rmMaint")}</span></div>
@@ -31,9 +53,15 @@ export function roomsView(params) {
         <div class="tip rm-tip" id="rmTip" style="display:none"></div>
       </div>
       <div class="side-col">
+        <div class="card rd-card"><div class="card-h"><h2>${t("rdTitle")}</h2><span class="sub" id="rdSub"></span></div>
+          <div class="pad"><p class="rd-big" id="rdLine"></p><details class="lp" id="lpBox"><summary>${t("lpTitle")}</summary><div id="lpEd"></div></details>
+            <details class="lp" id="coBox"><summary>${t("coTitle")} <span class="mini" id="coN"></span></summary><div id="coEd"></div></details></div></div>
         <div class="card"><div class="card-h"><h2>${t("rmNow")}</h2></div><div class="rm-sum" id="sum"></div></div>
         <div class="card" id="maintCard"></div>
+        <div class="card rm-off"><div class="card-h"><h2>${t("rmOffT")} ${help("shelf")}</h2></div><div class="pad" id="rmOff"></div></div>
       </div>
+    </div>
+    <div class="card rm-th"><div class="card-h"><h2 id="rmThT"></h2> ${help("inherit")}<span class="sub">${t("thRoomSub")}</span></div><div id="rmTh" class="th-box"></div>
     </div>
   </div>`;
 
@@ -61,8 +89,8 @@ export function roomsView(params) {
       for (let y = 0; y < r.rows; y++) for (let x = 0; x < r.cols; x++) if (!used.has(x + "," + y)) out.push([x, y]);
       return out;
     };
-    el.innerHTML = `<div class="card shelf"><div class="card-h"><h2>${t("shTitle", { n: list.length })} ${help("shelf")}</h2><span class="sub">${t("shSub")}</span></div>
-      <div class="shelf-list">${list.map((u) => `<div class="shelf-it" data-pc="${u.pc}"><div><b>${u.pc}</b><span class="mini">${esc(u.model)}${u.joined_at ? " · " + t("shJoined", { when: when(u.joined_at) }) : ""}</span>
+    el.innerHTML = `<div class="card shelf"><div class="card-h"><h2>${t("shUnassigned", { n: list.length })} ${help("shelf")}</h2><span class="sub">${t("shSub2")}</span></div>
+      <div class="shelf-list">${list.map((u) => `<div class="shelf-it" data-pc="${u.pc}"><div><b>${u.pc}</b><span class="mini">${esc(u.model)}${u.why === "taken_off" ? " · " + t("shTakenOff", { when: when(u.taken_off_at) }) : u.joined_at ? " · " + t("shJoined", { when: when(u.joined_at) }) : ""}</span>
           <span class="mini">${t("shFrom", { room: esc(roomName(u.room)), seat: u.seat })}</span></div>
         <div class="shelf-act"><button class="btn sm primary" data-place="${u.pc}">${t("shPlaceSeat", { seat: u.seat })}</button>
           <select data-cell="${u.pc}" aria-label="${t("shPick")}"><option value="">${t("shPick")}</option>${free(u.room).map(([x, y]) => `<option value="${x},${y}">${t("shCell", { row: y + 1, col: x + 1 })}</option>`).join("")}</select>
@@ -78,9 +106,65 @@ export function roomsView(params) {
     el.querySelectorAll("[data-cell]").forEach((sel) => (sel.onchange = () => { if (sel.value) place(sel.dataset.cell, sel.value.split(",").map(Number)); }));
   }
 
+  let thRoom = null;
+  // "Ready for lessons" for this room and its lesson times (the admin edits them; a teacher only reads them)
+  let lesData = null, lpRoom = "";
+  async function loadLessons() {
+    const x = await api("/api/lessons");
+    if (x.ok) { lesData = x.data; drawLessons(); }
+  }
+  function drawLessons(force) {
+    const r = room(), row = r && lesData?.rooms.find((x) => x.room === r.id);
+    const line = document.getElementById("rdLine");
+    if (!line) return;
+    if (!row) { line.innerHTML = ""; return; }
+    line.innerHTML = readySentence(row, { name: false, max: 4 });
+    document.getElementById("rdSub").textContent = row.total ? `${row.ready} / ${row.total}` + (row.not_counted ? " · " + t("rdNotCounted", { n: row.not_counted }) : "") : "";
+    const mine = lesData.closures.filter((c) => !c.room || c.room === r.id);
+    document.getElementById("coN").textContent = mine.length ? `· ${mine.length}` : "";
+    closuresEditor(document.getElementById("coEd"), r.id, mine, !store.status?.acting, async (action, body) => {
+      const x = await api("/api/rooms/" + action, body);
+      if (!x.ok) return x.data?.error || "x";
+      lesData = x.data; drawLessons(true);
+      return null;
+    });
+    if (!force && lpRoom === r.id) return;
+    lpRoom = r.id;
+    const ed = document.getElementById("lpEd");
+    if (store.status?.acting) {                   // a teacher sees the times, cannot change them
+      ed.innerHTML = `<p class="mini">${row.plan.lessons.length ? row.plan.lessons.map(([a, z], i) => `${i + 1}. ${a}-${z}`).join(" · ") : t("lpNoLessons")}</p>`;
+      return;
+    }
+    planEditor(ed, r.id, row.plan, async (plan) => {
+      const x = await api("/api/rooms/lessons_save", { room: r.id, plan });
+      if (!x.ok) return x.data?.error || "x";
+      lesData = x.data; drawLessons(true);
+      return null;
+    }, async () => {
+      const x = await api("/api/rooms/lessons_reset", { room: r.id });
+      if (x.ok) { lesData = x.data; drawLessons(true); }
+    });
+  }
+
   function build() {
     const r = room(), f = store.fleet;
     if (!r || !f) return;
+    if (lpRoom !== r.id) { if (lesData) drawLessons(); else loadLessons(); }
+    if (thRoom !== r.id) {                 // this room's thresholds: drawn when the room changes, not on every refresh
+      thRoom = r.id;
+      document.getElementById("rmThT").textContent = t("thRoomT", { room: roomName(r.id) });
+      drawThresholdCard(document.getElementById("rmTh"), "rooms", r.id);
+      const off = document.getElementById("rmOff");
+      off.innerHTML = `<p class="mini">${t("rmOffSub")}</p><div class="pr-row"><select id="rmOffPc" aria-label="${t("rmOffPick")}">${r.pcs.map((n) => `<option>${esc(n)}</option>`).join("")}</select>
+        <button class="btn sm" id="rmOffGo">${t("rmOffGo")}</button></div><p class="mini" id="rmOffMsg"></p>`;
+      document.getElementById("rmOffGo").onclick = async () => {
+        const pc = document.getElementById("rmOffPc").value;
+        const res = await api("/api/rooms/take_off", { pc, room: r.id });
+        if (!res.ok) { document.getElementById("rmOffMsg").textContent = t("sh_" + res.data.error); return; }
+        rooms = res.data; thRoom = null; drawShelf(); build();
+        document.getElementById("shelf").scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+    }
     if (!edit) pos = JSON.parse(JSON.stringify(r.positions));
     document.getElementById("roomTabs").innerHTML = rooms.rooms.map((x) => {
       const ms = x.pcs.map((n) => f.byName[n]).filter(Boolean);
@@ -176,12 +260,26 @@ export function roomsView(params) {
     }
   }
 
+  content.querySelectorAll("[data-layer]").forEach((b) => (b.onclick = () => {
+    layer = b.dataset.layer;
+    content.querySelectorAll("[data-layer]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+    replace(`#/rooms?room=${roomId}${layer === "state" ? "" : "&layer=" + layer}`);
+    paint();
+  }));
+
   // live colours and labels, without rebuilding the map (keeps focus and drag)
   function paint() {
     const f = store.fleet, r = room();
     if (!f || !r) return;
+    const lv = (m) => layerValue(layer, m);
+    const vals = r.pcs.map((n) => f.byName[n]).filter(Boolean).map(lv).filter((v) => v != null);
+    const lo = vals.length ? Math.min(...vals) : 0, hi = vals.length ? Math.max(...vals) : 0;
+    const leg = document.getElementById("lyLegend");
+    if (leg) leg.innerHTML = layer === "state" ? "" : vals.length ? `<span class="mini">${layerText(layer, lo)}</span>${RAMP.map((c) => `<i style="background:${c}"></i>`).join("")}<span class="mini">${layerText(layer, hi)}</span>`
+      : `<span class="mini">${t("lyNoData")}</span>`;
     const label = (m) => {
       if (!m.paired) return t(m.pairing === "rejected" ? "rmRejected" : "waiting");
+      if (m.outside_plan) return t("stOutPlan");
       if (m.unreachable) return t("unreachShort", { dev: m.unreachable });
       if (!m.online) return t("offSinceShort", { at: when(Date.now() / 1000 - m.last_seen_s) });
       if (m.maint) return t("rmMaint");
@@ -196,8 +294,11 @@ export function roomsView(params) {
       const st = m.problem_status || [];
       el.className = `seat st-${m.state}${m.maint ? " maint" : ""}${el.classList.contains("hl") ? " hl" : ""}`;
       el.setAttribute("aria-label", `${pc}, ${t("seat")} ${m.seat}, ${stateLabel(m.state, m)}: ${label(m)}`);
+      const v = layer === "state" ? null : lv(m);
+      el.style.background = layer === "state" || v == null ? "" : RAMP[hi > lo ? Math.min(RAMP.length - 1, Math.floor(((v - lo) / (hi - lo)) * RAMP.length)) : 0];
+      el.classList.toggle("ly-on", layer !== "state");
       el.innerHTML = `<div class="s1"><b>${pc}</b></div>
-        <div class="s2">${esc(label(m))}</div>
+        <div class="s2">${esc(layer === "state" ? label(m) : v == null ? t("lyNone") : layerText(layer, v, m))}</div>
         <div class="s3"><span>${m.tags.includes("teacher-desk") ? `<span class="tdesk">${t("rmTeacher")}</span>` : `${t("seatShort")} ${m.seat}`}</span><span class="ic">${m.maint ? `<span title="${esc(m.maint_name)}">${WRENCH}</span>` : ""}${st.includes("taken") ? `<i title="${t("prTab_taken")}">✓</i>` : ""}${st.includes("snoozed") ? `<i title="${t("prTab_snoozed")}">z</i>` : ""}${m.learning_day ? `<i title="${t("learnShort", { d: m.learning_day })}">L</i>` : ""}</span></div>`;
     }
     const ms = r.pcs.map((n) => f.byName[n]).filter(Boolean);
@@ -208,6 +309,7 @@ export function roomsView(params) {
       line("warn", t("stWarn"), n((m) => m.state === "warn"), `#/fleet?state=warn&from=rooms`) +
       line("ok", t("stOk"), n((m) => m.state === "ok"), `#/fleet?state=ok&from=rooms`) +
       line("grey", t("stOff"), n((m) => m.paired && !m.online && !m.unreachable), `#/fleet?state=grey&from=rooms`) +
+      (n((m) => m.outside_plan) ? line("grey", t("stOutPlan"), n((m) => m.outside_plan), `#/account`) : "") +
       (n((m) => m.unreachable) ? line("grey", t("stNoData"), n((m) => m.unreachable), `#/problems?room=${r.id}`) : "") +
       line("grey", t("stUnpaired"), n((m) => !m.paired), `#/tests`) +
       `<p class="mini rm-sum-note">${t("rmSumNote", { n: n((m) => m.learning_day) })}</p>`;
@@ -324,13 +426,14 @@ export function roomsView(params) {
     };
   }
 
-  let first = true, downSig = "";
+  let first = true, downSig = "", lesTick = 0;
   const unsub = onFleet(() => {
     updateBadges();
     const sig = JSON.stringify(store.fleet?.ops?.down || []);
     if (first && store.fleet) { first = false; downSig = sig; loadRooms(); }
     else if (rooms && sig !== downSig) { downSig = sig; loadRooms(); }     // a switch went down or came back
     else if (rooms) paint();
+    if (rooms && ++lesTick % 3 === 0) loadLessons();
   });
   startPolling();
   return () => unsub();

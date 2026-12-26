@@ -35,9 +35,10 @@ export async function refreshStatus() {
 
 export async function pollOnce() {
   const r = await api("/api/fleet");
-  if (r.status === 403 && r.data.error === "licence_required") {
+  if (r.status === 403 && (r.data.error === "licence_required" || r.data.error === "locked")) {
     stopPolling();
-    if (store.status) store.status.licence.server_live = false;
+    if (store.status && r.data.error === "locked") { store.status.screen = r.data.screen || { ...store.status.screen, locked: true }; store.status.signed_in = false; }
+    else if (store.status) store.status.licence.server_live = false;
     window.dispatchEvent(new Event("pcwc:locked"));   // the router shows the lock or the welcome page
     return null;
   }
@@ -70,6 +71,7 @@ export function startPolling() {
 // The readings before this page opened, so charts are not empty at first.
 export async function loadHistory(points = 120) {
   const r = await api(`/api/history?points=${points}`);
+  if (r.ok) store.tickSeconds = r.data.tick_seconds;
   if (r.ok && store.history.length < 2) store.history = r.data.points;
 }
 
