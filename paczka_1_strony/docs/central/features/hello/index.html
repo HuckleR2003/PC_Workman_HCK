@@ -1,0 +1,236 @@
+<!-- Marcin HCK Firmuga -->
+<!-- HCK_Labs -> PC Workman Central: written by scripts/central_pages.py, edit the words in scripts/central_content/ -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="description" content="Who can open PC Workman Central and how: a password, two-step codes, Windows Hello or a security key, with the WebAuthn standard. Needs https.">
+    <meta name="author" content="Marcin Firmuga">
+    <link rel="canonical" href="https://pcworkman.dev/central/features/hello/">
+    <link rel="alternate" hreflang="en" href="https://pcworkman.dev/central/features/hello/">
+    <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/central/features/hello/index_pl">
+    <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/central/features/hello/">
+    <meta property="og:title" content="Signing in to Central: Password, Codes, Windows Hello, Keys">
+    <meta property="og:description" content="Who can open PC Workman Central and how: a password, two-step codes, Windows Hello or a security key, with the WebAuthn standard. Needs https.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://pcworkman.dev/central/features/hello/">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="pl_PL">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/central/features/hello/01_overview_og_en.jpg">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="article:modified_time" content="2026-12-26T12:00:00+01:00">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+    <meta name="twitter:image" content="https://pcworkman.dev/assets/images/central/features/hello/01_overview_og_en.jpg">
+
+    <title>Signing in to Central: Password, Codes, Windows Hello, Keys</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/blog/series.css">
+    <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
+    <link rel="stylesheet" href="/assets/css/feature.css">
+    <link rel="stylesheet" href="/assets/css/central.css?v=20261226">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "@id": "https://pcworkman.dev/central/features/hello/#article",
+  "headline": "Sign-in with Windows Hello or a security key",
+  "name": "Signing in to Central: Password, Codes, Windows Hello, Keys",
+  "description": "Who can open PC Workman Central and how: a password, two-step codes, Windows Hello or a security key, with the WebAuthn standard. Needs https.",
+  "url": "https://pcworkman.dev/central/features/hello/",
+  "inLanguage": "en",
+  "datePublished": "2026-12-26",
+  "dateModified": "2026-12-26",
+  "image": "https://pcworkman.dev/assets/images/central/features/hello/01_overview_og_en.jpg",
+  "author": {
+    "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga"
+  },
+  "publisher": {
+    "@id": "https://pcworkman.dev/hck-labs/#organization"
+  },
+  "about": {
+    "@id": "https://pcworkman.dev/central/#software"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "PC Workman",
+    "url": "https://pcworkman.dev/"
+  },
+  "abstract": "Sign-in in PC Workman Central decides who can open the program and how: a password, two-step codes, Windows Hello or a security key. Windows Hello uses the WebAuthn standard, where the PC signs a one-time challenge with a key that never leaves it. Browsers allow it only over https on the network, so it comes after the https guide.",
+  "citation": [
+    {
+      "@type": "CreativeWork",
+      "name": "Web Authentication: An API for accessing Public Key Credentials, Level 3",
+      "url": "https://www.w3.org/TR/webauthn-3/",
+      "publisher": {
+        "@type": "Organization",
+        "name": "W3C Recommendation"
+      },
+      "datePublished": "2026-08-25"
+    }
+  ],
+  "keywords": "Windows Hello, WebAuthn, passkey, security key, admin sign-in",
+  "isAccessibleForFree": true,
+  "proficiencyLevel": "Beginner"
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "PC Workman",
+      "item": "https://pcworkman.dev/index_en.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "PC Workman Central",
+      "item": "https://pcworkman.dev/central/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Features",
+      "item": "https://pcworkman.dev/central/features/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "Sign-in with Windows Hello or a security key",
+      "item": "https://pcworkman.dev/central/features/hello/"
+    }
+  ]
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": "https://pcworkman.dev/central/features/hello/#faq",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Can I sign in with Windows Hello?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, once Central runs over https on the school network. In the demo it is simulated."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does Central keep from my Windows Hello?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A public key and a counter. The private key never leaves your PC."
+      }
+    }
+  ]
+}
+    </script>
+</head>
+<body class="page-feature">
+    <!-- HEADER:START (written by scripts/site_header.py, do not edit here) -->
+    <header class="hdr" id="siteHeader" data-p="central">
+        <div class="hdr__bar">
+            <div class="hdr__brand">
+                <span class="hdr__mark" aria-hidden="true"></span>
+                <div class="hdr__names"><div class="hdr__l1"><a href="/index_en.html" aria-label="HCK Labs / PC Workman, home page">HCK<i class="hdr__us"> </i>Labs<span class="hdr__sl">/</span>PC Workman</a></div><a class="hdr__l2" href="/central/"><b>/</b>central</a></div>
+            </div>
+            <a class="hdr__cta" href="/central/demo/app/?lang=en"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.2c0-1 1-1.6 1.9-1.1l12 7.1c.9.5.9 1.8 0 2.3l-12 7.1c-.8.5-1.9-.1-1.9-1.1z"/></svg><span><strong>Try the demo</strong><small>in your browser</small></span></a>
+            <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="hdrMenu" aria-label="Open the menu" data-open="Open the menu" data-close="Close the menu"><span></span></button>
+            <div class="hdr__menu" id="hdrMenu">
+                <nav class="hdr__nav" aria-label="Primary navigation"><div class="hdr__pair"><a href="/features/">Features</a><a href="/roadmap/">Roadmap</a></div><div class="hdr__pair"><a href="/blog/" data-b="blog">Articles</a><a href="/guides/" data-b="guides">Guides</a></div><div class="hdr__pair"><a href="/SECURITY_report.html">Security</a><a href="/privacy_en.html">Privacy</a></div><div class="hdr__pair"><a href="/blog/profile.html" data-b="me"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="19" height="19" alt="">About me</a><a href="/hck-labs/" data-b="hck">HCK Labs</a></div><div class="hdr__pair is-extra"><a href="/alternatives/" data-b="alternatives">Compare</a><a href="/trust/" data-b="trust">Trust</a></div></nav>
+                <nav class="hdr__apps" aria-label="HCK Labs projects"><a class="hdr__app" href="/index_en.html"><svg class="i-bar" viewBox="0 0 24 24" aria-hidden="true"><rect class="b1" x="2.5" y="10" width="5" height="11.5" rx="1.6"/><rect class="b2" x="9.5" y="5.5" width="5" height="16" rx="1.6"/><rect class="b3" x="16.5" y="2.5" width="5" height="19" rx="1.6"/></svg><span><strong>PC Workman</strong><small>Free Windows monitor</small></span></a><a class="hdr__app" href="/central/" aria-current="true"><svg class="i-room" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="1" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="13.6" width="6.2" height="6.4" rx="1.6"/></svg><span><strong>Central</strong><small>For offices, in the works</small></span></a><a class="hdr__app" href="/hck-labs/scaling-laws/"><svg class="i-law" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5C11 20 16.5 14.5 20.6 4.4"/><circle cx="2.8" cy="20.4" r="2"/><circle cx="13" cy="15.9" r="2"/><circle cx="20.8" cy="4" r="2.5"/></svg><span><strong>Scaling Laws</strong><small>AI lab tycoon game</small></span></a></nav>
+                <div class="hdr__lang" role="group" aria-label="Language"><a href="/central/features/hello/index_pl.html" data-lang="pl" lang="pl" hreflang="pl">PL</a><a href="/central/features/hello/" data-lang="en" lang="en" hreflang="en" class="active" aria-current="true">EN</a></div>
+            </div>
+        </div>
+        <nav class="hdr__ctx" aria-label="In this section"><div><a href="/central/">Overview</a><a href="/central/demo/">Demo</a><a href="/central/features/">Features</a><a href="/central/security/">Security</a><a href="/central/history/">History</a><a href="/central/plan/">The plan</a><a href="/guides/monitor-school-office-pcs-without-spying/">Monitoring without spying</a></div></nav>
+    </header>
+    <!-- HEADER:END -->
+    <section class="hero">
+        <span class="day-badge">Feature &middot; Central Preview</span>
+        <h1>Sign-in with Windows Hello or a security key</h1>
+        <p class="tagline">Windows Hello and security keys use WebAuthn: the PC signs a one-time challenge with a key that never leaves it.</p>
+    </section>
+
+    <main class="article">
+        <div class="ct-sum" id="summary"><b class="ct-sum__t">In short</b><p>Sign-in in PC Workman Central decides who can open the program and how: a password, two-step codes, Windows Hello or a security key. Windows Hello uses the WebAuthn standard, where the PC signs a one-time challenge with a key that never leaves it. Browsers allow it only over https on the network, so it comes after the https guide.</p></div>
+
+        <div class="ct-meta"><span><b>Updated</b> 2026-12-26</span></div>
+
+        <div class="toc"><b>On this page</b><ol><li><a href="#what">What it does</a></li><li><a href="#how">How it works</a></li><li><a href="#technical">Technical details</a></li><li><a href="#security">Security measures</a></li><li><a href="#why">Why this matters</a></li><li><a href="#limits">Limits, said plainly</a></li><li><a href="#tests">Tests that cover it</a></li><li><a href="#guide">Guide</a></li><li><a href="#faq">FAQ</a></li></ol></div>
+
+        <div class="ct-status"><span class="ct-badge ct-badge--sim_real">Simulated here, real path tested</span><div><p><b>Built and tested on simulated fleets. The real-hardware path is written and covered by tests. Waiting for first tests on real PCs in classrooms..</b><p>Works for real: after https is on.</p><p class="ct-status__all">Central as a whole: built and tested on simulated fleets. The real-hardware path is written and covered by tests. Waiting for first tests on real PCs in classrooms.</p></div><a href="/central/features/#status">What the statuses mean</a></div>
+<section class="ct-facts" id="key-facts" aria-labelledby="key-facts-h"><h2 id="key-facts-h">Key facts</h2><dl><div><dt>Status</dt><dd><span class="ct-badge ct-badge--sim_real">Simulated here, real path tested</span></dd></div><div><dt>Tests that cover it</dt><dd><a href="#tests">8</a> in 1 test files</dd></div><div><dt>In the demo</dt><dd><a href="#demo">yes, this exact view</a></dd></div><div><dt>Guide</dt><dd><a href="#guide">4 steps</a></dd></div><div><dt>Code</dt><dd>the real-hardware code (not in the Preview package)</dd></div></dl></section>
+<figure class="ct-ann"><div class="ct-ann__img"><img src="/assets/images/central/features/hello/01_overview_en.webp" alt="Who can open Central and how: password, two-step codes, Windows Hello or a security key." width="1600" height="1000" fetchpriority="high"><span class="ct-pin" style="left:19.2%;top:17.5%" aria-hidden="true">1</span><span class="ct-pin" style="left:51.2%;top:48.3%" aria-hidden="true">2</span><span class="ct-pin" style="left:18.1%;top:57.1%" aria-hidden="true">3</span><span class="ct-pin" style="left:18.1%;top:80.1%" aria-hidden="true">4</span></div><figcaption>Who can open Central and how: password, two-step codes, Windows Hello or a security key. <a href="/central/demo/app/?lang=en#/account">Open this view in the demo</a></figcaption><ol class="ct-legend" aria-label="Numbers on the screenshot"><li><b class="ct-pin">1</b><span>Local administrator password.</span></li><li><b class="ct-pin">2</b><span>Windows Hello and security keys: simulation badge and guide.</span></li><li><b class="ct-pin">3</b><span>Screen lock after inactivity, and the wall display.</span></li><li><b class="ct-pin">4</b><span>Two-step sign-in with an authenticator app.</span></li></ol></figure>
+<h2 id="what">What it does</h2>
+<ul><li><b>Password and two-step codes</b> from an authenticator app.</li><li><b>Windows Hello or a security key</b> with WebAuthn.</li><li><b>Checked on every sign-in:</b> origin, a one-time challenge, presence and the signature counter.</li></ul>
+<div id="demo"><div class="ct-try"><a class="btn" href="/central/demo/app/?lang=en#/account">Try it in the demo</a><span>Opens the demo at exactly this view. It runs in your browser on simulated PCs: nothing to install, nothing is sent. <a href="/central/demo/">About the demo</a></span></div></div>
+<h2 id="how">How it works</h2>
+<p>Registration and sign-in follow WebAuthn: Central sends a one-time challenge, the PC or the key signs it with its private key, and Central checks the signature with the stored public key, together with the origin, the challenge, presence and verification, and the signature counter. The authenticator's data is read as CBOR, the format WebAuthn uses.</p>
+<h3 id="more-views">More views</h3>
+<div class="ct-shots"><figure class="ct-ann"><div class="ct-ann__img"><img src="/assets/images/central/features/hello/02_guide_en.webp" alt="Sign-in and account: The Windows Hello guide." width="1600" height="1000" loading="lazy" decoding="async"></div><figcaption>The Windows Hello guide. <a href="/central/demo/app/?lang=en#/guides?g=hello">Open this view in the demo</a></figcaption></figure></div>
+<h2 id="technical">Technical details</h2>
+<h3 id="step-by-step">Step by step</h3>
+<ol class="ct-steps"><li>Turn on https first.</li><li>Register Windows Hello or a security key in your account.</li><li>Next time, sign in by confirming on the PC or the key.</li></ol>
+<h3 id="stored">What is stored, and where</h3>
+<ul><li>The public key of each registered authenticator and its signature counter, on the Central PC. The private key stays in the PC or the key.</li></ul>
+<h3 id="leaves">What leaves the machine</h3>
+<ul><li>Fleet data stays on the school network. Central's only line to the outside is the monthly licence check, sent only with the admin's consent.</li></ul>
+<h2 id="security">Security measures</h2>
+<ul><li>The origin is checked, and a challenge is used once and is valid for 120 seconds.</li><li>User presence and verification are checked, and so is the signature counter.</li><li>RSA keys under 2048 bits are refused.</li></ul>
+<h2 id="why">Why this matters</h2>
+<p>WebAuthn Level 3 became a W3C Recommendation on 25 August 2026. A credential is scoped to one site and its origins, so a fake sign-in page on another address cannot use it.</p>
+<h3 id="sources">Sources</h3>
+<ol class="ct-sources"><li><a href="https://www.w3.org/TR/webauthn-3/" rel="noopener">Web Authentication: An API for accessing Public Key Credentials, Level 3</a>, W3C Recommendation, 2026.</li></ol>
+<h2 id="limits">Limits, said plainly</h2>
+<ul><li>Needs https first; browsers do not allow it over plain http on the network.</li><li>In the demo this is simulated. The real code is written and covered by tests with fakes and recorded data; it has not run on real classroom PCs yet.</li></ul>
+<h2 id="tests">Tests that cover it</h2>
+<p>From the test suite of PC Workman Central, run on simulated fleets. <b>8 tests in total.</b></p>
+<div class="ft-table-wrap"><table class="ct-tests"><thead><tr><th>Test file</th><th>What they check</th><th>Tests</th></tr></thead><tbody><tr><td>Tests of the real-hardware code</td><td><code>test_register_and_sign_in_es256</code>, <code>test_register_and_sign_in_rs256</code>, <code>test_refusals</code>, <code>test_a_challenge_works_once_and_expires</code>, <code>test_registration_needs_the_person_verified_and_this_site</code>, <code>test_another_users_key_does_not_sign_in</code></td><td>8</td></tr></tbody></table></div>
+<h2 id="guide">Guide</h2>
+<ol class="ct-steps"><li>https first</li><li>Register this PC</li><li>Test the sign-in</li><li>Keep the password</li></ol>
+<p class="ct-guide-note">Coming to Central: <b>Start this guide in the app</b>, so the same steps open on your own screen.</p>
+<p class="ct-cite" id="cite"><b>Cite this page:</b> Marcin Firmuga, &ldquo;Signing in to Central: Password, Codes, Windows Hello, Keys&rdquo;, HCK Labs, <a href="https://pcworkman.dev/central/features/hello/">https://pcworkman.dev/central/features/hello/</a>, updated 2026-12-26.</p>
+
+        <h2 id="faq">Questions</h2>
+<div class="ft-faq"><details open><summary>Can I sign in with Windows Hello?</summary><p>Yes, once Central runs over https on the school network. In the demo it is simulated.</p></details><details><summary>What does Central keep from my Windows Hello?</summary><p>A public key and a counter. The private key never leaves your PC.</p></details></div>
+
+        <nav class="guide-related" aria-label="Keep reading"><h2>Related</h2><ul><li><a href="/central/features/">All features of PC Workman Central</a></li><li><a href="/central/security/">Central security</a></li></ul></nav>
+
+        <div class="author-card">
+            <a class="avatar-link" href="/blog/profile.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="/blog/profile.html">Marcin Firmuga</a></h4>
+                <div class="role">Developer of PC Workman &middot; HCK_Labs</div>
+                <p>I build PC Workman and PC Workman Central on my own, in public, under my full name. Central grew out of PC Workman: what one PC learned about itself, a whole room can now learn together.</p>
+                <div class="author-links">
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://orcid.org/0009-0005-4138-587X" target="_blank" rel="me noopener">ORCID</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                </div>
+            </div>
+        </div>
+
+        <p class="ft-since"><b>Preview</b> &middot; page updated 2026-12-26 &middot; Windows 10 and 11</p>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="/central/">Central</a> &middot; <a href="/central/demo/">Demo</a> &middot; <a href="/central/security/">Security</a> &middot; <a href="/central/history/">History</a> &middot; <a href="/index_en.html">PC Workman</a> &middot; <a href="/download/">Download</a></p>
+    </footer>
+
+    <script src="/assets/js/site-header.js?v=20261212" defer></script>
+</body>
+</html>
