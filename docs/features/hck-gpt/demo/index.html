@@ -1,0 +1,249 @@
+<!-- Marcin HCK Firmuga -->
+<!-- HCK_Labs -> PC_Workman features page: hck-gpt demo (en). The app itself: scripts/build_hckgpt_demo.py -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="description" content="Ask hck_GPT, the assistant of PC Workman, about a simulated PC right in your browser: the real code from the public repository, nothing to install.">
+    <meta name="author" content="Marcin Firmuga">
+    <link rel="canonical" href="https://pcworkman.dev/features/hck-gpt/demo/">
+    <link rel="alternate" hreflang="en" href="https://pcworkman.dev/features/hck-gpt/demo/">
+    <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/features/hck-gpt/demo/index_pl">
+    <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/features/hck-gpt/demo/">
+    <meta property="og:title" content="Try hck_GPT in Your Browser: the Offline PC Assistant, Live">
+    <meta property="og:description" content="Ask hck_GPT, the assistant of PC Workman, about a simulated PC right in your browser: the real code from the public repository, nothing to install.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://pcworkman.dev/features/hck-gpt/demo/">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="pl_PL">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/features/hck-gpt/hck-gpt-en-1095.webp">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="article:published_time" content="2026-12-25T12:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-25T12:00:00+01:00">
+    <meta property="article:author" content="Marcin Firmuga">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+    <meta name="twitter:image" content="https://pcworkman.dev/assets/images/features/hck-gpt/hck-gpt-en-1095.webp">
+
+    <title>Try hck_GPT in Your Browser: the Offline PC Assistant, Live</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/blog/series.css">
+    <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
+    <link rel="stylesheet" href="/assets/css/feature.css?v=20261212">
+    <link rel="stylesheet" href="/assets/css/hckgpt-demo.css?v=20261225">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": "https://pcworkman.dev/features/hck-gpt/demo/#page",
+  "name": "Try hck_GPT in Your Browser: the Offline PC Assistant, Live",
+  "headline": "Ask hck_GPT about a PC, right here",
+  "description": "Ask hck_GPT, the assistant of PC Workman, about a simulated PC right in your browser: the real code from the public repository, nothing to install.",
+  "url": "https://pcworkman.dev/features/hck-gpt/demo/",
+  "inLanguage": "en",
+  "datePublished": "2026-12-25",
+  "dateModified": "2026-12-25",
+  "image": "https://pcworkman.dev/assets/images/features/hck-gpt/hck-gpt-en-1095.webp",
+  "author": {
+    "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga"
+  },
+  "publisher": {
+    "@id": "https://pcworkman.dev/hck-labs/#organization"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "PC Workman",
+    "url": "https://pcworkman.dev/"
+  },
+  "abstract": "This page runs the real hck_GPT code from PC Workman's public repository in your browser, with Pyodide. It answers about a simulated PC with fixed readings, the same for every visitor. In the app, hck_GPT reads your own PC the same way. What you type here stays in the browser tab.",
+  "mainEntity": {
+    "@type": "Question",
+    "name": "Why did my PC turn off?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The last sudden shutdown: 2026-12-24, 21:15.\n  Most likely: It went out under load: usually the power.\n  · Windows recorded no blue screen\n  · The last minutes: CPU 45%, graphics 91%, RAM 67%, CPU 72°C, GPU 81°C\n  What to do: Plug the PC straight into the wall. If it only happens in games, the power supply may not keep up.\n  In 30 days: 2, in 60 days: 2.\n  Show them all and what had changed\nI wrote a full guide on this, free and with no signup:\nGuide: PC restarts while gaming (Kernel-Power 41)"
+    }
+  }
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "PC Workman",
+      "item": "https://pcworkman.dev/index_en.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Features",
+      "item": "https://pcworkman.dev/features/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "hck_GPT",
+      "item": "https://pcworkman.dev/features/hck-gpt/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "Demo",
+      "item": "https://pcworkman.dev/features/hck-gpt/demo/"
+    }
+  ]
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": "https://pcworkman.dev/features/hck-gpt/demo/#faq",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is this the real hck_GPT?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. It is the same Python code as in PC Workman, from the public repository, running in your browser with Pyodide. Only the PC it talks about is simulated."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the demo read my computer?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. A browser tab cannot read Windows. The PC in the demo is made up: fixed readings, two sudden shutdowns and two weeks of history, the same for every visitor."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is what I type sent anywhere?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The page allows connections only to pcworkman.dev, the demo makes none of its own, and the conversation is forgotten when you close the tab."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How big is the download?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "About 15.6 MB on the first visit, then from the browser's cache. Python itself is 13.4 MB and is shared with the PC Workman Central demo."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does hck_GPT not understand some questions?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It understands 335 kinds of questions through rules and a small classifier, without a cloud model. A phrasing it has not learned yet gets an honest answer that it does not follow, with a suggestion. The demo does not hide that."
+      }
+    }
+  ]
+}
+    </script>
+</head>
+<body class="page-feature">
+    <!-- HEADER:START (written by scripts/site_header.py, do not edit here) -->
+    <header class="hdr" id="siteHeader" data-p="pcw">
+        <div class="hdr__bar">
+            <div class="hdr__brand">
+                <span class="hdr__mark" aria-hidden="true"></span>
+                <div class="hdr__names"><div class="hdr__l1"><a href="/index_en.html" aria-label="HCK Labs / PC Workman, home page">HCK<i class="hdr__us"> </i>Labs<span class="hdr__sl">/</span>PC Workman</a></div><a class="hdr__l2" href="/features/"><b>/</b>features</a></div>
+            </div>
+            <a class="hdr__cta" href="/download/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M12 3v11m-4.6-4.4L12 14.2l4.6-4.6"/><path d="M4 20.2h16"/></svg><span><strong>Download</strong><small>free, no account</small></span></a>
+            <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="hdrMenu" aria-label="Open the menu" data-open="Open the menu" data-close="Close the menu"><span></span></button>
+            <div class="hdr__menu" id="hdrMenu">
+                <nav class="hdr__nav" aria-label="Primary navigation"><div class="hdr__pair"><a href="/features/" aria-current="page">Features</a><a href="/roadmap/">Roadmap</a></div><div class="hdr__pair"><a href="/blog/" data-b="blog">Articles</a><a href="/guides/" data-b="guides">Guides</a></div><div class="hdr__pair"><a href="/SECURITY_report.html">Security</a><a href="/privacy_en.html">Privacy</a></div><div class="hdr__pair"><a href="/blog/profile.html" data-b="me"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="19" height="19" alt="">About me</a><a href="/hck-labs/" data-b="hck">HCK Labs</a></div><div class="hdr__pair is-extra"><a href="/alternatives/" data-b="alternatives">Compare</a><a href="/trust/" data-b="trust">Trust</a></div></nav>
+                <nav class="hdr__apps" aria-label="HCK Labs projects"><a class="hdr__app" href="/index_en.html" aria-current="true"><svg class="i-bar" viewBox="0 0 24 24" aria-hidden="true"><rect class="b1" x="2.5" y="10" width="5" height="11.5" rx="1.6"/><rect class="b2" x="9.5" y="5.5" width="5" height="16" rx="1.6"/><rect class="b3" x="16.5" y="2.5" width="5" height="19" rx="1.6"/></svg><span><strong>PC Workman</strong><small>Free Windows monitor</small></span></a><a class="hdr__app" href="/central/"><svg class="i-room" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="1" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="13.6" width="6.2" height="6.4" rx="1.6"/></svg><span><strong>Central</strong><small>For offices, in the works</small></span></a><a class="hdr__app" href="/hck-labs/scaling-laws/"><svg class="i-law" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5C11 20 16.5 14.5 20.6 4.4"/><circle cx="2.8" cy="20.4" r="2"/><circle cx="13" cy="15.9" r="2"/><circle cx="20.8" cy="4" r="2.5"/></svg><span><strong>Scaling Laws</strong><small>AI lab tycoon game</small></span></a></nav>
+                <div class="hdr__lang" role="group" aria-label="Language"><a href="/features/hck-gpt/index_pl.html" data-lang="pl" lang="pl" hreflang="pl">PL</a><a href="/features/hck-gpt/" data-lang="en" lang="en" hreflang="en" class="active" aria-current="true">EN</a></div>
+            </div>
+        </div>
+        <nav class="hdr__ctx" aria-label="In this section"><div><a href="/features/pc-workman-2-0/">New in 2.0.0</a><a href="/features/can-i-run-it/">Can I run it</a><a href="/features/hck-gpt/">hck_GPT</a><a href="/features/overlay/">In-game overlay</a><a href="/features/learning/">Learning centre</a><a href="/features/startup-manager/">Startup manager</a><a href="/features/services-manager/">Services</a><a href="/features/turbo/">TURBO</a><a href="/features/health-report/">Health report</a><a href="/features/fan-dashboard/">Fan dashboard</a><a href="/alternatives/">Compare with others</a></div></nav>
+    </header>
+    <!-- HEADER:END -->
+
+    <section class="hero">
+        <span class="day-badge">Demo &middot; Simulated PC</span>
+        <h1>Ask hck_GPT about a PC, right here</h1>
+        <p class="tagline">The real hck_GPT from PC Workman, running in your browser on a made-up PC: a sudden shutdown yesterday evening, a graphics card running warmer in games, a new program in startup. Ask it what you would ask about yours.</p>
+        <p class="ft-get"><a href="/features/hck-gpt/demo/app/?lang=en">Start the demo</a><span>in your browser, nothing to install</span></p>
+    </section>
+
+    <main class="article">
+        <div class="ans-quick" id="summary"><b>In short</b><p>This page runs the real hck_GPT code from PC Workman&#x27;s public repository in your browser, with Pyodide. It answers about a simulated PC with fixed readings, the same for every visitor. In the app, hck_GPT reads your own PC the same way. What you type here stays in the browser tab.</p></div>
+
+        <div class="toc"><b>On this page</b><ol><li><a href="#example">One question and its exact answer</a></li><li><a href="#try">What to ask</a></li><li><a href="#how">How it works</a></li><li><a href="#limits">What the demo is not</a></li><li><a href="#faq">Questions</a></li></ol></div>
+
+        <h2 id="example">One question and its exact answer</h2>
+        <p>This works without starting anything: it is copied from the demo, word for word.</p>
+        <div class="gd-chat">
+            <p class="gd-q"><span class="gd-who">You</span>Why did my PC turn off?</p>
+            <pre class="gd-a"><span class="gd-who">hck_GPT &middot; demo PC</span>The last sudden shutdown: 2026-12-24, 21:15.
+  Most likely: It went out under load: usually the power.
+  · Windows recorded no blue screen
+  · The last minutes: CPU 45%, graphics 91%, RAM 67%, CPU 72°C, GPU 81°C
+  What to do: Plug the PC straight into the wall. If it only happens in games, the power supply may not keep up.
+  In 30 days: 2, in 60 days: 2.
+  <span class="act">Show them all and what had changed</span>
+I wrote a full guide on this, free and with no signup:
+<a href="https://pcworkman.dev/guides/pc-restarts-while-gaming-kernel-power-41/">Guide: PC restarts while gaming (Kernel-Power 41)</a></pre>
+        </div>
+        <p class="gd-cap">Copied from the demo on 25 December 2026, unchanged. In the demo the shutdown is always yesterday evening, so the date is the day before you open it. The grey button is one of the app&#x27;s buttons: in the demo it does nothing.</p>
+
+        <div class="gd-start"><a class="btn" href="/features/hck-gpt/demo/app/?lang=en">Start the demo</a><small>About 15.6 MB on the first visit: Python itself is 13.4 MB and is shared with the Central demo, so if you opened that one, only hck_GPT&#x27;s 2.2 MB is new. It starts in a few seconds on a computer and works on a phone too.</small></div>
+
+        <h2 id="try">What to ask</h2>
+        <p>Each question opens the demo and asks it for you.</p>
+        <ul class="gd-try"><li><a href="/features/hck-gpt/demo/app/?lang=en&amp;q=Why%20did%20my%20PC%20turn%20off%3F">Why did my PC turn off?</a></li><li><a href="/features/hck-gpt/demo/app/?lang=en&amp;q=What%20changed%20since%20yesterday%3F">What changed since yesterday?</a></li><li><a href="/features/hck-gpt/demo/app/?lang=en&amp;q=What%20is%20using%20my%20RAM%3F">What is using my RAM?</a></li><li><a href="/features/hck-gpt/demo/app/?lang=en&amp;q=Is%20my%20PC%20ok%3F">Is my PC ok?</a></li><li><a href="/features/hck-gpt/demo/app/?lang=en&amp;q=What%20starts%20with%20Windows%3F">What starts with Windows?</a></li><li><a href="/features/hck-gpt/demo/app/?lang=en&amp;q=Is%20Fast%20Startup%20on%3F">Is Fast Startup on?</a></li><li><a href="/features/hck-gpt/demo/app/?lang=en&amp;q=Is%20my%20disk%20healthy%3F">Is my disk healthy?</a></li><li><a href="/features/hck-gpt/demo/app/?lang=en&amp;q=What%20is%20svchost.exe%3F">What is svchost.exe?</a></li></ul>
+        <p>Then type your own question. hck_GPT understands 335 kinds of questions; a phrasing it does not know gets an honest &quot;I don&#x27;t follow&quot; and a suggestion, the same as in the app.</p>
+
+        <h2 id="how">How it works</h2>
+        <ul><li><b>The real code, not a recording.</b> hck_GPT and the parts of PC Workman it imports are zipped unchanged from the <a href="https://github.com/HuckleR2003/PC_Workman_HCK">public repository</a> (commit d3511f8). The licence notice lists exactly what is inside: <a href="/features/hck-gpt/demo/app/NOTICE.txt">NOTICE.txt</a>.</li><li><b>A simulated PC.</b> One small file stands in for what the app reads from Windows: processor and memory readings, the event log with two sudden shutdowns, the startup list in the registry and two weeks of history. hck_GPT's own logic is not touched, so the answers are worked out the way the app works them out.</li><li><b>Pyodide</b> is CPython compiled for the web. It runs in a background worker, so the page does not freeze while hck_GPT thinks.</li><li><b>Nothing leaves the tab.</b> The page allows connections only to pcworkman.dev and the demo makes none of its own. Close the tab and the conversation is gone.</li></ul>
+
+        <h2 id="limits">What the demo is not</h2>
+        <ul><li>It does not read your computer. Every number in it is invented and the same for everyone.</li><li>Buttons that change a PC, such as switching off a startup entry, are shown but do nothing. In the app they open a card with what will change, and every change has UNDO.</li><li>It does not remember you: there is no history between visits.</li><li>About the app itself: PC Workman has anonymous telemetry, on by default, described in the <a href="/privacy_en.html">privacy policy</a>. The demo page sends nothing.</li></ul>
+
+        <h2 id="faq">Questions</h2>
+        <div class="ft-faq"><details open><summary>Is this the real hck_GPT?</summary><p>Yes. It is the same Python code as in PC Workman, from the public repository, running in your browser with Pyodide. Only the PC it talks about is simulated.</p></details><details><summary>Does the demo read my computer?</summary><p>No. A browser tab cannot read Windows. The PC in the demo is made up: fixed readings, two sudden shutdowns and two weeks of history, the same for every visitor.</p></details><details><summary>Is what I type sent anywhere?</summary><p>No. The page allows connections only to pcworkman.dev, the demo makes none of its own, and the conversation is forgotten when you close the tab.</p></details><details><summary>How big is the download?</summary><p>About 15.6 MB on the first visit, then from the browser&#x27;s cache. Python itself is 13.4 MB and is shared with the PC Workman Central demo.</p></details><details><summary>Why does hck_GPT not understand some questions?</summary><p>It understands 335 kinds of questions through rules and a small classifier, without a cloud model. A phrasing it has not learned yet gets an honest answer that it does not follow, with a suggestion. The demo does not hide that.</p></details></div>
+
+        <div class="ft-open"><a class="btn" href="/features/hck-gpt/demo/app/?lang=en">Start the demo</a> <a class="btn" href="/download/">Download PC Workman</a></div>
+
+        <nav class="guide-related" aria-label="Keep reading"><h2>Related</h2><ul><li><a href="/features/hck-gpt/">hck_GPT: the full feature page</a></li><li><a href="/features/hck-gpt/questions/">48 questions hck_GPT answers</a></li><li><a href="/central/demo/">The PC Workman Central demo</a></li><li><a href="/download/">Download PC Workman</a></li></ul></nav>
+
+        <div class="author-card">
+            <a class="avatar-link" href="/blog/profile.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="/blog/profile.html">Marcin Firmuga</a></h4>
+                <div class="role">Developer of PC Workman &middot; HCK_Labs</div>
+                <p>Building PC Workman in public since 2025. Someone on Bluesky asked to see hck_GPT answer instead of reading about it, so here it is.</p>
+                <div class="author-links">
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                </div>
+            </div>
+        </div>
+
+        <p class="ft-since"><b>Demo</b> &middot; page updated 2026-12-25 &middot; the app runs on Windows 10 and 11</p>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="/features/">Features</a> &middot; <a href="/features/hck-gpt/">hck_GPT</a> &middot; <a href="/index_en.html">PC Workman</a> &middot; <a href="/download/">Download</a></p>
+    </footer>
+
+    <script src="/assets/js/site-header.js?v=20261212" defer></script>
+</body>
+</html>
