@@ -1,0 +1,17 @@
+/* The hck_GPT demo page: one question with its exact answer, drawn like the demo draws it. After feature.css. */
+.gd-chat { margin: 1.2rem 0 .6rem; padding: 1rem; border: 1px solid #262626; border-radius: 12px; background: #141414; }
+.gd-q { margin: 0 0 .7rem auto; max-width: 80%; width: fit-content; padding: .5rem .8rem; border-radius: 10px; background: #1f3a55; color: #ececec; }
+.gd-a { margin: 0; padding: .7rem .9rem; border: 1px solid #262626; border-radius: 10px; background: #1b1b1b; color: #e6e6e6;
+        font: .86rem/1.55 "JetBrains Mono", ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.gd-a a { color: #3ea6ff; font-family: Inter, "Segoe UI", system-ui, sans-serif; }
+.gd-a .act { display: inline-block; padding: 0 .4rem; border: 1px dashed #4a4a4a; border-radius: 6px; color: #c9c9c9; background: #202020; }
+.gd-who { display: block; margin-bottom: .35rem; color: #9a9a9a; font-size: .78rem; font-family: Inter, "Segoe UI", system-ui, sans-serif; }
+.gd-cap { color: #9a9a9a; font-size: .85rem; margin: 0 0 1.4rem; }
+.gd-start { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin: 1.4rem 0; }
+.gd-start small { color: #9a9a9a; max-width: 560px; }
+.gd-try { columns: 2 260px; padding-left: 1.1rem; }
+.gd-try li { break-inside: avoid; margin-bottom: .35rem; }
+.gd-tag { display: inline-block; margin-left: .4rem; padding: 0 .45rem; border-radius: 6px; background: #2e2410; color: #f6d48a; font-size: .75rem; vertical-align: middle; }
+.article .ans-quick { margin: 1.2rem 0 1.6rem; padding: 1.05rem 1.2rem; border: 1px solid rgba(167, 139, 250, .32); border-left: 4px solid #a78bfa;
+                      border-radius: 12px; background: linear-gradient(120deg, rgba(167, 139, 250, .12), rgba(244, 63, 94, .05)); line-height: 1.7; }
+.article .ans-quick p { margin: .3rem 0 0; }

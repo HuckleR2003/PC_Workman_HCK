@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="hck_GPT, the offline assistant of PC Workman, answering in your browser about a simulated PC.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="canonical" href="https://pcworkman.dev/features/hck-gpt/demo/">
+<title>hck_GPT demo · PC Workman</title>
+<link rel="stylesheet" href="demo.css?v=d659fd5af9">
+<script src="demo.js?v=d659fd5af9" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="/features/hck-gpt/demo/" data-href-pl="/features/hck-gpt/demo/index_pl.html" data-t="back">&larr; Back to the demo page</a>
+  <b class="brand">hck_GPT <span data-t="demo">demo</span></b>
+  <span class="langs"><a href="?lang=en" data-lang="en">EN</a><a href="?lang=pl" data-lang="pl">PL</a></span>
+</header>
+
+<p class="banner" data-t="banner">Demo PC: every reading here is made up and the same for everyone. In PC Workman, hck_GPT reads your own PC. What you type stays in this tab.</p>
+
+<div class="wrap">
+  <main class="chat" aria-live="polite">
+    <div class="log" id="log"></div>
+    <div class="chips" id="chips" aria-label="Example questions"></div>
+    <form class="ask" id="ask" action="#" autocomplete="off">
+      <input id="q" maxlength="300" placeholder="Ask about the demo PC…" aria-label="Your question" disabled>
+      <button type="submit" disabled data-t="send">Send</button>
+    </form>
+  </main>
+
+  <aside class="pc" id="pc">
+    <details open>
+      <summary data-t="pcTitle">The demo PC</summary>
+      <dl id="pcRows"></dl>
+      <h3 data-t="lately">Lately</h3>
+      <ul id="pcEvents"></ul>
+      <h3 data-t="startup">Starts with Windows</h3>
+      <p id="pcStartup" class="small"></p>
+    </details>
+    <p class="small muted" data-t="how">The real hck_GPT code from the public repository (commit d3511f8), running in your browser with Pyodide. Buttons that change a PC work only in the app.</p>
+  </aside>
+</div>
+
+<div id="load" role="status" aria-live="polite">
+  <h1>hck_GPT &middot; Demo</h1>
+  <span data-line>Loading</span>
+  <i class="bar" aria-hidden="true"></i>
+  <div class="acts" data-acts hidden><button type="button" data-retry>Try again</button> <a data-back href="/features/hck-gpt/demo/">Back</a></div>
+</div>
+</body>
+</html>
