@@ -2272,6 +2272,8 @@ body.viewer .sidebar .setup-label { display: none; }
   .kpis6 > :first-child { grid-column: span 2; }
   .act-row { flex-wrap: wrap; row-gap: 8px; }
   .act-row > * { flex-shrink: 0; }
+  .act-row > .act-l { flex: 1 1 100%; }            /* the chip and hint get their own line, buttons the next: nothing under anything */
+  .act-bar { flex-wrap: wrap; }
   .sx-bar { display: none !important; }            /* moving sections is a desk task; on a phone the page only reads */
 }
 @media (max-width: 1023.98px) {
@@ -2294,6 +2296,22 @@ body.viewer .sidebar .setup-label { display: none; }
 }
 @media (min-width: 768px) and (max-width: 1023.98px) {
   .kpis6 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
+/* Phones: the Demo label moves to its own strip under the header, so it never sits under Back;
+   a room plan keeps its rows and seats but each seat stays readable and the plan scrolls sideways. */
+.demo-strip { display: none; }
+@media (max-width: 767.98px) {
+  .h-left { min-width: 0; flex: 1 1 auto; }
+  .h-right { flex: none; }
+  .h-right .demo-pill { display: none; }
+  .demo-strip { display: block; margin: 8px 10px 0; padding: 4px 10px; border-radius: 8px; text-align: center; font-size: 11.5px; font-weight: 700;
+    letter-spacing: .3px; color: #fcd34d; background: rgba(245,180,0,.10); border: 1px solid rgba(245,180,0,.35); }
+  .rm-map { grid-template-columns: repeat(var(--cols, 6), minmax(86px, 1fr)) !important; overflow-x: auto; scrollbar-width: thin; padding-bottom: 10px; }
+  .rm-front { margin-left: 10px; margin-right: 10px; }
+  .seat .s2 { overflow-wrap: break-word; }
+  .rm-foot .legend { flex-wrap: wrap; row-gap: 6px; column-gap: 12px; }
+  .seat .s3 > span:first-child { min-width: 0; overflow: hidden; }
+  .seat .tdesk { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; font-size: 10.5px; letter-spacing: .2px; }
 }
 
 /* Welcome window on narrow screens: one column, the animated scene goes, everything scrolls. */

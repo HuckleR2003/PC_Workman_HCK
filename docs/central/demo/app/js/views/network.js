@@ -98,7 +98,7 @@ export async function networkView(params) {
     const r = await saveSection("network", readSection(sec, "network"));
     showErrors(sec, "network", r.fields);
     const m = document.getElementById("nwMsg");
-    m.textContent = r.ok ? t("cfDemoNet") : "";
+    m.innerHTML = r.ok ? t("cfDemoNet") : r.error === "password_first" ? `${t("ce_password_first")} <a href="#/account">${t("ce_password_go")}</a>` : "";
     m.className = "cf-msg " + (r.ok ? "ok" : "bad");
     if (r.ok) drawForm();
   };
@@ -111,7 +111,8 @@ export async function networkView(params) {
   }
   async function saveAllow(list) {
     const r = await saveSection("network", { allow: list });
-    document.getElementById("f_network_allow_e").textContent = r.ok ? "" : t("ce_" + Object.values(r.fields || { x: "bad_body" })[0]);
+    document.getElementById("f_network_allow_e").innerHTML = r.ok ? "" : r.error === "password_first" ? `${t("ce_password_first")} <a href="#/account">${t("ce_password_go")}</a>`
+      : t("ce_" + Object.values(r.fields || { x: "bad_body" })[0]);
     if (r.ok) { document.getElementById("nwAddr").value = ""; drawAllow(); }
   }
   document.getElementById("nwAddBtn").onclick = () => {

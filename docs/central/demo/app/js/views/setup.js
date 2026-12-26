@@ -104,7 +104,8 @@ export async function setupView(params) {
       const r = await saveSection(s, values);
       if (!r.ok) {
         saveBtn.disabled = false; saveBtn.textContent = t("suSave");
-        document.getElementById("suErr").innerHTML = `${t("suSaveErr", { s: t("cs_" + s) })} <a href="${hashFor(mode, steps.indexOf(s) + 1)}">${t("suEdit")}</a>`;
+        document.getElementById("suErr").innerHTML = r.error === "password_first" ? `${t("ce_password_first")} <a href="#/account">${t("ce_password_go")}</a>`
+          : `${t("suSaveErr", { s: t("cs_" + s) })} <a href="${hashFor(mode, steps.indexOf(s) + 1)}">${t("suEdit")}</a>`;
         return;
       }
     }

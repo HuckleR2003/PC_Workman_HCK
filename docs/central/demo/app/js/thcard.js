@@ -34,8 +34,8 @@ export async function drawThresholdCard(el, scope, target) {
   el.querySelectorAll("[data-restore]").forEach((b) => (b.onclick = () => set(b.dataset.restore, null)));
 }
 
-// Programs running on a PC; the admin can close one that is not part of Windows, after confirming.
-export async function drawProcesses(el, pc, onDone) {
+// Programs running on a PC, to look at only: Central v1 never closes anything on a PC.
+export async function drawProcesses(el, pc) {
   if (!el) return;
   const r = await api(`/api/processes?pc=${encodeURIComponent(pc)}`);
   if (!r.ok) { el.innerHTML = `<p class="pad mini">${t(r.data.error === "outside_plan" ? "outPlanWhy" : "pcUnknown")}</p>`; return; }
@@ -43,22 +43,6 @@ export async function drawProcesses(el, pc, onDone) {
   el.innerHTML = `${d.online ? "" : `<p class="pad mini">${t("procOffline")}</p>`}<table class="tbl pr-tbl"><thead><tr><th>${t("procName")}</th><th class="num">CPU</th><th class="num">RAM</th><th>${t("procUser")}</th><th></th></tr></thead><tbody>
     ${d.processes.map((p) => `<tr class="${p.why ? "hot" : ""} ${p.protected ? "sys" : ""}"><td><code>${esc(p.name)}</code>${p.why ? ` <span class="pillst warn">${t("procWhy")}</span>` : ""}</td>
       <td class="num">${p.cpu}%</td><td class="num">${p.ram_mb >= 1024 ? (p.ram_mb / 1024).toFixed(1) + " GB" : p.ram_mb + " MB"}</td><td class="mini">${p.user === "SYSTEM" ? "SYSTEM" : t("procStudent")}</td>
-      <td>${p.protected ? `<span class="mini" title="${t("procSysWhy")}">🔒 ${t("procSys")}</span>` : d.can_close && d.online ? `<button class="btn sm" data-close="${p.pid}" data-name="${esc(p.name)}">${t("procClose")}</button>` : ""}</td></tr>`).join("")}</tbody></table>
-    <div class="pr-confirm" id="prConfirm" hidden></div>
+      <td>${p.protected ? `<span class="mini" title="${t("procSysWhy")}">🔒 ${t("procSys")}</span>` : ""}</td></tr>`).join("")}</tbody></table>
     <p class="mini pad" id="prMsg">${t("procNote")}</p>`;
-  el.querySelectorAll("[data-close]").forEach((b) => (b.onclick = () => {
-    const box = el.querySelector("#prConfirm");
-    box.hidden = false;
-    box.innerHTML = `<b>${t("procAskT", { name: esc(b.dataset.name), pc: esc(pc) })}</b><p class="mini">${t("procAsk", { pc: esc(pc) })}</p>
-      <div class="pr-row"><input id="prType" autocomplete="off" placeholder="${esc(pc)}" aria-label="${t("procTypeL")}"><button class="btn sm danger" id="prYes">${t("procYes")}</button><button class="btn sm" id="prNo">${t("procNo")}</button></div>`;
-    box.querySelector("#prType").focus();
-    box.querySelector("#prNo").onclick = () => { box.hidden = true; };
-    box.querySelector("#prYes").onclick = async () => {
-      const res = await api("/api/processes/close", { pc, pid: Number(b.dataset.close), confirm: box.querySelector("#prType").value.trim() });
-      if (!res.ok) { box.querySelector(".mini").textContent = t("procErr_" + res.data.error); return; }
-      await drawProcesses(el, pc, onDone);
-      el.querySelector("#prMsg").textContent = t("procDone", { name: res.data.closed.name });
-      onDone?.();
-    };
-  }));
 }

@@ -35,9 +35,10 @@ export async function refreshStatus() {
 
 export async function pollOnce() {
   const r = await api("/api/fleet");
-  if (r.status === 403 && (r.data.error === "licence_required" || r.data.error === "locked")) {
+  if (r.status === 403 && (r.data.error === "licence_required" || r.data.error === "locked" || r.data.error === "signed_out")) {
     stopPolling();
-    if (store.status && r.data.error === "locked") { store.status.screen = r.data.screen || { ...store.status.screen, locked: true }; store.status.signed_in = false; }
+    if (store.status && r.data.error === "signed_out") store.status.signed_in = false;     // this browser's session ended
+    else if (store.status && r.data.error === "locked") { store.status.screen = r.data.screen || { ...store.status.screen, locked: true }; store.status.signed_in = false; }
     else if (store.status) store.status.licence.server_live = false;
     window.dispatchEvent(new Event("pcwc:locked"));   // the router shows the lock or the welcome page
     return null;

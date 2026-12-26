@@ -192,6 +192,7 @@ export function shell(active, crumb, title) {
             <div class="av-pop" id="avPop" hidden role="menu"></div></div>
         </div>
       </header>
+      ${store.status?.demo ? `<div class="demo-strip" aria-hidden="true">${t("demoLabel")}</div>` : ""}
       ${viewerBar()}
       <div class="page-intro" id="pageIntro" hidden></div>
       <div class="rv-bar" id="rvBar" hidden></div>
@@ -283,6 +284,11 @@ function viewerBar() {
 export async function actAs(user) {
   const r = await api("/api/demo/act_as", { user });
   if (!r.ok) return r;
+  if (r.data.signed_out) {             // a teacher's own sign-in ends in this browser only
+    await refreshStatus();
+    window.dispatchEvent(new Event("pcwc:locked"));
+    return r;
+  }
   store.status = { ...store.status, acting: r.data.acting };
   store.fleet = null;
   location.hash = "#/dashboard";
@@ -298,8 +304,8 @@ function bindAvatar() {
     if (!pop.hidden) return close();
     const a = store.status?.acting;
     const acc = await api("/api/account");
-    const viewers = acc.ok ? acc.data.users.filter((u) => u.role === "viewer" || u.role === "caretaker") : [];
-    pop.innerHTML = `<div class="av-who"><b>${esc(a ? a.name : "admin")}</b><span class="mini">${a ? t("vbRole") : t("avAdmin")}</span></div>
+    const viewers = acc.ok && acc.data.users ? acc.data.users.filter((u) => u.role === "viewer" || u.role === "caretaker") : [];
+    pop.innerHTML = `<div class="av-who"><b>${esc(a ? a.name : store.status?.who || "admin")}</b><span class="mini">${a ? t("vbRole") : t("avAdmin")}</span></div>
       ${a ? `<button role="menuitem" class="av-it" data-as="admin">${t("vbBack")}</button>` : ""}
       ${!a ? `<div class="av-sec">${t("avViewAs")} ${help("viewer")}</div>` + (viewers.length ? viewers.map((u) => `<button role="menuitem" class="av-it" data-as="${esc(u.id)}">${esc(u.name)}
         <span class="mini">${u.rooms.map((r) => esc(roomName(r))).join(", ")}</span></button>`).join("") : `<a role="menuitem" class="av-it" href="#/account">${t("avNoViewer")}</a>`) : ""}

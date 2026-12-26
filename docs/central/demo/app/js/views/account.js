@@ -9,12 +9,69 @@ import { help } from "../help.js";
 import { lockNow } from "./lock.js";
 import { simBadge } from "../simbadge.js";
 
+// A teacher or room caretaker: their own account only (who they are, Lock now, their two-step sign-in).
+function ownAccount(content, d) {
+  const me = d.me;
+  content.innerHTML = `<div class="ac"><section class="card ac-sec"><div class="cf-h"><h2>${t("acMine")}</h2><p>${t("acMineSub")}</p></div>
+      <dl class="ac-lic"><dt>${t("acName")}</dt><dd><b>${esc(me.name)}</b></dd><dt>${t("acRole")}</dt><dd><span class="role r-${me.role}">${t("acRole_" + me.role)}</span></dd>
+        <dt>${t("acRooms")}</dt><dd>${me.rooms.map((x) => esc(roomName(x))).join(", ")}</dd></dl>
+      <p class="mini">${t("acMinePw")}</p>
+      <div class="sl-row"><button class="btn sm" id="slNow">🔒 ${t(d.own ? "acMineOut" : "slNow")}</button></div></section>
+    <section class="card ac-sec" id="tsSec"><div class="cf-h"><h2>${t("tsTitle")} ${help("twostep")}</h2><p>${t("tsSubMine")}</p></div><div id="tsBox"></div></section></div>`;
+  content.querySelector("#slNow").onclick = () => lockNow();
+  drawTwoStepIn(document.getElementById("tsBox"));
+  return null;
+}
+
+// Two-step sign-in (TOTP) of the account that is signed in: on with one code from the app, 8 recovery codes shown once.
+async function drawTwoStepIn(box, start, codes, msg) {
+  if (!box) return;
+  const st = (await refreshStatus())?.twostep || {};
+  const demo = st.demo_code ? `<p class="ts-demo mini">${t("tsDemoCode")} <code>${st.demo_code}</code> <span class="ro-chip">${t("simulated")}</span></p>` : "";
+  const codeForm = (id, label) => `<form class="pr-row" id="${id}"><input inputmode="numeric" autocomplete="one-time-code" maxlength="11" placeholder="123456" aria-label="${t("tsCodeL")}"><button class="btn sm primary" type="submit">${label}</button></form>`;
+  if (codes) {
+    box.innerHTML = `<div class="ts-rec"><b>${t("tsRecT")}</b><p class="mini">${t("tsRec")}</p><div class="ts-codes">${codes.map((c) => `<code>${c}</code>`).join("")}</div>
+      <button class="btn sm" id="tsCopy">${t("ofCopy")}</button> <button class="btn sm primary" id="tsDone">${t("tsSaved")}</button></div>`;
+    box.querySelector("#tsCopy").onclick = () => navigator.clipboard?.writeText(codes.join("\n")).catch(() => {});
+    box.querySelector("#tsDone").onclick = () => drawTwoStepIn(box);
+    return;
+  }
+  if (st.enabled) {
+    box.innerHTML = `<p><span class="pillst ok">${t("tsOn")}</span> <span class="mini">${t("tsOnSince", { when: when(st.enabled_at) })} · ${t("tsLeft", { n: st.recovery_left })}</span></p>
+      <p class="mini">${t("tsOnHow")}</p>${demo}<p class="mini">${t("tsOffL")}</p>${codeForm("tsOff", t("tsOffBtn"))}<p class="cf-err" id="tsMsg">${msg || ""}</p>`;
+    box.querySelector("#tsOff").onsubmit = async (e) => {
+      e.preventDefault();
+      const r = await api("/api/account/2fa/disable", { code: e.target.querySelector("input").value });
+      if (r.ok) drawTwoStepIn(box, null, null); else box.querySelector("#tsMsg").textContent = t("tsErr_" + r.data.error);
+    };
+    return;
+  }
+  if (start) {
+    box.innerHTML = `<ol class="ts-steps"><li>${t("tsS1")}</li><li>${t("tsS2")}<div class="of-code"><code id="tsKey">${start.secret.match(/.{1,4}/g).join(" ")}</code><button class="btn sm" id="tsCopyKey" type="button">${t("ofCopy")}</button></div>
+        <details class="mini"><summary>${t("tsUri")}</summary><code class="ts-uri">${esc(start.uri)}</code></details></li>
+      <li>${t("tsS3")}${demo}${codeForm("tsConfirm", t("tsConfirm"))}</li></ol><p class="cf-err" id="tsMsg"></p>`;
+    box.querySelector("#tsCopyKey").onclick = () => navigator.clipboard?.writeText(start.secret).catch(() => {});
+    box.querySelector("#tsConfirm").onsubmit = async (e) => {
+      e.preventDefault();
+      const r = await api("/api/account/2fa/confirm", { code: e.target.querySelector("input").value });
+      if (r.ok) drawTwoStepIn(box, null, r.data.recovery); else box.querySelector("#tsMsg").textContent = t("tsErr_" + r.data.error);
+    };
+    return;
+  }
+  box.innerHTML = `<p><span class="pillst grey">${t("tsOff")}</span></p><p class="mini">${t("tsWhy")}</p><button class="btn sm primary" id="tsStart">${t("tsStart")}</button><p class="cf-err">${msg || ""}</p>`;
+  box.querySelector("#tsStart").onclick = async () => {
+    const r = await api("/api/account/2fa/start", {});
+    if (r.ok) drawTwoStepIn(box, r.data); else drawTwoStepIn(box, null, null, t("tsErr_" + r.data.error));
+  };
+}
+
 export async function accountView() {
   const content = shell("account", t("navApp"), t("account"));
   let r = await api("/api/account");
   if (!r.ok) return null;
   let d = r.data;
   let editing = null;      // user id being edited, "new", or null
+  if (d.limited) return ownAccount(content, d);
 
   function draw() {
     const lic = d.licence;
@@ -91,48 +148,7 @@ export async function accountView() {
     };
   }
 
-  // Two-step sign-in (TOTP): turn on with one code from the app, 8 recovery codes shown once.
-  async function drawTwoStep(start, codes, msg) {
-    const box = document.getElementById("tsBox");
-    if (!box) return;
-    const st = (await refreshStatus())?.twostep || {};
-    const demo = st.demo_code ? `<p class="ts-demo mini">${t("tsDemoCode")} <code>${st.demo_code}</code> <span class="ro-chip">${t("simulated")}</span></p>` : "";
-    const codeForm = (id, label) => `<form class="pr-row" id="${id}"><input inputmode="numeric" autocomplete="one-time-code" maxlength="11" placeholder="123456" aria-label="${t("tsCodeL")}"><button class="btn sm primary" type="submit">${label}</button></form>`;
-    if (codes) {
-      box.innerHTML = `<div class="ts-rec"><b>${t("tsRecT")}</b><p class="mini">${t("tsRec")}</p><div class="ts-codes">${codes.map((c) => `<code>${c}</code>`).join("")}</div>
-        <button class="btn sm" id="tsCopy">${t("ofCopy")}</button> <button class="btn sm primary" id="tsDone">${t("tsSaved")}</button></div>`;
-      box.querySelector("#tsCopy").onclick = () => navigator.clipboard?.writeText(codes.join("\n")).catch(() => {});
-      box.querySelector("#tsDone").onclick = () => drawTwoStep();
-      return;
-    }
-    if (st.enabled) {
-      box.innerHTML = `<p><span class="pillst ok">${t("tsOn")}</span> <span class="mini">${t("tsOnSince", { when: when(st.enabled_at) })} · ${t("tsLeft", { n: st.recovery_left })}</span></p>
-        <p class="mini">${t("tsOnHow")}</p>${demo}<p class="mini">${t("tsOffL")}</p>${codeForm("tsOff", t("tsOffBtn"))}<p class="cf-err" id="tsMsg">${msg || ""}</p>`;
-      box.querySelector("#tsOff").onsubmit = async (e) => {
-        e.preventDefault();
-        const r = await api("/api/account/2fa/disable", { code: e.target.querySelector("input").value });
-        if (r.ok) drawTwoStep(null, null); else box.querySelector("#tsMsg").textContent = t("tsErr_" + r.data.error);
-      };
-      return;
-    }
-    if (start) {
-      box.innerHTML = `<ol class="ts-steps"><li>${t("tsS1")}</li><li>${t("tsS2")}<div class="of-code"><code id="tsKey">${start.secret.match(/.{1,4}/g).join(" ")}</code><button class="btn sm" id="tsCopyKey" type="button">${t("ofCopy")}</button></div>
-          <details class="mini"><summary>${t("tsUri")}</summary><code class="ts-uri">${esc(start.uri)}</code></details></li>
-        <li>${t("tsS3")}${demo}${codeForm("tsConfirm", t("tsConfirm"))}</li></ol><p class="cf-err" id="tsMsg"></p>`;
-      box.querySelector("#tsCopyKey").onclick = () => navigator.clipboard?.writeText(start.secret).catch(() => {});
-      box.querySelector("#tsConfirm").onsubmit = async (e) => {
-        e.preventDefault();
-        const r = await api("/api/account/2fa/confirm", { code: e.target.querySelector("input").value });
-        if (r.ok) drawTwoStep(null, r.data.recovery); else box.querySelector("#tsMsg").textContent = t("tsErr_" + r.data.error);
-      };
-      return;
-    }
-    box.innerHTML = `<p><span class="pillst grey">${t("tsOff")}</span></p><p class="mini">${t("tsWhy")}</p><button class="btn sm primary" id="tsStart">${t("tsStart")}</button><p class="cf-err">${msg || ""}</p>`;
-    box.querySelector("#tsStart").onclick = async () => {
-      const r = await api("/api/account/2fa/start", {});
-      if (r.ok) drawTwoStep(r.data); else drawTwoStep(null, null, t("tsErr_" + r.data.error));
-    };
-  }
+  const drawTwoStep = (start, codes, msg) => drawTwoStepIn(document.getElementById("tsBox"), start, codes, msg);
 
   async function drawCheck(p, msg) {
     p = p || await loadLicenceCheck();

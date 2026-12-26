@@ -11,7 +11,7 @@
     pl: { runtime: "Ładuję Pythona w Twojej przeglądarce (ok. 13 MB, tylko za pierwszym razem)", code: "Rozpakowuję kod Centrala", school: "Buduję symulowaną szkołę", error: "Demo nie uruchomiło się w tej przeglądarce.", retry: "Spróbuj ponownie", back: "Wróć do strony dema" }
   }[lang];
 
-  var worker = new Worker("demo-worker.mjs?v=7e5099a4e2", { type: "module" });
+  var worker = new Worker("demo-worker.mjs?v=0d91a92635", { type: "module" });
   var seq = 0;
   var waiting = new Map();
   var SAFE = /^(https:\/\/pcworkman\.dev\/|mailto:)/;

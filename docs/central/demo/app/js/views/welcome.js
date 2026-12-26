@@ -13,6 +13,7 @@ const fmtDate = (iso) => iso ? new Date(iso + "T12:00:00").toLocaleDateString(la
 let stopScene = null;
 let step = null;       // "key" | "code" | "login" | "hub"
 let sentTo = "";
+let askCode = false;   // the account has two-step sign-in on: the server said so after the password
 
 export async function welcomeView(params) {
   await refreshStatus();
@@ -72,7 +73,7 @@ function render(error = "") {
       ${demo ? `<input id="user" type="hidden" value="admin"><input id="pass" type="hidden" value="">` : `<div class="row2"><div class="field"><label for="user">${t("user")}</label><input id="user" class="input sans" value="admin" autocomplete="username"></div>
         <div class="field"><label for="pass">${t("pass")}</label><input id="pass" class="input" type="password" autocomplete="current-password"></div></div>
       <button class="hello" id="hello"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8.5 10v1M15.5 10v1M8.5 15c2 2 5 2 7 0"/></svg>${t("hello")} <span class="mini">(${t("helloSim")})</span></button>`}
-      ${st.twostep?.enabled ? `<div class="field" style="margin-top:12px"><label for="totp">${t("tsCodeL")}<span style="color:var(--dim);font-weight:500">${t("tsLoginHint")}</span></label>
+      ${st.twostep?.enabled || askCode ? `<div class="field" style="margin-top:12px"><label for="totp">${t("tsCodeL")}<span style="color:var(--dim);font-weight:500">${t("tsLoginHint")}</span></label>
         <input id="totp" class="input" inputmode="numeric" autocomplete="one-time-code" maxlength="11" placeholder="123456">
         ${st.twostep.demo_code ? `<div class="hint"><span>${t("tsDemoCode")} <code>${st.twostep.demo_code}</code></span></div>` : ""}</div>` : ""}`;
   }
@@ -183,9 +184,16 @@ async function next() {
     await refreshStatus(); step = "login"; return render();
   }
   if (step === "login") {
-    const r = await api("/api/session/login", { user: document.getElementById("user").value, password: document.getElementById("pass").value,
-      code: document.getElementById("totp")?.value || "" });
+    const user = document.getElementById("user").value, pass = document.getElementById("pass").value;
+    const r = await api("/api/session/login", { user, password: pass, code: document.getElementById("totp")?.value || "" });
+    if (!r.ok && r.data.error === "code_required" && !askCode) {      // show the code field, keep what was typed
+      askCode = true; render();
+      document.getElementById("user").value = user; document.getElementById("pass").value = pass;
+      document.getElementById("totp")?.focus();
+      return err("code_required");
+    }
     if (!r.ok) return err(r.data.error || "net");
+    askCode = false;
     await refreshStatus();
     step = "hub"; return render();
   }
