@@ -1,0 +1,246 @@
+<!-- Marcin HCK Firmuga -->
+<!-- HCK_Labs -> PC Workman Central: written by scripts/central_pages.py, edit the words in scripts/central_content/ -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="description" content="Two years of PC Workman, counted: 172,640 lines of Python, 1,973 tests, and eight dated lessons that became rules in PC Workman Central.">
+    <meta name="author" content="Marcin Firmuga">
+    <link rel="canonical" href="https://pcworkman.dev/central/what-pc-workman-taught-us/">
+    <link rel="alternate" hreflang="en" href="https://pcworkman.dev/central/what-pc-workman-taught-us/">
+    <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/central/what-pc-workman-taught-us/index_pl">
+    <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/central/what-pc-workman-taught-us/">
+    <meta property="og:title" content="What PC Workman Taught Us: 8 Lessons Built into Central">
+    <meta property="og:description" content="Two years of PC Workman, counted: 172,640 lines of Python, 1,973 tests, and eight dated lessons that became rules in PC Workman Central.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://pcworkman.dev/central/what-pc-workman-taught-us/">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="pl_PL">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/central/03_main_dashboard_en.webp">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="article:modified_time" content="2026-12-25T12:00:00+01:00">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+    <meta name="twitter:image" content="https://pcworkman.dev/assets/images/central/03_main_dashboard_en.webp">
+
+    <title>What PC Workman Taught Us: 8 Lessons Built into Central</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/blog/series.css">
+    <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
+    <link rel="stylesheet" href="/assets/css/feature.css">
+    <link rel="stylesheet" href="/assets/css/central.css?v=20261226">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "@id": "https://pcworkman.dev/central/what-pc-workman-taught-us/#article",
+  "headline": "What PC Workman taught us, and what Central does with it",
+  "name": "What PC Workman Taught Us: 8 Lessons Built into Central",
+  "description": "Two years of PC Workman, counted: 172,640 lines of Python, 1,973 tests, and eight dated lessons that became rules in PC Workman Central.",
+  "url": "https://pcworkman.dev/central/what-pc-workman-taught-us/",
+  "inLanguage": "en",
+  "datePublished": "2026-12-25",
+  "dateModified": "2026-12-25",
+  "image": "https://pcworkman.dev/assets/images/central/03_main_dashboard_en.webp",
+  "author": {
+    "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga"
+  },
+  "publisher": {
+    "@id": "https://pcworkman.dev/hck-labs/#organization"
+  },
+  "about": [
+    {
+      "@id": "https://pcworkman.dev/central/#software"
+    },
+    {
+      "@id": "https://pcworkman.dev/#software"
+    }
+  ],
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "PC Workman",
+    "url": "https://pcworkman.dev/"
+  },
+  "abstract": "“What PC Workman taught us” is the record of what two years of building PC Workman, a free monitor for one Windows PC, changed in PC Workman Central, the version for a whole computer lab or office. Each of the eight lessons starts with a dated entry of PC Workman's public changelog and ends with the rule Central follows because of it, with the file where that rule lives. The numbers were counted from the public repository on 25 December 2026, and the method is written next to each one.",
+  "citation": [
+    {
+      "@type": "CreativeWork",
+      "name": "Monitoring Distributed Systems (Site Reliability Engineering, chapter 6), Rob Ewaschuk",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+      "publisher": {
+        "@type": "Organization",
+        "name": "Google / O'Reilly"
+      },
+      "datePublished": "2017"
+    },
+    {
+      "@type": "CreativeWork",
+      "name": "Detection and Handling of State Flapping (Nagios Core 4 documentation)",
+      "url": "https://assets.nagios.com/downloads/nagioscore/docs/nagioscore/4/en/flapping.html",
+      "publisher": {
+        "@type": "Organization",
+        "name": "Nagios"
+      }
+    }
+  ],
+  "keywords": "PC Workman, PC Workman Central, lessons, monitoring, computer lab, alert fatigue"
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "PC Workman",
+      "item": "https://pcworkman.dev/index_en.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "PC Workman Central",
+      "item": "https://pcworkman.dev/central/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "What PC Workman taught us",
+      "item": "https://pcworkman.dev/central/what-pc-workman-taught-us/"
+    }
+  ]
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": "https://pcworkman.dev/central/what-pc-workman-taught-us/#faq",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How big is PC Workman?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "On 25 December 2026 its public repository had 172,640 lines of Python in 560 files, 1,973 automated tests, 1,924 commits on main and 38 dated changelog entries, all counted from the files tracked by git."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is PC Workman Central built on PC Workman's code?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Central is a separate program, but its rules come from what PC Workman taught: each PC judged against its own normal, only measured readings, alerts that do not repeat, and saying exactly what leaves the computer."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Has Central been tested on real school PCs?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not yet. It is built and tested on simulated fleets, the real-hardware path is written and covered by tests, and it waits for first tests on real PCs in classrooms."
+      }
+    }
+  ]
+}
+    </script>
+</head>
+<body class="page-feature">
+    <!-- HEADER:START (written by scripts/site_header.py, do not edit here) -->
+    <header class="hdr" id="siteHeader" data-p="central">
+        <div class="hdr__bar">
+            <div class="hdr__brand">
+                <span class="hdr__mark" aria-hidden="true"></span>
+                <div class="hdr__names"><div class="hdr__l1"><a href="/index_en.html" aria-label="HCK Labs / PC Workman, home page">HCK<i class="hdr__us"> </i>Labs<span class="hdr__sl">/</span>PC Workman</a></div><a class="hdr__l2" href="/central/"><b>/</b>central</a></div>
+            </div>
+            <a class="hdr__cta" href="/central/demo/app/?lang=en"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.2c0-1 1-1.6 1.9-1.1l12 7.1c.9.5.9 1.8 0 2.3l-12 7.1c-.8.5-1.9-.1-1.9-1.1z"/></svg><span><strong>Try the demo</strong><small>in your browser</small></span></a>
+            <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="hdrMenu" aria-label="Open the menu" data-open="Open the menu" data-close="Close the menu"><span></span></button>
+            <div class="hdr__menu" id="hdrMenu">
+                <nav class="hdr__nav" aria-label="Primary navigation"><div class="hdr__pair"><a href="/features/">Features</a><a href="/roadmap/">Roadmap</a></div><div class="hdr__pair"><a href="/blog/" data-b="blog">Articles</a><a href="/guides/" data-b="guides">Guides</a></div><div class="hdr__pair"><a href="/SECURITY_report.html">Security</a><a href="/privacy_en.html">Privacy</a></div><div class="hdr__pair"><a href="/blog/profile.html" data-b="me"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="19" height="19" alt="">About me</a><a href="/hck-labs/" data-b="hck">HCK Labs</a></div><div class="hdr__pair is-extra"><a href="/alternatives/" data-b="alternatives">Compare</a><a href="/trust/" data-b="trust">Trust</a></div></nav>
+                <nav class="hdr__apps" aria-label="HCK Labs projects"><a class="hdr__app" href="/index_en.html"><svg class="i-bar" viewBox="0 0 24 24" aria-hidden="true"><rect class="b1" x="2.5" y="10" width="5" height="11.5" rx="1.6"/><rect class="b2" x="9.5" y="5.5" width="5" height="16" rx="1.6"/><rect class="b3" x="16.5" y="2.5" width="5" height="19" rx="1.6"/></svg><span><strong>PC Workman</strong><small>Free Windows monitor</small></span></a><a class="hdr__app" href="/central/" aria-current="true"><svg class="i-room" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="1" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="13.6" width="6.2" height="6.4" rx="1.6"/></svg><span><strong>Central</strong><small>For offices, in the works</small></span></a><a class="hdr__app" href="/hck-labs/scaling-laws/"><svg class="i-law" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5C11 20 16.5 14.5 20.6 4.4"/><circle cx="2.8" cy="20.4" r="2"/><circle cx="13" cy="15.9" r="2"/><circle cx="20.8" cy="4" r="2.5"/></svg><span><strong>Scaling Laws</strong><small>AI lab tycoon game</small></span></a></nav>
+                <div class="hdr__lang" role="group" aria-label="Language"><a href="/central/what-pc-workman-taught-us/index_pl.html" data-lang="pl" lang="pl" hreflang="pl">PL</a><a href="/central/what-pc-workman-taught-us/" data-lang="en" lang="en" hreflang="en" class="active" aria-current="true">EN</a></div>
+            </div>
+        </div>
+        <nav class="hdr__ctx" aria-label="In this section"><div><a href="/central/">Overview</a><a href="/central/demo/">Demo</a><a href="/central/features/">Features</a><a href="/central/security/">Security</a><a href="/central/history/">History</a><a href="/central/plan/">The plan</a><a href="/guides/monitor-school-office-pcs-without-spying/">Monitoring without spying</a></div></nav>
+    </header>
+    <!-- HEADER:END -->
+    <section class="hero">
+        <span class="day-badge">Central &middot; Where it comes from</span>
+        <h1>What PC Workman taught us, and what Central does with it</h1>
+        <p class="tagline">Two years of a free monitor for one Windows PC, counted and dated, and the rules it gave a monitor for a whole computer lab.</p>
+    </section>
+
+    <main class="article">
+        <div class="ct-sum" id="summary"><b class="ct-sum__t">In short</b><p>&ldquo;What PC Workman taught us&rdquo; is the record of what two years of building PC Workman, a free monitor for one Windows PC, changed in PC Workman Central, the version for a whole computer lab or office. Each of the eight lessons starts with a dated entry of PC Workman's public changelog and ends with the rule Central follows because of it, with the file where that rule lives. The numbers were counted from the public repository on 25 December 2026, and the method is written next to each one.</p></div>
+
+        <div class="ct-meta"><span><b>Updated</b> 2026-12-25</span></div>
+
+        <div class="toc"><b>On this page</b><ol><li><a href="#scale">The scale, counted</a></li><li><a href="#timeline">Timeline</a></li><li><a href="#lessons">Eight lessons</a></li><li><a href="#evolution">From one window to a whole room</a></li><li><a href="#why">Why this matters</a></li><li><a href="#other-way">It also works the other way</a></li><li><a href="#faq">Questions</a></li></ol></div>
+
+        <section class="ct-facts" id="key-facts" aria-labelledby="key-facts-h"><h2 id="key-facts-h">Key facts</h2><dl><div><dt>lines of Python</dt><dd>172,640</dd></div><div><dt>automated tests</dt><dd>1,973</dd></div><div><dt>commits on main</dt><dd>1,924</dd></div><div><dt>changelog entries</dt><dd>38</dd></div><div><dt>lessons on this page</dt><dd>8</dd></div><div><dt>Central's rules written, before its code</dt><dd>22 Nov 2026</dd></div></dl></section>
+<h2 id="scale">The scale, counted</h2>
+<p>Counted on 25 December 2026 from the public repository of PC Workman (commit d3511f8) and the GitHub API. Only files tracked by git, so no build folders, installers or third-party packages.</p>
+<div class="ft-table-wrap"><table class="ct-scale"><thead><tr><th>Number</th><th>What</th><th>How it was counted</th></tr></thead><tbody><tr><td><b>172,640</b></td><td>lines of Python in 560 files</td><td>All lines of every .py file tracked by git (151,504 not empty): the app 134,464 in 348 files, tests 29,464 in 182, scripts 8,712 in 30.</td></tr><tr><td><b>198,653</b></td><td>lines of this website in 564 files</td><td>Files under docs/ tracked by git: HTML 166,256 lines in 457 files, CSS 11,178, JavaScript 10,157, the rest XML, JSON and text. Most pages are written by Python scripts.</td></tr><tr><td><b>1,973</b></td><td>automated tests in 177 files</td><td>Functions named test_ in tests/. Release notes: 1,003 in 1.9.8, more than 1,900 in 2.0.0.</td></tr><tr><td><b>1,924</b></td><td>commits on main</td><td>GitHub API, the commit list of the main branch.</td></tr><tr><td><b>38</b></td><td>dated entries in the changelog</td><td>Headings of CHANGELOG.md, from v1.0.0 (27 October 2025) to 2.0.0 (22 December 2026), 3,372 lines. 19 of them are releases on GitHub.</td></tr><tr><td><b>97</b></td><td>GitHub issues, 75 closed</td><td>GitHub API, pull requests left out. 91 written by the author as a public to-do list, 6 by five other people.</td></tr><tr><td><b>1,834</b></td><td>programs in the offline process library</td><td>Entries of data/process_library.json: what a process is and whether it is safe to close, with no internet.</td></tr><tr><td><b>1,300</b></td><td>games in the offline game library</td><td>Entries of data/games.json; 778 of them with hardware requirements in data/game_requirements.json.</td></tr><tr><td><b>4,010</b></td><td>example phrases for 119 kinds of question in hck_GPT</td><td>INTENT_PATTERNS in hck_gpt/intents/vocabulary.py, plus 495 knowledge cards in data/knowledge_cards.txt. All of it runs offline.</td></tr><tr><td><b>320</b></td><td>starts in one night on a virtual machine</td><td>The trials before 2.0.0, with two days of work on two clean Windows 11 virtual machines, described on the testing page.</td></tr></tbody></table></div>
+<p class="ct-note">Not counted here: messages by email, Game Jolt and Bluesky, which are not kept in one place. Two years of PC Workman, from the first idea; the first commit in the public repository is from June 2025.</p>
+<h2 id="timeline">Timeline, version by version</h2>
+<figure class="tl" id="timeline-graphic"><div class="tl-scroll"><svg viewBox="0 0 1000 180" role="img" aria-label="Timeline of PC Workman releases and Central milestones, June 2025 to December 2026"><title>Timeline of PC Workman releases and Central milestones, June 2025 to December 2026</title><line x1="30" y1="90" x2="970" y2="90" class="tl-axis"/><text x="30" y="170" class="tl-year">2025</text><text x="378" y="170" class="tl-year">2026</text><circle cx="52.8" cy="90" r="6" class="tl-m"/><line x1="52.8" y1="90" x2="52.8" y2="80" class="tl-tick"/><text x="52.8" y="72" text-anchor="start" class="tl-l tl-l-m">First commit</text><circle cx="270.7" cy="90" r="6" class="tl-v"/><line x1="270.7" y1="90" x2="270.7" y2="106" class="tl-tick"/><text x="270.7" y="120" text-anchor="middle" class="tl-l tl-l-v">1.0.0</text><circle cx="277.2" cy="90" r="3.5" class="tl-v"/><circle cx="290.2" cy="90" r="6" class="tl-m"/><line x1="290.2" y1="90" x2="290.2" y2="80" class="tl-tick"/><text x="290.2" y="72" text-anchor="middle" class="tl-l tl-l-m">Public repo</text><circle cx="335.7" cy="90" r="3.5" class="tl-v"/><circle cx="337.4" cy="90" r="6" class="tl-v"/><line x1="337.4" y1="90" x2="337.4" y2="106" class="tl-tick"/><text x="337.4" y="120" text-anchor="middle" class="tl-l tl-l-v">1.5.0</text><circle cx="353.6" cy="90" r="3.5" class="tl-v"/><circle cx="392.7" cy="90" r="3.5" class="tl-v"/><circle cx="395.9" cy="90" r="3.5" class="tl-v"/><circle cx="407.3" cy="90" r="3.5" class="tl-v"/><circle cx="454.5" cy="90" r="3.5" class="tl-v"/><circle cx="539.0" cy="90" r="6" class="tl-v"/><line x1="539.0" y1="90" x2="539.0" y2="80" class="tl-tick"/><text x="539.0" y="72" text-anchor="middle" class="tl-l tl-l-v">1.7.1</text><circle cx="543.9" cy="90" r="3.5" class="tl-v"/><circle cx="555.3" cy="90" r="3.5" class="tl-v"/><circle cx="556.9" cy="90" r="3.5" class="tl-v"/><circle cx="558.5" cy="90" r="3.5" class="tl-v"/><circle cx="566.7" cy="90" r="3.5" class="tl-v"/><circle cx="574.8" cy="90" r="3.5" class="tl-v"/><circle cx="594.3" cy="90" r="3.5" class="tl-v"/><circle cx="612.2" cy="90" r="3.5" class="tl-v"/><circle cx="618.7" cy="90" r="6" class="tl-v"/><line x1="618.7" y1="90" x2="618.7" y2="106" class="tl-tick"/><text x="618.7" y="120" text-anchor="middle" class="tl-l tl-l-v">1.7.6</text><circle cx="625.2" cy="90" r="3.5" class="tl-v"/><circle cx="626.9" cy="90" r="3.5" class="tl-v"/><circle cx="630.1" cy="90" r="3.5" class="tl-v"/><circle cx="639.9" cy="90" r="3.5" class="tl-v"/><circle cx="657.8" cy="90" r="6" class="tl-v"/><line x1="657.8" y1="90" x2="657.8" y2="80" class="tl-tick"/><text x="657.8" y="72" text-anchor="middle" class="tl-l tl-l-v">1.8.0</text><circle cx="672.4" cy="90" r="6" class="tl-m"/><line x1="672.4" y1="90" x2="672.4" y2="128" class="tl-tick"/><text x="672.4" y="142" text-anchor="middle" class="tl-l tl-l-m">Microsoft Store</text><circle cx="678.9" cy="90" r="3.5" class="tl-v"/><circle cx="685.4" cy="90" r="3.5" class="tl-v"/><circle cx="704.9" cy="90" r="3.5" class="tl-v"/><circle cx="734.2" cy="90" r="3.5" class="tl-v"/><circle cx="896.8" cy="90" r="6" class="tl-v"/><line x1="896.8" y1="90" x2="896.8" y2="80" class="tl-tick"/><text x="896.8" y="72" text-anchor="middle" class="tl-l tl-l-v">1.8.8</text><circle cx="898.4" cy="90" r="3.5" class="tl-v"/><circle cx="904.9" cy="90" r="6" class="tl-c"/><line x1="904.9" y1="90" x2="904.9" y2="106" class="tl-tick"/><text x="904.9" y="120" text-anchor="end" class="tl-l tl-l-c">Central announced</text><circle cx="906.6" cy="90" r="3.5" class="tl-v"/><circle cx="916.3" cy="90" r="3.5" class="tl-v"/><circle cx="918.0" cy="90" r="6" class="tl-v"/><line x1="918.0" y1="90" x2="918.0" y2="58" class="tl-tick"/><text x="918.0" y="50" text-anchor="end" class="tl-l tl-l-v">1.9.8</text><circle cx="955.4" cy="90" r="6" class="tl-v"/><line x1="955.4" y1="90" x2="955.4" y2="128" class="tl-tick"/><text x="955.4" y="142" text-anchor="end" class="tl-l tl-l-v">2.0.0</text><circle cx="957.0" cy="90" r="6" class="tl-c"/><line x1="957.0" y1="90" x2="957.0" y2="36" class="tl-tick"/><text x="957.0" y="28" text-anchor="end" class="tl-l tl-l-c">First Central</text></svg></div><figcaption><span class="tl-legend"><span class='v'>PC Workman release</span><span class='m'>milestone</span><span class='c'>PC Workman Central</span></span> Every small dot is a dated entry of the changelog.</figcaption></figure>
+<h2 id="lessons">Eight lessons, and what Central does about each</h2>
+<p>Each lesson starts with what PC Workman does, dated by its public changelog, then says why Central does it the same way, with the file where that rule lives.</p>
+<section class="ct-lesson" id="lesson-measured"><h3><span class="n">1</span>Measured, or nothing <small>2.0.0</small></h3><div class="ct-lesson__two"><div><b>In PC Workman</b><p>In 2.0.0 (22 December 2026) a fan card shows a speed only when a sensor measures it, and otherwise says &ldquo;plan&rdquo; or &ldquo;no sensor&rdquo; instead of a number; hck_GPT answers about a sensor with its minimum, maximum and average and says how many samples the answer rests on.</p></div><div><b>In Central</b><p>No data is not good news. A PC that stops reporting keeps its problems open, marked &ldquo;last known&rdquo;, until it reports again (<code>lifecycle.py</code>). A PC switched off is grey, never red (<code>fleet/model.py</code>). The demo shows &ldquo;Demo: simulated data&rdquo; at the top of the screen.</p></div></div></section>
+<section class="ct-lesson" id="lesson-normal"><h3><span class="n">2</span>Each PC has its own normal <small>1.8.0</small></h3><div class="ct-lesson__two"><div><b>In PC Workman</b><p>Smart Learning in 1.8.0 (22 June 2026) judged temperatures against a normal learned for each kind of work, not one fixed limit for every PC.</p></div><div><b>In Central</b><p>A newly paired PC learns its normal for seven days, and alarms that depend on the normal stay silent until then (<code>learning_day</code> in <code>fleet/model.py</code>). Each PC is also compared with its twins: the same model in the same room.</p></div></div></section>
+<section class="ct-lesson" id="lesson-alerts"><h3><span class="n">3</span>An alert says it once <small>1.7.6</small></h3><div class="ct-lesson__two"><div><b>In PC Workman</b><p>The HOT strip of hck_GPT in 1.7.6 (29 May 2026) appears once when a threshold is crossed and stays silent until the readings are back to normal, with no repeated pop-ins while the condition holds.</p></div><div><b>In Central</b><p>A reading must last before it becomes a problem, and a fixed problem waits before it closes; if the reading comes back in that time it is the same problem with one note &ldquo;came back&rdquo;. A disk has to drop 3 points below the threshold before it counts as recovering (<code>lifecycle.py</code>).</p></div></div></section>
+<section class="ct-lesson" id="lesson-freezes"><h3><span class="n">4</span>Never make the window wait <small>2.0.0</small></h3><div class="ct-lesson__two"><div><b>In PC Workman</b><p>In 2.0.0 the window never waits for a sensor. It gets the last known reading at once, and the check runs in the background: a 0.25 s port test, and after a miss a 20 s pause before the next try. A probe that pings the window every 50 ms is how this is measured.</p></div><div><b>In Central</b><p>The disk-full forecast takes about a second for 60 PCs, so it never runs on a request: a background thread works it out every ten minutes and the page shows the last result (<code>server.py</code>).</p></div></div></section>
+<section class="ct-lesson" id="lesson-honesty"><h3><span class="n">5</span>Say exactly what leaves the PC <small>1.8.8</small></h3><div class="ct-lesson__two"><div><b>In PC Workman</b><p>Since 1.8.8 (16 November 2026) the privacy answers of hck_GPT say what anonymous telemetry sends, whether it is on, and where the switch is. In 2.0.0 the welcome window lists the fields of the hardware snapshot, and a test checks that list against the real report, so it can never drift from what is sent.</p></div><div><b>In Central</b><p>Central lists its one connection to the outside, a licence line once a month, sent only with the admin's consent, and the security pages show how to check it. The demo on this site sends nothing.</p></div></div></section>
+<section class="ct-lesson" id="lesson-looks-only"><h3><span class="n">6</span>A change needs a way back <small>2.0.0</small></h3><div class="ct-lesson__two"><div><b>In PC Workman</b><p>In 2.0.0 every change PC Workman makes is written down before it is made, and one place takes it back, also after a crash or a power cut. UNDO reads Windows back and says &ldquo;undone&rdquo; only when it really is as before.</p></div><div><b>In Central</b><p>Central version 1 only looks: nothing in it changes anything on a PC (<code>operations.py</code>). That rule was written on 22 November 2026, a month before the first line of Central ran.</p></div></div></section>
+<section class="ct-lesson" id="lesson-languages"><h3><span class="n">7</span>Two languages, every text <small>2.0.0</small></h3><div class="ct-lesson__two"><div><b>In PC Workman</b><p>PC Workman 2.0.0 is Polish all the way and English all the way. In the Polish interface services carry the names Windows itself shows, and a test checks that every text the window uses exists in both language files, with exactly the same keys.</p></div><div><b>In Central</b><p>Every text in Central exists in English and Polish, and tests check it (<code>tests/test_operations.py</code>, <code>tests/test_details.py</code>). The demo on this site opens in either language.</p></div></div></section>
+<section class="ct-lesson" id="lesson-vm"><h3><span class="n">8</span>Clean machines, then real ones <small>2.0.0</small></h3><div class="ct-lesson__two"><div><b>In PC Workman</b><p>Before 2.0.0 went out, PC Workman ran two days on two clean Windows 11 virtual machines, with 320 starts in one night, and only then on a real PC. The tests can also show what a 1024x768 screen would cut (<code>tests/run_all.py --screen 1024x768</code>).</p></div><div><b>In Central</b><p>Central is built and tested on simulated fleets. The real-hardware path is written and covered by tests. It waits for first tests on real PCs in classrooms, and this site will not say otherwise until they happen.</p></div></div></section>
+<h2 id="evolution">From one window to a whole room</h2>
+<p>The main window of PC Workman across five versions, then Central. 1.9.8 dropped the matplotlib chart to make the window lighter, the hours a PC was off became a short banner in 1.9.7, and in 2.0.0 the chat opens with 48 hours of processor, memory and graphics card with breaks where the PC was off. Central's dashboards start from there.</p>
+<div class="ct-evo"><figure><img src="/assets/images/history/pcw-1-5-0.webp" alt="PC Workman main window, version 1.5.0" width="977" height="574" loading="lazy" decoding="async"><figcaption>1.5.0, December 2025</figcaption></figure><figure><img src="/assets/images/history/pcw-1-7-1.webp" alt="PC Workman main window, version 1.7.1" width="1160" height="574" loading="lazy" decoding="async"><figcaption>1.7.1, April 2026</figcaption></figure><figure><img src="/assets/images/history/pcw-1-8-0.webp" alt="PC Workman main window, version 1.8.0" width="1160" height="574" loading="lazy" decoding="async"><figcaption>1.8.0, June 2026</figcaption></figure><figure><img src="/assets/images/history/pcw-1-9-8.webp" alt="PC Workman main window, version 1.9.8" width="1296" height="640" loading="lazy" decoding="async"><figcaption>1.9.8, November 2026</figcaption></figure><figure><img src="/assets/images/history/pcw-2-0-0-en.webp" alt="PC Workman main window, version 2.0.0" width="1296" height="662" loading="lazy" decoding="async"><figcaption>2.0.0, December 2026</figcaption></figure></div><figure class="ft-shot"><img src="/assets/images/central/03_main_dashboard_en.webp" alt="PC Workman Central Main Dashboard with a honeycomb of 42 simulated PCs" width="1280" height="720" loading="lazy" decoding="async"><figcaption>PC Workman Central, December 2026: the same ideas for a whole lab</figcaption></figure>
+<h2 id="why">Why this matters</h2>
+<p>Monitoring tools are known for noise. The Google SRE book puts the rule in four words, &ldquo;every page should be actionable&rdquo;, and the Nagios documentation calls the opposite flapping: a state that changes so often it causes a storm of problem and recovery notifications. PC Workman answered it on one PC with an alert that speaks once, and lesson 3 is how Central answers it for forty.</p>
+<h3 id="sources">Sources</h3>
+<ol class="ct-sources"><li><a href="https://sre.google/sre-book/monitoring-distributed-systems/" rel="noopener">Monitoring Distributed Systems (Site Reliability Engineering, chapter 6), Rob Ewaschuk</a>, Google / O&#x27;Reilly, 2017.</li><li><a href="https://assets.nagios.com/downloads/nagioscore/docs/nagioscore/4/en/flapping.html" rel="noopener">Detection and Handling of State Flapping (Nagios Core 4 documentation)</a>, Nagios, accessed 2026-12-25.</li></ol>
+<h2 id="other-way">It also works the other way</h2>
+<p>Building the view for forty PCs showed what a single PC needs too: an activity log of what the program did and why, now in tests for the next PC Workman release.</p>
+<div class="ct-try"><a class="btn" href="/central/demo/app/?lang=en#/dashboard">Try it in the demo</a><span>Open this page of the demo. It runs in your browser on simulated data: nothing to install, nothing is sent. <a href="/central/demo/">About the demo</a></span></div>
+<p class="ct-cite" id="cite"><b>Cite this page:</b> Marcin Firmuga, &ldquo;What PC Workman Taught Us: 8 Lessons Built into Central&rdquo;, HCK Labs, <a href="https://pcworkman.dev/central/what-pc-workman-taught-us/">https://pcworkman.dev/central/what-pc-workman-taught-us/</a>, updated 2026-12-25.</p>
+
+        <h2 id="faq">Questions</h2>
+<div class="ft-faq"><details open><summary>How big is PC Workman?</summary><p>On 25 December 2026 its public repository had 172,640 lines of Python in 560 files, 1,973 automated tests, 1,924 commits on main and 38 dated changelog entries, all counted from the files tracked by git.</p></details><details><summary>Is PC Workman Central built on PC Workman's code?</summary><p>Central is a separate program, but its rules come from what PC Workman taught: each PC judged against its own normal, only measured readings, alerts that do not repeat, and saying exactly what leaves the computer.</p></details><details><summary>Has Central been tested on real school PCs?</summary><p>Not yet. It is built and tested on simulated fleets, the real-hardware path is written and covered by tests, and it waits for first tests on real PCs in classrooms.</p></details></div>
+
+        <nav class="guide-related" aria-label="Keep reading"><h2>Related</h2><ul><li><a href="/central/history/">The history of Central, dated</a></li><li><a href="/central/features/">All features of PC Workman Central</a></li><li><a href="/how-pc-workman-is-tested/">How PC Workman is tested</a></li><li><a href="/blog/profile.html">About the author</a></li></ul></nav>
+
+        <div class="author-card">
+            <a class="avatar-link" href="/blog/profile.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="/blog/profile.html">Marcin Firmuga</a></h4>
+                <div class="role">Developer of PC Workman &middot; HCK_Labs</div>
+                <p>I build PC Workman and PC Workman Central on my own, in public, under my full name. Central grew out of PC Workman: what one PC learned about itself, a whole room can now learn together.</p>
+                <div class="author-links">
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://orcid.org/0009-0005-4138-587X" target="_blank" rel="me noopener">ORCID</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                </div>
+            </div>
+        </div>
+
+        <p class="ft-since"><b>Preview</b> &middot; page updated 2026-12-25 &middot; Windows 10 and 11</p>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="/central/">Central</a> &middot; <a href="/central/demo/">Demo</a> &middot; <a href="/central/security/">Security</a> &middot; <a href="/central/history/">History</a> &middot; <a href="/index_en.html">PC Workman</a> &middot; <a href="/download/">Download</a></p>
+    </footer>
+
+    <script src="/assets/js/site-header.js?v=20261212" defer></script>
+</body>
+</html>

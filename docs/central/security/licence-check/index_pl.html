@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="/blog/series.css">
     <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
     <link rel="stylesheet" href="/assets/css/feature.css">
-    <link rel="stylesheet" href="/assets/css/central.css?v=20261224">
+    <link rel="stylesheet" href="/assets/css/central.css?v=20261226">
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -125,7 +125,7 @@
       "name": "Czy możemy zablokować sprawdzanie licencji zaporą?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Tak. Nie zezwalaj na nie w Centralu albo zablokuj je w zaporze. Co dzieje się z licencją bez sprawdzenia, nie jest jeszcze postanowione, i mówimy to otwarcie."
+        "text": "Tak. Nie zezwalaj na nie w Centralu albo zablokuj je w zaporze. Bez sprawdzenia licencja przychodzi jako podpisany plik (aktywacja offline)."
       }
     },
     {
@@ -162,7 +162,7 @@
     <section class="hero">
         <span class="day-badge">Bezpieczeństwo &middot; Jedyne połączenie na zewnątrz</span>
         <h1>Sprawdzenie licencji: jedna linia w miesiącu i tylko za Twoją zgodą</h1>
-        <p class="tagline">Jedyne połączenie Centrala poza Twoją sieć, pole po polu: co idzie, co nigdy nie idzie, jak to zobaczyć przed wysłaniem i co jeszcze nie jest postanowione.</p>
+        <p class="tagline">Jedyne połączenie Centrala poza Twoją sieć, pole po polu: co idzie, co nigdy nie idzie, jak to zobaczyć przed wysłaniem i jak obejść się bez niego.</p>
     </section>
 
     <main class="article">
@@ -170,11 +170,11 @@
 
         <div class="ct-meta"><span><b>Aktualizacja</b> 2026-12-24</span><span><b>Dotyczy:</b> ekran zgody w demie i decyzja z 24.12.2026</span><span><b>Oznaczenia:</b> <span class="ct-st demo">działa w demie</span> <span class="ct-st plan">planowane</span> <span class="ct-st never">nigdy</span></span></div>
 
-        <div class="toc"><b>Na tej stronie</b><ol><li><a href="#check">Co robimy i jak to sprawdzić</a></li><li><a href="#line">Linia pole po polu</a></li><li><a href="#never">Co nigdy nie idzie</a></li><li><a href="#consent">Jak działa zgoda</a></li><li><a href="#open">Co nie jest postanowione</a></li><li><a href="#why">Po co w ogóle sprawdzać</a></li><li><a href="#faq">Pytania</a></li></ol></div>
+        <div class="toc"><b>Na tej stronie</b><ol><li><a href="#check">Co robimy i jak to sprawdzić</a></li><li><a href="#line">Linia pole po polu</a></li><li><a href="#never">Co nigdy nie idzie</a></li><li><a href="#consent">Jak działa zgoda</a></li><li><a href="#open">Bez sprawdzania</a></li><li><a href="#why">Po co w ogóle sprawdzać</a></li><li><a href="#faq">Pytania</a></li></ol></div>
 
         <h2 id="check">Co robimy i jak to sprawdzić samemu</h2>
 <p>Każdą linijkę poniżej możesz sprawdzić bez wierzenia nam na słowo.</p>
-<div class="ft-table-wrap"><table class="ct-check"><thead><tr><th>Co robi Central</th><th>Jak to sprawdzić samemu</th></tr></thead><tbody><tr><td>Linia ma dokładnie trzy pola.</td><td>W demie: <b>Twoje konto</b> &gt; Sprawdzanie licencji pokazuje linię tak, jak zostałaby wysłana, z opisem każdego pola.</td></tr><tr><td>Bez zgody nic nie jest wysyłane.</td><td>W demie wybierz <b>Nie pozwalaj</b>: następne sprawdzenie to „brak: bez zgody”, a <b>Sprawdź teraz</b> czeka na Twoją zgodę.</td></tr><tr><td>Zgodę można wycofać w każdej chwili.</td><td>W demie zmień wybór w Twoim koncie; decyzja i jej data zostają w historii sprawdzeń.</td></tr><tr><td>Łączy się tylko Central; agenci nigdy.</td><td>Na komputerze z agentem (planowany) przechwycony ruch pokazuje połączenia tylko do adresu Twojego Centrala.</td></tr><tr><td>Każde sprawdzenie jest zapisane: data, linia, wynik.</td><td>W demie <b>Sprawdź teraz (symulacja)</b> dodaje wpis z datą i dokładną linią. W demie nic nie wychodzi z komputera.</td></tr></tbody></table></div>
+<div class="ft-table-wrap"><table class="ct-check"><thead><tr><th>Co robi Central</th><th>Jak to sprawdzić samemu</th></tr></thead><tbody><tr><td>Linia ma dokładnie trzy pola.</td><td>W demie: <b>Twoje konto</b> &gt; Sprawdzanie licencji pokazuje linię tak, jak zostałaby wysłana, z opisem każdego pola.</td></tr><tr><td>Bez zgody nic nie jest wysyłane.</td><td>W demie wybierz <b>Nie pozwalaj</b>: następne sprawdzenie to „brak: bez zgody”, a <b>Sprawdź teraz</b> czeka na Twoją zgodę.</td></tr><tr><td>Zgodę można wycofać w każdej chwili.</td><td>W demie zmień wybór w Twoim koncie; decyzja i jej data zostają w historii sprawdzeń.</td></tr><tr><td>Łączy się tylko Central; agenci nigdy.</td><td>Na komputerze z agentem (po pierwszych testach na prawdziwych komputerach) przechwycony ruch pokazuje połączenia tylko do adresu Twojego Centrala.</td></tr><tr><td>Każde sprawdzenie jest zapisane: data, linia, wynik.</td><td>W demie <b>Sprawdź teraz (symulacja)</b> dodaje wpis z datą i dokładną linią. W demie nic nie wychodzi z komputera.</td></tr></tbody></table></div>
 
         <h2 id="line">Linia pole po polu</h2>
 <p>To cała wiadomość. Nie ma drugiego zapytania, nagłówka z identyfikatorem komputera ani listy komputerów.</p>
@@ -209,14 +209,15 @@
 <p>To decyzja z 24 grudnia 2026 i już jest na ekranie w demie <span class="ct-st demo">działa w demie</span>. W demie nic naprawdę nie wychodzi: sprawdzenie tylko zapisuje datę i linię.</p>
 <div class="ct-try"><a class="btn" href="/central/demo/app/?lang=pl#/account">Wypróbuj w demie</a><span>Otwórz Twoje konto w demie i przewiń do sprawdzania licencji. Symulacja: nic nie opuszcza Twojej przeglądarki. <a href="/central/demo/index_pl.html">O demie</a></span></div>
 
-<h2 id="open">Co nie jest postanowione</h2>
-<p>Jak licencja ma zostać aktywna, gdy admin nie zgodzi się na sprawdzenie, wciąż jest otwarte, i demo nie udaje, że jest inaczej. Co już jest zapisane: gdy licencja się kończy, zbieranie danych trwa jeszcze trzy tygodnie i się zatrzymuje; nic nie jest usuwane, a historia zostaje u Ciebie (<a href="/central/plan/index_pl.html#licence">plan, 05.12.2026</a>). Prawdziwy serwer licencji jest <span class="ct-st plan">planowane</span>.</p>
+<h2 id="open">Bez sprawdzania: podpisany plik licencji</h2>
+<p>Szkoła, która nie zgodzi się na sprawdzenie, aktywuje licencję offline. Central pokazuje kod prośby zrobiony z tej instalacji, bez niczego osobistego; szkoła wysyła go do HCK Labs i dostaje z powrotem plik licencji podpisany dla tego kodu. Central sprawdza podpis (Ed25519) kluczem publicznym, który ma w sobie, więc zmieniony plik albo kopia z innej instalacji jest odrzucana. <span class="ct-st demo">działa w demie</span> W demie plik jest podpisany kluczem demo i oznaczony jako demo, a nic nie jest nigdzie wysyłane.</p>
+<p>Co już jest zapisane: gdy licencja się kończy, zbieranie danych trwa jeszcze trzy tygodnie i się zatrzymuje; nic nie jest usuwane, a historia zostaje u Ciebie (<a href="/central/plan/index_pl.html#licence">plan, 05.12.2026</a>). Prawdziwy serwer licencji jeszcze nie działa <span class="ct-st plan">planowane</span>.</p>
 
 <h2 id="why">Po co w ogóle sprawdzać</h2>
 <p>Central to płatny produkt dla flot, a licencję trzeba móc odnowić bez przesyłania plików tam i z powrotem przez człowieka. Comiesięczne sprawdzenie to najmniejsze połączenie, które to załatwia. Jedna widoczna linia i dobrowolność oznaczają, że szkoła albo firma decyduje z pełną wiedzą, a reguła zapory może tę decyzję potwierdzić.</p>
 
         <h2 id="faq">Pytania</h2>
-<div class="ft-faq"><details open><summary>Co dokładnie PC Workman Central wysyła do HCK Labs?</summary><p>Jedną linię najwyżej co 30 dni: krótki identyfikator licencji (nie klucz), liczbę komputerów w planie i wersję Centrala. Tylko jeśli admin się zgodził.</p></details><details><summary>Czy agenci na komputerach uczniów albo pracowników łączą się z internetem?</summary><p>Nie. Agenci raportują tylko do Centrala w Twojej sieci. Sprawdzenie licencji może wykonać wyłącznie Central.</p></details><details><summary>Czy możemy zablokować sprawdzanie licencji zaporą?</summary><p>Tak. Nie zezwalaj na nie w Centralu albo zablokuj je w zaporze. Co dzieje się z licencją bez sprawdzenia, nie jest jeszcze postanowione, i mówimy to otwarcie.</p></details><details><summary>Czy wysyłany jest klucz licencji?</summary><p>Nie. Klucz zostaje w Centralu. Linia niesie krótki identyfikator wyliczony z licencji.</p></details></div>
+<div class="ft-faq"><details open><summary>Co dokładnie PC Workman Central wysyła do HCK Labs?</summary><p>Jedną linię najwyżej co 30 dni: krótki identyfikator licencji (nie klucz), liczbę komputerów w planie i wersję Centrala. Tylko jeśli admin się zgodził.</p></details><details><summary>Czy agenci na komputerach uczniów albo pracowników łączą się z internetem?</summary><p>Nie. Agenci raportują tylko do Centrala w Twojej sieci. Sprawdzenie licencji może wykonać wyłącznie Central.</p></details><details><summary>Czy możemy zablokować sprawdzanie licencji zaporą?</summary><p>Tak. Nie zezwalaj na nie w Centralu albo zablokuj je w zaporze. Bez sprawdzenia licencja przychodzi jako podpisany plik (aktywacja offline).</p></details><details><summary>Czy wysyłany jest klucz licencji?</summary><p>Nie. Klucz zostaje w Centralu. Linia niesie krótki identyfikator wyliczony z licencji.</p></details></div>
 
         <nav class="guide-related" aria-label="Czytaj dalej"><h2>Powiązane</h2><ul><li><a href="/central/security/index_pl.html">Bezpieczeństwo Centrala: przegląd</a></li><li><a href="/central/security/network/index_pl.html">Sieć i zapora</a></li><li><a href="/central/plan/index_pl.html#licence">Plan: licencja i trzy tygodnie po jej końcu</a></li></ul></nav>
 

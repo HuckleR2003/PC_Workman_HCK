@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="/blog/series.css">
     <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
     <link rel="stylesheet" href="/assets/css/feature.css">
-    <link rel="stylesheet" href="/assets/css/central.css?v=20261224">
+    <link rel="stylesheet" href="/assets/css/central.css?v=20261226">
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -63,7 +63,7 @@
     "name": "PC Workman",
     "url": "https://pcworkman.dev/"
   },
-  "abstract": "PC Workman Central ma dwie role: admina, który paruje komputery i zmienia ustawienia, oraz podgląd, na przykład dla nauczyciela, który widzi tylko przydzielone mu sale. Osoba z podglądem niczego nie zmieni: każda zmiana kończy się odpowiedzią, że widok jest tylko do odczytu, a zielony pasek prowadzi z powrotem do admina. Można utworzyć do 20 użytkowników, każdego z jego salami, a admin może sprawdzić dokładnie, co widzi nauczyciel, przyciskiem Zobacz jako. W demie logowanie jako nauczyciel jest symulowane z menu avatara; logowanie na innym komputerze jest planowane."
+  "abstract": "PC Workman Central ma admina, który paruje komputery i zmienia ustawienia, oraz użytkowników z ograniczonym dostępem, na przykład nauczycieli, którzy widzą tylko przydzielone im sale: podgląd tylko czyta, opiekun sali może też brać problemy i odpowiadać na wiadomości. Osoba z podglądem niczego nie zmieni: każda zmiana kończy się odpowiedzią, że widok jest tylko do odczytu, a zielony pasek prowadzi z powrotem do admina. Można utworzyć do 20 użytkowników, każdego z jego salami, a admin może sprawdzić dokładnie, co widzi nauczyciel, przyciskiem Zobacz jako. Każdy użytkownik loguje się swoją nazwą na ekranie powitalnym; z innego komputera przyjdzie to przez https, które jest napisane i przetestowane i czeka na pierwsze testy na prawdziwych komputerach."
 }
     </script>
     <script type="application/ld+json">
@@ -150,7 +150,7 @@
     </section>
 
     <main class="article">
-        <div class="ct-sum" id="summary"><b class="ct-sum__t">W skrócie</b><p>PC Workman Central ma dwie role: admina, który paruje komputery i zmienia ustawienia, oraz podgląd, na przykład dla nauczyciela, który widzi tylko przydzielone mu sale. Osoba z podglądem niczego nie zmieni: każda zmiana kończy się odpowiedzią, że widok jest tylko do odczytu, a zielony pasek prowadzi z powrotem do admina. Można utworzyć do 20 użytkowników, każdego z jego salami, a admin może sprawdzić dokładnie, co widzi nauczyciel, przyciskiem Zobacz jako. W demie logowanie jako nauczyciel jest symulowane z menu avatara; logowanie na innym komputerze jest planowane.</p></div>
+        <div class="ct-sum" id="summary"><b class="ct-sum__t">W skrócie</b><p>PC Workman Central ma admina, który paruje komputery i zmienia ustawienia, oraz użytkowników z ograniczonym dostępem, na przykład nauczycieli, którzy widzą tylko przydzielone im sale: podgląd tylko czyta, opiekun sali może też brać problemy i odpowiadać na wiadomości. Osoba z podglądem niczego nie zmieni: każda zmiana kończy się odpowiedzią, że widok jest tylko do odczytu, a zielony pasek prowadzi z powrotem do admina. Można utworzyć do 20 użytkowników, każdego z jego salami, a admin może sprawdzić dokładnie, co widzi nauczyciel, przyciskiem Zobacz jako. Każdy użytkownik loguje się swoją nazwą na ekranie powitalnym; z innego komputera przyjdzie to przez https, które jest napisane i przetestowane i czeka na pierwsze testy na prawdziwych komputerach.</p></div>
 
         <div class="ct-meta"><span><b>Aktualizacja</b> 2026-12-24</span><span><b>Oznaczenia:</b> <span class="ct-st demo">działa w demie</span> <span class="ct-st plan">planowane</span> <span class="ct-st never">nigdy</span></span></div>
 
@@ -166,6 +166,7 @@
 <div class="ct-try"><a class="btn" href="/central/demo/app/?lang=pl#/account">Wypróbuj w demie</a><span>Otwórz w demie Twoje konto i wybierz Zobacz jako przy nauczycielu albo użyj menu avatara. <a href="/central/demo/index_pl.html">O demie</a></span></div>
 <h2 id="why">Dlaczego to ważne</h2>
 <p>Danie każdemu nauczycielowi hasła admina to prosta droga do przypadkowej zmiany ustawień. Niedanie nikomu dostępu oznacza, że informatyk odpowiada ręcznie na każde „czy moja sala jest OK?”. Podgląd jednej sali rozwiązuje oba problemy, a inspektor ochrony danych widzi zasadę minimalnego dostępu w praktyce.</p>
+<a class="ct-taught-cta" href="/central/what-pc-workman-taught-us/index_pl.html#lesson-looks-only"><b>Czego nauczył nas PC Workman &rarr;</b><span>Lekcja 6: zmiana potrzebuje drogi powrotu: zdarzenie z datą w PC Workmanie i zasada, którą Central stosuje z tego powodu.</span></a>
 
         <h2 id="faq">Pytania</h2>
 <div class="ft-faq"><details open><summary>Czy nauczyciel może zmienić progi albo sparować komputery?</summary><p>Nie. Osoba z podglądem widzi tylko swoje sale i niczego nie zmienia.</p></details><details><summary>Ile kont nauczycieli może mieć Central?</summary><p>Do 20 użytkowników poza adminem, każdy ograniczony do sal, które przydzieli mu admin.</p></details></div>

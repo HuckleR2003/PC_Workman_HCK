@@ -74,3 +74,100 @@
 .ct-big a.btn { display: inline-block; background: #e5484d; color: #fff; font-weight: 800; text-decoration: none; border-radius: 11px; padding: .8rem 1.5rem; font-size: 1.05rem; }
 .ct-big a.btn:hover { background: #f05a5f; }
 .ct-big small { display: block; margin-top: .55rem; font-size: .78rem; color: var(--text-dim); }
+
+/* feature pages from the registry (scripts/central_content/pearls.py): one status badge everywhere */
+.ct-badge { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .02em; border-radius: 999px; padding: .15rem .6rem; line-height: 1.4; border: 1px solid; }
+.ct-badge--simulated, .ct-badge--real_path { background: #0f2a1f; color: #5eead4; border-color: #1f5a45; }
+.ct-badge--real_pcs { background: #13203a; color: #93c5fd; border-color: #22406a; }
+.ct-badge--planned { background: #2a2210; color: #fcd34d; border-color: #5a4a1f; }
+.ct-gem .ct-badge { margin-top: .5rem; font-size: .66rem; }
+.ct-status { display: grid; grid-template-columns: auto 1fr; gap: .35rem .8rem; align-items: start; background: #0d1512; border: 1px solid #1f3a30; border-radius: 12px; padding: .8rem 1rem; margin: 0 0 1.4rem; }
+.ct-status .ct-badge { margin-top: .15rem; }
+.article .ct-status p { margin: 0; font-size: .9rem; line-height: 1.55; color: #dfe9e4; }
+.ct-status a { grid-column: 2; font-size: .76rem; color: var(--text-dim); }
+@media (max-width: 560px) { .ct-status { grid-template-columns: 1fr; } .ct-status a { grid-column: 1; } }
+
+/* annotated screenshot: numbered pins over the picture, legend under it */
+.ct-ann { margin: 1.2rem 0 1.8rem; }
+.ct-ann__img { position: relative; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #0b0b0b; }
+.ct-ann__img img { display: block; width: 100%; height: auto; }
+.ct-pin { display: inline-flex; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #e5484d; color: #fff; font: 800 .8rem/1 var(--font-sans, Inter, sans-serif); box-shadow: 0 0 0 3px rgba(10, 10, 10, .85), 0 2px 8px rgba(0, 0, 0, .6); flex: none; }
+.ct-ann__img .ct-pin { position: absolute; transform: translate(-50%, -50%); }
+.ct-ann figcaption { font-size: .8rem; color: var(--text-dim); margin: .5rem 0 .3rem; }
+.article .ct-legend { list-style: none; margin: .4rem 0 0 !important; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: .45rem .9rem; }
+.article .ct-legend li { display: flex; gap: .55rem; align-items: flex-start; margin: 0; font-size: .86rem; line-height: 1.5; color: var(--text-secondary); }
+.ct-legend .ct-pin { width: 1.35rem; height: 1.35rem; font-size: .72rem; box-shadow: none; margin-top: .05rem; }
+@media (max-width: 560px) { .ct-ann__img .ct-pin { width: 1.2rem; height: 1.2rem; font-size: .62rem; box-shadow: 0 0 0 2px rgba(10, 10, 10, .85); } }
+
+.ct-tests td:last-child, .ct-tests th:last-child { text-align: right; width: 4.5rem; }
+.ct-tests td { vertical-align: top; }
+.article .ct-tests code { font-family: var(--font-mono); font-size: .76rem; color: #e6eef6; background: #0e1116; border: 1px solid #232a33; border-radius: 4px; padding: .05rem .3rem; word-break: break-word; }
+.ct-guide-note { font-size: .86rem; color: var(--text-secondary); background: #121019; border: 1px dashed #2f2748; border-radius: 10px; padding: .6rem .85rem; }
+
+/* citability: key facts, sources, the PC Workman line, how to cite */
+.ct-facts { background: #0f1218; border: 1px solid #263040; border-radius: 12px; padding: .8rem 1rem .4rem; margin: 0 0 1.6rem; }
+.article .ct-facts h2 { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: #93c5fd; margin: 0 0 .5rem; padding: 0; border: 0; }
+.ct-facts dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .2rem 1.2rem; margin: 0; }
+.ct-facts dl div { padding: .35rem 0 .5rem; border-top: 1px solid #1c2430; }
+.ct-facts dt { font-size: .7rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: .06em; }
+.ct-facts dd { margin: .15rem 0 0; font-size: .92rem; color: #e8ecf3; font-weight: 600; }
+.article .ct-facts code { font-family: var(--font-mono); font-size: .78rem; font-weight: 400; }
+.article .ct-sources { font-size: .84rem; color: var(--text-secondary); }
+.article .ct-sources li { margin-bottom: .3rem; }
+.ct-taught { border-left: 3px solid #a78bfa; padding-left: .9rem; }
+.ct-cite { font-size: .8rem; color: var(--text-dim); background: #0e0e10; border: 1px solid var(--border); border-radius: 10px; padding: .6rem .85rem; margin-top: 1.8rem; word-break: break-word; }
+.ct-cite b { color: var(--text-secondary); }
+
+/* /central/what-pc-workman-taught-us/: scale table, timeline graphic, lessons, versions side by side */
+.ct-scale td { vertical-align: top; font-size: .86rem; }
+.ct-scale td:first-child { white-space: nowrap; font-family: var(--font-mono); color: #e8ecf3; }
+.ct-scale td:last-child { color: var(--text-dim); font-size: .8rem; }
+.tl { margin: 1rem 0 1.8rem; }
+.tl-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: #0d0d10; }
+.tl svg { display: block; width: 100%; min-width: 720px; height: auto; }
+.tl-axis { stroke: #333; stroke-width: 2; }
+.tl-tick { stroke: #3a3a44; stroke-width: 1; }
+.tl-v { fill: #a78bfa; } .tl-m { fill: #fbbf24; } .tl-c { fill: #e5484d; }
+.tl-l { font: 600 13px Inter, sans-serif; fill: #d6d9e0; }
+.tl-l-c { fill: #ff8b8f; } .tl-l-m { fill: #fcd34d; }
+.tl-year { font: 700 12px "JetBrains Mono", monospace; fill: #6b7280; }
+.tl figcaption { font-size: .78rem; color: var(--text-dim); margin-top: .45rem; }
+.tl-legend span { margin-right: .8rem; white-space: nowrap; }
+.tl-legend span::before { content: ""; display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; margin-right: .3rem; vertical-align: -.02rem; }
+.tl-legend .v::before { background: #a78bfa; } .tl-legend .m::before { background: #fbbf24; } .tl-legend .c::before { background: #e5484d; }
+.ct-lesson { border: 1px solid var(--border); border-radius: 12px; padding: .85rem 1rem .4rem; margin: 0 0 1rem; background: var(--bg-card); scroll-margin-top: 90px; }
+.article .ct-lesson h3 { margin: 0 0 .55rem; font-size: 1.05rem; display: flex; align-items: baseline; gap: .55rem; flex-wrap: wrap; }
+.ct-lesson h3 .n { display: inline-flex; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #2a2244; color: #fff; font-size: .8rem; flex: none; }
+.ct-lesson h3 small { font-family: var(--font-mono); font-size: .72rem; color: var(--text-dim); font-weight: 400; }
+.ct-lesson__two { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+.ct-lesson__two > div { border-left: 3px solid #a78bfa; padding-left: .75rem; }
+.ct-lesson__two > div + div { border-left-color: #e5484d; }
+.ct-lesson__two b { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--text-dim); }
+.article .ct-lesson__two p { font-size: .9rem; line-height: 1.6; margin: .25rem 0 .6rem; }
+.article .ct-lesson code { font-family: var(--font-mono); font-size: .78rem; color: #e6eef6; background: #0e1116; border: 1px solid #232a33; border-radius: 4px; padding: .02rem .28rem; }
+@media (max-width: 680px) { .ct-lesson__two { grid-template-columns: 1fr; } }
+.ct-evo { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: .6rem; margin: 1rem 0 .4rem; }
+.ct-evo figure { margin: 0; }
+.ct-evo img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9.4; object-fit: cover; object-position: top left; border: 1px solid var(--border); border-radius: 8px; }
+.ct-evo figcaption { font-size: .74rem; color: var(--text-dim); margin-top: .25rem; font-family: var(--font-mono); }
+.ct-taught-cta { display: block; text-decoration: none; color: inherit; background: linear-gradient(135deg, #17122a, #1a0f14); border: 1px solid #3a2a5a; border-left: 4px solid #a78bfa; border-radius: 12px; padding: .8rem 1rem; margin: 1.2rem 0 1.4rem; transition: border-color .15s; }
+.ct-taught-cta:hover { border-color: #e5484d; }
+.ct-taught-cta b { display: block; color: #e9ddff; font-size: .98rem; margin-bottom: .2rem; }
+.ct-taught-cta span { display: block; font-size: .84rem; color: var(--text-secondary); line-height: 1.5; }
+.ct-badge--built { background: #0f2a1f; color: #5eead4; border-color: #1f5a45; }
+.ct-badge--sim_real { background: #13203a; color: #93c5fd; border-color: #22406a; }
+.ct-badge--simulated { background: #1c1a2a; color: #c4b5fd; border-color: #3a3360; }
+.article .ct-status p + p { margin-top: .35rem; }
+.article .ct-status p.ct-status__all { font-size: .8rem; color: var(--text-dim); }
+.article ul.ct-status-list { list-style: none; padding-left: 0; }
+.article ul.ct-status-list li { margin: .45rem 0; }
+.article table.ct-registry td:nth-child(2) { white-space: nowrap; }
+.article .ft-table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0; }
+.article .ft-table-wrap table { margin: 0; }
+.article .ct-tests code { overflow-wrap: anywhere; }
+@media (max-width: 640px) { .article table.ct-registry td:nth-child(3), .article table.ct-registry th:nth-child(3) { display: none; } .article table.ct-registry td:nth-child(2) { white-space: normal; } }
+.article .ct-shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; align-items: start; }
+.article .ct-shots .ct-ann { margin: 0; }
+.article .ct-ann--phone .ct-ann__img { max-width: 300px; margin: 0 auto; }
+.article .ct-ann figcaption a { white-space: nowrap; }
+.ct-st.written { background: #1a1630; color: #c4b5fd; border: 1px solid #3b2f6a; }

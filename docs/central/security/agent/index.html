@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="/blog/series.css">
     <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
     <link rel="stylesheet" href="/assets/css/feature.css">
-    <link rel="stylesheet" href="/assets/css/central.css?v=20261224">
+    <link rel="stylesheet" href="/assets/css/central.css?v=20261226">
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -63,7 +63,7 @@
     "name": "PC Workman",
     "url": "https://pcworkman.dev/"
   },
-  "abstract": "On every computer of the fleet, Central uses an agent: PC Workman running without a window, which reads the hardware and keeps that PC's own history. The agent opens the connection to Central inside your network and listens on no port, so nothing can connect to the PC through it. Version 1 only looks: the agent cannot restart, kill processes, install or run scripts, and it never connects outside your network. It reads hardware data only, and the agent is planned: the rules on this page are decided, the program is not built yet."
+  "abstract": "On every computer of the fleet, Central uses an agent: PC Workman running without a window, which reads the hardware and keeps that PC's own history. The agent opens the connection to Central inside your network and listens on no port, so nothing can connect to the PC through it. Version 1 only looks: the agent cannot restart, kill processes, install or run scripts, and it never connects outside your network. It reads hardware data only, and the agent is written and tested: the rules on this page are in its code, and it waits for first tests on real PCs in classrooms."
 }
     </script>
     <script type="application/ld+json">
@@ -133,7 +133,7 @@
       "name": "Is the agent available now?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Not yet. The rules are decided and written down; the agent is planned. The demo shows Central with simulated PCs."
+        "text": "Not yet to download. The agent is written and covered by tests, and waits for first tests on real PCs in classrooms. The demo shows Central with simulated PCs."
       }
     }
   ]
@@ -162,13 +162,13 @@
     <section class="hero">
         <span class="day-badge">Security &middot; On every PC of the fleet</span>
         <h1>PC Workman on 100 PCs: what the agent does, and what it never does</h1>
-        <p class="tagline">The agent is the part that runs on every computer of the fleet, so it carries the most trust. Here is what it reads, how it talks to Central, how it is installed and updated, and which parts are still planned.</p>
+        <p class="tagline">The agent is the part that runs on every computer of the fleet, so it carries the most trust. Here is what it reads, how it talks to Central, how it is installed and updated, and which parts wait for real PCs.</p>
     </section>
 
     <main class="article">
-        <div class="ct-sum" id="summary"><b class="ct-sum__t">In short</b><p>On every computer of the fleet, Central uses an agent: PC Workman running without a window, which reads the hardware and keeps that PC's own history. The agent opens the connection to Central inside your network and listens on no port, so nothing can connect to the PC through it. Version 1 only looks: the agent cannot restart, kill processes, install or run scripts, and it never connects outside your network. It reads hardware data only, and the agent is planned: the rules on this page are decided, the program is not built yet.</p></div>
+        <div class="ct-sum" id="summary"><b class="ct-sum__t">In short</b><p>On every computer of the fleet, Central uses an agent: PC Workman running without a window, which reads the hardware and keeps that PC's own history. The agent opens the connection to Central inside your network and listens on no port, so nothing can connect to the PC through it. Version 1 only looks: the agent cannot restart, kill processes, install or run scripts, and it never connects outside your network. It reads hardware data only, and the agent is written and tested: the rules on this page are in its code, and it waits for first tests on real PCs in classrooms.</p></div>
 
-        <div class="ct-meta"><span><b>Updated</b> 2026-12-24</span><span><b>Applies to:</b> the agent as decided for version 1 (the agent itself is planned)</span><span><b>Labels:</b> <span class="ct-st demo">works in the demo</span> <span class="ct-st plan">planned</span> <span class="ct-st never">never</span></span></div>
+        <div class="ct-meta"><span><b>Updated</b> 2026-12-24</span><span><b>Applies to:</b> the agent for version 1, written and tested, waiting for first tests on real PCs</span><span><b>Labels:</b> <span class="ct-st demo">works in the demo</span> <span class="ct-st plan">planned</span> <span class="ct-st never">never</span></span></div>
 
         <div class="toc"><b>On this page</b><ol><li><a href="#check">What we do, and how to check it</a></li><li><a href="#reads">What the agent reads</a></li><li><a href="#talks">How it talks to Central</a></li><li><a href="#seat">Quiet at the seat</a></li><li><a href="#install">Install and updates</a></li><li><a href="#base">What it inherits from PC Workman</a></li><li><a href="#open">Open questions</a></li><li><a href="#faq">Questions</a></li></ol></div>
 
@@ -191,8 +191,8 @@
 <h2 id="talks">How it talks to Central</h2>
 <ul>
 <li><b>Outbound only.</b> The agent connects to Central; Central never connects to the agent. One firewall rule on the admin PC instead of forty on the seats. <span class="ct-st now">decided</span></li>
-<li><b>Paired with a one-time code.</b> A new PC waits in Central's pairing queue until the admin compares the code and lets it in. <span class="ct-st demo">works in the demo</span> (the queue) <span class="ct-st plan">planned</span> (the real exchange)</li>
-<li><b>Encrypted with a key from the pairing</b>, so another device on the network cannot read or pretend to be a PC. <span class="ct-st plan">planned</span></li>
+<li><b>Paired with a one-time code.</b> A new PC waits in Central's pairing queue until the admin compares the code and lets it in. <span class="ct-st demo">works in the demo</span> (the queue) <span class="ct-st written">written and tested</span> (the real exchange)</li>
+<li><b>Encrypted with a key from the pairing</b>, so another device on the network cannot read or pretend to be a PC. <span class="ct-st written">written and tested</span></li>
 <li><b>Works without Central.</b> When the admin PC is off or the network is down, the agent keeps collecting and fills in the history later. A gap in a chart never reads as a failure. <span class="ct-st now">decided</span></li>
 </ul>
 
@@ -201,7 +201,7 @@
 
 <h2 id="install">Install and updates</h2>
 <ul>
-<li>A signed installer (MSI) with parameters, for a silent install with Central's address, through Group Policy or Intune. <span class="ct-st plan">planned</span></li>
+<li>A signed installer (MSI) with parameters, for a silent install with Central's address, through Group Policy or Intune. <span class="ct-st written">written and tested</span> (built and signed at the first release)</li>
 <li>Updates in stages: one PC first, then the rest of the room; Central reads agents at least one version older. <span class="ct-st plan">planned</span></li>
 <li>The agent checklist in Central shows each PC's agent version, clock drift and whether its readings are complete. <span class="ct-st demo">works in the demo</span></li>
 </ul>
@@ -217,7 +217,7 @@
 </ul>
 
         <h2 id="faq">Questions</h2>
-<div class="ft-faq"><details open><summary>Does the PC Workman Central agent slow down student PCs?</summary><p>It must not. The target is under 1% CPU on the weakest PC of the room, measured in a seven-day test at each scale stage before the next one starts.</p></details><details><summary>Can the agent take screenshots or log keystrokes?</summary><p>No. The agent reads hardware only. Screens, keystrokes, websites, file names and Windows user names are never collected, and there is no setting that changes it.</p></details><details><summary>Does the agent open a port on each PC?</summary><p>No. The agent connects to Central and listens on no port, so a scan of a fleet PC finds nothing new.</p></details><details><summary>Is the agent available now?</summary><p>Not yet. The rules are decided and written down; the agent is planned. The demo shows Central with simulated PCs.</p></details></div>
+<div class="ft-faq"><details open><summary>Does the PC Workman Central agent slow down student PCs?</summary><p>It must not. The target is under 1% CPU on the weakest PC of the room, measured in a seven-day test at each scale stage before the next one starts.</p></details><details><summary>Can the agent take screenshots or log keystrokes?</summary><p>No. The agent reads hardware only. Screens, keystrokes, websites, file names and Windows user names are never collected, and there is no setting that changes it.</p></details><details><summary>Does the agent open a port on each PC?</summary><p>No. The agent connects to Central and listens on no port, so a scan of a fleet PC finds nothing new.</p></details><details><summary>Is the agent available now?</summary><p>Not yet to download. The agent is written and covered by tests, and waits for first tests on real PCs in classrooms. The demo shows Central with simulated PCs.</p></details></div>
 
         <nav class="guide-related" aria-label="Keep reading"><h2>Related</h2><ul><li><a href="/central/security/">Central security: the overview</a></li><li><a href="/central/security/network/">Network and firewall</a></li><li><a href="/features/deepmonitor/">DeepMonitor: the normal of one PC, learned per workload</a></li></ul></nav>
 

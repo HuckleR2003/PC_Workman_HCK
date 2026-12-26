@@ -8,14 +8,14 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
     <meta name="theme-color" content="#0a0a0a">
-    <meta name="description" content="PC Workman Central listens on 127.0.0.1 by default, opens to the LAN only when you choose it, with an access list, one TCP port and https planned.">
+    <meta name="description" content="PC Workman Central listens on 127.0.0.1 by default, opens to the LAN only when you choose it, with an access list, one TCP port and https written.">
     <meta name="author" content="Marcin Firmuga">
     <link rel="canonical" href="https://pcworkman.dev/central/security/network/">
     <link rel="alternate" hreflang="en" href="https://pcworkman.dev/central/security/network/">
     <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/central/security/network/index_pl">
     <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/central/security/network/">
     <meta property="og:title" content="Central Network Security: 127.0.0.1, Pairing, One Port">
-    <meta property="og:description" content="PC Workman Central listens on 127.0.0.1 by default, opens to the LAN only when you choose it, with an access list, one TCP port and https planned.">
+    <meta property="og:description" content="PC Workman Central listens on 127.0.0.1 by default, opens to the LAN only when you choose it, with an access list, one TCP port and https written.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://pcworkman.dev/central/security/network/">
     <meta property="og:locale" content="en_US">
@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="/blog/series.css">
     <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
     <link rel="stylesheet" href="/assets/css/feature.css">
-    <link rel="stylesheet" href="/assets/css/central.css?v=20261224">
+    <link rel="stylesheet" href="/assets/css/central.css?v=20261226">
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -43,7 +43,7 @@
   "@id": "https://pcworkman.dev/central/security/network/#article",
   "headline": "Network security: 127.0.0.1 by default, the LAN only when you choose it",
   "name": "Central Network Security: 127.0.0.1, Pairing, One Port",
-  "description": "PC Workman Central listens on 127.0.0.1 by default, opens to the LAN only when you choose it, with an access list, one TCP port and https planned.",
+  "description": "PC Workman Central listens on 127.0.0.1 by default, opens to the LAN only when you choose it, with an access list, one TCP port and https written.",
   "url": "https://pcworkman.dev/central/security/network/",
   "inLanguage": "en",
   "datePublished": "2026-12-24",
@@ -63,7 +63,7 @@
     "name": "PC Workman",
     "url": "https://pcworkman.dev/"
   },
-  "abstract": "PC Workman Central runs a small web server on the admin PC, and by default it listens on 127.0.0.1 only, so nothing else on the network can reach it. Opening it to the local network is a deliberate choice in Network settings, with an access list of allowed addresses and one TCP port (8740 by default). The agents connect to Central, so the PCs of the fleet need no open port, and the admin PC needs one inbound firewall rule on the private profile. https with Central's own certificate and the encrypted pairing are planned; in the preview package the server always stays on 127.0.0.1."
+  "abstract": "PC Workman Central runs a small web server on the admin PC, and by default it listens on 127.0.0.1 only, so nothing else on the network can reach it. Opening it to the local network is a deliberate choice in Network settings, with an access list of allowed addresses and one TCP port (8740 by default). The agents connect to Central, so the PCs of the fleet need no open port, and the admin PC needs one inbound firewall rule on the private profile. https with Central's own certificate and the encrypted pairing are written and tested, waiting for real PCs; in the preview package the server always stays on 127.0.0.1."
 }
     </script>
     <script type="application/ld+json">
@@ -117,7 +117,7 @@
       "name": "Can other computers open the Central page?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Not by default: Central listens on 127.0.0.1. Opening it to the LAN is a choice in Network settings, with an access list; viewing from other computers comes together with pairing and https, which are planned."
+        "text": "Not by default: Central listens on 127.0.0.1. Opening it to the LAN is a choice in Network settings, with an access list; viewing from other computers comes together with pairing and https, which are written and tested and wait for first tests on real PCs."
       }
     },
     {
@@ -166,7 +166,7 @@
     </section>
 
     <main class="article">
-        <div class="ct-sum" id="summary"><b class="ct-sum__t">In short</b><p>PC Workman Central runs a small web server on the admin PC, and by default it listens on 127.0.0.1 only, so nothing else on the network can reach it. Opening it to the local network is a deliberate choice in Network settings, with an access list of allowed addresses and one TCP port (8740 by default). The agents connect to Central, so the PCs of the fleet need no open port, and the admin PC needs one inbound firewall rule on the private profile. https with Central's own certificate and the encrypted pairing are planned; in the preview package the server always stays on 127.0.0.1.</p></div>
+        <div class="ct-sum" id="summary"><b class="ct-sum__t">In short</b><p>PC Workman Central runs a small web server on the admin PC, and by default it listens on 127.0.0.1 only, so nothing else on the network can reach it. Opening it to the local network is a deliberate choice in Network settings, with an access list of allowed addresses and one TCP port (8740 by default). The agents connect to Central, so the PCs of the fleet need no open port, and the admin PC needs one inbound firewall rule on the private profile. https with Central's own certificate and the encrypted pairing are written and tested, waiting for real PCs; in the preview package the server always stays on 127.0.0.1.</p></div>
 
         <div class="ct-meta"><span><b>Updated</b> 2026-12-24</span><span><b>Applies to:</b> Central's server in the demo, and the network settings for version 1</span><span><b>Labels:</b> <span class="ct-st demo">works in the demo</span> <span class="ct-st plan">planned</span> <span class="ct-st never">never</span></span></div>
 
@@ -181,10 +181,10 @@
 
 <h2 id="lan">Opening it to the LAN</h2>
 <ul>
-<li><b>A choice, not a default.</b> Network settings: "this PC only" or "the local network", with the PC's LAN address and the port. <span class="ct-st demo">works in the demo</span> (settings) <span class="ct-st plan">planned</span> (really listening on the LAN)</li>
+<li><b>A choice, not a default.</b> Network settings: "this PC only" or "the local network", with the PC's LAN address and the port. <span class="ct-st demo">works in the demo</span> (settings) <span class="ct-st written">written and tested</span> (really listening on the LAN)</li>
 <li><b>An access list</b> of single addresses or networks, for example <code>10.0.1.0/24</code>, up to 20 entries; 127.0.0.1 is always allowed. <span class="ct-st demo">works in the demo</span></li>
-<li><b>https with Central's own certificate</b>, so the address works over https inside the school network. <span class="ct-st plan">planned</span></li>
-<li><b>Pairing</b>: a PC is let in only after the admin compares its one-time code. <span class="ct-st demo">works in the demo</span> (the queue) <span class="ct-st plan">planned</span> (encryption)</li>
+<li><b>https with Central's own certificate</b>, so the address works over https inside the school network. <span class="ct-st written">written and tested</span></li>
+<li><b>Pairing</b>: a PC is let in only after the admin compares its one-time code. <span class="ct-st demo">works in the demo</span> (the queue) <span class="ct-st written">written and tested</span> (encryption)</li>
 <li><b>"Why don't I see a PC"</b>: eight checks one by one (known, agent reported, switched on, reachable, firewall, paired, fresh data, room in the licence), stopping at the first thing to fix. <span class="ct-st demo">works in the demo</span></li>
 </ul>
 <div class="ct-try"><a class="btn" href="/central/demo/app/?lang=en#/network">Try it in the demo</a><span>Open Network settings in the demo: the access list, the firewall line and the step-by-step check. <a href="/central/demo/">About the demo</a></span></div>
@@ -212,7 +212,7 @@
 <p>A page served on 127.0.0.1 can still be attacked from a website in the same browser. Central's server, already in the demo, answers only for its own host names, demands its own header on every change, limits the size of a request (16 KB, larger only for imported files) and serves only its own files. <span class="ct-st demo">works in the demo</span></p>
 
         <h2 id="faq">Questions</h2>
-<div class="ft-faq"><details open><summary>Which port does PC Workman Central use?</summary><p>TCP 8740 by default, on the admin PC only, inbound on the private profile. You can change it. The fleet PCs need no open port.</p></details><details><summary>Can other computers open the Central page?</summary><p>Not by default: Central listens on 127.0.0.1. Opening it to the LAN is a choice in Network settings, with an access list; viewing from other computers comes together with pairing and https, which are planned.</p></details><details><summary>Does Central need an internet connection?</summary><p>No. It works inside your network. The only optional outside connection is the monthly licence line, with consent.</p></details><details><summary>Is the connection between agents and Central encrypted?</summary><p>That is the plan: encryption with a key from the pairing, and https with Central's own certificate. Neither is in the demo yet.</p></details></div>
+<div class="ft-faq"><details open><summary>Which port does PC Workman Central use?</summary><p>TCP 8740 by default, on the admin PC only, inbound on the private profile. You can change it. The fleet PCs need no open port.</p></details><details><summary>Can other computers open the Central page?</summary><p>Not by default: Central listens on 127.0.0.1. Opening it to the LAN is a choice in Network settings, with an access list; viewing from other computers comes together with pairing and https, which are written and tested and wait for first tests on real PCs.</p></details><details><summary>Does Central need an internet connection?</summary><p>No. It works inside your network. The only optional outside connection is the monthly licence line, with consent.</p></details><details><summary>Is the connection between agents and Central encrypted?</summary><p>That is the plan: encryption with a key from the pairing, and https with Central's own certificate. Neither is in the demo yet.</p></details></div>
 
         <nav class="guide-related" aria-label="Keep reading"><h2>Related</h2><ul><li><a href="/central/security/">Central security: the overview</a></li><li><a href="/central/security/agent/">The agent on the PCs</a></li><li><a href="/central/security/licence-check/">The licence check</a></li></ul></nav>
 

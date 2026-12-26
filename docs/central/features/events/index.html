@@ -1,0 +1,239 @@
+<!-- Marcin HCK Firmuga -->
+<!-- HCK_Labs -> PC Workman Central: written by scripts/central_pages.py, edit the words in scripts/central_content/ -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="description" content="The PC page of PC Workman Central: readings over time, the PC&#x27;s own normal, unexpected restarts from the Windows event log, problems and notes.">
+    <meta name="author" content="Marcin Firmuga">
+    <link rel="canonical" href="https://pcworkman.dev/central/features/events/">
+    <link rel="alternate" hreflang="en" href="https://pcworkman.dev/central/features/events/">
+    <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/central/features/events/index_pl">
+    <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/central/features/events/">
+    <meta property="og:title" content="Central: Restarts, Unexpected Shutdowns and One PC&#x27;s History">
+    <meta property="og:description" content="The PC page of PC Workman Central: readings over time, the PC&#x27;s own normal, unexpected restarts from the Windows event log, problems and notes.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://pcworkman.dev/central/features/events/">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="pl_PL">
+    <meta property="og:image" content="https://pcworkman.dev/assets/images/central/features/events/01_overview_og_en.jpg">
+    <meta property="og:site_name" content="PC Workman">
+    <meta property="article:modified_time" content="2026-12-25T12:00:00+01:00">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+    <meta name="twitter:image" content="https://pcworkman.dev/assets/images/central/features/events/01_overview_og_en.jpg">
+
+    <title>Central: Restarts, Unexpected Shutdowns and One PC&#x27;s History</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/blog/series.css">
+    <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
+    <link rel="stylesheet" href="/assets/css/feature.css">
+    <link rel="stylesheet" href="/assets/css/central.css?v=20261226">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "@id": "https://pcworkman.dev/central/features/events/#article",
+  "headline": "Restarts, unexpected shutdowns and everything about one PC",
+  "name": "Central: Restarts, Unexpected Shutdowns and One PC's History",
+  "description": "The PC page of PC Workman Central: readings over time, the PC's own normal, unexpected restarts from the Windows event log, problems and notes.",
+  "url": "https://pcworkman.dev/central/features/events/",
+  "inLanguage": "en",
+  "datePublished": "2026-12-25",
+  "dateModified": "2026-12-25",
+  "image": "https://pcworkman.dev/assets/images/central/features/events/01_overview_og_en.jpg",
+  "author": {
+    "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga"
+  },
+  "publisher": {
+    "@id": "https://pcworkman.dev/hck-labs/#organization"
+  },
+  "about": {
+    "@id": "https://pcworkman.dev/central/#software"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "PC Workman",
+    "url": "https://pcworkman.dev/"
+  },
+  "abstract": "The PC page in PC Workman Central shows everything about one computer: readings over time, its own normal, restarts, problems and notes. The agent reads Windows counters, sensors and the System event log, and Central keeps 31 days of history in a local SQLite file. A PC without a temperature sensor shows no temperature instead of a guessed one.",
+  "citation": [
+    {
+      "@type": "CreativeWork",
+      "name": "Event ID 41: The system has rebooted without cleanly shutting down first",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/event-id-41-restart",
+      "publisher": {
+        "@type": "Organization",
+        "name": "Microsoft Learn"
+      },
+      "datePublished": "2026-02-19"
+    }
+  ],
+  "keywords": "unexpected restart, Kernel-Power 41, PC history, hardware monitoring",
+  "isAccessibleForFree": true,
+  "proficiencyLevel": "Beginner"
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "PC Workman",
+      "item": "https://pcworkman.dev/index_en.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "PC Workman Central",
+      "item": "https://pcworkman.dev/central/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Features",
+      "item": "https://pcworkman.dev/central/features/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "Restarts and unexpected shutdowns",
+      "item": "https://pcworkman.dev/central/features/events/"
+    }
+  ]
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": "https://pcworkman.dev/central/features/events/#faq",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How long does Central keep a PC's history?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "31 days, in a local SQLite file on the Central PC."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the agent read what users do?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. It reads hardware counters, sensors and system events, never screens, keystrokes or websites."
+      }
+    }
+  ]
+}
+    </script>
+</head>
+<body class="page-feature">
+    <!-- HEADER:START (written by scripts/site_header.py, do not edit here) -->
+    <header class="hdr" id="siteHeader" data-p="central">
+        <div class="hdr__bar">
+            <div class="hdr__brand">
+                <span class="hdr__mark" aria-hidden="true"></span>
+                <div class="hdr__names"><div class="hdr__l1"><a href="/index_en.html" aria-label="HCK Labs / PC Workman, home page">HCK<i class="hdr__us"> </i>Labs<span class="hdr__sl">/</span>PC Workman</a></div><a class="hdr__l2" href="/central/"><b>/</b>central</a></div>
+            </div>
+            <a class="hdr__cta" href="/central/demo/app/?lang=en"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.2c0-1 1-1.6 1.9-1.1l12 7.1c.9.5.9 1.8 0 2.3l-12 7.1c-.8.5-1.9-.1-1.9-1.1z"/></svg><span><strong>Try the demo</strong><small>in your browser</small></span></a>
+            <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="hdrMenu" aria-label="Open the menu" data-open="Open the menu" data-close="Close the menu"><span></span></button>
+            <div class="hdr__menu" id="hdrMenu">
+                <nav class="hdr__nav" aria-label="Primary navigation"><div class="hdr__pair"><a href="/features/">Features</a><a href="/roadmap/">Roadmap</a></div><div class="hdr__pair"><a href="/blog/" data-b="blog">Articles</a><a href="/guides/" data-b="guides">Guides</a></div><div class="hdr__pair"><a href="/SECURITY_report.html">Security</a><a href="/privacy_en.html">Privacy</a></div><div class="hdr__pair"><a href="/blog/profile.html" data-b="me"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="19" height="19" alt="">About me</a><a href="/hck-labs/" data-b="hck">HCK Labs</a></div><div class="hdr__pair is-extra"><a href="/alternatives/" data-b="alternatives">Compare</a><a href="/trust/" data-b="trust">Trust</a></div></nav>
+                <nav class="hdr__apps" aria-label="HCK Labs projects"><a class="hdr__app" href="/index_en.html"><svg class="i-bar" viewBox="0 0 24 24" aria-hidden="true"><rect class="b1" x="2.5" y="10" width="5" height="11.5" rx="1.6"/><rect class="b2" x="9.5" y="5.5" width="5" height="16" rx="1.6"/><rect class="b3" x="16.5" y="2.5" width="5" height="19" rx="1.6"/></svg><span><strong>PC Workman</strong><small>Free Windows monitor</small></span></a><a class="hdr__app" href="/central/" aria-current="true"><svg class="i-room" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="1" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="13.6" width="6.2" height="6.4" rx="1.6"/></svg><span><strong>Central</strong><small>For offices, in the works</small></span></a><a class="hdr__app" href="/hck-labs/scaling-laws/"><svg class="i-law" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5C11 20 16.5 14.5 20.6 4.4"/><circle cx="2.8" cy="20.4" r="2"/><circle cx="13" cy="15.9" r="2"/><circle cx="20.8" cy="4" r="2.5"/></svg><span><strong>Scaling Laws</strong><small>AI lab tycoon game</small></span></a></nav>
+                <div class="hdr__lang" role="group" aria-label="Language"><a href="/central/features/events/index_pl.html" data-lang="pl" lang="pl" hreflang="pl">PL</a><a href="/central/features/events/" data-lang="en" lang="en" hreflang="en" class="active" aria-current="true">EN</a></div>
+            </div>
+        </div>
+        <nav class="hdr__ctx" aria-label="In this section"><div><a href="/central/">Overview</a><a href="/central/demo/">Demo</a><a href="/central/features/">Features</a><a href="/central/security/">Security</a><a href="/central/history/">History</a><a href="/central/plan/">The plan</a><a href="/guides/monitor-school-office-pcs-without-spying/">Monitoring without spying</a></div></nav>
+    </header>
+    <!-- HEADER:END -->
+    <section class="hero">
+        <span class="day-badge">Feature &middot; Central Preview</span>
+        <h1>Restarts, unexpected shutdowns and everything about one PC</h1>
+        <p class="tagline">Readings over time, what is normal for this PC, its unexpected restarts, problems and notes, on one page.</p>
+    </section>
+
+    <main class="article">
+        <div class="ct-sum" id="summary"><b class="ct-sum__t">In short</b><p>The PC page in PC Workman Central shows everything about one computer: readings over time, its own normal, restarts, problems and notes. The agent reads Windows counters, sensors and the System event log, and Central keeps 31 days of history in a local SQLite file. A PC without a temperature sensor shows no temperature instead of a guessed one.</p></div>
+
+        <div class="ct-meta"><span><b>Updated</b> 2026-12-25</span></div>
+
+        <div class="toc"><b>On this page</b><ol><li><a href="#what">What it does</a></li><li><a href="#how">How it works</a></li><li><a href="#technical">Technical details</a></li><li><a href="#security">Security measures</a></li><li><a href="#why">Why this matters</a></li><li><a href="#pc-workman">What PC Workman taught us</a></li><li><a href="#limits">Limits, said plainly</a></li><li><a href="#tests">Tests that cover it</a></li><li><a href="#guide">Guide</a></li><li><a href="#faq">FAQ</a></li></ol></div>
+
+        <div class="ct-status"><span class="ct-badge ct-badge--sim_real">Simulated here, real path tested</span><div><p><b>Built and tested on simulated fleets. The real-hardware path is written and covered by tests. Waiting for first tests on real PCs in classrooms..</b><p>Works for real: after the agent is installed on the PCs.</p><p class="ct-status__all">Central as a whole: built and tested on simulated fleets. The real-hardware path is written and covered by tests. Waiting for first tests on real PCs in classrooms.</p></div><a href="/central/features/#status">What the statuses mean</a></div>
+<section class="ct-facts" id="key-facts" aria-labelledby="key-facts-h"><h2 id="key-facts-h">Key facts</h2><dl><div><dt>Status</dt><dd><span class="ct-badge ct-badge--sim_real">Simulated here, real path tested</span></dd></div><div><dt>Tests that cover it</dt><dd><a href="#tests">30</a> in 2 test files</dd></div><div><dt>In the demo</dt><dd><a href="#demo">yes, this exact view</a></dd></div><div><dt>Guide</dt><dd><a href="#guide">6 steps</a></dd></div><div><dt>Code</dt><dd>the real-hardware code (not in the Preview package)</dd></div></dl></section>
+<figure class="ct-ann"><div class="ct-ann__img"><img src="/assets/images/central/features/events/01_overview_en.webp" alt="Everything about one PC: readings over time, its normal, restarts, problems and notes." width="1600" height="1150" fetchpriority="high"><span class="ct-pin" style="left:20.7%;top:19.3%" aria-hidden="true">1</span><span class="ct-pin" style="left:39.6%;top:19.5%" aria-hidden="true">2</span><span class="ct-pin" style="left:18.1%;top:30.2%" aria-hidden="true">3</span><span class="ct-pin" style="left:18.1%;top:68.8%" aria-hidden="true">4</span><span class="ct-pin" style="left:65.4%;top:70.2%" aria-hidden="true">5</span><span class="ct-pin" style="left:81.4%;top:23.1%" aria-hidden="true">6</span></div><figcaption>Everything about one PC: readings over time, its normal, restarts, problems and notes. <a href="/central/demo/app/?lang=en#/pc?name=PC-07">Open this view in the demo</a></figcaption><ol class="ct-legend" aria-label="Numbers on the screenshot"><li><b class="ct-pin">1</b><span>Time range: 1 hour to 30 days.</span></li><li><b class="ct-pin">2</b><span>Lines to show: CPU, RAM, temperature, GPU, disk.</span></li><li><b class="ct-pin">3</b><span>The history chart with problems marked on it.</span></li><li><b class="ct-pin">4</b><span>Where each threshold comes from: default, room or this PC.</span></li><li><b class="ct-pin">5</b><span>Restarts in 30 days, split into planned and unexpected.</span></li><li><b class="ct-pin">6</b><span>Export the range as CSV or save the view.</span></li></ol></figure>
+<h2 id="what">What it does</h2>
+<ul><li><b>Readings over time</b> for one PC, against its own normal.</li><li><b>Unexpected restarts</b> read from the Windows System event log, counted by kind.</li><li><b>Its problems and notes</b> in one place.</li><li><b>No guessed temperatures:</b> no sensor means no temperature line.</li></ul>
+<div id="demo"><div class="ct-try"><a class="btn" href="/central/demo/app/?lang=en#/pc?name=PC-07">Try it in the demo</a><span>Opens the demo at exactly this view. It runs in your browser on simulated PCs: nothing to install, nothing is sent. <a href="/central/demo/">About the demo</a></span></div></div>
+<h2 id="how">How it works</h2>
+<p>A small agent on each PC reads Windows counters, the sensors and the System event log; its collection script only reads and changes nothing. Central keeps 31 days of history per PC in a local SQLite database, removes what is older, counts restarts per PC and per kind, and learns each PC's normal over its first week. The page you see is <code>web/js/views/pc.js</code>.</p>
+<h3 id="more-views">More views</h3>
+<div class="ct-shots"><figure class="ct-ann"><div class="ct-ann__img"><img src="/assets/images/central/features/events/02_detail_en.webp" alt="One PC over time: Events of the whole fleet in one list, with search and room filter." width="1600" height="1000" loading="lazy" decoding="async"></div><figcaption>Events of the whole fleet in one list, with search and room filter. <a href="/central/demo/app/?lang=en#/fleet?tab=events">Open this view in the demo</a></figcaption></figure><figure class="ct-ann"><div class="ct-ann__img"><img src="/assets/images/central/features/events/03_guide_en.webp" alt="One PC over time: The agent guide: what to install and how to check it." width="1600" height="1000" loading="lazy" decoding="async"></div><figcaption>The agent guide: what to install and how to check it. <a href="/central/demo/app/?lang=en#/guides?g=agent">Open this view in the demo</a></figcaption></figure></div>
+<h2 id="technical">Technical details</h2>
+<h3 id="step-by-step">Step by step</h3>
+<ol class="ct-steps"><li>The agent reads counters, sensors and the System event log on the PC.</li><li>The report reaches Central over the paired, encrypted link.</li><li>Central adds it to 31 days of history and removes what is older.</li><li>Restarts are counted per PC and per kind.</li></ol>
+<h3 id="stored">What is stored, and where</h3>
+<ul><li>31 days of history per PC in a local SQLite file on the Central PC.</li></ul>
+<h3 id="leaves">What leaves the machine</h3>
+<ul><li>From a PC to Central: hardware readings and system events only, never screens, keystrokes, websites, file names or Windows user names.</li><li>Fleet data stays on the school network. Central's only line to the outside is the monthly licence check, sent only with the admin's consent.</li></ul>
+<h2 id="security">Security measures</h2>
+<ul><li>The collection script only reads counters and logs; it changes nothing on the PC.</li><li>Reports arrive only over the paired link (see pairing).</li></ul>
+<h2 id="why">Why this matters</h2>
+<p>Windows writes event 41 from Kernel-Power when something unexpected prevented it from shutting down correctly. Reading that event is how Central tells an unexpected restart from a normal one.</p>
+<h3 id="sources">Sources</h3>
+<ol class="ct-sources"><li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/event-id-41-restart" rel="noopener">Event ID 41: The system has rebooted without cleanly shutting down first</a>, Microsoft Learn, 2026.</li></ol>
+<h2 id="pc-workman">What PC Workman taught us</h2>
+<p class="ct-taught">In PC Workman 2.0.0 a fan card shows a speed only when a sensor measures it, and otherwise says &ldquo;no sensor&rdquo; instead of a number. Central's PC page follows the same rule: measured readings, or nothing.</p>
+<a class="ct-taught-cta" href="/central/what-pc-workman-taught-us/#lesson-measured"><b>What PC Workman taught us &rarr;</b><span>Lesson 1: measured, or nothing: the dated event in PC Workman, and the rule Central follows because of it.</span></a>
+<h2 id="limits">Limits, said plainly</h2>
+<ul><li>A PC without a temperature sensor shows no temperature instead of a guessed one.</li><li>In the demo this is simulated. The real code is written and covered by tests with fakes and recorded data; it has not run on real classroom PCs yet.</li></ul>
+<h2 id="tests">Tests that cover it</h2>
+<p>From the test suite of PC Workman Central, run on simulated fleets. <b>30 tests in total.</b></p>
+<div class="ft-table-wrap"><table class="ct-tests"><thead><tr><th>Test file</th><th>What they check</th><th>Tests</th></tr></thead><tbody><tr><td>Tests of the real-hardware code</td><td><code>test_recorded_desktop_without_admin_rights</code>, <code>test_written_laptop_with_admin_rights</code>, <code>test_script_only_reads</code>, <code>test_private_network_without_the_rule</code>, <code>test_public_network_and_a_rule_open_to_anyone</code>, <code>test_a_good_setup_and_a_rule_for_another_port</code></td><td>17</td></tr><tr><td>Tests of the real-hardware code</td><td><code>test_pair_report_and_see_it_in_the_fleet</code>, <code>test_a_revoked_agent_is_refused_and_stops</code>, <code>test_a_certificate_from_another_ca_is_refused_at_the_handshake</code>, <code>test_no_report_without_a_client_certificate</code>, <code>test_a_wrong_ca_pin_keeps_nothing</code>, <code>test_window_rules</code></td><td>13</td></tr></tbody></table></div>
+<h2 id="guide">Guide</h2>
+<ol class="ct-steps"><li>Plan the rooms</li><li>Open the agents' port</li><li>Open a pairing window</li><li>Install the agent</li><li>First report</li><li>Seven days of learning</li></ol>
+<p class="ct-guide-note">Coming to Central: <b>Start this guide in the app</b>, so the same steps open on your own screen.</p>
+<p class="ct-cite" id="cite"><b>Cite this page:</b> Marcin Firmuga, &ldquo;Central: Restarts, Unexpected Shutdowns and One PC&#x27;s History&rdquo;, HCK Labs, <a href="https://pcworkman.dev/central/features/events/">https://pcworkman.dev/central/features/events/</a>, updated 2026-12-25.</p>
+
+        <h2 id="faq">Questions</h2>
+<div class="ft-faq"><details open><summary>How long does Central keep a PC's history?</summary><p>31 days, in a local SQLite file on the Central PC.</p></details><details><summary>Does the agent read what users do?</summary><p>No. It reads hardware counters, sensors and system events, never screens, keystrokes or websites.</p></details></div>
+
+        <nav class="guide-related" aria-label="Keep reading"><h2>Related</h2><ul><li><a href="/central/features/">All features of PC Workman Central</a></li><li><a href="/central/security/">Central security</a></li></ul></nav>
+
+        <div class="author-card">
+            <a class="avatar-link" href="/blog/profile.html"><div class="avatar">MF</div></a>
+            <div>
+                <h4><a href="/blog/profile.html">Marcin Firmuga</a></h4>
+                <div class="role">Developer of PC Workman &middot; HCK_Labs</div>
+                <p>I build PC Workman and PC Workman Central on my own, in public, under my full name. Central grew out of PC Workman: what one PC learned about itself, a whole room can now learn together.</p>
+                <div class="author-links">
+                    <a href="https://github.com/HuckleR2003" target="_blank" rel="me noopener">GitHub</a>
+                    <a href="https://orcid.org/0009-0005-4138-587X" target="_blank" rel="me noopener">ORCID</a>
+                    <a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="me noopener">LinkedIn</a>
+                    <a href="https://x.com/hck_lab" target="_blank" rel="me noopener">X</a>
+                </div>
+            </div>
+        </div>
+
+        <p class="ft-since"><b>Preview</b> &middot; page updated 2026-12-25 &middot; Windows 10 and 11</p>
+    </main>
+
+    <footer class="foot">
+        <p>&copy; 2026 HCK_Labs &middot; <a href="/central/">Central</a> &middot; <a href="/central/demo/">Demo</a> &middot; <a href="/central/security/">Security</a> &middot; <a href="/central/history/">History</a> &middot; <a href="/index_en.html">PC Workman</a> &middot; <a href="/download/">Download</a></p>
+    </footer>
+
+    <script src="/assets/js/site-header.js?v=20261212" defer></script>
+</body>
+</html>

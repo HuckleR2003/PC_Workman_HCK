@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="/blog/series.css">
     <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
     <link rel="stylesheet" href="/assets/css/feature.css">
-    <link rel="stylesheet" href="/assets/css/central.css?v=20261224">
+    <link rel="stylesheet" href="/assets/css/central.css?v=20261226">
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -63,7 +63,7 @@
     "name": "PC Workman",
     "url": "https://pcworkman.dev/"
   },
-  "abstract": "Na każdym komputerze floty Central korzysta z agenta: PC Workmana działającego bez okna, który czyta sprzęt i trzyma własną historię tego komputera. Agent sam otwiera połączenie do Centrala w Twojej sieci i nie nasłuchuje na żadnym porcie, więc nic nie połączy się przez niego z komputerem. Wersja 1 tylko patrzy: agent nie restartuje, nie zabija procesów, nie instaluje ani nie uruchamia skryptów i nigdy nie łączy się poza Twoją sieć. Czyta wyłącznie dane sprzętu, a sam agent jest planowany: zasady z tej strony są postanowione, programu jeszcze nie ma."
+  "abstract": "Na każdym komputerze floty Central korzysta z agenta: PC Workmana działającego bez okna, który czyta sprzęt i trzyma własną historię tego komputera. Agent sam otwiera połączenie do Centrala w Twojej sieci i nie nasłuchuje na żadnym porcie, więc nic nie połączy się przez niego z komputerem. Wersja 1 tylko patrzy: agent nie restartuje, nie zabija procesów, nie instaluje ani nie uruchamia skryptów i nigdy nie łączy się poza Twoją sieć. Czyta wyłącznie dane sprzętu, a agent jest napisany i przetestowany: zasady z tej strony są w jego kodzie, a on czeka na pierwsze testy na prawdziwych komputerach w salach."
 }
     </script>
     <script type="application/ld+json">
@@ -133,7 +133,7 @@
       "name": "Czy agent jest już dostępny?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Jeszcze nie. Zasady są postanowione i zapisane; agent jest planowany. Demo pokazuje Central z symulowanymi komputerami."
+        "text": "Jeszcze nie do pobrania. Agent jest napisany i pokryty testami, czeka na pierwsze testy na prawdziwych komputerach w salach. Demo pokazuje Central z symulowanymi komputerami."
       }
     }
   ]
@@ -162,13 +162,13 @@
     <section class="hero">
         <span class="day-badge">Bezpieczeństwo &middot; Na każdym komputerze floty</span>
         <h1>PC Workman na 100 komputerach: co robi agent, a czego nigdy nie robi</h1>
-        <p class="tagline">Agent działa na każdym komputerze floty, więc niesie najwięcej zaufania. Tu jest to, co czyta, jak rozmawia z Centralem, jak się go instaluje i aktualizuje oraz które części są jeszcze planowane.</p>
+        <p class="tagline">Agent działa na każdym komputerze floty, więc niesie najwięcej zaufania. Tu jest to, co czyta, jak rozmawia z Centralem, jak się go instaluje i aktualizuje oraz które części czekają na prawdziwe komputery.</p>
     </section>
 
     <main class="article">
-        <div class="ct-sum" id="summary"><b class="ct-sum__t">W skrócie</b><p>Na każdym komputerze floty Central korzysta z agenta: PC Workmana działającego bez okna, który czyta sprzęt i trzyma własną historię tego komputera. Agent sam otwiera połączenie do Centrala w Twojej sieci i nie nasłuchuje na żadnym porcie, więc nic nie połączy się przez niego z komputerem. Wersja 1 tylko patrzy: agent nie restartuje, nie zabija procesów, nie instaluje ani nie uruchamia skryptów i nigdy nie łączy się poza Twoją sieć. Czyta wyłącznie dane sprzętu, a sam agent jest planowany: zasady z tej strony są postanowione, programu jeszcze nie ma.</p></div>
+        <div class="ct-sum" id="summary"><b class="ct-sum__t">W skrócie</b><p>Na każdym komputerze floty Central korzysta z agenta: PC Workmana działającego bez okna, który czyta sprzęt i trzyma własną historię tego komputera. Agent sam otwiera połączenie do Centrala w Twojej sieci i nie nasłuchuje na żadnym porcie, więc nic nie połączy się przez niego z komputerem. Wersja 1 tylko patrzy: agent nie restartuje, nie zabija procesów, nie instaluje ani nie uruchamia skryptów i nigdy nie łączy się poza Twoją sieć. Czyta wyłącznie dane sprzętu, a agent jest napisany i przetestowany: zasady z tej strony są w jego kodzie, a on czeka na pierwsze testy na prawdziwych komputerach w salach.</p></div>
 
-        <div class="ct-meta"><span><b>Aktualizacja</b> 2026-12-24</span><span><b>Dotyczy:</b> agent w kształcie postanowionym dla wersji 1 (sam agent jest planowany)</span><span><b>Oznaczenia:</b> <span class="ct-st demo">działa w demie</span> <span class="ct-st plan">planowane</span> <span class="ct-st never">nigdy</span></span></div>
+        <div class="ct-meta"><span><b>Aktualizacja</b> 2026-12-24</span><span><b>Dotyczy:</b> agent dla wersji 1, napisany i przetestowany, czeka na pierwsze testy na prawdziwych komputerach</span><span><b>Oznaczenia:</b> <span class="ct-st demo">działa w demie</span> <span class="ct-st plan">planowane</span> <span class="ct-st never">nigdy</span></span></div>
 
         <div class="toc"><b>Na tej stronie</b><ol><li><a href="#check">Co robimy i jak to sprawdzić</a></li><li><a href="#reads">Co czyta agent</a></li><li><a href="#talks">Jak rozmawia z Centralem</a></li><li><a href="#seat">Cisza przy stanowisku</a></li><li><a href="#install">Instalacja i aktualizacje</a></li><li><a href="#base">Co dziedziczy po PC Workmanie</a></li><li><a href="#open">Otwarte pytania</a></li><li><a href="#faq">Pytania</a></li></ol></div>
 
@@ -191,8 +191,8 @@
 <h2 id="talks">Jak rozmawia z Centralem</h2>
 <ul>
 <li><b>Tylko połączenia wychodzące.</b> Agent łączy się z Centralem; Central nigdy nie łączy się z agentem. Jedna reguła zapory na komputerze admina zamiast czterdziestu na stanowiskach. <span class="ct-st now">postanowione</span></li>
-<li><b>Parowanie jednorazowym kodem.</b> Nowy komputer czeka w kolejce parowania, aż admin porówna kod i go wpuści. <span class="ct-st demo">działa w demie</span> (kolejka) <span class="ct-st plan">planowane</span> (prawdziwa wymiana)</li>
-<li><b>Szyfrowanie kluczem z parowania</b>, więc inne urządzenie w sieci nie odczyta danych komputera ani się pod niego nie podszyje. <span class="ct-st plan">planowane</span></li>
+<li><b>Parowanie jednorazowym kodem.</b> Nowy komputer czeka w kolejce parowania, aż admin porówna kod i go wpuści. <span class="ct-st demo">działa w demie</span> (kolejka) <span class="ct-st written">napisane i przetestowane</span> (prawdziwa wymiana)</li>
+<li><b>Szyfrowanie kluczem z parowania</b>, więc inne urządzenie w sieci nie odczyta danych komputera ani się pod niego nie podszyje. <span class="ct-st written">napisane i przetestowane</span></li>
 <li><b>Działa bez Centrala.</b> Gdy komputer admina jest wyłączony albo sieć leży, agent dalej zbiera dane i uzupełnia historię później. Dziura na wykresie nigdy nie wygląda jak awaria. <span class="ct-st now">postanowione</span></li>
 </ul>
 
@@ -201,7 +201,7 @@
 
 <h2 id="install">Instalacja i aktualizacje</h2>
 <ul>
-<li>Podpisany instalator (MSI) z parametrami, do cichej instalacji z adresem Centrala, przez zasady grupy albo Intune. <span class="ct-st plan">planowane</span></li>
+<li>Podpisany instalator (MSI) z parametrami, do cichej instalacji z adresem Centrala, przez zasady grupy albo Intune. <span class="ct-st written">napisane i przetestowane</span> (budowany i podpisywany przy pierwszym wydaniu)</li>
 <li>Aktualizacje etapami: najpierw jeden komputer, potem reszta sali; Central czyta agentów co najmniej o jedną wersję starszych. <span class="ct-st plan">planowane</span></li>
 <li>Lista kontrolna agentów w Centralu pokazuje wersję agenta, przesunięcie zegara i kompletność odczytów każdego komputera. <span class="ct-st demo">działa w demie</span></li>
 </ul>
@@ -217,7 +217,7 @@
 </ul>
 
         <h2 id="faq">Pytania</h2>
-<div class="ft-faq"><details open><summary>Czy agent PC Workman Central spowalnia komputery uczniów?</summary><p>Nie może. Celem jest poniżej 1% procesora na najsłabszym komputerze w sali, mierzone w siedmiodniowym teście na każdym etapie skali, zanim ruszy następny.</p></details><details><summary>Czy agent może robić zrzuty ekranu albo zapisywać klawisze?</summary><p>Nie. Agent czyta tylko sprzęt. Ekrany, klawisze, strony, nazwy plików i nazwy użytkowników Windows nigdy nie są zbierane i żadne ustawienie tego nie zmienia.</p></details><details><summary>Czy agent otwiera port na każdym komputerze?</summary><p>Nie. Agent łączy się z Centralem i nie nasłuchuje na żadnym porcie, więc skan komputera floty nie znajdzie niczego nowego.</p></details><details><summary>Czy agent jest już dostępny?</summary><p>Jeszcze nie. Zasady są postanowione i zapisane; agent jest planowany. Demo pokazuje Central z symulowanymi komputerami.</p></details></div>
+<div class="ft-faq"><details open><summary>Czy agent PC Workman Central spowalnia komputery uczniów?</summary><p>Nie może. Celem jest poniżej 1% procesora na najsłabszym komputerze w sali, mierzone w siedmiodniowym teście na każdym etapie skali, zanim ruszy następny.</p></details><details><summary>Czy agent może robić zrzuty ekranu albo zapisywać klawisze?</summary><p>Nie. Agent czyta tylko sprzęt. Ekrany, klawisze, strony, nazwy plików i nazwy użytkowników Windows nigdy nie są zbierane i żadne ustawienie tego nie zmienia.</p></details><details><summary>Czy agent otwiera port na każdym komputerze?</summary><p>Nie. Agent łączy się z Centralem i nie nasłuchuje na żadnym porcie, więc skan komputera floty nie znajdzie niczego nowego.</p></details><details><summary>Czy agent jest już dostępny?</summary><p>Jeszcze nie do pobrania. Agent jest napisany i pokryty testami, czeka na pierwsze testy na prawdziwych komputerach w salach. Demo pokazuje Central z symulowanymi komputerami.</p></details></div>
 
         <nav class="guide-related" aria-label="Czytaj dalej"><h2>Powiązane</h2><ul><li><a href="/central/security/index_pl.html">Bezpieczeństwo Centrala: przegląd</a></li><li><a href="/central/security/network/index_pl.html">Sieć i zapora</a></li><li><a href="/features/deepmonitor/index_pl.html">DeepMonitor: norma jednego komputera dla każdego obciążenia</a></li></ul></nav>
 

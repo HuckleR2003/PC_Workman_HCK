@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="/blog/series.css">
     <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
     <link rel="stylesheet" href="/assets/css/feature.css">
-    <link rel="stylesheet" href="/assets/css/central.css?v=20261224">
+    <link rel="stylesheet" href="/assets/css/central.css?v=20261226">
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -168,6 +168,7 @@
 <p>A computer lab usually has twenty identical PCs. If one of them runs 12 &deg;C hotter than the rest during the same lesson, that is not a hot day: it is dust or dried paste, and no fixed threshold catches it as early. The opposite is also true: an old PC that has always been warm should not be red every morning. Comparing each PC with itself and with its twins removes most false alarms before they reach you.</p>
 <h2 id="origin">Where it comes from</h2>
 <p>The idea of a normal per machine was built and tested first in <a href="/features/deepmonitor/">DeepMonitor</a> and <a href="/features/learning/">Monitoring &amp; Learning</a> in PC Workman: normal temperatures learned per workload, readings from broken sensors rejected. Central applies the same idea to every seat, and adds the one thing a single PC cannot do: compare itself with its twins.</p>
+<a class="ct-taught-cta" href="/central/what-pc-workman-taught-us/#lesson-normal"><b>What PC Workman taught us &rarr;</b><span>Lesson 2: each PC has its own normal: the dated event in PC Workman, and the rule Central follows because of it.</span></a>
 
         <h2 id="faq">Questions</h2>
 <div class="ft-faq"><details open><summary>How does PC Workman Central decide that a PC needs attention?</summary><p>It compares the PC with its own normal and with its twins (same model, same room), and with the thresholds you set. A reading must last a few minutes before it becomes a problem.</p></details><details><summary>Does a new PC trigger alarms on day one?</summary><p>No. A new PC learns its normal for seven days, and alarms based on the normal stay silent during that time.</p></details></div>

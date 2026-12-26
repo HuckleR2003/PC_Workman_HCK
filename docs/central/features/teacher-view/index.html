@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="/blog/series.css">
     <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
     <link rel="stylesheet" href="/assets/css/feature.css">
-    <link rel="stylesheet" href="/assets/css/central.css?v=20261224">
+    <link rel="stylesheet" href="/assets/css/central.css?v=20261226">
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -63,7 +63,7 @@
     "name": "PC Workman",
     "url": "https://pcworkman.dev/"
   },
-  "abstract": "PC Workman Central has two roles: the admin, who pairs PCs and changes settings, and the viewer, for example a teacher, who sees only the rooms given to them. A viewer cannot change anything: every change answers that the view is read only, and a green bar leads back to the admin. Up to 20 users can be created, each with their rooms, and the admin can check exactly what a teacher sees with View as. In the demo the sign-in as a teacher is simulated from the avatar menu; signing in on another PC is planned."
+  "abstract": "PC Workman Central has the admin, who pairs PCs and changes settings, and limited users, for example teachers, who see only the rooms given to them: a viewer only reads, a room caretaker may also take problems and answer messages there. A viewer cannot change anything: every change answers that the view is read only, and a green bar leads back to the admin. Up to 20 users can be created, each with their rooms, and the admin can check exactly what a teacher sees with View as. Each user signs in with their own name on the welcome screen; from another PC that comes over https, which is written and tested and waits for first tests on real PCs."
 }
     </script>
     <script type="application/ld+json">
@@ -150,7 +150,7 @@
     </section>
 
     <main class="article">
-        <div class="ct-sum" id="summary"><b class="ct-sum__t">In short</b><p>PC Workman Central has two roles: the admin, who pairs PCs and changes settings, and the viewer, for example a teacher, who sees only the rooms given to them. A viewer cannot change anything: every change answers that the view is read only, and a green bar leads back to the admin. Up to 20 users can be created, each with their rooms, and the admin can check exactly what a teacher sees with View as. In the demo the sign-in as a teacher is simulated from the avatar menu; signing in on another PC is planned.</p></div>
+        <div class="ct-sum" id="summary"><b class="ct-sum__t">In short</b><p>PC Workman Central has the admin, who pairs PCs and changes settings, and limited users, for example teachers, who see only the rooms given to them: a viewer only reads, a room caretaker may also take problems and answer messages there. A viewer cannot change anything: every change answers that the view is read only, and a green bar leads back to the admin. Up to 20 users can be created, each with their rooms, and the admin can check exactly what a teacher sees with View as. Each user signs in with their own name on the welcome screen; from another PC that comes over https, which is written and tested and waits for first tests on real PCs.</p></div>
 
         <div class="ct-meta"><span><b>Updated</b> 2026-12-24</span><span><b>Labels:</b> <span class="ct-st demo">works in the demo</span> <span class="ct-st plan">planned</span> <span class="ct-st never">never</span></span></div>
 
@@ -166,6 +166,7 @@
 <div class="ct-try"><a class="btn" href="/central/demo/app/?lang=en#/account">Try it in the demo</a><span>Open Your account in the demo and choose View as next to the teacher, or use the avatar menu. <a href="/central/demo/">About the demo</a></span></div>
 <h2 id="why">Why it matters</h2>
 <p>Giving every teacher the admin password is how settings get changed by accident. Giving nobody access means the IT teacher answers every "is my lab OK?" by hand. A read-only view of one room solves both, and the data protection officer sees the principle of least access in practice.</p>
+<a class="ct-taught-cta" href="/central/what-pc-workman-taught-us/#lesson-looks-only"><b>What PC Workman taught us &rarr;</b><span>Lesson 6: a change needs a way back: the dated event in PC Workman, and the rule Central follows because of it.</span></a>
 
         <h2 id="faq">Questions</h2>
 <div class="ft-faq"><details open><summary>Can a teacher change thresholds or pair PCs?</summary><p>No. A viewer sees only their rooms and cannot change anything.</p></details><details><summary>How many teacher accounts can Central have?</summary><p>Up to 20 users besides the admin, each limited to the rooms the admin gives them.</p></details></div>

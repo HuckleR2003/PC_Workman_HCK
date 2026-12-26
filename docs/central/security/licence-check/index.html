@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="/blog/series.css">
     <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
     <link rel="stylesheet" href="/assets/css/feature.css">
-    <link rel="stylesheet" href="/assets/css/central.css?v=20261224">
+    <link rel="stylesheet" href="/assets/css/central.css?v=20261226">
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -125,7 +125,7 @@
       "name": "Can we block the licence check with a firewall?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. Do not allow it in Central, or block it in your firewall. What happens to the licence without the check is not decided yet, and we say so openly."
+        "text": "Yes. Do not allow it in Central, or block it in your firewall. Without the check, the licence comes as a signed file instead (offline activation)."
       }
     },
     {
@@ -162,7 +162,7 @@
     <section class="hero">
         <span class="day-badge">Security &middot; The one outside connection</span>
         <h1>The licence check: one line a month, and only with your consent</h1>
-        <p class="tagline">Central's only connection outside your network, field by field: what goes, what never goes, how to see it before it is sent, and what is still undecided.</p>
+        <p class="tagline">Central's only connection outside your network, field by field: what goes, what never goes, how to see it before it is sent, and how to do without it.</p>
     </section>
 
     <main class="article">
@@ -170,11 +170,11 @@
 
         <div class="ct-meta"><span><b>Updated</b> 2026-12-24</span><span><b>Applies to:</b> the consent screen in the demo, and the decision of 24 Dec 2026</span><span><b>Labels:</b> <span class="ct-st demo">works in the demo</span> <span class="ct-st plan">planned</span> <span class="ct-st never">never</span></span></div>
 
-        <div class="toc"><b>On this page</b><ol><li><a href="#check">What we do, and how to check it</a></li><li><a href="#line">The line, field by field</a></li><li><a href="#never">What never goes</a></li><li><a href="#consent">How consent works</a></li><li><a href="#open">What is not decided</a></li><li><a href="#why">Why a check at all</a></li><li><a href="#faq">Questions</a></li></ol></div>
+        <div class="toc"><b>On this page</b><ol><li><a href="#check">What we do, and how to check it</a></li><li><a href="#line">The line, field by field</a></li><li><a href="#never">What never goes</a></li><li><a href="#consent">How consent works</a></li><li><a href="#open">Without the check</a></li><li><a href="#why">Why a check at all</a></li><li><a href="#faq">Questions</a></li></ol></div>
 
         <h2 id="check">What we do, and how to check it yourself</h2>
 <p>Every line below is something you can verify without taking our word for it.</p>
-<div class="ft-table-wrap"><table class="ct-check"><thead><tr><th>What Central does</th><th>How to check it yourself</th></tr></thead><tbody><tr><td>The line has exactly three fields.</td><td>In the demo: <b>Your account</b> &gt; Licence check shows the line as it would be sent, with each field explained.</td></tr><tr><td>Nothing is sent without consent.</td><td>In the demo, choose <b>Do not allow</b>: the next check reads "none: no consent" and <b>Check now</b> needs your consent first.</td></tr><tr><td>Consent can be withdrawn at any time.</td><td>In the demo, change the choice in Your account; the decision and its date are kept with the check history.</td></tr><tr><td>Only Central connects; the agents never do.</td><td>On an agent PC (planned), a packet capture shows traffic only to your Central's address.</td></tr><tr><td>Each check is written down: date, line, result.</td><td>In the demo, <b>Check now (simulated)</b> adds an entry with the date and the exact line. Nothing leaves the computer in the demo.</td></tr></tbody></table></div>
+<div class="ft-table-wrap"><table class="ct-check"><thead><tr><th>What Central does</th><th>How to check it yourself</th></tr></thead><tbody><tr><td>The line has exactly three fields.</td><td>In the demo: <b>Your account</b> &gt; Licence check shows the line as it would be sent, with each field explained.</td></tr><tr><td>Nothing is sent without consent.</td><td>In the demo, choose <b>Do not allow</b>: the next check reads "none: no consent" and <b>Check now</b> needs your consent first.</td></tr><tr><td>Consent can be withdrawn at any time.</td><td>In the demo, change the choice in Your account; the decision and its date are kept with the check history.</td></tr><tr><td>Only Central connects; the agents never do.</td><td>On an agent PC (after the first tests on real PCs), a packet capture shows traffic only to your Central's address.</td></tr><tr><td>Each check is written down: date, line, result.</td><td>In the demo, <b>Check now (simulated)</b> adds an entry with the date and the exact line. Nothing leaves the computer in the demo.</td></tr></tbody></table></div>
 
         <h2 id="line">The line, field by field</h2>
 <p>This is the whole message. There is no second request, no header with an identifier of the computer, no list of PCs.</p>
@@ -209,14 +209,15 @@
 <p>This is a decision of 24 December 2026 and it is already on screen in the demo <span class="ct-st demo">works in the demo</span>. In the demo nothing is really sent: a check only writes down the date and the line.</p>
 <div class="ct-try"><a class="btn" href="/central/demo/app/?lang=en#/account">Try it in the demo</a><span>Open Your account in the demo and scroll to the licence check. Simulated: nothing leaves your browser. <a href="/central/demo/">About the demo</a></span></div>
 
-<h2 id="open">What is not decided</h2>
-<p>How a licence stays active when the admin does not allow the check is still open, and the demo does not pretend otherwise. What is written down already: if a licence ends, data collection continues for three weeks and then pauses; nothing is deleted and the history stays with you (<a href="/central/plan/#licence">plan, 5 Dec 2026</a>). The real licence server is <span class="ct-st plan">planned</span>.</p>
+<h2 id="open">Without the check: a signed licence file</h2>
+<p>A school that does not allow the check activates offline instead. Central shows a request code made from this installation, with nothing personal in it; the school sends it to HCK Labs and gets back a licence file signed for that code. Central checks the signature (Ed25519) with a public key it carries, so an edited file or a copy from another installation is refused. <span class="ct-st demo">works in the demo</span> In the demo the file is signed with a demo key and marked as demo, and nothing is sent anywhere.</p>
+<p>What is written down already: if a licence ends, data collection continues for three weeks and then pauses; nothing is deleted and the history stays with you (<a href="/central/plan/#licence">plan, 5 Dec 2026</a>). The real licence server is not live yet <span class="ct-st plan">planned</span>.</p>
 
 <h2 id="why">Why a check at all</h2>
 <p>Central is a paid product for fleets, and a licence has to be renewable without a person posting files back and forth. A monthly check is the smallest connection that does this. Making it one visible line, and making it optional, means a school or a company can decide with full knowledge, and a firewall rule can confirm the decision.</p>
 
         <h2 id="faq">Questions</h2>
-<div class="ft-faq"><details open><summary>What exactly does PC Workman Central send to HCK Labs?</summary><p>One line at most every 30 days: a short licence identifier (not the key), the number of PCs in the plan and the Central version. Only if the admin allowed it.</p></details><details><summary>Do the agents on student or employee PCs connect to the internet?</summary><p>No. Agents report only to Central inside your network. Only Central may make the licence check.</p></details><details><summary>Can we block the licence check with a firewall?</summary><p>Yes. Do not allow it in Central, or block it in your firewall. What happens to the licence without the check is not decided yet, and we say so openly.</p></details><details><summary>Is the licence key sent?</summary><p>No. The key stays in Central. The line carries a short identifier derived from the licence.</p></details></div>
+<div class="ft-faq"><details open><summary>What exactly does PC Workman Central send to HCK Labs?</summary><p>One line at most every 30 days: a short licence identifier (not the key), the number of PCs in the plan and the Central version. Only if the admin allowed it.</p></details><details><summary>Do the agents on student or employee PCs connect to the internet?</summary><p>No. Agents report only to Central inside your network. Only Central may make the licence check.</p></details><details><summary>Can we block the licence check with a firewall?</summary><p>Yes. Do not allow it in Central, or block it in your firewall. Without the check, the licence comes as a signed file instead (offline activation).</p></details><details><summary>Is the licence key sent?</summary><p>No. The key stays in Central. The line carries a short identifier derived from the licence.</p></details></div>
 
         <nav class="guide-related" aria-label="Keep reading"><h2>Related</h2><ul><li><a href="/central/security/">Central security: the overview</a></li><li><a href="/central/security/network/">Network and firewall</a></li><li><a href="/central/plan/#licence">The plan: the licence and the three weeks after it ends</a></li></ul></nav>
 

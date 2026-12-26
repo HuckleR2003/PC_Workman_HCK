@@ -8,14 +8,14 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
     <meta name="theme-color" content="#0a0a0a">
-    <meta name="description" content="PC Workman Central domyślnie nasłuchuje na 127.0.0.1, sieć lokalną otwiera dopiero na Twoje życzenie, z listą adresów, jednym portem TCP i planowanym https.">
+    <meta name="description" content="PC Workman Central domyślnie nasłuchuje na 127.0.0.1, sieć lokalną otwiera dopiero na Twoje życzenie, z listą adresów, jednym portem TCP i napisanym https.">
     <meta name="author" content="Marcin Firmuga">
     <link rel="canonical" href="https://pcworkman.dev/central/security/network/index_pl">
     <link rel="alternate" hreflang="en" href="https://pcworkman.dev/central/security/network/">
     <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/central/security/network/index_pl">
     <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/central/security/network/">
     <meta property="og:title" content="Bezpieczeństwo sieci Centrala: 127.0.0.1, parowanie, jeden port">
-    <meta property="og:description" content="PC Workman Central domyślnie nasłuchuje na 127.0.0.1, sieć lokalną otwiera dopiero na Twoje życzenie, z listą adresów, jednym portem TCP i planowanym https.">
+    <meta property="og:description" content="PC Workman Central domyślnie nasłuchuje na 127.0.0.1, sieć lokalną otwiera dopiero na Twoje życzenie, z listą adresów, jednym portem TCP i napisanym https.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://pcworkman.dev/central/security/network/index_pl">
     <meta property="og:locale" content="pl_PL">
@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="/blog/series.css">
     <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
     <link rel="stylesheet" href="/assets/css/feature.css">
-    <link rel="stylesheet" href="/assets/css/central.css?v=20261224">
+    <link rel="stylesheet" href="/assets/css/central.css?v=20261226">
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -43,7 +43,7 @@
   "@id": "https://pcworkman.dev/central/security/network/index_pl#article",
   "headline": "Bezpieczeństwo sieci: domyślnie 127.0.0.1, sieć lokalna tylko z wyboru",
   "name": "Bezpieczeństwo sieci Centrala: 127.0.0.1, parowanie, jeden port",
-  "description": "PC Workman Central domyślnie nasłuchuje na 127.0.0.1, sieć lokalną otwiera dopiero na Twoje życzenie, z listą adresów, jednym portem TCP i planowanym https.",
+  "description": "PC Workman Central domyślnie nasłuchuje na 127.0.0.1, sieć lokalną otwiera dopiero na Twoje życzenie, z listą adresów, jednym portem TCP i napisanym https.",
   "url": "https://pcworkman.dev/central/security/network/index_pl",
   "inLanguage": "pl",
   "datePublished": "2026-12-24",
@@ -63,7 +63,7 @@
     "name": "PC Workman",
     "url": "https://pcworkman.dev/"
   },
-  "abstract": "PC Workman Central uruchamia na komputerze admina mały serwer stron i domyślnie nasłuchuje on tylko na 127.0.0.1, więc nic innego w sieci go nie dosięgnie. Otwarcie na sieć lokalną to świadomy wybór w Ustawieniach sieciowych, z listą dozwolonych adresów i jednym portem TCP (domyślnie 8740). Agenci łączą się z Centralem, więc komputery floty nie potrzebują żadnego otwartego portu, a komputer admina potrzebuje jednej reguły przychodzącej w profilu prywatnym. https z własnym certyfikatem Centrala i szyfrowane parowanie są planowane; w paczce podglądu serwer zawsze zostaje na 127.0.0.1."
+  "abstract": "PC Workman Central uruchamia na komputerze admina mały serwer stron i domyślnie nasłuchuje on tylko na 127.0.0.1, więc nic innego w sieci go nie dosięgnie. Otwarcie na sieć lokalną to świadomy wybór w Ustawieniach sieciowych, z listą dozwolonych adresów i jednym portem TCP (domyślnie 8740). Agenci łączą się z Centralem, więc komputery floty nie potrzebują żadnego otwartego portu, a komputer admina potrzebuje jednej reguły przychodzącej w profilu prywatnym. https z własnym certyfikatem Centrala i szyfrowane parowanie są napisane i przetestowane, czekają na prawdziwe komputery; w paczce podglądu serwer zawsze zostaje na 127.0.0.1."
 }
     </script>
     <script type="application/ld+json">
@@ -117,7 +117,7 @@
       "name": "Czy inne komputery mogą otworzyć stronę Centrala?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Domyślnie nie: Central nasłuchuje na 127.0.0.1. Otwarcie na sieć lokalną to wybór w Ustawieniach sieciowych, z listą dostępu; podgląd z innych komputerów przyjdzie razem z parowaniem i https, które są planowane."
+        "text": "Domyślnie nie: Central nasłuchuje na 127.0.0.1. Otwarcie na sieć lokalną to wybór w Ustawieniach sieciowych, z listą dostępu; podgląd z innych komputerów przyjdzie razem z parowaniem i https, które są napisane i przetestowane i czekają na pierwsze testy na prawdziwych komputerach."
       }
     },
     {
@@ -166,7 +166,7 @@
     </section>
 
     <main class="article">
-        <div class="ct-sum" id="summary"><b class="ct-sum__t">W skrócie</b><p>PC Workman Central uruchamia na komputerze admina mały serwer stron i domyślnie nasłuchuje on tylko na 127.0.0.1, więc nic innego w sieci go nie dosięgnie. Otwarcie na sieć lokalną to świadomy wybór w Ustawieniach sieciowych, z listą dozwolonych adresów i jednym portem TCP (domyślnie 8740). Agenci łączą się z Centralem, więc komputery floty nie potrzebują żadnego otwartego portu, a komputer admina potrzebuje jednej reguły przychodzącej w profilu prywatnym. https z własnym certyfikatem Centrala i szyfrowane parowanie są planowane; w paczce podglądu serwer zawsze zostaje na 127.0.0.1.</p></div>
+        <div class="ct-sum" id="summary"><b class="ct-sum__t">W skrócie</b><p>PC Workman Central uruchamia na komputerze admina mały serwer stron i domyślnie nasłuchuje on tylko na 127.0.0.1, więc nic innego w sieci go nie dosięgnie. Otwarcie na sieć lokalną to świadomy wybór w Ustawieniach sieciowych, z listą dozwolonych adresów i jednym portem TCP (domyślnie 8740). Agenci łączą się z Centralem, więc komputery floty nie potrzebują żadnego otwartego portu, a komputer admina potrzebuje jednej reguły przychodzącej w profilu prywatnym. https z własnym certyfikatem Centrala i szyfrowane parowanie są napisane i przetestowane, czekają na prawdziwe komputery; w paczce podglądu serwer zawsze zostaje na 127.0.0.1.</p></div>
 
         <div class="ct-meta"><span><b>Aktualizacja</b> 2026-12-24</span><span><b>Dotyczy:</b> serwer Centrala w demie i ustawienia sieci dla wersji 1</span><span><b>Oznaczenia:</b> <span class="ct-st demo">działa w demie</span> <span class="ct-st plan">planowane</span> <span class="ct-st never">nigdy</span></span></div>
 
@@ -181,10 +181,10 @@
 
 <h2 id="lan">Otwarcie na sieć lokalną</h2>
 <ul>
-<li><b>Wybór, nie domyślne ustawienie.</b> Ustawienia sieciowe: „tylko ten komputer” albo „sieć lokalna”, z adresem komputera w sieci i portem. <span class="ct-st demo">działa w demie</span> (ustawienia) <span class="ct-st plan">planowane</span> (prawdziwe nasłuchiwanie w sieci)</li>
+<li><b>Wybór, nie domyślne ustawienie.</b> Ustawienia sieciowe: „tylko ten komputer” albo „sieć lokalna”, z adresem komputera w sieci i portem. <span class="ct-st demo">działa w demie</span> (ustawienia) <span class="ct-st written">napisane i przetestowane</span> (prawdziwe nasłuchiwanie w sieci)</li>
 <li><b>Lista dostępu</b> z pojedynczych adresów albo sieci, na przykład <code>10.0.1.0/24</code>, do 20 wpisów; 127.0.0.1 jest zawsze dozwolony. <span class="ct-st demo">działa w demie</span></li>
-<li><b>https z własnym certyfikatem Centrala</b>, żeby adres działał przez https w sieci szkoły. <span class="ct-st plan">planowane</span></li>
-<li><b>Parowanie</b>: komputer wchodzi dopiero, gdy admin porówna jego jednorazowy kod. <span class="ct-st demo">działa w demie</span> (kolejka) <span class="ct-st plan">planowane</span> (szyfrowanie)</li>
+<li><b>https z własnym certyfikatem Centrala</b>, żeby adres działał przez https w sieci szkoły. <span class="ct-st written">napisane i przetestowane</span></li>
+<li><b>Parowanie</b>: komputer wchodzi dopiero, gdy admin porówna jego jednorazowy kod. <span class="ct-st demo">działa w demie</span> (kolejka) <span class="ct-st written">napisane i przetestowane</span> (szyfrowanie)</li>
 <li><b>„Dlaczego nie widzę komputera”</b>: osiem sprawdzeń po kolei (znany, agent się zgłosił, włączony, osiągalny, zapora, sparowany, świeże dane, miejsce w licencji), z zatrzymaniem na pierwszej rzeczy do naprawy. <span class="ct-st demo">działa w demie</span></li>
 </ul>
 <div class="ct-try"><a class="btn" href="/central/demo/app/?lang=pl#/network">Wypróbuj w demie</a><span>Otwórz w demie Ustawienia sieciowe: lista dostępu, linia zapory i sprawdzanie krok po kroku. <a href="/central/demo/index_pl.html">O demie</a></span></div>
@@ -212,7 +212,7 @@
 <p>Strona podawana na 127.0.0.1 wciąż może zostać zaatakowana ze strony internetowej otwartej w tej samej przeglądarce. Serwer Centrala, już w demie, odpowiada tylko dla własnych nazw hosta, wymaga własnego nagłówka przy każdej zmianie, ogranicza rozmiar zapytania (16 KB, więcej tylko dla importowanych plików) i podaje wyłącznie własne pliki. <span class="ct-st demo">działa w demie</span></p>
 
         <h2 id="faq">Pytania</h2>
-<div class="ft-faq"><details open><summary>Jakiego portu używa PC Workman Central?</summary><p>Domyślnie TCP 8740, tylko na komputerze admina, przychodzący w profilu prywatnym. Można go zmienić. Komputery floty nie potrzebują otwartego portu.</p></details><details><summary>Czy inne komputery mogą otworzyć stronę Centrala?</summary><p>Domyślnie nie: Central nasłuchuje na 127.0.0.1. Otwarcie na sieć lokalną to wybór w Ustawieniach sieciowych, z listą dostępu; podgląd z innych komputerów przyjdzie razem z parowaniem i https, które są planowane.</p></details><details><summary>Czy Central potrzebuje internetu?</summary><p>Nie. Działa w Twojej sieci. Jedyne opcjonalne połączenie na zewnątrz to comiesięczna linia licencji, za zgodą.</p></details><details><summary>Czy połączenie agentów z Centralem jest szyfrowane?</summary><p>Taki jest plan: szyfrowanie kluczem z parowania i https z własnym certyfikatem Centrala. Żadnego z nich nie ma jeszcze w demie.</p></details></div>
+<div class="ft-faq"><details open><summary>Jakiego portu używa PC Workman Central?</summary><p>Domyślnie TCP 8740, tylko na komputerze admina, przychodzący w profilu prywatnym. Można go zmienić. Komputery floty nie potrzebują otwartego portu.</p></details><details><summary>Czy inne komputery mogą otworzyć stronę Centrala?</summary><p>Domyślnie nie: Central nasłuchuje na 127.0.0.1. Otwarcie na sieć lokalną to wybór w Ustawieniach sieciowych, z listą dostępu; podgląd z innych komputerów przyjdzie razem z parowaniem i https, które są napisane i przetestowane i czekają na pierwsze testy na prawdziwych komputerach.</p></details><details><summary>Czy Central potrzebuje internetu?</summary><p>Nie. Działa w Twojej sieci. Jedyne opcjonalne połączenie na zewnątrz to comiesięczna linia licencji, za zgodą.</p></details><details><summary>Czy połączenie agentów z Centralem jest szyfrowane?</summary><p>Taki jest plan: szyfrowanie kluczem z parowania i https z własnym certyfikatem Centrala. Żadnego z nich nie ma jeszcze w demie.</p></details></div>
 
         <nav class="guide-related" aria-label="Czytaj dalej"><h2>Powiązane</h2><ul><li><a href="/central/security/index_pl.html">Bezpieczeństwo Centrala: przegląd</a></li><li><a href="/central/security/agent/index_pl.html">Agent na komputerach</a></li><li><a href="/central/security/licence-check/index_pl.html">Sprawdzenie licencji</a></li></ul></nav>
 

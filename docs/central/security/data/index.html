@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="/blog/series.css">
     <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
     <link rel="stylesheet" href="/assets/css/feature.css">
-    <link rel="stylesheet" href="/assets/css/central.css?v=20261224">
+    <link rel="stylesheet" href="/assets/css/central.css?v=20261226">
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -200,9 +200,9 @@
 <h2 id="roles">Roles and logs</h2>
 <ul>
 <li><b>Admin</b>: pairs PCs, changes settings, sees everything. Password with at least 10 characters, stored as PBKDF2. <span class="ct-st demo">works in the demo</span></li>
-<li><b>Viewer</b>, for example a teacher: only the rooms given to them, nothing to change; up to 20 users. <span class="ct-st demo">works in the demo</span> Signing in as such a user on another PC is <span class="ct-st plan">planned</span>.</li>
+<li><b>Viewer</b>, for example a teacher: only the rooms given to them, nothing to change; up to 20 users. <span class="ct-st demo">works in the demo</span> Each user signs in with their own name <span class="ct-st demo">works in the demo</span>; from another PC over https it is <span class="ct-st written">written and tested</span>.</li>
 <li><b>Logs</b>: settings changes (who, when, old and new value), sign-ins, and problems with who took them. <span class="ct-st demo">works in the demo</span> An access log of who looked at which PC is <span class="ct-st plan">planned</span>.</li>
-<li><b>Windows Hello</b> for the admin: <span class="ct-st plan">planned</span></li>
+<li><b>Windows Hello</b> or a security key for the admin: <span class="ct-st written">written and tested</span> (<a href="/central/features/hello/">sign-in with Windows Hello</a>)</li>
 </ul>
 <div class="ct-try"><a class="btn" href="/central/demo/app/?lang=en#/account">Try it in the demo</a><span>Open Your account in the demo: users and roles, the session log, and "View as". <a href="/central/demo/">About the demo</a></span></div>
 

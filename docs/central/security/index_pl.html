@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="/blog/series.css">
     <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
     <link rel="stylesheet" href="/assets/css/feature.css">
-    <link rel="stylesheet" href="/assets/css/central.css?v=20261224">
+    <link rel="stylesheet" href="/assets/css/central.css?v=20261226">
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -119,7 +119,7 @@
       "name": "Czy coś może połączyć się z komputerami floty?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Nie. Agent sam otwiera połączenie do Centrala i nie nasłuchuje na żadnym porcie sieciowym, więc na komputerach nie ma do czego się połączyć. Agent jest planowany, zasada jest postanowiona."
+        "text": "Nie. Agent sam otwiera połączenie do Centrala i nie nasłuchuje na żadnym porcie sieciowym, więc na komputerach nie ma do czego się połączyć. Zasada jest postanowiona, a agent jest napisany i przetestowany."
       }
     },
     {
@@ -135,7 +135,7 @@
       "name": "Co jeszcze nie działa?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Agent, szyfrowane parowanie, certyfikat https, podpisany instalator i prawdziwy serwer licencji są planowane. Demo pokazuje sam Central na symulowanych komputerach."
+        "text": "Części, które rozmawiają z prawdziwymi komputerami (agent, szyfrowane parowanie, certyfikat https), są napisane i przetestowane i czekają na pierwsze testy na prawdziwych komputerach w salach; podpisany instalator przyjdzie z pierwszym wydaniem agenta, a prawdziwy serwer licencji jeszcze nie działa. Demo pokazuje sam Central na symulowanych komputerach."
       }
     }
   ]
@@ -187,7 +187,7 @@
   <div class="arr"><i>&rarr;</i>1 linia w miesiącu<br>tylko za zgodą</div>
   <div class="box out"><b>Serwer licencji HCK Labs</b>Dostaje identyfikator licencji, liczbę komputerów w planie i wersję Centrala. Nic więcej.</div>
 </div>
-<p class="ct-note">Serwer licencji i agenci są planowani; dziś możesz otworzyć sam Central, jako demo na danych symulowanych.</p>
+<p class="ct-note">Agent i pozostałe części, które rozmawiają z prawdziwymi komputerami, są napisane i przetestowane, czekają na pierwsze testy na prawdziwych komputerach w salach; dziś możesz otworzyć sam Central, jako demo na danych symulowanych.</p>
 
 <h2 id="topics">Pięć tematów w szczegółach</h2>
 <p>Każdy temat ma własną stronę ze streszczeniem, tabelą sprawdzeń i pełnym wyjaśnieniem.</p>
@@ -199,25 +199,25 @@
 <tbody>
 <tr><td>Tylko sprzęt: nigdy ekrany, klawisze, strony, nazwy plików ani nazwy użytkowników Windows</td><td><span class="ct-st now">postanowione</span></td><td>22.11.2026, <a href="/central/index_pl.html#not">przegląd</a></td></tr>
 <tr><td>Wersja 1 tylko patrzy: żadnych zdalnych akcji</td><td><span class="ct-st now">postanowione</span></td><td>22.11.2026, issue #109</td></tr>
-<tr><td>Agenci łączą się z Centralem i nie nasłuchują na żadnym porcie</td><td><span class="ct-st now">postanowione</span> <span class="ct-st plan">planowane</span></td><td>22.11.2026, issue #109 (sam agent jest planowany)</td></tr>
+<tr><td>Agenci łączą się z Centralem i nie nasłuchują na żadnym porcie</td><td><span class="ct-st now">postanowione</span> <span class="ct-st written">napisane i przetestowane</span></td><td>22.11.2026, issue #109; agent jest napisany i przetestowany</td></tr>
 <tr><td>Agenci nigdy nie łączą się poza sieć</td><td><span class="ct-st now">postanowione</span></td><td>05.12.2026, <a href="/central/plan/index_pl.html#licence">plan</a></td></tr>
 <tr><td>Sprawdzenie licencji: raz w miesiącu, jedna linia, tylko za zgodą admina</td><td><span class="ct-st now">postanowione</span> <span class="ct-st demo">działa w demie</span></td><td>24.12.2026; ekran zgody jest w demie</td></tr>
-<tr><td>Serwer Centrala domyślnie na 127.0.0.1; tylko dozwolone nazwy hosta; brak klienta sieci w kodzie</td><td><span class="ct-st demo">działa w demie</span></td><td>demo i jego testy</td></tr>
-<tr><td>Parowanie jednorazowym kodem, szyfrowane połączenie</td><td><span class="ct-st plan">planowane</span></td><td>issue #109; kolejka parowania jest w demie, szyfrowania nie ma</td></tr>
-<tr><td>https z własnym certyfikatem Centrala w sieci lokalnej</td><td><span class="ct-st plan">planowane</span></td><td>README dema, „planowane”</td></tr>
-<tr><td>Podpisany instalator (MSI) z parametrami dla zasad grupy albo Intune</td><td><span class="ct-st plan">planowane</span></td><td>plan i README dema</td></tr>
+<tr><td>Serwer Centrala domyślnie na 127.0.0.1; tylko dozwolone nazwy hosta; brak klienta sieci w paczce Preview</td><td><span class="ct-st demo">działa w demie</span></td><td>demo i jego testy</td></tr>
+<tr><td>Parowanie jednorazowym kodem, szyfrowane połączenie (wzajemny TLS)</td><td><span class="ct-st demo">działa w demie</span> <span class="ct-st written">napisane i przetestowane</span></td><td>kolejka parowania jest w demie; szyfrowane połączenie jest napisane i przetestowane (<a href="/central/features/pairing/index_pl.html">parowanie</a>)</td></tr>
+<tr><td>https z własnym certyfikatem Centrala w sieci lokalnej</td><td><span class="ct-st written">napisane i przetestowane</span></td><td><a href="/central/features/https/index_pl.html">https</a></td></tr>
+<tr><td>Podpisany instalator (MSI) z parametrami dla zasad grupy albo Intune</td><td><span class="ct-st written">napisane i przetestowane</span></td><td>skrypty są napisane; paczka jest budowana i podpisywana przy pierwszym wydaniu agenta</td></tr>
 <tr><td>Role: admin i podgląd ograniczony do sal, dziennik zmian ustawień i logowań</td><td><span class="ct-st demo">działa w demie</span></td><td>demo: Twoje konto</td></tr>
 <tr><td>Zrzuty ekranu, klawisze, historia przeglądania, tryb ukryty</td><td><span class="ct-st never">nigdy</span></td><td>22.11.2026</td></tr>
 </tbody></table></div>
 
 <h2 id="honest">Czego jeszcze nie ma</h2>
-<p>Central to podgląd. Demo działa na symulowanych komputerach, więc części najważniejszych zabezpieczeń dziś da się tylko opisać, nie pokazać: samego agenta, szyfrowania parowania, certyfikatu https, podpisanego instalatora i prawdziwego serwera licencji. Każda z nich ma na tych stronach oznaczenie <span class="ct-st plan">planowane</span> i dostanie linijkę „jak to sprawdzić” w dniu, w którym powstanie. Jedno pytanie jest celowo otwarte: co dzieje się z licencją, jeśli admin nie zgodzi się na comiesięczne sprawdzenie. Demo mówi, że to nie jest postanowione, i my też.</p>
+<p>Central to podgląd. Demo działa na symulowanych komputerach, więc części, które rozmawiają z prawdziwymi komputerami, są pokazane jako symulowane: agent, szyfrowane parowanie, certyfikat https, Windows Hello i kopia według harmonogramu. Ich kod jest napisany i pokryty testami, więc mają na tych stronach oznaczenie <span class="ct-st written">napisane i przetestowane</span>, a każda dostanie linijkę „jak to sprawdzić” po pierwszych testach na prawdziwych komputerach w salach. Podpisany instalator powstaje przy pierwszym wydaniu agenta. Prawdziwy serwer licencji jeszcze nie działa: sprawdzenie licencji w demie jest symulowane i nic nie wysyła, a szkoła, która nie zgodzi się na sprawdzenie, może aktywować licencję podpisanym plikiem.</p>
 
 <h2 id="who">Kto za tym stoi</h2>
 <p>Centrala tworzy Marcin Firmuga (HCK Labs, Polska), autor <a href="/">PC Workmana</a>, rozpoznawalny po imieniu i nazwisku oraz <a href="https://orcid.org/0009-0005-4138-587X" rel="noopener" target="_blank">ORCID iD 0009-0005-4138-587X</a>. Wydania PC Workmana są podpisywane Sigstore i zapisywane w publicznym rejestrze, skanowane w VirusTotal i analizowane przez CodeQL co tydzień oraz przy każdym pull requeście; szczegóły są na <a href="/trust/index_pl.html">stronie zaufania</a> i w <a href="/SECURITY_report_pl.html">centrum bezpieczeństwa</a>. Central dziedziczy te same praktyki. Nie ma certyfikatów takich jak SOC 2 czy ISO 27001 i nie twierdzimy, że są: w zamian dajemy projekt, który możesz sprawdzić sam.</p>
 
         <h2 id="faq">Pytania</h2>
-<div class="ft-faq"><details open><summary>Czy PC Workman Central wysyła nasze dane do chmury?</summary><p>Nie. Dane floty zostają w Twojej sieci: agenci raportują tylko do Centrala na komputerze admina. Jedyne połączenie na zewnątrz to sprawdzenie licencji raz w miesiącu, jedna linia z identyfikatorem licencji, liczbą komputerów w planie i wersją Centrala, i tylko jeśli admin się zgodzi.</p></details><details><summary>Czy Central może zdalnie zrestartować albo zmienić komputer?</summary><p>Nie. Wersja 1 tylko patrzy. Nie ma zdalnego restartu, zabijania procesów, instalacji ani skryptów, więc pomyłka na komputerze admina nie dosięgnie czterdziestu komputerów.</p></details><details><summary>Czy coś może połączyć się z komputerami floty?</summary><p>Nie. Agent sam otwiera połączenie do Centrala i nie nasłuchuje na żadnym porcie sieciowym, więc na komputerach nie ma do czego się połączyć. Agent jest planowany, zasada jest postanowiona.</p></details><details><summary>Czy PC Workman Central ma certyfikaty (SOC 2, ISO 27001)?</summary><p>Nie i nie twierdzimy, że ma. Central tworzy jeden rozpoznawalny autor. Zamiast certyfikatu każda zasada na tej stronie ma sposób, żeby sprawdzić ją samemu.</p></details><details><summary>Co jeszcze nie działa?</summary><p>Agent, szyfrowane parowanie, certyfikat https, podpisany instalator i prawdziwy serwer licencji są planowane. Demo pokazuje sam Central na symulowanych komputerach.</p></details></div>
+<div class="ft-faq"><details open><summary>Czy PC Workman Central wysyła nasze dane do chmury?</summary><p>Nie. Dane floty zostają w Twojej sieci: agenci raportują tylko do Centrala na komputerze admina. Jedyne połączenie na zewnątrz to sprawdzenie licencji raz w miesiącu, jedna linia z identyfikatorem licencji, liczbą komputerów w planie i wersją Centrala, i tylko jeśli admin się zgodzi.</p></details><details><summary>Czy Central może zdalnie zrestartować albo zmienić komputer?</summary><p>Nie. Wersja 1 tylko patrzy. Nie ma zdalnego restartu, zabijania procesów, instalacji ani skryptów, więc pomyłka na komputerze admina nie dosięgnie czterdziestu komputerów.</p></details><details><summary>Czy coś może połączyć się z komputerami floty?</summary><p>Nie. Agent sam otwiera połączenie do Centrala i nie nasłuchuje na żadnym porcie sieciowym, więc na komputerach nie ma do czego się połączyć. Zasada jest postanowiona, a agent jest napisany i przetestowany.</p></details><details><summary>Czy PC Workman Central ma certyfikaty (SOC 2, ISO 27001)?</summary><p>Nie i nie twierdzimy, że ma. Central tworzy jeden rozpoznawalny autor. Zamiast certyfikatu każda zasada na tej stronie ma sposób, żeby sprawdzić ją samemu.</p></details><details><summary>Co jeszcze nie działa?</summary><p>Części, które rozmawiają z prawdziwymi komputerami (agent, szyfrowane parowanie, certyfikat https), są napisane i przetestowane i czekają na pierwsze testy na prawdziwych komputerach w salach; podpisany instalator przyjdzie z pierwszym wydaniem agenta, a prawdziwy serwer licencji jeszcze nie działa. Demo pokazuje sam Central na symulowanych komputerach.</p></details></div>
 
         <nav class="guide-related" aria-label="Czytaj dalej"><h2>Powiązane</h2><ul><li><a href="/central/index_pl.html">PC Workman Central: przegląd</a></li><li><a href="/central/demo/index_pl.html">Wypróbuj demo w przeglądarce</a></li><li><a href="/guides/monitor-school-office-pcs-without-spying/index_pl.html">Monitoring komputerów w szkole i biurze bez szpiegowania</a></li><li><a href="/trust/index_pl.html">Zaufanie i jawność: jak PC Workman jest podpisywany i sprawdzany</a></li></ul></nav>
 
