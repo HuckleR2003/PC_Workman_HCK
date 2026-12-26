@@ -471,8 +471,8 @@
    },
    "module": "pcw_central/real/collectors.py",
    "why": {
-    "en": "Read by the agent's service account from Windows storage counters.",
-    "pl": "Czyta to konto usługi agenta z liczników dysków w Windows."
+    "en": "Read by the agent, running as SYSTEM, from Windows storage counters.",
+    "pl": "Czyta to agent działający jako SYSTEM, z liczników dysków w Windows."
    },
    "needs": {
     "en": "after the agent is installed on the PCs",
@@ -860,8 +860,8 @@
    "slug": "msi",
    "id": "msi",
    "name": {
-    "en": "Agent installer (MSI) and Windows service",
-    "pl": "Instalator agenta (MSI) i usługa Windows"
+    "en": "Agent installer (MSI) and a SYSTEM task that starts it at boot",
+    "pl": "Instalator agenta (MSI) i zadanie SYSTEM, które uruchamia go przy starcie"
    },
    "line": {
     "en": "An installer package that pairs the agent during installation and runs it as a Windows task.",

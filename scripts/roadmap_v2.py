@@ -110,7 +110,7 @@ def main():
             raw = fh.read()
         s = raw.replace("\r\n", "\n")
         ready = ("GOTOWE" if pl else "READY") if not RELEASED else ("WYDANE" if pl else "OUT")
-        soon = ("Wkrótce" if pl else "Coming soon") if not RELEASED else ("22 grudnia 2026" if pl else "22 December 2026")
+        soon = ("Wkrótce" if pl else "Coming soon") if not RELEASED else ("21 grudnia 2026" if pl else "21 December 2026")
         more = (f'        <p style="margin:.2rem 0 .5rem;font-size:.85rem"><a href="/features/pc-workman-2-0/{"index_pl.html" if pl else ""}">'
                 f'{"Wszystkie nowości na jednej stronie" if pl else "Everything new, on one page"} &rarr;</a></p>\n')
         new = (card("done", "v1-9-9", "v1.9.9", "W środku 2.0.0" if pl else "Inside 2.0.0", ready, V199, pl)
@@ -133,8 +133,8 @@ def main():
         sub = ("Oznaczone stanem, nie obiecane datą. 2.0.0 jest zbudowane, razem z pracami z 1.9.9, i przechodzi długie testy na prawdziwych komputerach i maszynach wirtualnych."
                if pl else "Marked by state, not promised by date. 2.0.0 is built, with the 1.9.9 work inside, and goes through long tests on real PCs and virtual machines.")
         if RELEASED:
-            sub = ("Oznaczone stanem, nie obiecane datą. 2.0.0 wyszło 22 grudnia 2026, razem z pracami z 1.9.9. Następne jest 2.1."
-                   if pl else "Marked by state, not promised by date. 2.0.0 came out on 22 December 2026, with the 1.9.9 work inside. Next comes 2.1.")
+            sub = ("Oznaczone stanem, nie obiecane datą. 2.0.0 wyszło 21 grudnia 2026, razem z pracami z 1.9.9. Następne jest 2.1."
+                   if pl else "Marked by state, not promised by date. 2.0.0 came out on 21 December 2026, with the 1.9.9 work inside. Next comes 2.1.")
         s = re.sub(r'(<section id="next".*?<p class="sub">).*?(</p>)', lambda m: m.group(1) + sub + m.group(2), s, count=1, flags=re.S)
         s = re.sub(r'("dateModified": ")[^"]+', r"\g<1>" + STAMP, s, count=1)
         assert "—" not in new

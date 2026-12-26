@@ -12,8 +12,8 @@ SIM = {"en": "In the demo this is simulated. The real code is written and covere
        "pl": "W demie to symulacja. Prawdziwy kod jest napisany i pokryty testami z atrapami i nagranymi danymi; nie działał jeszcze na prawdziwych komputerach w pracowni."}
 NET = {"en": "Fleet data stays on the school network. Central's only line to the outside is the monthly licence check, sent only with the admin's consent.",
        "pl": "Dane floty zostają w sieci szkoły. Jedyne połączenie Centrala na zewnątrz to comiesięczne sprawdzenie licencji, wysyłane tylko za zgodą administratora."}
-HW = {"en": "From a PC to Central: hardware readings and system events only, never screens, keystrokes, websites, file names or Windows user names.",
-      "pl": "Z komputera do Centrala: tylko odczyty sprzętu i zdarzenia systemu, nigdy ekrany, naciśnięcia klawiszy, strony WWW, nazwy plików ani nazwy użytkowników Windows."}
+HW = {"en": "From a PC to Central: hardware readings and system events only, never screens, keystrokes, websites, names of your files or Windows user names.",
+      "pl": "Z komputera do Centrala: tylko odczyty sprzętu i zdarzenia systemu, nigdy ekrany, naciśnięcia klawiszy, strony WWW, nazwy Twoich plików ani nazwy użytkowników Windows."}
 
 TEXT = {
     # ── works now ──────────────────────────────────────────────────────────

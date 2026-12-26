@@ -19,7 +19,7 @@ def timeline(lang: str) -> str:
         ("c", "22 Nov 2026", "The rules written down first", "Hardware only, never screens or keystrokes; version 1 only looks; agents listen on no port."),
         ("", "29 Nov 2026", "PC Workman 1.9.8, signed with Sigstore", "Every release from here on carries a signature recorded in a public log."),
         ("c", "5 Dec 2026", "The plan and six public issues", "Scale in four stages (10, 20, 40, 60 PCs), the licence check once a month for Central only, issues #108 to #113 on GitHub."),
-        ("", "22 Dec 2026", "PC Workman 2.0.0", "The largest rebuild of the program: new monitoring, dashboard and sidebar."),
+        ("", "21 Dec 2026", "PC Workman 2.0.0", "The largest rebuild of the program: new monitoring, dashboard and sidebar."),
         ("c", "23 Dec 2026", "The first working Central", "A prototype on simulated PCs: the honeycomb, Fleet Center, problems, reports."),
         ("c", "24 Dec 2026", "The demo on this site, and consent for the licence check", "The preview runs in the browser; the monthly licence line goes only with the admin's consent."),
     ]
@@ -35,7 +35,7 @@ def timeline(lang: str) -> str:
         ("c", "22.11.2026", "Najpierw spisane zasady", "Tylko sprzęt, nigdy ekrany ani klawisze; wersja 1 tylko patrzy; agenci nie nasłuchują na żadnym porcie."),
         ("", "29.11.2026", "PC Workman 1.9.8, podpisany Sigstore", "Od tej pory każde wydanie ma podpis zapisany w publicznym rejestrze."),
         ("c", "05.12.2026", "Plan i sześć publicznych zgłoszeń", "Skala w czterech etapach (10, 20, 40, 60 komputerów), sprawdzenie licencji raz w miesiącu tylko w Centralu, zgłoszenia od #108 do #113 na GitHubie."),
-        ("", "22.12.2026", "PC Workman 2.0.0", "Największa przebudowa programu: nowe monitorowanie, dashboard i menu boczne."),
+        ("", "21.12.2026", "PC Workman 2.0.0", "Największa przebudowa programu: nowe monitorowanie, dashboard i menu boczne."),
         ("c", "23.12.2026", "Pierwszy działający Central", "Prototyp na symulowanych komputerach: plaster miodu, Centrum floty, problemy, raporty."),
         ("c", "24.12.2026", "Demo na tej stronie i zgoda na sprawdzanie licencji", "Podgląd działa w przeglądarce; comiesięczna linia licencji idzie tylko za zgodą admina."),
     ]
@@ -78,7 +78,7 @@ PAGE = {
 <p>It also works the other way. Building the view for forty PCs showed what a single PC needs too: an activity log of what the program did and why, now in tests for the next PC Workman release.</p>
 
 <h2 id="rules">Rules before code</h2>
-<p>The order matters. The list of what Central never collects (screens, keystrokes, websites, file names, Windows user names) and the decision that version 1 only looks were written on 22 November 2026, a month before the first line of Central ran. In the weeks after the announcement, three companies asked about it. The answer to each was the same: first the rules, then a demo anyone can open, then a pilot.</p>
+<p>The order matters. The list of what Central never collects (screens, keystrokes, websites, names of your files, Windows user names) and the decision that version 1 only looks were written on 22 November 2026, a month before the first line of Central ran. While PC Workman was being built, three companies asked, independently, whether it could watch a whole room of computers. The answer to each was the same: first the rules, then a demo anyone can open, then a pilot.</p>
 
 <h2 id="next">What comes next</h2>
 <ul>
@@ -129,7 +129,7 @@ PAGE = {
 <p>Działa to też w drugą stronę. Budowa widoku dla czterdziestu komputerów pokazała, czego potrzebuje także pojedynczy komputer: dziennika aktywności, czyli tego, co program zrobił i dlaczego; jest teraz w testach do następnego wydania PC Workmana.</p>
 
 <h2 id="rules">Zasady przed kodem</h2>
-<p>Kolejność ma znaczenie. Lista tego, czego Central nigdy nie zbiera (ekrany, klawisze, strony, nazwy plików, nazwy użytkowników Windows), i decyzja, że wersja 1 tylko patrzy, zostały spisane 22 listopada 2026, miesiąc przed uruchomieniem pierwszej linijki Centrala. W tygodniach po zapowiedzi zapytały o niego trzy firmy. Każda dostała tę samą odpowiedź: najpierw zasady, potem demo, które każdy może otworzyć, potem pilotaż.</p>
+<p>Kolejność ma znaczenie. Lista tego, czego Central nigdy nie zbiera (ekrany, klawisze, strony, nazwy Twoich plików, nazwy użytkowników Windows), i decyzja, że wersja 1 tylko patrzy, zostały spisane 22 listopada 2026, miesiąc przed uruchomieniem pierwszej linijki Centrala. W czasie budowania PC Workmana trzy firmy niezależnie zapytały, czy mógłby pilnować całej sali komputerów. Każda dostała tę samą odpowiedź: najpierw zasady, potem demo, które każdy może otworzyć, potem pilotaż.</p>
 
 <h2 id="next">Co dalej</h2>
 <ul>

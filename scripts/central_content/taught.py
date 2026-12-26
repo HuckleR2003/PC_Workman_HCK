@@ -26,8 +26,8 @@ SCALE = [
     ("1,924", "commits on main", "commity na main",
      "GitHub API, the commit list of the main branch.", "GitHub API, lista commitów gałęzi main."),
     ("38", "dated entries in the changelog", "wpisów z datą w dzienniku zmian",
-     "Headings of CHANGELOG.md, from v1.0.0 (27 October 2025) to 2.0.0 (22 December 2026), 3,372 lines. 19 of them are releases on GitHub.",
-     "Nagłówki CHANGELOG.md, od v1.0.0 (27 października 2025) do 2.0.0 (22 grudnia 2026), 3 372 linie. 19 z nich to wydania na GitHubie."),
+     "Headings of CHANGELOG.md, from v1.0.0 (27 October 2025) to 2.0.0 (21 December 2026), 3,372 lines. 19 of them are releases on GitHub.",
+     "Nagłówki CHANGELOG.md, od v1.0.0 (27 października 2025) do 2.0.0 (21 grudnia 2026), 3 372 linie. 19 z nich to wydania na GitHubie."),
     ("97", "GitHub issues, 75 closed", "zgłoszeń na GitHubie, 75 zamkniętych",
      "GitHub API, pull requests left out. 91 written by the author as a public to-do list, 6 by five other people.",
      "GitHub API, bez pull requestów. 91 napisał autor jako publiczną listę zadań, 6 pięć innych osób."),
@@ -55,7 +55,7 @@ TIMELINE = [
     ("2026-06-11", "", "v"), ("2026-06-22", "1.8.0", "v", "u1"), ("2026-07-01", "Microsoft Store", "m", "d2"), ("2026-07-05", "", "v"),
     ("2026-07-09", "", "v"), ("2026-07-21", "", "v"), ("2026-08-08", "", "v"), ("2026-11-16", "1.8.8", "v", "u1"), ("2026-11-17", "", "v"),
     ("2026-11-21", "Central announced", "c", "d1"), ("2026-11-22", "", "v"), ("2026-11-28", "", "v"), ("2026-11-29", "1.9.8", "v", "u2"),
-    ("2026-12-22", "2.0.0", "v", "d2"), ("2026-12-23", "First Central", "c", "u3"),
+    ("2026-12-21", "2.0.0", "v", "d2"), ("2026-12-23", "First Central", "c", "u3"),
 ]
 TL_PL = {"First commit": "Pierwszy commit", "Public repo": "Publiczne repo", "Microsoft Store": "Microsoft Store",
          "Central announced": "Ogłoszenie Centrala", "First Central": "Pierwszy Central"}
@@ -120,8 +120,8 @@ def evolution(lang: str) -> str:
 LESSONS = [
     ("lesson-measured", "2.0.0",
      "Measured, or nothing", "Zmierzone albo nic",
-     "In 2.0.0 (22 December 2026) a fan card shows a speed only when a sensor measures it, and otherwise says &ldquo;plan&rdquo; or &ldquo;no sensor&rdquo; instead of a number; hck_GPT answers about a sensor with its minimum, maximum and average and says how many samples the answer rests on.",
-     "W 2.0.0 (22 grudnia 2026) karta wentylatora pokazuje obroty tylko wtedy, gdy mierzy je czujnik, a inaczej mówi &bdquo;plan&rdquo; albo &bdquo;brak czujnika&rdquo; zamiast liczby; hck_GPT odpowiada o czujniku minimum, maksimum i średnią i mówi, na ilu próbkach opiera odpowiedź.",
+     "In 2.0.0 (21 December 2026) a fan card shows a speed only when a sensor measures it, and otherwise says &ldquo;plan&rdquo; or &ldquo;no sensor&rdquo; instead of a number; hck_GPT answers about a sensor with its minimum, maximum and average and says how many samples the answer rests on.",
+     "W 2.0.0 (21 grudnia 2026) karta wentylatora pokazuje obroty tylko wtedy, gdy mierzy je czujnik, a inaczej mówi &bdquo;plan&rdquo; albo &bdquo;brak czujnika&rdquo; zamiast liczby; hck_GPT odpowiada o czujniku minimum, maksimum i średnią i mówi, na ilu próbkach opiera odpowiedź.",
      "No data is not good news. A PC that stops reporting keeps its problems open, marked &ldquo;last known&rdquo;, until it reports again (<code>lifecycle.py</code>). A PC switched off is grey, never red (<code>fleet/model.py</code>). The demo shows &ldquo;Demo: simulated data&rdquo; at the top of the screen.",
      "Brak danych to nie dobra wiadomość. Komputer, który przestał raportować, zachowuje otwarte problemy z dopiskiem &bdquo;ostatni znany stan&rdquo;, aż znowu się odezwie (<code>lifecycle.py</code>). Wyłączony komputer jest szary, nigdy czerwony (<code>fleet/model.py</code>). Demo pokazuje u góry ekranu, że dane są symulowane."),
     ("lesson-normal", "1.8.0",

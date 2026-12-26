@@ -34,7 +34,7 @@ def software(lang: str) -> dict:
         "inLanguage": ["en", "pl"],
         "description": ("Shows the hardware health of every PC in a computer lab or an office on one screen: temperatures against each machine's own normal, "
                         "drives, drivers and warnings in plain words. Works inside the local network without a cloud account and collects hardware data only, "
-                        "never screens, keystrokes, websites, file names or user names. The only outside connection is a licence check once a month, one line, "
+                        "never screens, keystrokes, websites, names of your files or user names. The only outside connection is a licence check once a month, one line, "
                         "only with the admin's consent."),
         "releaseNotes": "Preview. An interactive demo on simulated data runs in the browser. Pilot for schools and small businesses.",
         "softwareHelp": SITE + "/central/demo/",
@@ -52,7 +52,7 @@ def software(lang: str) -> dict:
             "Maintenance windows for holidays, repairs and exam days",
             "Roles: admin and viewer limited to rooms, logs of settings changes and sign-ins",
             "Server on 127.0.0.1 by default, the LAN only by choice with an access list",
-            "Hardware data only: no screens, keystrokes, websites, file names or user names",
+            "Hardware data only: no screens, keystrokes, websites, names of your files or user names",
             "Version 1 is view only: no remote actions",
             "Licence check once a month, one line, only with the admin's consent",
         ],
@@ -94,7 +94,7 @@ PAGE = {
         "tagline": "PC Workman Central shows the state of every PC in a computer lab or an office on one screen and says in plain words which one needs attention and why. On your own network, without a cloud account, and without watching people.",
         "applies": "the Central preview; the design for version 1",
         "summary": ("PC Workman Central shows the hardware health of every PC in a school computer lab or an office on one screen and says in plain words which one needs attention and why. "
-                    "It works inside your own network without a cloud account, collects hardware data only and never screens, keystrokes, websites, file names or user names. "
+                    "It works inside your own network without a cloud account, collects hardware data only and never screens, keystrokes, websites, names of your files or user names. "
                     "The only connection outside your network is a licence check once a month, one line, and only with the admin's consent. "
                     "Central is a preview today: an interactive demo with 42 simulated PCs runs in your browser, and a pilot for one school lab and one office is open."),
         "toc": [("preview", "What the preview does today"), ("security", "Security in short"), ("history", "Two years of PC Workman behind it"),
@@ -148,7 +148,7 @@ PAGE = {
         "tagline": "PC Workman Central pokazuje stan każdego komputera w pracowni albo biurze na jednym ekranie i mówi ludzkim językiem, który wymaga uwagi i dlaczego. W Twojej sieci, bez konta w chmurze i bez patrzenia na ludzi.",
         "applies": "podgląd Centrala; projekt wersji 1",
         "summary": ("PC Workman Central pokazuje zdrowie sprzętu każdego komputera w szkolnej pracowni albo biurze na jednym ekranie i mówi ludzkim językiem, który wymaga uwagi i dlaczego. "
-                    "Działa w Twojej sieci bez konta w chmurze, zbiera tylko dane sprzętu i nigdy ekranów, klawiszy, stron, nazw plików ani nazw użytkowników. "
+                    "Działa w Twojej sieci bez konta w chmurze, zbiera tylko dane sprzętu i nigdy ekranów, klawiszy, stron, nazw Twoich plików ani nazw użytkowników. "
                     "Jedyne połączenie poza Twoją sieć to sprawdzenie licencji raz w miesiącu, jedna linia, i tylko za zgodą admina. "
                     "Central jest dziś podglądem: interaktywne demo z 42 symulowanymi komputerami działa w Twojej przeglądarce, a pilotaż dla jednej pracowni szkolnej i jednego biura jest otwarty."),
         "toc": [("preview", "Co podgląd potrafi dziś"), ("security", "Bezpieczeństwo w skrócie"), ("history", "Dwa lata PC Workmana za nim"),
@@ -181,7 +181,7 @@ PAGE = {
 {legacy("pl")}
 """,
         "faq": [
-            ("Czy podgląda, co robią uczniowie albo pracownicy?", "Nie. Tylko stan sprzętu: temperatury, obciążenie, dyski, sterowniki oraz programy jako nazwy ze średnim zużyciem. Nigdy ekrany, klawiatura, strony WWW, treść i nazwy plików ani nazwy użytkowników Windows. W trybie szkolnym programy są pokazane w grupach."),
+            ("Czy podgląda, co robią uczniowie albo pracownicy?", "Nie. Tylko stan sprzętu: temperatury, obciążenie, dyski, sterowniki oraz programy jako nazwy ze średnim zużyciem. Nigdy ekrany, klawiatura, strony WWW, treść i nazwy Twoich plików ani nazwy użytkowników Windows. W trybie szkolnym programy są pokazane w grupach."),
             ("Czy mogę wypróbować PC Workman Central już teraz?", "Tak, jako demo w przeglądarce: szkoła z 42 symulowanymi komputerami i każda strona podglądu. Nic do instalowania i nic nie jest wysyłane."),
             ("Czy to jest zgodne z RODO w szkole?", "Jest do tego zaprojektowane: tylko dane o sprzęcie, w sieci szkoły, widoczny agent, role i dzienniki, okres przechowywania do wyboru i pakiet dla dyrektora i inspektora ochrony danych. Szkoła pozostaje administratorem i decyduje o podstawie prawnej."),
             ("Czy potrzebny jest internet albo konto w chmurze?", "Nie do danych. Sieć lokalna albo Twoja zabezpieczona sieć; dane nie wychodzą z budynku. Tylko Central może sprawdzić licencję raz w miesiącu, jedną linią, i tylko jeśli admin się zgodzi."),

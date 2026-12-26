@@ -27,7 +27,7 @@ V = "20261222"
 import answer_pages_text as T  # noqa: E402
 from feature_v2 import RELEASED  # noqa: E402
 
-VERSION = (("2.0.0, released 22 December 2026", "2.0.0, wydana 22 grudnia 2026") if RELEASED else
+VERSION = (("2.0.0, released 21 December 2026", "2.0.0, wydana 21 grudnia 2026") if RELEASED else
            ("1.9.8, released 29 November 2026. Version 2.0.0 is built and being tested",
             "1.9.8, wydana 29 listopada 2026. Wersja 2.0.0 jest zbudowana i w testach"))
 SOFTWARE = {"@type": "SoftwareApplication", "@id": SITE + "/#software", "name": "PC Workman", "alternateName": ["PC_Workman_HCK", "PC Workman HCK"],

@@ -66,7 +66,7 @@ HUB = {
         "summary": ("PC Workman Central keeps all fleet data inside your own network: the agents on the PCs report only to Central on the admin's computer, and nothing collected from them is ever sent outside. "
                     "The only connection to the internet is a licence check once a month, a single line with three fields, made by Central and only with the admin's consent. "
                     "The agents listen on no network port and version 1 only looks: it cannot restart, change or install anything on a PC. "
-                    "Central collects hardware readings only, never screens, keystrokes, websites, file names or Windows user names."),
+                    "Central collects hardware readings only, never screens, keystrokes, websites, names of your files or Windows user names."),
         "toc": [("check", "What we do, and how to check it"), ("flow", "Where data goes"), ("topics", "The five topics in detail"),
                 ("rules", "The rules, with their status"), ("honest", "What is not built yet"), ("who", "Who stands behind it"), ("faq", "Questions")],
         "check": [
@@ -75,7 +75,7 @@ HUB = {
             ("Agents listen on no port. Nothing can connect to a PC in the fleet.", "On an agent PC run <code>Get-NetTCPConnection -State Listen</code> before and after installing: no new listening port. Decided on 22 Nov 2026, issue #109."),
             ("Version 1 only looks: no remote restart, kill, install or script.", "The demo has no such button anywhere. The <a href=\"/central/plan/\">plan</a> and issue #109 say so in writing; remote actions are not planned for version 1."),
             ("Central's own server listens on 127.0.0.1 unless you choose the LAN.", "With the preview package running on a PC: <code>netstat -ano | findstr LISTEN</code> shows Central on 127.0.0.1 only. Its tests check the bind, the allowed host names and that the code has no network client."),
-            ("Hardware only: no screens, keystrokes, websites, file names, user names.", "The <a href=\"" + u("security/data", "en") + "\">data page</a> has the full list of fields. The CSV export in the demo shows every field Central keeps about a PC."),
+            ("Hardware only: no screens, keystrokes, websites, names of your files, user names.", "The <a href=\"" + u("security/data", "en") + "\">data page</a> has the full list of fields. The CSV export in the demo shows every field Central keeps about a PC."),
         ],
         "body": f"""
 <h2 id="flow">Where data goes</h2>
@@ -91,7 +91,7 @@ HUB = {
 <div class="ft-table-wrap"><table>
 <thead><tr><th>Rule</th><th>Status</th><th>Written down</th></tr></thead>
 <tbody>
-<tr><td>Hardware only: never screens, keystrokes, websites, file names or Windows user names</td><td>{st("now", "en")}</td><td>22 Nov 2026, <a href="/central/#not">overview</a></td></tr>
+<tr><td>Hardware only: never screens, keystrokes, websites, names of your files or Windows user names</td><td>{st("now", "en")}</td><td>22 Nov 2026, <a href="/central/#not">overview</a></td></tr>
 <tr><td>Version 1 only looks: no remote actions</td><td>{st("now", "en")}</td><td>22 Nov 2026, issue #109</td></tr>
 <tr><td>Agents connect to Central and listen on no port</td><td>{st("now", "en")} {st("written", "en")}</td><td>22 Nov 2026, issue #109; the agent is written and tested</td></tr>
 <tr><td>Agents never connect outside the network</td><td>{st("now", "en")}</td><td>5 Dec 2026, <a href="/central/plan/#licence">plan</a></td></tr>
@@ -132,7 +132,7 @@ HUB = {
         "summary": ("PC Workman Central trzyma wszystkie dane floty w Twojej sieci: agenci na komputerach raportują tylko do Centrala na komputerze admina i nic, co od nich zebrano, nie jest wysyłane na zewnątrz. "
                     "Jedyne połączenie z internetem to sprawdzenie licencji raz w miesiącu, jedna linia z trzema polami, wysyłana przez Central i tylko za zgodą admina. "
                     "Agenci nie nasłuchują na żadnym porcie sieciowym, a wersja 1 tylko patrzy: nie może zrestartować, zmienić ani zainstalować niczego na komputerze. "
-                    "Central zbiera wyłącznie odczyty sprzętu, nigdy ekrany, naciśnięcia klawiszy, strony internetowe, nazwy plików ani nazwy użytkowników Windows."),
+                    "Central zbiera wyłącznie odczyty sprzętu, nigdy ekrany, naciśnięcia klawiszy, strony internetowe, nazwy Twoich plików ani nazwy użytkowników Windows."),
         "toc": [("check", "Co robimy i jak to sprawdzić"), ("flow", "Dokąd płyną dane"), ("topics", "Pięć tematów w szczegółach"),
                 ("rules", "Zasady i ich stan"), ("honest", "Czego jeszcze nie ma"), ("who", "Kto za tym stoi"), ("faq", "Pytania")],
         "check": [
@@ -141,7 +141,7 @@ HUB = {
             ("Agenci nie nasłuchują na żadnym porcie. Nic nie połączy się z komputerem floty.", "Na komputerze z agentem uruchom <code>Get-NetTCPConnection -State Listen</code> przed instalacją i po niej: nie ma nowego portu nasłuchu. Postanowione 22.11.2026, issue #109."),
             ("Wersja 1 tylko patrzy: bez zdalnego restartu, zabijania procesów, instalacji i skryptów.", "W demie nie ma takiego przycisku nigdzie. <a href=\"/central/plan/index_pl.html\">Plan</a> i issue #109 mówią to na piśmie; zdalne akcje nie są planowane w wersji 1."),
             ("Serwer Centrala nasłuchuje na 127.0.0.1, dopóki nie wybierzesz sieci lokalnej.", "Przy paczce podglądu uruchomionej na komputerze: <code>netstat -ano | findstr LISTEN</code> pokazuje Central tylko na 127.0.0.1. Testy sprawdzają adres, dozwolone nazwy hosta i to, że w kodzie nie ma klienta sieci."),
-            ("Tylko sprzęt: bez ekranów, klawiszy, stron, nazw plików i nazw użytkowników.", "<a href=\"" + u("security/data", "pl") + "\">Strona o danych</a> ma pełną listę pól. Eksport CSV w demie pokazuje każde pole, które Central trzyma o komputerze."),
+            ("Tylko sprzęt: bez ekranów, klawiszy, stron, nazw Twoich plików i nazw użytkowników.", "<a href=\"" + u("security/data", "pl") + "\">Strona o danych</a> ma pełną listę pól. Eksport CSV w demie pokazuje każde pole, które Central trzyma o komputerze."),
         ],
         "body": f"""
 <h2 id="flow">Dokąd płyną dane</h2>
@@ -157,7 +157,7 @@ HUB = {
 <div class="ft-table-wrap"><table>
 <thead><tr><th>Zasada</th><th>Stan</th><th>Zapisane</th></tr></thead>
 <tbody>
-<tr><td>Tylko sprzęt: nigdy ekrany, klawisze, strony, nazwy plików ani nazwy użytkowników Windows</td><td>{st("now", "pl")}</td><td>22.11.2026, <a href="/central/index_pl.html#not">przegląd</a></td></tr>
+<tr><td>Tylko sprzęt: nigdy ekrany, klawisze, strony, nazwy Twoich plików ani nazwy użytkowników Windows</td><td>{st("now", "pl")}</td><td>22.11.2026, <a href="/central/index_pl.html#not">przegląd</a></td></tr>
 <tr><td>Wersja 1 tylko patrzy: żadnych zdalnych akcji</td><td>{st("now", "pl")}</td><td>22.11.2026, issue #109</td></tr>
 <tr><td>Agenci łączą się z Centralem i nie nasłuchują na żadnym porcie</td><td>{st("now", "pl")} {st("written", "pl")}</td><td>22.11.2026, issue #109; agent jest napisany i przetestowany</td></tr>
 <tr><td>Agenci nigdy nie łączą się poza sieć</td><td>{st("now", "pl")}</td><td>05.12.2026, <a href="/central/plan/index_pl.html#licence">plan</a></td></tr>
@@ -370,10 +370,10 @@ AGENT = {
 <tr><td>Temperatures, load and clocks of CPU and GPU</td><td class="n">Screens or screenshots</td></tr>
 <tr><td>Memory use, drives: free space and health</td><td class="n">Keystrokes</td></tr>
 <tr><td>Unexpected restarts and hardware errors (for example WHEA)</td><td class="n">Websites and browsing history</td></tr>
-<tr><td>Drivers and their age</td><td class="n">Document contents and file names</td></tr>
+<tr><td>Drivers and their age</td><td class="n">Document contents and the names of your files</td></tr>
 <tr><td>Programs as names with average use; in school mode, as groups</td><td class="n">Windows user names</td></tr>
 </tbody></table></div>
-<p>This list was written down on 22 November 2026, before the first line of Central, and it is a rule, not a setting: there is no switch that turns on screenshots.</p>
+<p>This list was written down on 22 November 2026, before the first line of Central, and it is a rule, not a setting: there is no switch that turns on screenshots. One exception, from the Windows System log: for a planned restart the agent takes the name of the program that scheduled it (event 1074), so you can see whether it was Windows Update or a person's shutdown. The names of your files and documents are never read.</p>
 
 <h2 id="talks">How it talks to Central</h2>
 <ul>
@@ -413,7 +413,7 @@ AGENT = {
 """,
         "faq": [
             ("Does the PC Workman Central agent slow down student PCs?", "It must not. The target is under 1% CPU on the weakest PC of the room, measured in a seven-day test at each scale stage before the next one starts."),
-            ("Can the agent take screenshots or log keystrokes?", "No. The agent reads hardware only. Screens, keystrokes, websites, file names and Windows user names are never collected, and there is no setting that changes it."),
+            ("Can the agent take screenshots or log keystrokes?", "No. The agent reads hardware only. Screens, keystrokes, websites, names of your files and Windows user names are never collected, and there is no setting that changes it."),
             ("Does the agent open a port on each PC?", "No. The agent connects to Central and listens on no port, so a scan of a fleet PC finds nothing new."),
             ("Is the agent available now?", "Not yet to download. The agent is written and covered by tests, and waits for first tests on real PCs in classrooms. The demo shows Central with simulated PCs."),
         ],
@@ -449,10 +449,10 @@ AGENT = {
 <tr><td>Temperatury, obciążenie i taktowanie CPU i GPU</td><td class="n">Ekranów ani zrzutów ekranu</td></tr>
 <tr><td>Użycie pamięci, dyski: wolne miejsce i zdrowie</td><td class="n">Naciśnięć klawiszy</td></tr>
 <tr><td>Nieoczekiwane restarty i błędy sprzętu (na przykład WHEA)</td><td class="n">Stron internetowych i historii przeglądania</td></tr>
-<tr><td>Sterowniki i ich wiek</td><td class="n">Treści dokumentów i nazw plików</td></tr>
+<tr><td>Sterowniki i ich wiek</td><td class="n">Treści dokumentów i nazw Twoich plików</td></tr>
 <tr><td>Programy jako nazwy ze średnim użyciem; w trybie szkolnym jako grupy</td><td class="n">Nazw użytkowników Windows</td></tr>
 </tbody></table></div>
-<p>Ta lista została zapisana 22 listopada 2026, przed pierwszą linijką Centrala, i jest zasadą, nie ustawieniem: nie ma przełącznika, który włącza zrzuty ekranu.</p>
+<p>Ta lista została zapisana 22 listopada 2026, przed pierwszą linijką Centrala, i jest zasadą, nie ustawieniem: nie ma przełącznika, który włącza zrzuty ekranu. Jeden wyjątek, z dziennika System Windows: przy zaplanowanym restarcie agent bierze nazwę programu, który go zlecił (zdarzenie 1074), żeby było widać, czy to Windows Update, czy czyjeś wyłączenie. Nazw Twoich plików i dokumentów nigdy nie czyta.</p>
 
 <h2 id="talks">Jak rozmawia z Centralem</h2>
 <ul>
@@ -492,7 +492,7 @@ AGENT = {
 """,
         "faq": [
             ("Czy agent PC Workman Central spowalnia komputery uczniów?", "Nie może. Celem jest poniżej 1% procesora na najsłabszym komputerze w sali, mierzone w siedmiodniowym teście na każdym etapie skali, zanim ruszy następny."),
-            ("Czy agent może robić zrzuty ekranu albo zapisywać klawisze?", "Nie. Agent czyta tylko sprzęt. Ekrany, klawisze, strony, nazwy plików i nazwy użytkowników Windows nigdy nie są zbierane i żadne ustawienie tego nie zmienia."),
+            ("Czy agent może robić zrzuty ekranu albo zapisywać klawisze?", "Nie. Agent czyta tylko sprzęt. Ekrany, klawisze, strony, nazwy Twoich plików i nazwy użytkowników Windows nigdy nie są zbierane i żadne ustawienie tego nie zmienia."),
             ("Czy agent otwiera port na każdym komputerze?", "Nie. Agent łączy się z Centralem i nie nasłuchuje na żadnym porcie, więc skan komputera floty nie znajdzie niczego nowego."),
             ("Czy agent jest już dostępny?", "Jeszcze nie do pobrania. Agent jest napisany i pokryty testami, czeka na pierwsze testy na prawdziwych komputerach w salach. Demo pokazuje Central z symulowanymi komputerami."),
         ],
@@ -672,8 +672,8 @@ DATA = {
 <thead><tr><th>Group</th><th>What Central keeps</th><th>Never</th></tr></thead>
 <tbody>
 <tr><td>Identification</td><td>PC name, room and seat, model, hardware tags given by the admin</td><td class="n">Windows user names, who sits at the PC</td></tr>
-<tr><td>Readings</td><td>temperatures, load, memory, drives, uptime, unexpected restarts, hardware errors</td><td class="n">screens, keystrokes, websites</td></tr>
-<tr><td>Programs</td><td>names with average use; in school mode only groups (browsers, games, office)</td><td class="n">window titles, documents, file names</td></tr>
+<tr><td>Readings</td><td>temperatures, load, memory, drives, uptime, unexpected restarts (for a planned one, the name of the program that scheduled it), hardware errors</td><td class="n">screens, keystrokes, websites</td></tr>
+<tr><td>Programs</td><td>names with average use; in school mode only groups (browsers, games, office)</td><td class="n">window titles, documents, names of your files</td></tr>
 <tr><td>Inventory</td><td>CPU, RAM, drive type and size, year</td><td class="n">nothing about the people who use the PC</td></tr>
 <tr><td>Work of the admins</td><td>problems taken and comments, reviews, settings changes, sign-ins</td><td class="n">anything about pupils or staff</td></tr>
 </tbody></table></div>
@@ -740,8 +740,8 @@ DATA = {
 <thead><tr><th>Grupa</th><th>Co trzyma Central</th><th>Nigdy</th></tr></thead>
 <tbody>
 <tr><td>Identyfikacja</td><td>nazwa komputera, sala i stanowisko, model, znaczniki sprzętu nadane przez admina</td><td class="n">nazwy użytkowników Windows, kto siedzi przy komputerze</td></tr>
-<tr><td>Odczyty</td><td>temperatury, obciążenie, pamięć, dyski, czas pracy, nieoczekiwane restarty, błędy sprzętu</td><td class="n">ekrany, klawisze, strony internetowe</td></tr>
-<tr><td>Programy</td><td>nazwy ze średnim użyciem; w trybie szkolnym tylko grupy (przeglądarki, gry, biuro)</td><td class="n">tytuły okien, dokumenty, nazwy plików</td></tr>
+<tr><td>Odczyty</td><td>temperatury, obciążenie, pamięć, dyski, czas pracy, nieoczekiwane restarty (przy zaplanowanym nazwa programu, który go zlecił), błędy sprzętu</td><td class="n">ekrany, klawisze, strony internetowe</td></tr>
+<tr><td>Programy</td><td>nazwy ze średnim użyciem; w trybie szkolnym tylko grupy (przeglądarki, gry, biuro)</td><td class="n">tytuły okien, dokumenty, nazwy Twoich plików</td></tr>
 <tr><td>Inwentarz</td><td>procesor, RAM, rodzaj i rozmiar dysku, rocznik</td><td class="n">nic o ludziach, którzy używają komputera</td></tr>
 <tr><td>Praca adminów</td><td>wzięte problemy i komentarze, przeglądy, zmiany ustawień, logowania</td><td class="n">cokolwiek o uczniach czy pracownikach</td></tr>
 </tbody></table></div>

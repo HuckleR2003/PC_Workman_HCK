@@ -149,7 +149,7 @@ HONEYCOMB = gem("honeycomb", {
     "summary": ("The Main Dashboard of PC Workman Central draws every PC as one hexagon, coloured by its hardware health and refreshed every two seconds. "
                 "Each PC is compared with its own normal, what is usual for that one machine, so an old warm PC is not red just for being old. "
                 "It is also compared with its twins, PCs of the same model in the same room, because one that runs much hotter than identical machines doing the same work is worth a look. "
-                "In the demo the normal and the readings are simulated; the real calculation comes from PC Workman's DeepMonitor once the agent exists."),
+                "In the demo the normal and the readings are simulated. The agent that brings the real readings is written and tested, waiting for first tests on real PCs."),
     "body": f"""
 {shot("03_main_dashboard_en.webp", "The Main Dashboard of PC Workman Central: a honeycomb of 42 PCs coloured green, amber and red, with Needs you today and a map", "The Main Dashboard in the demo. Every hexagon is one PC. Sample data.", lazy=False)}
 <h2 id="what">What it does</h2>
@@ -158,7 +158,7 @@ HONEYCOMB = gem("honeycomb", {
 <li><b>Next to it:</b> what needs you today, what changed since your last visit, highlighted reports and a small map of your sites. {st("demo", "en")}</li>
 <li><b>Learning the normal:</b> a newly paired PC learns for seven days, and alarms that depend on its normal stay silent until then. {st("demo", "en")}</li>
 <li><b>Twins:</b> DeepMonitor compares models side by side (from five PCs of a model), and Fleet Center has a tab with the PCs that stand out from their room. {st("demo", "en")}</li>
-<li><b>The real normal</b> of each PC, calculated from its own history by the agent. {st("plan", "en")}</li>
+<li><b>The agent</b> that reports each PC's real readings to Central. {st("written", "en")} The real normal of each PC, calculated from that history: {st("plan", "en")}</li>
 </ul>
 {try_demo("en", "dashboard")}
 <h2 id="why">Why it matters</h2>
@@ -181,7 +181,7 @@ HONEYCOMB = gem("honeycomb", {
     "summary": ("Przegląd w PC Workman Central rysuje każdy komputer jako jeden sześciokąt w kolorze zdrowia jego sprzętu, odświeżany co dwie sekundy. "
                 "Każdy komputer jest porównywany z własną normą, czyli tym, co zwykłe dla tej jednej maszyny, więc stary, ciepły komputer nie świeci na czerwono tylko dlatego, że jest stary. "
                 "Jest też porównywany z bliźniakami, komputerami tego samego modelu w tej samej sali, bo ten, który przy tej samej pracy grzeje się dużo bardziej od identycznych maszyn, jest wart uwagi. "
-                "W demie norma i odczyty są symulowane; prawdziwe liczenie przyjdzie z DeepMonitora PC Workmana, gdy powstanie agent."),
+                "W demie norma i odczyty są symulowane. Agent, który przyniesie prawdziwe odczyty, jest napisany i przetestowany, czeka na pierwsze testy na prawdziwych komputerach."),
     "body": f"""
 {shot("12_main_dashboard_pl.webp", "Przegląd PC Workman Central: plaster miodu 42 komputerów w kolorach zielonym, żółtym i czerwonym, z listą Na dziś i mapą", "Przegląd w demie. Każdy sześciokąt to jeden komputer. Dane przykładowe.", lazy=False)}
 <h2 id="what">Co robi</h2>
@@ -190,7 +190,7 @@ HONEYCOMB = gem("honeycomb", {
 <li><b>Obok:</b> co czeka na Ciebie dziś, co zmieniło się od ostatniej wizyty, wyróżnione raporty i mała mapa placówek. {st("demo", "pl")}</li>
 <li><b>Nauka normy:</b> nowo sparowany komputer uczy się przez siedem dni, a alarmy zależne od normy do tego czasu milczą. {st("demo", "pl")}</li>
 <li><b>Bliźniaki:</b> DeepMonitor zestawia modele obok siebie (od pięciu komputerów modelu), a Centrum floty ma zakładkę z komputerami, które odstają od swojej sali. {st("demo", "pl")}</li>
-<li><b>Prawdziwa norma</b> każdego komputera, liczona przez agenta z jego własnej historii. {st("plan", "pl")}</li>
+<li><b>Agent</b>, który wysyła do Centrala prawdziwe odczyty każdego komputera. {st("written", "pl")} Prawdziwa norma każdego komputera, liczona z tej historii: {st("plan", "pl")}</li>
 </ul>
 {try_demo("pl", "dashboard")}
 <h2 id="why">Dlaczego to ważne</h2>
@@ -352,7 +352,7 @@ REPORTS = gem("reports", {
 <li><b>The decision bar</b> on the page: OK, Problem, or With a note; a note can be highlighted and kept for later. {st("demo", "en")}</li>
 <li><b>Auto Report Support:</b> when a review is due and nothing is wrong, Central can mark it OK for you, and the history says it did. {st("demo", "en")}</li>
 <li><b>A 120-day map</b> with the details of each day, and a history with filters. {st("demo", "en")}</li>
-<li><b>Notification rules</b> with quiet hours; messages wait in the outbox. {st("demo", "en")} Real e-mail: {st("plan", "en")}</li>
+<li><b>Notification rules</b> with quiet hours; messages wait in the outbox. {st("demo", "en")} Real e-mail: {st("written", "en")}</li>
 <li><b>The management report</b>: health, what went wrong most often, what was fixed (on its own or by someone), drives near full, PCs worth replacing, regular looks. Print or CSV. {st("demo", "en")}</li>
 </ul>
 {shot("10_management_report_en.webp", "The management report of PC Workman Central: one page with health, top problems, drives near full and PCs worth replacing", "The management report: one page for the head of the school.", h=867)}
@@ -384,7 +384,7 @@ REPORTS = gem("reports", {
 <li><b>Pasek decyzji</b> na stronie: OK, Problem albo Z notatką; notatkę można wyróżnić i zachować na później. {st("demo", "pl")}</li>
 <li><b>Auto Report Support:</b> gdy przegląd jest należny, a nic się nie dzieje, Central może oznaczyć go za Ciebie jako OK, a historia mówi, że to zrobił. {st("demo", "pl")}</li>
 <li><b>Mapa 120 dni</b> ze szczegółami każdego dnia i historia z filtrami. {st("demo", "pl")}</li>
-<li><b>Reguły powiadomień</b> z ciszą nocną; wiadomości czekają w skrzynce nadawczej. {st("demo", "pl")} Prawdziwa poczta: {st("plan", "pl")}</li>
+<li><b>Reguły powiadomień</b> z ciszą nocną; wiadomości czekają w skrzynce nadawczej. {st("demo", "pl")} Prawdziwa poczta: {st("written", "pl")}</li>
 <li><b>Raport dla dyrekcji</b>: zdrowie, co psuło się najczęściej, co naprawiono (samo albo przez kogoś), dyski bliskie zapełnienia, komputery warte wymiany, regularne przeglądy. Druk albo CSV. {st("demo", "pl")}</li>
 </ul>
 {shot("10_management_report_en.webp", "Raport dla dyrekcji w PC Workman Central: jedna strona ze zdrowiem, najczęstszymi problemami, dyskami i komputerami do wymiany (ekran angielski)", "Raport dla dyrekcji: jedna strona dla dyrektora szkoły (ekran po angielsku).", h=867)}
@@ -614,7 +614,7 @@ TEACHER = gem("teacher-view", {
 <li><b>Read only</b>: pages that change Central are closed to a viewer; any change is refused. {st("demo", "en")}</li>
 <li><b>View as</b>: the admin sees exactly what a teacher sees, with a green bar back. {st("demo", "en")}</li>
 <li><b>Up to 20 users</b>, each with their rooms; the session log records sign-ins. {st("demo", "en")}</li>
-<li><b>Signing in as a teacher on another PC</b>. {st("plan", "en")}</li>
+<li><b>Signing in as a teacher on another PC</b>, over https. {st("written", "en")}</li>
 </ul>
 {try_demo("en", "account", "Open Your account in the demo and choose View as next to the teacher, or use the avatar menu.")}
 <h2 id="why">Why it matters</h2>
@@ -644,7 +644,7 @@ TEACHER = gem("teacher-view", {
 <li><b>Tylko do odczytu</b>: strony zmieniające Central są dla podglądu zamknięte; każda zmiana jest odrzucana. {st("demo", "pl")}</li>
 <li><b>Zobacz jako</b>: admin widzi dokładnie to, co nauczyciel, z zielonym paskiem powrotu. {st("demo", "pl")}</li>
 <li><b>Do 20 użytkowników</b>, każdy ze swoimi salami; dziennik sesji zapisuje logowania. {st("demo", "pl")}</li>
-<li><b>Logowanie nauczyciela na innym komputerze</b>. {st("plan", "pl")}</li>
+<li><b>Logowanie nauczyciela na innym komputerze</b>, przez https. {st("written", "pl")}</li>
 </ul>
 {try_demo("pl", "account", "Otwórz w demie Twoje konto i wybierz Zobacz jako przy nauczycielu albo użyj menu avatara.")}
 <h2 id="why">Dlaczego to ważne</h2>
