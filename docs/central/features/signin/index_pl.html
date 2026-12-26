@@ -8,26 +8,26 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
     <meta name="theme-color" content="#0a0a0a">
-    <meta name="description" content="Hasło administratora PC Workman Central jest trzymane jako PBKDF2-HMAC-SHA256 z 600 000 iteracji, a błędne próby czekają coraz dłużej, aż do stopu po 100.">
+    <meta name="description" content="PC Workman Central trzyma hasła jako PBKDF2 z 600 000 iteracji, każdej przeglądarce daje osobną sesję, a błędne próby liczy osobno dla każdego konta.">
     <meta name="author" content="Marcin Firmuga">
     <link rel="canonical" href="https://pcworkman.dev/central/features/signin/index_pl">
     <link rel="alternate" hreflang="en" href="https://pcworkman.dev/central/features/signin/">
     <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/central/features/signin/index_pl">
     <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/central/features/signin/">
-    <meta property="og:title" content="Hasło administratora Centrala: PBKDF2 i limit błędnych prób">
-    <meta property="og:description" content="Hasło administratora PC Workman Central jest trzymane jako PBKDF2-HMAC-SHA256 z 600 000 iteracji, a błędne próby czekają coraz dłużej, aż do stopu po 100.">
+    <meta property="og:title" content="Logowanie do Centrala: sesja w każdej przeglądarce, próby na konto">
+    <meta property="og:description" content="PC Workman Central trzyma hasła jako PBKDF2 z 600 000 iteracji, każdej przeglądarce daje osobną sesję, a błędne próby liczy osobno dla każdego konta.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://pcworkman.dev/central/features/signin/index_pl">
     <meta property="og:locale" content="pl_PL">
     <meta property="og:locale:alternate" content="en_US">
     <meta property="og:image" content="https://pcworkman.dev/assets/images/central/features/signin/01_overview_og_pl.jpg">
     <meta property="og:site_name" content="PC Workman">
-    <meta property="article:modified_time" content="2026-12-25T12:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-26T12:00:00+01:00">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
     <meta name="twitter:image" content="https://pcworkman.dev/assets/images/central/features/signin/01_overview_og_pl.jpg">
 
-    <title>Hasło administratora Centrala: PBKDF2 i limit błędnych prób</title>
+    <title>Logowanie do Centrala: sesja w każdej przeglądarce, próby na konto</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,13 +41,13 @@
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "@id": "https://pcworkman.dev/central/features/signin/index_pl#article",
-  "headline": "Hasło administratora i limit błędnych prób",
-  "name": "Hasło administratora Centrala: PBKDF2 i limit błędnych prób",
-  "description": "Hasło administratora PC Workman Central jest trzymane jako PBKDF2-HMAC-SHA256 z 600 000 iteracji, a błędne próby czekają coraz dłużej, aż do stopu po 100.",
+  "headline": "Logowanie: hasła, sesje i limit błędnych prób",
+  "name": "Logowanie do Centrala: sesja w każdej przeglądarce, próby na konto",
+  "description": "PC Workman Central trzyma hasła jako PBKDF2 z 600 000 iteracji, każdej przeglądarce daje osobną sesję, a błędne próby liczy osobno dla każdego konta.",
   "url": "https://pcworkman.dev/central/features/signin/index_pl",
   "inLanguage": "pl",
-  "datePublished": "2026-12-25",
-  "dateModified": "2026-12-25",
+  "datePublished": "2026-12-26",
+  "dateModified": "2026-12-26",
   "image": "https://pcworkman.dev/assets/images/central/features/signin/01_overview_og_pl.jpg",
   "author": {
     "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga"
@@ -63,7 +63,7 @@
     "name": "PC Workman",
     "url": "https://pcworkman.dev/"
   },
-  "abstract": "Bezpieczeństwo logowania w PC Workman Central obejmuje hasło administratora, logowanie dwuetapowe i limit błędnych prób. Hasło jest zapisane jako PBKDF2-HMAC-SHA256 z 600 000 iteracji i losową, 16-bajtową solą, nigdy jako tekst. Od 5. błędnej próby z rzędu każda kolejna czeka dłużej, od 30 sekund do 15 minut, a po 100 z rzędu logowanie staje, dopóki ktoś nie odblokuje go na komputerze z Centralem.",
+  "abstract": "Logowanie w PC Workman Central obejmuje hasła, logowanie dwuetapowe, osobną sesję w każdej przeglądarce i limit błędnych prób. Hasła są zapisane jako PBKDF2-HMAC-SHA256 z 600 000 iteracji i losową, 16-bajtową solą, a każda przeglądarka dostaje własną sesję, która kończy się po 8 godzinach bezczynności albo po 24 godzinach. Błędne próby liczą się osobno dla każdego konta, osobno przy komputerze z Centralem i z sieci: od 5. z rzędu każda czeka dłużej, 30 sekund podwajane do 15 minut.",
   "citation": [
     {
       "@type": "CreativeWork",
@@ -85,7 +85,7 @@
       "datePublished": "2025-07"
     }
   ],
-  "keywords": "PBKDF2 600000, przechowywanie haseł, limit błędnych logowań, NIST 800-63B",
+  "keywords": "PBKDF2 600000, sesja przeglądarki, ciasteczko HttpOnly, limit błędnych logowań, NIST 800-63B",
   "isAccessibleForFree": true,
   "proficiencyLevel": "Beginner"
 }
@@ -116,7 +116,7 @@
     {
       "@type": "ListItem",
       "position": 4,
-      "name": "Hasło admina i limit nieudanych logowań",
+      "name": "Logowanie: osobna sesja w każdej przeglądarce, błędne próby liczone na konto",
       "item": "https://pcworkman.dev/central/features/signin/index_pl"
     }
   ]
@@ -141,7 +141,23 @@
       "name": "Co się dzieje po wielu błędnych hasłach?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Od 5. z rzędu każda próba czeka, 30 sekund podwajane do 15 minut. Po 100 z rzędu logowanie staje, dopóki nie zostanie odblokowane przy komputerze z Centralem."
+        "text": "Liczą się osobno dla każdego konta, osobno przy komputerze z Centralem i z sieci. Od 5. z rzędu każda próba czeka, 30 sekund podwajane do 15 minut. Po 100 konto staje w tym miejscu, dopóki nie zostanie odblokowane przy komputerze z Centralem."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Czy ktoś z sieci może zablokować administratora?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Nie. Próby z sieci nigdy nie blokują właściciela przy samym komputerze z Centralem."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Jak długo trwa logowanie?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Każda przeglądarka ma własną sesję. Kończy się po 8 godzinach bez użycia albo po 24 godzinach, przy wylogowaniu albo gdy hasło tej osoby się zmieni."
       }
     }
   ]
@@ -169,47 +185,47 @@
     <!-- HEADER:END -->
     <section class="hero">
         <span class="day-badge">Funkcja &middot; Central Preview</span>
-        <h1>Hasło administratora i limit błędnych prób</h1>
-        <p class="tagline">Hasło, logowanie dwuetapowe i limit błędnych prób, na jednej stronie.</p>
+        <h1>Logowanie: hasła, sesje i limit błędnych prób</h1>
+        <p class="tagline">Hasło administratora, logowanie dwuetapowe, osobna sesja w każdej przeglądarce i limit błędnych prób.</p>
     </section>
 
     <main class="article">
-        <div class="ct-sum" id="summary"><b class="ct-sum__t">W skrócie</b><p>Bezpieczeństwo logowania w PC Workman Central obejmuje hasło administratora, logowanie dwuetapowe i limit błędnych prób. Hasło jest zapisane jako PBKDF2-HMAC-SHA256 z 600 000 iteracji i losową, 16-bajtową solą, nigdy jako tekst. Od 5. błędnej próby z rzędu każda kolejna czeka dłużej, od 30 sekund do 15 minut, a po 100 z rzędu logowanie staje, dopóki ktoś nie odblokuje go na komputerze z Centralem.</p></div>
+        <div class="ct-sum" id="summary"><b class="ct-sum__t">W skrócie</b><p>Logowanie w PC Workman Central obejmuje hasła, logowanie dwuetapowe, osobną sesję w każdej przeglądarce i limit błędnych prób. Hasła są zapisane jako PBKDF2-HMAC-SHA256 z 600 000 iteracji i losową, 16-bajtową solą, a każda przeglądarka dostaje własną sesję, która kończy się po 8 godzinach bezczynności albo po 24 godzinach. Błędne próby liczą się osobno dla każdego konta, osobno przy komputerze z Centralem i z sieci: od 5. z rzędu każda czeka dłużej, 30 sekund podwajane do 15 minut.</p></div>
 
-        <div class="ct-meta"><span><b>Aktualizacja</b> 2026-12-25</span></div>
+        <div class="ct-meta"><span><b>Aktualizacja</b> 2026-12-26</span></div>
 
         <div class="toc"><b>Na tej stronie</b><ol><li><a href="#what">Co robi</a></li><li><a href="#how">Jak to działa</a></li><li><a href="#technical">Szczegóły techniczne</a></li><li><a href="#security">Zabezpieczenia</a></li><li><a href="#why">Dlaczego to ważne</a></li><li><a href="#limits">Ograniczenia, wprost</a></li><li><a href="#tests">Testy, które to sprawdzają</a></li><li><a href="#faq">Pytania</a></li></ol></div>
 
         <div class="ct-status"><span class="ct-badge ct-badge--built">Zbudowane, sprawdzone na symulacji</span><div><p><b>Zbudowane i przetestowane na symulowanych flotach..</b><p class="ct-status__all">Central jako całość: zbudowany i przetestowany na symulowanych flotach. Ścieżka dla prawdziwego sprzętu jest napisana i pokryta testami. Czeka na pierwsze testy na prawdziwych komputerach w pracowniach.</p></div><a href="/central/features/index_pl.html#status">Co znaczą statusy</a></div>
-<section class="ct-facts" id="key-facts" aria-labelledby="key-facts-h"><h2 id="key-facts-h">Najważniejsze fakty</h2><dl><div><dt>Status</dt><dd><span class="ct-badge ct-badge--built">Zbudowane, sprawdzone na symulacji</span></dd></div><div><dt>Testy, które to sprawdzają</dt><dd><a href="#tests">19</a> w 1 plikach testów</dd></div><div><dt>W demie</dt><dd><a href="#demo">tak, dokładnie ten widok</a></dd></div><div><dt>Kod</dt><dd><code>pcw_central/accounts.py</code></dd></div></dl></section>
-<figure class="ct-ann"><div class="ct-ann__img"><img src="/assets/images/central/features/signin/01_overview_pl.webp" alt="Hasło administratora, logowanie dwuetapowe i limit błędnych prób na jednej stronie." width="1600" height="2000" fetchpriority="high"><span class="ct-pin" style="left:19.2%;top:8.8%" aria-hidden="true">1</span><span class="ct-pin" style="left:18.1%;top:40.1%" aria-hidden="true">2</span><span class="ct-pin" style="left:19.2%;top:88.8%" aria-hidden="true">3</span><span class="ct-pin" style="left:18.1%;top:49.4%" aria-hidden="true">4</span></div><figcaption>Hasło administratora, logowanie dwuetapowe i limit błędnych prób na jednej stronie. <a href="/central/demo/app/?lang=pl#/account">Otwórz ten widok w demie</a></figcaption><ol class="ct-legend" aria-label="Numery na zrzucie"><li><b class="ct-pin">1</b><span>Hasło administratora: co najmniej minimalna długość, zapisane tylko jako skrót.</span></li><li><b class="ct-pin">2</b><span>Logowanie dwuetapowe z kodem z aplikacji uwierzytelniającej.</span></li><li><b class="ct-pin">3</b><span>Każde logowanie, wylogowanie i nieudana próba, z miejscem, skąd przyszła.</span></li><li><b class="ct-pin">4</b><span>Sprawdzanie licencji: kiedy działa i co wysyła.</span></li></ol></figure>
+<section class="ct-facts" id="key-facts" aria-labelledby="key-facts-h"><h2 id="key-facts-h">Najważniejsze fakty</h2><dl><div><dt>Status</dt><dd><span class="ct-badge ct-badge--built">Zbudowane, sprawdzone na symulacji</span></dd></div><div><dt>Testy, które to sprawdzają</dt><dd><a href="#tests">35</a> w 2 plikach testów</dd></div><div><dt>W demie</dt><dd><a href="#demo">tak, dokładnie ten widok</a></dd></div><div><dt>Kod</dt><dd><code>pcw_central/accounts.py</code></dd></div></dl></section>
+<figure class="ct-ann"><div class="ct-ann__img"><img src="/assets/images/central/features/signin/01_overview_pl.webp" alt="Hasło administratora, logowanie dwuetapowe, osobna sesja w każdej przeglądarce i limit błędnych prób." width="1600" height="2000" fetchpriority="high"><span class="ct-pin" style="left:19.2%;top:8.8%" aria-hidden="true">1</span><span class="ct-pin" style="left:18.1%;top:40.1%" aria-hidden="true">2</span><span class="ct-pin" style="left:19.2%;top:91.5%" aria-hidden="true">3</span><span class="ct-pin" style="left:18.1%;top:49.4%" aria-hidden="true">4</span></div><figcaption>Hasło administratora, logowanie dwuetapowe, osobna sesja w każdej przeglądarce i limit błędnych prób. <a href="/central/demo/app/?lang=pl#/account">Otwórz ten widok w demie</a></figcaption><ol class="ct-legend" aria-label="Numery na zrzucie"><li><b class="ct-pin">1</b><span>Hasło administratora: co najmniej minimalna długość, zapisane tylko jako skrót.</span></li><li><b class="ct-pin">2</b><span>Logowanie dwuetapowe z kodem z aplikacji uwierzytelniającej.</span></li><li><b class="ct-pin">3</b><span>Każde logowanie, wylogowanie i nieudana próba, z miejscem, skąd przyszła.</span></li><li><b class="ct-pin">4</b><span>Sprawdzanie licencji: kiedy działa i co wysyła.</span></li></ol></figure>
 <h2 id="what">Co robi</h2>
-<ul><li><b>Solony skrót</b> hasła, PBKDF2-HMAC-SHA256 z 600 000 iteracji.</li><li><b>Kody dwuetapowe</b> z aplikacji uwierzytelniającej.</li><li><b>Rosnące czekanie:</b> od 5. błędnej próby 30 sekund, podwajane do 15 minut.</li><li><b>Stop po 100</b> błędnych próbach z rzędu, zdejmowany tylko przy komputerze z Centralem.</li></ul>
+<ul><li><b>Solony skrót</b> każdego hasła, PBKDF2-HMAC-SHA256 z 600 000 iteracji.</li><li><b>Kody dwuetapowe</b> z aplikacji uwierzytelniającej, dla każdego konta, które je włączy.</li><li><b>Osobna sesja w każdej przeglądarce:</b> losowy token w ciasteczku HttpOnly i SameSite=Strict; to, kto jest zalogowany, zostaje na serwerze.</li><li><b>Błędne próby na konto,</b> osobno przy komputerze z Centralem i z sieci: od 5. 30 sekund, podwajane do 15 minut.</li></ul>
 <div id="demo"><div class="ct-try"><a class="btn" href="/central/demo/app/?lang=pl#/account">Wypróbuj w demie</a><span>Otwiera demo dokładnie w tym widoku. Działa w Twojej przeglądarce na symulowanych komputerach: nic do instalowania, nic nie jest wysyłane. <a href="/central/demo/index_pl.html">O demie</a></span></div></div>
 <h2 id="how">Jak to działa</h2>
-<p><code>accounts.py: Accounts.check_password, wait_after, signin_block</code> sprawdza hasło i liczy błędne próby. Serwer odpowiada pod <code>/api/session/login</code> i <code>/api/session/unlock</code>, a <code>--reset-sign-in</code> na komputerze z Centralem zdejmuje stop.</p>
+<p><code>accounts.py: Accounts.check_password, wait_after, signin_block, signin_failed</code> sprawdza hasło i liczy błędne próby, a <code>sessions.py: BrowserSessions</code> trzyma sesję każdej przeglądarki. Serwer odpowiada pod <code>/api/session/login</code> i <code>/api/session/unlock</code>, a <code>--reset-sign-in</code> na komputerze z Centralem zdejmuje stop.</p>
 <h2 id="technical">Szczegóły techniczne</h2>
 <h3 id="step-by-step">Krok po kroku</h3>
-<ol class="ct-steps"><li>Ktoś wpisuje hasło.</li><li>Central liczy skrót z zapisaną solą i porównuje.</li><li>Błędna próba jest liczona; od 5. z rzędu następna musi poczekać.</li><li>Poprawne logowanie zeruje licznik.</li><li>Po 100 błędnych próbach z rzędu logowanie staje, dopóki ktoś przy komputerze z Centralem go nie odblokuje.</li></ol>
+<ol class="ct-steps"><li>Ktoś wpisuje nazwę i hasło, a kod dwuetapowy, jeśli jego konto go wymaga.</li><li>Central liczy skrót hasła z zapisaną solą i porównuje.</li><li>Błędna próba jest liczona dla tego konta i tego miejsca; od 5. z rzędu następna musi poczekać.</li><li>Poprawne logowanie daje tej przeglądarce własną sesję i zeruje licznik.</li><li>Sesja kończy się po 8 godzinach bezczynności, po 24 godzinach, przy wylogowaniu albo gdy hasło tej osoby się zmieni lub konto zostanie usunięte.</li></ol>
 <h3 id="stored">Co jest zapisywane i gdzie</h3>
-<ul><li>Sól i skrót każdego hasła, na komputerze z Centralem. Nigdy samo hasło.</li></ul>
+<ul><li>Sól i skrót każdego hasła, na komputerze z Centralem. Nigdy samo hasło.</li><li>Sesje, tylko w pamięci Centrala.</li></ul>
 <h3 id="leaves">Co wychodzi poza komputer</h3>
 <ul><li>Dane floty zostają w sieci szkoły. Jedyne połączenie Centrala na zewnątrz to comiesięczne sprawdzenie licencji, wysyłane tylko za zgodą administratora.</li></ul>
 <h2 id="security">Zabezpieczenia</h2>
-<ul><li>Hasło ustawione przed zmianą na 600 000 iteracji jest przeliczane przy następnym poprawnym logowaniu.</li><li>Poprawne logowanie zeruje licznik błędnych prób.</li><li>Każde logowanie i każda porażka trafia do zapieczętowanego dziennika aktywności.</li></ul>
+<ul><li>Próby z sieci nigdy nie zablokują właściciela przy samym komputerze z Centralem, a miękki limit całej sieci tylko ją spowalnia.</li><li>Błędne próby jednego konta nigdy nie blokują innego.</li><li>Nowe hasło albo usunięte konto wylogowuje przeglądarki tej osoby.</li><li>Każde logowanie, wylogowanie i porażka trafia do zapieczętowanego dziennika aktywności.</li></ul>
 <h2 id="why">Dlaczego to ważne</h2>
 <p>OWASP Password Storage Cheat Sheet zaleca 600 000 iteracji dla PBKDF2-HMAC-SHA256. NIST SP 800-63B-4 wymaga, by kolejnych nieudanych prób było najwyżej 100. Central spełnia obie liczby.</p>
 <h3 id="sources">Źródła</h3>
 <ol class="ct-sources"><li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html" rel="noopener">Password Storage Cheat Sheet</a>, OWASP Cheat Sheet Series, dostęp 2026-12-25.</li><li><a href="https://csrc.nist.gov/pubs/sp/800/63/b/4/final" rel="noopener">SP 800-63B-4, Digital Identity Guidelines: Authentication and Authenticator Management</a>, NIST, 2025.</li></ol>
 <h2 id="limits">Ograniczenia, wprost</h2>
-<ul><li>Limit liczy błędne próby z rzędu na komputerze z Centralem; nie wie, kto pisze.</li><li>Po 100 błędnych próbach logowanie staje, dopóki ktoś przy komputerze z Centralem nie uruchomi <code>--reset-sign-in</code>.</li></ul>
+<ul><li>Sesje są w pamięci: ponowne uruchomienie Centrala wylogowuje każdą przeglądarkę.</li><li>Po 100 błędnych próbach konto staje w tym miejscu, dopóki ktoś przy komputerze z Centralem nie uruchomi <code>--reset-sign-in</code>.</li></ul>
 <h2 id="tests">Testy, które to sprawdzają</h2>
-<p>Z zestawu testów PC Workman Central, uruchamianych na symulowanych flotach. <b>19 testów razem.</b></p>
-<div class="ft-table-wrap"><table class="ct-tests"><thead><tr><th>Plik testów</th><th>Co sprawdzają</th><th>Testy</th></tr></thead><tbody><tr><td><code>tests/test_signin_security.py</code></td><td><code>test_new_password_uses_600000_iterations</code>, <code>test_an_older_hash_still_signs_in_and_is_redone</code>, <code>test_backups_written_with_600000_and_older_files_open</code>, <code>test_waits_grow_and_stop_at_15_minutes</code>, <code>test_limit_waits_clear_and_stop_at_100</code>, <code>test_counter_is_not_in_backups</code></td><td>19</td></tr></tbody></table></div>
-<p class="ct-cite" id="cite"><b>Jak cytować tę stronę:</b> Marcin Firmuga, &ldquo;Hasło administratora Centrala: PBKDF2 i limit błędnych prób&rdquo;, HCK Labs, <a href="https://pcworkman.dev/central/features/signin/index_pl">https://pcworkman.dev/central/features/signin/index_pl</a>, aktualizacja 2026-12-25.</p>
+<p>Z zestawu testów PC Workman Central, uruchamianych na symulowanych flotach. <b>35 testów razem.</b></p>
+<div class="ft-table-wrap"><table class="ct-tests"><thead><tr><th>Plik testów</th><th>Co sprawdzają</th><th>Testy</th></tr></thead><tbody><tr><td><code>tests/test_signin_security.py</code></td><td><code>test_new_password_uses_600000_iterations</code>, <code>test_an_older_hash_still_signs_in_and_is_redone</code>, <code>test_backups_written_with_600000_and_older_files_open</code>, <code>test_waits_grow_and_stop_at_15_minutes</code>, <code>test_limit_waits_clear_and_stop_at_100</code>, <code>test_counter_is_not_in_backups</code></td><td>19</td></tr><tr><td><code>tests/test_sessions_and_network.py</code></td><td><code>test_lan_mode_waits_for_the_admin_password</code>, <code>test_local_settings_save_without_a_password</code>, <code>test_a_dry_run_only_checks</code>, <code>test_everyone_and_public_addresses_are_refused</code>, <code>test_cookie_is_http_only_strict_and_random</code>, <code>test_two_browsers_do_not_share_a_sign_in</code></td><td>16</td></tr></tbody></table></div>
+<p class="ct-cite" id="cite"><b>Jak cytować tę stronę:</b> Marcin Firmuga, &ldquo;Logowanie do Centrala: sesja w każdej przeglądarce, próby na konto&rdquo;, HCK Labs, <a href="https://pcworkman.dev/central/features/signin/index_pl">https://pcworkman.dev/central/features/signin/index_pl</a>, aktualizacja 2026-12-26.</p>
 
         <h2 id="faq">Pytania</h2>
-<div class="ft-faq"><details open><summary>Jak jest zapisane hasło do Centrala?</summary><p>Jako skrót PBKDF2-HMAC-SHA256 z 600 000 iteracji i losową, 16-bajtową solą. Samo hasło nigdy nie jest zapisywane.</p></details><details><summary>Co się dzieje po wielu błędnych hasłach?</summary><p>Od 5. z rzędu każda próba czeka, 30 sekund podwajane do 15 minut. Po 100 z rzędu logowanie staje, dopóki nie zostanie odblokowane przy komputerze z Centralem.</p></details></div>
+<div class="ft-faq"><details open><summary>Jak jest zapisane hasło do Centrala?</summary><p>Jako skrót PBKDF2-HMAC-SHA256 z 600 000 iteracji i losową, 16-bajtową solą. Samo hasło nigdy nie jest zapisywane.</p></details><details><summary>Co się dzieje po wielu błędnych hasłach?</summary><p>Liczą się osobno dla każdego konta, osobno przy komputerze z Centralem i z sieci. Od 5. z rzędu każda próba czeka, 30 sekund podwajane do 15 minut. Po 100 konto staje w tym miejscu, dopóki nie zostanie odblokowane przy komputerze z Centralem.</p></details><details><summary>Czy ktoś z sieci może zablokować administratora?</summary><p>Nie. Próby z sieci nigdy nie blokują właściciela przy samym komputerze z Centralem.</p></details><details><summary>Jak długo trwa logowanie?</summary><p>Każda przeglądarka ma własną sesję. Kończy się po 8 godzinach bez użycia albo po 24 godzinach, przy wylogowaniu albo gdy hasło tej osoby się zmieni.</p></details></div>
 
         <nav class="guide-related" aria-label="Czytaj dalej"><h2>Powiązane</h2><ul><li><a href="/central/features/index_pl.html">Wszystkie funkcje PC Workman Central</a></li><li><a href="/central/security/index_pl.html">Bezpieczeństwo Centrala</a></li></ul></nav>
 
@@ -228,7 +244,7 @@
             </div>
         </div>
 
-        <p class="ft-since"><b>Podgląd</b> &middot; strona zaktualizowana 2026-12-25 &middot; Windows 10 i 11</p>
+        <p class="ft-since"><b>Podgląd</b> &middot; strona zaktualizowana 2026-12-26 &middot; Windows 10 i 11</p>
     </main>
 
     <footer class="foot">

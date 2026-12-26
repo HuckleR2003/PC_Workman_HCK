@@ -22,7 +22,7 @@
     <meta property="og:locale:alternate" content="pl_PL">
     <meta property="og:image" content="https://pcworkman.dev/assets/images/central/features/problems/01_overview_og_en.jpg">
     <meta property="og:site_name" content="PC Workman">
-    <meta property="article:modified_time" content="2026-12-25T12:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-26T12:00:00+01:00">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
     <meta name="twitter:image" content="https://pcworkman.dev/assets/images/central/features/problems/01_overview_og_en.jpg">
@@ -46,8 +46,8 @@
   "description": "Problems in PC Workman Central: one list of what needs attention, who took it and why. A reading must last to open one, and a fix must hold to close it.",
   "url": "https://pcworkman.dev/central/features/problems/",
   "inLanguage": "en",
-  "datePublished": "2026-12-25",
-  "dateModified": "2026-12-25",
+  "datePublished": "2026-12-26",
+  "dateModified": "2026-12-26",
   "image": "https://pcworkman.dev/assets/images/central/features/problems/01_overview_og_en.jpg",
   "author": {
     "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga"
@@ -176,7 +176,7 @@
     <main class="article">
         <div class="ct-sum" id="summary"><b class="ct-sum__t">In short</b><p>Problems in PC Workman Central are one list of everything that needs attention in the fleet, with who took each one and why. Thresholds turn readings into problems, and a threshold can have an exception for one PC or one room that says where it comes from. A reading must last before it becomes a problem, and a fixed problem waits before it closes, so the list does not flap.</p></div>
 
-        <div class="ct-meta"><span><b>Updated</b> 2026-12-25</span></div>
+        <div class="ct-meta"><span><b>Updated</b> 2026-12-26</span></div>
 
         <div class="toc"><b>On this page</b><ol><li><a href="#what">What it does</a></li><li><a href="#how">How it works</a></li><li><a href="#technical">Technical details</a></li><li><a href="#security">Security measures</a></li><li><a href="#why">Why this matters</a></li><li><a href="#pc-workman">What PC Workman taught us</a></li><li><a href="#limits">Limits, said plainly</a></li><li><a href="#tests">Tests that cover it</a></li><li><a href="#faq">FAQ</a></li></ol></div>
 
@@ -211,7 +211,7 @@
 <h2 id="tests">Tests that cover it</h2>
 <p>From the test suite of PC Workman Central, run on simulated fleets. <b>82 tests in total.</b></p>
 <div class="ft-table-wrap"><table class="ct-tests"><thead><tr><th>Test file</th><th>What they check</th><th>Tests</th></tr></thead><tbody><tr><td><code>tests/test_operations.py</code></td><td><code>test_every_size_has_off_stale_and_learning_pcs</code>, <code>test_switched_off_is_grey_never_red</code>, <code>test_off_since_friday_afternoon</code>, <code>test_learning_pcs_raise_no_alarm_from_their_own_normal</code>, <code>test_every_problem_has_a_start_time</code>, <code>test_hardware_is_reported</code></td><td>22</td></tr><tr><td><code>tests/test_stage4.py</code></td><td><code>test_summary_counts_every_site_and_marks_it_simulated</code>, <code>test_detail_gives_machines_and_at_most_twelve_problems</code>, <code>test_a_quiet_site_says_so_and_an_unknown_one_is_none</code>, <code>test_queued_sending_delivered</code>, <code>test_bad_address_and_no_recipient_fail_at_once</code>, <code>test_a_refusing_domain_fails_then_retry_delivers</code></td><td>34</td></tr><tr><td><code>tests/test_reliability.py</code></td><td><code>test_a_reading_must_last_before_it_is_a_problem</code>, <code>test_events_open_at_once</code>, <code>test_a_problem_waits_before_it_closes_and_coming_back_is_the_same_problem</code>, <code>test_hysteresis_and_silence_hold_a_problem_open</code>, <code>test_short_incidents_wait_and_old_ones_are_open_at_once</code>, <code>test_without_timing_the_old_behaviour_holds</code></td><td>26</td></tr></tbody></table></div>
-<p class="ct-cite" id="cite"><b>Cite this page:</b> Marcin Firmuga, &ldquo;Central Problems: One List of What Needs Attention&rdquo;, HCK Labs, <a href="https://pcworkman.dev/central/features/problems/">https://pcworkman.dev/central/features/problems/</a>, updated 2026-12-25.</p>
+<p class="ct-cite" id="cite"><b>Cite this page:</b> Marcin Firmuga, &ldquo;Central Problems: One List of What Needs Attention&rdquo;, HCK Labs, <a href="https://pcworkman.dev/central/features/problems/">https://pcworkman.dev/central/features/problems/</a>, updated 2026-12-26.</p>
 
         <h2 id="faq">Questions</h2>
 <div class="ft-faq"><details open><summary>When does a high reading become a problem?</summary><p>Only when it lasts. A short spike is a busy PC; the timing is set in Central's settings.</p></details><details><summary>Can I hide a problem?</summary><p>You can snooze it until a set time, or put a room in maintenance with a reason. Nothing is hidden for ever.</p></details></div>
@@ -233,7 +233,7 @@
             </div>
         </div>
 
-        <p class="ft-since"><b>Preview</b> &middot; page updated 2026-12-25 &middot; Windows 10 and 11</p>
+        <p class="ft-since"><b>Preview</b> &middot; page updated 2026-12-26 &middot; Windows 10 and 11</p>
     </main>
 
     <footer class="foot">

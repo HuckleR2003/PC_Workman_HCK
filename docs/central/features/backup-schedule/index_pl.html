@@ -22,7 +22,7 @@
     <meta property="og:locale:alternate" content="en_US">
     <meta property="og:image" content="https://pcworkman.dev/assets/images/central/features/backup-schedule/01_overview_og_pl.jpg">
     <meta property="og:site_name" content="PC Workman">
-    <meta property="article:modified_time" content="2026-12-25T12:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-26T12:00:00+01:00">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
     <meta name="twitter:image" content="https://pcworkman.dev/assets/images/central/features/backup-schedule/01_overview_og_pl.jpg">
@@ -46,8 +46,8 @@
   "description": "PC Workman Central kopiuje ustawienia, problemy i przeglądy do folderu, codziennie albo co tydzień, z hasłem, a kopia liczy się dopiero zapisana w całości.",
   "url": "https://pcworkman.dev/central/features/backup-schedule/index_pl",
   "inLanguage": "pl",
-  "datePublished": "2026-12-25",
-  "dateModified": "2026-12-25",
+  "datePublished": "2026-12-26",
+  "dateModified": "2026-12-26",
   "image": "https://pcworkman.dev/assets/images/central/features/backup-schedule/01_overview_og_pl.jpg",
   "author": {
     "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga"
@@ -167,7 +167,7 @@
     <main class="article">
         <div class="ct-sum" id="summary"><b class="ct-sum__t">W skrócie</b><p>Kopie zapasowe z harmonogramem w PC Workman Central to automatyczne, chronione hasłem kopie ustawień, problemów i przeglądów Centrala w folderze. Działają codziennie albo co tydzień o wybranej godzinie, a każda kopia jest najpierw zapisywana do pliku tymczasowego i dostaje nazwę dopiero, gdy jest kompletna. Starsze kopie ponad wybraną liczbę są usuwane, a sprzątanie dotyka tylko plików kopii samego Centrala.</p></div>
 
-        <div class="ct-meta"><span><b>Aktualizacja</b> 2026-12-25</span></div>
+        <div class="ct-meta"><span><b>Aktualizacja</b> 2026-12-26</span></div>
 
         <div class="toc"><b>Na tej stronie</b><ol><li><a href="#what">Co robi</a></li><li><a href="#how">Jak to działa</a></li><li><a href="#technical">Szczegóły techniczne</a></li><li><a href="#security">Zabezpieczenia</a></li><li><a href="#why">Dlaczego to ważne</a></li><li><a href="#pc-workman">Czego nauczył nas PC Workman</a></li><li><a href="#limits">Ograniczenia, wprost</a></li><li><a href="#tests">Testy, które to sprawdzają</a></li><li><a href="#guide">Poradnik</a></li><li><a href="#faq">Pytania</a></li></ol></div>
 
@@ -178,7 +178,7 @@
 <ul><li><b>Codziennie albo co tydzień</b> o wybranej godzinie.</li><li><b>Najpierw w całości:</b> plik tymczasowy, nazwa dopiero po zakończeniu.</li><li><b>Trzyma Twoją liczbę kopii</b> i usuwa tylko starsze kopie Centrala.</li><li><b>Chronione hasłem:</b> bez hasła kopii nie da się otworzyć.</li></ul>
 <div id="demo"><div class="ct-try"><a class="btn" href="/central/demo/app/?lang=pl#/guides?g=backup">Wypróbuj w demie</a><span>Otwiera demo dokładnie w tym widoku. Działa w Twojej przeglądarce na symulowanych komputerach: nic do instalowania, nic nie jest wysyłane. <a href="/central/demo/index_pl.html">O demie</a></span></div></div>
 <h2 id="how">Jak to działa</h2>
-<p>Central sprawdza, czy folder nadaje się do użycia, decyduje, kiedy pora na kopię, zapisuje ją do pliku tymczasowego i nadaje nazwę dopiero, gdy jest kompletna, a potem usuwa swoje kopie ponad wybraną liczbę. Co trafia do kopii, wymienia <code>backup.py: KEYS</code>.</p>
+<p>Central sprawdza, czy folder nadaje się do użycia, decyduje, kiedy pora na kopię, zapisuje ją do pliku tymczasowego i nadaje nazwę dopiero, gdy jest kompletna, a potem usuwa swoje kopie ponad wybraną liczbę. Co trafia do kopii, wymienia <code>backup.py: KEYS</code>. Każda kopia jest szyfrowana AES-256-GCM z biblioteki <code>cryptography</code>, kluczem zrobionym z hasła przez PBKDF2-HMAC-SHA256 z 600 000 iteracji.</p>
 <h3 id="more-views">Więcej widoków</h3>
 <div class="ct-shots"><figure class="ct-ann"><div class="ct-ann__img"><img src="/assets/images/central/features/backup-schedule/02_detail_pl.webp" alt="Kopia zapasowa do folderu według harmonogramu: Strona Testy, na której kopię robi się i przywraca ręcznie." width="1600" height="1000" loading="lazy" decoding="async"></div><figcaption>Strona Testy, na której kopię robi się i przywraca ręcznie. <a href="/central/demo/app/?lang=pl#/tests">Otwórz ten widok w demie</a></figcaption></figure></div>
 <h2 id="technical">Szczegóły techniczne</h2>
@@ -205,7 +205,7 @@
 <h2 id="guide">Poradnik</h2>
 <ol class="ct-steps"><li>Hasło kopii</li><li>Folder</li><li>Harmonogram i ile trzymać</li><li>Pierwsza kopia</li><li>Spróbuj przywrócić</li></ol>
 <p class="ct-guide-note">Wkrótce w Centralu: <b>Uruchom ten poradnik w aplikacji</b>, żeby te same kroki otworzyły się na Twoim ekranie.</p>
-<p class="ct-cite" id="cite"><b>Jak cytować tę stronę:</b> Marcin Firmuga, &ldquo;Kopie zapasowe Centrala z harmonogramem: z hasłem, do folderu&rdquo;, HCK Labs, <a href="https://pcworkman.dev/central/features/backup-schedule/index_pl">https://pcworkman.dev/central/features/backup-schedule/index_pl</a>, aktualizacja 2026-12-25.</p>
+<p class="ct-cite" id="cite"><b>Jak cytować tę stronę:</b> Marcin Firmuga, &ldquo;Kopie zapasowe Centrala z harmonogramem: z hasłem, do folderu&rdquo;, HCK Labs, <a href="https://pcworkman.dev/central/features/backup-schedule/index_pl">https://pcworkman.dev/central/features/backup-schedule/index_pl</a>, aktualizacja 2026-12-26.</p>
 
         <h2 id="faq">Pytania</h2>
 <div class="ft-faq"><details open><summary>Co jest w kopii Centrala?</summary><p>Ustawienia, problemy i przeglądy Centrala, chronione hasłem.</p></details><details><summary>Czy kopia może usunąć moje inne pliki?</summary><p>Nie. Sprzątanie usuwa tylko starsze pliki kopii Centrala w tym folderze.</p></details></div>
@@ -227,7 +227,7 @@
             </div>
         </div>
 
-        <p class="ft-since"><b>Podgląd</b> &middot; strona zaktualizowana 2026-12-25 &middot; Windows 10 i 11</p>
+        <p class="ft-since"><b>Podgląd</b> &middot; strona zaktualizowana 2026-12-26 &middot; Windows 10 i 11</p>
     </main>
 
     <footer class="foot">

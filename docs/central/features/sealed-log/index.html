@@ -22,7 +22,7 @@
     <meta property="og:locale:alternate" content="pl_PL">
     <meta property="og:image" content="https://pcworkman.dev/assets/images/central/features/sealed-log/01_overview_og_en.jpg">
     <meta property="og:site_name" content="PC Workman">
-    <meta property="article:modified_time" content="2026-12-25T12:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-26T12:00:00+01:00">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
     <meta name="twitter:image" content="https://pcworkman.dev/assets/images/central/features/sealed-log/01_overview_og_en.jpg">
@@ -46,8 +46,8 @@
   "description": "PC Workman Central logs who signed in, who failed and what changed in the accounts. Each entry is chained by SHA-256, so an edited entry shows.",
   "url": "https://pcworkman.dev/central/features/sealed-log/",
   "inLanguage": "en",
-  "datePublished": "2026-12-25",
-  "dateModified": "2026-12-25",
+  "datePublished": "2026-12-26",
+  "dateModified": "2026-12-26",
   "image": "https://pcworkman.dev/assets/images/central/features/sealed-log/01_overview_og_en.jpg",
   "author": {
     "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga"
@@ -147,7 +147,7 @@
     <main class="article">
         <div class="ct-sum" id="summary"><b class="ct-sum__t">In short</b><p>The sealed activity log of PC Workman Central records who signed in, who failed and what changed in the accounts. Each entry carries a SHA-256 hash of the previous hash plus the entry itself, so a removed or changed entry breaks the chain at that place. The page checks the chain and says where it breaks.</p></div>
 
-        <div class="ct-meta"><span><b>Updated</b> 2026-12-25</span></div>
+        <div class="ct-meta"><span><b>Updated</b> 2026-12-26</span></div>
 
         <div class="toc"><b>On this page</b><ol><li><a href="#what">What it does</a></li><li><a href="#how">How it works</a></li><li><a href="#technical">Technical details</a></li><li><a href="#security">Security measures</a></li><li><a href="#pc-workman">What PC Workman taught us</a></li><li><a href="#limits">Limits, said plainly</a></li><li><a href="#tests">Tests that cover it</a></li><li><a href="#faq">FAQ</a></li></ol></div>
 
@@ -176,7 +176,7 @@
 <h2 id="tests">Tests that cover it</h2>
 <p>From the test suite of PC Workman Central, run on simulated fleets. <b>19 tests in total.</b></p>
 <div class="ft-table-wrap"><table class="ct-tests"><thead><tr><th>Test file</th><th>What they check</th><th>Tests</th></tr></thead><tbody><tr><td><code>tests/test_signin_security.py</code></td><td><code>test_new_password_uses_600000_iterations</code>, <code>test_an_older_hash_still_signs_in_and_is_redone</code>, <code>test_backups_written_with_600000_and_older_files_open</code>, <code>test_waits_grow_and_stop_at_15_minutes</code>, <code>test_limit_waits_clear_and_stop_at_100</code>, <code>test_counter_is_not_in_backups</code></td><td>19</td></tr></tbody></table></div>
-<p class="ct-cite" id="cite"><b>Cite this page:</b> Marcin Firmuga, &ldquo;Central Sealed Activity Log: an Edited Entry Shows&rdquo;, HCK Labs, <a href="https://pcworkman.dev/central/features/sealed-log/">https://pcworkman.dev/central/features/sealed-log/</a>, updated 2026-12-25.</p>
+<p class="ct-cite" id="cite"><b>Cite this page:</b> Marcin Firmuga, &ldquo;Central Sealed Activity Log: an Edited Entry Shows&rdquo;, HCK Labs, <a href="https://pcworkman.dev/central/features/sealed-log/">https://pcworkman.dev/central/features/sealed-log/</a>, updated 2026-12-26.</p>
 
         <h2 id="faq">Questions</h2>
 <div class="ft-faq"><details open><summary>Can someone delete an entry from the log?</summary><p>Removing or changing an entry breaks the chain, and the page says where. Someone with write access to Central's data folder could rebuild the whole chain, so the seal shows edits rather than stopping them.</p></details></div>
@@ -198,7 +198,7 @@
             </div>
         </div>
 
-        <p class="ft-since"><b>Preview</b> &middot; page updated 2026-12-25 &middot; Windows 10 and 11</p>
+        <p class="ft-since"><b>Preview</b> &middot; page updated 2026-12-26 &middot; Windows 10 and 11</p>
     </main>
 
     <footer class="foot">

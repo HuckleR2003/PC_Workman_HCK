@@ -22,7 +22,7 @@
     <meta property="og:locale:alternate" content="en_US">
     <meta property="og:image" content="https://pcworkman.dev/assets/images/central/features/roles/01_overview_og_pl.jpg">
     <meta property="og:site_name" content="PC Workman">
-    <meta property="article:modified_time" content="2026-12-25T12:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-26T12:00:00+01:00">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
     <meta name="twitter:image" content="https://pcworkman.dev/assets/images/central/features/roles/01_overview_og_pl.jpg">
@@ -46,8 +46,8 @@
   "description": "Role w PC Workman Central: konto podglądu czyta tylko swoje sale, opiekun sali może też brać problemy i odpowiadać na wiadomości. Serwer sprawdza każde żądanie.",
   "url": "https://pcworkman.dev/central/features/roles/index_pl",
   "inLanguage": "pl",
-  "datePublished": "2026-12-25",
-  "dateModified": "2026-12-25",
+  "datePublished": "2026-12-26",
+  "dateModified": "2026-12-26",
   "image": "https://pcworkman.dev/assets/images/central/features/roles/01_overview_og_pl.jpg",
   "author": {
     "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga"
@@ -63,7 +63,7 @@
     "name": "PC Workman",
     "url": "https://pcworkman.dev/"
   },
-  "abstract": "Role w PC Workman Central decydują, co każda osoba może zobaczyć i zrobić. Konto podglądu czyta tylko przydzielone sale, a opiekun sali może też brać, oddawać i komentować problemy z tych sal oraz odpowiadać na wiadomości. Każde żądanie sprawdza serwer, a nie tylko ukrywa je strona.",
+  "abstract": "Role w PC Workman Central decydują, co każda osoba może zobaczyć i zrobić. Konto podglądu czyta tylko przydzielone sale, a opiekun sali może też brać, oddawać i komentować problemy z tych sal oraz odpowiadać na wiadomości. Serwer domyślnie odmawia nauczycielowi każdej części Centrala, a dozwolone przycina do jego sal; drugi administrator może administrować.",
   "citation": [
     {
       "@type": "CreativeWork",
@@ -107,7 +107,7 @@
     {
       "@type": "ListItem",
       "position": 4,
-      "name": "Role: admin i podgląd ograniczony do sal",
+      "name": "Role pilnowane przez serwer: administratorzy, opiekunowie i podgląd tylko swoich sal",
       "item": "https://pcworkman.dev/central/features/roles/index_pl"
     }
   ]
@@ -132,7 +132,7 @@
       "name": "Czy rola jest tylko ukryta w stronie?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Nie. Serwer sprawdza każde żądanie względem roli i sal."
+        "text": "Nie. Serwer domyślnie odmawia nauczycielowi każdej części Centrala, a na dozwolone odpowiada tylko jego salami."
       }
     }
   ]
@@ -165,17 +165,17 @@
     </section>
 
     <main class="article">
-        <div class="ct-sum" id="summary"><b class="ct-sum__t">W skrócie</b><p>Role w PC Workman Central decydują, co każda osoba może zobaczyć i zrobić. Konto podglądu czyta tylko przydzielone sale, a opiekun sali może też brać, oddawać i komentować problemy z tych sal oraz odpowiadać na wiadomości. Każde żądanie sprawdza serwer, a nie tylko ukrywa je strona.</p></div>
+        <div class="ct-sum" id="summary"><b class="ct-sum__t">W skrócie</b><p>Role w PC Workman Central decydują, co każda osoba może zobaczyć i zrobić. Konto podglądu czyta tylko przydzielone sale, a opiekun sali może też brać, oddawać i komentować problemy z tych sal oraz odpowiadać na wiadomości. Serwer domyślnie odmawia nauczycielowi każdej części Centrala, a dozwolone przycina do jego sal; drugi administrator może administrować.</p></div>
 
-        <div class="ct-meta"><span><b>Aktualizacja</b> 2026-12-25</span></div>
+        <div class="ct-meta"><span><b>Aktualizacja</b> 2026-12-26</span></div>
 
         <div class="toc"><b>Na tej stronie</b><ol><li><a href="#what">Co robi</a></li><li><a href="#how">Jak to działa</a></li><li><a href="#technical">Szczegóły techniczne</a></li><li><a href="#security">Zabezpieczenia</a></li><li><a href="#why">Dlaczego to ważne</a></li><li><a href="#limits">Ograniczenia, wprost</a></li><li><a href="#tests">Testy, które to sprawdzają</a></li><li><a href="#faq">Pytania</a></li></ol></div>
 
         <div class="ct-status"><span class="ct-badge ct-badge--built">Zbudowane, sprawdzone na symulacji</span><div><p><b>Zbudowane i przetestowane na symulowanych flotach..</b><p class="ct-status__all">Central jako całość: zbudowany i przetestowany na symulowanych flotach. Ścieżka dla prawdziwego sprzętu jest napisana i pokryta testami. Czeka na pierwsze testy na prawdziwych komputerach w pracowniach.</p></div><a href="/central/features/index_pl.html#status">Co znaczą statusy</a></div>
-<section class="ct-facts" id="key-facts" aria-labelledby="key-facts-h"><h2 id="key-facts-h">Najważniejsze fakty</h2><dl><div><dt>Status</dt><dd><span class="ct-badge ct-badge--built">Zbudowane, sprawdzone na symulacji</span></dd></div><div><dt>Testy, które to sprawdzają</dt><dd><a href="#tests">88</a> w 3 plikach testów</dd></div><div><dt>W demie</dt><dd><a href="#demo">tak, dokładnie ten widok</a></dd></div><div><dt>Kod</dt><dd><code>pcw_central/accounts.py</code></dd></div></dl></section>
-<figure class="ct-ann"><div class="ct-ann__img"><img src="/assets/images/central/features/roles/01_overview_pl.webp" alt="Nauczyciele, którzy widzą tylko swoje sale: podgląd czyta, opiekun sali może też brać problemy i odpowiadać na wiadomości." width="1600" height="1000" fetchpriority="high"><span class="ct-pin" style="left:19.2%;top:49.2%" aria-hidden="true">1</span><span class="ct-pin" style="left:87.8%;top:42.7%" aria-hidden="true">2</span></div><figcaption>Nauczyciele, którzy widzą tylko swoje sale: podgląd czyta, opiekun sali może też brać problemy i odpowiadać na wiadomości. <a href="/central/demo/app/?lang=pl#/account">Otwórz ten widok w demie</a></figcaption><ol class="ct-legend" aria-label="Numery na zrzucie"><li><b class="ct-pin">1</b><span>Administrator, opiekunowie sal i podgląd, każdy ze swoimi salami.</span></li><li><b class="ct-pin">2</b><span>Dodaj użytkownika i przydziel mu sale.</span></li></ol></figure>
+<section class="ct-facts" id="key-facts" aria-labelledby="key-facts-h"><h2 id="key-facts-h">Najważniejsze fakty</h2><dl><div><dt>Status</dt><dd><span class="ct-badge ct-badge--built">Zbudowane, sprawdzone na symulacji</span></dd></div><div><dt>Testy, które to sprawdzają</dt><dd><a href="#tests">95</a> w 4 plikach testów</dd></div><div><dt>W demie</dt><dd><a href="#demo">tak, dokładnie ten widok</a></dd></div><div><dt>Kod</dt><dd><code>pcw_central/accounts.py</code></dd></div></dl></section>
+<figure class="ct-ann"><div class="ct-ann__img"><img src="/assets/images/central/features/roles/01_overview_pl.webp" alt="Administratorzy i nauczyciele, którzy widzą tylko swoje sale: podgląd czyta, opiekun sali może też brać problemy i odpowiadać na wiadomości." width="1600" height="1000" fetchpriority="high"><span class="ct-pin" style="left:19.2%;top:44.0%" aria-hidden="true">1</span><span class="ct-pin" style="left:87.8%;top:37.5%" aria-hidden="true">2</span></div><figcaption>Administratorzy i nauczyciele, którzy widzą tylko swoje sale: podgląd czyta, opiekun sali może też brać problemy i odpowiadać na wiadomości. <a href="/central/demo/app/?lang=pl#/account">Otwórz ten widok w demie</a></figcaption><ol class="ct-legend" aria-label="Numery na zrzucie"><li><b class="ct-pin">1</b><span>Administrator, opiekunowie sal i podgląd, każdy ze swoimi salami.</span></li><li><b class="ct-pin">2</b><span>Dodaj użytkownika i przydziel mu sale.</span></li></ol></figure>
 <h2 id="what">Co robi</h2>
-<ul><li><b>Administrator</b> widzi i zmienia wszystko.</li><li><b>Podgląd</b> czyta tylko swoje sale.</li><li><b>Opiekun sali</b> może też brać problemy i odpowiadać na wiadomości w swoich salach.</li><li><b>Własne logowanie</b> każdego użytkownika, z jego nazwą.</li></ul>
+<ul><li><b>Administratorzy</b> widzą i zmieniają wszystko; drugi administrator też może administrować.</li><li><b>Podgląd</b> czyta tylko swoje sale.</li><li><b>Opiekun sali</b> może też brać problemy i odpowiadać na wiadomości w swoich salach.</li><li><b>Własne logowanie</b> każdego użytkownika, z jego nazwą.</li></ul>
 <div id="demo"><div class="ct-try"><a class="btn" href="/central/demo/app/?lang=pl#/account">Wypróbuj w demie</a><span>Otwiera demo dokładnie w tym widoku. Działa w Twojej przeglądarce na symulowanych komputerach: nic do instalowania, nic nie jest wysyłane. <a href="/central/demo/index_pl.html">O demie</a></span></div></div>
 <h2 id="how">Jak to działa</h2>
 <p>Role i ich granice są w <code>accounts.py: ROLES, LIMITED, Accounts.check_user, set_user_password</code>. Serwer przepuszcza każdej roli tylko to, co wymieniają <code>CARETAKER_ALLOWED</code> i <code>VIEWER_ALLOWED</code>, a <code>operations.py: Operations.act</code> sprawdza salę każdego działania.</p>
@@ -187,7 +187,7 @@
 <h3 id="leaves">Co wychodzi poza komputer</h3>
 <ul><li>Dane floty zostają w sieci szkoły. Jedyne połączenie Centrala na zewnątrz to comiesięczne sprawdzenie licencji, wysyłane tylko za zgodą administratora.</li></ul>
 <h2 id="security">Zabezpieczenia</h2>
-<ul><li>Opiekun może brać, oddawać i komentować tylko problemy ze swoich sal.</li><li>Powrót do administratora z logowania nauczyciela blokuje ekran i pyta o hasło administratora.</li><li>Hasło użytkownika nigdy nie jest pokazywane z powrotem.</li></ul>
+<ul><li>Historia, restarty, progi, raporty i ekran na ścianę przychodzą przycięte do sal nauczyciela; parowania, ustawień i dzienników serwer odmawia.</li><li>Opiekun może brać, oddawać i komentować tylko problemy ze swoich sal.</li><li>„Wyloguj” nauczyciela kończy tylko sesję jego przeglądarki.</li><li>Powrót do administratora z logowania nauczyciela blokuje ekran i pyta o hasło administratora.</li><li>Hasło użytkownika nigdy nie jest pokazywane z powrotem.</li></ul>
 <h2 id="why">Dlaczego to ważne</h2>
 <p>RODO nazywa minimalizację danych w art. 5 ust. 1 lit. c: dane adekwatne, stosowne i ograniczone do tego, co niezbędne. Nauczyciel, który widzi tylko swoje sale, widzi mniej o wszystkich innych.</p>
 <h3 id="sources">Źródła</h3>
@@ -195,12 +195,12 @@
 <h2 id="limits">Ograniczenia, wprost</h2>
 <ul><li>Użytkownicy i ich hasła są tylko na komputerze z Centralem; nie ma logowania przez katalog szkoły.</li></ul>
 <h2 id="tests">Testy, które to sprawdzają</h2>
-<p>Z zestawu testów PC Workman Central, uruchamianych na symulowanych flotach. <b>88 testów razem.</b></p>
-<div class="ft-table-wrap"><table class="ct-tests"><thead><tr><th>Plik testów</th><th>Co sprawdzają</th><th>Testy</th></tr></thead><tbody><tr><td><code>tests/test_config.py</code></td><td><code>test_defaults_are_the_safe_ones</code>, <code>test_a_section_saves_whole_or_not_at_all</code>, <code>test_field_checks</code>, <code>test_cross_field_rules</code>, <code>test_access_list_keeps_loopback_and_tidies</code>, <code>test_change_log_and_reset</code></td><td>35</td></tr><tr><td><code>tests/test_stage4.py</code></td><td><code>test_summary_counts_every_site_and_marks_it_simulated</code>, <code>test_detail_gives_machines_and_at_most_twelve_problems</code>, <code>test_a_quiet_site_says_so_and_an_unknown_one_is_none</code>, <code>test_queued_sending_delivered</code>, <code>test_bad_address_and_no_recipient_fail_at_once</code>, <code>test_a_refusing_domain_fails_then_retry_delivers</code></td><td>34</td></tr><tr><td><code>tests/test_signin_security.py</code></td><td><code>test_new_password_uses_600000_iterations</code>, <code>test_an_older_hash_still_signs_in_and_is_redone</code>, <code>test_backups_written_with_600000_and_older_files_open</code>, <code>test_waits_grow_and_stop_at_15_minutes</code>, <code>test_limit_waits_clear_and_stop_at_100</code>, <code>test_counter_is_not_in_backups</code></td><td>19</td></tr></tbody></table></div>
-<p class="ct-cite" id="cite"><b>Jak cytować tę stronę:</b> Marcin Firmuga, &ldquo;Role w Centralu: nauczyciele widzą tylko swoje sale&rdquo;, HCK Labs, <a href="https://pcworkman.dev/central/features/roles/index_pl">https://pcworkman.dev/central/features/roles/index_pl</a>, aktualizacja 2026-12-25.</p>
+<p>Z zestawu testów PC Workman Central, uruchamianych na symulowanych flotach. <b>95 testów razem.</b></p>
+<div class="ft-table-wrap"><table class="ct-tests"><thead><tr><th>Plik testów</th><th>Co sprawdzają</th><th>Testy</th></tr></thead><tbody><tr><td><code>tests/test_config.py</code></td><td><code>test_defaults_are_the_safe_ones</code>, <code>test_a_section_saves_whole_or_not_at_all</code>, <code>test_field_checks</code>, <code>test_cross_field_rules</code>, <code>test_access_list_keeps_loopback_and_tidies</code>, <code>test_change_log_and_reset</code></td><td>35</td></tr><tr><td><code>tests/test_stage4.py</code></td><td><code>test_summary_counts_every_site_and_marks_it_simulated</code>, <code>test_detail_gives_machines_and_at_most_twelve_problems</code>, <code>test_a_quiet_site_says_so_and_an_unknown_one_is_none</code>, <code>test_queued_sending_delivered</code>, <code>test_bad_address_and_no_recipient_fail_at_once</code>, <code>test_a_refusing_domain_fails_then_retry_delivers</code></td><td>34</td></tr><tr><td><code>tests/test_signin_security.py</code></td><td><code>test_new_password_uses_600000_iterations</code>, <code>test_an_older_hash_still_signs_in_and_is_redone</code>, <code>test_backups_written_with_600000_and_older_files_open</code>, <code>test_waits_grow_and_stop_at_15_minutes</code>, <code>test_limit_waits_clear_and_stop_at_100</code>, <code>test_counter_is_not_in_backups</code></td><td>19</td></tr><tr><td><code>tests/test_role_scope.py</code></td><td><code>test_every_get_is_scoped_or_refused</code>, <code>test_admin_only_reads_are_refused</code>, <code>test_own_account_only</code>, <code>test_a_pc_of_another_room_is_unknown</code>, <code>test_own_room_still_works</code>, <code>test_every_post_is_refused_or_scoped</code></td><td>7</td></tr></tbody></table></div>
+<p class="ct-cite" id="cite"><b>Jak cytować tę stronę:</b> Marcin Firmuga, &ldquo;Role w Centralu: nauczyciele widzą tylko swoje sale&rdquo;, HCK Labs, <a href="https://pcworkman.dev/central/features/roles/index_pl">https://pcworkman.dev/central/features/roles/index_pl</a>, aktualizacja 2026-12-26.</p>
 
         <h2 id="faq">Pytania</h2>
-<div class="ft-faq"><details open><summary>Czy nauczyciel widzi całą szkołę?</summary><p>Tylko jeśli administrator da mu wszystkie sale. Podgląd czyta tylko swoje sale; opiekun może też w nich działać.</p></details><details><summary>Czy rola jest tylko ukryta w stronie?</summary><p>Nie. Serwer sprawdza każde żądanie względem roli i sal.</p></details></div>
+<div class="ft-faq"><details open><summary>Czy nauczyciel widzi całą szkołę?</summary><p>Tylko jeśli administrator da mu wszystkie sale. Podgląd czyta tylko swoje sale; opiekun może też w nich działać.</p></details><details><summary>Czy rola jest tylko ukryta w stronie?</summary><p>Nie. Serwer domyślnie odmawia nauczycielowi każdej części Centrala, a na dozwolone odpowiada tylko jego salami.</p></details></div>
 
         <nav class="guide-related" aria-label="Czytaj dalej"><h2>Powiązane</h2><ul><li><a href="/central/features/index_pl.html">Wszystkie funkcje PC Workman Central</a></li><li><a href="/central/security/index_pl.html">Bezpieczeństwo Centrala</a></li></ul></nav>
 
@@ -219,7 +219,7 @@
             </div>
         </div>
 
-        <p class="ft-since"><b>Podgląd</b> &middot; strona zaktualizowana 2026-12-25 &middot; Windows 10 i 11</p>
+        <p class="ft-since"><b>Podgląd</b> &middot; strona zaktualizowana 2026-12-26 &middot; Windows 10 i 11</p>
     </main>
 
     <footer class="foot">

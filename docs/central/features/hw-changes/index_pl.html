@@ -22,7 +22,7 @@
     <meta property="og:locale:alternate" content="en_US">
     <meta property="og:image" content="https://pcworkman.dev/assets/images/central/features/hw-changes/01_overview_og_pl.jpg">
     <meta property="og:site_name" content="PC Workman">
-    <meta property="article:modified_time" content="2026-12-25T12:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-26T12:00:00+01:00">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
     <meta name="twitter:image" content="https://pcworkman.dev/assets/images/central/features/hw-changes/01_overview_og_pl.jpg">
@@ -46,8 +46,8 @@
   "description": "PC Workman Central zauważa, gdy RAM, dysk albo procesor komputera różni się od pierwszego spisu. Przyjęta zmiana staje się nowym wzorcem.",
   "url": "https://pcworkman.dev/central/features/hw-changes/index_pl",
   "inLanguage": "pl",
-  "datePublished": "2026-12-25",
-  "dateModified": "2026-12-25",
+  "datePublished": "2026-12-26",
+  "dateModified": "2026-12-26",
   "image": "https://pcworkman.dev/assets/images/central/features/hw-changes/01_overview_og_pl.jpg",
   "author": {
     "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga"
@@ -147,16 +147,16 @@
     <main class="article">
         <div class="ct-sum" id="summary"><b class="ct-sum__t">W skrócie</b><p>Zmiany sprzętu w PC Workman Central pokazują, kiedy RAM, dysk albo procesor komputera różni się od tego, co Central pamięta. Pierwszy spis sprzętu każdego komputera staje się jego wzorcem, a kolejne raporty są z nim porównywane najwyżej raz na minutę. Administrator przyjmuje spodziewaną zmianę i nowy sprzęt staje się wzorcem.</p></div>
 
-        <div class="ct-meta"><span><b>Aktualizacja</b> 2026-12-25</span></div>
+        <div class="ct-meta"><span><b>Aktualizacja</b> 2026-12-26</span></div>
 
         <div class="toc"><b>Na tej stronie</b><ol><li><a href="#what">Co robi</a></li><li><a href="#how">Jak to działa</a></li><li><a href="#technical">Szczegóły techniczne</a></li><li><a href="#security">Zabezpieczenia</a></li><li><a href="#limits">Ograniczenia, wprost</a></li><li><a href="#tests">Testy, które to sprawdzają</a></li><li><a href="#faq">Pytania</a></li></ol></div>
 
         <div class="ct-status"><span class="ct-badge ct-badge--built">Zbudowane, sprawdzone na symulacji</span><div><p><b>Zbudowane i przetestowane na symulowanych flotach..</b><p class="ct-status__all">Central jako całość: zbudowany i przetestowany na symulowanych flotach. Ścieżka dla prawdziwego sprzętu jest napisana i pokryta testami. Czeka na pierwsze testy na prawdziwych komputerach w pracowniach.</p></div><a href="/central/features/index_pl.html#status">Co znaczą statusy</a></div>
 <section class="ct-facts" id="key-facts" aria-labelledby="key-facts-h"><h2 id="key-facts-h">Najważniejsze fakty</h2><dl><div><dt>Status</dt><dd><span class="ct-badge ct-badge--built">Zbudowane, sprawdzone na symulacji</span></dd></div><div><dt>Testy, które to sprawdzają</dt><dd><a href="#tests">21</a> w 1 plikach testów</dd></div><div><dt>W demie</dt><dd><a href="#demo">tak, dokładnie ten widok</a></dd></div><div><dt>Kod</dt><dd><code>pcw_central/hwchanges.py</code></dd></div></dl></section>
-<figure class="ct-ann"><div class="ct-ann__img"><img src="/assets/images/central/features/hw-changes/01_overview_pl.webp" alt="Central zauważa, gdy RAM, dysk albo procesor komputera różni się od tego, co zapamiętał." width="1600" height="1000" fetchpriority="high"><span class="ct-pin" style="left:18.1%;top:29.0%" aria-hidden="true">1</span><span class="ct-pin" style="left:18.1%;top:22.6%" aria-hidden="true">2</span><span class="ct-pin" style="left:81.8%;top:19.1%" aria-hidden="true">3</span></div><figcaption>Central zauważa, gdy RAM, dysk albo procesor komputera różni się od tego, co zapamiętał. <a href="/central/demo/app/?lang=pl#/fleet?tab=events">Otwórz ten widok w demie</a></figcaption><ol class="ct-legend" aria-label="Numery na zrzucie"><li><b class="ct-pin">1</b><span>Zmiana sprzętu pokazuje się jako zdarzenie: co było i co jest teraz.</span></li><li><b class="ct-pin">2</b><span>Wyszukiwanie w zdarzeniach.</span></li><li><b class="ct-pin">3</b><span>Filtr po sali.</span></li></ol></figure>
+<figure class="ct-ann"><div class="ct-ann__img"><img src="/assets/images/central/features/hw-changes/01_overview_pl.webp" alt="Central zauważa, gdy RAM, dysk albo procesor komputera różni się od tego, co zapamiętał." width="1600" height="800" fetchpriority="high"><span class="ct-pin" style="left:18.1%;top:36.2%" aria-hidden="true">1</span><span class="ct-pin" style="left:18.1%;top:28.2%" aria-hidden="true">2</span><span class="ct-pin" style="left:79.3%;top:23.9%" aria-hidden="true">3</span></div><figcaption>Central zauważa, gdy RAM, dysk albo procesor komputera różni się od tego, co zapamiętał. <a href="/central/demo/app/?lang=pl#/fleet?tab=events&amp;g=hardware&amp;q=gb">Otwórz ten widok w demie</a></figcaption><ol class="ct-legend" aria-label="Numery na zrzucie"><li><b class="ct-pin">1</b><span>Zmiana sprzętu pokazuje się jako zdarzenie: co było i co jest teraz.</span></li><li><b class="ct-pin">2</b><span>Wyszukiwanie w zdarzeniach: tu wszystko z GB, więc zostaje tylko zmiana sprzętu.</span></li><li><b class="ct-pin">3</b><span>Filtr po sali.</span></li></ol></figure>
 <h2 id="what">Co robi</h2>
 <ul><li><b>Wzorzec</b> z pierwszego spisu każdego komputera.</li><li><b>RAM, rozmiar i rodzaj dysku, model procesora i komputera</b> porównywane.</li><li><b>Przyjmij</b> spodziewaną zmianę, a stanie się nowym wzorcem.</li></ul>
-<div id="demo"><div class="ct-try"><a class="btn" href="/central/demo/app/?lang=pl#/fleet?tab=events">Wypróbuj w demie</a><span>Otwiera demo dokładnie w tym widoku. Działa w Twojej przeglądarce na symulowanych komputerach: nic do instalowania, nic nie jest wysyłane. <a href="/central/demo/index_pl.html">O demie</a></span></div></div>
+<div id="demo"><div class="ct-try"><a class="btn" href="/central/demo/app/?lang=pl#/fleet?tab=events&g=hardware&q=gb">Wypróbuj w demie</a><span>Otwiera demo dokładnie w tym widoku. Działa w Twojej przeglądarce na symulowanych komputerach: nic do instalowania, nic nie jest wysyłane. <a href="/central/demo/index_pl.html">O demie</a></span></div></div>
 <h2 id="how">Jak to działa</h2>
 <p><code>hwchanges.py: HardwareChanges, inventory, diff</code> trzyma wzorzec i porównuje; serwer dokłada zmiany do floty w <code>_with_hw_changes</code> i przyjmuje je pod <code>/api/hardware/accept</code>.</p>
 <h2 id="technical">Szczegóły techniczne</h2>
@@ -173,7 +173,7 @@
 <h2 id="tests">Testy, które to sprawdzają</h2>
 <p>Z zestawu testów PC Workman Central, uruchamianych na symulowanych flotach. <b>21 testów razem.</b></p>
 <div class="ft-table-wrap"><table class="ct-tests"><thead><tr><th>Plik testów</th><th>Co sprawdzają</th><th>Testy</th></tr></thead><tbody><tr><td><code>tests/test_closing_round.py</code></td><td><code>test_card_has_ports_rooms_and_what_goes_out</code>, <code>test_card_route_and_texts</code>, <code>test_on_my_way_then_reply</code>, <code>test_ready_replies_cover_every_template</code>, <code>test_one_pc_is_limited_per_hour</code>, <code>test_diff_only_real_differences</code></td><td>21</td></tr></tbody></table></div>
-<p class="ct-cite" id="cite"><b>Jak cytować tę stronę:</b> Marcin Firmuga, &ldquo;Zmiany sprzętu w Centralu: RAM, dysk, procesor względem wzorca&rdquo;, HCK Labs, <a href="https://pcworkman.dev/central/features/hw-changes/index_pl">https://pcworkman.dev/central/features/hw-changes/index_pl</a>, aktualizacja 2026-12-25.</p>
+<p class="ct-cite" id="cite"><b>Jak cytować tę stronę:</b> Marcin Firmuga, &ldquo;Zmiany sprzętu w Centralu: RAM, dysk, procesor względem wzorca&rdquo;, HCK Labs, <a href="https://pcworkman.dev/central/features/hw-changes/index_pl">https://pcworkman.dev/central/features/hw-changes/index_pl</a>, aktualizacja 2026-12-26.</p>
 
         <h2 id="faq">Pytania</h2>
 <div class="ft-faq"><details open><summary>Co liczy się jako zmiana sprzętu?</summary><p>Inna ilość RAM, rozmiar albo rodzaj dysku, model procesora albo komputera. Brak odczytu się nie liczy.</p></details></div>
@@ -195,7 +195,7 @@
             </div>
         </div>
 
-        <p class="ft-since"><b>Podgląd</b> &middot; strona zaktualizowana 2026-12-25 &middot; Windows 10 i 11</p>
+        <p class="ft-since"><b>Podgląd</b> &middot; strona zaktualizowana 2026-12-26 &middot; Windows 10 i 11</p>
     </main>
 
     <footer class="foot">

@@ -22,7 +22,7 @@
     <meta property="og:locale:alternate" content="en_US">
     <meta property="og:image" content="https://pcworkman.dev/assets/images/central/features/https/01_overview_og_pl.jpg">
     <meta property="og:site_name" content="PC Workman">
-    <meta property="article:modified_time" content="2026-12-25T12:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-26T12:00:00+01:00">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
     <meta name="twitter:image" content="https://pcworkman.dev/assets/images/central/features/https/01_overview_og_pl.jpg">
@@ -46,8 +46,8 @@
   "description": "PC Workman Central otwiera się przez https w sieci szkoły z certyfikatem, który robi sam, z własnego CA szkoły. Bez zewnętrznego CA i bez internetu.",
   "url": "https://pcworkman.dev/central/features/https/index_pl",
   "inLanguage": "pl",
-  "datePublished": "2026-12-25",
-  "dateModified": "2026-12-25",
+  "datePublished": "2026-12-26",
+  "dateModified": "2026-12-26",
   "image": "https://pcworkman.dev/assets/images/central/features/https/01_overview_og_pl.jpg",
   "author": {
     "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga"
@@ -177,7 +177,7 @@
     <main class="article">
         <div class="ct-sum" id="summary"><b class="ct-sum__t">W skrócie</b><p>HTTPS w PC Workman Central to sposób, w jaki program otwiera się bezpiecznie w sieci szkoły, z certyfikatem, który Central robi sam. Central tworzy własny urząd certyfikacji szkoły z kluczem P-256 i certyfikat serwera ważny 397 dni, odnawiany 30 dni przed końcem albo przy zmianie nazw. Agenci przypinają ten urząd przy parowaniu, a zewnętrzny urząd ani internet nie są potrzebne.</p></div>
 
-        <div class="ct-meta"><span><b>Aktualizacja</b> 2026-12-25</span></div>
+        <div class="ct-meta"><span><b>Aktualizacja</b> 2026-12-26</span></div>
 
         <div class="toc"><b>Na tej stronie</b><ol><li><a href="#what">Co robi</a></li><li><a href="#how">Jak to działa</a></li><li><a href="#technical">Szczegóły techniczne</a></li><li><a href="#security">Zabezpieczenia</a></li><li><a href="#why">Dlaczego to ważne</a></li><li><a href="#pc-workman">Czego nauczył nas PC Workman</a></li><li><a href="#limits">Ograniczenia, wprost</a></li><li><a href="#tests">Testy, które to sprawdzają</a></li><li><a href="#guide">Poradnik</a></li><li><a href="#faq">Pytania</a></li></ol></div>
 
@@ -188,7 +188,7 @@
 <ul><li><b>Własne CA szkoły</b>, tworzone na komputerze z Centralem.</li><li><b>Certyfikat serwera</b> na 397 dni, odnawiany 30 dni przed końcem albo przy zmianie nazw.</li><li><b>Przypięte przez agentów</b> przy parowaniu.</li></ul>
 <div id="demo"><div class="ct-try"><a class="btn" href="/central/demo/app/?lang=pl#/guides?g=https">Wypróbuj w demie</a><span>Otwiera demo dokładnie w tym widoku. Działa w Twojej przeglądarce na symulowanych komputerach: nic do instalowania, nic nie jest wysyłane. <a href="/central/demo/index_pl.html">O demie</a></span></div></div>
 <h2 id="how">Jak to działa</h2>
-<p>Central tworzy własny urząd certyfikacji z kluczem P-256, wydaje certyfikat serwera dla nazw, pod którymi jest osiągalny, pilnuje jego ważności i podaje go przez TLS. Rachunek na krzywej P-256 i zapis certyfikatów są częścią własnego kodu Centrala.</p>
+<p>Central tworzy własny urząd certyfikacji z kluczem P-256, wydaje certyfikat serwera dla nazw, pod którymi jest osiągalny, pilnuje jego ważności i podaje go przez TLS. Zapis certyfikatów to własny kod Centrala; podpis P-256 i jego sprawdzenie robi biblioteka <code>cryptography</code>.</p>
 <h3 id="more-views">Więcej widoków</h3>
 <div class="ct-shots"><figure class="ct-ann"><div class="ct-ann__img"><img src="/assets/images/central/features/https/02_detail_pl.webp" alt="https z własnym certyfikatem Centrala: Strona sieci, na której widać stan certyfikatu." width="1600" height="1000" loading="lazy" decoding="async"></div><figcaption>Strona sieci, na której widać stan certyfikatu. <a href="/central/demo/app/?lang=pl#/network">Otwórz ten widok w demie</a></figcaption></figure></div>
 <h2 id="technical">Szczegóły techniczne</h2>
@@ -215,7 +215,7 @@
 <h2 id="guide">Poradnik</h2>
 <ol class="ct-steps"><li>Nazwy i adresy serwera</li><li>Wystaw certyfikat</li><li>Zaufaj CA na komputerach adminów</li><li>Przełącz na https</li></ol>
 <p class="ct-guide-note">Wkrótce w Centralu: <b>Uruchom ten poradnik w aplikacji</b>, żeby te same kroki otworzyły się na Twoim ekranie.</p>
-<p class="ct-cite" id="cite"><b>Jak cytować tę stronę:</b> Marcin Firmuga, &ldquo;Central przez HTTPS: własny certyfikat szkoły, bez internetu&rdquo;, HCK Labs, <a href="https://pcworkman.dev/central/features/https/index_pl">https://pcworkman.dev/central/features/https/index_pl</a>, aktualizacja 2026-12-25.</p>
+<p class="ct-cite" id="cite"><b>Jak cytować tę stronę:</b> Marcin Firmuga, &ldquo;Central przez HTTPS: własny certyfikat szkoły, bez internetu&rdquo;, HCK Labs, <a href="https://pcworkman.dev/central/features/https/index_pl">https://pcworkman.dev/central/features/https/index_pl</a>, aktualizacja 2026-12-26.</p>
 
         <h2 id="faq">Pytania</h2>
 <div class="ft-faq"><details open><summary>Czy Central potrzebuje certyfikatu od zewnętrznej firmy?</summary><p>Nie. Tworzy własne CA szkoły i certyfikat serwera, bez internetu.</p></details><details><summary>Jak często certyfikat jest odnawiany?</summary><p>Jest ważny 397 dni i odnawiany 30 dni przed końcem albo przy zmianie nazw serwera.</p></details></div>
@@ -237,7 +237,7 @@
             </div>
         </div>
 
-        <p class="ft-since"><b>Podgląd</b> &middot; strona zaktualizowana 2026-12-25 &middot; Windows 10 i 11</p>
+        <p class="ft-since"><b>Podgląd</b> &middot; strona zaktualizowana 2026-12-26 &middot; Windows 10 i 11</p>
     </main>
 
     <footer class="foot">

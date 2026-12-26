@@ -22,7 +22,7 @@
     <meta property="og:locale:alternate" content="pl_PL">
     <meta property="og:image" content="https://pcworkman.dev/assets/images/central/features/backup-schedule/01_overview_og_en.jpg">
     <meta property="og:site_name" content="PC Workman">
-    <meta property="article:modified_time" content="2026-12-25T12:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-26T12:00:00+01:00">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
     <meta name="twitter:image" content="https://pcworkman.dev/assets/images/central/features/backup-schedule/01_overview_og_en.jpg">
@@ -46,8 +46,8 @@
   "description": "PC Workman Central backs up its settings, problems and reviews to a folder, daily or weekly, password-protected, and a copy counts only when whole.",
   "url": "https://pcworkman.dev/central/features/backup-schedule/",
   "inLanguage": "en",
-  "datePublished": "2026-12-25",
-  "dateModified": "2026-12-25",
+  "datePublished": "2026-12-26",
+  "dateModified": "2026-12-26",
   "image": "https://pcworkman.dev/assets/images/central/features/backup-schedule/01_overview_og_en.jpg",
   "author": {
     "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga"
@@ -167,7 +167,7 @@
     <main class="article">
         <div class="ct-sum" id="summary"><b class="ct-sum__t">In short</b><p>Scheduled backups in PC Workman Central are automatic, password-protected copies of Central's settings, problems and reviews in a folder. They run daily or weekly at a chosen hour, and each copy is written to a temporary file first and renamed only when it is complete. Old copies beyond the chosen number are removed, and pruning touches only Central's own backup files.</p></div>
 
-        <div class="ct-meta"><span><b>Updated</b> 2026-12-25</span></div>
+        <div class="ct-meta"><span><b>Updated</b> 2026-12-26</span></div>
 
         <div class="toc"><b>On this page</b><ol><li><a href="#what">What it does</a></li><li><a href="#how">How it works</a></li><li><a href="#technical">Technical details</a></li><li><a href="#security">Security measures</a></li><li><a href="#why">Why this matters</a></li><li><a href="#pc-workman">What PC Workman taught us</a></li><li><a href="#limits">Limits, said plainly</a></li><li><a href="#tests">Tests that cover it</a></li><li><a href="#guide">Guide</a></li><li><a href="#faq">FAQ</a></li></ol></div>
 
@@ -178,7 +178,7 @@
 <ul><li><b>Daily or weekly</b> at an hour you choose.</li><li><b>Written whole first:</b> a temporary file, renamed only when complete.</li><li><b>Keeps your number of copies</b> and removes only Central's own older ones.</li><li><b>Password-protected:</b> without the password a copy cannot be opened.</li></ul>
 <div id="demo"><div class="ct-try"><a class="btn" href="/central/demo/app/?lang=en#/guides?g=backup">Try it in the demo</a><span>Opens the demo at exactly this view. It runs in your browser on simulated PCs: nothing to install, nothing is sent. <a href="/central/demo/">About the demo</a></span></div></div>
 <h2 id="how">How it works</h2>
-<p>Central checks that the folder can be used, decides when a copy is due, writes it to a temporary file and renames it only when it is complete, then removes its own copies beyond the chosen number. What goes into a copy is listed in <code>backup.py: KEYS</code>.</p>
+<p>Central checks that the folder can be used, decides when a copy is due, writes it to a temporary file and renames it only when it is complete, then removes its own copies beyond the chosen number. What goes into a copy is listed in <code>backup.py: KEYS</code>. Each copy is encrypted with AES-256-GCM from the <code>cryptography</code> library, with a key made from the password by PBKDF2-HMAC-SHA256 with 600,000 iterations.</p>
 <h3 id="more-views">More views</h3>
 <div class="ct-shots"><figure class="ct-ann"><div class="ct-ann__img"><img src="/assets/images/central/features/backup-schedule/02_detail_en.webp" alt="Backup to a folder on a schedule: The Tests page, where a backup is made and restored by hand." width="1600" height="1000" loading="lazy" decoding="async"></div><figcaption>The Tests page, where a backup is made and restored by hand. <a href="/central/demo/app/?lang=en#/tests">Open this view in the demo</a></figcaption></figure></div>
 <h2 id="technical">Technical details</h2>
@@ -205,7 +205,7 @@
 <h2 id="guide">Guide</h2>
 <ol class="ct-steps"><li>Backup password</li><li>Folder</li><li>Schedule and how many to keep</li><li>First backup</li><li>Try a restore</li></ol>
 <p class="ct-guide-note">Coming to Central: <b>Start this guide in the app</b>, so the same steps open on your own screen.</p>
-<p class="ct-cite" id="cite"><b>Cite this page:</b> Marcin Firmuga, &ldquo;Central Scheduled Backups: Password-Protected, to a Folder&rdquo;, HCK Labs, <a href="https://pcworkman.dev/central/features/backup-schedule/">https://pcworkman.dev/central/features/backup-schedule/</a>, updated 2026-12-25.</p>
+<p class="ct-cite" id="cite"><b>Cite this page:</b> Marcin Firmuga, &ldquo;Central Scheduled Backups: Password-Protected, to a Folder&rdquo;, HCK Labs, <a href="https://pcworkman.dev/central/features/backup-schedule/">https://pcworkman.dev/central/features/backup-schedule/</a>, updated 2026-12-26.</p>
 
         <h2 id="faq">Questions</h2>
 <div class="ft-faq"><details open><summary>What is in a Central backup?</summary><p>Central's settings, problems and reviews, protected by a password.</p></details><details><summary>Can a backup delete my other files?</summary><p>No. Pruning removes only Central's own older backup files in that folder.</p></details></div>
@@ -227,7 +227,7 @@
             </div>
         </div>
 
-        <p class="ft-since"><b>Preview</b> &middot; page updated 2026-12-25 &middot; Windows 10 and 11</p>
+        <p class="ft-since"><b>Preview</b> &middot; page updated 2026-12-26 &middot; Windows 10 and 11</p>
     </main>
 
     <footer class="foot">

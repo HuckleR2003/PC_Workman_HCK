@@ -22,7 +22,7 @@
     <meta property="og:locale:alternate" content="pl_PL">
     <meta property="og:image" content="https://pcworkman.dev/assets/images/central/features/roles/01_overview_og_en.jpg">
     <meta property="og:site_name" content="PC Workman">
-    <meta property="article:modified_time" content="2026-12-25T12:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-26T12:00:00+01:00">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
     <meta name="twitter:image" content="https://pcworkman.dev/assets/images/central/features/roles/01_overview_og_en.jpg">
@@ -46,8 +46,8 @@
   "description": "Roles in PC Workman Central: a viewer reads only their rooms, a room caretaker may also act on problems there. The server checks every request.",
   "url": "https://pcworkman.dev/central/features/roles/",
   "inLanguage": "en",
-  "datePublished": "2026-12-25",
-  "dateModified": "2026-12-25",
+  "datePublished": "2026-12-26",
+  "dateModified": "2026-12-26",
   "image": "https://pcworkman.dev/assets/images/central/features/roles/01_overview_og_en.jpg",
   "author": {
     "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga"
@@ -63,7 +63,7 @@
     "name": "PC Workman",
     "url": "https://pcworkman.dev/"
   },
-  "abstract": "Roles in PC Workman Central decide what each person may see and do. A viewer reads only the rooms it was given, and a room caretaker may also take, release or comment on problems from those rooms and answer messages. Every request is checked on the server, not only hidden in the page.",
+  "abstract": "Roles in PC Workman Central decide what each person may see and do. A viewer reads only the rooms it was given, and a room caretaker may also take, release or comment on problems from those rooms and answer messages. The server refuses a teacher every part of Central by default and cuts the allowed ones down to their rooms, and a second administrator administers.",
   "citation": [
     {
       "@type": "CreativeWork",
@@ -107,7 +107,7 @@
     {
       "@type": "ListItem",
       "position": 4,
-      "name": "Roles: admin and viewer limited to rooms",
+      "name": "Roles held by the server: admins, room caretakers and viewers limited to their rooms",
       "item": "https://pcworkman.dev/central/features/roles/"
     }
   ]
@@ -132,7 +132,7 @@
       "name": "Is the role only hidden in the page?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. Every request is checked on the server against the role and the rooms."
+        "text": "No. The server refuses a teacher every part of Central by default and answers the allowed ones only with their rooms."
       }
     }
   ]
@@ -165,17 +165,17 @@
     </section>
 
     <main class="article">
-        <div class="ct-sum" id="summary"><b class="ct-sum__t">In short</b><p>Roles in PC Workman Central decide what each person may see and do. A viewer reads only the rooms it was given, and a room caretaker may also take, release or comment on problems from those rooms and answer messages. Every request is checked on the server, not only hidden in the page.</p></div>
+        <div class="ct-sum" id="summary"><b class="ct-sum__t">In short</b><p>Roles in PC Workman Central decide what each person may see and do. A viewer reads only the rooms it was given, and a room caretaker may also take, release or comment on problems from those rooms and answer messages. The server refuses a teacher every part of Central by default and cuts the allowed ones down to their rooms, and a second administrator administers.</p></div>
 
-        <div class="ct-meta"><span><b>Updated</b> 2026-12-25</span></div>
+        <div class="ct-meta"><span><b>Updated</b> 2026-12-26</span></div>
 
         <div class="toc"><b>On this page</b><ol><li><a href="#what">What it does</a></li><li><a href="#how">How it works</a></li><li><a href="#technical">Technical details</a></li><li><a href="#security">Security measures</a></li><li><a href="#why">Why this matters</a></li><li><a href="#limits">Limits, said plainly</a></li><li><a href="#tests">Tests that cover it</a></li><li><a href="#faq">FAQ</a></li></ol></div>
 
         <div class="ct-status"><span class="ct-badge ct-badge--built">Built, tested on simulation</span><div><p><b>Built and tested on simulated fleets..</b><p class="ct-status__all">Central as a whole: built and tested on simulated fleets. The real-hardware path is written and covered by tests. Waiting for first tests on real PCs in classrooms.</p></div><a href="/central/features/#status">What the statuses mean</a></div>
-<section class="ct-facts" id="key-facts" aria-labelledby="key-facts-h"><h2 id="key-facts-h">Key facts</h2><dl><div><dt>Status</dt><dd><span class="ct-badge ct-badge--built">Built, tested on simulation</span></dd></div><div><dt>Tests that cover it</dt><dd><a href="#tests">88</a> in 3 test files</dd></div><div><dt>In the demo</dt><dd><a href="#demo">yes, this exact view</a></dd></div><div><dt>Code</dt><dd><code>pcw_central/accounts.py</code></dd></div></dl></section>
-<figure class="ct-ann"><div class="ct-ann__img"><img src="/assets/images/central/features/roles/01_overview_en.webp" alt="Teachers who see only their rooms: a viewer reads, a room caretaker may also take problems and answer messages." width="1600" height="1000" fetchpriority="high"><span class="ct-pin" style="left:19.2%;top:49.2%" aria-hidden="true">1</span><span class="ct-pin" style="left:90.9%;top:42.7%" aria-hidden="true">2</span></div><figcaption>Teachers who see only their rooms: a viewer reads, a room caretaker may also take problems and answer messages. <a href="/central/demo/app/?lang=en#/account">Open this view in the demo</a></figcaption><ol class="ct-legend" aria-label="Numbers on the screenshot"><li><b class="ct-pin">1</b><span>Admin, room caretakers and viewers, each with their rooms.</span></li><li><b class="ct-pin">2</b><span>Add a user and give them rooms.</span></li></ol></figure>
+<section class="ct-facts" id="key-facts" aria-labelledby="key-facts-h"><h2 id="key-facts-h">Key facts</h2><dl><div><dt>Status</dt><dd><span class="ct-badge ct-badge--built">Built, tested on simulation</span></dd></div><div><dt>Tests that cover it</dt><dd><a href="#tests">95</a> in 4 test files</dd></div><div><dt>In the demo</dt><dd><a href="#demo">yes, this exact view</a></dd></div><div><dt>Code</dt><dd><code>pcw_central/accounts.py</code></dd></div></dl></section>
+<figure class="ct-ann"><div class="ct-ann__img"><img src="/assets/images/central/features/roles/01_overview_en.webp" alt="Administrators, and teachers who see only their rooms: a viewer reads, a room caretaker may also take problems and answer messages." width="1600" height="1000" fetchpriority="high"><span class="ct-pin" style="left:19.2%;top:44.0%" aria-hidden="true">1</span><span class="ct-pin" style="left:90.9%;top:37.5%" aria-hidden="true">2</span></div><figcaption>Administrators, and teachers who see only their rooms: a viewer reads, a room caretaker may also take problems and answer messages. <a href="/central/demo/app/?lang=en#/account">Open this view in the demo</a></figcaption><ol class="ct-legend" aria-label="Numbers on the screenshot"><li><b class="ct-pin">1</b><span>Admin, room caretakers and viewers, each with their rooms.</span></li><li><b class="ct-pin">2</b><span>Add a user and give them rooms.</span></li></ol></figure>
 <h2 id="what">What it does</h2>
-<ul><li><b>The admin</b> sees and changes everything.</li><li><b>A viewer</b> reads only their rooms.</li><li><b>A room caretaker</b> may also take problems and answer messages in their rooms.</li><li><b>Own sign-in</b> for each user, with their own name.</li></ul>
+<ul><li><b>Administrators</b> see and change everything; a second administrator administers too.</li><li><b>A viewer</b> reads only their rooms.</li><li><b>A room caretaker</b> may also take problems and answer messages in their rooms.</li><li><b>Own sign-in</b> for each user, with their own name.</li></ul>
 <div id="demo"><div class="ct-try"><a class="btn" href="/central/demo/app/?lang=en#/account">Try it in the demo</a><span>Opens the demo at exactly this view. It runs in your browser on simulated PCs: nothing to install, nothing is sent. <a href="/central/demo/">About the demo</a></span></div></div>
 <h2 id="how">How it works</h2>
 <p>Roles and their limits are in <code>accounts.py: ROLES, LIMITED, Accounts.check_user, set_user_password</code>. The server lets each role through only what <code>CARETAKER_ALLOWED</code> and <code>VIEWER_ALLOWED</code> list, and <code>operations.py: Operations.act</code> checks the room of every action.</p>
@@ -187,7 +187,7 @@
 <h3 id="leaves">What leaves the machine</h3>
 <ul><li>Fleet data stays on the school network. Central's only line to the outside is the monthly licence check, sent only with the admin's consent.</li></ul>
 <h2 id="security">Security measures</h2>
-<ul><li>A caretaker may take, release or comment only on problems from their own rooms.</li><li>Going back to the admin from a teacher's sign-in locks the screen and asks for the admin password.</li><li>A user's password is never shown back.</li></ul>
+<ul><li>History, restarts, thresholds, reports and the wall display all come cut down to the teacher's rooms; pairing, settings and the logs are refused.</li><li>A caretaker may take, release or comment only on problems from their own rooms.</li><li>A teacher's Sign out ends only their own browser's session.</li><li>Going back to the admin from a teacher's sign-in locks the screen and asks for the admin password.</li><li>A user's password is never shown back.</li></ul>
 <h2 id="why">Why this matters</h2>
 <p>The GDPR names data minimisation in Article 5(1)(c): data adequate, relevant and limited to what is necessary. A teacher who sees only their own rooms sees less of everyone else.</p>
 <h3 id="sources">Sources</h3>
@@ -195,12 +195,12 @@
 <h2 id="limits">Limits, said plainly</h2>
 <ul><li>Users and their passwords live on the Central PC only; there is no school directory sign-in.</li></ul>
 <h2 id="tests">Tests that cover it</h2>
-<p>From the test suite of PC Workman Central, run on simulated fleets. <b>88 tests in total.</b></p>
-<div class="ft-table-wrap"><table class="ct-tests"><thead><tr><th>Test file</th><th>What they check</th><th>Tests</th></tr></thead><tbody><tr><td><code>tests/test_config.py</code></td><td><code>test_defaults_are_the_safe_ones</code>, <code>test_a_section_saves_whole_or_not_at_all</code>, <code>test_field_checks</code>, <code>test_cross_field_rules</code>, <code>test_access_list_keeps_loopback_and_tidies</code>, <code>test_change_log_and_reset</code></td><td>35</td></tr><tr><td><code>tests/test_stage4.py</code></td><td><code>test_summary_counts_every_site_and_marks_it_simulated</code>, <code>test_detail_gives_machines_and_at_most_twelve_problems</code>, <code>test_a_quiet_site_says_so_and_an_unknown_one_is_none</code>, <code>test_queued_sending_delivered</code>, <code>test_bad_address_and_no_recipient_fail_at_once</code>, <code>test_a_refusing_domain_fails_then_retry_delivers</code></td><td>34</td></tr><tr><td><code>tests/test_signin_security.py</code></td><td><code>test_new_password_uses_600000_iterations</code>, <code>test_an_older_hash_still_signs_in_and_is_redone</code>, <code>test_backups_written_with_600000_and_older_files_open</code>, <code>test_waits_grow_and_stop_at_15_minutes</code>, <code>test_limit_waits_clear_and_stop_at_100</code>, <code>test_counter_is_not_in_backups</code></td><td>19</td></tr></tbody></table></div>
-<p class="ct-cite" id="cite"><b>Cite this page:</b> Marcin Firmuga, &ldquo;Central Roles: Teachers Who See Only Their Rooms&rdquo;, HCK Labs, <a href="https://pcworkman.dev/central/features/roles/">https://pcworkman.dev/central/features/roles/</a>, updated 2026-12-25.</p>
+<p>From the test suite of PC Workman Central, run on simulated fleets. <b>95 tests in total.</b></p>
+<div class="ft-table-wrap"><table class="ct-tests"><thead><tr><th>Test file</th><th>What they check</th><th>Tests</th></tr></thead><tbody><tr><td><code>tests/test_config.py</code></td><td><code>test_defaults_are_the_safe_ones</code>, <code>test_a_section_saves_whole_or_not_at_all</code>, <code>test_field_checks</code>, <code>test_cross_field_rules</code>, <code>test_access_list_keeps_loopback_and_tidies</code>, <code>test_change_log_and_reset</code></td><td>35</td></tr><tr><td><code>tests/test_stage4.py</code></td><td><code>test_summary_counts_every_site_and_marks_it_simulated</code>, <code>test_detail_gives_machines_and_at_most_twelve_problems</code>, <code>test_a_quiet_site_says_so_and_an_unknown_one_is_none</code>, <code>test_queued_sending_delivered</code>, <code>test_bad_address_and_no_recipient_fail_at_once</code>, <code>test_a_refusing_domain_fails_then_retry_delivers</code></td><td>34</td></tr><tr><td><code>tests/test_signin_security.py</code></td><td><code>test_new_password_uses_600000_iterations</code>, <code>test_an_older_hash_still_signs_in_and_is_redone</code>, <code>test_backups_written_with_600000_and_older_files_open</code>, <code>test_waits_grow_and_stop_at_15_minutes</code>, <code>test_limit_waits_clear_and_stop_at_100</code>, <code>test_counter_is_not_in_backups</code></td><td>19</td></tr><tr><td><code>tests/test_role_scope.py</code></td><td><code>test_every_get_is_scoped_or_refused</code>, <code>test_admin_only_reads_are_refused</code>, <code>test_own_account_only</code>, <code>test_a_pc_of_another_room_is_unknown</code>, <code>test_own_room_still_works</code>, <code>test_every_post_is_refused_or_scoped</code></td><td>7</td></tr></tbody></table></div>
+<p class="ct-cite" id="cite"><b>Cite this page:</b> Marcin Firmuga, &ldquo;Central Roles: Teachers Who See Only Their Rooms&rdquo;, HCK Labs, <a href="https://pcworkman.dev/central/features/roles/">https://pcworkman.dev/central/features/roles/</a>, updated 2026-12-26.</p>
 
         <h2 id="faq">Questions</h2>
-<div class="ft-faq"><details open><summary>Can a teacher see the whole school?</summary><p>Only if the admin gives them every room. A viewer reads only their rooms; a caretaker may also act in them.</p></details><details><summary>Is the role only hidden in the page?</summary><p>No. Every request is checked on the server against the role and the rooms.</p></details></div>
+<div class="ft-faq"><details open><summary>Can a teacher see the whole school?</summary><p>Only if the admin gives them every room. A viewer reads only their rooms; a caretaker may also act in them.</p></details><details><summary>Is the role only hidden in the page?</summary><p>No. The server refuses a teacher every part of Central by default and answers the allowed ones only with their rooms.</p></details></div>
 
         <nav class="guide-related" aria-label="Keep reading"><h2>Related</h2><ul><li><a href="/central/features/">All features of PC Workman Central</a></li><li><a href="/central/security/">Central security</a></li></ul></nav>
 
@@ -219,7 +219,7 @@
             </div>
         </div>
 
-        <p class="ft-since"><b>Preview</b> &middot; page updated 2026-12-25 &middot; Windows 10 and 11</p>
+        <p class="ft-since"><b>Preview</b> &middot; page updated 2026-12-26 &middot; Windows 10 and 11</p>
     </main>
 
     <footer class="foot">

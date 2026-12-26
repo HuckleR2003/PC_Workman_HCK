@@ -22,7 +22,7 @@
     <meta property="og:locale:alternate" content="pl_PL">
     <meta property="og:image" content="https://pcworkman.dev/assets/images/central/features/https/01_overview_og_en.jpg">
     <meta property="og:site_name" content="PC Workman">
-    <meta property="article:modified_time" content="2026-12-25T12:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-26T12:00:00+01:00">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
     <meta name="twitter:image" content="https://pcworkman.dev/assets/images/central/features/https/01_overview_og_en.jpg">
@@ -46,8 +46,8 @@
   "description": "PC Workman Central opens over https on the school network with a certificate it makes itself, from the school's own CA. No external CA, no internet.",
   "url": "https://pcworkman.dev/central/features/https/",
   "inLanguage": "en",
-  "datePublished": "2026-12-25",
-  "dateModified": "2026-12-25",
+  "datePublished": "2026-12-26",
+  "dateModified": "2026-12-26",
   "image": "https://pcworkman.dev/assets/images/central/features/https/01_overview_og_en.jpg",
   "author": {
     "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga"
@@ -177,7 +177,7 @@
     <main class="article">
         <div class="ct-sum" id="summary"><b class="ct-sum__t">In short</b><p>HTTPS in PC Workman Central is how the program opens securely on the school network, with a certificate Central makes itself. Central creates its own school certificate authority with a P-256 key and a server certificate valid for 397 days, renewed 30 days before the end or when the names change. Agents pin that certificate authority when they pair, and no external authority or internet connection is needed.</p></div>
 
-        <div class="ct-meta"><span><b>Updated</b> 2026-12-25</span></div>
+        <div class="ct-meta"><span><b>Updated</b> 2026-12-26</span></div>
 
         <div class="toc"><b>On this page</b><ol><li><a href="#what">What it does</a></li><li><a href="#how">How it works</a></li><li><a href="#technical">Technical details</a></li><li><a href="#security">Security measures</a></li><li><a href="#why">Why this matters</a></li><li><a href="#pc-workman">What PC Workman taught us</a></li><li><a href="#limits">Limits, said plainly</a></li><li><a href="#tests">Tests that cover it</a></li><li><a href="#guide">Guide</a></li><li><a href="#faq">FAQ</a></li></ol></div>
 
@@ -188,7 +188,7 @@
 <ul><li><b>Its own school CA</b>, made on the Central PC.</li><li><b>A server certificate</b> for 397 days, renewed 30 days before the end or when the names change.</li><li><b>Pinned by the agents</b> when they pair.</li></ul>
 <div id="demo"><div class="ct-try"><a class="btn" href="/central/demo/app/?lang=en#/guides?g=https">Try it in the demo</a><span>Opens the demo at exactly this view. It runs in your browser on simulated PCs: nothing to install, nothing is sent. <a href="/central/demo/">About the demo</a></span></div></div>
 <h2 id="how">How it works</h2>
-<p>Central creates its own certificate authority with a P-256 key, issues a server certificate for the names it is reached by, keeps it current and serves it over TLS. The P-256 arithmetic and the certificate encoding are part of Central's own code.</p>
+<p>Central creates its own certificate authority with a P-256 key, issues a server certificate for the names it is reached by, keeps it current and serves it over TLS. The certificate encoding is Central's own code; the P-256 signature and its check come from the <code>cryptography</code> library.</p>
 <h3 id="more-views">More views</h3>
 <div class="ct-shots"><figure class="ct-ann"><div class="ct-ann__img"><img src="/assets/images/central/features/https/02_detail_en.webp" alt="https with Central&#x27;s own certificate: The network page, where the certificate state is shown." width="1600" height="1000" loading="lazy" decoding="async"></div><figcaption>The network page, where the certificate state is shown. <a href="/central/demo/app/?lang=en#/network">Open this view in the demo</a></figcaption></figure></div>
 <h2 id="technical">Technical details</h2>
@@ -215,7 +215,7 @@
 <h2 id="guide">Guide</h2>
 <ol class="ct-steps"><li>Server names and addresses</li><li>Make the certificate</li><li>Trust the CA on admin PCs</li><li>Switch to https</li></ol>
 <p class="ct-guide-note">Coming to Central: <b>Start this guide in the app</b>, so the same steps open on your own screen.</p>
-<p class="ct-cite" id="cite"><b>Cite this page:</b> Marcin Firmuga, &ldquo;Central over HTTPS: Its Own School Certificate, No Internet&rdquo;, HCK Labs, <a href="https://pcworkman.dev/central/features/https/">https://pcworkman.dev/central/features/https/</a>, updated 2026-12-25.</p>
+<p class="ct-cite" id="cite"><b>Cite this page:</b> Marcin Firmuga, &ldquo;Central over HTTPS: Its Own School Certificate, No Internet&rdquo;, HCK Labs, <a href="https://pcworkman.dev/central/features/https/">https://pcworkman.dev/central/features/https/</a>, updated 2026-12-26.</p>
 
         <h2 id="faq">Questions</h2>
 <div class="ft-faq"><details open><summary>Does Central need a certificate from an outside company?</summary><p>No. It makes its own school CA and server certificate, with no internet.</p></details><details><summary>How often is the certificate renewed?</summary><p>It is valid for 397 days and renewed 30 days before the end, or when the server's names change.</p></details></div>
@@ -237,7 +237,7 @@
             </div>
         </div>
 
-        <p class="ft-since"><b>Preview</b> &middot; page updated 2026-12-25 &middot; Windows 10 and 11</p>
+        <p class="ft-since"><b>Preview</b> &middot; page updated 2026-12-26 &middot; Windows 10 and 11</p>
     </main>
 
     <footer class="foot">

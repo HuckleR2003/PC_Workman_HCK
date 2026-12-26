@@ -22,7 +22,7 @@
     <meta property="og:locale:alternate" content="pl_PL">
     <meta property="og:image" content="https://pcworkman.dev/assets/images/central/features/hw-changes/01_overview_og_en.jpg">
     <meta property="og:site_name" content="PC Workman">
-    <meta property="article:modified_time" content="2026-12-25T12:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-26T12:00:00+01:00">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
     <meta name="twitter:image" content="https://pcworkman.dev/assets/images/central/features/hw-changes/01_overview_og_en.jpg">
@@ -46,8 +46,8 @@
   "description": "PC Workman Central notices when a PC's RAM, disk or processor differs from its first inventory. An accepted change becomes the new baseline.",
   "url": "https://pcworkman.dev/central/features/hw-changes/",
   "inLanguage": "en",
-  "datePublished": "2026-12-25",
-  "dateModified": "2026-12-25",
+  "datePublished": "2026-12-26",
+  "dateModified": "2026-12-26",
   "image": "https://pcworkman.dev/assets/images/central/features/hw-changes/01_overview_og_en.jpg",
   "author": {
     "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga"
@@ -147,16 +147,16 @@
     <main class="article">
         <div class="ct-sum" id="summary"><b class="ct-sum__t">In short</b><p>Hardware changes in PC Workman Central show when a PC's RAM, disk or processor is different from what Central remembers. The first inventory of each PC becomes its baseline, and later reports are compared with it at most once a minute. The admin accepts an expected change, and the new hardware becomes the baseline.</p></div>
 
-        <div class="ct-meta"><span><b>Updated</b> 2026-12-25</span></div>
+        <div class="ct-meta"><span><b>Updated</b> 2026-12-26</span></div>
 
         <div class="toc"><b>On this page</b><ol><li><a href="#what">What it does</a></li><li><a href="#how">How it works</a></li><li><a href="#technical">Technical details</a></li><li><a href="#security">Security measures</a></li><li><a href="#limits">Limits, said plainly</a></li><li><a href="#tests">Tests that cover it</a></li><li><a href="#faq">FAQ</a></li></ol></div>
 
         <div class="ct-status"><span class="ct-badge ct-badge--built">Built, tested on simulation</span><div><p><b>Built and tested on simulated fleets..</b><p class="ct-status__all">Central as a whole: built and tested on simulated fleets. The real-hardware path is written and covered by tests. Waiting for first tests on real PCs in classrooms.</p></div><a href="/central/features/#status">What the statuses mean</a></div>
 <section class="ct-facts" id="key-facts" aria-labelledby="key-facts-h"><h2 id="key-facts-h">Key facts</h2><dl><div><dt>Status</dt><dd><span class="ct-badge ct-badge--built">Built, tested on simulation</span></dd></div><div><dt>Tests that cover it</dt><dd><a href="#tests">21</a> in 1 test files</dd></div><div><dt>In the demo</dt><dd><a href="#demo">yes, this exact view</a></dd></div><div><dt>Code</dt><dd><code>pcw_central/hwchanges.py</code></dd></div></dl></section>
-<figure class="ct-ann"><div class="ct-ann__img"><img src="/assets/images/central/features/hw-changes/01_overview_en.webp" alt="Central notices when a PC&#x27;s RAM, disk or processor is different from what it remembers." width="1600" height="1000" fetchpriority="high"><span class="ct-pin" style="left:18.1%;top:29.0%" aria-hidden="true">1</span><span class="ct-pin" style="left:18.1%;top:22.6%" aria-hidden="true">2</span><span class="ct-pin" style="left:78.4%;top:19.1%" aria-hidden="true">3</span></div><figcaption>Central notices when a PC's RAM, disk or processor is different from what it remembers. <a href="/central/demo/app/?lang=en#/fleet?tab=events">Open this view in the demo</a></figcaption><ol class="ct-legend" aria-label="Numbers on the screenshot"><li><b class="ct-pin">1</b><span>A hardware change shows as an event: what it was and what it is now.</span></li><li><b class="ct-pin">2</b><span>Search the events.</span></li><li><b class="ct-pin">3</b><span>Filter by room.</span></li></ol></figure>
+<figure class="ct-ann"><div class="ct-ann__img"><img src="/assets/images/central/features/hw-changes/01_overview_en.webp" alt="Central notices when a PC&#x27;s RAM, disk or processor is different from what it remembers." width="1600" height="800" fetchpriority="high"><span class="ct-pin" style="left:18.1%;top:36.2%" aria-hidden="true">1</span><span class="ct-pin" style="left:18.1%;top:28.2%" aria-hidden="true">2</span><span class="ct-pin" style="left:75.6%;top:23.9%" aria-hidden="true">3</span></div><figcaption>Central notices when a PC's RAM, disk or processor is different from what it remembers. <a href="/central/demo/app/?lang=en#/fleet?tab=events&amp;g=hardware&amp;q=gb">Open this view in the demo</a></figcaption><ol class="ct-legend" aria-label="Numbers on the screenshot"><li><b class="ct-pin">1</b><span>A hardware change shows as an event: what it was and what it is now.</span></li><li><b class="ct-pin">2</b><span>Search the events: here everything with GB, so only the hardware change is left.</span></li><li><b class="ct-pin">3</b><span>Filter by room.</span></li></ol></figure>
 <h2 id="what">What it does</h2>
 <ul><li><b>A baseline</b> from each PC's first inventory.</li><li><b>RAM, disk size, disk kind, CPU model and PC model</b> compared.</li><li><b>Accept</b> an expected change, and it becomes the new baseline.</li></ul>
-<div id="demo"><div class="ct-try"><a class="btn" href="/central/demo/app/?lang=en#/fleet?tab=events">Try it in the demo</a><span>Opens the demo at exactly this view. It runs in your browser on simulated PCs: nothing to install, nothing is sent. <a href="/central/demo/">About the demo</a></span></div></div>
+<div id="demo"><div class="ct-try"><a class="btn" href="/central/demo/app/?lang=en#/fleet?tab=events&g=hardware&q=gb">Try it in the demo</a><span>Opens the demo at exactly this view. It runs in your browser on simulated PCs: nothing to install, nothing is sent. <a href="/central/demo/">About the demo</a></span></div></div>
 <h2 id="how">How it works</h2>
 <p><code>hwchanges.py: HardwareChanges, inventory, diff</code> keeps the baseline and compares; the server adds the changes to the fleet in <code>_with_hw_changes</code> and accepts them at <code>/api/hardware/accept</code>.</p>
 <h2 id="technical">Technical details</h2>
@@ -173,7 +173,7 @@
 <h2 id="tests">Tests that cover it</h2>
 <p>From the test suite of PC Workman Central, run on simulated fleets. <b>21 tests in total.</b></p>
 <div class="ft-table-wrap"><table class="ct-tests"><thead><tr><th>Test file</th><th>What they check</th><th>Tests</th></tr></thead><tbody><tr><td><code>tests/test_closing_round.py</code></td><td><code>test_card_has_ports_rooms_and_what_goes_out</code>, <code>test_card_route_and_texts</code>, <code>test_on_my_way_then_reply</code>, <code>test_ready_replies_cover_every_template</code>, <code>test_one_pc_is_limited_per_hour</code>, <code>test_diff_only_real_differences</code></td><td>21</td></tr></tbody></table></div>
-<p class="ct-cite" id="cite"><b>Cite this page:</b> Marcin Firmuga, &ldquo;Central Hardware Changes: RAM, Disk or CPU Against a Baseline&rdquo;, HCK Labs, <a href="https://pcworkman.dev/central/features/hw-changes/">https://pcworkman.dev/central/features/hw-changes/</a>, updated 2026-12-25.</p>
+<p class="ct-cite" id="cite"><b>Cite this page:</b> Marcin Firmuga, &ldquo;Central Hardware Changes: RAM, Disk or CPU Against a Baseline&rdquo;, HCK Labs, <a href="https://pcworkman.dev/central/features/hw-changes/">https://pcworkman.dev/central/features/hw-changes/</a>, updated 2026-12-26.</p>
 
         <h2 id="faq">Questions</h2>
 <div class="ft-faq"><details open><summary>What counts as a hardware change?</summary><p>A different amount of RAM, disk size or kind, CPU model or PC model. A missing reading does not count.</p></details></div>
@@ -195,7 +195,7 @@
             </div>
         </div>
 
-        <p class="ft-since"><b>Preview</b> &middot; page updated 2026-12-25 &middot; Windows 10 and 11</p>
+        <p class="ft-since"><b>Preview</b> &middot; page updated 2026-12-26 &middot; Windows 10 and 11</p>
     </main>
 
     <footer class="foot">
