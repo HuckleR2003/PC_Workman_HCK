@@ -1,7 +1,7 @@
 // Welcome window: licence (simulated), admin sign-in, then the start centre.
 import { lang, setLang, t } from "../i18n.js";
 import { api, refreshStatus, store } from "../store.js";
-import { I, logo } from "../shell.js";
+import { I, keyClick, logo } from "../shell.js";
 import { mountScene } from "../scene.js";
 import { loadOffline, offlineHtml, wireOffline } from "../offline.js";
 import { mountBackup } from "../backup.js";
@@ -137,7 +137,7 @@ function wire() {
   if (wb) wb.addEventListener("toggle", () => { if (wb.open && !wb.dataset.done) { wb.dataset.done = "1"; mountBackup(document.getElementById("wBk"), "welcome"); } });
   const wo = document.getElementById("wOffD");
   if (wo) wo.addEventListener("toggle", () => { if (wo.open && !document.getElementById("wOff").innerHTML) drawWelcomeOffline(); });
-  document.querySelectorAll("[data-lang]").forEach((el) => el.addEventListener("click", () => { setLang(el.dataset.lang); render(); }));
+  document.querySelectorAll("[data-lang]").forEach((el) => { el.addEventListener("click", () => { setLang(el.dataset.lang); render(); }); keyClick(el); });
   document.getElementById("simLic")?.addEventListener("change", async (e) => {
     await api("/api/licence/simulate", { status: e.target.value });
     await refreshStatus();

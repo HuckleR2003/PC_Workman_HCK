@@ -149,7 +149,7 @@ export function fleetMoreView(P) {
       return;
     }
     if (!axData) return;
-    const kinds = { visits: ["pc_opened", "programs_opened"], actions: ["process_closed", "process_refused", "hw_accepted"], signin: ["sign_in", "sign_out", "failed", "failed_code", "2fa_on", "2fa_off", "locked", "unlocked"] };
+    const kinds = { visits: ["pc_opened", "programs_opened"], actions: ["process_closed", "process_refused", "hw_accepted"], signin: ["sign_in", "sign_out", "failed", "failed_code", "2fa_on", "2fa_off", "2fa_reset", "locked", "unlocked"] };
     const k = kinds[P.get("k")] ? P.get("k") : "", who = P.get("who") || "", q = (P.get("q") || "").toLowerCase();
     const people = [...new Set(axData.rows.map((r) => r.who))];
     const base = axData.rows.filter((r) => (!who || r.who === who) && (!q || `${r.who} ${r.pc} ${r.detail} ${t("acEv_" + r.event)}`.toLowerCase().includes(q)));
@@ -190,7 +190,7 @@ export function fleetMoreView(P) {
     const all = f.machines;
     const n = (k) => all.filter((m) => FLAGS[k](m, y)).length;
     document.getElementById("invFlags").innerHTML = `<span class="mini">${t("filter")}</span>` +
-      `<span class="chip ${flag ? "" : "on"}" data-flag="">${t("invAll")} · ${all.length}</span>` +
+      `<span class="chip ${flag ? "" : "on"}" data-flag="" role="button" tabindex="0">${t("invAll")} · ${all.length}</span>` +
       ["hdd", "ram8", "old"].map((k) => `<span class="chip ${flag === k ? "on" : ""}" data-flag="${k}" role="button" tabindex="0" title="${t("invFlagWhy_" + k)}">${t("invFlag_" + k)} · ${n(k)}</span>`).join("") +
       `<span class="mini inv-models">${[...new Set(all.map((m) => m.model))].map((mo) => `${esc(mo)} · ${all.filter((m) => m.model === mo).length}`).join(" &nbsp; ")}</span>`;
     document.querySelectorAll("[data-flag]").forEach((el) => { el.onclick = () => set("flag", el.dataset.flag); el.onkeydown = (e) => e.key === "Enter" && el.click(); });

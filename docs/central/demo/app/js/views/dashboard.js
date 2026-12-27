@@ -2,7 +2,7 @@
 import { help } from "../help.js";
 import { linkText, num, reasonText, roomName, shortText, stateLabel, t, todoText } from "../i18n.js";
 import { api, onFleet, startPolling, store } from "../store.js";
-import { setActions, shell, updateBadges } from "../shell.js";
+import { keyClick, setActions, shell, updateBadges } from "../shell.js";
 import { dupHref, exportItems } from "../catalog.js";
 import { openFocus } from "../focus.js";
 import { mapData, mapHtml, siteLine } from "../map.js";
@@ -155,8 +155,9 @@ export function dashboardView() {
     chips.innerHTML = `<span class="chip ${ui.room === "all" ? "on" : ""}" data-room="all">${t("allRooms")} · ${f.size}</span>` +
       rooms.map((r) => `<span class="chip ${ui.room === r ? "on" : ""}" data-room="${r}">${roomName(r)} · ${cnt(r)}</span>`).join("") +
       `<span class="chip" data-sort="1">${ui.sort === "seat" ? t("sortSeat") : t("sortState")} ▾</span>`;
-    chips.querySelectorAll("[data-room]").forEach((el) => (el.onclick = () => { ui.room = el.dataset.room; dashboardView(); }));
+    chips.querySelectorAll("[data-room]").forEach((el) => { el.onclick = () => { ui.room = el.dataset.room; dashboardView(); }; keyClick(el); el.setAttribute("aria-pressed", String(el.classList.contains("on"))); });
     chips.querySelector("[data-sort]").onclick = () => { ui.sort = ui.sort === "seat" ? "state" : "seat"; update(store.fleet); };
+    keyClick(chips.querySelector("[data-sort]"));
 
     let ms = f.machines.filter((m) => ui.room === "all" || m.room === ui.room);
     if (ui.sort === "state") { const o = { crit: 0, warn: 1, ok: 2, grey: 3 }; ms = [...ms].sort((a, b) => o[a.state] - o[b.state] || a.id - b.id); }

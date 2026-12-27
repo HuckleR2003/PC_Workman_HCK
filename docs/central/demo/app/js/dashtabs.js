@@ -30,9 +30,10 @@ export function tabsHtml(def, cur, show, calm, all) {
 }
 
 async function saveTabs(def, tabs, okMsg) {
-  const body = { id: def.id, name: def.name, select: def.select, place: def.place, icon: def.icon, review: def.review,
+  const body = { id: def.id, rev: def.rev, name: def.name, select: def.select, place: def.place, icon: def.icon, review: def.review,
     layout: { v: 2, vars: def.mainLayout.vars, items: def.mainLayout.items }, tabs: packTabs(tabs) };
   const r = await api("/api/dashboards/save", body);
+  if (r.status === 409) { toast(t("bErr_changed_elsewhere")); setDashboards(r.data); return false; }
   if (!r.ok) { toast(t("bErr_" + (r.data?.error || "generic"))); return false; }
   setDashboards(r.data);
   if (okMsg) toast(okMsg);

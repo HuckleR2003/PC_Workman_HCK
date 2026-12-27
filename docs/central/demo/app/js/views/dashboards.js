@@ -473,7 +473,7 @@ function builderView(edit, params) {
       : twin ? { id: "", name: t("bCopyOf", { name: twin.name }).slice(0, 40), select: fill(twin.select), widgets: [...twin.widgets], place: twin.place, icon: twin.icon, from: "copy:" + twin.id, layout: twin.layout, tabs: twin.tabs }
       : tpl ? { id: "", name: t("tpl_" + tpl.id), select: fill(tpl.select), widgets: [...tpl.widgets], place: tpl.place, icon: tpl.icon, from: "tpl:" + tpl.id, pick: !Object.keys(tpl.select).length, layout: tpl.layout }
       : page ? { id: "", name: t("bCopyOf", { name: t(pageId === "overview" ? "overview" : pageId) }), select: all, widgets: [...page.widgets], place: "sidebar", icon: page.icon, from: "page:" + pageId, layout: page.layout }
-      : src ? { id: src.id, name: src.name, select: fill(src.select), widgets: [...src.widgets], place: src.place || "dashboards", icon: src.icon || "grid", layout: src.layout }
+      : src ? { id: src.id, rev: src.rev, name: src.name, select: fill(src.select), widgets: [...src.widgets], place: src.place || "dashboards", icon: src.icon || "grid", layout: src.layout }
       : { id: "", name: "", select: empty(), widgets: ["honeycomb", "status", "problems"], place: params.get("place") === "sidebar" ? "sidebar" : "dashboards", icon: "grid" };
     st.sizes = { ...((src || twin)?.sizes || {}) };
     st.review = (src && statusOf("dash:" + src.id)?.cfg?.cadence) || "24h";
@@ -621,12 +621,13 @@ function builderView(edit, params) {
     const select = Object.fromEntries(SEL_TABS.filter((k) => st.select[k].length).map((k) => [k, st.select[k]]));
     const sizes = Object.fromEntries(Object.entries(st.sizes).filter(([k]) => st.widgets.includes(k)));
     const body = { id: st.id, name: st.name.trim(), select, widgets: st.widgets, place: st.place, icon: st.icon, sizes };
+    if (st.id && st.rev) body.rev = st.rev;
     if (st.from) body.from = st.from;
     if (st.tabs && !st.id) body.tabs = packTabs(st.tabs);      // a copy brings its tabs; an edit keeps them on the server
     if (st.layout) body.layout = st.rows ? rowsLayout(st.layout, st.widgets, st.sizes) : keepLayout(st.layout, st.widgets);
     const r = await api("/api/dashboards/save", body);
     if (!r.ok || !r.data.ok) {
-      const known = ["bad_name", "empty_group", "bad_widgets", "too_many", "too_many_side"];
+      const known = ["bad_name", "empty_group", "bad_widgets", "too_many", "too_many_side", "changed_elsewhere"];
       document.getElementById("bErr").textContent = t("err_" + (known.includes(r.data.error) ? r.data.error : "generic"));
       return;
     }

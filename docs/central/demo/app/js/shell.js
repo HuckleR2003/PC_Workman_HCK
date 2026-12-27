@@ -202,7 +202,7 @@ export function shell(active, crumb, title) {
       <footer class="print-lic" id="printLic">${esc(licText())}${licText() ? " · " : ""}PC Workman Central</footer>
     </section>
   </div>`;
-  document.querySelectorAll("[data-lang]").forEach((el) => el.addEventListener("click", () => { setLang(el.dataset.lang); window.dispatchEvent(new HashChangeEvent("hashchange")); }));
+  document.querySelectorAll("[data-lang]").forEach((el) => { el.addEventListener("click", () => { setLang(el.dataset.lang); window.dispatchEvent(new HashChangeEvent("hashchange")); }); keyClick(el); });
   document.getElementById("backBtn").addEventListener("click", back);
   bindNarrowNav();
   document.getElementById("dnavTog").addEventListener("click", () => {
@@ -230,6 +230,9 @@ export function shell(active, crumb, title) {
   if (!shell.roToast) {
     shell.roToast = true;
     window.addEventListener("pcw-readonly", () => toast(t("vbBlocked")));
+    window.addEventListener("pcw-save-failed", () => toast(t("saveFailed")));
+    const aside = store.status?.set_aside || [];
+    if (aside.length) toast(t("setAsideT", { files: aside.map((x) => x.kept_as).join(", ") }));
   }
   document.body.classList.toggle("viewer", !!store.status?.acting);
   document.body.classList.toggle("caretaker", store.status?.acting?.role === "caretaker");
@@ -261,6 +264,16 @@ function bindNarrowNav() {
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("nav-open")) { document.body.classList.remove("nav-open"); document.getElementById("navToggle")?.focus(); } });
   }
   document.body.classList.remove("nav-open");
+}
+
+// Something drawn as a chip or a row that reacts to a click: the keyboard reaches it too (Tab, then Enter or Space).
+export function keyClick(el, role = "button") {
+  el.tabIndex = 0;
+  if (role && !el.getAttribute("role")) el.setAttribute("role", role);
+  el.addEventListener("keydown", (e) => {
+    if ((e.key === "Enter" || e.key === " ") && e.target === el) { e.preventDefault(); el.click(); }
+  });
+  return el;
 }
 
 export function toast(text) {
@@ -352,7 +365,7 @@ export function renderLive() {
   el.innerHTML = `<span class="dot"></span><b>${t("live")}</b><span class="url">${store.status.live_url}</span>` +
     (grace ? `<span class="grace-tag">${t("graceTag", { d: lic.grace_days_left })}</span>` : `<span class="copy" id="copyLive">${t("copy")}</span>`);
   const c = document.getElementById("copyLive");
-  if (c) c.onclick = () => { navigator.clipboard?.writeText(store.status.live_url).catch(() => {}); c.textContent = t("copied"); };
+  if (c) { c.onclick = () => { navigator.clipboard?.writeText(store.status.live_url).catch(() => {}); c.textContent = t("copied"); }; keyClick(c); }
 }
 
 export function updateBadges() {

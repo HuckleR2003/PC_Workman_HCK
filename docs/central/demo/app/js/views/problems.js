@@ -2,7 +2,7 @@
 import { help } from "../help.js";
 import { reasonText, roomName, shortText, stateLabel, t, todoText } from "../i18n.js";
 import { api, onFleet, startPolling, store } from "../store.js";
-import { esc, setActions, shell, updateBadges } from "../shell.js";
+import { esc, keyClick, setActions, shell, updateBadges } from "../shell.js";
 import { dupHref, exportItems } from "../catalog.js";
 import { mountHighlighted } from "../review.js";
 import { replace } from "../nav.js";
@@ -89,7 +89,7 @@ export function problemsView(params) {
       `<span class="mini pr-note">${t("prNote")}</span>`;
     document.getElementById("grpOn")?.addEventListener("change", (e) => go("grp", e.target.checked ? "" : "0"));
     hints();
-    document.querySelectorAll("#filters [data-room]").forEach((el) => (el.onclick = () => go("room", el.dataset.room)));
+    document.querySelectorAll("#filters [data-room]").forEach((el) => { el.onclick = () => go("room", el.dataset.room); keyClick(el); el.setAttribute("aria-pressed", String(el.classList.contains("on"))); });
     pending();
     const pcChip = document.querySelector("#filters [data-pc]"); if (pcChip) pcChip.onclick = () => go("pc", "");
 

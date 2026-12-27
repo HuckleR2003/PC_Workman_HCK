@@ -2273,7 +2273,7 @@ body.viewer .sidebar .setup-label { display: none; }
   .act-row { flex-wrap: wrap; row-gap: 8px; }
   .act-row > * { flex-shrink: 0; }
   .act-row > .act-l { flex: 1 1 100%; }            /* the chip and hint get their own line, buttons the next: nothing under anything */
-  .act-bar { flex-wrap: wrap; }
+  .act-bar { flex-wrap: wrap; flex: 1 1 100%; min-width: 0; row-gap: 8px; }   /* long Polish labels go to a second line, never past the screen */
   .sx-bar { display: none !important; }            /* moving sections is a desk task; on a phone the page only reads */
 }
 @media (max-width: 1023.98px) {
@@ -2476,3 +2476,6 @@ body.viewer.caretaker [data-take] { display: inline-flex !important; }
 .sr-tbl tr.sr-total td { border-top: 2px solid #d9d6ea; font-weight: 700; }
 .sr-tbl { font-size: 13px; }
 .mg-sheet .sr-tbl { display: block; overflow-x: auto; }
+/* keyboard only: rows, chips and the copy tag show where the focus is */
+.tbl tr[data-pc]:focus-visible { outline: 2px solid var(--violet); outline-offset: -2px; }
+.chip[role=button]:focus-visible, .live-pill .copy:focus-visible { outline: 2px solid #c4b5fd; outline-offset: 2px; }

@@ -1,7 +1,7 @@
 // Tests and quality, App settings, Network settings and the "planned" pages.
 import { lang, roomName, setLang, t } from "../i18n.js";
 import { api, onFleet, pollOnce, refreshStatus, resetHistory, startPolling, store } from "../store.js";
-import { I, actAs, shell, updateBadges } from "../shell.js";
+import { I, actAs, keyClick, shell, updateBadges } from "../shell.js";
 import { Honeycomb } from "../honeycomb.js";
 import { backTarget, nav, openWelcome } from "../nav.js";
 import { when } from "../when.js";
@@ -170,7 +170,7 @@ export function settingsView(params = new URLSearchParams()) {
       <div class="set-row"><div><b>${t("fleetSize")}</b></div><div class="ctl">${store.status.sizes.map((n) => `<span class="chip ${store.status.fleet.size === n ? "on" : ""}" data-n="${n}">${n} ${t("pcs")}</span>`).join("")}</div></div>
     </div>` : ""}
   </div>`;
-  content.querySelectorAll("[data-l]").forEach((el) => (el.onclick = () => { setLang(el.dataset.l); settingsView(); }));
+  content.querySelectorAll("[data-l]").forEach((el) => { el.onclick = () => { setLang(el.dataset.l); settingsView(); }; keyClick(el); el.setAttribute("aria-pressed", String(el.classList.contains("on"))); });
   document.getElementById("openW").onclick = openWelcome;
   document.getElementById("introsOn").onchange = (e) => { setIntros(e.target.checked); fillIntro(); };
   if (!store.status.acting) mountBackup(document.getElementById("bkBox"), "settings").then(() => { if (params.get("scroll") === "bkCard") document.getElementById("bkCard")?.scrollIntoView({ block: "center" }); });
@@ -184,6 +184,7 @@ export function settingsView(params = new URLSearchParams()) {
     if (store.status.licence.server_live && store.status.signed_in) settingsView();
     else window.dispatchEvent(new Event("pcwc:locked"));
   };
+  content.querySelectorAll("[data-n]").forEach((el) => keyClick(el));
   content.querySelectorAll("[data-n]").forEach((el) => (el.onclick = async () => {
     await api("/api/fleet/size", { size: +el.dataset.n }); resetHistory(); store.fleet = null; store.dashboards = null; await refreshStatus(); settingsView();
   }));

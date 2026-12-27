@@ -3,7 +3,7 @@
 // So Back, a copied link and a saved view all open the same table.
 import { lang, linkText, reasonText, roomName, stateLabel, t, todoText } from "../i18n.js";
 import { api, loadDashboards, onDashboards, onFleet, outPlanText, startPolling, store } from "../store.js";
-import { esc, refreshTrail, shell, updateBadges } from "../shell.js";
+import { esc, keyClick, refreshTrail, shell, updateBadges } from "../shell.js";
 import { replaceQuiet } from "../nav.js";
 import { dur, when } from "../when.js";
 import { copyText, download, stamp, toCsv } from "../csv.js";
@@ -162,7 +162,10 @@ export function fleetView(params) {
           return `<tr class="${m.name === pc ? "sel" : ""}${picked.has(m.name) ? " picked" : ""}" data-pc="${m.name}"><td class="ck"><input type="checkbox" data-ck="${m.name}" aria-label="${t("fcSelOne", { pc: m.name })}" ${picked.has(m.name) ? "checked" : ""}></td><td><span class="pillst ${m.state}">${stateLabel(m.state, m)}</span></td><td><b>${m.name}</b></td><td>${roomName(m.room)}</td>${xcells}
             <td class="why">${why}</td><td class="trend"><span class="spark" data-spark="${m.name}" data-k="${trendKey(m, issues)}">${spark(trends.get(m.name)?.data, trendKey(m, issues))}</span></td>${nn ? `<td class="num">${i0?.normal ?? (m.paired ? "-" : "")}</td><td class="num"><b class="now-${m.state}">${i0 && i0.now != null ? i0.now + (i0.unit || "") : (m.paired ? "-" : "")}</b></td>` : ""}<td class="num">${i0 ? since(i0, f) : ""}</td></tr>`;
         }).join("");
-      tbl.querySelectorAll("[data-pc]").forEach((tr) => (tr.onclick = (e) => { if (e.target.closest(".ck")) return; if (tr.dataset.pc !== pc) set("pc", tr.dataset.pc); }));
+      tbl.querySelectorAll("[data-pc]").forEach((tr) => {
+        tr.onclick = (e) => { if (e.target.closest(".ck")) return; if (tr.dataset.pc !== pc) set("pc", tr.dataset.pc); };
+        keyClick(tr, null);          // Tab to a row, Enter opens that PC (the checkbox keeps its own Space)
+      });
     }
     tbl.querySelectorAll("[data-ck]").forEach((cb) => (cb.onchange = () => { cb.checked ? picked.add(cb.dataset.ck) : picked.delete(cb.dataset.ck); cb.closest("tr").classList.toggle("picked", cb.checked); selBar(f); }));
     const all = document.getElementById("ckAll");

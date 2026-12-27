@@ -3,7 +3,7 @@ import { diffText, num, reasonText, roomName, stateLabel, t } from "../i18n.js";
 import { esc } from "../shell.js";
 import { onFleet, startPolling, store } from "../store.js";
 import { help } from "../help.js";
-import { setActions, shell, updateBadges } from "../shell.js";
+import { keyClick, setActions, shell, updateBadges } from "../shell.js";
 import { dupHref, exportItems } from "../catalog.js";
 import { mountSections, SXI } from "../sections.js";
 import { deepSections } from "../sxdetails.js";
@@ -161,7 +161,7 @@ function models(f) {
       return `<tr data-href="${href}"><td><b>${esc(name)}</b></td><td class="num">${ms.length}</td><td class="num">${Math.round(avg(ms, (m) => m.score))}</td>
         <td class="num"><span class="v ${hotCls}">${d >= 0 ? "+" : ""}${num(d, 1)} °C</span></td><td class="num"><span class="v ${shCls}">${Math.round(share * 100)}%</span></td></tr>`;
     }).join("") + "</table>" + `<p class="mini pad">${t("mdNote")}</p>`;
-  document.querySelectorAll("#models [data-href]").forEach((tr) => (tr.onclick = () => (location.hash = tr.dataset.href)));
+  document.querySelectorAll("#models [data-href]").forEach((tr) => { tr.onclick = () => (location.hash = tr.dataset.href); keyClick(tr, null); });
 }
 
 // What would make an old PC useful again, or what to plan money for
@@ -189,12 +189,12 @@ function matrix(f) {
   document.getElementById("range").textContent = all ? `${ms.length} / ${ms.length}` : `${ui.page * ui.per + 1}-${ui.page * ui.per + show.length} / ${ms.length}`;
   const per = document.getElementById("per");
   per.innerHTML = [10, 20, 0].map((n) => `<span class="chip ${ui.per === n ? "on" : ""}" data-per="${n}">${n || `${t("all")} · ${ms.length}`}</span>`).join("");
-  per.querySelectorAll("[data-per]").forEach((el) => (el.onclick = () => { ui.per = +el.dataset.per; ui.page = 0; matrix(f); }));
+  per.querySelectorAll("[data-per]").forEach((el) => { el.onclick = () => { ui.per = +el.dataset.per; ui.page = 0; matrix(f); }; keyClick(el); });
   const pg = document.getElementById("pages");
   pg.innerHTML = all ? (heat ? `<span class="mini">${t("heatNote")}</span>` : "") :
     `<span class="mini">${t("page")}</span><span class="chip" data-p="-1">‹</span>` + Array.from({ length: pages }, (_, i) => `<span class="chip ${i === ui.page ? "on" : ""}" data-pg="${i}">${i + 1}</span>`).join("") + `<span class="chip" data-p="1">›</span>`;
-  pg.querySelectorAll("[data-pg]").forEach((el) => (el.onclick = () => { ui.page = +el.dataset.pg; matrix(f); }));
-  pg.querySelectorAll("[data-p]").forEach((el) => (el.onclick = () => { ui.page = Math.max(0, Math.min(pages - 1, ui.page + +el.dataset.p)); matrix(f); }));
+  pg.querySelectorAll("[data-pg]").forEach((el) => { el.onclick = () => { ui.page = +el.dataset.pg; matrix(f); }; keyClick(el); });
+  pg.querySelectorAll("[data-p]").forEach((el) => { el.onclick = () => { ui.page = Math.max(0, Math.min(pages - 1, ui.page + +el.dataset.p)); matrix(f); }; keyClick(el); el.setAttribute("aria-label", t(+el.dataset.p < 0 ? "pagePrev" : "pageNext")); });
 
   const stc = { ok: "var(--ok)", warn: "var(--warn)", crit: "var(--crit)", grey: "var(--grey)" };
   let h = `<table class="mtx ${all ? "dense" : ""} ${heat ? "heat" : ""}"><tr><th class="rh"></th>${show.map((m) =>

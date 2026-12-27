@@ -8,6 +8,7 @@ export async function api(path, body) {
     const r = await window.pcwDemo.fetch(path, opts);   // web demo: Python in the browser
     const data = await r.json().catch(() => ({}));
     if (r.status === 403 && data.error === "viewer_read_only") window.dispatchEvent(new CustomEvent("pcw-readonly"));
+    if (r.status === 507) window.dispatchEvent(new CustomEvent("pcw-save-failed"));     // full disk or a locked file
     return { ok: r.ok, status: r.status, data };
   } catch (e) {
     return { ok: false, status: 0, data: { error: "net" } };

@@ -399,10 +399,11 @@ export function mountGrid(host, varsHost, def, opts) {
       return;
     }
     const mine = { v: 2, vars: { ...vars }, items }, onMain = !def.tab || def.tab === "main";
-    const body = { id: def.id, name: def.name, select: def.select, place: def.place, icon: def.icon, review: def.review,
+    const body = { id: def.id, rev: def.rev, name: def.name, select: def.select, place: def.place, icon: def.icon, review: def.review,
       layout: onMain ? mine : def.mainLayout,
       ...(def.tabs ? { tabs: packTabs(def.tabs.map((x) => (x.id === def.tab && !onMain ? { ...x, own: true, layout: mine } : x))) } : {}) };
     const r = await api("/api/dashboards/save", body);
+    if (r.status === 409) { toast(t("bErr_changed_elsewhere")); stopEdit(true); setDashboards(r.data); return; }
     if (!r.ok) { toast(t("bErr_" + r.data.error)); return; }
     const back = onMain ? r.data.dashboard.layout : (r.data.dashboard.tabs || []).find((x) => x.id === def.tab)?.layout || mine;
     items = copyItems(back.items);

@@ -2,7 +2,7 @@
 // the session log and the licence (status, days, PCs in the plan, the next online check).
 import { roomName, t } from "../i18n.js";
 import { api, onFleet, refreshStatus, startPolling, store } from "../store.js";
-import { actAs, esc, shell, updateBadges } from "../shell.js";
+import { actAs, esc, shell, toast, updateBadges } from "../shell.js";
 import { when } from "../when.js";
 import { licenceCheckHtml, loadLicenceCheck, wireLicenceCheck } from "../licencecheck.js";
 import { help } from "../help.js";
@@ -77,7 +77,7 @@ export async function accountView() {
     const lic = d.licence;
     const users = d.users.map((u) => `<tr><td><b>${esc(u.name)}</b>${u.builtin ? ` <span class="mini">${t("acBuiltin")}</span>` : ""}</td>
       <td><span class="role r-${u.role}">${t("acRole_" + u.role)}</span></td><td>${u.role === "admin" ? t("acAllRooms") : u.rooms.map((x) => esc(roomName(x))).join(", ")}</td>
-      <td class="r">${u.has_password ? `<span class="mini ac-haspw">${t("acUHasPw")}</span> ` : ""}${u.role !== "admin" && u.rooms.length ? `<button class="btn sm" data-as="${u.id}" title="${t("acViewAsT")}">${t("acViewAs")}</button> ` : ""}${u.builtin ? "" : `<button class="btn sm" data-edit="${u.id}">${t("acEditUser")}</button> <button class="btn sm" data-del="${u.id}" data-name="${esc(u.name)}">${t("acDelete")}</button>`}</td></tr>`).join("");
+      <td class="r">${u.has_password ? `<span class="mini ac-haspw">${t("acUHasPw")}</span> ` : ""}${u.twostep ? `<span class="mini ac-haspw">${t("acUHas2fa")}</span> <button class="btn sm" data-tsoff="${u.id}" data-name="${esc(u.name)}" title="${t("acU2faOffT")}">${t("acU2faOff")}</button> ` : ""}${u.role !== "admin" && u.rooms.length ? `<button class="btn sm" data-as="${u.id}" title="${t("acViewAsT")}">${t("acViewAs")}</button> ` : ""}${u.builtin ? "" : `<button class="btn sm" data-edit="${u.id}">${t("acEditUser")}</button> <button class="btn sm" data-del="${u.id}" data-name="${esc(u.name)}">${t("acDelete")}</button>`}</td></tr>`).join("");
     const cur = editing && editing !== "new" ? d.users.find((u) => u.id === editing) : null;
     const form = editing ? `<div class="ac-form" id="acForm"><div class="ac-f"><label for="acUName">${t("acName")}</label><input id="acUName" maxlength="32" value="${esc(cur?.name || "")}" autocomplete="off"></div>
       <div class="ac-f"><label for="acURole">${t("acRole")}</label><select id="acURole">${d.roles.map((x) => `<option value="${x}" ${(cur?.role || "viewer") === x ? "selected" : ""}>${t("acRole_" + x)}</option>`).join("")}</select></div>
@@ -188,6 +188,15 @@ export async function accountView() {
       if (x.ok) { d = x.data; q("acUPw1").value = q("acUPw2").value = ""; m.textContent = t("acUPwOk"); m.className = "cf-msg ok"; }
       else { m.textContent = t("acErr_" + x.data.error, { n: d.min_password }); m.className = "cf-msg bad"; }
     });
+    content.querySelectorAll("[data-tsoff]").forEach((b) => (b.onclick = () => {
+      const cell = b.parentElement;
+      cell.innerHTML = `<span class="mini">${t("acU2faOffAsk", { name: b.dataset.name })}</span> <button class="btn sm danger" data-yes>${t("acU2faOff")}</button> <button class="btn sm" data-no>${t("acCancel")}</button>`;
+      cell.querySelector("[data-no]").onclick = draw;
+      cell.querySelector("[data-yes]").onclick = async () => {
+        const x = await api("/api/account/user_2fa_off", { id: b.dataset.tsoff });
+        if (x.ok) { d = x.data; draw(); toast(t("acU2faOffDone", { name: b.dataset.name })); } else q("acDelErr").textContent = t("acErr_" + x.data.error);
+      };
+    }));
     content.querySelectorAll("[data-del]").forEach((b) => (b.onclick = () => {
       const cell = b.parentElement;
       cell.innerHTML = `<span class="mini">${t("acDelAsk", { name: b.dataset.name })}</span> <button class="btn sm danger" data-yes>${t("acDelete")}</button> <button class="btn sm" data-no>${t("acCancel")}</button>`;
