@@ -32,6 +32,12 @@ function setTyped(n) {
 }
 let typingIndex = 0;
 let isTyping = true;
+/* One pass, then the headline stays. With "reduce motion" on, no typing at all (WCAG 2.2.2). */
+const calmMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function stopCursor() {
+    const c = typingText && typingText.querySelector('.typing-cursor');
+    if (c) { c.style.animation = 'none'; c.style.visibility = 'hidden'; }
+}
 
 function typeText() {
     if (!typingText) return;
@@ -43,19 +49,14 @@ function typeText() {
             setTimeout(typeText, 80); // Typing speed
         } else {
             isTyping = false;
-            setTimeout(typeText, 3000); // Pause before restart
+            setTimeout(stopCursor, 3000); // the headline stays, the cursor goes
         }
-    } else {
-        // Reset and restart typing
-        typingIndex = 0;
-        isTyping = true;
-        setTyped(0);
-        setTimeout(typeText, 500);
     }
 }
 
 // Start typing animation when page loads
 window.addEventListener('load', () => {
+    if (calmMotion) { stopCursor(); return; }
     setTimeout(typeText, 1000); // Delay before starting
 });
 

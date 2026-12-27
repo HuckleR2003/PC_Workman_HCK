@@ -83,7 +83,7 @@
 }
 .tb-central:hover { border-color: rgba(96, 165, 250, .55); }
 .tb-pill {
-    font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .64rem; font-weight: 700;
+    font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .75rem; font-weight: 700;
     letter-spacing: 1.3px; text-transform: uppercase; padding: .2rem .5rem; border-radius: 999px;
     color: #0b1220; background: var(--tb-blue);
 }

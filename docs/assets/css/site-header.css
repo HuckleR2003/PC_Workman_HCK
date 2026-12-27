@@ -203,6 +203,7 @@ body { padding-top: var(--hdr-h); }
     overflow-x: auto; scrollbar-width: none;
 }
 .hdr__ctx > div::-webkit-scrollbar { display: none; }
+@media (max-width: 760px) { .hdr__ctx > div { -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); } }
 .hdr__ctx a { flex: 0 0 auto; padding: 5px 11px; border-radius: 7px; color: var(--dim); font-size: 12.8px; font-weight: 600; white-space: nowrap; transition: color .15s, background .15s; }
 .hdr__ctx a:hover { color: #fff; background: rgba(255, 255, 255, .07); }
 .hdr__ctx a[aria-current] { color: var(--ac); background: var(--ac-soft); }

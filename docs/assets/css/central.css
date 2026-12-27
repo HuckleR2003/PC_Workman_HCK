@@ -31,7 +31,7 @@
 @media (max-width: 760px) { .ct-flow { grid-template-columns: 1fr; } .ct-flow .arr { flex-direction: row; gap: .4rem; min-width: 0; } .ct-flow .arr i { transform: rotate(90deg); } }
 
 .ct-try { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; background: #121019; border: 1px solid #2f2748; border-radius: 12px; padding: .8rem 1rem; margin: 1.2rem 0 1.6rem; }
-.ct-try a.btn { display: inline-block; background: #e5484d; color: #fff; font-weight: 700; text-decoration: none; border-radius: 9px; padding: .5rem 1rem; font-size: .9rem; }
+.ct-try a.btn { display: inline-block; background: #cf3439; color: #fff; font-weight: 700; text-decoration: none; border-radius: 9px; padding: .5rem 1rem; font-size: .9rem; }
 .ct-try a.btn:hover { background: #f05a5f; }
 .ct-try span { font-size: .82rem; color: var(--text-secondary); }
 
@@ -71,7 +71,7 @@
 .ct-steps li::before { content: counter(s); position: absolute; left: 0; top: .1rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #2a2244; color: #fff; font-size: .78rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 .ct-design { background: #101010; border: 1px dashed #333; border-radius: 10px; padding: .7rem .9rem; font-size: .86rem; color: var(--text-secondary); margin: 1.4rem 0 1rem; }
 .ct-big { text-align: center; margin: 1.4rem 0 1.8rem; }
-.ct-big a.btn { display: inline-block; background: #e5484d; color: #fff; font-weight: 800; text-decoration: none; border-radius: 11px; padding: .8rem 1.5rem; font-size: 1.05rem; }
+.ct-big a.btn { display: inline-block; background: #cf3439; color: #fff; font-weight: 800; text-decoration: none; border-radius: 11px; padding: .8rem 1.5rem; font-size: 1.05rem; }
 .ct-big a.btn:hover { background: #f05a5f; }
 .ct-big small { display: block; margin-top: .55rem; font-size: .78rem; color: var(--text-dim); }
 
