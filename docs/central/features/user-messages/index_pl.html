@@ -95,7 +95,7 @@
     {
       "@type": "ListItem",
       "position": 4,
-      "name": "Wiadomości od ludzi przy komputerach",
+      "name": "Wiadomości z komputerów",
       "item": "https://pcworkman.dev/central/features/user-messages/index_pl"
     }
   ]
@@ -113,6 +113,14 @@
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "Nie. Komputer może wysłać najwyżej 5 wiadomości na godzinę; kolejne są odrzucane i liczone."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Czy muszę odpowiadać na to samo dziesięć razy?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Nie. Gdy kilka osób z jednej sali zgłosi to samo w ciągu 3 godzin, jedna odpowiedź może pójść do wszystkich."
       }
     }
   ]
@@ -152,13 +160,13 @@
         <div class="toc"><b>Na tej stronie</b><ol><li><a href="#what">Co robi</a></li><li><a href="#how">Jak to działa</a></li><li><a href="#technical">Szczegóły techniczne</a></li><li><a href="#security">Zabezpieczenia</a></li><li><a href="#limits">Ograniczenia, wprost</a></li><li><a href="#tests">Testy, które to sprawdzają</a></li><li><a href="#faq">Pytania</a></li></ol></div>
 
         <div class="ct-status"><span class="ct-badge ct-badge--simulated">Tylko symulacja</span><div><p><b>Tylko symulacja; bez ścieżki na prawdziwy sprzęt..</b><p>Zadziała naprawdę: Wersja PC Workman, która wysyła wiadomość do sparowanego Centrala..</p><p class="ct-status__all">Central jako całość: zbudowany i przetestowany na symulowanych flotach. Ścieżka dla prawdziwego sprzętu jest napisana i pokryta testami. Czeka na pierwsze testy na prawdziwych komputerach w pracowniach.</p></div><a href="/central/features/index_pl.html#status">Co znaczą statusy</a></div>
-<section class="ct-facts" id="key-facts" aria-labelledby="key-facts-h"><h2 id="key-facts-h">Najważniejsze fakty</h2><dl><div><dt>Status</dt><dd><span class="ct-badge ct-badge--simulated">Tylko symulacja</span></dd></div><div><dt>Testy, które to sprawdzają</dt><dd><a href="#tests">21</a> w 1 plikach testów</dd></div><div><dt>W demie</dt><dd><a href="#demo">tak, dokładnie ten widok</a></dd></div><div><dt>Kod</dt><dd><code>pcw_central/usermsg.py</code></dd></div></dl></section>
-<figure class="ct-ann"><div class="ct-ann__img"><img src="/assets/images/central/features/user-messages/01_overview_pl.webp" alt="Nauczyciel albo uczeń zgłasza problem z komputera w sali; administrator widzi go z odczytami komputera i odpowiada." width="1600" height="1000" fetchpriority="high"><span class="ct-pin" style="left:18.1%;top:32.3%" aria-hidden="true">1</span><span class="ct-pin" style="left:53.5%;top:25.4%" aria-hidden="true">2</span><span class="ct-pin" style="left:54.2%;top:65.5%" aria-hidden="true">3</span><span class="ct-pin" style="left:54.2%;top:56.6%" aria-hidden="true">4</span></div><figcaption>Nauczyciel albo uczeń zgłasza problem z komputera w sali; administrator widzi go z odczytami komputera i odpowiada. <a href="/central/demo/app/?lang=pl#/messages">Otwórz ten widok w demie</a></figcaption><ol class="ct-legend" aria-label="Numery na zrzucie"><li><b class="ct-pin">1</b><span>Wiadomości od użytkowników, od najnowszych, z salą i komputerem.</span></li><li><b class="ct-pin">2</b><span>Wybrana wiadomość z tym, co komputer pokazywał w tej chwili.</span></li><li><b class="ct-pin">3</b><span>Gotowe odpowiedzi, po jednym kliknięciu.</span></li><li><b class="ct-pin">4</b><span>Albo napisz własną odpowiedź.</span></li></ol></figure>
+<section class="ct-facts" id="key-facts" aria-labelledby="key-facts-h"><h2 id="key-facts-h">Najważniejsze fakty</h2><dl><div><dt>Status</dt><dd><span class="ct-badge ct-badge--simulated">Tylko symulacja</span></dd></div><div><dt>Testy, które to sprawdzają</dt><dd><a href="#tests">54</a> w 2 plikach testów</dd></div><div><dt>W demie</dt><dd><a href="#demo">tak, dokładnie ten widok</a></dd></div><div><dt>Kod</dt><dd><code>pcw_central/usermsg.py</code></dd></div></dl></section>
+<figure class="ct-ann"><div class="ct-ann__img"><img src="/assets/images/central/features/user-messages/01_overview_pl.webp" alt="Nauczyciel albo uczeń zgłasza problem z komputera w sali; administrator widzi go z odczytami komputera i odpowiada." width="1600" height="1000" fetchpriority="high"><span class="ct-pin" style="left:18.1%;top:32.3%" aria-hidden="true">1</span><span class="ct-pin" style="left:53.5%;top:25.4%" aria-hidden="true">2</span><span class="ct-pin" style="left:54.2%;top:66.9%" aria-hidden="true">3</span><span class="ct-pin" style="left:54.2%;top:58.0%" aria-hidden="true">4</span></div><figcaption>Nauczyciel albo uczeń zgłasza problem z komputera w sali; administrator widzi go z odczytami komputera i odpowiada. <a href="/central/demo/app/?lang=pl#/messages">Otwórz ten widok w demie</a></figcaption><ol class="ct-legend" aria-label="Numery na zrzucie"><li><b class="ct-pin">1</b><span>Wiadomości od użytkowników, od najnowszych, z salą i komputerem.</span></li><li><b class="ct-pin">2</b><span>Wybrana wiadomość z tym, co komputer pokazywał w tej chwili.</span></li><li><b class="ct-pin">3</b><span>Gotowe odpowiedzi, po jednym kliknięciu.</span></li><li><b class="ct-pin">4</b><span>Albo napisz własną odpowiedź.</span></li></ol></figure>
 <h2 id="what">Co robi</h2>
-<ul><li><b>Zgłoszenie z samego komputera</b>, z wpisaną salą i komputerem.</li><li><b>Stan komputera</b> z chwili wysłania.</li><li><b>Odpowiedź, widziane, w drodze, zamknięte:</b> osoba przy komputerze wie, co się dzieje.</li></ul>
+<ul><li><b>Zgłoszenie z samego komputera</b>, z wpisaną salą i komputerem.</li><li><b>Stan komputera</b> z chwili wysłania.</li><li><b>Odpowiedź, widziane, w drodze, zamknięte:</b> osoba przy komputerze wie, co się dzieje.</li><li><b>Jedna odpowiedź dla całej sali:</b> otwarte wiadomości tego samego rodzaju z jednej sali z ostatnich 3 godzin mogą dostać jedną wspólną odpowiedź.</li><li><b>Usterki stanowiska na planie sali:</b> zepsuta mysz, klawiatura, monitor albo słuchawki widać przy tym stanowisku, dopóki wiadomość nie zostanie zamknięta.</li></ul>
 <div id="demo"><div class="ct-try"><a class="btn" href="/central/demo/app/?lang=pl#/messages">Wypróbuj w demie</a><span>Otwiera demo dokładnie w tym widoku. Działa w Twojej przeglądarce na symulowanych komputerach: nic do instalowania, nic nie jest wysyłane. <a href="/central/demo/index_pl.html">O demie</a></span></div></div>
 <h2 id="how">Jak to działa</h2>
-<p><code>usermsg.py: UserMessages, QUICK, PER_PC_HOUR</code> trzyma wiadomości i limit, a strona to <code>web/js/views/messages.js</code>.</p>
+<p><code>usermsg.py: UserMessages, QUICK, PER_PC_HOUR</code> trzyma wiadomości i limit; <code>UserMessages.same_room</code> znajduje wiadomości, które obejmie jedna odpowiedź, a <code>SEAT</code> wymienia usterki pokazywane na planie sali. Strona to <code>web/js/views/messages.js</code>.</p>
 <h2 id="technical">Szczegóły techniczne</h2>
 <h3 id="step-by-step">Krok po kroku</h3>
 <ol class="ct-steps"><li>Ktoś przy komputerze w sali pisze, co jest nie tak.</li><li>Wiadomość trafia do Centrala z salą, komputerem i jego odczytami.</li><li>Administrator albo opiekun sali odpowiada, oznacza jako widziane i w drodze albo zamyka.</li></ol>
@@ -171,12 +179,12 @@
 <h2 id="limits">Ograniczenia, wprost</h2>
 <ul><li>Wysyłanie z komputera w sali wymaga wersji PC Workmana, która wysyła wiadomości do sparowanego Centrala; w demie wiadomości są przygotowane.</li></ul>
 <h2 id="tests">Testy, które to sprawdzają</h2>
-<p>Z zestawu testów PC Workman Central, uruchamianych na symulowanych flotach. <b>21 testów razem.</b></p>
-<div class="ft-table-wrap"><table class="ct-tests"><thead><tr><th>Plik testów</th><th>Co sprawdzają</th><th>Testy</th></tr></thead><tbody><tr><td><code>tests/test_closing_round.py</code></td><td><code>test_card_has_ports_rooms_and_what_goes_out</code>, <code>test_card_route_and_texts</code>, <code>test_on_my_way_then_reply</code>, <code>test_ready_replies_cover_every_template</code>, <code>test_one_pc_is_limited_per_hour</code>, <code>test_diff_only_real_differences</code></td><td>21</td></tr></tbody></table></div>
+<p>Z zestawu testów PC Workman Central, uruchamianych na symulowanych flotach. <b>54 testów razem.</b></p>
+<div class="ft-table-wrap"><table class="ct-tests"><thead><tr><th>Plik testów</th><th>Co sprawdzają</th><th>Testy</th></tr></thead><tbody><tr><td><code>tests/test_closing_round.py</code></td><td><code>test_card_has_ports_rooms_and_what_goes_out</code>, <code>test_card_route_and_texts</code>, <code>test_on_my_way_then_reply</code>, <code>test_ready_replies_cover_every_template</code>, <code>test_one_pc_is_limited_per_hour</code>, <code>test_diff_only_real_differences</code></td><td>21</td></tr><tr><td><code>tests/test_package_c.py</code></td><td><code>test_a_shared_old_model_is_named_with_its_share_of_the_fleet</code>, <code>test_a_trait_the_whole_fleet_has_explains_nothing</code>, <code>test_fewer_than_three_is_no_pattern</code>, <code>test_the_same_problem_on_many_pcs_is_a_link</code>, <code>test_server_answers_only_for_the_rooms_of_a_teacher</code>, <code>test_twins_are_the_same_model_in_the_same_room</code></td><td>33</td></tr></tbody></table></div>
 <p class="ct-cite" id="cite"><b>Jak cytować tę stronę:</b> Marcin Firmuga, &ldquo;Wiadomości z komputerów w sali do Centrala, z odczytami komputera&rdquo;, HCK Labs, <a href="https://pcworkman.dev/central/features/user-messages/index_pl">https://pcworkman.dev/central/features/user-messages/index_pl</a>, aktualizacja 2026-12-26.</p>
 
         <h2 id="faq">Pytania</h2>
-<div class="ft-faq"><details open><summary>Czy uczeń może zasypać listę?</summary><p>Nie. Komputer może wysłać najwyżej 5 wiadomości na godzinę; kolejne są odrzucane i liczone.</p></details></div>
+<div class="ft-faq"><details open><summary>Czy uczeń może zasypać listę?</summary><p>Nie. Komputer może wysłać najwyżej 5 wiadomości na godzinę; kolejne są odrzucane i liczone.</p></details><details><summary>Czy muszę odpowiadać na to samo dziesięć razy?</summary><p>Nie. Gdy kilka osób z jednej sali zgłosi to samo w ciągu 3 godzin, jedna odpowiedź może pójść do wszystkich.</p></details></div>
 
         <nav class="guide-related" aria-label="Czytaj dalej"><h2>Powiązane</h2><ul><li><a href="/central/features/index_pl.html">Wszystkie funkcje PC Workman Central</a></li><li><a href="/central/security/index_pl.html">Bezpieczeństwo Centrala</a></li></ul></nav>
 

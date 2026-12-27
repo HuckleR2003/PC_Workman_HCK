@@ -81,6 +81,24 @@
     "Hardware data only: no screens, keystrokes, websites, names of your files or user names",
     "Version 1 is view only: no remote actions",
     "Licence check once a month, one line, only with the admin's consent"
+  ],
+  "offers": [
+    {
+      "@type": "Offer",
+      "name": "Central FREE",
+      "description": "Do 10 urządzeń, instalowany samodzielnie przez szkołę albo biuro.",
+      "seller": {
+        "@id": "https://pcworkman.dev/hck-labs/#organization"
+      }
+    },
+    {
+      "@type": "Offer",
+      "name": "Licencja Central z instalacją",
+      "description": "Powyżej 10 urządzeń. Obejmuje wizytę na miejscu i instalację przez Marcina Firmugę, który buduje Centrala.",
+      "seller": {
+        "@id": "https://pcworkman.dev/hck-labs/#organization"
+      }
+    }
   ]
 }
     </script>
@@ -111,7 +129,7 @@
     "name": "PC Workman",
     "url": "https://pcworkman.dev/"
   },
-  "abstract": "PC Workman Central pokazuje zdrowie sprzętu każdego komputera w szkolnej pracowni albo biurze na jednym ekranie i mówi ludzkim językiem, który wymaga uwagi i dlaczego. Działa w Twojej sieci bez konta w chmurze, zbiera tylko dane sprzętu i nigdy ekranów, klawiszy, stron, nazw Twoich plików ani nazw użytkowników. Jedyne połączenie poza Twoją sieć to sprawdzenie licencji raz w miesiącu, jedna linia, i tylko za zgodą admina. Central jest dziś podglądem: interaktywne demo z 42 symulowanymi komputerami działa w Twojej przeglądarce, a pilotaż dla jednej pracowni szkolnej i jednego biura jest otwarty."
+  "abstract": "PC Workman Central pokazuje zdrowie sprzętu każdego komputera w szkolnej pracowni albo biurze na jednym ekranie i mówi ludzkim językiem, który wymaga uwagi i dlaczego. Działa w Twojej sieci bez konta w chmurze, zbiera tylko dane sprzętu i nigdy ekranów, klawiszy, stron, nazw Twoich plików ani nazw użytkowników. Jedyne połączenie poza Twoją sieć to sprawdzenie licencji raz w miesiącu, jedna linia, i tylko za zgodą admina. Central jest dziś podglądem: interaktywne demo z 42 symulowanymi komputerami działa w Twojej przeglądarce, a pilotaż dla jednej pracowni szkolnej i jednego biura jest otwarty. Wersja 1 będzie w dwóch edycjach: Central FREE do 10 urządzeń, który instalujesz sam, i płatna licencja z wizytą: Marcin Firmuga, który buduje Centrala, przyjeżdża na miejsce i go instaluje."
 }
     </script>
     <script type="application/ld+json">
@@ -185,7 +203,23 @@
       "name": "Ile będzie kosztować?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Cena nie jest jeszcze ustalona. Zapadnie po pilotażu. Miejsca w pilotażu są bezpłatne."
+        "text": "Do 10 urządzeń Central jest darmowy (Central FREE) i instalujesz go sam. Przy większej liczbie urządzeń jest płatna licencja z wizytą na miejscu: Marcin Firmuga, który buduje Centrala, przyjeżdża i go instaluje. Ceny nie są jeszcze opublikowane, a miejsca w pilotażu są bezpłatne."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Kto instaluje PC Workman Central?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Central FREE, do 10 urządzeń, instalujesz sam. Przy płatnej licencji na miejsce przyjeżdża ten, kto buduje Centrala, Marcin Firmuga, i go instaluje."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Co dzieje się z 11. urządzeniem w Central FREE?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Czeka w kolejce parowania ze spokojnym komunikatem o płatnej licencji. 10 już sparowanych komputerów działa dalej, a nic zebranego nie zostaje zablokowane."
       }
     },
     {
@@ -235,11 +269,11 @@
 <figure class="ft-shot"><img src="/assets/images/central/12_main_dashboard_pl.webp" alt="Przegląd PC Workman Central: plaster miodu 42 komputerów w kolorach zdrowia sprzętu, z tym, co wymaga uwagi dziś, i mapą placówek" width="1280" height="720" fetchpriority="high"><figcaption>Przegląd w podglądzie. Każdy sześciokąt to jeden komputer. Dane symulowane.</figcaption></figure>
 <div class="ct-big"><a class="btn" href="/central/demo/app/?lang=pl">Wypróbuj demo w przeglądarce</a><small>Szkoła z 42 symulowanymi komputerami. Nic do instalowania, nic nie jest wysyłane. <a href="/central/demo/index_pl.html">O demie</a></small></div>
 
-        <div class="ct-sum" id="summary"><b class="ct-sum__t">W skrócie</b><p>PC Workman Central pokazuje zdrowie sprzętu każdego komputera w szkolnej pracowni albo biurze na jednym ekranie i mówi ludzkim językiem, który wymaga uwagi i dlaczego. Działa w Twojej sieci bez konta w chmurze, zbiera tylko dane sprzętu i nigdy ekranów, klawiszy, stron, nazw Twoich plików ani nazw użytkowników. Jedyne połączenie poza Twoją sieć to sprawdzenie licencji raz w miesiącu, jedna linia, i tylko za zgodą admina. Central jest dziś podglądem: interaktywne demo z 42 symulowanymi komputerami działa w Twojej przeglądarce, a pilotaż dla jednej pracowni szkolnej i jednego biura jest otwarty.</p></div>
+        <div class="ct-sum" id="summary"><b class="ct-sum__t">W skrócie</b><p>PC Workman Central pokazuje zdrowie sprzętu każdego komputera w szkolnej pracowni albo biurze na jednym ekranie i mówi ludzkim językiem, który wymaga uwagi i dlaczego. Działa w Twojej sieci bez konta w chmurze, zbiera tylko dane sprzętu i nigdy ekranów, klawiszy, stron, nazw Twoich plików ani nazw użytkowników. Jedyne połączenie poza Twoją sieć to sprawdzenie licencji raz w miesiącu, jedna linia, i tylko za zgodą admina. Central jest dziś podglądem: interaktywne demo z 42 symulowanymi komputerami działa w Twojej przeglądarce, a pilotaż dla jednej pracowni szkolnej i jednego biura jest otwarty. Wersja 1 będzie w dwóch edycjach: Central FREE do 10 urządzeń, który instalujesz sam, i płatna licencja z wizytą: Marcin Firmuga, który buduje Centrala, przyjeżdża na miejsce i go instaluje.</p></div>
 
         <div class="ct-meta"><span><b>Aktualizacja</b> 2026-12-24</span><span><b>Dotyczy:</b> podgląd Centrala; projekt wersji 1</span><span><b>Oznaczenia:</b> <span class="ct-st demo">działa w demie</span> <span class="ct-st plan">planowane</span> <span class="ct-st never">nigdy</span></span></div>
 
-        <div class="toc"><b>Na tej stronie</b><ol><li><a href="#preview">Co podgląd potrafi dziś</a></li><li><a href="#security">Bezpieczeństwo w skrócie</a></li><li><a href="#history">Dwa lata PC Workmana za nim</a></li><li><a href="#design">Projekt wersji 1</a></li><li><a href="#who">Dla kogo</a></li><li><a href="#not">Czego nigdy nie zbiera</a></li><li><a href="#how">Jak to działa</a></li><li><a href="#plan">Plan krok po kroku</a></li><li><a href="#compare">Central, Veyon, NetSupport School, NinjaOne</a></li><li><a href="#faq">Pytania</a></li><li><a href="#pilot">Dołącz do pilotażu</a></li></ol></div>
+        <div class="toc"><b>Na tej stronie</b><ol><li><a href="#preview">Co podgląd potrafi dziś</a></li><li><a href="#security">Bezpieczeństwo w skrócie</a></li><li><a href="#history">Prawie dwa lata PC Workmana za nim</a></li><li><a href="#editions">Dwie edycje: FREE i z instalacją</a></li><li><a href="#design">Projekt wersji 1</a></li><li><a href="#who">Dla kogo</a></li><li><a href="#not">Czego nigdy nie zbiera</a></li><li><a href="#how">Jak to działa</a></li><li><a href="#plan">Plan krok po kroku</a></li><li><a href="#compare">Central, Veyon, NetSupport School, NinjaOne</a></li><li><a href="#faq">Pytania</a></li><li><a href="#pilot">Dołącz do pilotażu</a></li></ol></div>
 
         <h2 id="preview">Co podgląd potrafi dziś</h2>
 <p>Od 23 grudnia 2026 Central działa, na symulowanych komputerach. Dziewięć części wartych bliższego spojrzenia, każda z własną stroną i linkiem prosto do dema:</p>
@@ -251,10 +285,19 @@
 <div class="ct-sec"><a href="/central/security/licence-check/index_pl.html"><b>Jedyne połączenie na zewnątrz</b><span>Sprawdzenie licencji: raz w miesiącu, jedna linia, tylko za zgodą admina.</span></a><a href="/central/security/agent/index_pl.html"><b>PC Workman na 100 komputerach</b><span>Agent: bez okna, bez otwartego portu, wersja 1 tylko patrzy.</span></a><a href="/central/security/network/index_pl.html"><b>Sieć i zapora</b><span>Domyślnie 127.0.0.1, sieć lokalna dopiero po parowaniu, jedna reguła zapory.</span></a><a href="/central/security/data/index_pl.html"><b>Dane, RODO i IOD</b><span>Co jest przechowywane, jak długo, kto to widzi i pakiet dla inspektora ochrony danych.</span></a><a href="/central/security/report/index_pl.html"><b>Zgłoś podatność</b><span>Gdzie pisać, co dzieje się dalej i jak szybko.</span></a></div>
 <p><a href="/central/security/index_pl.html">Bezpieczeństwo Centrala: przegląd &rarr;</a></p>
 
-<h2 id="history">Dwa lata PC Workmana za nim</h2>
-<p>Central to owoc dwóch lat pracy nad <a href="/">PC Workmanem</a>, darmowym monitorem dla jednego komputera, pisanym publicznie od czerwca 2025. Jedno nie istniałoby bez drugiego: norma każdego komputera, historia, wyjaśnienia ludzkim językiem i raporty zaczęły się właśnie tam. Central został zapowiedziany 21 listopada 2026, jego zasady spisano następnego dnia, plan przyszedł 5 grudnia, a pierwszy działający Central ruszył 23 grudnia 2026.</p>
+<h2 id="history">Prawie dwa lata PC Workmana za nim</h2>
+<p>Central to owoc prawie dwóch lat pracy nad <a href="/">PC Workmanem</a>, darmowym monitorem dla jednego komputera, pisanym publicznie od czerwca 2025. Jedno nie istniałoby bez drugiego: norma każdego komputera, historia, wyjaśnienia ludzkim językiem i raporty zaczęły się właśnie tam. Central został zapowiedziany 21 listopada 2026, jego zasady spisano następnego dnia, plan przyszedł 5 grudnia, a pierwszy działający Central ruszył 23 grudnia 2026.</p>
 <p><a href="/central/history/index_pl.html">Pełna historia z datami &rarr;</a></p>
-<a class="ct-taught-cta" href="/central/what-pc-workman-taught-us/index_pl.html"><b>Czego nauczył nas PC Workman &rarr;</b><span>Osiem lekcji z datami z dwóch lat PC Workmana, policzonych, i zasada, którą Central stosuje z powodu każdej.</span></a>
+<a class="ct-taught-cta" href="/central/what-pc-workman-taught-us/index_pl.html"><b>Czego nauczył nas PC Workman &rarr;</b><span>Osiem lekcji z datami z prawie dwóch lat PC Workmana, policzonych, i zasada, którą Central stosuje z powodu każdej.</span></a>
+
+<h2 id="editions">Dwie edycje: FREE i z instalacją</h2>
+<p>Wersja 1 będzie w dwóch edycjach: Central FREE do 10 urządzeń, który instalujesz sam, i płatna licencja z wizytą: Marcin Firmuga, który buduje Centrala, przyjeżdża na miejsce i go instaluje.</p>
+<ul>
+<li><b>Central FREE:</b> do 10 urządzeń, na przykład jedna mała pracownia albo biuro. Instalujesz go sam, z przewodnikami konfiguracji wbudowanymi w Centrala.</li>
+<li><b>Płatna licencja:</b> dla większej liczby urządzeń. Przychodzi z wizytą Marcina: ustawia Centrala na komputerze admina, instaluje agentów i zostawia go działającego.</li>
+<li><b>Gdy plan jest pełny:</b> plik licencji podaje edycję i liczbę urządzeń. Następny komputer czeka w kolejce parowania ze spokojnym komunikatem, już sparowane działają dalej, a nic zebranego nie zostaje zablokowane: komputer poza planem zachowuje czytelną historię do chwili, w której z niego wypadł, z CSV.</li>
+</ul>
+<p>Ceny nie są jeszcze opublikowane. Obie edycje trzymają się tych samych zasad: tylko dane sprzętu, wszystko w Twojej sieci, wersja 1 tylko patrzy.</p>
 
 <h2 id="design">Projekt wersji 1</h2>
 <div class="ct-design">Sekcje poniżej to projekt spisany 21 i 22 listopada 2026, przed pierwszą linijką Centrala, z faktami uzupełnionymi od tamtej pory. Demo pokazuje, ile z niego już działa; <a href="/central/plan/index_pl.html">plan</a> ma skalę, licencję i decyzje.</div>
@@ -413,7 +456,7 @@
             <tr><td>Wyjaśnia ludzkim językiem</td><td class="y">Tak, hck_GPT</td><td class="n">Nie</td><td class="n">Nie</td><td class="n">Nie</td></tr>
             <tr><td>Podgląda ekrany</td><td class="y">Nigdy</td><td class="n">Tak</td><td class="n">Tak</td><td class="n">Zdalny pulpit</td></tr>
             <tr><td>Konto w chmurze</td><td class="y">Niepotrzebne</td><td class="y">Niepotrzebne</td><td class="p">Zależy od wersji</td><td class="n">Chmura</td></tr>
-            <tr><td>Cena</td><td class="p">Pilotaż za darmo, potem za pracownię</td><td class="y">Za darmo, otwarty kod</td><td class="p">Płatny</td><td class="p">Od około 1,50 USD za komputer miesięcznie</td></tr>
+            <tr><td>Cena</td><td class="p">Za darmo do 10 urządzeń; powyżej płatna licencja z instalacją na miejscu</td><td class="y">Za darmo, otwarty kod</td><td class="p">Płatny</td><td class="p">Od około 1,50 USD za komputer miesięcznie</td></tr>
         </tbody>
     </table>
 </div>
@@ -436,7 +479,7 @@
 </div>
 
         <h2 id="faq">Pytania</h2>
-<div class="ft-faq"><details open><summary>Czy podgląda, co robią uczniowie albo pracownicy?</summary><p>Nie. Tylko stan sprzętu: temperatury, obciążenie, dyski, sterowniki oraz programy jako nazwy ze średnim zużyciem. Nigdy ekrany, klawiatura, strony WWW, treść i nazwy Twoich plików ani nazwy użytkowników Windows. W trybie szkolnym programy są pokazane w grupach.</p></details><details><summary>Czy mogę wypróbować PC Workman Central już teraz?</summary><p>Tak, jako demo w przeglądarce: szkoła z 42 symulowanymi komputerami i każda strona podglądu. Nic do instalowania i nic nie jest wysyłane.</p></details><details><summary>Czy to jest zgodne z RODO w szkole?</summary><p>Jest do tego zaprojektowane: tylko dane o sprzęcie, w sieci szkoły, widoczny agent, role i dzienniki, okres przechowywania do wyboru i pakiet dla dyrektora i inspektora ochrony danych. Szkoła pozostaje administratorem i decyduje o podstawie prawnej.</p></details><details><summary>Czy potrzebny jest internet albo konto w chmurze?</summary><p>Nie do danych. Sieć lokalna albo Twoja zabezpieczona sieć; dane nie wychodzą z budynku. Tylko Central może sprawdzić licencję raz w miesiącu, jedną linią, i tylko jeśli admin się zgodzi.</p></details><details><summary>Czy może zdalnie restartować albo naprawiać komputery?</summary><p>W wersji 1 celowo nie. Pokazuje i wyjaśnia. Zdalne akcje mogą przyjść później, za uprawnieniami i z dziennikiem.</p></details><details><summary>Ile będzie kosztować?</summary><p>Cena nie jest jeszcze ustalona. Zapadnie po pilotażu. Miejsca w pilotażu są bezpłatne.</p></details><details><summary>Kiedy będzie dostępny?</summary><p>Podgląd i jego demo są już dostępne. Następne kroki to agent dla prawdziwych komputerów i pilotaż w jednej pracowni szkolnej albo jednym małym biurze.</p></details></div>
+<div class="ft-faq"><details open><summary>Czy podgląda, co robią uczniowie albo pracownicy?</summary><p>Nie. Tylko stan sprzętu: temperatury, obciążenie, dyski, sterowniki oraz programy jako nazwy ze średnim zużyciem. Nigdy ekrany, klawiatura, strony WWW, treść i nazwy Twoich plików ani nazwy użytkowników Windows. W trybie szkolnym programy są pokazane w grupach.</p></details><details><summary>Czy mogę wypróbować PC Workman Central już teraz?</summary><p>Tak, jako demo w przeglądarce: szkoła z 42 symulowanymi komputerami i każda strona podglądu. Nic do instalowania i nic nie jest wysyłane.</p></details><details><summary>Czy to jest zgodne z RODO w szkole?</summary><p>Jest do tego zaprojektowane: tylko dane o sprzęcie, w sieci szkoły, widoczny agent, role i dzienniki, okres przechowywania do wyboru i pakiet dla dyrektora i inspektora ochrony danych. Szkoła pozostaje administratorem i decyduje o podstawie prawnej.</p></details><details><summary>Czy potrzebny jest internet albo konto w chmurze?</summary><p>Nie do danych. Sieć lokalna albo Twoja zabezpieczona sieć; dane nie wychodzą z budynku. Tylko Central może sprawdzić licencję raz w miesiącu, jedną linią, i tylko jeśli admin się zgodzi.</p></details><details><summary>Czy może zdalnie restartować albo naprawiać komputery?</summary><p>W wersji 1 celowo nie. Pokazuje i wyjaśnia. Zdalne akcje mogą przyjść później, za uprawnieniami i z dziennikiem.</p></details><details><summary>Ile będzie kosztować?</summary><p>Do 10 urządzeń Central jest darmowy (Central FREE) i instalujesz go sam. Przy większej liczbie urządzeń jest płatna licencja z wizytą na miejscu: Marcin Firmuga, który buduje Centrala, przyjeżdża i go instaluje. Ceny nie są jeszcze opublikowane, a miejsca w pilotażu są bezpłatne.</p></details><details><summary>Kto instaluje PC Workman Central?</summary><p>Central FREE, do 10 urządzeń, instalujesz sam. Przy płatnej licencji na miejsce przyjeżdża ten, kto buduje Centrala, Marcin Firmuga, i go instaluje.</p></details><details><summary>Co dzieje się z 11. urządzeniem w Central FREE?</summary><p>Czeka w kolejce parowania ze spokojnym komunikatem o płatnej licencji. 10 już sparowanych komputerów działa dalej, a nic zebranego nie zostaje zablokowane.</p></details><details><summary>Kiedy będzie dostępny?</summary><p>Podgląd i jego demo są już dostępne. Następne kroki to agent dla prawdziwych komputerów i pilotaż w jednej pracowni szkolnej albo jednym małym biurze.</p></details></div>
 
         <nav class="guide-related" aria-label="Czytaj dalej"><h2>Powiązane</h2><ul><li><a href="/central/demo/index_pl.html">Wypróbuj demo w przeglądarce</a></li><li><a href="/central/security/index_pl.html">Bezpieczeństwo Centrala</a></li><li><a href="/central/history/index_pl.html">Skąd się wziął Central</a></li><li><a href="/central/plan/index_pl.html">Plan: skala, licencja, decyzje</a></li><li><a href="/features/deepmonitor/index_pl.html">DeepMonitor: norma jednego komputera dla każdego obciążenia</a></li><li><a href="/guides/monitor-school-office-pcs-without-spying/index_pl.html">Monitoring komputerów w szkole i biurze bez szpiegowania</a></li></ul></nav>
 

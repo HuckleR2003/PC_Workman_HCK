@@ -81,6 +81,24 @@
     "Hardware data only: no screens, keystrokes, websites, names of your files or user names",
     "Version 1 is view only: no remote actions",
     "Licence check once a month, one line, only with the admin's consent"
+  ],
+  "offers": [
+    {
+      "@type": "Offer",
+      "name": "Central FREE",
+      "description": "Up to 10 devices, installed by the school or office itself.",
+      "seller": {
+        "@id": "https://pcworkman.dev/hck-labs/#organization"
+      }
+    },
+    {
+      "@type": "Offer",
+      "name": "Central licence with installation",
+      "description": "For more than 10 devices. Includes an on-site visit and installation by Marcin Firmuga, who builds Central.",
+      "seller": {
+        "@id": "https://pcworkman.dev/hck-labs/#organization"
+      }
+    }
   ]
 }
     </script>
@@ -111,7 +129,7 @@
     "name": "PC Workman",
     "url": "https://pcworkman.dev/"
   },
-  "abstract": "PC Workman Central shows the hardware health of every PC in a school computer lab or an office on one screen and says in plain words which one needs attention and why. It works inside your own network without a cloud account, collects hardware data only and never screens, keystrokes, websites, names of your files or user names. The only connection outside your network is a licence check once a month, one line, and only with the admin's consent. Central is a preview today: an interactive demo with 42 simulated PCs runs in your browser, and a pilot for one school lab and one office is open."
+  "abstract": "PC Workman Central shows the hardware health of every PC in a school computer lab or an office on one screen and says in plain words which one needs attention and why. It works inside your own network without a cloud account, collects hardware data only and never screens, keystrokes, websites, names of your files or user names. The only connection outside your network is a licence check once a month, one line, and only with the admin's consent. Central is a preview today: an interactive demo with 42 simulated PCs runs in your browser, and a pilot for one school lab and one office is open. Version 1 comes in two editions: Central FREE for up to 10 devices, which you install yourself, and a paid licence that comes with a visit: Marcin Firmuga, who builds Central, comes on site and installs it."
 }
     </script>
     <script type="application/ld+json">
@@ -185,7 +203,23 @@
       "name": "How much will it cost?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The price is not set yet. It will be decided after the pilot. Pilot places are free."
+        "text": "Up to 10 devices Central is free (Central FREE), and you install it yourself. For more devices there is a paid licence that comes with an on-site visit: Marcin Firmuga, who builds Central, comes and installs it. Prices are not published yet, and pilot places are free."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Who installs PC Workman Central?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Central FREE, up to 10 devices, you install yourself. With the paid licence the person who builds Central, Marcin Firmuga, comes on site and installs it."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What happens with the 11th device on Central FREE?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It waits in the pairing queue with a calm message about the paid licence. The 10 PCs already paired keep working, and nothing collected is locked."
       }
     },
     {
@@ -235,11 +269,11 @@
 <figure class="ft-shot"><img src="/assets/images/central/03_main_dashboard_en.webp" alt="The Main Dashboard of PC Workman Central: a honeycomb of 42 PCs coloured by hardware health, with what needs attention today and a map of sites" width="1280" height="720" fetchpriority="high"><figcaption>The Main Dashboard of the preview. Every hexagon is one PC. Simulated data.</figcaption></figure>
 <div class="ct-big"><a class="btn" href="/central/demo/app/?lang=en">Try the demo in your browser</a><small>A school with 42 simulated PCs. Nothing to install, nothing sent. <a href="/central/demo/">About the demo</a></small></div>
 
-        <div class="ct-sum" id="summary"><b class="ct-sum__t">In short</b><p>PC Workman Central shows the hardware health of every PC in a school computer lab or an office on one screen and says in plain words which one needs attention and why. It works inside your own network without a cloud account, collects hardware data only and never screens, keystrokes, websites, names of your files or user names. The only connection outside your network is a licence check once a month, one line, and only with the admin's consent. Central is a preview today: an interactive demo with 42 simulated PCs runs in your browser, and a pilot for one school lab and one office is open.</p></div>
+        <div class="ct-sum" id="summary"><b class="ct-sum__t">In short</b><p>PC Workman Central shows the hardware health of every PC in a school computer lab or an office on one screen and says in plain words which one needs attention and why. It works inside your own network without a cloud account, collects hardware data only and never screens, keystrokes, websites, names of your files or user names. The only connection outside your network is a licence check once a month, one line, and only with the admin's consent. Central is a preview today: an interactive demo with 42 simulated PCs runs in your browser, and a pilot for one school lab and one office is open. Version 1 comes in two editions: Central FREE for up to 10 devices, which you install yourself, and a paid licence that comes with a visit: Marcin Firmuga, who builds Central, comes on site and installs it.</p></div>
 
         <div class="ct-meta"><span><b>Updated</b> 2026-12-24</span><span><b>Applies to:</b> the Central preview; the design for version 1</span><span><b>Labels:</b> <span class="ct-st demo">works in the demo</span> <span class="ct-st plan">planned</span> <span class="ct-st never">never</span></span></div>
 
-        <div class="toc"><b>On this page</b><ol><li><a href="#preview">What the preview does today</a></li><li><a href="#security">Security in short</a></li><li><a href="#history">Two years of PC Workman behind it</a></li><li><a href="#design">The design for version 1</a></li><li><a href="#who">Who it is for</a></li><li><a href="#not">What it never collects</a></li><li><a href="#how">How it works</a></li><li><a href="#plan">The plan, step by step</a></li><li><a href="#compare">Central, Veyon, NetSupport School, NinjaOne</a></li><li><a href="#faq">Questions</a></li><li><a href="#pilot">Join the pilot</a></li></ol></div>
+        <div class="toc"><b>On this page</b><ol><li><a href="#preview">What the preview does today</a></li><li><a href="#security">Security in short</a></li><li><a href="#history">Almost two years of PC Workman behind it</a></li><li><a href="#editions">Two editions: FREE and with installation</a></li><li><a href="#design">The design for version 1</a></li><li><a href="#who">Who it is for</a></li><li><a href="#not">What it never collects</a></li><li><a href="#how">How it works</a></li><li><a href="#plan">The plan, step by step</a></li><li><a href="#compare">Central, Veyon, NetSupport School, NinjaOne</a></li><li><a href="#faq">Questions</a></li><li><a href="#pilot">Join the pilot</a></li></ol></div>
 
         <h2 id="preview">What the preview does today</h2>
 <p>Since 23 December 2026 Central runs, on simulated PCs. Nine parts worth a closer look, each with its own page and a link straight into the demo:</p>
@@ -251,10 +285,19 @@
 <div class="ct-sec"><a href="/central/security/licence-check/"><b>The one outside connection</b><span>The licence check: once a month, one line, only with the admin's consent.</span></a><a href="/central/security/agent/"><b>PC Workman on 100 PCs</b><span>The agent: no window, no open port, version 1 only looks.</span></a><a href="/central/security/network/"><b>Network and firewall</b><span>127.0.0.1 by default, the LAN only after pairing, one firewall rule.</span></a><a href="/central/security/data/"><b>Data, GDPR and the DPO</b><span>What is kept, for how long, who sees it, and the pack for the data protection officer.</span></a><a href="/central/security/report/"><b>Report a vulnerability</b><span>Where to write, what happens next, and how fast.</span></a></div>
 <p><a href="/central/security/">Central security: the overview &rarr;</a></p>
 
-<h2 id="history">Two years of PC Workman behind it</h2>
-<p>Central is the fruit of two years of work on <a href="/index_en.html">PC Workman</a>, the free monitor for one PC, written in public since June 2025. One would not exist without the other: each PC's normal, the history, the plain-word explanations and the reports all started there. Central was announced on 21 November 2026, its rules were written the next day, the plan followed on 5 December, and the first working Central ran on 23 December 2026.</p>
+<h2 id="history">Almost two years of PC Workman behind it</h2>
+<p>Central is the fruit of almost two years of work on <a href="/index_en.html">PC Workman</a>, the free monitor for one PC, written in public since June 2025. One would not exist without the other: each PC's normal, the history, the plain-word explanations and the reports all started there. Central was announced on 21 November 2026, its rules were written the next day, the plan followed on 5 December, and the first working Central ran on 23 December 2026.</p>
 <p><a href="/central/history/">The full history, with dates &rarr;</a></p>
-<a class="ct-taught-cta" href="/central/what-pc-workman-taught-us/"><b>What PC Workman taught us &rarr;</b><span>Eight dated lessons from two years of PC Workman, counted, and the rule Central follows because of each.</span></a>
+<a class="ct-taught-cta" href="/central/what-pc-workman-taught-us/"><b>What PC Workman taught us &rarr;</b><span>Eight dated lessons from almost two years of PC Workman, counted, and the rule Central follows because of each.</span></a>
+
+<h2 id="editions">Two editions: FREE and with installation</h2>
+<p>Version 1 comes in two editions: Central FREE for up to 10 devices, which you install yourself, and a paid licence that comes with a visit: Marcin Firmuga, who builds Central, comes on site and installs it.</p>
+<ul>
+<li><b>Central FREE:</b> up to 10 devices, for example one small lab or an office. You install it yourself, with the setup guides inside Central.</li>
+<li><b>Paid licence:</b> for more devices. It comes with Marcin's visit: he sets Central up on your admin PC, installs the agents and leaves it working.</li>
+<li><b>When the plan is full:</b> the licence file names the edition and the number of devices. The next PC waits in the pairing queue with a calm message, PCs already paired keep working, and nothing collected is locked: a PC outside the plan keeps its history readable up to the moment it left, with CSV.</li>
+</ul>
+<p>Prices are not published yet. Both editions follow the same rules: hardware data only, everything in your network, version 1 only looks.</p>
 
 <h2 id="design">The design for version 1</h2>
 <div class="ct-design">The sections below are the design written on 21 and 22 November 2026, before the first line of Central, with the facts updated since. The demo shows how much of it already works; the <a href="/central/plan/">plan</a> has the scale, the licence and the decisions.</div>
@@ -413,7 +456,7 @@
             <tr><td>Explains in plain words</td><td class="y">Yes, hck_GPT</td><td class="n">No</td><td class="n">No</td><td class="n">No</td></tr>
             <tr><td>Watches screens</td><td class="y">Never</td><td class="n">Yes</td><td class="n">Yes</td><td class="n">Remote desktop</td></tr>
             <tr><td>Cloud account</td><td class="y">Not needed</td><td class="y">Not needed</td><td class="p">Depends on edition</td><td class="n">Cloud</td></tr>
-            <tr><td>Price</td><td class="p">Pilot free, then per lab</td><td class="y">Free, open source</td><td class="p">Paid</td><td class="p">From about 1.50 USD per PC per month</td></tr>
+            <tr><td>Price</td><td class="p">Free up to 10 devices; above that a paid licence with on-site installation</td><td class="y">Free, open source</td><td class="p">Paid</td><td class="p">From about 1.50 USD per PC per month</td></tr>
         </tbody>
     </table>
 </div>
@@ -436,7 +479,7 @@
 </div>
 
         <h2 id="faq">Questions</h2>
-<div class="ft-faq"><details open><summary>Does it watch what pupils or employees do?</summary><p>No. Hardware state only: temperatures, load, drives, drivers, and programs as names with average use. Never screens, keystrokes, websites, file contents or names, or Windows user names. In school mode programs are shown as groups.</p></details><details><summary>Can I try PC Workman Central now?</summary><p>Yes, as a demo in your browser: a school with 42 simulated PCs and every page of the preview. Nothing to install and nothing is sent anywhere.</p></details><details><summary>Is it compatible with GDPR in a school?</summary><p>It is built for it: hardware data only, on the school's own network, a visible agent, roles and logs, a retention period you choose, and a pack for the head and the data protection officer. The school stays the controller and decides on the legal basis.</p></details><details><summary>Does it need the internet or a cloud account?</summary><p>Not for the data. Local network or your own secured network; the data does not leave the building. Central alone may check its licence once a month, one line, and only if the admin allows it.</p></details><details><summary>Can it restart or fix PCs remotely?</summary><p>Not in version 1, on purpose. It shows and explains. Remote actions may come later, behind permissions and with a log.</p></details><details><summary>How much will it cost?</summary><p>The price is not set yet. It will be decided after the pilot. Pilot places are free.</p></details><details><summary>When will it be available?</summary><p>The preview and its demo are here now. The next steps are the agent for real PCs and a pilot in one school lab or one small office.</p></details></div>
+<div class="ft-faq"><details open><summary>Does it watch what pupils or employees do?</summary><p>No. Hardware state only: temperatures, load, drives, drivers, and programs as names with average use. Never screens, keystrokes, websites, file contents or names, or Windows user names. In school mode programs are shown as groups.</p></details><details><summary>Can I try PC Workman Central now?</summary><p>Yes, as a demo in your browser: a school with 42 simulated PCs and every page of the preview. Nothing to install and nothing is sent anywhere.</p></details><details><summary>Is it compatible with GDPR in a school?</summary><p>It is built for it: hardware data only, on the school's own network, a visible agent, roles and logs, a retention period you choose, and a pack for the head and the data protection officer. The school stays the controller and decides on the legal basis.</p></details><details><summary>Does it need the internet or a cloud account?</summary><p>Not for the data. Local network or your own secured network; the data does not leave the building. Central alone may check its licence once a month, one line, and only if the admin allows it.</p></details><details><summary>Can it restart or fix PCs remotely?</summary><p>Not in version 1, on purpose. It shows and explains. Remote actions may come later, behind permissions and with a log.</p></details><details><summary>How much will it cost?</summary><p>Up to 10 devices Central is free (Central FREE), and you install it yourself. For more devices there is a paid licence that comes with an on-site visit: Marcin Firmuga, who builds Central, comes and installs it. Prices are not published yet, and pilot places are free.</p></details><details><summary>Who installs PC Workman Central?</summary><p>Central FREE, up to 10 devices, you install yourself. With the paid licence the person who builds Central, Marcin Firmuga, comes on site and installs it.</p></details><details><summary>What happens with the 11th device on Central FREE?</summary><p>It waits in the pairing queue with a calm message about the paid licence. The 10 PCs already paired keep working, and nothing collected is locked.</p></details><details><summary>When will it be available?</summary><p>The preview and its demo are here now. The next steps are the agent for real PCs and a pilot in one school lab or one small office.</p></details></div>
 
         <nav class="guide-related" aria-label="Keep reading"><h2>Related</h2><ul><li><a href="/central/demo/">Try the demo in your browser</a></li><li><a href="/central/security/">Central security</a></li><li><a href="/central/history/">Where Central comes from</a></li><li><a href="/central/plan/">The plan: scale, licence, decisions</a></li><li><a href="/features/deepmonitor/">DeepMonitor: the normal of one PC, learned per workload</a></li><li><a href="/guides/monitor-school-office-pcs-without-spying/">Monitoring school and office PCs without spying</a></li></ul></nav>
 
