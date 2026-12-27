@@ -83,7 +83,7 @@ PAGE = {
 <h2 id="next">What comes next</h2>
 <ul>
 <li>The agent: PC Workman without a window on each PC, reporting only to Central (<a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/109" target="_blank" rel="noopener">issue #109</a>).</li>
-<li>A pilot in one school lab and one small office, at stage 1, ten PCs (<a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/108" target="_blank" rel="noopener">issue #108</a>).</li>
+<li>A pilot in one school lab and one small office, at stage 1, ten PCs (<a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/108" target="_blank" rel="noopener">issue #108</a>). For the pilot, Marcin installs and configures Central on site, and schools or companies with more than 20 PCs are welcome to write.</li>
 <li>The price, set only after the pilot.</li>
 </ul>
 <p>Until then: <a href="{u("demo", "en")}">try the demo</a>, read <a href="{u("security", "en")}">how Central handles security</a>, or <a href="/central/#pilot">ask about the pilot</a>.</p>
@@ -91,7 +91,7 @@ PAGE = {
         "faq": [
             ("When did work on PC Workman Central start?", "Central was announced on 21 November 2026 and its rules were written on 22 November 2026. It builds on PC Workman, written in public since June 2025."),
             ("Is PC Workman Central a separate program from PC Workman?", "Yes. Central runs on the admin's PC and shows a whole fleet; on each PC it will use PC Workman without a window as its agent. PC Workman for one PC stays a separate free program."),
-            ("Is PC Workman still free?", "Yes. PC Workman for one PC is free and open source under GPL-3.0. Central is a separate product with its own licence: Central FREE covers up to 10 devices and you install it yourself; the paid licence comes with an on-site visit and installation by Marcin Firmuga, who builds Central."),
+            ("Is PC Workman still free?", "Yes. PC Workman for one PC is free and open source under GPL-3.0. Central is a separate product with its own licence: Central FREE covers up to 10 devices and you install it yourself; the paid licence comes with an on-site visit, installation and configuration by Marcin Firmuga, who builds Central."),
         ],
         "related": [(u("", "en"), "PC Workman Central: overview"), ("/central/plan/", "The plan: scale, licence, decisions"),
                     ("/what-is-pc-workman/", "What is PC Workman")],
@@ -134,7 +134,7 @@ PAGE = {
 <h2 id="next">Co dalej</h2>
 <ul>
 <li>Agent: PC Workman bez okna na każdym komputerze, raportujący tylko do Centrala (<a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/109" target="_blank" rel="noopener">zgłoszenie #109</a>).</li>
-<li>Pilotaż w jednej pracowni szkolnej i jednym małym biurze, na etapie 1, dziesięć komputerów (<a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/108" target="_blank" rel="noopener">zgłoszenie #108</a>).</li>
+<li>Pilotaż w jednej pracowni szkolnej i jednym małym biurze, na etapie 1, dziesięć komputerów (<a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues/108" target="_blank" rel="noopener">zgłoszenie #108</a>). Na pilotaż Marcin sam instaluje i konfiguruje Centrala na miejscu, a szkoły i firmy z ponad 20 komputerami mogą śmiało napisać.</li>
 <li>Cena, ustalona dopiero po pilotażu.</li>
 </ul>
 <p>Do tego czasu: <a href="{u("demo", "pl")}">wypróbuj demo</a>, przeczytaj, <a href="{u("security", "pl")}">jak Central dba o bezpieczeństwo</a>, albo <a href="/central/index_pl.html#pilot">zapytaj o pilotaż</a>.</p>
@@ -142,7 +142,7 @@ PAGE = {
         "faq": [
             ("Kiedy zaczęła się praca nad PC Workman Central?", "Central został zapowiedziany 21 listopada 2026, a jego zasady spisano 22 listopada 2026. Opiera się na PC Workmanie, pisanym publicznie od czerwca 2025."),
             ("Czy PC Workman Central to osobny program?", "Tak. Central działa na komputerze admina i pokazuje całą flotę; na każdym komputerze będzie używał PC Workmana bez okna jako agenta. PC Workman dla jednego komputera zostaje osobnym darmowym programem."),
-            ("Czy PC Workman jest nadal darmowy?", "Tak. PC Workman dla jednego komputera jest darmowy i otwarty na licencji GPL-3.0. Central to osobny produkt z własną licencją: Central FREE obejmuje do 10 urządzeń i instalujesz go sam; płatna licencja przychodzi z wizytą na miejscu i instalacją przez Marcina Firmugę, który buduje Centrala."),
+            ("Czy PC Workman jest nadal darmowy?", "Tak. PC Workman dla jednego komputera jest darmowy i otwarty na licencji GPL-3.0. Central to osobny produkt z własną licencją: Central FREE obejmuje do 10 urządzeń i instalujesz go sam; płatna licencja przychodzi z wizytą na miejscu, instalacją i konfiguracją przez Marcina Firmugę, który buduje Centrala."),
         ],
         "related": [(u("", "pl"), "PC Workman Central: przegląd"), ("/central/plan/index_pl.html", "Plan: skala, licencja, decyzje"),
                     ("/what-is-pc-workman/index_pl.html", "Czym jest PC Workman")],

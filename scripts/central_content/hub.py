@@ -61,8 +61,8 @@ def software(lang: str) -> dict:
              "description": "Up to 10 devices, installed by the school or office itself." if en else "Do 10 urządzeń, instalowany samodzielnie przez szkołę albo biuro.",
              "seller": {"@id": SITE + "/hck-labs/#organization"}},
             {"@type": "Offer", "name": "Central licence with installation" if en else "Licencja Central z instalacją",
-             "description": ("For more than 10 devices. Includes an on-site visit and installation by Marcin Firmuga, who builds Central." if en else
-                             "Powyżej 10 urządzeń. Obejmuje wizytę na miejscu i instalację przez Marcina Firmugę, który buduje Centrala."),
+             "description": ("For more than 10 devices. Includes an on-site visit, installation and configuration by Marcin Firmuga, who builds Central." if en else
+                             "Powyżej 10 urządzeń. Obejmuje wizytę na miejscu, instalację i konfigurację przez Marcina Firmugę, który buduje Centrala."),
              "seller": {"@id": SITE + "/hck-labs/#organization"}},
         ],
     }
@@ -106,7 +106,7 @@ PAGE = {
                     "It works inside your own network without a cloud account, collects hardware data only and never screens, keystrokes, websites, names of your files or user names. "
                     "The only connection outside your network is a licence check once a month, one line, and only with the admin's consent. "
                     "Central is a preview today: an interactive demo with 42 simulated PCs runs in your browser, and a pilot for one school lab and one office is open. "
-                    "Version 1 comes in two editions: Central FREE for up to 10 devices, which you install yourself, and a paid licence that comes with a visit: Marcin Firmuga, who builds Central, comes on site and installs it."),
+                    "Version 1 comes in two editions: Central FREE for up to 10 devices, which you install yourself, and a paid licence that comes with a visit: Marcin Firmuga, who builds Central, comes on site, installs and configures it."),
         "toc": [("preview", "What the preview does today"), ("security", "Security in short"), ("history", "Almost two years of PC Workman behind it"),
                 ("editions", "Two editions: FREE and with installation"), ("design", "The design for version 1"), ("who", "Who it is for"), ("not", "What it never collects"), ("how", "How it works"),
                 ("plan", "The plan, step by step"), ("compare", "Central, Veyon, NetSupport School, NinjaOne"), ("faq", "Questions"), ("pilot", "Join the pilot")],
@@ -133,10 +133,10 @@ PAGE = {
 {taught_cta("en")}
 
 <h2 id="editions">Two editions: FREE and with installation</h2>
-<p>Version 1 comes in two editions: Central FREE for up to 10 devices, which you install yourself, and a paid licence that comes with a visit: Marcin Firmuga, who builds Central, comes on site and installs it.</p>
+<p>Version 1 comes in two editions: Central FREE for up to 10 devices, which you install yourself, and a paid licence that comes with a visit: Marcin Firmuga, who builds Central, comes on site, installs and configures it.</p>
 <ul>
 <li><b>Central FREE:</b> up to 10 devices, for example one small lab or an office. You install it yourself, with the setup guides inside Central.</li>
-<li><b>Paid licence:</b> for more devices. It comes with Marcin's visit: he sets Central up on your admin PC, installs the agents and leaves it working.</li>
+<li><b>Paid licence:</b> for more devices. It comes with Marcin's visit: he installs Central on your admin PC, configures it, installs the agents and leaves it working.</li>
 <li><b>When the plan is full:</b> the licence file names the edition and the number of devices. The next PC waits in the pairing queue with a calm message, PCs already paired keep working, and nothing collected is locked: a PC outside the plan keeps its history readable up to the moment it left, with CSV.</li>
 </ul>
 <p>Prices are not published yet. Both editions follow the same rules: hardware data only, everything in your network, version 1 only looks.</p>
@@ -151,10 +151,10 @@ PAGE = {
             ("Is it compatible with GDPR in a school?", "It is built for it: hardware data only, on the school's own network, a visible agent, roles and logs, a retention period you choose, and a pack for the head and the data protection officer. The school stays the controller and decides on the legal basis."),
             ("Does it need the internet or a cloud account?", "Not for the data. Local network or your own secured network; the data does not leave the building. Central alone may check its licence once a month, one line, and only if the admin allows it."),
             ("Can it restart or fix PCs remotely?", "Not in version 1, on purpose. It shows and explains. Remote actions may come later, behind permissions and with a log."),
-            ("How much will it cost?", "Up to 10 devices Central is free (Central FREE), and you install it yourself. For more devices there is a paid licence that comes with an on-site visit: Marcin Firmuga, who builds Central, comes and installs it. Prices are not published yet, and pilot places are free."),
-            ("Who installs PC Workman Central?", "Central FREE, up to 10 devices, you install yourself. With the paid licence the person who builds Central, Marcin Firmuga, comes on site and installs it."),
+            ("How much will it cost?", "Up to 10 devices Central is free (Central FREE), and you install it yourself. For more devices there is a paid licence that comes with an on-site visit: Marcin Firmuga, who builds Central, comes, installs and configures it. Prices are not published yet, and pilot places are free."),
+            ("Who installs PC Workman Central?", "Central FREE, up to 10 devices, you install yourself. With the paid licence the person who builds Central, Marcin Firmuga, comes on site, installs and configures it. The visit is by arrangement."),
             ("What happens with the 11th device on Central FREE?", "It waits in the pairing queue with a calm message about the paid licence. The 10 PCs already paired keep working, and nothing collected is locked."),
-            ("When will it be available?", "The preview and its demo are here now. The next steps are the agent for real PCs and a pilot in one school lab or one small office."),
+            ("When will it be available?", "The preview and its demo are here now. The next steps are the agent for real PCs and a pilot in one school lab or one small office. For the pilot, Marcin installs and configures Central on site, and schools or companies with more than 20 PCs are welcome to write."),
         ],
         "related": [(u("demo", "en"), "Try the demo in your browser"), (u("security", "en"), "Central security"), (u("history", "en"), "Where Central comes from"),
                     ("/central/plan/", "The plan: scale, licence, decisions"), ("/features/deepmonitor/", "DeepMonitor: the normal of one PC, learned per workload"),
@@ -172,7 +172,7 @@ PAGE = {
                     "Działa w Twojej sieci bez konta w chmurze, zbiera tylko dane sprzętu i nigdy ekranów, klawiszy, stron, nazw Twoich plików ani nazw użytkowników. "
                     "Jedyne połączenie poza Twoją sieć to sprawdzenie licencji raz w miesiącu, jedna linia, i tylko za zgodą admina. "
                     "Central jest dziś podglądem: interaktywne demo z 42 symulowanymi komputerami działa w Twojej przeglądarce, a pilotaż dla jednej pracowni szkolnej i jednego biura jest otwarty. "
-                    "Wersja 1 będzie w dwóch edycjach: Central FREE do 10 urządzeń, który instalujesz sam, i płatna licencja z wizytą: Marcin Firmuga, który buduje Centrala, przyjeżdża na miejsce i go instaluje."),
+                    "Wersja 1 będzie w dwóch edycjach: Central FREE do 10 urządzeń, który instalujesz sam, i płatna licencja z wizytą: Marcin Firmuga, który buduje Centrala, przyjeżdża na miejsce, instaluje go i konfiguruje."),
         "toc": [("preview", "Co podgląd potrafi dziś"), ("security", "Bezpieczeństwo w skrócie"), ("history", "Prawie dwa lata PC Workmana za nim"),
                 ("editions", "Dwie edycje: FREE i z instalacją"), ("design", "Projekt wersji 1"), ("who", "Dla kogo"), ("not", "Czego nigdy nie zbiera"), ("how", "Jak to działa"),
                 ("plan", "Plan krok po kroku"), ("compare", "Central, Veyon, NetSupport School, NinjaOne"), ("faq", "Pytania"), ("pilot", "Dołącz do pilotażu")],
@@ -199,10 +199,10 @@ PAGE = {
 {taught_cta("pl")}
 
 <h2 id="editions">Dwie edycje: FREE i z instalacją</h2>
-<p>Wersja 1 będzie w dwóch edycjach: Central FREE do 10 urządzeń, który instalujesz sam, i płatna licencja z wizytą: Marcin Firmuga, który buduje Centrala, przyjeżdża na miejsce i go instaluje.</p>
+<p>Wersja 1 będzie w dwóch edycjach: Central FREE do 10 urządzeń, który instalujesz sam, i płatna licencja z wizytą: Marcin Firmuga, który buduje Centrala, przyjeżdża na miejsce, instaluje go i konfiguruje.</p>
 <ul>
 <li><b>Central FREE:</b> do 10 urządzeń, na przykład jedna mała pracownia albo biuro. Instalujesz go sam, z przewodnikami konfiguracji wbudowanymi w Centrala.</li>
-<li><b>Płatna licencja:</b> dla większej liczby urządzeń. Przychodzi z wizytą Marcina: ustawia Centrala na komputerze admina, instaluje agentów i zostawia go działającego.</li>
+<li><b>Płatna licencja:</b> dla większej liczby urządzeń. Przychodzi z wizytą Marcina: instaluje Centrala na komputerze admina, konfiguruje go, instaluje agentów i zostawia go działającego.</li>
 <li><b>Gdy plan jest pełny:</b> plik licencji podaje edycję i liczbę urządzeń. Następny komputer czeka w kolejce parowania ze spokojnym komunikatem, już sparowane działają dalej, a nic zebranego nie zostaje zablokowane: komputer poza planem zachowuje czytelną historię do chwili, w której z niego wypadł, z CSV.</li>
 </ul>
 <p>Ceny nie są jeszcze opublikowane. Obie edycje trzymają się tych samych zasad: tylko dane sprzętu, wszystko w Twojej sieci, wersja 1 tylko patrzy.</p>
@@ -217,10 +217,10 @@ PAGE = {
             ("Czy to jest zgodne z RODO w szkole?", "Jest do tego zaprojektowane: tylko dane o sprzęcie, w sieci szkoły, widoczny agent, role i dzienniki, okres przechowywania do wyboru i pakiet dla dyrektora i inspektora ochrony danych. Szkoła pozostaje administratorem i decyduje o podstawie prawnej."),
             ("Czy potrzebny jest internet albo konto w chmurze?", "Nie do danych. Sieć lokalna albo Twoja zabezpieczona sieć; dane nie wychodzą z budynku. Tylko Central może sprawdzić licencję raz w miesiącu, jedną linią, i tylko jeśli admin się zgodzi."),
             ("Czy może zdalnie restartować albo naprawiać komputery?", "W wersji 1 celowo nie. Pokazuje i wyjaśnia. Zdalne akcje mogą przyjść później, za uprawnieniami i z dziennikiem."),
-            ("Ile będzie kosztować?", "Do 10 urządzeń Central jest darmowy (Central FREE) i instalujesz go sam. Przy większej liczbie urządzeń jest płatna licencja z wizytą na miejscu: Marcin Firmuga, który buduje Centrala, przyjeżdża i go instaluje. Ceny nie są jeszcze opublikowane, a miejsca w pilotażu są bezpłatne."),
-            ("Kto instaluje PC Workman Central?", "Central FREE, do 10 urządzeń, instalujesz sam. Przy płatnej licencji na miejsce przyjeżdża ten, kto buduje Centrala, Marcin Firmuga, i go instaluje."),
+            ("Ile będzie kosztować?", "Do 10 urządzeń Central jest darmowy (Central FREE) i instalujesz go sam. Przy większej liczbie urządzeń jest płatna licencja z wizytą na miejscu: Marcin Firmuga, który buduje Centrala, przyjeżdża, instaluje go i konfiguruje. Ceny nie są jeszcze opublikowane, a miejsca w pilotażu są bezpłatne."),
+            ("Kto instaluje PC Workman Central?", "Central FREE, do 10 urządzeń, instalujesz sam. Przy płatnej licencji na miejsce przyjeżdża ten, kto buduje Centrala, Marcin Firmuga, instaluje go i konfiguruje. Termin wizyty ustalamy wspólnie."),
             ("Co dzieje się z 11. urządzeniem w Central FREE?", "Czeka w kolejce parowania ze spokojnym komunikatem o płatnej licencji. 10 już sparowanych komputerów działa dalej, a nic zebranego nie zostaje zablokowane."),
-            ("Kiedy będzie dostępny?", "Podgląd i jego demo są już dostępne. Następne kroki to agent dla prawdziwych komputerów i pilotaż w jednej pracowni szkolnej albo jednym małym biurze."),
+            ("Kiedy będzie dostępny?", "Podgląd i jego demo są już dostępne. Następne kroki to agent dla prawdziwych komputerów i pilotaż w jednej pracowni szkolnej albo jednym małym biurze. Na pilotaż Marcin sam instaluje i konfiguruje Centrala na miejscu, a szkoły i firmy z ponad 20 komputerami mogą śmiało napisać."),
         ],
         "related": [(u("demo", "pl"), "Wypróbuj demo w przeglądarce"), (u("security", "pl"), "Bezpieczeństwo Centrala"), (u("history", "pl"), "Skąd się wziął Central"),
                     ("/central/plan/index_pl.html", "Plan: skala, licencja, decyzje"), ("/features/deepmonitor/index_pl.html", "DeepMonitor: norma jednego komputera dla każdego obciążenia"),

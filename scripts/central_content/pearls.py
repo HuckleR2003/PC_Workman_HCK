@@ -77,6 +77,13 @@ CENTRAL_STATUS = {
 }
 
 
+# The pilot as an invitation (Marcin's words, 26.12.2026): he installs and configures on site himself.
+PILOT_INVITE = {
+    "en": 'First tests on real PCs: for the pilot, Marcin installs and configures Central on site. Schools and companies with more than 20 PCs are welcome to <a href="/central/#pilot">write</a>.',
+    "pl": 'Pierwsze testy na prawdziwych komputerach: na pilotaż Marcin sam instaluje i konfiguruje Centrala na miejscu. Szkoły i firmy z ponad 20 komputerami mogą śmiało <a href="/central/index_pl.html#pilot">napisać</a>.',
+}
+
+
 def status_badge(key: str, lang: str, full: bool = False, feat: dict | None = None) -> str:
     """The one status badge of the site, in the registry's words, so the site and the app say the same."""
     st = REGISTRY["statuses"][key]
@@ -90,6 +97,7 @@ def status_badge(key: str, lang: str, full: bool = False, feat: dict | None = No
         lines.append(f'<p>{"Works for real" if lang == "en" else "Zadziała naprawdę"}: {feat["needs"][lang]}.</p>')
     if not sentence.startswith(CENTRAL_STATUS[lang].split(": ", 1)[1][:40]):
         lines.append(f'<p class="ct-status__all">{CENTRAL_STATUS[lang]}</p>')
+    lines.append(f'<p class="ct-status__pilot">{PILOT_INVITE[lang]}</p>')
     return f'<div class="ct-status">{badge}<div>{"".join(lines)}</div><a href="{u("features", lang)}#status">{W[lang]["status_more"]}</a></div>'
 
 

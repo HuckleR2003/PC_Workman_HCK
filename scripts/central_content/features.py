@@ -677,6 +677,7 @@ SUPPORT = gem("support", {
 <li><b>Available before the licence</b>: "I cannot activate" is a reason to write. {st("demo", "en")}</li>
 <li><b>E-mail instead</b>: opens your own mail program with the message ready; Central does not send it. {st("demo", "en")}</li>
 <li><b>An expected reply time</b>: within 24 h on working days, shown in the window. {st("demo", "en")}</li>
+<li><b>A real person behind it</b>: with the paid licence, Marcin Firmuga, who builds Central, comes on site, installs and configures it. Central FREE you set up yourself with the guides.</li>
 <li><b>Real delivery to HCK Labs</b>. {st("plan", "en")}</li>
 </ul>
 {try_demo("en", "support")}
@@ -708,6 +709,7 @@ SUPPORT = gem("support", {
 <li><b>Dostępne przed licencją</b>: „nie mogę aktywować” to powód, żeby napisać. {st("demo", "pl")}</li>
 <li><b>E-mail zamiast tego</b>: otwiera Twój program pocztowy z gotową wiadomością; Central jej nie wysyła. {st("demo", "pl")}</li>
 <li><b>Czas odpowiedzi</b>: do 24 h w dni robocze, pokazany w oknie. {st("demo", "pl")}</li>
+<li><b>Za tym stoi człowiek</b>: przy płatnej licencji Marcin Firmuga, który buduje Centrala, przyjeżdża na miejsce, instaluje go i konfiguruje. Central FREE ustawiasz sam, z przewodnikami.</li>
 <li><b>Prawdziwe doręczenie do HCK Labs</b>. {st("plan", "pl")}</li>
 </ul>
 {try_demo("pl", "support")}
