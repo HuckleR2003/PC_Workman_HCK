@@ -126,6 +126,14 @@
         "@type": "Answer",
         "text": "Tak, żeby wszystko przeczytać; układanie sekcji zostaje na ekranach przy biurku."
       }
+    },
+    {
+      "@type": "Question",
+      "name": "Czy mogę używać Centrala bez myszy?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Tak. Każdy klikalny wiersz i chip, wiersze floty, filtry, stronicowanie, przełączniki języka i rozmiaru oraz kopiowanie adresu, działa z Tab i Enter."
+      }
     }
   ]
 }
@@ -167,7 +175,7 @@
 <section class="ct-facts" id="key-facts" aria-labelledby="key-facts-h"><h2 id="key-facts-h">Najważniejsze fakty</h2><dl><div><dt>Status</dt><dd><span class="ct-badge ct-badge--built">Zbudowane, sprawdzone na symulacji</span></dd></div><div><dt>Testy, które to sprawdzają</dt><dd><a href="#tests">14</a> w 1 plikach testów</dd></div><div><dt>W demie</dt><dd><a href="#demo">tak, dokładnie ten widok</a></dd></div><div><dt>Kod</dt><dd><code>pcw_central/web/assets/app.css</code></dd></div></dl></section>
 <figure class="ct-ann"><div class="ct-ann__img"><img src="/assets/images/central/features/narrow-layout/01_overview_pl.webp" alt="Wąskie okna i telefony: PC Workman Central" width="390" height="844" fetchpriority="high"><span class="ct-pin" style="left:4.6%;top:2.1%" aria-hidden="true">1</span></div><figcaption>Central na laptopie, tablecie albo telefonie: poniżej 1280 px układ się zmienia, nic nie jest ucięte. <a href="/central/demo/app/?lang=pl#/dashboard">Otwórz ten widok w demie</a></figcaption><ol class="ct-legend" aria-label="Numery na zrzucie"><li><b class="ct-pin">1</b><span>Przycisk menu otwiera menu boczne jako szufladę.</span></li></ol></figure>
 <h2 id="what">Co robi</h2>
-<ul><li><b>Menu w szufladzie</b> poniżej 1280 px, zamykane linkiem, przyciemnioną stroną albo Escape.</li><li><b>Jedna kolumna</b> dla siatek; nic nie jest ucięte.</li><li><b>Tabele przewijają się w miejscu</b>, zamiast rozpychać stronę w bok.</li></ul>
+<ul><li><b>Menu w szufladzie</b> poniżej 1280 px, zamykane linkiem, przyciemnioną stroną albo Escape.</li><li><b>Jedna kolumna</b> dla siatek; nic nie jest ucięte.</li><li><b>Tabele przewijają się w miejscu</b>, zamiast rozpychać stronę w bok.</li><li><b>Paski akcji zawijają się</b> do drugiej linii na telefonie, zamiast wystawać poza ekran.</li><li><b>Także z klawiatury:</b> każdy klikalny wiersz i chip, od wierszy floty i filtrów po stronicowanie i przełącznik języka, działa z Tab i Enter.</li></ul>
 <div id="demo"><div class="ct-try"><a class="btn" href="/central/demo/app/?lang=pl#/dashboard">Wypróbuj w demie</a><span>Otwiera demo dokładnie w tym widoku. Działa w Twojej przeglądarce na symulowanych komputerach: nic do instalowania, nic nie jest wysyłane. <a href="/central/demo/index_pl.html">O demie</a></span></div></div>
 <h2 id="how">Jak to działa</h2>
 <p><code>web/js/shell.js: bindNarrowNav</code> zamienia menu w szufladę, a <code>web/assets/app.css</code> zmienia układ w <code>@media (max-width: 1279.98px)</code>.</p>
@@ -181,7 +189,7 @@
 <h2 id="security">Zabezpieczenia</h2>
 <ul><li>Przesuwanie sekcji zostaje na ekranach przy biurku; na telefonie strona tylko czyta.</li></ul>
 <h2 id="why">Dlaczego to ważne</h2>
-<p>WCAG 2.2, standard W3C dostępności treści w sieci, nazywa to w kryterium 1.4.10 Reflow: treść, która dalej działa na wąskim ekranie, bez utraty informacji.</p>
+<p>WCAG 2.2, standard W3C dostępności treści w sieci, nazywa to w kryterium 1.4.10 Reflow: treść, która dalej działa na wąskim ekranie, bez utraty informacji. Kryterium 2.1.1 Keyboard wymaga, żeby wszystko działało też z klawiatury.</p>
 <h3 id="sources">Źródła</h3>
 <ol class="ct-sources"><li><a href="https://www.w3.org/TR/WCAG22/" rel="noopener">Web Content Accessibility Guidelines (WCAG) 2.2</a>, W3C Recommendation, 2024.</li></ol>
 <h2 id="pc-workman">Czego nauczył nas PC Workman</h2>
@@ -195,7 +203,7 @@
 <p class="ct-cite" id="cite"><b>Jak cytować tę stronę:</b> Marcin Firmuga, &ldquo;Central na laptopie, tablecie i telefonie: nic nie ucięte&rdquo;, HCK Labs, <a href="https://pcworkman.dev/central/features/narrow-layout/index_pl">https://pcworkman.dev/central/features/narrow-layout/index_pl</a>, aktualizacja 2026-12-26.</p>
 
         <h2 id="faq">Pytania</h2>
-<div class="ft-faq"><details open><summary>Czy mogę używać Centrala na telefonie?</summary><p>Tak, żeby wszystko przeczytać; układanie sekcji zostaje na ekranach przy biurku.</p></details></div>
+<div class="ft-faq"><details open><summary>Czy mogę używać Centrala na telefonie?</summary><p>Tak, żeby wszystko przeczytać; układanie sekcji zostaje na ekranach przy biurku.</p></details><details><summary>Czy mogę używać Centrala bez myszy?</summary><p>Tak. Każdy klikalny wiersz i chip, wiersze floty, filtry, stronicowanie, przełączniki języka i rozmiaru oraz kopiowanie adresu, działa z Tab i Enter.</p></details></div>
 
         <nav class="guide-related" aria-label="Czytaj dalej"><h2>Powiązane</h2><ul><li><a href="/central/features/index_pl.html">Wszystkie funkcje PC Workman Central</a></li><li><a href="/central/security/index_pl.html">Bezpieczeństwo Centrala</a></li></ul></nav>
 
