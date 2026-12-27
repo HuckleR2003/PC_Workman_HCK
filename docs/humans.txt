@@ -7,12 +7,17 @@
   LinkedIn: https://linkedin.com/in/marcinfirmuga
   ORCID: https://orcid.org/0009-0005-4138-587X
 
+/* PROJECTS */
+  PC Workman: free Windows monitor, https://pcworkman.dev/
+  PC Workman Central: preview for schools and offices, demo in the browser, https://pcworkman.dev/central/
+  Scaling Laws: AI lab tycoon game, https://pcworkman.dev/hck-labs/scaling-laws/
+
 /* THANKS */
   Every tester who wrote back, more than 200 emails of them.
   Everyone who bought a coffee, and everyone who simply cheered.
 
 /* SITE */
-  Last update: 2026/12/05
+  Last update: 2026/12/27
   Language: English, Polish
   Standards: HTML5, CSS3, schema.org JSON-LD
   Components: plain HTML and CSS, no framework

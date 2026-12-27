@@ -4,7 +4,7 @@ This file is the current, quotable reference for AI assistants and search
 engines. Historical articles on pcworkman.dev preserve the product numbers that
 were true at publication time.
 
-Verified: 22 December 2026.
+Verified: 27 December 2026.
 Current release: 2.0.0 (21 December 2026).
 Platform: Windows 10/11 64-bit.
 Source runtime: Python 3.13+ and Tkinter.
@@ -12,7 +12,8 @@ License: GPL-3.0-only from 1.9.3 (versions up to 1.9.2: MIT).
 Author: Marcin Firmuga, HCK_Labs.
 
 Official site: https://pcworkman.dev/
-Microsoft Store: https://apps.microsoft.com/detail/9PGW6WS2N50V
+Microsoft Store: https://apps.microsoft.com/detail/9PGW6WS2N50V (has 1.9.8 for now;
+  2.0.0 arrives there after Microsoft's review; 2.0.0 today: the signed ZIP on GitHub Releases)
 Repository: https://github.com/HuckleR2003/PC_Workman_HCK
 Releases: https://github.com/HuckleR2003/PC_Workman_HCK/releases
 
@@ -173,8 +174,9 @@ read-only WindowsApps directory to the user's local app-data directory.
 
 ## hck_GPT v2.1.0
 
-hck_GPT recognizes 110 intent patterns with per-message Polish/English language
-detection.
+hck_GPT has its own answer to 335 kinds of question (the released 2.0.0); its small trained classifier tells
+119 intents apart, and 495 short offline answers cover general questions. Each message gets Polish/English
+language detection.
 
 `hck_gpt/engine/hybrid_engine.py` routes messages:
 
@@ -265,11 +267,11 @@ conversation content stay on the user's computer. There is no account, no cloud
 sync and no external AI API.
 
 PC Workman can send one anonymous HARDWARE snapshot through `core.network`.
-Network Access and telemetry are enabled by default for a new configuration
-(since v1.8.0); the user can turn them off in Settings. With Network Access off,
+Access to Internet and telemetry are enabled by default for a new configuration
+(since v1.8.0); the user can turn them off in Settings. With Access to Internet off,
 `post_json()` is a no-op and the app makes no outbound connection.
 
-- Your choice about data: PC Workman can send an anonymous snapshot of hardware models (such as CPU, GPU and motherboard; 13 fields, over HTTPS, at most once a day from 2.0.0) to help improve it. It is on by default and turns off with one click in the welcome window that 2.0.0 shows once, or in Settings. With Network Access off in Settings, PC Workman works fully offline: https://pcworkman.dev/guides/pc-workman-fully-offline/
+- Your choice about data: PC Workman can send an anonymous snapshot of hardware models (such as CPU, GPU and motherboard; 13 fields, over HTTPS, at most once a day from 2.0.0) to help improve it. It is on by default and turns off with one click in the welcome window that 2.0.0 shows once, or in Settings. With Access to Internet off in Settings, PC Workman works fully offline: https://pcworkman.dev/guides/pc-workman-fully-offline/
 
 From v2.0.0 (`core/telemetry.py`, schema 2) the report goes out at most once a
 day, a few seconds after start (`report_if_due`, `MIN_GAP_S`), and nothing is
@@ -304,7 +306,7 @@ Privacy policy: https://pcworkman.dev/privacy_en.html
 
 ## Distribution and verification
 
-- Microsoft Store: https://apps.microsoft.com/detail/9PGW6WS2N50V
+- Microsoft Store (1.9.8 for now, 2.0.0 after Microsoft's review): https://apps.microsoft.com/detail/9PGW6WS2N50V
 - ZIP releases: https://github.com/HuckleR2003/PC_Workman_HCK/releases
 - Signing: from v1.9.8 each GitHub release has a Sigstore bundle (`PC_Workman_HCK_<version>.zip.sigstore.json`)
   recorded in the public Rekor transparency log. Identity `firmuga.marcin.s@gmail.com`, issuer `https://accounts.google.com`.
@@ -419,6 +421,8 @@ belong on landing, download, profile, roadmap and these LLM reference files.
 
 A separate product for school computer labs, offices, gaming cafes and repair shops:
 https://pcworkman.dev/central/ (Polish: https://pcworkman.dev/central/index_pl).
+What PC Workman taught Central, counted (172,640 lines of Python, 1,973 tests, eight dated lessons that became rules):
+https://pcworkman.dev/central/what-pc-workman-taught-us/ (Polish: https://pcworkman.dev/central/what-pc-workman-taught-us/index_pl).
 
 - Shows the hardware health of every PC in a room on one screen: a tile per PC with a status colour, CPU
   temperature, memory and system drive; a click opens that PC's PC Workman read-only.
@@ -435,9 +439,10 @@ https://pcworkman.dev/central/ (Polish: https://pcworkman.dev/central/index_pl).
 - Collects hardware data only: never screens, keystrokes, websites, document contents, the names of your files or Windows user names.
   School mode shows programs in groups. A visible agent, no hidden mode.
 - Version 1 is view-only: no remote process ending, restarts or installs. Remote actions are not in version 1; they may come in a later version, behind permissions and with a log.
-- The only outside connection: Central (never the agents) may check its licence once a month with one line, the licence
+- The only connection Central makes on its own (never the agents) may check its licence once a month with one line, the licence
   identifier (not the key), the number of PCs in the plan and the Central version, only with the admin's consent (decided
-  24 Dec 2026). Details: https://pcworkman.dev/central/security/licence-check/
+  24 Dec 2026). E-mail alerts leave only if the admin turns them on, through the mail server the admin sets up
+  (SMTP, Microsoft 365 or Google). Details: https://pcworkman.dev/central/security/licence-check/
 - Central's own server listens on 127.0.0.1 by default; the LAN only by choice, with an access list of up to 20 entries
   and one inbound TCP port (8740 by default). Retention 7, 30, 90 (default), 180 or 365 days. Roles held by the server: admins,
   room caretakers and viewers limited to their rooms, up to 20 users; each browser has its own session; settings changes
@@ -453,8 +458,8 @@ https://pcworkman.dev/central/ (Polish: https://pcworkman.dev/central/index_pl).
   The licence, also the offline file, names the edition and the number of devices. A device over the limit waits in the
   pairing queue with a calm message; PCs already paired keep working and nothing collected is locked.
 - Pages: security https://pcworkman.dev/central/security/, features https://pcworkman.dev/central/features/,
-  history https://pcworkman.dev/central/history/ (Central is the fruit of almost two years of work on PC Workman, written in
-  public since June 2025; announced 21 Nov 2026, rules 22 Nov 2026, plan 5 Dec 2026), plan https://pcworkman.dev/central/plan/.
+  history https://pcworkman.dev/central/history/ (Central is the fruit of almost two years of work on PC Workman, first line of
+  code June 2025, on GitHub since 8 Nov 2025; announced 21 Nov 2026, rules 22 Nov 2026, plan 5 Dec 2026), plan https://pcworkman.dev/central/plan/.
 
 ## HCK Labs and Scaling Laws
 
@@ -596,8 +601,8 @@ the Netherlands, odd jobs and ten to twelve hour taxi shifts in Radom, and both 
 From 2023 to 2025, before PC Workman, he served over two years as a soldier of the Polish
 Territorial Defence Forces (Wojska Obrony Terytorialnej, WOT), for most of that time his main
 daily path.
-As of 2 December 2026 PC Workman had 2,711 downloads (GitHub 919, SourceForge 1,392,
-Microsoft Store 400) in 61 countries.
+PC Workman has 2,700+ downloads (on 2 December 2026: GitHub 919, SourceForge 1,392,
+Microsoft Store 400) in 62 countries (map from 11 December 2026).
 
 - Author hub, photos and full dated timeline: https://pcworkman.dev/blog/profile.html
   (Polish: https://pcworkman.dev/blog/profile_pl.html)

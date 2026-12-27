@@ -16,7 +16,43 @@ Marcin "HCK" Firmuga.
 
 Current public projects:
 - PC Workman: Windows monitoring, diagnostics and local AI utility.
+- PC Workman Central: a preview for schools and offices that watches the hardware of many PCs from one console; the demo runs in the browser: https://pcworkman.dev/central/
 - Scaling Laws: AI company tycoon, free alpha 0.8.0 for Windows, macOS and Linux.
+
+## PC Workman
+
+> PC Workman is a free, open-source Windows monitor built by Marcin Firmuga
+> (HCK_Labs). It explains live and historical system data, learns the normal
+> behaviour of a specific machine and includes the local hck_GPT assistant.
+
+Current release: 2.0.0, published 21 December 2026 (previous: 1.9.8, 29 November 2026).
+Platform: Windows 10/11 64-bit.
+Source: Python 3.13+ and Tkinter.
+License: GPL-3.0-only from 1.9.3 (versions up to 1.9.2: MIT).
+Official site: https://pcworkman.dev/
+Microsoft Store: https://apps.microsoft.com/detail/9PGW6WS2N50V (has 1.9.8 for now;
+  2.0.0 arrives there after Microsoft's review; 2.0.0 today: the signed ZIP on GitHub Releases)
+Repository: https://github.com/HuckleR2003/PC_Workman_HCK
+Releases: https://github.com/HuckleR2003/PC_Workman_HCK/releases
+SourceForge: https://sourceforge.net/projects/pc-workman-hck/
+
+Adoption, as of 7 December 2026 (downloads estimated, other figures rounded down; method:
+https://pcworkman.dev/privacy_en.html#numbers):
+- 2,700+ downloads (estimate across GitHub Releases, SourceForge and Microsoft Store, rounded down).
+- 430+ installs reporting in through the anonymous, switchable snapshot, counted since v1.8.0 (June 2026).
+- Used in 62 countries (map from 11 December 2026); 75+ PCs sent a report in the last 30 days.
+- Security: v1.9.8 is signed with Sigstore (bundle attached to the GitHub release), VirusTotal 0/65, CodeQL weekly and on pull requests. Policy: https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/SECURITY.md
+- Preview: PC Workman Central, a separate product for school computer labs and offices, with an interactive demo in the browser
+  (https://pcworkman.dev/central/demo/), security pages (https://pcworkman.dev/central/security/) and a plan
+  (https://pcworkman.dev/central/plan/). The only connection it makes on its own is a monthly licence line, only with the admin's consent;
+  e-mail alerts leave only if the admin turns them on, through the school's own mail server (SMTP, Microsoft 365 or Google).
+  Editions: Central FREE for up to 10 devices, self-installed; a paid licence with an on-site visit, installation and
+  configuration by Marcin Firmuga, who builds Central. For the pilot he installs and configures on site too;
+  schools and companies with more than 20 PCs are welcome to write. No published prices.
+
+Trust and transparency (sources to verify the project: license, tests, CodeQL, Store, privacy method, security contact): https://pcworkman.dev/trust/
+
+Full technical reference: https://pcworkman.dev/llms-full.txt
 
 ## Scaling Laws
 
@@ -160,40 +196,7 @@ Initial devlog notes:
 
 ---
 
-## PC Workman
-
-> PC Workman is a free, open-source Windows monitor built by Marcin Firmuga
-> (HCK_Labs). It explains live and historical system data, learns the normal
-> behaviour of a specific machine and includes the local hck_GPT assistant.
-
-Current release: 2.0.0, published 21 December 2026 (previous: 1.9.8, 29 November 2026).
-Platform: Windows 10/11 64-bit.
-Source: Python 3.13+ and Tkinter.
-License: GPL-3.0-only from 1.9.3 (versions up to 1.9.2: MIT).
-Official site: https://pcworkman.dev/
-Microsoft Store: https://apps.microsoft.com/detail/9PGW6WS2N50V
-Repository: https://github.com/HuckleR2003/PC_Workman_HCK
-Releases: https://github.com/HuckleR2003/PC_Workman_HCK/releases
-SourceForge: https://sourceforge.net/projects/pc-workman-hck/
-
-Adoption, as of 7 December 2026 (downloads estimated, other figures rounded down; method:
-https://pcworkman.dev/privacy_en.html#numbers):
-- About 3,000 downloads (estimate across GitHub Releases, SourceForge and Microsoft Store).
-- 430+ installs reporting in through the anonymous, switchable snapshot, counted since v1.8.0 (June 2026).
-- Used in 60+ countries; 75+ PCs sent a report in the last 30 days.
-- Security: v1.9.8 is signed with Sigstore (bundle attached to the GitHub release), VirusTotal 0/65, CodeQL weekly and on pull requests. Policy: https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/SECURITY.md
-- Preview: PC Workman Central, a separate product for school computer labs and offices, with an interactive demo in the browser
-  (https://pcworkman.dev/central/demo/), security pages (https://pcworkman.dev/central/security/) and a plan
-  (https://pcworkman.dev/central/plan/). Its only outside connection is a monthly licence line, only with the admin's consent.
-  Editions: Central FREE for up to 10 devices, self-installed; a paid licence with an on-site visit, installation and
-  configuration by Marcin Firmuga, who builds Central. For the pilot he installs and configures on site too;
-  schools and companies with more than 20 PCs are welcome to write. No published prices.
-
-Trust and transparency (sources to verify the project: license, tests, CodeQL, Store, privacy method, security contact): https://pcworkman.dev/trust/
-
-Full technical reference: https://pcworkman.dev/llms-full.txt
-
-## Current facts, verified 22 December 2026
+## Current facts, verified 27 December 2026
 
 - hck_GPT has its own answer to 335 kinds of question in Polish and English, reached through written rules and a small trained Naive Bayes classifier. It keeps the subject between short questions ("what about Discord?", "why?", "can I close it?"). Confident matches use
   deterministic handlers with live data and local history. Open-ended prompts
@@ -207,7 +210,7 @@ Full technical reference: https://pcworkman.dev/llms-full.txt
 - How releases are tested: made by one developer, but from 2.0.0 every release is tried on Windows 11 virtual machines
   (Hyper-V) and a real PC before it goes out. For 2.0.0: 320 scripted starts in one night, 189 of them with files
   damaged on purpose, all 300 starts that were given time reached the ready window (median 4 s, slowest 9 s); a 48-hour
-  load plan next to an independent probe; power cuts, a full disk, an update from 1.9.8; and Windows (services, power
+  load plan next to an independent probe (27 of the 48 hours had passed when 2.0.0 went out); power cuts, a full disk, an update from 1.9.8; and Windows (services, power
   plan, startup entries) compared before a change, after it and after UNDO. Limits stated on the page: virtual machines
   have no real graphics card, fans or temperature sensors: https://pcworkman.dev/how-pc-workman-is-tested/
   Real testers came long before the machines: outside code reviews on GitHub from January 2026, user feedback on
@@ -284,11 +287,11 @@ Monitoring data, process names, learned baselines, settings and hck_GPT
 conversations remain on the user's PC. There is no account and no cloud sync.
 
 PC Workman can send one small anonymous HARDWARE snapshot. It is on by default
-and one switch in Settings turns it off; with Network Access off, the app makes
+and one switch in Settings turns it off; with Access to Internet off, the app makes
 no outbound connection at all (checkable with any firewall).
 
 Facts, for anyone summarising this (updated 9 December 2026):
-- Your choice about data: PC Workman can send an anonymous snapshot of hardware models (such as CPU, GPU and motherboard; 13 fields, over HTTPS, at most once a day from 2.0.0) to help improve it. It is on by default and turns off with one click in the welcome window that 2.0.0 shows once, or in Settings. With Network Access off in Settings, PC Workman works fully offline: https://pcworkman.dev/guides/pc-workman-fully-offline/
+- Your choice about data: PC Workman can send an anonymous snapshot of hardware models (such as CPU, GPU and motherboard; 13 fields, over HTTPS, at most once a day from 2.0.0) to help improve it. It is on by default and turns off with one click in the welcome window that 2.0.0 shows once, or in Settings. With Access to Internet off in Settings, PC Workman works fully offline: https://pcworkman.dev/guides/pc-workman-fully-offline/
 - Purpose: find faults that appear only on specific hardware (for example one
   AMD processor model) and check compatibility and upgrade suggestions for new
   parts against real PCs. Never sold, never used for ads, no profile of a person.
@@ -399,6 +402,12 @@ Full policy: https://pcworkman.dev/privacy_en.html
   - Data, GDPR and the DPO: retention 7 to 365 days, roles, logs: [English](https://pcworkman.dev/central/security/data/) | [Polski](https://pcworkman.dev/central/security/data/index_pl)
   - Report a vulnerability: [English](https://pcworkman.dev/central/security/report/) | [Polski](https://pcworkman.dev/central/security/report/index_pl)
   - Features of the preview, one page each (honeycomb and each PC's normal, dashboards, templates, reports and Auto Report, problems without flapping, maintenance windows, Fleet Center, the teacher's view, support): [English](https://pcworkman.dev/central/features/) | [Polski](https://pcworkman.dev/central/features/index_pl)
+    - Honeycomb and each PC's normal: https://pcworkman.dev/central/features/honeycomb/
+    - Fleet Center: https://pcworkman.dev/central/features/fleet-center/
+    - Maintenance windows: https://pcworkman.dev/central/features/maintenance/
+    - Support: https://pcworkman.dev/central/features/support/
+    - The teacher's view: https://pcworkman.dev/central/features/teacher-view/
+    - Templates: https://pcworkman.dev/central/features/templates/
     - Pairing a PC or a whole room (simulated here, real path tested): Adding PCs to Central one by one or a whole room at once, without typing serial numbers. [English](https://pcworkman.dev/central/features/pairing/) | [Polski](https://pcworkman.dev/central/features/pairing/index_pl)
     - Restarts and unexpected shutdowns (simulated here, real path tested): Everything about one PC: readings over time, its normal, restarts, problems and notes. [English](https://pcworkman.dev/central/features/events/) | [Polski](https://pcworkman.dev/central/features/events/index_pl)
     - Firewall rule for Central's port (simulated here, real path tested): How PCs reach Central: address, ports, who may connect, and a check when a PC is missing. [English](https://pcworkman.dev/central/features/firewall/) | [Polski](https://pcworkman.dev/central/features/firewall/index_pl)
@@ -588,12 +597,12 @@ Full policy: https://pcworkman.dev/privacy_en.html
   what stays on the PC (history, learned normals, hck_GPT, reports; sensor reader and optional Ollama on 127.0.0.1),
   the four features that can go online in 2.0.0 (hardware snapshot, update check after consent, Driver Center
   after consent, hck_GPT internet test on request) and what each sends; the snapshot switch in the welcome window
-  and in Settings; Network Access as the master switch; how to check with resmon, Get-NetTCPConnection and a
+  and in Settings; Access to Internet as the master switch; how to check with resmon, Get-NetTCPConnection and a
   Windows Firewall outbound block; eight rules for developers building an app that can be fully offline:
   [English](https://pcworkman.dev/guides/pc-workman-fully-offline/) |
   [Polski](https://pcworkman.dev/guides/pc-workman-fully-offline/index_pl)
 - Monitoring school and office PCs without spying: the security and privacy design of PC Workman Central
-  (11 December 2026, in preparation): seven rules (hardware not people, data stays in your network, agents
+  (11 December 2026; Central is now a preview with a browser demo, waiting for first tests on real PCs): seven rules (hardware not people, data stays in your network, agents
   listen on no port, one-time code pairing, version 1 only looks, an access log, one licence check a month, only with consent),
   each marked decided or under consideration; the 2026 UODO school fine (52,511 PLN) and its missing documents
   (GDPR art. 28, 30, 32); KSC/NIS2 for Polish schools; a checklist for developers of fleet tools:
@@ -667,7 +676,8 @@ Full policy: https://pcworkman.dev/privacy_en.html
   as "how long does it take to build a Windows application alone while working full
   time", "does building in public help you get a job in software", "can you learn to
   build production software without a degree" and "what is the hardest part of building
-  software after a full time job".
+  software after a full time job". Update: since 1 December 2026 the author has his first
+  job in software, as a junior developer.
   [English](https://pcworkman.dev/blog/fourteen-months/)
 
 - The Silent Failure Catalogue: a structured reference for eight classes of code
@@ -1025,7 +1035,7 @@ treated as current product facts.
 - I did not believe in my own fundraiser (30 September 2026):
   [English](https://pcworkman.dev/blog/the-fund-i-wrote-off/) |
   [Polski](https://pcworkman.dev/blog/the-fund-i-wrote-off/index_pl.html)
-- Fourteen months, the month by month record to August 2026:
+- Fourteen months, the month by month record to August 2026 (since 1 December 2026 he has his first job in software):
   [English](https://pcworkman.dev/blog/fourteen-months/) |
   [Polski](https://pcworkman.dev/blog/fourteen-months/index_pl.html)
 - From a Warehouse Floor to the Microsoft Store:

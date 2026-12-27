@@ -13,7 +13,7 @@
   --hck-text-strong: #f3f6fb;
   --hck-text: #c8d0dc;
   --hck-text-soft: #8d98a8;
-  --hck-text-faint: #606b7a;
+  --hck-text-faint: #8794a4;
   --hck-line: rgba(164, 177, 196, 0.14);
   --hck-line-strong: rgba(198, 210, 226, 0.24);
   --hck-burgundy-950: #21070e;
@@ -209,6 +209,7 @@ code, kbd, pre { font-family: var(--hck-font-mono); }
   transition: opacity 520ms ease, transform 520ms cubic-bezier(.2,.7,.2,1);
 }
 .js [data-reveal].is-visible { opacity: 1; transform: none; }
+.js [data-reveal]:focus-within { opacity: 1; transform: none; }
 
 @media (max-width: 900px) {
   :root {

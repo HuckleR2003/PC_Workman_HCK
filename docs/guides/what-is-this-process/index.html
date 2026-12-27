@@ -194,7 +194,7 @@
             <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="hdrMenu" aria-label="Open the menu" data-open="Open the menu" data-close="Close the menu"><span></span></button>
             <div class="hdr__menu" id="hdrMenu">
                 <nav class="hdr__nav" aria-label="Primary navigation"><div class="hdr__pair"><a href="/features/">Features</a><a href="/roadmap/">Roadmap</a></div><div class="hdr__pair"><a href="/blog/" data-b="blog">Articles</a><a href="/guides/" aria-current="page" data-b="guides">Guides</a></div><div class="hdr__pair"><a href="/SECURITY_report.html">Security</a><a href="/privacy_en.html">Privacy</a></div><div class="hdr__pair"><a href="/blog/profile.html" data-b="me"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="19" height="19" alt="">About me</a><a href="/hck-labs/" data-b="hck">HCK Labs</a></div><div class="hdr__pair is-extra"><a href="/alternatives/" data-b="alternatives">Compare</a><a href="/trust/" data-b="trust">Trust</a></div></nav>
-                <nav class="hdr__apps" aria-label="HCK Labs projects"><a class="hdr__app" href="/index_en.html" aria-current="true"><svg class="i-bar" viewBox="0 0 24 24" aria-hidden="true"><rect class="b1" x="2.5" y="10" width="5" height="11.5" rx="1.6"/><rect class="b2" x="9.5" y="5.5" width="5" height="16" rx="1.6"/><rect class="b3" x="16.5" y="2.5" width="5" height="19" rx="1.6"/></svg><span><strong>PC Workman</strong><small>Free Windows monitor</small></span></a><a class="hdr__app" href="/central/"><svg class="i-room" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="1" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="13.6" width="6.2" height="6.4" rx="1.6"/></svg><span><strong>Central</strong><small>For offices, in the works</small></span></a><a class="hdr__app" href="/hck-labs/scaling-laws/"><svg class="i-law" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5C11 20 16.5 14.5 20.6 4.4"/><circle cx="2.8" cy="20.4" r="2"/><circle cx="13" cy="15.9" r="2"/><circle cx="20.8" cy="4" r="2.5"/></svg><span><strong>Scaling Laws</strong><small>AI lab tycoon game</small></span></a></nav>
+                <nav class="hdr__apps" aria-label="HCK Labs projects"><a class="hdr__app" href="/index_en.html" aria-current="true"><svg class="i-bar" viewBox="0 0 24 24" aria-hidden="true"><rect class="b1" x="2.5" y="10" width="5" height="11.5" rx="1.6"/><rect class="b2" x="9.5" y="5.5" width="5" height="16" rx="1.6"/><rect class="b3" x="16.5" y="2.5" width="5" height="19" rx="1.6"/></svg><span><strong>PC Workman</strong><small>Free Windows monitor</small></span></a><a class="hdr__app" href="/central/"><svg class="i-room" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="1" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="13.6" width="6.2" height="6.4" rx="1.6"/></svg><span><strong>Central</strong><small>For schools and offices, demo online</small></span></a><a class="hdr__app" href="/hck-labs/scaling-laws/"><svg class="i-law" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5C11 20 16.5 14.5 20.6 4.4"/><circle cx="2.8" cy="20.4" r="2"/><circle cx="13" cy="15.9" r="2"/><circle cx="20.8" cy="4" r="2.5"/></svg><span><strong>Scaling Laws</strong><small>AI lab tycoon game</small></span></a></nav>
                 <div class="hdr__lang" role="group" aria-label="Language"><a href="/guides/what-is-this-process/index_pl.html" data-lang="pl" lang="pl" hreflang="pl">PL</a><a href="/index_en.html" data-lang="en" lang="en" hreflang="en" class="active" aria-current="true">EN</a></div>
             </div>
         </div>
@@ -359,7 +359,7 @@ Secure System / Registry   kernel-side, part of the system    (no file path show
         <h2 id="passport">How PC Workman reads a process</h2>
         <p>
             You can run every check above by hand for one suspicious process. Repeating it across a busy process
-            list is where it stops being practical. PC Workman v1.8.7 keeps an offline library of 521 known
+            list is where it stops being practical. PC Workman 2.0.0 carries an offline library of 1,834
             Windows and common third-party processes. Its Process Suspect Guard compares a requested process
             with that library, the executable path and, when the running file is available, its Authenticode
             signature:
@@ -417,9 +417,9 @@ Secure System / Registry   kernel-side, part of the system    (no file path show
         <h3>Can I end a process I do not recognise?</h3>
         <p>Not before you know what it is. Ending a critical Windows process crashes or signs you out, and ending an updater can corrupt it. Check its file location and signature first; an unsigned file in AppData or Temp that you did not install is the one to scan and remove.</p>
 
-        <a class="receipt-link" href="../silent-failures-that-pass-every-test/" aria-label="Read the PRO essay: the most dangerous bug does not crash, it succeeds">
+        <a class="receipt-link" href="../silent-failures-that-pass-every-test/" aria-label="Read the essay: the most dangerous bug does not crash, it succeeds">
             <span class="rl-stamp">Receipt</span>
-            <span class="rl-tag">PRO essay &middot; <b>silent failures</b></span>
+            <span class="rl-tag">Essay &middot; <b>silent failures</b></span>
             <span class="rl-title">The most dangerous bug does not crash. It succeeds.</span>
             <span class="rl-sub">Six real failures that ran perfectly and did nothing, the week I let an assistant write more than I read, and the five checks that catch them.</span>
             <span class="rl-go">Read the essay &rarr;</span>
@@ -430,7 +430,7 @@ Secure System / Registry   kernel-side, part of the system    (no file path show
             <h2>Keep reading</h2>
             <ul>
                 <li><a href="../svchost-high-cpu/">svchost.exe high CPU? Find the service behind it</a></li>
-                <li><a href="../windows-processes/">Windows process list: 648 processes with typical CPU and RAM</a></li>
+                <li><a href="../windows-processes/">Windows process list: 522 processes with typical CPU and RAM</a></li>
                 <li><a href="../how-much-ram-for-local-ai/">How Much RAM a Local AI Model Needs</a></li>
                 <li><a href="../is-my-pc-healthy/">Is My PC Healthy? A 5-Minute Check</a></li>
                 <li><a href="../is-my-ssd-dying-drive-health/">Is My SSD Dying? How to Read Drive Health</a></li>
@@ -441,7 +441,7 @@ Secure System / Registry   kernel-side, part of the system    (no file path show
 
         <div class="guide-cta">
             <b>Check a process with the evidence attached.</b> PC Workman compares its name, path and available
-            signature data with an offline library of 521 entries, then lists the reasons behind the verdict.
+            signature data with an offline library of 1,834 entries, then lists the reasons behind the verdict.
             Process data is not sent to an external identification service.
             <a href="../../download/">Download for Windows</a>.
         </div>
