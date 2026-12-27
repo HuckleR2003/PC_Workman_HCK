@@ -8,14 +8,14 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
     <meta name="theme-color" content="#0a0a0a">
-    <meta name="description" content="PC Workman Central listens on 127.0.0.1 by default, opens to the LAN only when you choose it, with an access list, one TCP port and https written.">
+    <meta name="description" content="PC Workman Central listens on 127.0.0.1 by default, opens to the LAN only when you choose it, with an access list, two TCP ports and https written.">
     <meta name="author" content="Marcin Firmuga">
     <link rel="canonical" href="https://pcworkman.dev/central/security/network/">
     <link rel="alternate" hreflang="en" href="https://pcworkman.dev/central/security/network/">
     <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/central/security/network/index_pl">
     <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/central/security/network/">
-    <meta property="og:title" content="Central Network Security: 127.0.0.1, Pairing, One Port">
-    <meta property="og:description" content="PC Workman Central listens on 127.0.0.1 by default, opens to the LAN only when you choose it, with an access list, one TCP port and https written.">
+    <meta property="og:title" content="Central Network Security: 127.0.0.1, Pairing, Two Ports">
+    <meta property="og:description" content="PC Workman Central listens on 127.0.0.1 by default, opens to the LAN only when you choose it, with an access list, two TCP ports and https written.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://pcworkman.dev/central/security/network/">
     <meta property="og:locale" content="en_US">
@@ -27,7 +27,7 @@
     <meta name="twitter:site" content="@hck_lab">
     <meta name="twitter:image" content="https://pcworkman.dev/assets/images/og-central-en.png">
 
-    <title>Central Network Security: 127.0.0.1, Pairing, One Port</title>
+    <title>Central Network Security: 127.0.0.1, Pairing, Two Ports</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,8 +42,8 @@
   "@type": "TechArticle",
   "@id": "https://pcworkman.dev/central/security/network/#article",
   "headline": "Network security: 127.0.0.1 by default, the LAN only when you choose it",
-  "name": "Central Network Security: 127.0.0.1, Pairing, One Port",
-  "description": "PC Workman Central listens on 127.0.0.1 by default, opens to the LAN only when you choose it, with an access list, one TCP port and https written.",
+  "name": "Central Network Security: 127.0.0.1, Pairing, Two Ports",
+  "description": "PC Workman Central listens on 127.0.0.1 by default, opens to the LAN only when you choose it, with an access list, two TCP ports and https written.",
   "url": "https://pcworkman.dev/central/security/network/",
   "inLanguage": "en",
   "datePublished": "2026-12-24",
@@ -63,7 +63,7 @@
     "name": "PC Workman",
     "url": "https://pcworkman.dev/"
   },
-  "abstract": "PC Workman Central runs a small web server on the admin PC, and by default it listens on 127.0.0.1 only, so nothing else on the network can reach it. Opening it to the local network is a deliberate choice in Network settings, with an access list of allowed addresses and one TCP port (8740 by default). The address list is saved only after the admin password is set, and it takes only the school's private addresses, never 0.0.0.0/0 or a public address. The agents connect to Central, so the PCs of the fleet need no open port, and the admin PC needs one inbound firewall rule on the private profile. https with Central's own certificate and the encrypted pairing are written and tested, waiting for real PCs; in the preview package the server always stays on 127.0.0.1."
+  "abstract": "PC Workman Central runs a small web server on the admin PC, and by default it listens on 127.0.0.1 only, so nothing else on the network can reach it. Opening it to the local network is a deliberate choice in Network settings, with an access list of allowed addresses; the page uses TCP 8740 by default. The address list is saved only after the admin password is set, and it takes only the school's private addresses, never 0.0.0.0/0 or a public address. The agents connect to Central, so the PCs of the fleet need no open port, and the admin PC needs one inbound firewall rule for the agents' port, TCP 8744, on the Domain and Private profiles, never Public. https with Central's own certificate and the encrypted pairing are written and tested, waiting for real PCs; in the preview package the server always stays on 127.0.0.1."
 }
     </script>
     <script type="application/ld+json">
@@ -109,7 +109,7 @@
       "name": "Which port does PC Workman Central use?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "TCP 8740 by default, on the admin PC only, inbound on the private profile. You can change it. The fleet PCs need no open port."
+        "text": "Two, both on the admin PC only. TCP 8744 receives reports from paired PCs over mutual TLS, and its firewall rule covers the Domain and Private profiles, never Public. TCP 8740 (you can change it) is the console page, which listens on 127.0.0.1 until you open it to the LAN. The fleet PCs need no open port."
       }
     },
     {
@@ -125,7 +125,7 @@
       "name": "Does Central need an internet connection?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. It works inside your network. The only optional outside connection is the monthly licence line, with consent."
+        "text": "No. It works inside your network. It makes one optional connection on its own, the monthly licence line, with consent; e-mail alerts go out only if the admin turns them on, through the school's mail server."
       }
     },
     {
@@ -152,7 +152,7 @@
             <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="hdrMenu" aria-label="Open the menu" data-open="Open the menu" data-close="Close the menu"><span></span></button>
             <div class="hdr__menu" id="hdrMenu">
                 <nav class="hdr__nav" aria-label="Primary navigation"><div class="hdr__pair"><a href="/features/">Features</a><a href="/roadmap/">Roadmap</a></div><div class="hdr__pair"><a href="/blog/" data-b="blog">Articles</a><a href="/guides/" data-b="guides">Guides</a></div><div class="hdr__pair"><a href="/SECURITY_report.html">Security</a><a href="/privacy_en.html">Privacy</a></div><div class="hdr__pair"><a href="/blog/profile.html" data-b="me"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="19" height="19" alt="">About me</a><a href="/hck-labs/" data-b="hck">HCK Labs</a></div><div class="hdr__pair is-extra"><a href="/alternatives/" data-b="alternatives">Compare</a><a href="/trust/" data-b="trust">Trust</a></div></nav>
-                <nav class="hdr__apps" aria-label="HCK Labs projects"><a class="hdr__app" href="/index_en.html"><svg class="i-bar" viewBox="0 0 24 24" aria-hidden="true"><rect class="b1" x="2.5" y="10" width="5" height="11.5" rx="1.6"/><rect class="b2" x="9.5" y="5.5" width="5" height="16" rx="1.6"/><rect class="b3" x="16.5" y="2.5" width="5" height="19" rx="1.6"/></svg><span><strong>PC Workman</strong><small>Free Windows monitor</small></span></a><a class="hdr__app" href="/central/" aria-current="true"><svg class="i-room" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="1" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="13.6" width="6.2" height="6.4" rx="1.6"/></svg><span><strong>Central</strong><small>For offices, in the works</small></span></a><a class="hdr__app" href="/hck-labs/scaling-laws/"><svg class="i-law" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5C11 20 16.5 14.5 20.6 4.4"/><circle cx="2.8" cy="20.4" r="2"/><circle cx="13" cy="15.9" r="2"/><circle cx="20.8" cy="4" r="2.5"/></svg><span><strong>Scaling Laws</strong><small>AI lab tycoon game</small></span></a></nav>
+                <nav class="hdr__apps" aria-label="HCK Labs projects"><a class="hdr__app" href="/index_en.html"><svg class="i-bar" viewBox="0 0 24 24" aria-hidden="true"><rect class="b1" x="2.5" y="10" width="5" height="11.5" rx="1.6"/><rect class="b2" x="9.5" y="5.5" width="5" height="16" rx="1.6"/><rect class="b3" x="16.5" y="2.5" width="5" height="19" rx="1.6"/></svg><span><strong>PC Workman</strong><small>Free Windows monitor</small></span></a><a class="hdr__app" href="/central/" aria-current="true"><svg class="i-room" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="1" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="13.6" width="6.2" height="6.4" rx="1.6"/></svg><span><strong>Central</strong><small>For schools and offices, demo online</small></span></a><a class="hdr__app" href="/hck-labs/scaling-laws/"><svg class="i-law" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5C11 20 16.5 14.5 20.6 4.4"/><circle cx="2.8" cy="20.4" r="2"/><circle cx="13" cy="15.9" r="2"/><circle cx="20.8" cy="4" r="2.5"/></svg><span><strong>Scaling Laws</strong><small>AI lab tycoon game</small></span></a></nav>
                 <div class="hdr__lang" role="group" aria-label="Language"><a href="/central/security/network/index_pl.html" data-lang="pl" lang="pl" hreflang="pl">PL</a><a href="/central/security/network/" data-lang="en" lang="en" hreflang="en" class="active" aria-current="true">EN</a></div>
             </div>
         </div>
@@ -162,11 +162,11 @@
     <section class="hero">
         <span class="day-badge">Security &middot; Network</span>
         <h1>Network security: 127.0.0.1 by default, the LAN only when you choose it</h1>
-        <p class="tagline">Which address Central listens on, which port, who may connect, what one firewall rule looks like, and what you would see in the network traffic.</p>
+        <p class="tagline">Which address Central listens on, which port, who may connect, what the one firewall rule looks like, and what you would see in the network traffic.</p>
     </section>
 
     <main class="article">
-        <div class="ct-sum" id="summary"><b class="ct-sum__t">In short</b><p>PC Workman Central runs a small web server on the admin PC, and by default it listens on 127.0.0.1 only, so nothing else on the network can reach it. Opening it to the local network is a deliberate choice in Network settings, with an access list of allowed addresses and one TCP port (8740 by default). The address list is saved only after the admin password is set, and it takes only the school's private addresses, never 0.0.0.0/0 or a public address. The agents connect to Central, so the PCs of the fleet need no open port, and the admin PC needs one inbound firewall rule on the private profile. https with Central's own certificate and the encrypted pairing are written and tested, waiting for real PCs; in the preview package the server always stays on 127.0.0.1.</p></div>
+        <div class="ct-sum" id="summary"><b class="ct-sum__t">In short</b><p>PC Workman Central runs a small web server on the admin PC, and by default it listens on 127.0.0.1 only, so nothing else on the network can reach it. Opening it to the local network is a deliberate choice in Network settings, with an access list of allowed addresses; the page uses TCP 8740 by default. The address list is saved only after the admin password is set, and it takes only the school's private addresses, never 0.0.0.0/0 or a public address. The agents connect to Central, so the PCs of the fleet need no open port, and the admin PC needs one inbound firewall rule for the agents' port, TCP 8744, on the Domain and Private profiles, never Public. https with Central's own certificate and the encrypted pairing are written and tested, waiting for real PCs; in the preview package the server always stays on 127.0.0.1.</p></div>
 
         <div class="ct-meta"><span><b>Updated</b> 2026-12-24</span><span><b>Applies to:</b> Central's server in the demo, and the network settings for version 1</span><span><b>Labels:</b> <span class="ct-st demo">works in the demo</span> <span class="ct-st plan">planned</span> <span class="ct-st never">never</span></span></div>
 
@@ -193,18 +193,20 @@
 <div class="ft-table-wrap"><table>
 <thead><tr><th>Where</th><th>Direction</th><th>Port</th><th>Why</th></tr></thead>
 <tbody>
-<tr><td>Admin PC (Central)</td><td>inbound, private profile</td><td>TCP 8740 (you can change it, 1024 to 65535)</td><td>agents report to Central</td></tr>
+<tr><td>Admin PC (Central)</td><td>inbound, Domain and Private profiles, never Public, local subnet only</td><td>TCP 8744</td><td>reports from paired PCs, mutual TLS</td></tr>
+<tr><td>Admin PC (Central)</td><td>by default none: the page listens on 127.0.0.1</td><td>TCP 8740 (you can change it, 1024 to 65535)</td><td>the console in the admin's browser; reachable from other PCs only if you open the page to the LAN</td></tr>
 <tr><td>Fleet PCs (agents)</td><td>none inbound</td><td>no listening port</td><td>agents connect out to Central</td></tr>
 <tr><td>Admin PC (Central)</td><td>outbound, optional</td><td>https to the licence server</td><td>one line a month, only with consent</td></tr>
+<tr><td>Admin PC (Central)</td><td>outbound, optional</td><td>your mail server (SMTP, Microsoft 365 or Google)</td><td>e-mail alerts, only if the admin turns them on</td></tr>
 </tbody></table></div>
 <p>The rule Central shows you to run as administrator, exactly as in the demo:</p>
-<div class="ct-line">New-NetFirewallRule -DisplayName "PC Workman Central" -Direction Inbound -Protocol TCP -LocalPort 8740 -Profile Private -Action Allow</div>
+<div class="ct-line">New-NetFirewallRule -DisplayName 'PC Workman Central (agents)' -Direction Inbound -Action Allow -Protocol TCP -LocalPort 8744 -Profile Domain,Private -RemoteAddress LocalSubnet</div>
 <p>The demo opens nothing: it shows the line and explains it.</p>
 
 <h2 id="traffic">What you see in the traffic</h2>
 <ul>
-<li>From each fleet PC: connections to one address, your Central, on the chosen port.</li>
-<li>From the admin PC: answers to the agents inside your network, and at most one https connection a month to the licence server, if you allowed it.</li>
+<li>From each fleet PC: connections to one address, your Central, on port 8744.</li>
+<li>From the admin PC: answers to the agents inside your network, at most one https connection a month to the licence server, if you allowed it, and e-mails through your mail server, if you turn e-mail alerts on.</li>
 <li>From the fleet PCs to the internet: nothing caused by Central.</li>
 </ul>
 
@@ -212,7 +214,7 @@
 <p>A page served on 127.0.0.1 can still be attacked from a website in the same browser. Central's server, already in the demo, answers only for its own host names, demands its own header on every change, limits the size of a request (16 KB, larger only for imported files) and serves only its own files. <span class="ct-st demo">works in the demo</span></p>
 
         <h2 id="faq">Questions</h2>
-<div class="ft-faq"><details open><summary>Which port does PC Workman Central use?</summary><p>TCP 8740 by default, on the admin PC only, inbound on the private profile. You can change it. The fleet PCs need no open port.</p></details><details><summary>Can other computers open the Central page?</summary><p>Not by default: Central listens on 127.0.0.1. Opening it to the school network is a choice in Network settings, possible only after the admin password is set, with an access list of the school's private addresses (never 0.0.0.0/0). Each browser then signs in on its own; https and pairing are written and tested and wait for first tests on real PCs.</p></details><details><summary>Does Central need an internet connection?</summary><p>No. It works inside your network. The only optional outside connection is the monthly licence line, with consent.</p></details><details><summary>Is the connection between agents and Central encrypted?</summary><p>Yes, in the written code: each PC gets a client certificate from the school's own CA when it pairs, and Central serves https with its own certificate. Both are written and tested and wait for first tests on real PCs; in the demo they are simulated.</p></details></div>
+<div class="ft-faq"><details open><summary>Which port does PC Workman Central use?</summary><p>Two, both on the admin PC only. TCP 8744 receives reports from paired PCs over mutual TLS, and its firewall rule covers the Domain and Private profiles, never Public. TCP 8740 (you can change it) is the console page, which listens on 127.0.0.1 until you open it to the LAN. The fleet PCs need no open port.</p></details><details><summary>Can other computers open the Central page?</summary><p>Not by default: Central listens on 127.0.0.1. Opening it to the school network is a choice in Network settings, possible only after the admin password is set, with an access list of the school's private addresses (never 0.0.0.0/0). Each browser then signs in on its own; https and pairing are written and tested and wait for first tests on real PCs.</p></details><details><summary>Does Central need an internet connection?</summary><p>No. It works inside your network. It makes one optional connection on its own, the monthly licence line, with consent; e-mail alerts go out only if the admin turns them on, through the school's mail server.</p></details><details><summary>Is the connection between agents and Central encrypted?</summary><p>Yes, in the written code: each PC gets a client certificate from the school's own CA when it pairs, and Central serves https with its own certificate. Both are written and tested and wait for first tests on real PCs; in the demo they are simulated.</p></details></div>
 
         <nav class="guide-related" aria-label="Keep reading"><h2>Related</h2><ul><li><a href="/central/security/">Central security: the overview</a></li><li><a href="/central/security/agent/">The agent on the PCs</a></li><li><a href="/central/security/licence-check/">The licence check</a></li></ul></nav>
 
@@ -235,7 +237,7 @@
     </main>
 
     <footer class="foot">
-        <p>&copy; 2026 HCK_Labs &middot; <a href="/central/">Central</a> &middot; <a href="/central/demo/">Demo</a> &middot; <a href="/central/security/">Security</a> &middot; <a href="/central/history/">History</a> &middot; <a href="/index_en.html">PC Workman</a> &middot; <a href="/download/">Download</a></p>
+        <p>&copy; 2026 HCK_Labs &middot; <a href="/central/">Central</a> &middot; <a href="/central/demo/">Demo</a> &middot; <a href="/central/security/">Security</a> &middot; <a href="/central/history/">History</a> &middot; <a href="/index_en.html">PC Workman</a> &middot; <a href="/download/">Download PC Workman</a></p>
     </footer>
 
     <script src="/assets/js/site-header.js?v=20261212" defer></script>
