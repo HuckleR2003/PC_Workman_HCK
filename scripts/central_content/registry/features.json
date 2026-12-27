@@ -70,6 +70,17 @@
       "test_too_much_or_wrong_values_are_cut"
      ],
      "count": 13
+    },
+    {
+     "file": "tests/test_real_scenarios.py",
+     "names": [
+      "test_a_wrong_clock_on_the_pc_moves_neither_uptime_nor_restarts",
+      "test_a_room_back_after_an_outage_shows_old_readings_as_old",
+      "test_history_gets_the_time_of_measuring",
+      "test_two_pcs_with_one_name_stay_apart",
+      "test_the_agent_says_when_it_sends"
+     ],
+     "count": 5
     }
    ],
    "guide": {
@@ -376,6 +387,17 @@
       "test_too_much_or_wrong_values_are_cut"
      ],
      "count": 13
+    },
+    {
+     "file": "tests/test_real_scenarios.py",
+     "names": [
+      "test_a_wrong_clock_on_the_pc_moves_neither_uptime_nor_restarts",
+      "test_a_room_back_after_an_outage_shows_old_readings_as_old",
+      "test_history_gets_the_time_of_measuring",
+      "test_two_pcs_with_one_name_stay_apart",
+      "test_the_agent_says_when_it_sends"
+     ],
+     "count": 5
     }
    ],
    "guide": {
@@ -1102,6 +1124,42 @@
       "test_every_reason_has_words_and_advice_in_both_languages"
      ],
      "count": 33
+    },
+    {
+     "file": "tests/test_odd_scenarios.py",
+     "names": [
+      "test_a_teacher_asking_with_another_rooms_names_sees_nothing_of_it",
+      "test_a_caretaker_cannot_work_on_another_rooms_problem",
+      "test_a_cookie_of_one_role_never_does_what_another_role_may",
+      "test_a_session_that_ends_mid_change_saves_nothing",
+      "test_moved_or_removed_staff_sign_in_again",
+      "test_a_new_admin_password_signs_out_the_admins_other_browsers_only",
+      "test_a_second_admin_changes_their_own_password_never_the_built_in_one",
+      "test_the_built_in_admin_always_stays_and_a_second_admin_may_leave",
+      "test_the_admin_turns_off_two_step_for_a_user_who_lost_the_phone",
+      "test_the_reset_runs_only_on_the_central_pc_and_keeps_the_password",
+      "test_nan_infinity_and_broken_json_are_refused_whole",
+      "test_impossible_thresholds_are_refused",
+      "test_dashboards_with_no_widgets_too_many_or_impossible_sizes_are_refused",
+      "test_two_admins_saving_one_dashboard_never_lose_a_change_silently",
+      "test_backup_restore_signs_out_every_other_browser",
+      "test_the_automatic_report_setting_travels_in_a_backup",
+      "test_a_backup_that_unpacks_to_too_much_is_refused",
+      "test_a_full_disk_or_locked_file_answers_in_words",
+      "test_a_damaged_file_is_kept_aside_and_said",
+      "test_any_failure_inside_gets_an_answer_not_a_dropped_connection",
+      "test_the_page_never_listens_on_a_public_address",
+      "test_an_ipv6_network_is_refused_with_a_reason",
+      "test_a_port_already_taken_moves_to_a_free_one",
+      "test_without_an_admin_password_only_the_central_pc_may_sign_in",
+      "test_small_fleets_on_every_page",
+      "test_five_hundred_pcs_keep_the_problems_page_quick",
+      "test_a_long_history_pass_does_not_hold_up_other_pages",
+      "test_the_problems_page_has_everything_without_threads",
+      "test_monthly_across_new_year",
+      "test_weekly_across_new_year_and_both_clock_changes"
+     ],
+     "count": 30
     }
    ],
    "guide": null,
@@ -1477,6 +1535,42 @@
       "test_old_one_counter_file_is_read"
      ],
      "count": 16
+    },
+    {
+     "file": "tests/test_odd_scenarios.py",
+     "names": [
+      "test_a_teacher_asking_with_another_rooms_names_sees_nothing_of_it",
+      "test_a_caretaker_cannot_work_on_another_rooms_problem",
+      "test_a_cookie_of_one_role_never_does_what_another_role_may",
+      "test_a_session_that_ends_mid_change_saves_nothing",
+      "test_moved_or_removed_staff_sign_in_again",
+      "test_a_new_admin_password_signs_out_the_admins_other_browsers_only",
+      "test_a_second_admin_changes_their_own_password_never_the_built_in_one",
+      "test_the_built_in_admin_always_stays_and_a_second_admin_may_leave",
+      "test_the_admin_turns_off_two_step_for_a_user_who_lost_the_phone",
+      "test_the_reset_runs_only_on_the_central_pc_and_keeps_the_password",
+      "test_nan_infinity_and_broken_json_are_refused_whole",
+      "test_impossible_thresholds_are_refused",
+      "test_dashboards_with_no_widgets_too_many_or_impossible_sizes_are_refused",
+      "test_two_admins_saving_one_dashboard_never_lose_a_change_silently",
+      "test_backup_restore_signs_out_every_other_browser",
+      "test_the_automatic_report_setting_travels_in_a_backup",
+      "test_a_backup_that_unpacks_to_too_much_is_refused",
+      "test_a_full_disk_or_locked_file_answers_in_words",
+      "test_a_damaged_file_is_kept_aside_and_said",
+      "test_any_failure_inside_gets_an_answer_not_a_dropped_connection",
+      "test_the_page_never_listens_on_a_public_address",
+      "test_an_ipv6_network_is_refused_with_a_reason",
+      "test_a_port_already_taken_moves_to_a_free_one",
+      "test_without_an_admin_password_only_the_central_pc_may_sign_in",
+      "test_small_fleets_on_every_page",
+      "test_five_hundred_pcs_keep_the_problems_page_quick",
+      "test_a_long_history_pass_does_not_hold_up_other_pages",
+      "test_the_problems_page_has_everything_without_threads",
+      "test_monthly_across_new_year",
+      "test_weekly_across_new_year_and_both_clock_changes"
+     ],
+     "count": 30
     }
    ],
    "guide": null,
@@ -1530,8 +1624,8 @@
    "slug": "totp",
    "id": "totp",
    "name": {
-    "en": "Two-step sign-in with an authenticator app, for every account",
-    "pl": "Logowanie dwuetapowe z aplikacją, dla każdego konta"
+    "en": "Two-step sign-in with an authenticator app, for every account, with a way back after a lost phone",
+    "pl": "Logowanie dwuetapowe z aplikacją, dla każdego konta, z drogą powrotu po zgubionym telefonie"
    },
    "line": {
     "en": "A six-digit code from an authenticator app on top of the password, for every account that turns it on.",
@@ -1588,6 +1682,42 @@
       "test_old_one_counter_file_is_read"
      ],
      "count": 16
+    },
+    {
+     "file": "tests/test_odd_scenarios.py",
+     "names": [
+      "test_a_teacher_asking_with_another_rooms_names_sees_nothing_of_it",
+      "test_a_caretaker_cannot_work_on_another_rooms_problem",
+      "test_a_cookie_of_one_role_never_does_what_another_role_may",
+      "test_a_session_that_ends_mid_change_saves_nothing",
+      "test_moved_or_removed_staff_sign_in_again",
+      "test_a_new_admin_password_signs_out_the_admins_other_browsers_only",
+      "test_a_second_admin_changes_their_own_password_never_the_built_in_one",
+      "test_the_built_in_admin_always_stays_and_a_second_admin_may_leave",
+      "test_the_admin_turns_off_two_step_for_a_user_who_lost_the_phone",
+      "test_the_reset_runs_only_on_the_central_pc_and_keeps_the_password",
+      "test_nan_infinity_and_broken_json_are_refused_whole",
+      "test_impossible_thresholds_are_refused",
+      "test_dashboards_with_no_widgets_too_many_or_impossible_sizes_are_refused",
+      "test_two_admins_saving_one_dashboard_never_lose_a_change_silently",
+      "test_backup_restore_signs_out_every_other_browser",
+      "test_the_automatic_report_setting_travels_in_a_backup",
+      "test_a_backup_that_unpacks_to_too_much_is_refused",
+      "test_a_full_disk_or_locked_file_answers_in_words",
+      "test_a_damaged_file_is_kept_aside_and_said",
+      "test_any_failure_inside_gets_an_answer_not_a_dropped_connection",
+      "test_the_page_never_listens_on_a_public_address",
+      "test_an_ipv6_network_is_refused_with_a_reason",
+      "test_a_port_already_taken_moves_to_a_free_one",
+      "test_without_an_admin_password_only_the_central_pc_may_sign_in",
+      "test_small_fleets_on_every_page",
+      "test_five_hundred_pcs_keep_the_problems_page_quick",
+      "test_a_long_history_pass_does_not_hold_up_other_pages",
+      "test_the_problems_page_has_everything_without_threads",
+      "test_monthly_across_new_year",
+      "test_weekly_across_new_year_and_both_clock_changes"
+     ],
+     "count": 30
     }
    ],
    "guide": null,
@@ -1726,6 +1856,42 @@
       "test_caretaker_take_answers_only_with_own_rooms"
      ],
      "count": 7
+    },
+    {
+     "file": "tests/test_odd_scenarios.py",
+     "names": [
+      "test_a_teacher_asking_with_another_rooms_names_sees_nothing_of_it",
+      "test_a_caretaker_cannot_work_on_another_rooms_problem",
+      "test_a_cookie_of_one_role_never_does_what_another_role_may",
+      "test_a_session_that_ends_mid_change_saves_nothing",
+      "test_moved_or_removed_staff_sign_in_again",
+      "test_a_new_admin_password_signs_out_the_admins_other_browsers_only",
+      "test_a_second_admin_changes_their_own_password_never_the_built_in_one",
+      "test_the_built_in_admin_always_stays_and_a_second_admin_may_leave",
+      "test_the_admin_turns_off_two_step_for_a_user_who_lost_the_phone",
+      "test_the_reset_runs_only_on_the_central_pc_and_keeps_the_password",
+      "test_nan_infinity_and_broken_json_are_refused_whole",
+      "test_impossible_thresholds_are_refused",
+      "test_dashboards_with_no_widgets_too_many_or_impossible_sizes_are_refused",
+      "test_two_admins_saving_one_dashboard_never_lose_a_change_silently",
+      "test_backup_restore_signs_out_every_other_browser",
+      "test_the_automatic_report_setting_travels_in_a_backup",
+      "test_a_backup_that_unpacks_to_too_much_is_refused",
+      "test_a_full_disk_or_locked_file_answers_in_words",
+      "test_a_damaged_file_is_kept_aside_and_said",
+      "test_any_failure_inside_gets_an_answer_not_a_dropped_connection",
+      "test_the_page_never_listens_on_a_public_address",
+      "test_an_ipv6_network_is_refused_with_a_reason",
+      "test_a_port_already_taken_moves_to_a_free_one",
+      "test_without_an_admin_password_only_the_central_pc_may_sign_in",
+      "test_small_fleets_on_every_page",
+      "test_five_hundred_pcs_keep_the_problems_page_quick",
+      "test_a_long_history_pass_does_not_hold_up_other_pages",
+      "test_the_problems_page_has_everything_without_threads",
+      "test_monthly_across_new_year",
+      "test_weekly_across_new_year_and_both_clock_changes"
+     ],
+     "count": 30
     }
    ],
    "guide": null,
@@ -1874,6 +2040,42 @@
       "test_central_certificates_pass_the_library"
      ],
      "count": 7
+    },
+    {
+     "file": "tests/test_odd_scenarios.py",
+     "names": [
+      "test_a_teacher_asking_with_another_rooms_names_sees_nothing_of_it",
+      "test_a_caretaker_cannot_work_on_another_rooms_problem",
+      "test_a_cookie_of_one_role_never_does_what_another_role_may",
+      "test_a_session_that_ends_mid_change_saves_nothing",
+      "test_moved_or_removed_staff_sign_in_again",
+      "test_a_new_admin_password_signs_out_the_admins_other_browsers_only",
+      "test_a_second_admin_changes_their_own_password_never_the_built_in_one",
+      "test_the_built_in_admin_always_stays_and_a_second_admin_may_leave",
+      "test_the_admin_turns_off_two_step_for_a_user_who_lost_the_phone",
+      "test_the_reset_runs_only_on_the_central_pc_and_keeps_the_password",
+      "test_nan_infinity_and_broken_json_are_refused_whole",
+      "test_impossible_thresholds_are_refused",
+      "test_dashboards_with_no_widgets_too_many_or_impossible_sizes_are_refused",
+      "test_two_admins_saving_one_dashboard_never_lose_a_change_silently",
+      "test_backup_restore_signs_out_every_other_browser",
+      "test_the_automatic_report_setting_travels_in_a_backup",
+      "test_a_backup_that_unpacks_to_too_much_is_refused",
+      "test_a_full_disk_or_locked_file_answers_in_words",
+      "test_a_damaged_file_is_kept_aside_and_said",
+      "test_any_failure_inside_gets_an_answer_not_a_dropped_connection",
+      "test_the_page_never_listens_on_a_public_address",
+      "test_an_ipv6_network_is_refused_with_a_reason",
+      "test_a_port_already_taken_moves_to_a_free_one",
+      "test_without_an_admin_password_only_the_central_pc_may_sign_in",
+      "test_small_fleets_on_every_page",
+      "test_five_hundred_pcs_keep_the_problems_page_quick",
+      "test_a_long_history_pass_does_not_hold_up_other_pages",
+      "test_the_problems_page_has_everything_without_threads",
+      "test_monthly_across_new_year",
+      "test_weekly_across_new_year_and_both_clock_changes"
+     ],
+     "count": 30
     }
    ],
    "guide": null,
