@@ -29,6 +29,9 @@ function layerText(layer, v, m) {
   return "";
 }
 
+// Seat faults the agent cannot see (a broken mouse, a dead monitor): reported by the person at the seat.
+const SEATICON = { mouse: "🖱", keyboard: "⌨", monitor: "▭", headset: "🎧" };
+
 export function roomsView(params) {
   const content = shell("rooms", t("rooms"), t("rmTitle"));
   const want = params.get("pc") || "";
@@ -300,7 +303,7 @@ export function roomsView(params) {
       el.classList.toggle("ly-on", layer !== "state");
       el.innerHTML = `<div class="s1"><b>${pc}</b></div>
         <div class="s2">${esc(layer === "state" ? label(m) : v == null ? t("lyNone") : layerText(layer, v, m))}</div>
-        <div class="s3"><span>${m.tags.includes("teacher-desk") ? `<span class="tdesk" title="${t("rmTeacher")}">${t("rmTeacher")}</span>` : `${t("seatShort")} ${m.seat}`}</span><span class="ic">${m.maint ? `<span title="${esc(m.maint_name)}">${WRENCH}</span>` : ""}${st.includes("taken") ? `<i title="${t("prTab_taken")}">✓</i>` : ""}${st.includes("snoozed") ? `<i title="${t("prTab_snoozed")}">z</i>` : ""}${m.learning_day ? `<i title="${t("learnShort", { d: m.learning_day })}">L</i>` : ""}</span></div>`;
+        <div class="s3"><span>${m.tags.includes("teacher-desk") ? `<span class="tdesk" title="${t("rmTeacher")}">${t("rmTeacher")}</span>` : `${t("seatShort")} ${m.seat}`}</span><span class="ic">${m.maint ? `<span title="${esc(m.maint_name)}">${WRENCH}</span>` : ""}${st.includes("taken") ? `<i title="${t("prTab_taken")}">✓</i>` : ""}${st.includes("snoozed") ? `<i title="${t("prTab_snoozed")}">z</i>` : ""}${m.learning_day ? `<i title="${t("learnShort", { d: m.learning_day })}">L</i>` : ""}${(rooms.seat_faults?.[pc] || []).map((x) => `<a class="seat-fault" href="#/messages?f=open&m=${x.id}" title="${esc(t("umT_" + x.template))}" aria-label="${esc(t("umT_" + x.template))}" onclick="event.stopPropagation()">${SEATICON[x.template] || "!"}</a>`).join("")}</span></div>`;
     }
     const ms = r.pcs.map((n) => f.byName[n]).filter(Boolean);
     const n = (fn) => ms.filter(fn).length;

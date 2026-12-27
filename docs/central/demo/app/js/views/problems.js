@@ -24,6 +24,8 @@ export function problemsView(params) {
   let key = params.get("key") || "";
   let data = null, sig = "", formFor = "";
   const sel = new Set();
+  const opened = new Set();               // groups opened into their PCs
+  const grouping = () => params.get("grp") !== "0";
   // filters replace the address; opening a problem is a step (Back returns to the list)
   const go = (k, v, step = false) => {
     const p = new URLSearchParams(params); v ? p.set(k, v) : p.delete(k);
@@ -36,6 +38,7 @@ export function problemsView(params) {
     <div class="tabs pr-tabs" id="tabs" role="tablist" aria-label="${t("prTabs")}"></div>
     <div class="filters" id="filters"></div>
     <div class="pr-hl" id="hlBox"></div>
+    <div class="pr-hints" id="hints" hidden></div>
     <div class="pr-pend" id="pend" hidden></div>
     <div class="bulk" id="bulk" hidden></div>
     <div class="fc-grid pr-grid">
@@ -82,18 +85,30 @@ export function problemsView(params) {
       `<span class="chip ${room ? "" : "on"}" data-room="">${t("allRooms")}</span>` +
       rooms.map((r) => `<span class="chip ${room === r ? "on" : ""}" data-room="${r}">${roomName(r)}</span>`).join("") +
       (pcOnly ? `<span class="chip on" data-pc="">${t("pc")}: ${esc(pcOnly)} ✕</span>` : "") +
+      (tab !== "resolved" && (data.groups || []).length ? `<label class="chip pr-grp"><input type="checkbox" id="grpOn" ${grouping() ? "checked" : ""}> ${t("prGroupSame")}</label>` : "") +
       `<span class="mini pr-note">${t("prNote")}</span>`;
+    document.getElementById("grpOn")?.addEventListener("change", (e) => go("grp", e.target.checked ? "" : "0"));
+    hints();
     document.querySelectorAll("#filters [data-room]").forEach((el) => (el.onclick = () => go("room", el.dataset.room)));
     pending();
     const pcChip = document.querySelector("#filters [data-pc]"); if (pcChip) pcChip.onclick = () => go("pc", "");
 
     const rows = rowsFor();
     for (const k of [...sel]) if (!rows.some((p) => p.key === k)) sel.delete(k);
-    const s = JSON.stringify([tab, key, [...sel], Math.floor(data.now / 60), rows.map((p) => [p.key, p.status, p.notes?.length, p.ack?.at, p.snooze?.until, p.life, p.closes_in, p.held])]);
+    const s = JSON.stringify([tab, key, [...sel], [...opened], grouping(), Math.floor(data.now / 60), rows.map((p) => [p.key, p.status, p.notes?.length, p.ack?.at, p.snooze?.until, p.life, p.closes_in, p.held])]);
     if (s !== sig) { sig = s; table(rows); }
     bulk();
     if (!rows.some((p) => p.key === key)) key = rows[0]?.key || "";
     detail(rows.find((p) => p.key === key));
+  }
+
+  // a threshold that raises far more problems than it needs to: one step up, tried in the preview (never saved here)
+  function hints() {
+    const el = document.getElementById("hints"), hs = data.hints || [];
+    if (tab === "resolved" || !hs.length || store.status?.acting) { el.hidden = true; el.innerHTML = ""; return; }
+    el.hidden = false;
+    el.innerHTML = hs.map((h) => `<div class="pr-hint"><b>${t("prHintT")}</b> ${t("prHint_" + h.rule, { before: h.before, after: h.after, now: h.now, try: h.try, d: h.days })}
+      <a class="btn sm" href="#/central?sec=alerts&try=${h.key}-${h.try}">${t("prHintTry")} →</a></div>`).join("");
   }
 
   // readings that crossed a threshold but have not lasted long enough to count as a problem
@@ -138,13 +153,37 @@ export function problemsView(params) {
           <td class="num">${when(p.since_at)}</td><td class="num">${when(p.resolved_at)}</td><td class="num">${dur(p.resolved_at - p.since_at)}${p.taken_by ? `<small class="sub2">${t("prTakenBy", { by: p.taken_by })}</small>` : ""}</td></tr>`).join("");
     } else {
       const all = rows.filter((p) => p.status !== "maint");
+      // the same problem on three or more PCs of one room: one row that opens into its PCs
+      const inGroup = {};
+      if (grouping()) for (const g of data.groups || []) for (const k of g.keys) inGroup[k] = g;
+      const shown = new Set(rows.map((p) => p.key));
+      const done = new Set();
+      const lines = [];
+      for (const p of rows) {
+        const g = inGroup[p.key];
+        if (!g) { lines.push(p); continue; }
+        if (done.has(g.id)) continue;
+        done.add(g.id);
+        const mine = rows.filter((q) => inGroup[q.key] === g);
+        if (mine.length < 3) { lines.push(...mine); continue; }
+        lines.push({ groupRow: g, members: mine });
+        if (opened.has(g.id)) lines.push(...mine.map((q) => ({ ...q, member: true })));
+      }
+      const groupRow = (g, ms) => `<tr class="pr-grow st-${ms.some((q) => q.status === "todo") ? "todo" : "taken"}" data-grp="${esc(g.id)}" tabindex="0" aria-expanded="${opened.has(g.id)}">
+          <td class="ck"><input type="checkbox" data-gck="${esc(g.id)}" aria-label="${t("prGroupSel", { n: ms.length })}" ${ms.every((q) => sel.has(q.key)) ? "checked" : ""}></td>
+          <td><span class="pillst ${g.severity}">${stateLabel(g.severity)}</span></td>
+          <td><b>${t("prGroupPcs", { n: ms.length })}</b><small class="sub2">${roomName(g.room)}</small></td>
+          <td class="why"><b class="what">${t("code_" + g.code)}</b> ${t("prSameWhy", { list: ms.map((q) => q.pc).join(", ") })}</td>
+          <td class="num">${g.since_at ? when(g.since_at) : ""}</td>
+          <td><span class="pst todo">${t("prGroupTodo", { n: ms.filter((q) => q.status === "todo").length, of: ms.length })}</span></td>
+          <td><span class="grp-car" aria-hidden="true">${opened.has(g.id) ? "▾" : "▸"}</span></td></tr>`;
       tbl.innerHTML = `<tr><th class="ck"><input type="checkbox" id="ckAll" aria-label="${t("prSelectAll")}" ${all.length && all.every((p) => sel.has(p.key)) ? "checked" : ""}></th>
         <th>${t("state")}</th><th>${t("pc")}</th><th>${t("prWhat")}</th><th>${t("prStarted")}</th><th>${t("prStatus")}</th><th></th></tr>` +
-        rows.map((p) => { const m = machine(p.pc); return `<tr data-key="${p.key}" tabindex="0" class="${p.key === key ? "sel" : ""} st-${p.status}">
+        lines.map((p) => { if (p.groupRow) return groupRow(p.groupRow, p.members); const m = machine(p.pc); return `<tr data-key="${p.key}" tabindex="0" class="${p.key === key ? "sel" : ""} st-${p.status}${p.member ? " pr-member" : ""}">
           <td class="ck">${p.status === "maint" ? "" : `<input type="checkbox" data-ck="${p.key}" aria-label="${t("prSelect", { pc: p.pc })}" ${sel.has(p.key) ? "checked" : ""}>`}</td>
           <td><span class="pillst ${p.severity}">${stateLabel(p.severity)}</span></td>
           <td><b>${p.pc}</b><small class="sub2">${where(p)}</small></td>
-          <td class="why"><b class="what">${shortText(p.issue, m)}</b> ${reasonText(p.issue, m)}</td>
+          <td class="why"><b class="what">${shortText(p.issue, m)}</b> ${reasonText(p.issue, m)}${p.returns ? ` <span class="pst back" title="${t("prBackWhy")}">${t("prBack", { n: p.returns })}</span>` : ""}</td>
           <td class="num">${when(p.since_at)}<small class="sub2">${t("prFor", { d: dur(data.now - p.since_at) })}</small></td>
           <td>${statusChip(p)}</td>
           <td><button class="more" data-more="${p.key}" aria-label="${t("prMore", { pc: p.pc })}">⋯</button></td></tr>`; }).join("");
@@ -152,6 +191,17 @@ export function problemsView(params) {
       ckAll.onclick = (e) => { e.stopPropagation(); all.forEach((p) => (ckAll.checked ? sel.add(p.key) : sel.delete(p.key))); sig = ""; render(); };
       tbl.querySelectorAll("[data-ck]").forEach((c) => (c.onclick = (e) => { e.stopPropagation(); c.checked ? sel.add(c.dataset.ck) : sel.delete(c.dataset.ck); sig = ""; render(); }));
       tbl.querySelectorAll("[data-more]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const r = b.getBoundingClientRect(); menu(b.dataset.more, r.left, r.bottom + 4); }));
+      tbl.querySelectorAll("[data-gck]").forEach((c) => (c.onclick = (e) => {
+        e.stopPropagation();
+        const g = (data.groups || []).find((x) => x.id === c.dataset.gck);
+        if (g) g.keys.filter((k) => shown.has(k)).forEach((k) => (c.checked ? sel.add(k) : sel.delete(k)));
+        sig = ""; render();
+      }));
+      tbl.querySelectorAll("tr[data-grp]").forEach((tr) => {
+        const flip = () => { const id = tr.dataset.grp; opened.has(id) ? opened.delete(id) : opened.add(id); sig = ""; render(); };
+        tr.onclick = (e) => { if (!e.target.closest(".ck")) flip(); };
+        tr.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } };
+      });
     }
     tbl.querySelectorAll("tr[data-key]").forEach((tr) => {
       tr.onclick = () => { if (tr.dataset.key !== key) { key = tr.dataset.key; go("key", key, true); } };

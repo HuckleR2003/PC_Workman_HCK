@@ -2,11 +2,11 @@
 // highest), then lanes for problems, restarts and time switched off, then the list of what happened.
 // The address holds PC, range and the lines shown, so a link or a saved view opens the same picture.
 import { lang, num, roomName, stateLabel, t } from "../i18n.js";
-import { api, onFleet, startPolling, store } from "../store.js";
+import { api, onFleet, outPlanText, startPolling, store } from "../store.js";
 import { esc, refreshTrail, shell, updateBadges, setActions } from "../shell.js";
 import { replace, replaceQuiet } from "../nav.js";
 import { dur, when } from "../when.js";
-import { stamp, toCsv } from "../csv.js";
+import { download, stamp, toCsv } from "../csv.js";
 import { shareBar } from "../sharebar.js";
 import { drawProcesses, drawThresholdCard } from "../thcard.js";
 import { help } from "../help.js";
@@ -36,8 +36,19 @@ export function pcView(params) {
   const name = P.get("name");
   if (!RANGES.includes(P.get("range"))) P.set("range", "24h");
   const content = shell("fleet", t("fcCrumb"), `${t("fullView")}: ${esc(name)}`);
-  if (store.fleet?.byName?.[name]?.outside_plan) {   // above the licence's plan: no readings, no history
-    content.innerHTML = `<div class="card ac-sec"><h2>${esc(name)} · ${t("stOutPlan")}</h2><p>${t("outPlanWhy")}</p><p><a class="btn sm" href="#/account">${t("account")} →</a></p></div>`;
+  if (store.fleet?.byName?.[name]?.outside_plan) {   // above the licence's plan: no new readings; what was collected stays
+    content.innerHTML = `<div class="card ac-sec"><h2>${esc(name)} · ${t("stOutPlan")}</h2><p>${outPlanText()}</p>
+      <p class="op-keep">${t("opKeep")}</p>
+      <p><button class="btn sm" id="opCsv" type="button">${t("opCsv")}</button> <a class="btn sm" href="#/account">${t("account")} →</a></p><p class="mini" id="opMsg" role="status"></p></div>`;
+    document.getElementById("opCsv").onclick = async () => {
+      const r = await api(`/api/pc_history?pc=${encodeURIComponent(name)}&range=30d`);
+      const msg = document.getElementById("opMsg");
+      if (!r.ok) { msg.textContent = t("opCsvNone"); return; }
+      const c = csvOfHistory(r.data);
+      if (!r.data.buckets.some(Boolean)) { msg.textContent = t("opCsvNone"); return; }
+      download(c.name, c.text);
+      msg.textContent = t("opCsvDone", { n: r.data.buckets.filter(Boolean).length });
+    };
     return;
   }
   const query = () => P.toString().replace(/\+/g, "%20");
@@ -45,6 +56,7 @@ export function pcView(params) {
   const defaults = () => ["cpu", "ram", "temp", ...(data?.episodes.some((e) => e.code === "disk_almost_full") ? ["disk"] : [])].join(".");
   const metrics = () => { const m = (P.get("m") || defaults()).split(".").filter((k) => METRICS[k]); return m.length ? m : ["cpu"]; };
   const set = (k, v) => { v ? P.set(k, v) : P.delete(k); replaceQuiet("#/pc?" + query()); refreshTrail(); bar.refresh(); };
+  const twinsOn = () => P.get("tw") !== "0";
 
   content.innerHTML = `
   <div class="pcv">
@@ -57,6 +69,7 @@ export function pcView(params) {
     <div id="share"></div>
     <div class="pcv-sx" id="pcSx">
     <div class="card pcv-chart" data-sx="chart">
+      <div class="pcv-story" id="story" aria-live="polite"></div>
       <div class="pcv-sum" id="sum"></div>
       <div class="pcv-plot" id="plot"><div class="chart empty-chart"><span>${t("chartCollecting")}</span></div></div>
       <div class="pcv-tip" id="tip" hidden></div>
@@ -86,6 +99,10 @@ export function pcView(params) {
     const on = new Set(metrics());
     document.getElementById("mets").innerHTML = Object.entries(METRICS).map(([k, c]) =>
       `<span class="chip met ${on.has(k) ? "on" : ""}" data-m="${k}" role="button" tabindex="0" aria-pressed="${on.has(k)}"><i style="background:${c.col}"></i>${t(c.h)}</span>`).join("");
+    const tw = data?.twins?.names?.length;
+    if (tw) document.getElementById("mets").insertAdjacentHTML("beforeend", `<span class="chip met tw ${twinsOn() ? "on" : ""}" id="twChip" role="button" tabindex="0" aria-pressed="${twinsOn()}" title="${t("twTip", { n: tw })}"><i class="dash"></i>${t("twChip", { n: tw })}</span>`);
+    const twc = document.getElementById("twChip");
+    if (twc) { twc.onclick = () => { set("tw", twinsOn() ? "0" : ""); drawControls(); draw(); }; twc.onkeydown = (e) => e.key === "Enter" && twc.click(); }
     document.querySelectorAll("[data-m]").forEach((el) => {
       el.onclick = () => {
         const next = Object.keys(METRICS).filter((k) => (k === el.dataset.m ? !on.has(k) : on.has(k)));
@@ -131,6 +148,7 @@ export function pcView(params) {
       return;
     }
     const s = data.summary;
+    document.getElementById("story").innerHTML = storyHtml(data);
     document.getElementById("sum").innerHTML = [
       `<span class="chip ${s.problems ? "st-warn on" : ""}"><b>${s.problems}</b> ${t("pcSumProblems")}</span>`,
       s.live ? `<span class="chip" title="${t("pcLiveWhy")}">+ <b>${s.live}</b> ${t("pcSumLive")}</span>` : "",
@@ -140,7 +158,7 @@ export function pcView(params) {
       s.off_hours ? `<span class="chip st-grey on">${t("pcSumOff", { d: dur(s.off_hours * 3600) })}</span>` : "",
       data.data_from && data.data_from > data.start ? `<span class="chip">${t("pcSince", { at: when(data.data_from) })}</span>` : "",
     ].join("");
-    plot.innerHTML = svg(data, metrics(), plot.clientWidth || 900);
+    plot.innerHTML = svg(data, metrics(), plot.clientWidth || 900, twinsOn());
     hover(plot, data);
     events(data);
   }
@@ -195,7 +213,25 @@ export function pcView(params) {
 // ---- the picture
 const H = 230, LANES = 3, LANE = 16, PAD_L = 92, PAD_R = 10, TOP = 10;
 
-function svg(d, mets, width) {
+// The PC's history in three sentences, from the same buckets, problems and restarts as the chart.
+function storyHtml(d) {
+  if (!d.story) return "";
+  const line = (x) => {
+    if (x.key === "normal") return t("st_normal", { range: t("rng_" + d.range).toLowerCase(), cpu: x.cpu, temp: x.temp, max: x.temp_max }) + (x.temp_normal ? " " + t("st_normalOwn", { n: x.temp_normal }) : "");
+    if (x.key === "normal_none") return t("st_normalNone");
+    const live = x.live ? " " + t("st_live", { n: x.live }) : "";
+    if (x.key === "calm") return t(x.live ? "st_calmBefore" : "st_calm", { r: x.restarts }) + live;
+    if (x.key === "events") return t("st_events", { p: x.problems, o: x.open, r: x.restarts, what: t("pn_" + x.longest), d: dur(x.longest_s) }) + (x.longest_open ? " " + t("st_stillOpen") : "") + live;
+    if (x.key === "alone") return t("st_alone");
+    if (x.key === "twins_none") return t("st_twinsNone", { n: x.n });
+    const tp = x.temp === "same" ? t("st_tSame") : t(x.temp === "hot" ? "st_tHot" : "st_tCool", { n: Math.abs(x.temp_diff) });
+    const cp = x.cpu === "same" ? t("st_cSame") : t(x.cpu === "high" ? "st_cHigh" : "st_cLow", { n: Math.abs(x.cpu_diff) });
+    return t("st_twins", { n: x.n, model: esc(x.model), room: roomName(x.room), t: tp, c: cp });
+  };
+  return `<ol class="pcv-st">${d.story.map((x) => `<li>${line(x)}</li>`).join("")}</ol>`;
+}
+
+function svg(d, mets, width, twins = true) {
   const W = Math.max(480, width);
   const plotW = W - PAD_L - PAD_R;
   const span = d.now - d.start;
@@ -224,6 +260,17 @@ function svg(d, mets, width) {
       parts.push(seg.length > 1 ? `<polyline points="${avg}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>` : `<circle cx="${bx(seg[0][0])}" cy="${y(seg[0][1][k][0])}" r="2.5" fill="${c}"/>`);
     }
   }
+  // its twins: the median of the same model in the same room, dashed, for the same readings
+  if (twins && d.twins?.buckets?.some(Boolean)) {
+    for (const k of mets) {
+      if (k === "disk") continue;
+      const runs = [];
+      let cur = [];
+      d.twins.buckets.forEach((b, i) => { if (b) cur.push(`${bx(i).toFixed(1)},${y(b[k]).toFixed(1)}`); else if (cur.length) { runs.push(cur); cur = []; } });
+      if (cur.length) runs.push(cur);
+      for (const r of runs) if (r.length > 1) parts.push(`<polyline class="twin" points="${r.join(" ")}" fill="none" stroke="${METRICS[k].col}" stroke-width="1.5" stroke-dasharray="5 4" opacity=".75"/>`);
+    }
+  }
   // lanes
   const ly = (n) => TOP + H + 26 + n * (LANE + 6);
   const lanes = [t("pcLaneProblems"), t("pcLaneRestarts"), t("pcLaneOff")];
@@ -236,7 +283,7 @@ function svg(d, mets, width) {
   if (d.off_at) parts.push(`<rect x="${x(d.off_at)}" y="${ly(2) + 2}" width="${Math.max(3, x(d.now) - x(d.off_at))}" height="${LANE - 4}" rx="2" fill="#7c8098"/>`);
   parts.push(`<line id="cross" class="cross" x1="0" x2="0" y1="${TOP}" y2="${ly(2) + LANE}" visibility="hidden"/>`);
   return `<svg class="pcv-svg" width="${W}" height="${total}" viewBox="0 0 ${W} ${total}" role="img" aria-label="${t("fullView")}">${parts.join("")}</svg>
-    <div class="legend">${mets.map((k) => `<span><span class="ln" style="background:${METRICS[k].col}"></span>${t(METRICS[k].h)}${METRICS[k].u === " °C" ? " °C" : " %"}</span>`).join("")}<span class="mini">${t("pcBand")}</span></div>`;
+    <div class="legend">${mets.map((k) => `<span><span class="ln" style="background:${METRICS[k].col}"></span>${t(METRICS[k].h)}${METRICS[k].u === " °C" ? " °C" : " %"}</span>`).join("")}<span class="mini">${t("pcBand")}${twins && d.twins?.buckets?.some(Boolean) ? " · " + t("twLegend") : ""}</span></div>`;
 }
 
 function zone(a, b, cls, label) {

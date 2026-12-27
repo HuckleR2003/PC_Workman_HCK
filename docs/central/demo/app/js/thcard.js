@@ -2,7 +2,7 @@
 // Each value says where it comes from, shows the whole chain, and can be changed at this level or
 // put back to the level above.
 import { roomName, t } from "./i18n.js";
-import { api } from "./store.js";
+import { api, outPlanText } from "./store.js";
 import { esc } from "./shell.js";
 
 export async function drawThresholdCard(el, scope, target) {
@@ -38,11 +38,12 @@ export async function drawThresholdCard(el, scope, target) {
 export async function drawProcesses(el, pc) {
   if (!el) return;
   const r = await api(`/api/processes?pc=${encodeURIComponent(pc)}`);
-  if (!r.ok) { el.innerHTML = `<p class="pad mini">${t(r.data.error === "outside_plan" ? "outPlanWhy" : "pcUnknown")}</p>`; return; }
+  if (!r.ok) { el.innerHTML = `<p class="pad mini">${(r.data.error === "outside_plan" ? outPlanText() : t("pcUnknown"))}</p>`; return; }
   const d = r.data;
   el.innerHTML = `${d.online ? "" : `<p class="pad mini">${t("procOffline")}</p>`}<table class="tbl pr-tbl"><thead><tr><th>${t("procName")}</th><th class="num">CPU</th><th class="num">RAM</th><th>${t("procUser")}</th><th></th></tr></thead><tbody>
     ${d.processes.map((p) => `<tr class="${p.why ? "hot" : ""} ${p.protected ? "sys" : ""}"><td><code>${esc(p.name)}</code>${p.why ? ` <span class="pillst warn">${t("procWhy")}</span>` : ""}</td>
       <td class="num">${p.cpu}%</td><td class="num">${p.ram_mb >= 1024 ? (p.ram_mb / 1024).toFixed(1) + " GB" : p.ram_mb + " MB"}</td><td class="mini">${p.user === "SYSTEM" ? "SYSTEM" : t("procStudent")}</td>
       <td>${p.protected ? `<span class="mini" title="${t("procSysWhy")}">🔒 ${t("procSys")}</span>` : ""}</td></tr>`).join("")}</tbody></table>
-    <p class="mini pad" id="prMsg">${t("procNote")}</p>`;
+    <p class="mini pad" id="prMsg">${t("procNote")}</p>
+    <p class="mini pad later-v"><span class="later-chip">${t("laterVersion")}</span>${t("procLater")}</p>`;
 }

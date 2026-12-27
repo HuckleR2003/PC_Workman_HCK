@@ -2400,3 +2400,79 @@ body.viewer.caretaker [data-take] { display: inline-flex !important; }
 .ac-upw-in input { font: inherit; font-size: 13px; padding: 6px 8px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--border2); color: var(--text); }
 .ac-haspw { color: #6ee7b7; }
 .up-tbl td:last-child, .up-tbl th:last-child { white-space: nowrap; }
+
+/* a feature that comes in a later version: a label, never a button */
+.later-v { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.later-chip { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px dashed var(--border2); color: var(--muted); white-space: nowrap; }
+.plan-note { margin-bottom: 10px; }
+.plan-note p { margin: 4px 0 0; }
+.op-keep { color: var(--muted); }
+.ac-ed { display: block; }
+.seat .seat-fault { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 3px; border-radius: 5px; font-style: normal;
+  background: rgba(251,191,36,.18); border: 1px solid rgba(251,191,36,.55); color: #fde68a; font-size: 11px; text-decoration: none; }
+.seat .seat-fault:focus-visible { outline: 2px solid var(--lilac); }
+.um-room { display: flex; gap: 8px; align-items: center; font-size: 12.5px; margin: 6px 0; }
+
+/* Fleet Center: "what links them", dense rows, a 24 h trend in each row, ticked rows */
+.links-line { margin: 8px 0; padding: 8px 12px; border: 1px solid rgba(167,139,250,.35); border-radius: 10px; background: rgba(139,92,246,.08); font-size: 13px; line-height: 1.45; }
+.links-line b { color: #ddd6fe; margin-right: 4px; }
+.links-line .mini { margin-left: 6px; }
+.fc .tbl th.ck, .fc .tbl td.ck { width: 28px; padding-left: 8px; padding-right: 2px; }
+.fc .tbl td.trend { width: 80px; white-space: nowrap; }
+.fc .tbl td.trend svg { display: block; }
+.fc .tbl tr.picked td { background: rgba(139,92,246,.10); }
+.fc-sel { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border2); background: var(--panel); position: sticky; top: 0; z-index: 3; }
+.fc-sel[hidden] { display: none; }
+.fc.dense .tbl td, .fc.dense .tbl th { padding-top: 3px; padding-bottom: 3px; font-size: 12px; }
+.fc.dense .tbl td.why { max-width: 360px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fc.dense .tbl td.why .sub2 { display: none; }
+.fc.dense .pillst { padding: 1px 7px; font-size: 11px; }
+#denseBtn[aria-pressed="true"] { border-color: var(--lilac); color: #ddd6fe; }
+
+/* the PC's history in three sentences, and its twins dashed on the chart */
+.pcv-story { margin: 0 0 8px; }
+.pcv-st { margin: 0; padding-left: 20px; display: grid; gap: 3px; font-size: 13px; line-height: 1.45; }
+.chip.met.tw i.dash { width: 14px; height: 0; border-top: 2px dashed currentColor; background: none !important; display: inline-block; vertical-align: middle; margin-right: 4px; }
+.fc.dense .tbl td.why > * { display: inline; }
+.pcv-st { padding-left: 34px; }
+
+/* Problems with less noise: one row for the same problem in a room, "came back", threshold hints */
+.pr-grow { cursor: pointer; }
+.pr-grow td { background: rgba(139,92,246,.06); }
+.pr-member td:nth-child(3) { padding-left: 22px; }
+.grp-car { color: var(--muted); }
+.pst.back { background: rgba(251,191,36,.12); border: 1px solid rgba(251,191,36,.45); color: #fde68a; }
+.pr-hints { display: grid; gap: 6px; margin: 8px 0; }
+.pr-hints[hidden] { display: none; }
+.pr-hint { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; border-radius: 10px; border: 1px dashed rgba(167,139,250,.5); font-size: 13px; }
+.pr-grp input { margin-right: 4px; }
+
+/* Mail errors in plain words */
+.ob-fix { margin: 6px 0; padding: 8px 10px; border-radius: 8px; background: rgba(139,92,246,.08); border: 1px solid rgba(139,92,246,.3); font-size: 13px; display: grid; gap: 4px; }
+.ob-srv { font-family: ui-monospace, Consolas, monospace; font-size: 12px; word-break: break-word; }
+.ob-sims ul { margin: 4px 0 0; padding-left: 18px; columns: 2; }
+
+/* The head's report: comparison with the period before, and sending on its own */
+.mg-big { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.mg-was { display: block; font-size: 11px; color: #6b6f85; margin-top: 2px; }
+.mg-bars li:has(.mg-was) { grid-template-columns: 170px 1fr 30px 96px; }
+.mg-bars li .mg-was { margin: 0; white-space: nowrap; }
+.mg-auto .ma-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.mg-auto .ma-state { margin: 0; }
+@media (max-width: 700px) { .mg-big { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* The staff-room screen: ready for lessons per room, big and calm */
+.wl-rooms.wl-staff { align-content: center; }
+.wl-sr { display: grid; gap: 10px; align-content: center; text-align: center; padding: 28px 20px; border-width: 2px; }
+.wl-sr.ok { border-color: rgba(34,197,94,.55); } .wl-sr.warn { border-color: rgba(251,191,36,.6); } .wl-sr.crit { border-color: rgba(239,68,68,.6); }
+.wl-sr-name { font-size: clamp(20px, 2.4vw, 34px); }
+.wl-sr-big { font-size: clamp(26px, 3.6vw, 56px); font-weight: 800; line-height: 1.1; }
+.wl-sr.ok .wl-sr-big { color: #4ade80; } .wl-sr.warn .wl-sr-big { color: #fbbf24; } .wl-sr.crit .wl-sr-big { color: #f87171; }
+.wl-sr-l { font-size: clamp(15px, 1.5vw, 22px); opacity: .85; }
+.wl-sr-note { font-size: clamp(13px, 1.2vw, 18px); opacity: .7; }
+
+/* Report across sites */
+.sr-tbl td.warn { color: #b45309; font-weight: 700; }
+.sr-tbl tr.sr-total td { border-top: 2px solid #d9d6ea; font-weight: 700; }
+.sr-tbl { font-size: 13px; }
+.mg-sheet .sr-tbl { display: block; overflow-x: auto; }

@@ -1,12 +1,12 @@
 // Fleet Center, tab "Status and details": the PCs behind a clicked colour, with a reason each.
 // Everything on screen lives in the address: state, room, model, group, search, sort, columns, PC.
 // So Back, a copied link and a saved view all open the same table.
-import { lang, reasonText, roomName, stateLabel, t, todoText } from "../i18n.js";
-import { loadDashboards, onDashboards, onFleet, startPolling, store } from "../store.js";
+import { lang, linkText, reasonText, roomName, stateLabel, t, todoText } from "../i18n.js";
+import { api, loadDashboards, onDashboards, onFleet, outPlanText, startPolling, store } from "../store.js";
 import { esc, refreshTrail, shell, updateBadges } from "../shell.js";
 import { replaceQuiet } from "../nav.js";
 import { dur, when } from "../when.js";
-import { stamp, toCsv } from "../csv.js";
+import { copyText, download, stamp, toCsv } from "../csv.js";
 import { shareBar } from "../sharebar.js";
 import { fleetMoreView, tabsHtml } from "./fleet_more.js";
 
@@ -54,9 +54,12 @@ export function fleetView(params) {
       <input type="search" id="fq" class="fc-search" placeholder="${t("fcSearch")}" aria-label="${t("fcSearch")}" value="${esc(P.get("q") || "")}">
       <span class="fc-rooms" id="rooms"></span>
       <div class="cols-wrap"><button class="btn sm" id="colsBtn" aria-expanded="false">${t("colsBtn")}</button><div class="cols-menu" id="colsMenu" hidden></div></div>
+      <button class="btn sm" id="denseBtn" type="button" aria-pressed="${P.get("dense") === "1"}" title="${t("fcDenseTip")}">${t("fcDense")}</button>
       <span class="mini" id="shown"></span>
     </div>
     <div id="share"></div>
+    <p class="links-line" id="links" hidden></p>
+    <div class="fc-sel" id="selBar" role="region" aria-label="${t("fcSelTitle")}" hidden></div>
     <div class="fc-grid">
       <div class="card scroll"><table class="tbl sortable" id="tbl"></table></div>
       <div class="card" id="detail"></div>
@@ -65,6 +68,12 @@ export function fleetView(params) {
 
   let rowsNow = [];
   let bar = null;
+  const picked = new Set();             // rows ticked for a bulk action (not in the address: a choice of the moment)
+  const trends = new Map();             // PC -> {at, data}: the small 24 h trend in each row, asked for every 5 minutes
+  let linkKey = "";
+  const dense = () => P.get("dense") === "1";
+  document.querySelector(".fc").classList.toggle("dense", dense());
+  document.getElementById("denseBtn").onclick = (e) => { set("dense", dense() ? "" : "1"); e.currentTarget.setAttribute("aria-pressed", String(dense())); document.querySelector(".fc").classList.toggle("dense", dense()); };
   bar = shareBar(document.getElementById("share"), { route: "fleet", query: () => query(), csv: () => csvOf(rowsNow) });
 
   const fq = document.getElementById("fq");
@@ -140,9 +149,9 @@ export function fleetView(params) {
     const tbl = document.getElementById("tbl");
     const nn = !extra.length;    // with columns of their own, "its normal / now" would repeat the same numbers
     document.querySelector(".fc-grid").classList.toggle("wide", !nn);
-    const head = `<tr>${th("state", t("state"))}${th("pc", t("pc"))}${th("room", t("room"))}${extra.map((k) => th(k, t(EXTRA[k].h))).join("")}<th>${t("why")}</th>${nn ? `<th>${t("norm")}</th><th>${t("now")}</th>` : ""}${th("since", t("since"))}</tr>`;
+    const head = `<tr><th class="ck"><input type="checkbox" id="ckAll" aria-label="${t("fcSelAll")}" ${rows.length && rows.every((m) => picked.has(m.name)) ? "checked" : ""}></th>${th("state", t("state"))}${th("pc", t("pc"))}${th("room", t("room"))}${extra.map((k) => th(k, t(EXTRA[k].h))).join("")}<th>${t("why")}</th><th class="tr-h" title="${t("fcTrendTip")}">${t("fcTrend")}</th>${nn ? `<th>${t("norm")}</th><th>${t("now")}</th>` : ""}${th("since", t("since"))}</tr>`;
     const pc = P.get("pc") || "";
-    if (!rows.length) { tbl.innerHTML = head + `<tr><td class="empty" colspan="${(nn ? 7 : 5) + extra.length}">${t("noRows")}</td></tr>`; }
+    if (!rows.length) { tbl.innerHTML = head + `<tr><td class="empty" colspan="${(nn ? 9 : 7) + extra.length}">${t("noRows")}</td></tr>`; }
     else {
       tbl.innerHTML = head + rows.map((m) => {
           const issues = cat ? m.issues.filter((i) => i.category === cat || cat === "overall") : m.issues;
@@ -150,11 +159,18 @@ export function fleetView(params) {
           const ex = [m.maint ? t("rmMaint") : "", m.learning_day ? t("learnLong", { d: m.learning_day }) : "", m.agent === "stale" ? t("agent_stale") : ""].filter(Boolean).join(" · ");
           const why = whyText(m, issues) + (ex && m.online && m.paired ? `<small class="sub2">${ex}</small>` : "");
           const xcells = extra.map((k) => { const c = EXTRA[k], v = c.v(m); return `<td class="num">${v == null ? "" : c.fmt ? c.fmt(v) : esc(v) + (c.u || "")}</td>`; }).join("");
-          return `<tr class="${m.name === pc ? "sel" : ""}" data-pc="${m.name}"><td><span class="pillst ${m.state}">${stateLabel(m.state, m)}</span></td><td><b>${m.name}</b></td><td>${roomName(m.room)}</td>${xcells}
-            <td class="why">${why}</td>${nn ? `<td class="num">${i0?.normal ?? (m.paired ? "-" : "")}</td><td class="num"><b class="now-${m.state}">${i0 && i0.now != null ? i0.now + (i0.unit || "") : (m.paired ? "-" : "")}</b></td>` : ""}<td class="num">${i0 ? since(i0, f) : ""}</td></tr>`;
+          return `<tr class="${m.name === pc ? "sel" : ""}${picked.has(m.name) ? " picked" : ""}" data-pc="${m.name}"><td class="ck"><input type="checkbox" data-ck="${m.name}" aria-label="${t("fcSelOne", { pc: m.name })}" ${picked.has(m.name) ? "checked" : ""}></td><td><span class="pillst ${m.state}">${stateLabel(m.state, m)}</span></td><td><b>${m.name}</b></td><td>${roomName(m.room)}</td>${xcells}
+            <td class="why">${why}</td><td class="trend"><span class="spark" data-spark="${m.name}" data-k="${trendKey(m, issues)}">${spark(trends.get(m.name)?.data, trendKey(m, issues))}</span></td>${nn ? `<td class="num">${i0?.normal ?? (m.paired ? "-" : "")}</td><td class="num"><b class="now-${m.state}">${i0 && i0.now != null ? i0.now + (i0.unit || "") : (m.paired ? "-" : "")}</b></td>` : ""}<td class="num">${i0 ? since(i0, f) : ""}</td></tr>`;
         }).join("");
-      tbl.querySelectorAll("[data-pc]").forEach((tr) => (tr.onclick = () => { if (tr.dataset.pc !== pc) set("pc", tr.dataset.pc); }));
+      tbl.querySelectorAll("[data-pc]").forEach((tr) => (tr.onclick = (e) => { if (e.target.closest(".ck")) return; if (tr.dataset.pc !== pc) set("pc", tr.dataset.pc); }));
     }
+    tbl.querySelectorAll("[data-ck]").forEach((cb) => (cb.onchange = () => { cb.checked ? picked.add(cb.dataset.ck) : picked.delete(cb.dataset.ck); cb.closest("tr").classList.toggle("picked", cb.checked); selBar(f); }));
+    const all = document.getElementById("ckAll");
+    if (all) all.onchange = () => { rows.forEach((m) => (all.checked ? picked.add(m.name) : picked.delete(m.name))); update(f); };
+    for (const n of [...picked]) if (!f.byName[n]) picked.delete(n);
+    selBar(f);
+    links(rows);
+    loadTrends(rows);
     tbl.querySelectorAll("th[data-k]").forEach((h) => {
       const go = () => { const k = h.dataset.k; set("sort", sk !== k ? `${k}.${k === "pc" || k === "room" ? "asc" : "desc"}` : sd === "asc" ? "" : `${k}.asc`); };
       h.onclick = go; h.onkeydown = (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), go());
@@ -162,12 +178,81 @@ export function fleetView(params) {
     const shownPc = f.byName[pc] ? pc : rows[0]?.name || "";
     detail(f, f.byName[shownPc]);
   }
+
+  // "What links them?": with three or more troubled PCs on screen, one sentence about what they share
+  async function links(rows) {
+    const el = document.getElementById("links");
+    const bad = rows.filter((m) => m.state === "warn" || m.state === "crit").map((m) => m.name);
+    if (bad.length < 3) { el.hidden = true; linkKey = ""; return; }
+    const key = bad.join(",");
+    if (key === linkKey) return;
+    linkKey = key;
+    const r = await api(`/api/links?pcs=${encodeURIComponent(key)}`);
+    if (!r.ok || linkKey !== key) return;
+    el.innerHTML = `<b>${t("lkTitle")}</b> ${linkText(r.data.links)} <span class="mini">${t("lkFrom", { n: bad.length })}</span>`;
+    el.hidden = false;
+  }
+
+  // the 24 h trend of each visible row: asked for together, kept for 5 minutes
+  async function loadTrends(rows) {
+    const now = Date.now();
+    const need = rows.slice(0, 200).filter((m) => m.paired && !m.outside_plan && (!trends.has(m.name) || now - trends.get(m.name).at > 300000)).map((m) => m.name);
+    if (!need.length || loadTrends.busy) return;
+    loadTrends.busy = true;
+    need.forEach((n) => trends.set(n, { at: now, data: trends.get(n)?.data }));
+    const r = await api(`/api/trends?pcs=${encodeURIComponent(need.join(","))}`);
+    loadTrends.busy = false;
+    if (!r.ok) return;
+    for (const [n, d] of Object.entries(r.data.trends)) trends.set(n, { at: now, data: d });
+    document.querySelectorAll("[data-spark]").forEach((el) => { const d = trends.get(el.dataset.spark)?.data; if (d) el.innerHTML = spark(d, el.dataset.k); });
+  }
+
+  // a bulk action on the ticked rows: a dashboard of them, their CSV, their names
+  function selBar(f) {
+    const el = document.getElementById("selBar");
+    const names = [...picked].filter((n) => f.byName[n]);
+    if (!names.length) { el.hidden = true; el.innerHTML = ""; return; }
+    const ro = !!store.status?.acting;
+    el.hidden = false;
+    el.innerHTML = `<b>${t("fcSelN", { n: names.length })}</b>
+      ${ro ? "" : `<button class="btn sm primary" id="selDash" type="button">${t("fcSelDash")}</button>`}
+      <button class="btn sm" id="selCsv" type="button">${t("fcSelCsv")}</button>
+      <button class="btn sm" id="selCopy" type="button">${t("fcSelCopy")}</button>
+      <button class="btn sm ghost" id="selClear" type="button">${t("fcSelClear")}</button><span class="mini" id="selMsg" role="status"></span>`;
+    const msg = (s) => (el.querySelector("#selMsg").textContent = s);
+    el.querySelector("#selClear").onclick = () => { picked.clear(); update(f); };
+    el.querySelector("#selCsv").onclick = () => { const c = csvOf(names.map((n) => f.byName[n])); download(c.name, c.text); msg(t("fcSelCsvDone", { n: c.rows })); };
+    el.querySelector("#selCopy").onclick = async () => msg((await copyText(names.join(", "))) ? t("copied") : "");
+    el.querySelector("#selDash")?.addEventListener("click", async () => {
+      const r = await api("/api/dashboards/save", { name: t("fcSelDashName", { n: names.length }).slice(0, 60), place: "dashboards",
+        select: { names }, widgets: ["honeycomb", "status", "table", "problems"] });
+      if (!r.ok) { msg(t("fcSelDashErr")); return; }
+      loadDashboards();
+      location.hash = `#/dashboards?d=${encodeURIComponent(r.data.dashboard.id)}`;
+    });
+  }
   return () => { unsub(); offD(); document.removeEventListener("click", closeCols); };
+}
+
+// which reading the row's trend shows: the one its first problem is about, the load otherwise
+function trendKey(m, issues) {
+  const c = issues?.[0]?.code || "";
+  return /temp|over_normal|fan/.test(c) ? "temp" : /ram/.test(c) ? "ram" : "cpu";
+}
+
+function spark(d, key) {
+  const v = d?.[key];
+  if (!v || v.filter((x) => x != null).length < 2) return `<span class="mini">${t("fcTrendNone")}</span>`;
+  const W = 72, H = 18, xs = v.map((x, i) => [i, x]).filter(([, x]) => x != null);
+  const lo = Math.min(...xs.map(([, x]) => x)), hi = Math.max(...xs.map(([, x]) => x)), span = Math.max(5, hi - lo);
+  const pts = xs.map(([i, x]) => `${((i / (v.length - 1)) * W).toFixed(1)},${(H - 2 - ((x - lo) / span) * (H - 4)).toFixed(1)}`).join(" ");
+  const last = xs[xs.length - 1][1], unit = key === "temp" ? " °C" : "%";
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${t("fcTrendAria", { what: t(key === "temp" ? "pCpuT" : key === "ram" ? "pRam" : "pCpu"), lo, hi, last: last + unit })}"><polyline fill="none" stroke="${key === "temp" ? "#f87171" : key === "ram" ? "#fbbf24" : "#60a5fa"}" stroke-width="1.6" points="${pts}"/></svg>`;
 }
 
 function whyText(m, issues) {
   if (!m.paired) return t("availNotSub");
-  if (m.outside_plan) return t("outPlanWhy");
+  if (m.outside_plan) return outPlanText();
   if (m.unreachable) return t("unreachWhy", { dev: m.unreachable });
   if (!m.online) return t("offSince", { at: when(Date.now() / 1000 - m.last_seen_s) }) + ". " + t("offWhy");
   return issues.length ? issues.map((i) => reasonText(i, m)).join(" ") : t("noIssues");
@@ -216,7 +301,7 @@ function detail(f, m) {
     <div class="det">
       <div class="mini">${roomName(m.room)}, ${t("seat")} ${m.seat} · ${m.model} · ${m.cpu_model} · ${m.ram_gb} GB RAM · ${m.disk_kind} ${m.disk_gb} GB · ${t("invBoughtY", { y: m.year })} · ${t("readOnly")}${m.paired && m.online ? " · " + t("lastSeen", { s: m.last_seen_s }) : ""}</div>
       ${notes}
-      ${m.outside_plan ? `<div class="todo"><b>${t("stOutPlan")}</b><p>${t("outPlanWhy")}</p><p><a href="#/account">${t("account")} →</a></p></div>` : m.unreachable ? `<div class="todo"><b>${t("unreachWhy", { dev: m.unreachable })}</b><p>${t("unreachTodo", { dev: m.unreachable })}</p><p><a href="#/problems">${t("problems")} →</a></p></div>${ranges}` : m.paired && !m.online ? `<div class="todo"><b>${t("offSince", { at: when(Date.now() / 1000 - m.last_seen_s) })}</b><p>${t("offWhy")}</p><p>${t("offTodo")}</p></div>${ranges}` : m.paired ? `<div class="det-k">
+      ${m.outside_plan ? `<div class="todo"><b>${t("stOutPlan")}</b><p>${outPlanText()}</p><p><a href="#/account">${t("account")} →</a></p></div>` : m.unreachable ? `<div class="todo"><b>${t("unreachWhy", { dev: m.unreachable })}</b><p>${t("unreachTodo", { dev: m.unreachable })}</p><p><a href="#/problems">${t("problems")} →</a></p></div>${ranges}` : m.paired && !m.online ? `<div class="todo"><b>${t("offSince", { at: when(Date.now() / 1000 - m.last_seen_s) })}</b><p>${t("offWhy")}</p><p>${t("offTodo")}</p></div>${ranges}` : m.paired ? `<div class="det-k">
         ${kpi("CPU", m.cpu + "%", m.cpu > 80 ? "crit" : "")}${kpi("RAM", m.ram + "%", m.ram > 85 ? "warn" : "")}
         ${kpi(t("cpuTemp"), m.cpu_temp + " °C", m.cpu_temp - m.cpu_temp_normal > 12 ? "crit" : "")}${kpi(t("pDisk"), m.disk + "%", m.disk > 90 ? "warn" : "")}
         ${kpi(t("uptime"), (d ? d + " d " : "") + h + " h")}${kpi(t("pScore"), m.score, m.score < 50 ? "crit" : m.score < 75 ? "warn" : "")}</div>

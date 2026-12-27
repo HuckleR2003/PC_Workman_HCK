@@ -10,6 +10,16 @@ import { simBadge } from "../simbadge.js";
 
 const STATES = ["all", "queued", "sending", "delivered", "failed", "held"];
 
+// the head's report sent on its own: the same sentences as on the report page, in the language of this page
+function repText(r) {
+  const k = r.period === "week" ? "W" : "M";
+  const diff = r.problems - r.prev_problems, same = Math.abs(diff) / Math.max(1, r.prev_problems) < 0.1;
+  return `<p>${t("mgSum" + k, { ok: r.ok, n: r.pcs })}${r.avail != null ? " " + t("mgSumAvail", { p: r.avail }) : ""}
+    ${t(same ? "mgCmpSame" + k : (diff > 0 ? "mgCmpMore" : "mgCmpLess") + k, { n: r.problems, was: r.prev_problems })}
+    ${t("mgSumAct", { d: r.disks, r: r.replace })}</p>
+    <p class="mini">${t("obAutoWhy")} ${r.room === "all" ? "" : roomName(r.room)} <a href="#/reports?view=mgmt&period=${r.period}&room=${r.room}">${t("obAutoOpen")} →</a></p>`;
+}
+
 export function outboxView(params) {
   const f = STATES.includes(params.get("f")) ? params.get("f") : "all";
   const open = params.get("m") || "";
@@ -32,7 +42,9 @@ export function outboxView(params) {
       <form class="pad ob-send" id="obForm"><label>${t("obTo")}<input id="obTo" type="email" placeholder="admin@school.example" autocomplete="off"></label>
         <label>${t("obWhat")}<select id="obKind"><option value="test">${t("obK_test")}</option><option value="mgmt">${t("obK_mgmt")}</option><option value="report">${t("obK_report")}</option></select></label>
         <button class="btn primary" type="submit">${t("obSendBtn")}</button><div class="err" id="obErr" aria-live="polite"></div>
-        <p class="mini">${t("obTry")}</p></form>
+        <p class="mini">${t("obTry")}</p>
+        <details class="ob-sims mini"><summary>${t("obSimsT")}</summary><p>${t("obSims")}</p>
+          <ul>${["badlogin", "basicoff", "relay", "sender", "spam", "big", "busy", "tls", "timeout", "dns"].map((d) => `<li><code>admin@${d}.test</code></li>`).join("")}</ul></details></form>
       <div class="card-h"><h2>${t("obRules")}</h2></div><ul class="ob-rules mini">${["r1", "r2", "r3", "r4"].map((k) => `<li>${t("obRule_" + k)}</li>`).join("")}</ul></div></div></div>`;
   let alive = true, last = null;
   async function draw() {
@@ -47,14 +59,16 @@ export function outboxView(params) {
     const rows = r.data.items.filter((i) => f === "all" || i.status === f);
     document.getElementById("obRows").innerHTML = rows.length ? rows.map((i) => `
       <details class="ob-it st-${i.status}" ${i.id === open ? "open" : ""} data-m="${i.id}"><summary>
-        <span class="ob-st ${i.status}">${t("ob_" + i.status)}</span><b>${esc(i.meta?.digest ? t("obDigest", { n: i.meta.n }) : i.meta ? `${i.meta.pc}: ${t("pn_" + i.meta.code)}` : i.subject)}</b>
+        <span class="ob-st ${i.status}">${t("ob_" + i.status)}</span><b>${esc(i.meta?.report ? t("obAutoRep_" + i.meta.report.period) : i.meta?.digest ? t("obDigest", { n: i.meta.n }) : i.meta?.pc ? `${i.meta.pc}: ${t("pn_" + i.meta.code)}` : i.subject)}</b>
         <span class="mini">${t("obK_" + i.kind)} · ${i.to.map((x) => esc(x === "support" ? t("obSupport") : x)).join(", ")} · ${when(i.created)}</span></summary>
-        <div class="ob-body">${i.summary ? `<p>${esc(i.summary)}</p>` : ""}
+        <div class="ob-body">${i.summary ? `<p>${esc(i.summary)}</p>` : ""}${i.meta?.report ? repText(i.meta.report) : ""}
           ${i.meta?.digest ? `<p class="mini">${t("obDigestWhy")}</p><ul class="ob-dig">${i.meta.digest.map((d) => `<li><span class="sw ${d.severity === "crit" ? "crit" : "warn"}"></span><b>${esc(d.pc)}</b> ${esc(roomName(d.room))} · ${t("pn_" + d.code)}</li>`).join("")}</ul>` : ""}
           <ol class="ob-steps">${i.steps.map((s) => `<li class="${s.step}"><b>${t("ob_" + s.step)}</b> <span class="mini">${new Date(s.at * 1000).toLocaleTimeString()}</span></li>`).join("")}</ol>
           ${i.reason ? `<p class="ob-why">${t("obWhy_" + i.reason)}</p>` : ""}
+          ${i.status === "failed" && i.retry ? `<div class="ob-fix"><b>${t("obFixT")}</b> ${t("obFix_" + i.reason)}${i.temporary ? ` <span class="pst back">${t("obTemp")}</span>` : ""}
+            ${i.server ? `<div class="mini">${t("obServer")} <code class="ob-srv">${esc(i.server)}</code></div>` : ""}</div>` : ""}
           <p class="mini">${t("obSize", { kb: i.size_kb })}${i.tries.length > 1 ? " · " + t("obTries", { n: i.tries.length }) : ""}</p>
-          ${i.status === "failed" && i.reason === "refused" ? `<button class="btn sm" data-retry="${i.id}">${t("obRetry")}</button>` : ""}</div></details>`).join("")
+          ${i.status === "failed" && i.retry ? `<button class="btn sm" data-retry="${i.id}">${t("obRetry")}</button>` : ""}</div></details>`).join("")
       : `<p class="empty pad">${f === "all" ? t("obEmpty") : t("obEmptyF")}</p>`;
     document.querySelectorAll("[data-retry]").forEach((b) => (b.onclick = async () => { await api("/api/outbox/retry", { id: b.dataset.retry }); draw(); }));
   }

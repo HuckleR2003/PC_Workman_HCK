@@ -62,16 +62,17 @@ export function messagesView(params) {
       <p class="mini">${t("umHint_" + x.template)}</p>
       <p><a class="btn sm" href="#/pc?name=${encodeURIComponent(x.pc)}">${t("fullView")} →</a> <a class="btn sm" href="#/rooms?room=${x.room}&pc=${encodeURIComponent(x.pc)}">${t("rooms")} →</a></p>
       ${x.coming_at && !x.reply ? `<div class="um-reply"><b>${t("umComingSent")}</b> <span class="mini">${when(x.coming_at)}</span><span class="mini">${t("umDelivered")}</span></div>` : ""}
-      ${x.reply ? `<div class="um-reply"><b>${t("umYourReply")}</b> <span class="mini">${when(x.reply.at)}</span><p>${esc(x.reply.text)}</p><span class="mini">${t("umDelivered")}</span></div>` : ""}
+      ${x.reply ? `<div class="um-reply"><b>${t("umYourReply")}</b> <span class="mini">${when(x.reply.at)}${x.reply.room_reply ? " · " + t("umRoomSent", { n: x.reply.room_reply }) : ""}</span><p>${esc(x.reply.text)}</p><span class="mini">${t("umDelivered")}</span></div>` : ""}
       ${viewer ? `<p class="mini">${t("vwReadOnly")}</p>` : `<form class="um-form" id="umForm"><label for="umReply">${t("umReplyL")}</label><textarea id="umReply" rows="3" maxlength="500" placeholder="${t("umReplyPh")}"></textarea>
         <div class="um-quick" role="group" aria-label="${t("umQuick")}"><span class="mini">${t("umQuick")}</span>${[...(d.quick?.[x.template] || []), ...(d.quick?.any || [])].map((q) =>
           `<button class="chip" type="button" data-q="${q}">${esc(t("umQ_" + q))}</button>`).join("")}</div>
+        ${x.same_room ? `<label class="um-room"><input type="checkbox" id="umRoom" checked> ${t("umRoomAll", { n: x.same_room, room: esc(roomName(x.room)) })}</label>` : ""}
         <div class="um-acts"><button class="btn sm primary" type="submit">${t("umSend")}</button>
         ${x.status === "new" ? `<button class="btn sm" type="button" data-a="coming" title="${t("umComingTip")}">${t("umComing")}</button>` : ""}
         ${x.status === "closed" ? `<button class="btn sm" type="button" data-a="reopen">${t("umReopen")}</button>` : `<button class="btn sm" type="button" data-a="close">${t("umClose")}</button>`}
         <button class="btn sm ghost" type="button" data-a="unread">${t("umMarkUnread")}</button><span class="cf-err" id="umErr"></span></div></form>`}</div>`;
     const act = async (action, text) => {
-      const r = await api("/api/messages/act", { id: x.id, action, text });
+      const r = await api("/api/messages/act", { id: x.id, action, text, room: action === "reply" && !!document.getElementById("umRoom")?.checked });
       if (r.ok) draw(r.data); else document.getElementById("umErr").textContent = t("umErr_" + r.data.error);
     };
     el.querySelector("#umForm")?.addEventListener("submit", (e) => { e.preventDefault(); act("reply", document.getElementById("umReply").value); });

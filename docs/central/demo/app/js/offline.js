@@ -21,6 +21,7 @@ export function offlineHtml(p, { compact = false } = {}) {
   const loaded = L ? `<div class="of-ok ${L.ask_due || L.ended ? "due" : ""}">
       <div class="of-ok-h"><span class="pillst ${!p.active ? "grey" : L.ended ? "bad" : L.ask_due ? "warn" : "ok"}">${t(!p.active ? "ofIdle" : L.ended ? "ofEnded" : L.ask_due ? "ofDue" : "ofActive")}</span><span class="ro-chip">${t("ofDemoFile")}</span></div>
       <dl class="of-dl"><dt>${t("ofOrg")}</dt><dd><b>${esc(L.organisation)}</b></dd>
+        <dt>${t("ofEdition")}</dt><dd><b>${t("ed_" + L.edition)}</b> <span class="mini">${t("ed_" + L.edition + "_s")}</span></dd>
         <dt>${t("ofPlan")}</dt><dd>${t("ofPlanN", { n: L.pcs })} · ${t("ofPaired", { n: p.plan.paired })}${p.plan.outside.length ? ` · <span class="of-out">${t("ofOutside", { n: p.plan.outside.length })}</span>` : ""}</dd>
         <dt>${t("ofValid")}</dt><dd>${date(L.valid_from)} · ${date(L.valid_until)} <span class="mini">(${t("ofDaysLeft", { n: L.days_to_end })})</span></dd>
         <dt>${t("ofAskEvery")}</dt><dd>${t("ofMonths", { n: L.ask_every_months })}</dd>
@@ -42,7 +43,7 @@ export function offlineHtml(p, { compact = false } = {}) {
     <details class="of-demo" ${L ? "" : "open"}><summary>${t("ofDemoT")} <span class="ro-chip">${t("simulated")}</span></summary>
       <p class="mini">${t("ofDemoS")}</p>
       <div class="of-gen">
-        <label>${t("ofPlan")}<select id="ofPcs">${p.plans.map((n) => `<option value="${n}" ${n === 20 ? "selected" : ""}>${t("ofPlanN", { n })}</option>`).join("")}</select></label>
+        <label>${t("ofPlan")}<select id="ofPcs">${p.plans.map((n) => `<option value="${n}" ${n === 20 ? "selected" : ""}>${t("ofPlanN", { n })} · ${t(n <= p.free_pcs ? "ed_free" : "ed_paid")}</option>`).join("")}</select></label>
         <label>${t("ofTerm")}<select id="ofTerm">${p.months.map((n) => `<option value="${n}" ${n === 12 ? "selected" : ""}>${t("ofMonths", { n })}</option>`).join("")}</select></label>
         <label>${t("ofAskEvery")}<select id="ofAsk">${p.months.map((n) => `<option value="${n}" ${n === 3 ? "selected" : ""}>${t("ofMonths", { n })}</option>`).join("")}</select></label>
         <label>${t("ofVariant")}<select id="ofVar">${["ok", "edited", "other", "expired", "clock"].map((v) => `<option value="${v}">${t("ofV_" + v)}</option>`).join("")}</select></label>

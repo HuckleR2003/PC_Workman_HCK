@@ -1,6 +1,6 @@
 // Talks to Central's local API and keeps the latest fleet snapshot.
 // Views never compute fleet states themselves: they read what the server sends.
-import { setCustomNames } from "./i18n.js";
+import { setCustomNames, t } from "./i18n.js";
 
 export async function api(path, body) {
   const opts = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json", "X-Central": "1" }, body: JSON.stringify(body) };
@@ -115,3 +115,6 @@ function decorate(f) {
     .sort((a, b) => (a.issue.state === b.issue.state ? a.m.id - b.m.id : a.issue.state === "crit" ? -1 : 1));
   return f;
 }
+
+// Why a PC above the licence's plan shows no new readings, in the words of its edition.
+export const outPlanText = () => t(store.status?.licence?.edition === "free" ? "outPlanWhyFree" : "outPlanWhy");

@@ -1,6 +1,6 @@
 // Main Dashboard: state numbers, the fleet honeycomb, what needs attention, averages.
 import { help } from "../help.js";
-import { num, reasonText, roomName, shortText, stateLabel, t, todoText } from "../i18n.js";
+import { linkText, num, reasonText, roomName, shortText, stateLabel, t, todoText } from "../i18n.js";
 import { api, onFleet, startPolling, store } from "../store.js";
 import { setActions, shell, updateBadges } from "../shell.js";
 import { dupHref, exportItems } from "../catalog.js";
@@ -81,12 +81,13 @@ export function dashboardView() {
     const todo = r.data.problems.filter((p) => p.status === "todo");
     lastProblems = todo;
     document.getElementById("seeAll").textContent = t("seeAllPr", { n: todo.length });
-    el.innerHTML = todo.length ? todo.slice(0, 5).map((p) => {
+    const lk = store.fleet?.links;
+    el.innerHTML = (lk ? `<p class="links-line"><b>${t("lkTitle")}</b> ${linkText(lk)} <a href="#/fleet?sort=state">${t("lkLook")} →</a></p>` : "") + (todo.length ? todo.slice(0, 5).map((p) => {
       const m = store.fleet?.byName[p.pc] || { name: p.pc, uptime_h: 0 };
       return `<div class="aitem need" data-key="${p.key}" tabindex="0" role="link"><span class="bul" style="background:var(--${p.severity})"></span>
         <div><b>${p.pc}: ${shortText(p.issue, m)}</b><p>${todoText(p.issue, m)}</p><small>${roomName(p.room)} · ${t("prFor", { d: dur(r.data.now - p.since_at) })}</small></div>
         <button class="take" data-take="${p.key}" title="${t("prTakeHint")}">${t("prTakeShort")}</button></div>`;
-    }).join("") : `<p class="empty">${t("nothingToday")}</p>`;
+    }).join("") : `<p class="empty">${t("nothingToday")}</p>`);
     el.querySelectorAll("[data-key]").forEach((a) => {
       a.onclick = () => (location.hash = `#/problems?key=${encodeURIComponent(a.dataset.key)}`);
       a.onkeydown = (e) => { if (e.key === "Enter") a.click(); };

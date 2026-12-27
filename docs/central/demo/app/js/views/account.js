@@ -105,6 +105,7 @@ export async function accountView() {
             ${lic.organisation ? `<dt>${t("acOrg")}</dt><dd>${esc(lic.organisation)}</dd>` : ""}
             ${lic.days_to_end != null ? `<dt>${t("acDaysLeft")}</dt><dd>${lic.days_to_end}</dd>` : ""}
             ${lic.grace_days_left != null ? `<dt>${t("acDaysLeft")}</dt><dd>${lic.grace_days_left}</dd>` : ""}
+            ${lic.edition ? `<dt>${t("acEdition")}</dt><dd><b>${t("ed_" + lic.edition)}</b><span class="mini ac-ed">${t("ed_" + lic.edition + "_s")}</span></dd>` : ""}
             ${lic.max_pcs ? `<dt>${t("acPcs")}</dt><dd><div class="ac-bar"><i style="width:${Math.min(100, Math.round(100 * d.paired / lic.max_pcs))}%"></i></div>${d.paired} / ${lic.max_pcs}</dd>` : ""}
             <dt>${t("acNextCheck")}</dt><dd><a href="#lcSec">${t("acSeeCheck")} ↓</a></dd></dl>
           ${lic.simulated ? `<p class="mini">${t("acLicSim")} <a href="#/settings">${t("appSettings")} →</a></p>` : ""}</section>

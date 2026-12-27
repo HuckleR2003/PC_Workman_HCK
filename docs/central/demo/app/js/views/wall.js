@@ -5,6 +5,7 @@ import { roomName, t } from "../i18n.js";
 import { api } from "../store.js";
 import { esc, logo } from "../shell.js";
 import { rotator } from "../rotate.js";
+import { lessonText } from "../lessons.js";
 
 const STATE = ["ok", "warn", "crit", "grey"];
 
@@ -13,10 +14,13 @@ export function wallView(params) {
   const room = params.get("room") || "", names = params.get("names");
   // one room at a time (a big screen in a corridor): ?rotate=20 or the button; the rooms take turns
   let one = Number(params.get("rotate")) > 0, step = 0, last = null, rot = null;
-  let calm = params.get("calm") === "1";     // one at a time: only rooms with something amber or red (all of them when none has)
+  let calm = params.get("calm") === "1";
+  // the staff-room screen: per room only "ready for lessons", the next lesson and whether someone is on it
+  let staff = params.get("staff") === "1";     // one at a time: only rooms with something amber or red (all of them when none has)
   const secs = Math.min(120, Math.max(5, Number(params.get("rotate")) || 20));
   app.innerHTML = `<div class="wall" id="wall"><header class="wl-h">${logo(30)}<div><b id="wlPlace"></b><small>${t("wlSub")}</small></div>
       <span class="wl-fresh" id="wlFresh"></span><b class="wl-clock num" id="wlClock"></b>
+      <button class="wl-exit" id="wlStaff" aria-pressed="${staff}" title="${t("wlStaffT")}">${t("wlStaff")}</button>
       <button class="wl-exit" id="wlOne" aria-pressed="${one}" title="${t("wlOneT")}">${t("wlOne")}</button>
       <button class="wl-exit" id="wlCalm" aria-pressed="${calm}" title="${t("wlCalmT")}" ${one ? "" : "hidden"}>${t("slideCalm")}</button>
       <button class="wl-exit" id="wlExit" title="${t("wlExitT")}">${t("wlExit")}</button></header>
@@ -30,6 +34,19 @@ export function wallView(params) {
     const busy = d.rooms.filter((r) => r.warn || r.crit), pool = calm && busy.length ? busy : d.rooms;
     const rooms = one && pool.length > 1 ? [pool[step % pool.length]] : one && pool.length ? pool : d.rooms;
     box.style.setProperty("--wl-cols", Math.min(rooms.length, 3));
+    box.classList.toggle("wl-staff", staff);
+    if (staff) {
+      box.innerHTML = rooms.map((r) => {
+        const all = r.ready != null && r.ready === r.total, none = !r.total;
+        const cls = none ? "grey" : all ? "ok" : r.ready >= r.total * 0.8 ? "warn" : "crit";
+        return `<section class="wl-room wl-sr ${cls}"><b class="wl-sr-name">${esc(roomName(r.id))}</b>
+          <div class="wl-sr-big">${none ? t("wlSrEmpty") : all ? t("wlSrAll") : t("wlSrReady", { r: r.ready, n: r.total })}</div>
+          <div class="wl-sr-l">${r.maint ? t("rdMaint") + " · " : ""}${lessonText(r.lesson)}</div>
+          ${!all && !none ? `<div class="wl-sr-note">${r.taken ? t("wlSrTaken") : t("wlSrSeen")}</div>` : ""}</section>`;
+      }).join("") || `<p class="wl-wait">${t("wlEmpty")}</p>`;
+      box.style.removeProperty("--wl-tile");
+      return;
+    }
     box.innerHTML = rooms.map((r) => {
       const tiles = d.tiles.filter((x) => x.room === r.id);
       const ready = r.ready == null ? "" : t("wlReady", { r: r.ready, n: r.total });
@@ -42,7 +59,7 @@ export function wallView(params) {
   // The tiles grow to fill the screen: the largest size at which every room fits without scrolling.
   function fit() {
     const box = document.getElementById("wlRooms");
-    if (!box) return;
+    if (!box || staff) return;
     const rooms = [...box.querySelectorAll(".wl-room")];
     if (!rooms.length) return;
     const cols = Math.min(rooms.length, 3), rows = Math.ceil(rooms.length / cols), gap = 18, tg = 10;
@@ -84,6 +101,7 @@ export function wallView(params) {
     if (last) draw(last);
   };
   document.getElementById("wlOne").onclick = () => setOne(!one);
+  document.getElementById("wlStaff").onclick = (e) => { staff = !staff; e.currentTarget.setAttribute("aria-pressed", String(staff)); if (last) draw(last); };
   document.getElementById("wlCalm").onclick = (e) => { calm = !calm; e.currentTarget.setAttribute("aria-pressed", String(calm)); if (last) draw(last); };
   if (one) setOne(true);
   return () => { clearInterval(timer); clearInterval(clock); rot?.stop(); window.removeEventListener("resize", onResize); };

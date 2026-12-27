@@ -305,6 +305,7 @@ async function mgmtView(params) {
       <span class="mg-sp"></span>
       <button class="btn sm" id="mgCsv">CSV</button><button class="btn sm" id="mgSend" title="${t("mgSendTip")}">${t("mgSend")}</button><button class="btn sm primary" id="mgPrint">${ICON.print} ${t("mgPrint")}</button></div>
     <p class="mini no-print mg-how">${t("mgHow")}</p>
+    ${store.status?.acting ? "" : `<div class="card mg-auto no-print" id="mgAuto"></div>`}
     <article class="mg-sheet" id="mgSheet"><p class="mini">${t("loading")}</p></article></div>`;
   const res = await api(`/api/reports/management?period=${period}&room=${encodeURIComponent(room)}`);
   if (!res.ok) { document.getElementById("mgSheet").innerHTML = `<p class="mini">${t("r_" + (res.data.error || "net"))}</p>`; return withFleet(); }
@@ -321,8 +322,8 @@ async function mgmtView(params) {
   const where = room === "all" ? placeName() : `${placeName()} · ${roomName(room)}`;
   const summary = [t(period === "week" ? "mgSumW" : "mgSumM", { ok: good, n: h.pcs }) + (h.availability != null ? " " + t("mgSumAvail", { p: num(h.availability, 1) }) : ""),
     t("mgSumFixed", { c: d.fixed.closed, o: d.fixed.open }),
-    t("mgSumAct", { d: d.disks.length, r: d.replace.length })].join(" ");
-  const bars = d.top.length ? (() => { const max = d.top[0].n; return d.top.map((x) => `<li><span class="mg-bl" title="${esc(t("pn_" + x.code))}">${esc(t("pn_" + x.code))}</span><span class="mg-bar"><i style="width:${Math.max(6, (x.n / max) * 100)}%"></i></span><b>${x.n}</b></li>`).join(""); })() : `<li class="mini">${t("mgNoProblems")}</li>`;
+    t("mgSumAct", { d: d.disks.length, r: d.replace.length }), cmpText(d)].filter(Boolean).join(" ");
+  const bars = d.top.length ? (() => { const max = d.top[0].n; return d.top.map((x) => `<li><span class="mg-bl" title="${esc(t("pn_" + x.code))}">${esc(t("pn_" + x.code))}</span><span class="mg-bar"><i style="width:${Math.max(6, (x.n / max) * 100)}%"></i></span><b>${x.n}</b>${d.prev ? `<small class="mg-was">${t("mgWas", { n: d.prev.by_code[x.code] ?? 0 })}</small>` : ""}</li>`).join(""); })() : `<li class="mini">${t("mgNoProblems")}</li>`;
   const why = (w) => t("mgWhy_" + w.k, { n: w.v != null ? num(w.v, w.k === "avail" ? 1 : 0) : "" });
   document.getElementById("mgSheet").innerHTML = `
     <header class="mg-head"><div><span class="mg-kicker">${t("mgKicker")}</span><h2>${t(period === "week" ? "mgHeadW" : "mgHeadM")}</h2><p>${esc(where)} · ${span}</p></div>
@@ -330,7 +331,8 @@ async function mgmtView(params) {
     <p class="mg-sum">${summary}</p>
     <div class="mg-big">
       <div><b>${good}<small>/${h.pcs}</small></b><span>${t("mgBigOk")}</span></div>
-      <div><b>${h.availability != null ? num(h.availability, 1) + "%" : "-"}</b><span>${t("mgBigAvail")}</span></div>
+      <div><b>${h.availability != null ? num(h.availability, 1) + "%" : "-"}</b><span>${t("mgBigAvail")}</span>${d.prev?.availability != null ? `<small class="mg-was">${t("mgWas", { n: num(d.prev.availability, 1) + "%" })}</small>` : ""}</div>
+      <div><b>${d.problems}</b><span>${t("mgBigProblems")}</span>${d.prev ? `<small class="mg-was">${t("mgWas", { n: d.prev.problems })}</small>` : ""}</div>
       <div><b>${d.fixed.closed}</b><span>${t("mgBigFixed")}</span></div>
       <div class="${need ? "warn" : ""}"><b>${need}</b><span>${t("mgBigNeed")}</span></div></div>
     <div class="mg-cols">
@@ -344,6 +346,7 @@ async function mgmtView(params) {
       ${d.replace.map((x) => `<tr><td>${x.pc}</td><td>${esc(roomName(x.room))}</td><td>${esc(x.model)}${x.year ? ` (${x.year})` : ""}</td><td>${x.why.map(why).join(", ")}</td></tr>`).join("")}</tbody></table>` : `<p class="mini">${t("mgNoReplace")}</p>`}</section>
     <footer class="mg-foot">${t("mgFoot", { when: fullWhen(d.to) })}</footer>`;
 
+  autoCard();
   document.getElementById("mgPrint").onclick = () => window.print();
   document.getElementById("mgSend").onclick = () => sendReport("mgmt", t(period === "week" ? "mgHeadW" : "mgHeadM") + " · " + where, summary,
     need === 0 && d.fixed.closed === 0 && !d.disks.length && !d.replace.length);
@@ -358,6 +361,41 @@ async function mgmtView(params) {
     download(`central_report_${period}_${room}_${stamp()}.csv`, toCsv([S("mgCsvSection"), S("mgCsvItem"), S("mgCsvValue")], rows));
   };
   return withFleet();
+}
+
+// "Compared with the week before": one sentence the head can read without the numbers above.
+export function cmpText(d) {
+  if (!d.prev) return "";
+  const diff = d.problems - d.prev.problems;
+  const key = d.period === "week" ? "W" : "M";
+  const base = Math.max(1, d.prev.problems);
+  if (Math.abs(diff) / base < 0.1) return t("mgCmpSame" + key, { n: d.problems, was: d.prev.problems });
+  return t((diff > 0 ? "mgCmpMore" : "mgCmpLess") + key, { n: d.problems, was: d.prev.problems });
+}
+
+// Sending on its own: every Monday or on the 1st, at an hour, to the recipients from Central settings.
+async function autoCard() {
+  const box = document.getElementById("mgAuto");
+  if (!box) return;
+  const r = await api("/api/reports/auto");
+  if (!r.ok) { box.remove(); return; }
+  const draw = (a) => {
+    const rooms = [...new Set((store.fleet?.machines || []).map((m) => m.room))];
+    box.innerHTML = `<div class="card-h"><h2>${t("maT")}</h2><span class="sub">${t("maSub")}</span></div>
+      <div class="pad ma-row"><label class="sw-l"><input type="checkbox" id="maOn" ${a.on ? "checked" : ""}> ${t("maOn")}</label>
+        <label>${t("mgPeriod")} <select id="maPer"><option value="week" ${a.period === "week" ? "selected" : ""}>${t("maWeek")}</option><option value="month" ${a.period === "month" ? "selected" : ""}>${t("maMonth")}</option></select></label>
+        <label>${t("maHour")} <select id="maHour">${a.hours.map((h) => `<option value="${h}" ${h === a.hour ? "selected" : ""}>${String(h).padStart(2, "0")}:00</option>`).join("")}</select></label>
+        <label>${t("mgRoom")} <select id="maRoom"><option value="all">${t("mgAllRooms")}</option>${rooms.map((x) => `<option value="${x}" ${x === a.room ? "selected" : ""}>${esc(roomName(x))}</option>`).join("")}</select></label>
+        <button class="btn sm primary" id="maSave">${t("maSave")}</button></div>
+      <p class="mini pad ma-state" aria-live="polite">${a.on ? t("maNext", { at: when(a.next), n: a.recipients }) : t("maOff")}${a.on && !a.recipients ? ` <a href="#/central?sec=notify">${t("mgNoRecipients")}</a>` : ""}
+        ${a.last_sent ? ` · ${t("maLast", { at: when(a.last_sent.at) })} <a href="#/outbox?m=${a.last_sent.id}">${t("maOpen")}</a>` : ""}</p>`;
+    document.getElementById("maSave").onclick = async () => {
+      const res = await api("/api/reports/auto", { on: document.getElementById("maOn").checked, period: document.getElementById("maPer").value,
+        hour: Number(document.getElementById("maHour").value), room: document.getElementById("maRoom").value });
+      if (res.ok) { draw(res.data); toast(t("maSaved")); } else toast(t("r_" + (res.data.error || "net")));
+    };
+  };
+  draw(r.data);
 }
 
 // Into the outbox (simulated delivery): to the recipients from Central settings.

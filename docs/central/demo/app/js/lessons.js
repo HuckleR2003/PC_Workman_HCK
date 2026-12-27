@@ -7,7 +7,7 @@ export const dayName = (i) => new Date(2024, 0, 1 + i).toLocaleDateString(lang()
 
 const dateText = (iso) => new Date(iso + "T12:00:00").toLocaleDateString(lang(), { day: "numeric", month: "short" });
 
-function lessonText(l) {
+export function lessonText(l) {
   if (!l || l.state === "none") return t("rdNone");
   if (l.state === "now") return t("rdNow", { n: l.n, end: l.end });
   if (l.state === "next") return t("rdNext", { start: l.start });

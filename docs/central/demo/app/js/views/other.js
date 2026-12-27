@@ -67,17 +67,19 @@ export function testsView() {
     if (!el) return;
     agentChecks(q.checks);
     pairWindow(q.window);
+    const full = q.plan?.full ? `<div class="dnote plan-note" role="status"><b>${t(q.plan.edition === "free" ? "planFullFreeT" : "planFullT", { n: q.plan.max })}</b><p>${t(q.plan.edition === "free" ? "planFullFree" : "planFull", { n: q.plan.max })}</p></div>` : "";
     const card = (c, rejected) => `<div class="pqc ${rejected ? "rej" : ""}"><div class="pq1"><b>${c.pc}</b><span class="mini">${roomName(c.room)}, ${t("seat")} ${c.seat}</span><span class="mini r">${t("pqAsked", { at: when(c.asked_at) })}</span></div>
       <div class="pq2"><span>${c.model}</span><span>${c.ram_gb} GB RAM</span><span>${c.disk_kind}</span></div>
       ${rejected ? `<div class="pq3"><span class="mini">${t("pqRejected")}</span><button class="btn" data-pa="undo" data-pc="${c.pc}">${t("pqUndo")}</button></div>`
         : `<div class="pq3"><div><span class="mini">${t("pqCode")}</span><span class="code">${c.code}</span></div><button class="btn primary" data-pa="join" data-pc="${c.pc}">${t("pqJoin")}</button><button class="btn" data-pa="reject" data-pc="${c.pc}">${t("pqReject")}</button></div>`}</div>`;
-    el.innerHTML = (q.waiting.length ? q.waiting.map((c) => card(c)).join("") : `<p class="empty">${t("pqEmpty")}</p>`) +
+    el.innerHTML = full + (q.waiting.length ? q.waiting.map((c) => card(c)).join("") : `<p class="empty">${t("pqEmpty")}</p>`) +
       q.rejected.map((c) => card(c, true)).join("") +
       (q.joined.length ? `<div class="pqj">${t("pqJoined", { list: q.joined.join(", ") })} ${q.joined.map((n) => `<button class="chip" data-pa="undo" data-pc="${n}">${t("pqUndoOne", { pc: n })}</button>`).join("")}
         <a class="chip" href="#/rooms">${t("pqToShelf")} →</a></div>` : "");
     el.querySelectorAll("[data-pa]").forEach((b) => (b.onclick = async () => {
       const x = await api("/api/pairing/" + b.dataset.pa, { pc: b.dataset.pc });
       if (x.ok) { queue(x); pollOnce(); }
+      else if (x.data?.error === "plan_full") queue({ ok: true, data: x.data });   // the plan is full: say so, calmly
     }));
   }
   // Pairing window: a whole room joins on its own for some minutes instead of one click per PC.
@@ -162,6 +164,7 @@ export function settingsView(params = new URLSearchParams()) {
     ${store.status.dev_tools ? `<div class="card set dev"><div class="card-h"><h2>${t("dev")}</h2><span class="sim-pill">${t("simulated")}</span></div><p class="mini pad">${t("devSub")}</p>
       <div class="set-row"><div><b>${t("simLicence")}</b></div><div class="ctl">
         <select id="sl">${["none", "active", "grace", "expired"].map((s) => `<option ${lic.status === s ? "selected" : ""} value="${s}">${s.toUpperCase()}</option>`).join("")}</select>
+        <select id="se" aria-label="${t("acEdition")}">${["paid", "free"].map((e) => `<option ${(lic.edition || "paid") === e ? "selected" : ""} value="${e}">${t("ed_" + e)}</option>`).join("")}</select>
         <label class="mini">${t("graceLeft")} <input id="gd" type="number" min="1" max="21" value="${lic.grace_days_left ?? 14}"></label>
         <button class="btn" id="applyL">${t("apply")}</button></div></div>
       <div class="set-row"><div><b>${t("fleetSize")}</b></div><div class="ctl">${store.status.sizes.map((n) => `<span class="chip ${store.status.fleet.size === n ? "on" : ""}" data-n="${n}">${n} ${t("pcs")}</span>`).join("")}</div></div>
@@ -175,7 +178,8 @@ export function settingsView(params = new URLSearchParams()) {
   // the developer card exists only in the prototype and the public demo (store.status.dev_tools), never in a real build
   const applyL = document.getElementById("applyL");
   if (applyL) applyL.onclick = async () => {
-    await api("/api/licence/simulate", { status: document.getElementById("sl").value, grace_days_left: +document.getElementById("gd").value || 14 });
+    await api("/api/licence/simulate", { status: document.getElementById("sl").value, grace_days_left: +document.getElementById("gd").value || 14, edition: document.getElementById("se").value });
+    store.fleet = null;
     await refreshStatus();
     if (store.status.licence.server_live && store.status.signed_in) settingsView();
     else window.dispatchEvent(new Event("pcwc:locked"));
