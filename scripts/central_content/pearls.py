@@ -92,7 +92,8 @@ def status_badge(key: str, lang: str, full: bool = False, feat: dict | None = No
     badge = f'<span class="ct-badge ct-badge--{html.escape(key)}">{short}</span>'
     if not full:
         return badge
-    lines = [f"<p><b>{sentence}.</b>" if sentence != short else "<p>" + (f' {feat["why"][lang]}' if feat and feat.get("why") else "") + "</p>"]
+    why = f' {feat["why"][lang]}' if feat and feat.get("why") else ""
+    lines = [f"<p><b>{sentence.rstrip('.')}.</b></p>" if sentence != short else "<p>" + why + "</p>"]
     if feat and feat.get("needs"):
         lines.append(f'<p>{"Works for real" if lang == "en" else "Zadziała naprawdę"}: {feat["needs"][lang]}.</p>')
     if not sentence.startswith(CENTRAL_STATUS[lang].split(": ", 1)[1][:40]):

@@ -108,7 +108,7 @@ def author(lang: str) -> str:
 def footer(lang: str) -> str:
     if lang == "en":
         return ('<a href="/central/">Central</a> &middot; <a href="/central/demo/">Demo</a> &middot; <a href="/central/security/">Security</a> &middot; '
-                '<a href="/central/history/">History</a> &middot; <a href="/index_en.html">PC Workman</a> &middot; <a href="/download/">Download</a>')
+                '<a href="/central/history/">History</a> &middot; <a href="/index_en.html">PC Workman</a> &middot; <a href="/download/">Download PC Workman</a>')
     return ('<a href="/central/index_pl.html">Central</a> &middot; <a href="/central/demo/index_pl.html">Demo</a> &middot; '
             '<a href="/central/security/index_pl.html">Bezpieczeństwo</a> &middot; <a href="/central/history/index_pl.html">Historia</a> &middot; '
-            '<a href="/">PC Workman</a> &middot; <a href="/download/index_pl.html">Pobierz</a>')
+            '<a href="/">PC Workman</a> &middot; <a href="/download/index_pl.html">Pobierz PC Workmana</a>')

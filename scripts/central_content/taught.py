@@ -37,7 +37,7 @@ SCALE = [
     ("1,300", "games in the offline game library", "gier w bibliotece gier offline",
      "Entries of data/games.json; 778 of them with hardware requirements in data/game_requirements.json.",
      "Wpisy data/games.json; 778 z nich z wymaganiami sprzętowymi w data/game_requirements.json."),
-    ("4,010", "example phrases for 119 kinds of question in hck_GPT", "przykładowych fraz dla 119 rodzajów pytań w hck_GPT",
+    ("4,010", "example phrases for the 119 intents hck_GPT's classifier tells apart", "przykładowych fraz dla 119 intencji, które rozróżnia klasyfikator hck_GPT",
      "INTENT_PATTERNS in hck_gpt/intents/vocabulary.py, plus 495 knowledge cards in data/knowledge_cards.txt. All of it runs offline.",
      "INTENT_PATTERNS w hck_gpt/intents/vocabulary.py, do tego 495 kart wiedzy w data/knowledge_cards.txt. Wszystko działa offline."),
     ("320", "starts in one night on a virtual machine", "uruchomień w jedną noc na maszynie wirtualnej",
@@ -47,7 +47,7 @@ SCALE = [
 
 # timeline: (iso date, label, kind) kind: v = version, m = milestone, c = Central; only labelled points get text
 TIMELINE = [
-    ("2025-06-15", "First commit", "m", "u1"), ("2025-10-27", "1.0.0", "v", "d1"), ("2025-10-31", "", "v"), ("2025-11-08", "Public repo", "m", "u1"),
+    ("2025-06-15", "First line of code", "m", "u1"), ("2025-10-27", "1.0.0", "v", "d1"), ("2025-10-31", "", "v"), ("2025-11-08", "Public repo", "m", "u1"),
     ("2025-12-06", "", "v"), ("2025-12-07", "1.5.0", "v", "d1"), ("2025-12-17", "", "v"), ("2026-01-10", "", "v"), ("2026-01-12", "", "v"),
     ("2026-01-19", "", "v"), ("2026-02-17", "", "v"), ("2026-04-10", "1.7.1", "v", "u1"), ("2026-04-13", "", "v"), ("2026-04-20", "", "v"),
     ("2026-04-21", "", "v"), ("2026-04-22", "", "v"), ("2026-04-27", "", "v"), ("2026-05-02", "", "v"), ("2026-05-14", "", "v"),
@@ -57,7 +57,7 @@ TIMELINE = [
     ("2026-11-21", "Central announced", "c", "d1"), ("2026-11-22", "", "v"), ("2026-11-28", "", "v"), ("2026-11-29", "1.9.8", "v", "u2"),
     ("2026-12-21", "2.0.0", "v", "d2"), ("2026-12-23", "First Central", "c", "u3"),
 ]
-TL_PL = {"First commit": "Pierwszy commit", "Public repo": "Publiczne repo", "Microsoft Store": "Microsoft Store",
+TL_PL = {"First line of code": "Pierwsza linijka kodu", "Public repo": "Publiczne repo", "Microsoft Store": "Microsoft Store",
          "Central announced": "Ogłoszenie Centrala", "First Central": "Pierwszy Central"}
 
 
@@ -147,7 +147,7 @@ LESSONS = [
      "Since 1.8.8 (16 November 2026) the privacy answers of hck_GPT say what anonymous telemetry sends, whether it is on, and where the switch is. In 2.0.0 the welcome window lists the fields of the hardware snapshot, and a test checks that list against the real report, so it can never drift from what is sent.",
      "Od 1.8.8 (16 listopada 2026) odpowiedzi hck_GPT o prywatności mówią, co wysyła anonimowa telemetria, czy jest włączona i gdzie jest przełącznik. W 2.0.0 okno powitania wymienia pola migawki sprzętu, a test porównuje tę listę z prawdziwym raportem, więc nigdy nie rozjedzie się z tym, co jest wysyłane.",
      "Central lists its one connection to the outside, a licence line once a month, sent only with the admin's consent, and the security pages show how to check it. The demo on this site sends nothing.",
-     "Central wymienia swoje jedyne połączenie na zewnątrz, linijkę licencji raz w miesiącu, wysyłaną tylko za zgodą administratora, a strony bezpieczeństwa pokazują, jak to sprawdzić. Demo na tej stronie nie wysyła niczego."),
+     "Central wymienia jedyne połączenie, które sam wykonuje na zewnątrz, linijkę licencji raz w miesiącu, wysyłaną tylko za zgodą administratora, a strony bezpieczeństwa pokazują, jak to sprawdzić. Demo na tej stronie nie wysyła niczego."),
     ("lesson-looks-only", "2.0.0",
      "A change needs a way back", "Zmiana potrzebuje drogi powrotu",
      "In 2.0.0 every change PC Workman makes is written down before it is made, and one place takes it back, also after a crash or a power cut. UNDO reads Windows back and says &ldquo;undone&rdquo; only when it really is as before.",
@@ -206,8 +206,8 @@ def body(lang: str) -> str:
 <p>{"Counted on 25 December 2026 from the public repository of PC Workman (commit d3511f8) and the GitHub API. Only files tracked by git, so no build folders, installers or third-party packages." if en else
 "Policzone 25 grudnia 2026 z publicznego repozytorium PC Workmana (commit d3511f8) i z API GitHuba. Tylko pliki śledzone przez git, więc bez folderów kompilacji, instalatorów i pakietów innych autorów."}</p>
 {scale_table(lang)}
-<p class="ct-note">{"Not counted here: messages by email, Game Jolt and Bluesky, which are not kept in one place. Almost two years of PC Workman, from the first idea; the first commit in the public repository is from June 2025." if en else
-"Tu niepoliczone: wiadomości przez e-mail, Game Jolt i Bluesky, które nie są zebrane w jednym miejscu. Prawie dwa lata PC Workmana, licząc od pierwszego pomysłu; pierwszy commit w publicznym repozytorium jest z czerwca 2025."}</p>
+<p class="ct-note">{"Not counted here: messages by email, Game Jolt and Bluesky, which are not kept in one place. Almost two years of PC Workman, from the first idea; the first line of code was written in June 2025, and the first public commit on GitHub is from 8 November 2025." if en else
+"Tu niepoliczone: wiadomości przez e-mail, Game Jolt i Bluesky, które nie są zebrane w jednym miejscu. Prawie dwa lata PC Workmana, licząc od pierwszego pomysłu; pierwsza linijka kodu powstała w czerwcu 2025, a pierwszy publiczny commit na GitHubie jest z 8 listopada 2025."}</p>
 <h2 id="timeline">{"Timeline, version by version" if en else "Oś czasu, wersja po wersji"}</h2>
 {timeline_svg(lang)}
 <h2 id="lessons">{"Eight lessons, and what Central does about each" if en else "Osiem lekcji i co Central robi z każdą"}</h2>

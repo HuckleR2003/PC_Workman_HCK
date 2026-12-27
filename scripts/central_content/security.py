@@ -12,7 +12,7 @@ D = DATE
 
 def sec_links(lang: str, skip: str = "") -> str:
     items = [
-        ("security/licence-check", ("The one outside connection", "Jedyne połączenie na zewnątrz"),
+        ("security/licence-check", ("The licence check", "Sprawdzenie licencji"),
          ("The licence check: once a month, one line, only with the admin's consent.", "Sprawdzenie licencji: raz w miesiącu, jedna linia, tylko za zgodą admina.")),
         ("security/agent", ("PC Workman on 100 PCs", "PC Workman na 100 komputerach"),
          ("The agent: no window, no open port, version 1 only looks.", "Agent: bez okna, bez otwartego portu, wersja 1 tylko patrzy.")),
@@ -64,7 +64,7 @@ HUB = {
         "tagline": "A program on forty computers of a school or a company is trusted with the whole building. This page says exactly what Central sends, keeps and touches, and how you can verify each claim without trusting us.",
         "applies": "the Central preview (the demo) and the decisions for version 1",
         "summary": ("PC Workman Central keeps all fleet data inside your own network: the agents on the PCs report only to Central on the admin's computer, and nothing collected from them is ever sent outside. "
-                    "The only connection to the internet is a licence check once a month, a single line with three fields, made by Central and only with the admin's consent. "
+                    "The only connection Central makes to the internet on its own is a licence check once a month, a single line with three fields, and only with the admin's consent. E-mail alerts leave only if the admin turns them on, through the mail server the admin sets up (SMTP, Microsoft 365 or Google). "
                     "The agents listen on no network port and version 1 only looks: it cannot restart, change or install anything on a PC. "
                     "Central collects hardware readings only, never screens, keystrokes, websites, names of your files or Windows user names."),
         "toc": [("check", "What we do, and how to check it"), ("flow", "Where data goes"), ("topics", "The five topics in detail"),
@@ -111,7 +111,7 @@ HUB = {
 <p>Central is built by Marcin Firmuga (HCK Labs, Poland), the author of <a href="/index_en.html">PC Workman</a>, identifiable by full name and <a href="https://orcid.org/0009-0005-4138-587X" rel="noopener" target="_blank">ORCID iD 0009-0005-4138-587X</a>. PC Workman releases are signed with Sigstore and recorded in a public log, scanned on VirusTotal and analysed by CodeQL every week and on every pull request; the details are on the <a href="/trust/">trust page</a> and in the <a href="/SECURITY_report.html">security centre</a>. Central inherits the same practice. There are no certifications such as SOC 2 or ISO 27001, and we do not claim any: what we offer instead is a design you can verify yourself.</p>
 """,
         "faq": [
-            ("Does PC Workman Central send our data to the cloud?", "No. Fleet data stays in your network: agents report only to Central on the admin's PC. The only outside connection is a licence check once a month, one line with the licence identifier, the number of PCs in the plan and the Central version, and only if the admin allows it."),
+            ("Does PC Workman Central send our data to the cloud?", "No. Fleet data stays in your network: agents report only to Central on the admin's PC. The only connection Central makes outside on its own is a licence check once a month, one line with the licence identifier, the number of PCs in the plan and the Central version, and only if the admin allows it. E-mail alerts leave only if the admin turns them on, through the mail server the admin sets up (SMTP, Microsoft 365 or Google)."),
             ("Can Central restart or change a PC remotely?", "No. Version 1 only looks. There is no remote restart, process kill, install or script, so a mistake on the admin PC cannot reach forty computers."),
             ("Can anything connect to the computers in the fleet?", "No. The agent opens the connection to Central; it listens on no network port, so there is nothing on the PCs to connect to. The rule is decided, and the agent is written and tested."),
             ("Is PC Workman Central certified (SOC 2, ISO 27001)?", "No, and we do not claim it. Central is built by one identifiable author. Instead of a certificate, every rule on this page comes with a way to check it yourself."),
@@ -130,7 +130,7 @@ HUB = {
         "tagline": "Program na czterdziestu komputerach szkoły albo firmy dostaje zaufanie do całego budynku. Ta strona mówi dokładnie, co Central wysyła, przechowuje i czego dotyka, oraz jak sprawdzić każde zdanie bez wierzenia nam na słowo.",
         "applies": "podgląd Centrala (demo) i decyzje dla wersji 1",
         "summary": ("PC Workman Central trzyma wszystkie dane floty w Twojej sieci: agenci na komputerach raportują tylko do Centrala na komputerze admina i nic, co od nich zebrano, nie jest wysyłane na zewnątrz. "
-                    "Jedyne połączenie z internetem to sprawdzenie licencji raz w miesiącu, jedna linia z trzema polami, wysyłana przez Central i tylko za zgodą admina. "
+                    "Jedyne połączenie z internetem, które Central wykonuje sam, to sprawdzenie licencji raz w miesiącu, jedna linia z trzema polami, i tylko za zgodą admina. Maile z alertami wychodzą tylko wtedy, gdy admin je włączy, przez serwer poczty, który sam ustawi (SMTP, Microsoft 365 albo Google). "
                     "Agenci nie nasłuchują na żadnym porcie sieciowym, a wersja 1 tylko patrzy: nie może zrestartować, zmienić ani zainstalować niczego na komputerze. "
                     "Central zbiera wyłącznie odczyty sprzętu, nigdy ekrany, naciśnięcia klawiszy, strony internetowe, nazwy Twoich plików ani nazwy użytkowników Windows."),
         "toc": [("check", "Co robimy i jak to sprawdzić"), ("flow", "Dokąd płyną dane"), ("topics", "Pięć tematów w szczegółach"),
@@ -177,7 +177,7 @@ HUB = {
 <p>Centrala tworzy Marcin Firmuga (HCK Labs, Polska), autor <a href="/">PC Workmana</a>, rozpoznawalny po imieniu i nazwisku oraz <a href="https://orcid.org/0009-0005-4138-587X" rel="noopener" target="_blank">ORCID iD 0009-0005-4138-587X</a>. Wydania PC Workmana są podpisywane Sigstore i zapisywane w publicznym rejestrze, skanowane w VirusTotal i analizowane przez CodeQL co tydzień oraz przy każdym pull requeście; szczegóły są na <a href="/trust/index_pl.html">stronie zaufania</a> i w <a href="/SECURITY_report_pl.html">centrum bezpieczeństwa</a>. Central dziedziczy te same praktyki. Nie ma certyfikatów takich jak SOC 2 czy ISO 27001 i nie twierdzimy, że są: w zamian dajemy projekt, który możesz sprawdzić sam.</p>
 """,
         "faq": [
-            ("Czy PC Workman Central wysyła nasze dane do chmury?", "Nie. Dane floty zostają w Twojej sieci: agenci raportują tylko do Centrala na komputerze admina. Jedyne połączenie na zewnątrz to sprawdzenie licencji raz w miesiącu, jedna linia z identyfikatorem licencji, liczbą komputerów w planie i wersją Centrala, i tylko jeśli admin się zgodzi."),
+            ("Czy PC Workman Central wysyła nasze dane do chmury?", "Nie. Dane floty zostają w Twojej sieci: agenci raportują tylko do Centrala na komputerze admina. Jedyne połączenie, które Central sam wykonuje na zewnątrz, to sprawdzenie licencji raz w miesiącu, jedna linia z identyfikatorem licencji, liczbą komputerów w planie i wersją Centrala, i tylko jeśli admin się zgodzi. Maile z alertami wychodzą tylko wtedy, gdy admin je włączy, przez serwer poczty, który sam ustawi (SMTP, Microsoft 365 albo Google)."),
             ("Czy Central może zdalnie zrestartować albo zmienić komputer?", "Nie. Wersja 1 tylko patrzy. Nie ma zdalnego restartu, zabijania procesów, instalacji ani skryptów, więc pomyłka na komputerze admina nie dosięgnie czterdziestu komputerów."),
             ("Czy coś może połączyć się z komputerami floty?", "Nie. Agent sam otwiera połączenie do Centrala i nie nasłuchuje na żadnym porcie sieciowym, więc na komputerach nie ma do czego się połączyć. Zasada jest postanowiona, a agent jest napisany i przetestowany."),
             ("Czy PC Workman Central ma certyfikaty (SOC 2, ISO 27001)?", "Nie i nie twierdzimy, że ma. Central tworzy jeden rozpoznawalny autor. Zamiast certyfikatu każda zasada na tej stronie ma sposób, żeby sprawdzić ją samemu."),
@@ -197,12 +197,12 @@ LICENCE = {
     "en": {
         "title": "Central Licence Check: One Line a Month, With Consent",
         "crumb": "The licence check",
-        "desc": "The only connection PC Workman Central makes outside your network: one line every 30 days, three fields, only if the admin allows it.",
-        "badge": "Security &middot; The one outside connection",
+        "desc": "The only connection PC Workman Central makes outside your network on its own: one line every 30 days, three fields, only if the admin allows it.",
+        "badge": "Security &middot; The licence check",
         "h1": "The licence check: one line a month, and only with your consent",
-        "tagline": "Central's only connection outside your network, field by field: what goes, what never goes, how to see it before it is sent, and how to do without it.",
+        "tagline": "The only connection Central makes outside your network on its own, field by field: what goes, what never goes, how to see it before it is sent, and how to do without it.",
         "applies": "the consent screen in the demo, and the decision of 24 Dec 2026",
-        "summary": ("The only connection PC Workman Central makes outside your network is a licence check, at most once every 30 days. "
+        "summary": ("The only connection PC Workman Central makes outside your network on its own is a licence check, at most once every 30 days; e-mail alerts go out only if the admin turns them on, through the admin's own mail server. "
                     "It sends one line with three fields: a short licence identifier (not the key), the number of PCs the plan covers and the Central version. "
                     "It runs only after the admin allows it, the admin sees the exact line first and can withdraw consent at any time. "
                     "The agents on the PCs never connect outside the network, and no reading, name, room or file is ever part of the line."),
@@ -250,7 +250,7 @@ LICENCE = {
 
 <h2 id="open">Without the check: a signed licence file</h2>
 <p>A school that does not allow the check activates offline instead. Central shows a request code made from this installation, with nothing personal in it; the school sends it to HCK Labs and gets back a licence file signed for that code. Central checks the signature (Ed25519) with a public key it carries, so an edited file or a copy from another installation is refused. {st("demo", "en")} In the demo the file is signed with a demo key and marked as demo, and nothing is sent anywhere.</p>
-<p>What is written down already: if a licence ends, data collection continues for three weeks and then pauses; nothing is deleted and the history stays with you (<a href="/central/plan/#licence">plan, 5 Dec 2026</a>). The real licence server is not live yet {st("plan", "en")}.</p>
+<p>What is written down already: if a licence ends, data collection continues for three weeks and then stops; nothing is deleted and the history stays with you (<a href="/central/plan/#licence">plan, 5 Dec 2026</a>). The real licence server is not live yet {st("plan", "en")}.</p>
 
 <h2 id="why">Why a check at all</h2>
 <p>Central is a paid product for fleets, and a licence has to be renewable without a person posting files back and forth. A monthly check is the smallest connection that does this. Making it one visible line, and making it optional, means a school or a company can decide with full knowledge, and a firewall rule can confirm the decision.</p>
@@ -268,12 +268,12 @@ LICENCE = {
     "pl": {
         "title": "Sprawdzenie licencji Centrala: jedna linia w miesiącu, za zgodą",
         "crumb": "Sprawdzenie licencji",
-        "desc": "Jedyne połączenie PC Workman Central poza Twoją sieć: jedna linia raz na 30 dni, trzy pola, tylko jeśli admin się zgodzi.",
-        "badge": "Bezpieczeństwo &middot; Jedyne połączenie na zewnątrz",
+        "desc": "Jedyne połączenie, które PC Workman Central sam wykonuje poza Twoją sieć: jedna linia raz na 30 dni, trzy pola, tylko jeśli admin się zgodzi.",
+        "badge": "Bezpieczeństwo &middot; Sprawdzenie licencji",
         "h1": "Sprawdzenie licencji: jedna linia w miesiącu i tylko za Twoją zgodą",
-        "tagline": "Jedyne połączenie Centrala poza Twoją sieć, pole po polu: co idzie, co nigdy nie idzie, jak to zobaczyć przed wysłaniem i jak obejść się bez niego.",
+        "tagline": "Jedyne połączenie, które Central sam wykonuje poza Twoją sieć, pole po polu: co idzie, co nigdy nie idzie, jak to zobaczyć przed wysłaniem i jak obejść się bez niego.",
         "applies": "ekran zgody w demie i decyzja z 24.12.2026",
-        "summary": ("Jedyne połączenie, jakie PC Workman Central wykonuje poza Twoją sieć, to sprawdzenie licencji, najwyżej raz na 30 dni. "
+        "summary": ("Jedyne połączenie, jakie PC Workman Central sam wykonuje poza Twoją sieć, to sprawdzenie licencji, najwyżej raz na 30 dni; maile z alertami wychodzą tylko wtedy, gdy admin je włączy, przez jego własny serwer poczty. "
                     "Wysyła jedną linię z trzema polami: krótki identyfikator licencji (nie klucz), liczbę komputerów objętych planem i wersję Centrala. "
                     "Działa dopiero po zgodzie admina, admin najpierw widzi dokładną linię i może wycofać zgodę w każdej chwili. "
                     "Agenci na komputerach nigdy nie łączą się poza sieć, a żaden odczyt, nazwa, sala ani plik nigdy nie trafia do tej linii."),
@@ -509,16 +509,16 @@ AGENT = {
 NETWORK = {
     "slug": "security/network", "parents": ["security"], "date": D, "legend": True,
     "en": {
-        "title": "Central Network Security: 127.0.0.1, Pairing, One Port",
+        "title": "Central Network Security: 127.0.0.1, Pairing, Two Ports",
         "crumb": "Network and firewall",
-        "desc": "PC Workman Central listens on 127.0.0.1 by default, opens to the LAN only when you choose it, with an access list, one TCP port and https written.",
+        "desc": "PC Workman Central listens on 127.0.0.1 by default, opens to the LAN only when you choose it, with an access list, two TCP ports and https written.",
         "badge": "Security &middot; Network",
         "h1": "Network security: 127.0.0.1 by default, the LAN only when you choose it",
-        "tagline": "Which address Central listens on, which port, who may connect, what one firewall rule looks like, and what you would see in the network traffic.",
+        "tagline": "Which address Central listens on, which port, who may connect, what the one firewall rule looks like, and what you would see in the network traffic.",
         "applies": "Central's server in the demo, and the network settings for version 1",
         "summary": ("PC Workman Central runs a small web server on the admin PC, and by default it listens on 127.0.0.1 only, so nothing else on the network can reach it. "
-                    "Opening it to the local network is a deliberate choice in Network settings, with an access list of allowed addresses and one TCP port (8740 by default). The address list is saved only after the admin password is set, and it takes only the school's private addresses, never 0.0.0.0/0 or a public address. "
-                    "The agents connect to Central, so the PCs of the fleet need no open port, and the admin PC needs one inbound firewall rule on the private profile. "
+                    "Opening it to the local network is a deliberate choice in Network settings, with an access list of allowed addresses; the page uses TCP 8740 by default. The address list is saved only after the admin password is set, and it takes only the school's private addresses, never 0.0.0.0/0 or a public address. "
+                    "The agents connect to Central, so the PCs of the fleet need no open port, and the admin PC needs one inbound firewall rule for the agents' port, TCP 8744, on the Domain and Private profiles, never Public. "
                     "https with Central's own certificate and the encrypted pairing are written and tested, waiting for real PCs; in the preview package the server always stays on 127.0.0.1."),
         "toc": [("check", "What we do, and how to check it"), ("bind", "127.0.0.1 first"), ("lan", "Opening it to the LAN"),
                 ("fw", "Ports and the firewall"), ("traffic", "What you see in the traffic"), ("web", "Protections of the local page"), ("faq", "Questions")],
@@ -547,18 +547,20 @@ NETWORK = {
 <div class="ft-table-wrap"><table>
 <thead><tr><th>Where</th><th>Direction</th><th>Port</th><th>Why</th></tr></thead>
 <tbody>
-<tr><td>Admin PC (Central)</td><td>inbound, private profile</td><td>TCP 8740 (you can change it, 1024 to 65535)</td><td>agents report to Central</td></tr>
+<tr><td>Admin PC (Central)</td><td>inbound, Domain and Private profiles, never Public, local subnet only</td><td>TCP 8744</td><td>reports from paired PCs, mutual TLS</td></tr>
+<tr><td>Admin PC (Central)</td><td>by default none: the page listens on 127.0.0.1</td><td>TCP 8740 (you can change it, 1024 to 65535)</td><td>the console in the admin's browser; reachable from other PCs only if you open the page to the LAN</td></tr>
 <tr><td>Fleet PCs (agents)</td><td>none inbound</td><td>no listening port</td><td>agents connect out to Central</td></tr>
 <tr><td>Admin PC (Central)</td><td>outbound, optional</td><td>https to the licence server</td><td>one line a month, only with consent</td></tr>
+<tr><td>Admin PC (Central)</td><td>outbound, optional</td><td>your mail server (SMTP, Microsoft 365 or Google)</td><td>e-mail alerts, only if the admin turns them on</td></tr>
 </tbody></table></div>
 <p>The rule Central shows you to run as administrator, exactly as in the demo:</p>
-<div class="ct-line">New-NetFirewallRule -DisplayName "PC Workman Central" -Direction Inbound -Protocol TCP -LocalPort 8740 -Profile Private -Action Allow</div>
+<div class="ct-line">New-NetFirewallRule -DisplayName 'PC Workman Central (agents)' -Direction Inbound -Action Allow -Protocol TCP -LocalPort 8744 -Profile Domain,Private -RemoteAddress LocalSubnet</div>
 <p>The demo opens nothing: it shows the line and explains it.</p>
 
 <h2 id="traffic">What you see in the traffic</h2>
 <ul>
-<li>From each fleet PC: connections to one address, your Central, on the chosen port.</li>
-<li>From the admin PC: answers to the agents inside your network, and at most one https connection a month to the licence server, if you allowed it.</li>
+<li>From each fleet PC: connections to one address, your Central, on port 8744.</li>
+<li>From the admin PC: answers to the agents inside your network, at most one https connection a month to the licence server, if you allowed it, and e-mails through your mail server, if you turn e-mail alerts on.</li>
 <li>From the fleet PCs to the internet: nothing caused by Central.</li>
 </ul>
 
@@ -566,25 +568,25 @@ NETWORK = {
 <p>A page served on 127.0.0.1 can still be attacked from a website in the same browser. Central's server, already in the demo, answers only for its own host names, demands its own header on every change, limits the size of a request (16 KB, larger only for imported files) and serves only its own files. {st("demo", "en")}</p>
 """,
         "faq": [
-            ("Which port does PC Workman Central use?", "TCP 8740 by default, on the admin PC only, inbound on the private profile. You can change it. The fleet PCs need no open port."),
+            ("Which port does PC Workman Central use?", "Two, both on the admin PC only. TCP 8744 receives reports from paired PCs over mutual TLS, and its firewall rule covers the Domain and Private profiles, never Public. TCP 8740 (you can change it) is the console page, which listens on 127.0.0.1 until you open it to the LAN. The fleet PCs need no open port."),
             ("Can other computers open the Central page?", "Not by default: Central listens on 127.0.0.1. Opening it to the school network is a choice in Network settings, possible only after the admin password is set, with an access list of the school's private addresses (never 0.0.0.0/0). Each browser then signs in on its own; https and pairing are written and tested and wait for first tests on real PCs."),
-            ("Does Central need an internet connection?", "No. It works inside your network. The only optional outside connection is the monthly licence line, with consent."),
+            ("Does Central need an internet connection?", "No. It works inside your network. It makes one optional connection on its own, the monthly licence line, with consent; e-mail alerts go out only if the admin turns them on, through the school's mail server."),
             ("Is the connection between agents and Central encrypted?", "Yes, in the written code: each PC gets a client certificate from the school's own CA when it pairs, and Central serves https with its own certificate. Both are written and tested and wait for first tests on real PCs; in the demo they are simulated."),
         ],
         "related": [("/central/security/", "Central security: the overview"), ("/central/security/agent/", "The agent on the PCs"),
                     ("/central/security/licence-check/", "The licence check")],
     },
     "pl": {
-        "title": "Bezpieczeństwo sieci Centrala: 127.0.0.1, parowanie, jeden port",
+        "title": "Bezpieczeństwo sieci Centrala: 127.0.0.1, parowanie, dwa porty",
         "crumb": "Sieć i zapora",
-        "desc": "PC Workman Central domyślnie nasłuchuje na 127.0.0.1, sieć lokalną otwiera dopiero na Twoje życzenie, z listą adresów, jednym portem TCP i napisanym https.",
+        "desc": "PC Workman Central domyślnie nasłuchuje na 127.0.0.1, sieć lokalną otwiera dopiero na Twoje życzenie, z listą adresów, dwoma portami TCP i napisanym https.",
         "badge": "Bezpieczeństwo &middot; Sieć",
         "h1": "Bezpieczeństwo sieci: domyślnie 127.0.0.1, sieć lokalna tylko z wyboru",
-        "tagline": "Na jakim adresie nasłuchuje Central, na jakim porcie, kto może się połączyć, jak wygląda jedna reguła zapory i co zobaczysz w ruchu sieciowym.",
+        "tagline": "Na jakim adresie nasłuchuje Central, na jakim porcie, kto może się połączyć, jak wygląda jedyna reguła zapory i co zobaczysz w ruchu sieciowym.",
         "applies": "serwer Centrala w demie i ustawienia sieci dla wersji 1",
         "summary": ("PC Workman Central uruchamia na komputerze admina mały serwer stron i domyślnie nasłuchuje on tylko na 127.0.0.1, więc nic innego w sieci go nie dosięgnie. "
-                    "Otwarcie na sieć lokalną to świadomy wybór w Ustawieniach sieciowych, z listą dozwolonych adresów i jednym portem TCP (domyślnie 8740). Lista adresów zapisuje się dopiero po ustawieniu hasła administratora i przyjmuje tylko prywatne adresy szkoły, nigdy 0.0.0.0/0 ani adresu publicznego. "
-                    "Agenci łączą się z Centralem, więc komputery floty nie potrzebują żadnego otwartego portu, a komputer admina potrzebuje jednej reguły przychodzącej w profilu prywatnym. "
+                    "Otwarcie na sieć lokalną to świadomy wybór w Ustawieniach sieciowych, z listą dozwolonych adresów; strona używa domyślnie portu TCP 8740. Lista adresów zapisuje się dopiero po ustawieniu hasła administratora i przyjmuje tylko prywatne adresy szkoły, nigdy 0.0.0.0/0 ani adresu publicznego. "
+                    "Agenci łączą się z Centralem, więc komputery floty nie potrzebują żadnego otwartego portu, a komputer admina potrzebuje jednej reguły przychodzącej dla portu agentów, TCP 8744, w profilach Domena i Prywatny, nigdy Publiczny. "
                     "https z własnym certyfikatem Centrala i szyfrowane parowanie są napisane i przetestowane, czekają na prawdziwe komputery; w paczce podglądu serwer zawsze zostaje na 127.0.0.1."),
         "toc": [("check", "Co robimy i jak to sprawdzić"), ("bind", "Najpierw 127.0.0.1"), ("lan", "Otwarcie na sieć lokalną"),
                 ("fw", "Porty i zapora"), ("traffic", "Co widać w ruchu"), ("web", "Ochrona lokalnej strony"), ("faq", "Pytania")],
@@ -613,18 +615,20 @@ NETWORK = {
 <div class="ft-table-wrap"><table>
 <thead><tr><th>Gdzie</th><th>Kierunek</th><th>Port</th><th>Po co</th></tr></thead>
 <tbody>
-<tr><td>Komputer admina (Central)</td><td>przychodzący, profil prywatny</td><td>TCP 8740 (można zmienić, od 1024 do 65535)</td><td>agenci raportują do Centrala</td></tr>
+<tr><td>Komputer admina (Central)</td><td>przychodzący, profile Domena i Prywatny, nigdy Publiczny, tylko podsieć lokalna</td><td>TCP 8744</td><td>raporty od sparowanych komputerów, wzajemny TLS</td></tr>
+<tr><td>Komputer admina (Central)</td><td>domyślnie żaden: strona nasłuchuje na 127.0.0.1</td><td>TCP 8740 (można zmienić, od 1024 do 65535)</td><td>konsola w przeglądarce admina; z innych komputerów dostępna tylko, gdy otworzysz stronę na sieć lokalną</td></tr>
 <tr><td>Komputery floty (agenci)</td><td>żaden przychodzący</td><td>brak portu nasłuchu</td><td>agenci sami łączą się z Centralem</td></tr>
 <tr><td>Komputer admina (Central)</td><td>wychodzący, opcjonalny</td><td>https do serwera licencji</td><td>jedna linia w miesiącu, tylko za zgodą</td></tr>
+<tr><td>Komputer admina (Central)</td><td>wychodzący, opcjonalny</td><td>Twój serwer poczty (SMTP, Microsoft 365 albo Google)</td><td>maile z alertami, tylko gdy admin je włączy</td></tr>
 </tbody></table></div>
 <p>Reguła, którą Central podaje do uruchomienia jako administrator, dokładnie jak w demie:</p>
-<div class="ct-line">New-NetFirewallRule -DisplayName "PC Workman Central" -Direction Inbound -Protocol TCP -LocalPort 8740 -Profile Private -Action Allow</div>
+<div class="ct-line">New-NetFirewallRule -DisplayName 'PC Workman Central (agents)' -Direction Inbound -Action Allow -Protocol TCP -LocalPort 8744 -Profile Domain,Private -RemoteAddress LocalSubnet</div>
 <p>Demo niczego nie otwiera: pokazuje linię i ją objaśnia.</p>
 
 <h2 id="traffic">Co widać w ruchu</h2>
 <ul>
-<li>Z każdego komputera floty: połączenia do jednego adresu, Twojego Centrala, na wybranym porcie.</li>
-<li>Z komputera admina: odpowiedzi do agentów w Twojej sieci i najwyżej jedno połączenie https w miesiącu do serwera licencji, jeśli się zgodziłeś.</li>
+<li>Z każdego komputera floty: połączenia do jednego adresu, Twojego Centrala, na porcie 8744.</li>
+<li>Z komputera admina: odpowiedzi do agentów w Twojej sieci, najwyżej jedno połączenie https w miesiącu do serwera licencji, jeśli się zgodziłeś, i maile przez Twój serwer poczty, jeśli włączysz alerty e-mail.</li>
 <li>Z komputerów floty do internetu: nic, co pochodzi od Centrala.</li>
 </ul>
 
@@ -632,9 +636,9 @@ NETWORK = {
 <p>Strona podawana na 127.0.0.1 wciąż może zostać zaatakowana ze strony internetowej otwartej w tej samej przeglądarce. Serwer Centrala, już w demie, odpowiada tylko dla własnych nazw hosta, wymaga własnego nagłówka przy każdej zmianie, ogranicza rozmiar zapytania (16 KB, więcej tylko dla importowanych plików) i podaje wyłącznie własne pliki. {st("demo", "pl")}</p>
 """,
         "faq": [
-            ("Jakiego portu używa PC Workman Central?", "Domyślnie TCP 8740, tylko na komputerze admina, przychodzący w profilu prywatnym. Można go zmienić. Komputery floty nie potrzebują otwartego portu."),
+            ("Jakiego portu używa PC Workman Central?", "Dwóch, obu tylko na komputerze admina. TCP 8744 przyjmuje raporty od sparowanych komputerów przez wzajemny TLS, a jego reguła zapory obejmuje profile Domena i Prywatny, nigdy Publiczny. TCP 8740 (można go zmienić) to strona konsoli, która nasłuchuje na 127.0.0.1, dopóki nie otworzysz jej na sieć lokalną. Komputery floty nie potrzebują otwartego portu."),
             ("Czy inne komputery mogą otworzyć stronę Centrala?", "Domyślnie nie: Central nasłuchuje na 127.0.0.1. Otwarcie na sieć szkoły to wybór w Ustawieniach sieciowych, możliwy dopiero po ustawieniu hasła administratora, z listą prywatnych adresów szkoły (nigdy 0.0.0.0/0). Każda przeglądarka loguje się wtedy osobno; https i parowanie są napisane i przetestowane i czekają na pierwsze testy na prawdziwych komputerach."),
-            ("Czy Central potrzebuje internetu?", "Nie. Działa w Twojej sieci. Jedyne opcjonalne połączenie na zewnątrz to comiesięczna linia licencji, za zgodą."),
+            ("Czy Central potrzebuje internetu?", "Nie. Działa w Twojej sieci. Sam wykonuje jedno opcjonalne połączenie, comiesięczną linię licencji, za zgodą; maile z alertami wychodzą tylko wtedy, gdy admin je włączy, przez serwer poczty szkoły."),
             ("Czy połączenie agentów z Centralem jest szyfrowane?", "Tak, w napisanym kodzie: każdy komputer dostaje przy parowaniu certyfikat klienta z własnego CA szkoły, a Central podaje https z własnym certyfikatem. Oba są napisane i przetestowane i czekają na pierwsze testy na prawdziwych komputerach; w demie są symulowane."),
         ],
         "related": [("/central/security/index_pl.html", "Bezpieczeństwo Centrala: przegląd"), ("/central/security/agent/index_pl.html", "Agent na komputerach"),
@@ -700,6 +704,7 @@ DATA = {
 {try_demo("en", "account", "Open Your account in the demo: users and roles, the session log, and \"View as\".")}
 
 <h2 id="dpo">The pack for the DPO</h2>
+<p><b>Central's privacy policy and the DPO pack will be ready before the pilot on real PCs.</b> The privacy policy on this site covers PC Workman for one PC only.</p>
 <p>Planned for version 1 {st("plan", "en")}, written for the head and the data protection officer: the list of collected data (the table above), an information notice template for pupils, parents and staff, a template of the data protection impact assessment under GDPR article 35, and the default retention period that can be shortened. Whether a school needs an assessment or a data processing agreement depends on its situation; the pack gives the facts, the school decides.</p>
 <p>Why this matters: in 2026 the Polish data protection authority fined a school 52,511 PLN for cameras in classrooms without a legal basis and without a risk analysis (<a href="https://www.prawo.pl/szkoly-i-uczelnie/uodo-szkola-ukarana-za-monitoring-w-salach-lekcyjnych,1557823.html" target="_blank" rel="noopener">Prawo.pl</a>). Central watches hardware, not people, and gives the DPO the paperwork up front.</p>
 
@@ -710,7 +715,7 @@ DATA = {
             ("Is PC Workman Central GDPR compliant?", "We do not use that phrase: compliance depends on how the school or company uses a tool. Central is designed for it: hardware data only, kept in your network, a retention period you choose, roles and logs, and a DPO pack (planned) with the data list and templates."),
             ("How long does Central keep data?", "As long as the admin chooses: 7, 30, 90, 180 or 365 days; 90 is the default. Central shows an estimate of the disk space."),
             ("Can teachers see each other's rooms?", "No. A viewer sees only the rooms the admin gave them and cannot change anything."),
-            ("Who is the controller of the data?", "The school or the company that runs Central. HCK Labs receives no fleet data; the only outside connection is the optional monthly licence line."),
+            ("Who is the controller of the data?", "The school or the company that runs Central. HCK Labs receives no fleet data; the only connection Central makes outside on its own is the optional monthly licence line, and e-mail alerts go through the school's own mail server only if the admin turns them on."),
         ],
         "related": [("/central/security/", "Central security: the overview"), ("/guides/monitor-school-office-pcs-without-spying/", "Monitoring school and office PCs without spying"),
                     ("/central/features/teacher-view/", "The teacher's view: one room, read only")],
@@ -768,6 +773,7 @@ DATA = {
 {try_demo("pl", "account", "Otwórz w demie Twoje konto: użytkownicy i role, dziennik sesji i „Zobacz jako”.")}
 
 <h2 id="dpo">Pakiet dla IOD</h2>
+<p><b>Polityka prywatności Centrala i pakiet dla IOD powstaną przed pilotażem na prawdziwych komputerach.</b> Polityka prywatności na tej stronie dotyczy tylko PC Workmana dla jednego komputera.</p>
 <p>Planowany w wersji 1 {st("plan", "pl")}, pisany dla dyrektora i inspektora ochrony danych: lista zbieranych danych (tabela wyżej), wzór klauzuli informacyjnej dla uczniów, rodziców i pracowników, szablon oceny skutków dla ochrony danych z art. 35 RODO oraz domyślny okres przechowywania do skrócenia. Czy szkoła potrzebuje oceny skutków albo umowy powierzenia, zależy od jej sytuacji; pakiet daje fakty, decyduje szkoła.</p>
 <p>Dlaczego to ważne: w 2026 roku UODO ukarał szkołę na 52 511 zł za kamery w salach lekcyjnych bez podstawy prawnej i bez analizy ryzyka (<a href="https://www.prawo.pl/szkoly-i-uczelnie/uodo-szkola-ukarana-za-monitoring-w-salach-lekcyjnych,1557823.html" target="_blank" rel="noopener">Prawo.pl</a>). Central patrzy na sprzęt, nie na ludzi, i daje IOD dokumenty od razu.</p>
 
@@ -778,7 +784,7 @@ DATA = {
             ("Czy PC Workman Central jest zgodny z RODO?", "Nie używamy tego sformułowania: zgodność zależy od tego, jak szkoła albo firma korzysta z narzędzia. Central jest do tego zaprojektowany: tylko dane sprzętu, trzymane w Twojej sieci, okres przechowywania do wyboru, role i dzienniki oraz pakiet dla IOD (planowany) z listą danych i wzorami."),
             ("Jak długo Central trzyma dane?", "Tak długo, jak wybierze admin: 7, 30, 90, 180 albo 365 dni; domyślnie 90. Central pokazuje szacunek zajętego miejsca."),
             ("Czy nauczyciele widzą nawzajem swoje sale?", "Nie. Osoba z podglądem widzi tylko sale przydzielone przez admina i niczego nie zmienia."),
-            ("Kto jest administratorem danych?", "Szkoła albo firma, która uruchamia Central. HCK Labs nie dostaje żadnych danych floty; jedyne połączenie na zewnątrz to opcjonalna comiesięczna linia licencji."),
+            ("Kto jest administratorem danych?", "Szkoła albo firma, która uruchamia Central. HCK Labs nie dostaje żadnych danych floty; jedyne połączenie, które Central sam wykonuje na zewnątrz, to opcjonalna comiesięczna linia licencji, a maile z alertami idą przez serwer poczty szkoły tylko wtedy, gdy admin je włączy."),
         ],
         "related": [("/central/security/index_pl.html", "Bezpieczeństwo Centrala: przegląd"), ("/guides/monitor-school-office-pcs-without-spying/index_pl.html", "Monitoring komputerów w szkole i biurze bez szpiegowania"),
                     ("/central/features/teacher-view/index_pl.html", "Widok nauczyciela: jedna sala, tylko podgląd")],

@@ -34,8 +34,8 @@ def software(lang: str) -> dict:
         "inLanguage": ["en", "pl"],
         "description": ("Shows the hardware health of every PC in a computer lab or an office on one screen: temperatures against each machine's own normal, "
                         "drives, drivers and warnings in plain words. Works inside the local network without a cloud account and collects hardware data only, "
-                        "never screens, keystrokes, websites, names of your files or user names. The only outside connection is a licence check once a month, one line, "
-                        "only with the admin's consent."),
+                        "never screens, keystrokes, websites, names of your files or user names. The only connection it makes on its own is a licence check once a month, one line, "
+                        "only with the admin's consent; e-mail alerts go out only if the admin turns them on."),
         "releaseNotes": "Preview. An interactive demo on simulated data runs in the browser. Pilot for schools and small businesses.",
         "softwareHelp": SITE + "/central/demo/",
         "image": SITE + "/assets/images/central/03_main_dashboard_en.webp",
@@ -69,18 +69,16 @@ def software(lang: str) -> dict:
 
 
 FACTS = {
-    "en": """<div class="ft-facts">
-    <div class="ft-fact"><b>1</b><span>screen for the whole school or office</span></div>
-    <div class="ft-fact"><b>0</b><span>screens, keystrokes or websites collected</span></div>
-    <div class="ft-fact"><b>1 line</b><span>a month leaves your network, only with consent</span></div>
-    <div class="ft-fact"><b>42</b><span>simulated PCs in the demo, in your browser</span></div>
-</div>""",
-    "pl": """<div class="ft-facts">
-    <div class="ft-fact"><b>1</b><span>ekran dla całej szkoły albo biura</span></div>
-    <div class="ft-fact"><b>0</b><span>zebranych ekranów, klawiszy i stron</span></div>
-    <div class="ft-fact"><b>1 linia</b><span>w miesiącu wychodzi z sieci, tylko za zgodą</span></div>
-    <div class="ft-fact"><b>42</b><span>symulowane komputery w demie, w przeglądarce</span></div>
-</div>""",
+    "en": """<div class="ct-status"><span class="ct-badge ct-badge--sim">Status today</span><div>
+    <p><b>Console:</b> a demo in your browser on 42 simulated PCs.</p>
+    <p><b>Agent for real PCs:</b> written and covered by tests, not downloadable yet.</p>
+    <p><b>Version 1:</b> after the pilot, no date yet.</p>
+</div></div>""",
+    "pl": """<div class="ct-status"><span class="ct-badge ct-badge--sim">Stan na dziś</span><div>
+    <p><b>Konsola:</b> demo w przeglądarce na 42 symulowanych komputerach.</p>
+    <p><b>Agent na prawdziwe komputery:</b> napisany i pokryty testami, jeszcze nie do pobrania.</p>
+    <p><b>Wersja 1:</b> po pilotażu, bez daty.</p>
+</div></div>""",
 }
 
 
@@ -98,13 +96,13 @@ PAGE = {
         "title": "PC Workman Central: Hardware Health of a Whole Computer Lab",
         "og_title": "PC Workman Central: the hardware health of a whole computer lab on one screen",
         "desc": "PC Workman Central shows the hardware health of a whole computer lab or office on one screen and says which PC needs attention and why. Try the demo.",
-        "badge": "Preview &middot; Demo in the browser &middot; Pilot open",
+        "badge": "Preview &middot; The demo works &middot; Waiting for first tests on real PCs",
         "h1": "PC Workman Central: the hardware health of a whole lab on one screen",
         "tagline": "PC Workman Central shows the state of every PC in a computer lab or an office on one screen and says in plain words which one needs attention and why. On your own network, without a cloud account, and without watching people.",
         "applies": "the Central preview; the design for version 1",
         "summary": ("PC Workman Central shows the hardware health of every PC in a school computer lab or an office on one screen and says in plain words which one needs attention and why. "
                     "It works inside your own network without a cloud account, collects hardware data only and never screens, keystrokes, websites, names of your files or user names. "
-                    "The only connection outside your network is a licence check once a month, one line, and only with the admin's consent. "
+                    "The only connection Central makes on its own outside your network is a licence check once a month, one line, and only with the admin's consent; e-mail alerts leave only if the admin turns them on, through the mail server the admin sets up (SMTP, Microsoft 365 or Google). "
                     "Central is a preview today: an interactive demo with 42 simulated PCs runs in your browser, and a pilot for one school lab and one office is open. "
                     "Version 1 comes in two editions: Central FREE for up to 10 devices, which you install yourself, and a paid licence that comes with a visit: Marcin Firmuga, who builds Central, comes on site, installs and configures it."),
         "toc": [("preview", "What the preview does today"), ("security", "Security in short"), ("history", "Almost two years of PC Workman behind it"),
@@ -123,12 +121,12 @@ PAGE = {
 <p><a href="{u("features", "en")}">All features, with the status of each &rarr;</a></p>
 
 <h2 id="security">Security in short</h2>
-<p>Fleet data stays in your network. The agents will listen on no port and only look. Central's own server listens on 127.0.0.1 unless you choose the LAN. One line a month may leave, with three fields, and only if the admin allows it. Every claim comes with a way to check it yourself.</p>
+<p>Fleet data stays in your network. The agents will listen on no port and only look. Central's own server listens on 127.0.0.1 unless you choose the LAN. One line a month may leave, with three fields, and only if the admin allows it; e-mail alerts leave only if the admin turns them on. Every claim comes with a way to check it yourself.</p>
 {sec_links("en")}
 <p><a href="{u("security", "en")}">Central security: the overview &rarr;</a></p>
 
 <h2 id="history">Almost two years of PC Workman behind it</h2>
-<p>Central is the fruit of almost two years of work on <a href="/index_en.html">PC Workman</a>, the free monitor for one PC, written in public since June 2025. One would not exist without the other: each PC's normal, the history, the plain-word explanations and the reports all started there. Central was announced on 21 November 2026, its rules were written the next day, the plan followed on 5 December, and the first working Central ran on 23 December 2026.</p>
+<p>Central is the fruit of almost two years of work on <a href="/index_en.html">PC Workman</a>, the free monitor for one PC: first line of code in June 2025, on GitHub since November 2025. One would not exist without the other: each PC's normal, the history, the plain-word explanations and the reports all started there. Central was announced on 21 November 2026, its rules were written the next day, the plan followed on 5 December, and the first working Central ran on 23 December 2026.</p>
 <p><a href="{u("history", "en")}">The full history, with dates &rarr;</a></p>
 {taught_cta("en")}
 
@@ -147,6 +145,9 @@ PAGE = {
 """,
         "faq": [
             ("Does it watch what pupils or employees do?", "No. Hardware state only: temperatures, load, drives, drivers, and programs as names with average use. Never screens, keystrokes, websites, file contents or names, or Windows user names. In school mode programs are shown as groups."),
+            ("What does the admin PC need?", "Windows 10 or 11 (or Windows Server 2016 or newer). The preview runs with Python, tested on 3.14 with one package, cryptography, and opens in a Microsoft Edge app window; an installer is planned. History is one file kept for 31 days, about 200 MB for a school of 60 PCs. Agents report on TCP 8744 over a Domain or Private network; Active Directory is not needed. Memory requirements will be published after the pilot."),
+            ("I have 120 PCs. What now?", "Write to me. The pilot is open to schools and offices of that size, and the price for more than 10 devices will be set after the pilot. The paid licence includes installation and configuration on site, done by me, Marcin Firmuga, who builds Central."),
+            ("What licence does Central have?", "Central is source-available under the PolyForm Strict License 1.0.0: you can read the code, not reuse it. It is not open source. PC Workman for one PC stays free and open source under GPL-3.0."),
             ("Can I try PC Workman Central now?", "Yes, as a demo in your browser: a school with 42 simulated PCs and every page of the preview. Nothing to install and nothing is sent anywhere."),
             ("Is it compatible with GDPR in a school?", "It is built for it: hardware data only, on the school's own network, a visible agent, roles and logs, a retention period you choose, and a pack for the head and the data protection officer. The school stays the controller and decides on the legal basis."),
             ("Does it need the internet or a cloud account?", "Not for the data. Local network or your own secured network; the data does not leave the building. Central alone may check its licence once a month, one line, and only if the admin allows it."),
@@ -164,13 +165,13 @@ PAGE = {
         "title": "PC Workman Central: zdrowie sprzętu całej pracowni",
         "og_title": "PC Workman Central: zdrowie sprzętu całej pracowni na jednym ekranie",
         "desc": "PC Workman Central pokazuje zdrowie sprzętu całej pracowni albo biura na jednym ekranie i mówi, który komputer wymaga uwagi i dlaczego. Wypróbuj demo.",
-        "badge": "Podgląd &middot; Demo w przeglądarce &middot; Pilotaż otwarty",
+        "badge": "Podgląd &middot; Demo działa &middot; Czeka na pierwsze testy na prawdziwych komputerach",
         "h1": "PC Workman Central: zdrowie sprzętu całej pracowni na jednym ekranie",
         "tagline": "PC Workman Central pokazuje stan każdego komputera w pracowni albo biurze na jednym ekranie i mówi ludzkim językiem, który wymaga uwagi i dlaczego. W Twojej sieci, bez konta w chmurze i bez patrzenia na ludzi.",
         "applies": "podgląd Centrala; projekt wersji 1",
         "summary": ("PC Workman Central pokazuje zdrowie sprzętu każdego komputera w szkolnej pracowni albo biurze na jednym ekranie i mówi ludzkim językiem, który wymaga uwagi i dlaczego. "
                     "Działa w Twojej sieci bez konta w chmurze, zbiera tylko dane sprzętu i nigdy ekranów, klawiszy, stron, nazw Twoich plików ani nazw użytkowników. "
-                    "Jedyne połączenie poza Twoją sieć to sprawdzenie licencji raz w miesiącu, jedna linia, i tylko za zgodą admina. "
+                    "Jedyne połączenie, które Central sam wykonuje poza Twoją sieć, to sprawdzenie licencji raz w miesiącu, jedna linia, i tylko za zgodą admina; maile z alertami wychodzą tylko wtedy, gdy admin je włączy, przez serwer poczty, który sam ustawi (SMTP, Microsoft 365 albo Google). "
                     "Central jest dziś podglądem: interaktywne demo z 42 symulowanymi komputerami działa w Twojej przeglądarce, a pilotaż dla jednej pracowni szkolnej i jednego biura jest otwarty. "
                     "Wersja 1 będzie w dwóch edycjach: Central FREE do 10 urządzeń, który instalujesz sam, i płatna licencja z wizytą: Marcin Firmuga, który buduje Centrala, przyjeżdża na miejsce, instaluje go i konfiguruje."),
         "toc": [("preview", "Co podgląd potrafi dziś"), ("security", "Bezpieczeństwo w skrócie"), ("history", "Prawie dwa lata PC Workmana za nim"),
@@ -189,12 +190,12 @@ PAGE = {
 <p><a href="{u("features", "pl")}">Wszystkie funkcje, ze statusem każdej &rarr;</a></p>
 
 <h2 id="security">Bezpieczeństwo w skrócie</h2>
-<p>Dane floty zostają w Twojej sieci. Agenci nie będą nasłuchiwać na żadnym porcie i będą tylko patrzeć. Serwer Centrala nasłuchuje na 127.0.0.1, dopóki nie wybierzesz sieci lokalnej. Na zewnątrz może wyjść jedna linia w miesiącu, z trzema polami, i tylko za zgodą admina. Każde zdanie ma sposób, żeby sprawdzić je samemu.</p>
+<p>Dane floty zostają w Twojej sieci. Agenci nie będą nasłuchiwać na żadnym porcie i będą tylko patrzeć. Serwer Centrala nasłuchuje na 127.0.0.1, dopóki nie wybierzesz sieci lokalnej. Na zewnątrz może wyjść jedna linia w miesiącu, z trzema polami, i tylko za zgodą admina; maile z alertami wychodzą tylko wtedy, gdy admin je włączy. Każde zdanie ma sposób, żeby sprawdzić je samemu.</p>
 {sec_links("pl")}
 <p><a href="{u("security", "pl")}">Bezpieczeństwo Centrala: przegląd &rarr;</a></p>
 
 <h2 id="history">Prawie dwa lata PC Workmana za nim</h2>
-<p>Central to owoc prawie dwóch lat pracy nad <a href="/">PC Workmanem</a>, darmowym monitorem dla jednego komputera, pisanym publicznie od czerwca 2025. Jedno nie istniałoby bez drugiego: norma każdego komputera, historia, wyjaśnienia ludzkim językiem i raporty zaczęły się właśnie tam. Central został zapowiedziany 21 listopada 2026, jego zasady spisano następnego dnia, plan przyszedł 5 grudnia, a pierwszy działający Central ruszył 23 grudnia 2026.</p>
+<p>Central to owoc prawie dwóch lat pracy nad <a href="/">PC Workmanem</a>, darmowym monitorem dla jednego komputera: pierwsza linijka kodu w czerwcu 2025, na GitHubie od listopada 2025. Jedno nie istniałoby bez drugiego: norma każdego komputera, historia, wyjaśnienia ludzkim językiem i raporty zaczęły się właśnie tam. Central został zapowiedziany 21 listopada 2026, jego zasady spisano następnego dnia, plan przyszedł 5 grudnia, a pierwszy działający Central ruszył 23 grudnia 2026.</p>
 <p><a href="{u("history", "pl")}">Pełna historia z datami &rarr;</a></p>
 {taught_cta("pl")}
 
@@ -213,6 +214,9 @@ PAGE = {
 """,
         "faq": [
             ("Czy podgląda, co robią uczniowie albo pracownicy?", "Nie. Tylko stan sprzętu: temperatury, obciążenie, dyski, sterowniki oraz programy jako nazwy ze średnim zużyciem. Nigdy ekrany, klawiatura, strony WWW, treść i nazwy Twoich plików ani nazwy użytkowników Windows. W trybie szkolnym programy są pokazane w grupach."),
+            ("Czego potrzebuje komputer admina?", "Windows 10 albo 11 (albo Windows Server 2016 lub nowszy). Podgląd działa z Pythonem, testowany na 3.14 z jednym pakietem, cryptography, i otwiera się w oknie aplikacji Microsoft Edge; instalator jest w planach. Historia to jeden plik trzymany 31 dni, około 200 MB dla szkoły z 60 komputerami. Agenci raportują na porcie TCP 8744 w sieci domenowej albo prywatnej; Active Directory nie jest potrzebne. Wymagania pamięci podam po pilotażu."),
+            ("Mam 120 komputerów. Co teraz?", "Napisz do mnie. Pilotaż jest otwarty dla szkół i firm tej wielkości, a cenę powyżej 10 urządzeń ustalę po pilotażu. Płatna licencja obejmuje instalację i konfigurację na miejscu, które robię ja, Marcin Firmuga, twórca Centrala."),
+            ("Jaką licencję ma Central?", "Kod Centrala jest do wglądu na licencji PolyForm Strict 1.0.0: można go czytać, nie można go używać ponownie. To nie jest open source. PC Workman dla jednego komputera zostaje darmowy i otwarty na licencji GPL-3.0."),
             ("Czy mogę wypróbować PC Workman Central już teraz?", "Tak, jako demo w przeglądarce: szkoła z 42 symulowanymi komputerami i każda strona podglądu. Nic do instalowania i nic nie jest wysyłane."),
             ("Czy to jest zgodne z RODO w szkole?", "Jest do tego zaprojektowane: tylko dane o sprzęcie, w sieci szkoły, widoczny agent, role i dzienniki, okres przechowywania do wyboru i pakiet dla dyrektora i inspektora ochrony danych. Szkoła pozostaje administratorem i decyduje o podstawie prawnej."),
             ("Czy potrzebny jest internet albo konto w chmurze?", "Nie do danych. Sieć lokalna albo Twoja zabezpieczona sieć; dane nie wychodzą z budynku. Tylko Central może sprawdzić licencję raz w miesiącu, jedną linią, i tylko jeśli admin się zgodzi."),

@@ -178,7 +178,7 @@ def home(lang, fresh):
         <section id="story" class="hp">
             <div class="container">
                 <div class="hp-story">
-                    <a class="hp-photo" href="/blog/from-taxi-to-developer/{ix}" tabindex="-1"><img src="/assets/images/marcin/warsaw-after-signing-thumb.webp" alt="{t("Marcin Firmuga in Warsaw after signing the first developer contract", "Marcin Firmuga w Warszawie po podpisaniu pierwszej umowy programisty")}" loading="lazy" decoding="async"></a>
+                    <a class="hp-photo" href="/blog/from-taxi-to-developer/{ix}" tabindex="-1"><img src="/assets/images/marcin/warsaw-after-signing-thumb.webp" alt="{t("Marcin Firmuga in Warsaw after signing the first developer contract", "Marcin Firmuga w Warszawie po podpisaniu pierwszej umowy programisty")}" width="220" height="220" loading="lazy" decoding="async"></a>
                     <div>
                         <p class="hp-eyebrow">{t("Who makes it", "Kto to robi")}</p>
                         <h2>{t('One person, <span class="highlight-neon">in the evenings</span>', 'Jedna osoba, <span class="highlight-neon">wieczorami</span>')}</h2>
