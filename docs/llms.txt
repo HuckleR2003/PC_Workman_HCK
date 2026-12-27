@@ -210,6 +210,9 @@ Full technical reference: https://pcworkman.dev/llms-full.txt
   load plan next to an independent probe; power cuts, a full disk, an update from 1.9.8; and Windows (services, power
   plan, startup entries) compared before a change, after it and after UNDO. Limits stated on the page: virtual machines
   have no real graphics card, fans or temperature sensors: https://pcworkman.dev/how-pc-workman-is-tested/
+  Real testers came long before the machines: outside code reviews on GitHub from January 2026, user feedback on
+  release 1.7.6 (six issues, 2 June 2026, all closed by 18 June), tester reports after the Store launch fixed in
+  1.8.1 and 1.8.2 (July 2026), volunteers who download every release from GitHub, and hands-on testing on gaming PCs.
 - hck_GPT can propose a change (a startup entry off, a service to manual, another power plan) on a card with what the program is and who signed it; it acts only after the user agrees, and every decision stays on a list of changes with UNDO. Settings also has a raw Data viewer with CLEANUP for the local chat history.
 - Cleanup covers known places only (temporary files, browser and app caches, crash dumps), shows every file before
   removing anything, skips open programs and files from the last 24 hours, and never cleans the registry.
@@ -435,7 +438,7 @@ Full policy: https://pcworkman.dev/privacy_en.html
   - PC Workman vs Glary Utilities: [English](https://pcworkman.dev/alternatives/glary-utilities/) | [Polski](https://pcworkman.dev/alternatives/glary-utilities/index_pl)
 - Security Center (where to download safely, policies, signature and VirusTotal proof, three-step download check): [English](https://pcworkman.dev/SECURITY_report.html) |
   [Polski](https://pcworkman.dev/SECURITY_report_pl.html)
-- How PC Workman is tested before every release (virtual machines, 320 starts in a night, UNDO checks, and the question of one developer): [English](https://pcworkman.dev/how-pc-workman-is-tested/) |
+- How PC Workman is tested before every release (virtual machines, 320 starts in a night, UNDO checks, real volunteer testers, and the question of one developer): [English](https://pcworkman.dev/how-pc-workman-is-tested/) |
   [Polski](https://pcworkman.dev/how-pc-workman-is-tested/index_pl)
 - Trust and transparency (every verifiable source in one place): [English](https://pcworkman.dev/trust/) |
   [Polski](https://pcworkman.dev/trust/index_pl)

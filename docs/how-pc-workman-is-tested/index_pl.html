@@ -136,7 +136,7 @@
       "name": "Czy PC Workman jest testowany na więcej niż jednym komputerze?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Tak. Od 2.0.0 każde wydanie przechodzi próby na maszynach wirtualnych z Windows 11 i na prawdziwym komputerze. Testy automatyczne są też ustawione tak, by po zmianie kodu ruszały na maszynach z Windows w GitHubie."
+        "text": "Tak. Od 2.0.0 każde wydanie przechodzi próby na maszynach wirtualnych z Windows 11 i na prawdziwym komputerze. Testy automatyczne są też ustawione tak, by po zmianie kodu ruszały na maszynach z Windows w GitHubie. Długo przed maszynami wirtualnymi testowali go ochotnicy na własnych komputerach i dalej pobierają każde wydanie."
       }
     },
     {
@@ -200,6 +200,7 @@
                 <li><a href="#long">Dwie doby bez przerwy</a></li>
                 <li><a href="#undo">Cofanie sprawdzamy tak samo mocno jak zmianę</a></li>
                 <li><a href="#one">Jeden programista, wiele maszyn</a></li>
+                <li><a href="#testers">Prawdziwi testerzy, nie tylko maszyny</a></li>
                 <li><a href="#limits">Czego te testy nie pokażą</a></li>
                 <li><a href="#faq">Pytania</a></li>
             </ol>
@@ -223,6 +224,9 @@
         <h2 id="one">Jeden programista, wiele maszyn</h2>
         <p>PC Workmana pisze jedna osoba i uczciwie jest zapytać, czy to ryzyko. Duże firmy mają laboratoria testów. Tutaj odpowiedzią jest dowód zamiast rozmiaru:</p><ul><li>próby powtarza skrypt, więc nic nie zależy od czyjejś pamięci ani nastroju;</li><li>kod i testy automatyczne są publiczne, więc każdy może je sprawdzić albo poprowadzić projekt dalej;</li><li>najbardziej ryzykownych działań celowo nie ma: żadnego czyszczenia rejestru, sterownika w jądrze ani podkręcania, za to jest jedna lista chronionych procesów, których nic nie może ruszyć;</li><li>na każde wydanie patrzy też ktoś z zewnątrz: VirusTotal, publiczny dziennik Sigstore i certyfikacja Microsoftu dla wersji ze Sklepu.</li></ul>
 
+        <h2 id="testers">Prawdziwi testerzy, nie tylko maszyny</h2>
+        <p>Maszyny wirtualne przyszły późno. Ludzie testowali PC Workmana długo przed nimi i testują dalej.</p><ol><li><b>Styczeń 2026.</b> Ludzie spoza projektu przeczytali kod i otworzyli na GitHubie pierwsze zgłoszenia: nieużywany import, sprawdzenie karty graficznej, które nie mogło zawieść, złe nazwy w wymaganiach. Wszystko zostało poprawione w ciągu miesiąca.</li><li><b>Dwa pełne audyty.</b> Dwóch testerów przysłało kompletne, spisane audyty programu, przygotowane z Claude, a ja przerobiłem je punkt po punkcie.</li><li><b>Wydanie 1.7.6, maj 2026.</b> Trzech testerów spędziło po około pięć godzin nad wersją, którą uważałem za skończoną. Znaleźli 17 rodzajów pytań, które hck_GPT rozpoznawał, a potem nie odpowiadał niczym, i funkcję, która przy każdej wiadomości czytała cały system 19 razy. <a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues?q=is%3Aissue+%22Feedback+-+Release+1.7.6%22" target="_blank" rel="noopener">Sześć zgłoszeń ↗</a> powstało z tego 2 czerwca, wszystkie zamknięte do 18 czerwca.</li><li><b>Lipiec 2026, po starcie w Microsoft Store.</b> Zgłoszenia testerów pokazały, że temperatury przychodziły tylko przy otwartej jednej stronie, że wersja ze Sklepu nie mogła niczego zapisać i że optymalizator potrzebował twardej ochrony programów antycheat. Osiem zgłoszeń na GitHubie, większość poprawiona w 1.8.1 (5 lipca) i 1.8.2 (9 lipca), co widać w <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/CHANGELOG.md" target="_blank" rel="noopener">changelogu ↗</a>.</li><li><b>Każde wydanie.</b> Testerzy z GitHuba pobierają każdą nową wersję. Na początku pisali, gdy tylko coś się psuło; dziś dużo trudniej im znaleźć błąd.</li><li><b>Od 2.0.0 (21 grudnia 2026).</b> Do tego wszystkiego maszyny wirtualne: próby opisane wyżej.</li><li><b>Na co dzień.</b> Moja partnerka testuje PC Workmana ręcznie, także w trakcie grania, i tak samo robi kolega z wojska. Prawdziwe gry i prawdziwy sprzęt, których maszyna wirtualna nie ma.</li></ol>
+
         <h2 id="limits">Czego te testy nie pokażą</h2>
         <ul><li>Maszyna wirtualna nie ma prawdziwej karty graficznej, wentylatorów ani czujników temperatury. To sprawdzamy na prawdziwym komputerze, a nikt nie ma każdego modelu.</li><li>Sterowanie wentylatorem obudowy to opcja eksperymentalna, domyślnie wyłączona, bo nie była próbowana na każdej płycie głównej.</li><li>U Ciebie działa inaczej? <a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues" target="_blank" rel="noopener">Napisz na GitHubie ↗</a>. Potwierdzony przypadek staje się testem.</li></ul>
 
@@ -234,7 +238,7 @@
             </details>
             <details>
                 <summary>Czy PC Workman jest testowany na więcej niż jednym komputerze?</summary>
-                <p>Tak. Od 2.0.0 każde wydanie przechodzi próby na maszynach wirtualnych z Windows 11 i na prawdziwym komputerze. Testy automatyczne są też ustawione tak, by po zmianie kodu ruszały na maszynach z Windows w GitHubie.</p>
+                <p>Tak. Od 2.0.0 każde wydanie przechodzi próby na maszynach wirtualnych z Windows 11 i na prawdziwym komputerze. Testy automatyczne są też ustawione tak, by po zmianie kodu ruszały na maszynach z Windows w GitHubie. Długo przed maszynami wirtualnymi testowali go ochotnicy na własnych komputerach i dalej pobierają każde wydanie.</p>
             </details>
             <details>
                 <summary>Czy PC Workman potrafi cofnąć to, co zmienił w Windows?</summary>

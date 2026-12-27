@@ -136,7 +136,7 @@
       "name": "Is PC Workman tested on more than one computer?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. From 2.0.0 every release is tried on Windows 11 virtual machines and on a real PC. The automated tests are also set up to run on GitHub's Windows machines when the code changes."
+        "text": "Yes. From 2.0.0 every release is tried on Windows 11 virtual machines and on a real PC. The automated tests are also set up to run on GitHub's Windows machines when the code changes. Long before the virtual machines, volunteer testers tried it on their own PCs, and they still download every release."
       }
     },
     {
@@ -200,6 +200,7 @@
                 <li><a href="#long">Two days without a break</a></li>
                 <li><a href="#undo">UNDO is tested as hard as the change</a></li>
                 <li><a href="#one">One developer, many machines</a></li>
+                <li><a href="#testers">Real testers, not only machines</a></li>
                 <li><a href="#limits">What these tests cannot show</a></li>
                 <li><a href="#faq">Questions</a></li>
             </ol>
@@ -223,6 +224,9 @@
         <h2 id="one">One developer, many machines</h2>
         <p>PC Workman is written by one person, and it is fair to ask whether that is a risk. Large companies have test labs. The answer here is to rely on proof instead of size:</p><ul><li>the trials repeat themselves from a script, so nothing depends on somebody's memory or mood;</li><li>the code and the automated tests are public, so anyone can check them or take the project further;</li><li>the riskiest actions are missing on purpose: no registry cleaning, no kernel driver, no overclocking, one list of protected processes that nothing may touch;</li><li>an outsider looks at every release too: VirusTotal, Sigstore's public log and Microsoft's certification for the Store version.</li></ul>
 
+        <h2 id="testers">Real testers, not only machines</h2>
+        <p>The virtual machines came late. People were testing PC Workman long before them, and they still do.</p><ol><li><b>January 2026.</b> People from outside the project read the code and opened their first issues on GitHub: an unused import, a graphics card check that could never fail, wrong names in the requirements. All of it was fixed within a month.</li><li><b>Two full audits.</b> Two testers sent complete written audits of the program, prepared with Claude, and I worked through them point by point.</li><li><b>Release 1.7.6, May 2026.</b> Three testers spent about five hours each on a version I thought was finished. They found 17 kinds of question that hck_GPT recognised and then answered with nothing, and one function that read the whole system 19 times per message. <a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues?q=is%3Aissue+%22Feedback+-+Release+1.7.6%22" target="_blank" rel="noopener">Six issues ↗</a> came of it on 2 June, all closed by 18 June.</li><li><b>July 2026, after the Microsoft Store launch.</b> Testers' reports showed that temperatures came in only while one page was open, that the Store version could not save anything, and that the optimizer needed a hard guard for anti-cheat programs. Eight issues on GitHub, most of them fixed in 1.8.1 (5 July) and 1.8.2 (9 July), as the <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/CHANGELOG.md" target="_blank" rel="noopener">changelog ↗</a> shows.</li><li><b>Every release.</b> Testers on GitHub download each new version. At first they wrote whenever something broke; now a bug is much harder for them to find.</li><li><b>From 2.0.0 (21 December 2026).</b> The virtual machines on top of all that: the trials described above.</li><li><b>Every day.</b> My partner tests PC Workman by hand, also while gaming, and so does a friend from my army days. Real games and real hardware, which a virtual machine does not have.</li></ol>
+
         <h2 id="limits">What these tests cannot show</h2>
         <ul><li>A virtual machine has no real graphics card, fans or temperature sensors. Those are checked on a real PC, and no one owns every model.</li><li>Driving a case fan is an experimental option, off by default, because it has not been tried on every motherboard.</li><li>Works differently on your PC? <a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues" target="_blank" rel="noopener">Write on GitHub ↗</a>. A confirmed case becomes a test.</li></ul>
 
@@ -234,7 +238,7 @@
             </details>
             <details>
                 <summary>Is PC Workman tested on more than one computer?</summary>
-                <p>Yes. From 2.0.0 every release is tried on Windows 11 virtual machines and on a real PC. The automated tests are also set up to run on GitHub's Windows machines when the code changes.</p>
+                <p>Yes. From 2.0.0 every release is tried on Windows 11 virtual machines and on a real PC. The automated tests are also set up to run on GitHub's Windows machines when the code changes. Long before the virtual machines, volunteer testers tried it on their own PCs, and they still download every release.</p>
             </details>
             <details>
                 <summary>Can PC Workman undo what it changes in Windows?</summary>

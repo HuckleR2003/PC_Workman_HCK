@@ -33,6 +33,9 @@ hardware sensor source.
 - One developer, many machines: from 2.0.0 every release is tried on Windows 11 virtual machines and a real PC before it
   goes out (power cuts, a full disk, 320 starts in one night with damaged files, Windows compared before a change, after
   it and after UNDO): https://pcworkman.dev/how-pc-workman-is-tested/
+- Real testers, not only machines: volunteer testers have tried PC Workman since early 2026 (outside code reviews in
+  January, feedback on 1.7.6 in June, tester reports fixed in 1.8.1 and 1.8.2 in July), still download every release
+  from GitHub, and the program is also tested by hand on gaming PCs.
 - 1,300 games recognised by executable and Steam manifest.
 - Built in public since 2025 and mature. The Fan Dashboard plans curves; driving one case fan is experimental,
   off by default and not tried on every motherboard.
