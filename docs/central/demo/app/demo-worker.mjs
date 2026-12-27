@@ -8,11 +8,17 @@ let mod = null;
 let ready = null;
 const say = (stage) => postMessage({ stage });
 
+// What Pyodide printed last before it gave up ("Failed to load ...: request failed"): its error itself
+// often says only "exit(1)", so the page gets both and can tell a failed download from the rest.
+let lastErr = "";
+const keepErr = console.error.bind(console);
+console.error = (...a) => { lastErr = a.map(String).join(" ").slice(0, 300); keepErr(...a); };
+
 async function boot(lang) {
   say("runtime");
   const py = await loadPyodide({ indexURL: new URL("./py/", import.meta.url).href, stdout: () => {}, stderr: () => {} });
   say("code");
-  const res = await fetch(new URL("./central_py.zip?v=6d94403009", import.meta.url));
+  const res = await fetch(new URL("./central_py.zip?v=5774e1024b", import.meta.url));
   if (!res.ok) throw new Error("code_" + res.status);
   py.unpackArchive(await res.arrayBuffer(), "zip", { extractDir: "/home/pyodide/app" });
   py.runPython("import sys; sys.path.insert(0, '/home/pyodide/app')");
@@ -25,7 +31,7 @@ async function boot(lang) {
 onmessage = async (e) => {
   const m = e.data || {};
   if (m.kind === "start") {
-    ready = ready || boot(m.lang).catch((err) => { postMessage({ stage: "error", detail: String(err && err.message || err) }); throw err; });
+    ready = ready || boot(m.lang).catch((err) => { postMessage({ stage: "error", detail: [String(err && err.message || err), lastErr].filter(Boolean).join(" | ") }); throw err; });
     return;
   }
   try {

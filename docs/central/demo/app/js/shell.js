@@ -5,7 +5,7 @@ import { installSearchKey, openSearch } from "./palette.js";
 import { api, loadDashboards, onDashboards, refreshStatus, setDashboards, store } from "./store.js";
 import { back, backTarget, parse, trail } from "./nav.js";
 import { contextMenu } from "./ctxmenu.js";
-import { bellCount, bindBell, markSidebar, startReviews } from "./review.js";
+import { bindBell, markSidebar, paintPip, startReviews } from "./review.js";
 
 export const I = {
   chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5h16v10H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>',
@@ -137,7 +137,7 @@ export function crumbsHtml() {
     // Earlier steps may shrink to "…" on a narrow header (full name as the tooltip); the current page never does.
     const tip = ` title="${c.home ? t("home") : esc(c.label)}"`;
     const el = c.hash && !last ? `<a href="${c.hash}"${tip}>${label}</a>` : `<span${last ? ' aria-current="page"' : tip}>${label}</span>`;
-    return el + (last ? "" : '<i class="sep">›</i>');
+    return el + (last ? "" : '<i class="sep" aria-hidden="true">›</i>');
   }).join("");
 }
 
@@ -186,9 +186,9 @@ export function shell(active, crumb, title) {
           <button class="search" id="searchBtn" type="button" title="${t("srTitle")} (Ctrl K)">${I.search}<span>${t("search")}</span><kbd>Ctrl K</kbd></button>
           <div class="bell-wrap"><button class="icon-btn" id="bellBtn" aria-haspopup="true" aria-expanded="false" aria-controls="bellPop" title="${t("bpTitle")}">${I.bell}<span class="pip" data-bell></span></button>
             <div class="bell-pop" id="bellPop" hidden role="dialog" aria-label="${t("bpTitle")}"></div></div>
-          <div class="lang"><span data-lang="en" class="${lang() === "en" ? "on" : ""}">EN</span><span data-lang="pl" class="${lang() === "pl" ? "on" : ""}">PL</span></div>
+          <div class="lang"><span data-lang="en" class="${lang() === "en" ? "on" : ""}" aria-pressed="${lang() === "en"}" lang="en">EN</span><span data-lang="pl" class="${lang() === "pl" ? "on" : ""}" aria-pressed="${lang() === "pl"}" lang="pl">PL</span></div>
           <div class="av-wrap"><button class="avatar ${store.status?.acting ? "viewer" : ""}" id="avBtn" type="button" aria-haspopup="true" aria-expanded="false"
-            title="${esc(store.status?.acting ? store.status.acting.name : "admin")}">${esc((store.status?.acting?.name || "admin").slice(0, 1).toUpperCase())}</button>
+            aria-label="${esc(t("avLabel", { name: store.status?.acting ? store.status.acting.name : "admin" }))}" title="${esc(store.status?.acting ? store.status.acting.name : "admin")}">${esc((store.status?.acting?.name || "admin").slice(0, 1).toUpperCase())}</button>
             <div class="av-pop" id="avPop" hidden role="menu"></div></div>
         </div>
       </header>
@@ -197,7 +197,7 @@ export function shell(active, crumb, title) {
       <div class="page-intro" id="pageIntro" hidden></div>
       <div class="rv-bar" id="rvBar" hidden></div>
       <div class="act-row" id="actRow" hidden></div>
-      <div class="content" id="content"></div>
+      <main class="content" id="content"></main>
       <div class="nav-scrim" id="navScrim"></div>
       <footer class="print-lic" id="printLic">${esc(licText())}${licText() ? " · " : ""}PC Workman Central</footer>
     </section>
@@ -254,14 +254,15 @@ function bindNarrowNav() {
   const set = (open) => {
     document.body.classList.toggle("nav-open", open);
     btn.setAttribute("aria-expanded", open);
-    if (open) side.querySelector("a.active, a")?.focus();
+    // The drawer is still hidden on this frame (it slides in), so focus moves on the next ones.
+    if (open) requestAnimationFrame(() => requestAnimationFrame(() => side.querySelector("a.active, a")?.focus()));
   };
   btn.onclick = () => set(!document.body.classList.contains("nav-open"));
   document.getElementById("navScrim").onclick = () => set(false);
   side.addEventListener("click", (e) => { if (e.target.closest("a[href]")) set(false); });
   if (!bindNarrowNav.keys) {
     bindNarrowNav.keys = true;
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("nav-open")) { document.body.classList.remove("nav-open"); document.getElementById("navToggle")?.focus(); } });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("nav-open")) { document.body.classList.remove("nav-open"); const b = document.getElementById("navToggle"); b?.setAttribute("aria-expanded", "false"); b?.focus(); } });
   }
   document.body.classList.remove("nav-open");
 }
@@ -374,6 +375,5 @@ export function updateBadges() {
   const v = { "b-crit": f.counts.crit, "b-warn": f.ops ? f.ops.todo : f.counts.warn + f.counts.crit, "b-grey": f.waiting?.length ?? f.counts.grey,
     "b-out": store.outboxAttention || 0, "b-msg": f.usermsg_unread || 0 };
   document.querySelectorAll("[data-badge]").forEach((el) => { const n = v[el.dataset.badge]; el.textContent = n || ""; el.style.display = n ? "" : "none"; });
-  const pip = document.querySelector("[data-bell]");
-  if (pip) { const n = bellCount(); pip.textContent = n || ""; pip.style.display = n ? "" : "none"; }
+  paintPip();
 }

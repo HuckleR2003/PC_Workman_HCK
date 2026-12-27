@@ -119,6 +119,7 @@ window.addEventListener("keydown", (e) => {
 
 (async () => {
   await refreshStatus();
+  if (!store.status) return;            // no answer at all (the web demo did not start): its loader says why
   initLang(store.status.prefs.lang, (l) => api("/api/prefs", { lang: l }));
   await loadRoutes();
   installNavKeys();

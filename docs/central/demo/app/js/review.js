@@ -171,9 +171,18 @@ export function bellCount() {
   return (store.reviews?.bell.items.length || 0) + (f ? f.counts.crit : 0);
 }
 
-function paintBell() {
+// The bell's number, and its name for a screen reader ("Notifications: 6 new", not a bare "6").
+export function paintPip() {
   const pip = document.querySelector("[data-bell]");
-  if (pip) { const n = bellCount(); pip.textContent = n || ""; pip.style.display = n ? "" : "none"; }
+  if (!pip) return;
+  const n = bellCount();
+  pip.textContent = n || ""; pip.style.display = n ? "" : "none";
+  pip.setAttribute("aria-hidden", "true");
+  document.getElementById("bellBtn")?.setAttribute("aria-label", n ? t("bellNew", { n }) : t("bpTitle"));
+}
+
+function paintBell() {
+  paintPip();
   const pop = document.getElementById("bellPop");
   if (pop && !pop.hidden) pop.innerHTML = bellHtml();
 }

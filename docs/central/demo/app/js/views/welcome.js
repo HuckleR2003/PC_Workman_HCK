@@ -92,8 +92,8 @@ function render(error = "") {
     <div class="chrome">${logo(18)}<span>PC Workman Central</span><span style="color:#3d4160">·</span><span>v${st.version}</span>${demoPill}
       ${st.dev_tools ? `<label class="simsel">${t("simulated")}
         <select id="simLic">${["none", "active", "grace", "expired"].map((s) => `<option value="${s}" ${lic.status === s ? "selected" : ""}>${s.toUpperCase()}</option>`).join("")}</select></label>` : ""}
-      <div class="lang" style="margin-left:auto"><span data-lang="en" class="${lang() === "en" ? "on" : ""}">EN</span><span data-lang="pl" class="${lang() === "pl" ? "on" : ""}">PL</span></div></div>
-    <div class="wbody">
+      <div class="lang" style="margin-left:auto"><span data-lang="en" class="${lang() === "en" ? "on" : ""}" aria-pressed="${lang() === "en"}" lang="en">EN</span><span data-lang="pl" class="${lang() === "pl" ? "on" : ""}" aria-pressed="${lang() === "pl"}" lang="pl">PL</span></div></div>
+    <main class="wbody">
       <div class="left">
         <div class="eyebrow">${logo(16)} ${step === "hub" ? t("welcomeBack") : t("welcome")}</div>
         <h1 class="title"><span>PC Workman</span><em>Central</em></h1>
@@ -102,11 +102,11 @@ function render(error = "") {
            <div class="form">${form}<div class="err" id="err">${error}</div>${sim ? `<div class="simnote">${sim}</div>` : ""}<a class="wsup small" href="#/support?cat=licence">${t("supLock")} →</a></div>`}
       </div>
       <div class="right"><svg id="scene" viewBox="0 0 840 732" preserveAspectRatio="xMidYMid meet"></svg><div class="browser" id="browser"></div></div>
-    </div>
+    </main>
     <div class="toast" id="toast" role="status"></div>
     <div class="bottom">
       <div class="srv"><span class="tag">${t("srv")}</span>
-        <span class="val">${live ? `<span class="liveb"><span class="dot-live"></span>LIVE</span><a class="lurl" href="${st.live_url}" target="_blank" rel="noopener">${st.live_url}</a>${lic.status === "grace" ? `<span class="gr">${t("graceLeftShort", { d: lic.grace_days_left })}</span>` : ""}`
+        <span class="val">${live ? `<span class="liveb"><span class="dot-live"></span>LIVE</span>${st.live_url ? `<a class="lurl" href="${st.live_url}" target="_blank" rel="noopener">${st.live_url}</a>` : ""}${lic.status === "grace" ? `<span class="gr">${t("graceLeftShort", { d: lic.grace_days_left })}</span>` : ""}`
           : `<span class="need"><span class="d"></span>${t("needCheck")}</span>`}</span>${demoPill}</div>
       <div class="go"><div class="steps">${[1, 2, 3, 4].map((i) => `<i class="${i <= stepOn ? "on" : ""}"></i>`).join("")}</div>
         <div class="lbl"><b>${btn[0]}</b><span>${btn[1]}</span></div>

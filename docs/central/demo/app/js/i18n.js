@@ -362,6 +362,8 @@ const DICT = {
     pcNoData: "no data before pairing", pcLiveZone: "live, demo pace", pcNormal: "its normal",
     pcLaneProblems: "Problems", pcLaneRestarts: "Restarts", pcLaneOff: "Switched off", pcBand: "line: average · band: up to the highest value",
     pcAvgMax: "avg {a} · max {m}", pcAvg: "avg", pcMax: "max", pcCsvNote: "Note",
+    bellNew: "Notifications: {n} new",
+    avLabel: "Account: {name}",
     pagePrev: "Previous page",
     pageNext: "Next page",
 
@@ -3177,6 +3179,8 @@ const DICT = {
     pcNoData: "brak danych przed sparowaniem", pcLiveZone: "na żywo, tempo demo", pcNormal: "jego norma",
     pcLaneProblems: "Problemy", pcLaneRestarts: "Restarty", pcLaneOff: "Wyłączony", pcBand: "linia: średnia · pas: do najwyższej wartości",
     pcAvgMax: "śr. {a} · maks. {m}", pcAvg: "śr.", pcMax: "maks.", pcCsvNote: "Uwaga",
+    bellNew: "Powiadomienia, nowe: {n}",
+    avLabel: "Konto: {name}",
     pagePrev: "Poprzednia strona",
     pageNext: "Następna strona",
 

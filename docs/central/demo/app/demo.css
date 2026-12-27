@@ -13,3 +13,4 @@
 /* Central's own splash leaves after 4 s; while Python loads, our screen stays on top of it. */
 @keyframes demoBar { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
 @media (prefers-reduced-motion: reduce) { #demoLoad .bar::after { animation: none; width: 100%; opacity: .5; } }
+#demoLoad small.detail { font-family: ui-monospace, Consolas, monospace; font-size: 12px; margin-top: 6px; overflow-wrap: anywhere; }
