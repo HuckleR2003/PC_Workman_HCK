@@ -56,6 +56,15 @@ def software(lang: str) -> dict:
             "Version 1 is view only: no remote actions",
             "Licence check once a month, one line, only with the admin's consent",
         ],
+        "offers": [
+            {"@type": "Offer", "name": "Central FREE",
+             "description": "Up to 10 devices, installed by the school or office itself." if en else "Do 10 urządzeń, instalowany samodzielnie przez szkołę albo biuro.",
+             "seller": {"@id": SITE + "/hck-labs/#organization"}},
+            {"@type": "Offer", "name": "Central licence with installation" if en else "Licencja Central z instalacją",
+             "description": ("For more than 10 devices. Includes an on-site visit and installation by Marcin Firmuga, who builds Central." if en else
+                             "Powyżej 10 urządzeń. Obejmuje wizytę na miejscu i instalację przez Marcina Firmugę, który buduje Centrala."),
+             "seller": {"@id": SITE + "/hck-labs/#organization"}},
+        ],
     }
 
 
@@ -96,9 +105,10 @@ PAGE = {
         "summary": ("PC Workman Central shows the hardware health of every PC in a school computer lab or an office on one screen and says in plain words which one needs attention and why. "
                     "It works inside your own network without a cloud account, collects hardware data only and never screens, keystrokes, websites, names of your files or user names. "
                     "The only connection outside your network is a licence check once a month, one line, and only with the admin's consent. "
-                    "Central is a preview today: an interactive demo with 42 simulated PCs runs in your browser, and a pilot for one school lab and one office is open."),
-        "toc": [("preview", "What the preview does today"), ("security", "Security in short"), ("history", "Two years of PC Workman behind it"),
-                ("design", "The design for version 1"), ("who", "Who it is for"), ("not", "What it never collects"), ("how", "How it works"),
+                    "Central is a preview today: an interactive demo with 42 simulated PCs runs in your browser, and a pilot for one school lab and one office is open. "
+                    "Version 1 comes in two editions: Central FREE for up to 10 devices, which you install yourself, and a paid licence that comes with a visit: Marcin Firmuga, who builds Central, comes on site and installs it."),
+        "toc": [("preview", "What the preview does today"), ("security", "Security in short"), ("history", "Almost two years of PC Workman behind it"),
+                ("editions", "Two editions: FREE and with installation"), ("design", "The design for version 1"), ("who", "Who it is for"), ("not", "What it never collects"), ("how", "How it works"),
                 ("plan", "The plan, step by step"), ("compare", "Central, Veyon, NetSupport School, NinjaOne"), ("faq", "Questions"), ("pilot", "Join the pilot")],
         "lead": f"""
 {FACTS["en"]}
@@ -117,10 +127,19 @@ PAGE = {
 {sec_links("en")}
 <p><a href="{u("security", "en")}">Central security: the overview &rarr;</a></p>
 
-<h2 id="history">Two years of PC Workman behind it</h2>
-<p>Central is the fruit of two years of work on <a href="/index_en.html">PC Workman</a>, the free monitor for one PC, written in public since June 2025. One would not exist without the other: each PC's normal, the history, the plain-word explanations and the reports all started there. Central was announced on 21 November 2026, its rules were written the next day, the plan followed on 5 December, and the first working Central ran on 23 December 2026.</p>
+<h2 id="history">Almost two years of PC Workman behind it</h2>
+<p>Central is the fruit of almost two years of work on <a href="/index_en.html">PC Workman</a>, the free monitor for one PC, written in public since June 2025. One would not exist without the other: each PC's normal, the history, the plain-word explanations and the reports all started there. Central was announced on 21 November 2026, its rules were written the next day, the plan followed on 5 December, and the first working Central ran on 23 December 2026.</p>
 <p><a href="{u("history", "en")}">The full history, with dates &rarr;</a></p>
 {taught_cta("en")}
+
+<h2 id="editions">Two editions: FREE and with installation</h2>
+<p>Version 1 comes in two editions: Central FREE for up to 10 devices, which you install yourself, and a paid licence that comes with a visit: Marcin Firmuga, who builds Central, comes on site and installs it.</p>
+<ul>
+<li><b>Central FREE:</b> up to 10 devices, for example one small lab or an office. You install it yourself, with the setup guides inside Central.</li>
+<li><b>Paid licence:</b> for more devices. It comes with Marcin's visit: he sets Central up on your admin PC, installs the agents and leaves it working.</li>
+<li><b>When the plan is full:</b> the licence file names the edition and the number of devices. The next PC waits in the pairing queue with a calm message, PCs already paired keep working, and nothing collected is locked: a PC outside the plan keeps its history readable up to the moment it left, with CSV.</li>
+</ul>
+<p>Prices are not published yet. Both editions follow the same rules: hardware data only, everything in your network, version 1 only looks.</p>
 
 <h2 id="design">The design for version 1</h2>
 <div class="ct-design">The sections below are the design written on 21 and 22 November 2026, before the first line of Central, with the facts updated since. The demo shows how much of it already works; the <a href="/central/plan/">plan</a> has the scale, the licence and the decisions.</div>
@@ -132,7 +151,9 @@ PAGE = {
             ("Is it compatible with GDPR in a school?", "It is built for it: hardware data only, on the school's own network, a visible agent, roles and logs, a retention period you choose, and a pack for the head and the data protection officer. The school stays the controller and decides on the legal basis."),
             ("Does it need the internet or a cloud account?", "Not for the data. Local network or your own secured network; the data does not leave the building. Central alone may check its licence once a month, one line, and only if the admin allows it."),
             ("Can it restart or fix PCs remotely?", "Not in version 1, on purpose. It shows and explains. Remote actions may come later, behind permissions and with a log."),
-            ("How much will it cost?", "The price is not set yet. It will be decided after the pilot. Pilot places are free."),
+            ("How much will it cost?", "Up to 10 devices Central is free (Central FREE), and you install it yourself. For more devices there is a paid licence that comes with an on-site visit: Marcin Firmuga, who builds Central, comes and installs it. Prices are not published yet, and pilot places are free."),
+            ("Who installs PC Workman Central?", "Central FREE, up to 10 devices, you install yourself. With the paid licence the person who builds Central, Marcin Firmuga, comes on site and installs it."),
+            ("What happens with the 11th device on Central FREE?", "It waits in the pairing queue with a calm message about the paid licence. The 10 PCs already paired keep working, and nothing collected is locked."),
             ("When will it be available?", "The preview and its demo are here now. The next steps are the agent for real PCs and a pilot in one school lab or one small office."),
         ],
         "related": [(u("demo", "en"), "Try the demo in your browser"), (u("security", "en"), "Central security"), (u("history", "en"), "Where Central comes from"),
@@ -150,9 +171,10 @@ PAGE = {
         "summary": ("PC Workman Central pokazuje zdrowie sprzętu każdego komputera w szkolnej pracowni albo biurze na jednym ekranie i mówi ludzkim językiem, który wymaga uwagi i dlaczego. "
                     "Działa w Twojej sieci bez konta w chmurze, zbiera tylko dane sprzętu i nigdy ekranów, klawiszy, stron, nazw Twoich plików ani nazw użytkowników. "
                     "Jedyne połączenie poza Twoją sieć to sprawdzenie licencji raz w miesiącu, jedna linia, i tylko za zgodą admina. "
-                    "Central jest dziś podglądem: interaktywne demo z 42 symulowanymi komputerami działa w Twojej przeglądarce, a pilotaż dla jednej pracowni szkolnej i jednego biura jest otwarty."),
-        "toc": [("preview", "Co podgląd potrafi dziś"), ("security", "Bezpieczeństwo w skrócie"), ("history", "Dwa lata PC Workmana za nim"),
-                ("design", "Projekt wersji 1"), ("who", "Dla kogo"), ("not", "Czego nigdy nie zbiera"), ("how", "Jak to działa"),
+                    "Central jest dziś podglądem: interaktywne demo z 42 symulowanymi komputerami działa w Twojej przeglądarce, a pilotaż dla jednej pracowni szkolnej i jednego biura jest otwarty. "
+                    "Wersja 1 będzie w dwóch edycjach: Central FREE do 10 urządzeń, który instalujesz sam, i płatna licencja z wizytą: Marcin Firmuga, który buduje Centrala, przyjeżdża na miejsce i go instaluje."),
+        "toc": [("preview", "Co podgląd potrafi dziś"), ("security", "Bezpieczeństwo w skrócie"), ("history", "Prawie dwa lata PC Workmana za nim"),
+                ("editions", "Dwie edycje: FREE i z instalacją"), ("design", "Projekt wersji 1"), ("who", "Dla kogo"), ("not", "Czego nigdy nie zbiera"), ("how", "Jak to działa"),
                 ("plan", "Plan krok po kroku"), ("compare", "Central, Veyon, NetSupport School, NinjaOne"), ("faq", "Pytania"), ("pilot", "Dołącz do pilotażu")],
         "lead": f"""
 {FACTS["pl"]}
@@ -171,10 +193,19 @@ PAGE = {
 {sec_links("pl")}
 <p><a href="{u("security", "pl")}">Bezpieczeństwo Centrala: przegląd &rarr;</a></p>
 
-<h2 id="history">Dwa lata PC Workmana za nim</h2>
-<p>Central to owoc dwóch lat pracy nad <a href="/">PC Workmanem</a>, darmowym monitorem dla jednego komputera, pisanym publicznie od czerwca 2025. Jedno nie istniałoby bez drugiego: norma każdego komputera, historia, wyjaśnienia ludzkim językiem i raporty zaczęły się właśnie tam. Central został zapowiedziany 21 listopada 2026, jego zasady spisano następnego dnia, plan przyszedł 5 grudnia, a pierwszy działający Central ruszył 23 grudnia 2026.</p>
+<h2 id="history">Prawie dwa lata PC Workmana za nim</h2>
+<p>Central to owoc prawie dwóch lat pracy nad <a href="/">PC Workmanem</a>, darmowym monitorem dla jednego komputera, pisanym publicznie od czerwca 2025. Jedno nie istniałoby bez drugiego: norma każdego komputera, historia, wyjaśnienia ludzkim językiem i raporty zaczęły się właśnie tam. Central został zapowiedziany 21 listopada 2026, jego zasady spisano następnego dnia, plan przyszedł 5 grudnia, a pierwszy działający Central ruszył 23 grudnia 2026.</p>
 <p><a href="{u("history", "pl")}">Pełna historia z datami &rarr;</a></p>
 {taught_cta("pl")}
+
+<h2 id="editions">Dwie edycje: FREE i z instalacją</h2>
+<p>Wersja 1 będzie w dwóch edycjach: Central FREE do 10 urządzeń, który instalujesz sam, i płatna licencja z wizytą: Marcin Firmuga, który buduje Centrala, przyjeżdża na miejsce i go instaluje.</p>
+<ul>
+<li><b>Central FREE:</b> do 10 urządzeń, na przykład jedna mała pracownia albo biuro. Instalujesz go sam, z przewodnikami konfiguracji wbudowanymi w Centrala.</li>
+<li><b>Płatna licencja:</b> dla większej liczby urządzeń. Przychodzi z wizytą Marcina: ustawia Centrala na komputerze admina, instaluje agentów i zostawia go działającego.</li>
+<li><b>Gdy plan jest pełny:</b> plik licencji podaje edycję i liczbę urządzeń. Następny komputer czeka w kolejce parowania ze spokojnym komunikatem, już sparowane działają dalej, a nic zebranego nie zostaje zablokowane: komputer poza planem zachowuje czytelną historię do chwili, w której z niego wypadł, z CSV.</li>
+</ul>
+<p>Ceny nie są jeszcze opublikowane. Obie edycje trzymają się tych samych zasad: tylko dane sprzętu, wszystko w Twojej sieci, wersja 1 tylko patrzy.</p>
 
 <h2 id="design">Projekt wersji 1</h2>
 <div class="ct-design">Sekcje poniżej to projekt spisany 21 i 22 listopada 2026, przed pierwszą linijką Centrala, z faktami uzupełnionymi od tamtej pory. Demo pokazuje, ile z niego już działa; <a href="/central/plan/index_pl.html">plan</a> ma skalę, licencję i decyzje.</div>
@@ -186,7 +217,9 @@ PAGE = {
             ("Czy to jest zgodne z RODO w szkole?", "Jest do tego zaprojektowane: tylko dane o sprzęcie, w sieci szkoły, widoczny agent, role i dzienniki, okres przechowywania do wyboru i pakiet dla dyrektora i inspektora ochrony danych. Szkoła pozostaje administratorem i decyduje o podstawie prawnej."),
             ("Czy potrzebny jest internet albo konto w chmurze?", "Nie do danych. Sieć lokalna albo Twoja zabezpieczona sieć; dane nie wychodzą z budynku. Tylko Central może sprawdzić licencję raz w miesiącu, jedną linią, i tylko jeśli admin się zgodzi."),
             ("Czy może zdalnie restartować albo naprawiać komputery?", "W wersji 1 celowo nie. Pokazuje i wyjaśnia. Zdalne akcje mogą przyjść później, za uprawnieniami i z dziennikiem."),
-            ("Ile będzie kosztować?", "Cena nie jest jeszcze ustalona. Zapadnie po pilotażu. Miejsca w pilotażu są bezpłatne."),
+            ("Ile będzie kosztować?", "Do 10 urządzeń Central jest darmowy (Central FREE) i instalujesz go sam. Przy większej liczbie urządzeń jest płatna licencja z wizytą na miejscu: Marcin Firmuga, który buduje Centrala, przyjeżdża i go instaluje. Ceny nie są jeszcze opublikowane, a miejsca w pilotażu są bezpłatne."),
+            ("Kto instaluje PC Workman Central?", "Central FREE, do 10 urządzeń, instalujesz sam. Przy płatnej licencji na miejsce przyjeżdża ten, kto buduje Centrala, Marcin Firmuga, i go instaluje."),
+            ("Co dzieje się z 11. urządzeniem w Central FREE?", "Czeka w kolejce parowania ze spokojnym komunikatem o płatnej licencji. 10 już sparowanych komputerów działa dalej, a nic zebranego nie zostaje zablokowane."),
             ("Kiedy będzie dostępny?", "Podgląd i jego demo są już dostępne. Następne kroki to agent dla prawdziwych komputerów i pilotaż w jednej pracowni szkolnej albo jednym małym biurze."),
         ],
         "related": [(u("demo", "pl"), "Wypróbuj demo w przeglądarce"), (u("security", "pl"), "Bezpieczeństwo Centrala"), (u("history", "pl"), "Skąd się wziął Central"),

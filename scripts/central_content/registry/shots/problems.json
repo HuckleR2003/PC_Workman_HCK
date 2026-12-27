@@ -31,7 +31,7 @@
    {
     "n": 3,
     "x": 0.1812,
-    "y": 0.3556,
+    "y": 0.43,
     "en": "The list: state, PC, what, since when, status.",
     "pl": "Lista: stan, PC, co, od kiedy, status.",
     "xy_pl": [
@@ -42,7 +42,7 @@
    {
     "n": 4,
     "x": 0.7331,
-    "y": 0.3544,
+    "y": 0.4289,
     "en": "Details of the selected problem, with a link to the PC.",
     "pl": "Szczegóły wybranego problemu, z linkiem do komputera.",
     "xy_pl": [
@@ -53,12 +53,12 @@
    {
     "n": 5,
     "x": 0.7338,
-    "y": 0.7711,
+    "y": 0.8244,
     "en": "Take it, snooze it or leave a comment for the next person.",
     "pl": "Weź go, odłóż albo zostaw komentarz dla następnej osoby.",
     "xy_pl": [
      0.7338,
-     0.8267
+     0.7722
     ]
    }
   ],

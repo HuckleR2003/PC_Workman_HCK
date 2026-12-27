@@ -256,6 +256,7 @@ LICENCE = {
 <p>Central is a paid product for fleets, and a licence has to be renewable without a person posting files back and forth. A monthly check is the smallest connection that does this. Making it one visible line, and making it optional, means a school or a company can decide with full knowledge, and a firewall rule can confirm the decision.</p>
 """,
         "faq": [
+            ("Which editions of Central are there?", "Central FREE covers up to 10 devices and you install it yourself; the paid licence comes with an on-site visit and installation by Marcin Firmuga, who builds Central. The licence, also the offline file, names the edition and the number of devices. A device over the limit waits in the pairing queue with a calm message, and nothing collected is locked."),
             ("What exactly does PC Workman Central send to HCK Labs?", "One line at most every 30 days: a short licence identifier (not the key), the number of PCs in the plan and the Central version. Only if the admin allowed it."),
             ("Do the agents on student or employee PCs connect to the internet?", "No. Agents report only to Central inside your network. Only Central may make the licence check."),
             ("Can we block the licence check with a firewall?", "Yes. Do not allow it in Central, or block it in your firewall. Without the check, the licence comes as a signed file instead (offline activation)."),
@@ -326,6 +327,7 @@ LICENCE = {
 <p>Central to płatny produkt dla flot, a licencję trzeba móc odnowić bez przesyłania plików tam i z powrotem przez człowieka. Comiesięczne sprawdzenie to najmniejsze połączenie, które to załatwia. Jedna widoczna linia i dobrowolność oznaczają, że szkoła albo firma decyduje z pełną wiedzą, a reguła zapory może tę decyzję potwierdzić.</p>
 """,
         "faq": [
+            ("Jakie są edycje Centrala?", "Central FREE obejmuje do 10 urządzeń i instalujesz go sam; płatna licencja przychodzi z wizytą na miejscu i instalacją przez Marcina Firmugę, który buduje Centrala. Licencja, także plik offline, podaje edycję i liczbę urządzeń. Urządzenie ponad limit czeka w kolejce parowania ze spokojnym komunikatem, a nic zebranego nie zostaje zablokowane."),
             ("Co dokładnie PC Workman Central wysyła do HCK Labs?", "Jedną linię najwyżej co 30 dni: krótki identyfikator licencji (nie klucz), liczbę komputerów w planie i wersję Centrala. Tylko jeśli admin się zgodził."),
             ("Czy agenci na komputerach uczniów albo pracowników łączą się z internetem?", "Nie. Agenci raportują tylko do Centrala w Twojej sieci. Sprawdzenie licencji może wykonać wyłącznie Central."),
             ("Czy możemy zablokować sprawdzanie licencji zaporą?", "Tak. Nie zezwalaj na nie w Centralu albo zablokuj je w zaporze. Bez sprawdzenia licencja przychodzi jako podpisany plik (aktywacja offline)."),

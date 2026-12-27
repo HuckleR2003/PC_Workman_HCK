@@ -72,10 +72,10 @@ def taught_cta(lang: str, anchor: str = "") -> str:
     href = u("what-pc-workman-taught-us", lang) + (f"#{anchor}" if anchor else "")
     if lang == "en":
         head, line = "What PC Workman taught us", (LESSON_TITLES[anchor][0] + ": the dated event in PC Workman, and the rule Central follows because of it."
-                                                   if anchor else "Eight dated lessons from two years of PC Workman, counted, and the rule Central follows because of each.")
+                                                   if anchor else "Eight dated lessons from almost two years of PC Workman, counted, and the rule Central follows because of each.")
     else:
         head, line = "Czego nauczył nas PC Workman", (LESSON_TITLES[anchor][1] + ": zdarzenie z datą w PC Workmanie i zasada, którą Central stosuje z tego powodu."
-                                                      if anchor else "Osiem lekcji z datami z dwóch lat PC Workmana, policzonych, i zasada, którą Central stosuje z powodu każdej.")
+                                                      if anchor else "Osiem lekcji z datami z prawie dwóch lat PC Workmana, policzonych, i zasada, którą Central stosuje z powodu każdej.")
     return f'<a class="ct-taught-cta" href="{href}"><b>{head} &rarr;</b><span>{line}</span></a>'
 
 

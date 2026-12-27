@@ -1,0 +1,55 @@
+[
+ {
+  "id": "01_overview",
+  "files": {
+   "en": "01_overview_en.webp",
+   "pl": "01_overview_pl.webp"
+  },
+  "alt": {
+   "en": "What links them, and a PC's story: PC Workman Central",
+   "pl": "Co je łączy i historia komputera: PC Workman Central"
+  },
+  "caption": {
+   "en": "One sentence on what the PCs in trouble have in common, and a PC's history told in three sentences.",
+   "pl": "Jedno zdanie o tym, co łączy PC z problemami, i historia komputera opowiedziana w trzech zdaniach."
+  },
+  "callouts": [
+   {
+    "n": 1,
+    "x": 0.1812,
+    "y": 0.2818,
+    "en": "The PC's history in three sentences: its normal, what happened, and how it compares with its twins.",
+    "pl": "Historia komputera w trzech zdaniach: jego norma, co się działo i jak wypada na tle bliźniaków."
+   },
+   {
+    "n": 2,
+    "x": 0.7063,
+    "y": 0.2036,
+    "en": "Twins on or off: the same model in the same room.",
+    "pl": "Bliźniaki włączone albo nie: ten sam model w tej samej sali.",
+    "xy_pl": [
+     0.7569,
+     0.2036
+    ]
+   },
+   {
+    "n": 3,
+    "x": 0.1812,
+    "y": 0.38,
+    "en": "The twins' middle value as a dashed line under the PC's own.",
+    "pl": "Środkowa wartość bliźniaków jako przerywana linia pod własną linią PC."
+   }
+  ],
+  "baked": false,
+  "size": [
+   1600,
+   1100
+  ],
+  "kind": "overview",
+  "url": "#/pc?name=PC-03",
+  "og": {
+   "en": "01_overview_og_en.jpg",
+   "pl": "01_overview_og_pl.jpg"
+  }
+ }
+]

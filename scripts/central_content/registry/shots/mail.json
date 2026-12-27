@@ -38,7 +38,7 @@
    {
     "n": 4,
     "x": 0.6906,
-    "y": 0.6122,
+    "y": 0.6389,
     "en": "Rules: what is sent and when.",
     "pl": "Reguły: co jest wysyłane i kiedy."
    }
@@ -64,12 +64,12 @@
    "pl": "02_state_pl.webp"
   },
   "alt": {
-   "en": "Outbox and e-mail: The outbox filtered to failed mail, each with the reason.",
-   "pl": "Skrzynka nadawcza i e-mail: Skrzynka nadawcza z filtrem nieudanych, każda z powodem."
+   "en": "Outbox and e-mail: The outbox filtered to failed mail, each with the reason, what to do and the server's own line.",
+   "pl": "Skrzynka nadawcza i e-mail: Skrzynka nadawcza z filtrem nieudanych, każda z powodem, tym, co zrobić, i oryginalną linią serwera."
   },
   "caption": {
-   "en": "The outbox filtered to failed mail, each with the reason.",
-   "pl": "Skrzynka nadawcza z filtrem nieudanych, każda z powodem."
+   "en": "The outbox filtered to failed mail, each with the reason, what to do and the server's own line.",
+   "pl": "Skrzynka nadawcza z filtrem nieudanych, każda z powodem, tym, co zrobić, i oryginalną linią serwera."
   },
   "callouts": [],
   "size": [

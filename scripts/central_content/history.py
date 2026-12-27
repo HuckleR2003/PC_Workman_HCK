@@ -46,13 +46,13 @@ def timeline(lang: str) -> str:
 PAGE = {
     "slug": "history", "date": D, "type": "Article", "published": "2026-12-24",
     "en": {
-        "title": "Where PC Workman Central Comes From: Two Years of PC Workman",
+        "title": "Where PC Workman Central Comes From: Almost Two Years of PC Workman",
         "crumb": "History",
-        "desc": "PC Workman Central is the fruit of two years of work on PC Workman. The dated history, from the first commit in June 2025 to the demo in December 2026.",
+        "desc": "PC Workman Central is the fruit of almost two years of work on PC Workman. The dated history, from the first commit in June 2025 to the demo in December 2026.",
         "badge": "History &middot; 2025 to 2026",
-        "h1": "Where Central comes from: two years of PC Workman",
-        "tagline": "Central did not start from an empty file. It is what a monitor for one PC became after two years of work, most of it in public, when the question changed from \"how is my PC\" to \"how is the whole room\".",
-        "summary": ("PC Workman Central is the fruit of two years of work on PC Workman, the free hardware monitor for one Windows PC, written in public since June 2025. "
+        "h1": "Where Central comes from: almost two years of PC Workman",
+        "tagline": "Central did not start from an empty file. It is what a monitor for one PC became after almost two years of work, most of it in public, when the question changed from \"how is my PC\" to \"how is the whole room\".",
+        "summary": ("PC Workman Central is the fruit of almost two years of work on PC Workman, the free hardware monitor for one Windows PC, written in public since June 2025. "
                     "Central was announced on 21 November 2026, its rules were written down the next day, and the plan with six public issues followed on 5 December 2026. "
                     "The first working Central ran on simulated PCs on 23 December 2026, and the demo went live on this site a day later. "
                     "One would not exist without the other: each PC's normal, the history, the explanations and the reports in Central all started as features of PC Workman."),
@@ -91,19 +91,19 @@ PAGE = {
         "faq": [
             ("When did work on PC Workman Central start?", "Central was announced on 21 November 2026 and its rules were written on 22 November 2026. It builds on PC Workman, written in public since June 2025."),
             ("Is PC Workman Central a separate program from PC Workman?", "Yes. Central runs on the admin's PC and shows a whole fleet; on each PC it will use PC Workman without a window as its agent. PC Workman for one PC stays a separate free program."),
-            ("Is PC Workman still free?", "Yes. PC Workman for one PC is free and open source under GPL-3.0. Central is a separate product with its own licence."),
+            ("Is PC Workman still free?", "Yes. PC Workman for one PC is free and open source under GPL-3.0. Central is a separate product with its own licence: Central FREE covers up to 10 devices and you install it yourself; the paid licence comes with an on-site visit and installation by Marcin Firmuga, who builds Central."),
         ],
         "related": [(u("", "en"), "PC Workman Central: overview"), ("/central/plan/", "The plan: scale, licence, decisions"),
                     ("/what-is-pc-workman/", "What is PC Workman")],
     },
     "pl": {
-        "title": "Skąd się wziął PC Workman Central: dwa lata PC Workmana",
+        "title": "Skąd się wziął PC Workman Central: prawie dwa lata PC Workmana",
         "crumb": "Historia",
-        "desc": "PC Workman Central to owoc dwóch lat pracy nad PC Workmanem. Historia z datami, od pierwszego commita w czerwcu 2025 do dema w grudniu 2026.",
+        "desc": "PC Workman Central to owoc prawie dwóch lat pracy nad PC Workmanem. Historia z datami, od pierwszego commita w czerwcu 2025 do dema w grudniu 2026.",
         "badge": "Historia &middot; 2025 do 2026",
-        "h1": "Skąd się wziął Central: dwa lata PC Workmana",
-        "tagline": "Central nie zaczął się od pustego pliku. To tym stał się monitor dla jednego komputera po dwóch latach pracy, w większości publicznej, gdy pytanie zmieniło się z „jak się ma mój komputer” na „jak się ma cała sala”.",
-        "summary": ("PC Workman Central to owoc dwóch lat pracy nad PC Workmanem, darmowym monitorem sprzętu dla jednego komputera z Windows, pisanym publicznie od czerwca 2025. "
+        "h1": "Skąd się wziął Central: prawie dwa lata PC Workmana",
+        "tagline": "Central nie zaczął się od pustego pliku. To tym stał się monitor dla jednego komputera po prawie dwóch latach pracy, w większości publicznej, gdy pytanie zmieniło się z „jak się ma mój komputer” na „jak się ma cała sala”.",
+        "summary": ("PC Workman Central to owoc prawie dwóch lat pracy nad PC Workmanem, darmowym monitorem sprzętu dla jednego komputera z Windows, pisanym publicznie od czerwca 2025. "
                     "Central został zapowiedziany 21 listopada 2026, jego zasady spisano następnego dnia, a plan z sześcioma publicznymi zgłoszeniami przyszedł 5 grudnia 2026. "
                     "Pierwszy działający Central ruszył na symulowanych komputerach 23 grudnia 2026, a dzień później demo pojawiło się na tej stronie. "
                     "Jedno nie istniałoby bez drugiego: norma każdego komputera, historia, wyjaśnienia i raporty w Centralu zaczęły się jako funkcje PC Workmana."),
@@ -142,7 +142,7 @@ PAGE = {
         "faq": [
             ("Kiedy zaczęła się praca nad PC Workman Central?", "Central został zapowiedziany 21 listopada 2026, a jego zasady spisano 22 listopada 2026. Opiera się na PC Workmanie, pisanym publicznie od czerwca 2025."),
             ("Czy PC Workman Central to osobny program?", "Tak. Central działa na komputerze admina i pokazuje całą flotę; na każdym komputerze będzie używał PC Workmana bez okna jako agenta. PC Workman dla jednego komputera zostaje osobnym darmowym programem."),
-            ("Czy PC Workman jest nadal darmowy?", "Tak. PC Workman dla jednego komputera jest darmowy i otwarty na licencji GPL-3.0. Central to osobny produkt z własną licencją."),
+            ("Czy PC Workman jest nadal darmowy?", "Tak. PC Workman dla jednego komputera jest darmowy i otwarty na licencji GPL-3.0. Central to osobny produkt z własną licencją: Central FREE obejmuje do 10 urządzeń i instalujesz go sam; płatna licencja przychodzi z wizytą na miejscu i instalacją przez Marcina Firmugę, który buduje Centrala."),
         ],
         "related": [(u("", "pl"), "PC Workman Central: przegląd"), ("/central/plan/index_pl.html", "Plan: skala, licencja, decyzje"),
                     ("/what-is-pc-workman/index_pl.html", "Czym jest PC Workman")],

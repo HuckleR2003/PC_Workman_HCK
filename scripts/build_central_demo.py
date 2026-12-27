@@ -40,6 +40,7 @@ PATCHES = {
     "js/csv.js": [("${live || location.origin}/#/", "${live || location.origin + location.pathname}#/")],
     "js/shell.js": [('"/assets/logo${size', '"assets/logo${size')],
     "js/views/reports.js": [('"/assets/logo_small.svg', '"assets/logo_small.svg')],
+    "js/views/sites.js": [('"/assets/logo_small.svg', '"assets/logo_small.svg')],
 }
 
 CSP = ("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; "
@@ -145,6 +146,10 @@ def main() -> int:
         for old, new in subs:
             text = sub_once(text, old, new, rel)
         f.write_text(text, encoding="utf-8", newline="\n")
+    # a root path in the interface would load from pcworkman.dev/assets/ instead of the demo: stop, add a patch above
+    for f in sorted(OUT.rglob("*.js")):
+        if '"/assets/' in f.read_text(encoding="utf-8"):
+            sys.exit(f"build_central_demo: a root path \"/assets/ is left in {f.relative_to(OUT).as_posix()}")
 
     # Python side
     pyzip = build_zip(a.src)

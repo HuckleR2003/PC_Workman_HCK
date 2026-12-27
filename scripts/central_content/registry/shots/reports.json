@@ -77,10 +77,32 @@
  {
   "id": "02_detail",
   "kind": "detail",
-  "url": "#/fleet?tab=out",
+  "url": "#/reports?view=mgmt&period=week",
   "files": {
    "en": "02_detail_en.webp",
    "pl": "02_detail_pl.webp"
+  },
+  "alt": {
+   "en": "Reports and reviews: The report for the head, compared with the week before, and sending it on its own.",
+   "pl": "Raporty i przeglądy: Raport dla dyrekcji, porównany z poprzednim tygodniem, i wysyłanie samoczynne."
+  },
+  "caption": {
+   "en": "The report for the head, compared with the week before, and sending it on its own.",
+   "pl": "Raport dla dyrekcji, porównany z poprzednim tygodniem, i wysyłanie samoczynne."
+  },
+  "callouts": [],
+  "size": [
+   1600,
+   1300
+  ]
+ },
+ {
+  "id": "03_detail",
+  "kind": "detail",
+  "url": "#/fleet?tab=out",
+  "files": {
+   "en": "03_detail_en.webp",
+   "pl": "03_detail_pl.webp"
   },
   "alt": {
    "en": "Reports and reviews: The fleet tab with PCs that need a look, per room.",
@@ -97,12 +119,12 @@
   ]
  },
  {
-  "id": "03_detail",
+  "id": "04_detail",
   "kind": "detail",
   "url": "#/fleet?tab=inv",
   "files": {
-   "en": "03_detail_en.webp",
-   "pl": "03_detail_pl.webp"
+   "en": "04_detail_en.webp",
+   "pl": "04_detail_pl.webp"
   },
   "alt": {
    "en": "Reports and reviews: Inventory of every PC: model, CPU, RAM, disks, year.",

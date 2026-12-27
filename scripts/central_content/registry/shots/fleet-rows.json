@@ -1,0 +1,55 @@
+[
+ {
+  "id": "01_overview",
+  "files": {
+   "en": "01_overview_en.webp",
+   "pl": "01_overview_pl.webp"
+  },
+  "alt": {
+   "en": "Fleet Center rows: PC Workman Central",
+   "pl": "Wiersze Centrum floty: PC Workman Central"
+  },
+  "caption": {
+   "en": "The fleet table built for many PCs: dense rows, a trend in each row and ticking several at once.",
+   "pl": "Tabela floty zrobiona pod wiele PC: gęste wiersze, trend w każdym wierszu i zaznaczanie kilku naraz."
+  },
+  "callouts": [
+   {
+    "n": 1,
+    "x": 0.555,
+    "y": 0.206,
+    "en": "Dense rows: more PCs on one screen.",
+    "pl": "Gęste wiersze: więcej PC na jednym ekranie.",
+    "xy_pl": [
+     0.5781,
+     0.206
+    ]
+   },
+   {
+    "n": 2,
+    "x": 0.1888,
+    "y": 0.368,
+    "en": "Tick several PCs, then make a dashboard of them, take a CSV or copy the names.",
+    "pl": "Zaznacz kilka PC, potem zrób z nich dashboard, pobierz CSV albo skopiuj nazwy."
+   },
+   {
+    "n": 3,
+    "x": 0.1812,
+    "y": 0.362,
+    "en": "Each row has a small 24 h trend of the reading that matters for it.",
+    "pl": "Każdy wiersz ma mały trend 24 h odczytu, który jest dla niego ważny."
+   }
+  ],
+  "baked": false,
+  "size": [
+   1600,
+   1000
+  ],
+  "kind": "overview",
+  "url": "#/fleet?dense=1",
+  "og": {
+   "en": "01_overview_og_en.jpg",
+   "pl": "01_overview_og_pl.jpg"
+  }
+ }
+]

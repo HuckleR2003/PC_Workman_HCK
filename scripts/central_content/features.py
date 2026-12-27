@@ -676,6 +676,7 @@ SUPPORT = gem("support", {
 <li><b>Diagnostics on request</b>: versions, counts and problem codes, never names or keys, with the exact preview of what would be attached. {st("demo", "en")}</li>
 <li><b>Available before the licence</b>: "I cannot activate" is a reason to write. {st("demo", "en")}</li>
 <li><b>E-mail instead</b>: opens your own mail program with the message ready; Central does not send it. {st("demo", "en")}</li>
+<li><b>An expected reply time</b>: within 24 h on working days, shown in the window. {st("demo", "en")}</li>
 <li><b>Real delivery to HCK Labs</b>. {st("plan", "en")}</li>
 </ul>
 {try_demo("en", "support")}
@@ -706,6 +707,7 @@ SUPPORT = gem("support", {
 <li><b>Diagnostyka na życzenie</b>: wersje, liczby i kody problemów, nigdy nazwiska ani klucze, z dokładnym podglądem tego, co zostanie dołączone. {st("demo", "pl")}</li>
 <li><b>Dostępne przed licencją</b>: „nie mogę aktywować” to powód, żeby napisać. {st("demo", "pl")}</li>
 <li><b>E-mail zamiast tego</b>: otwiera Twój program pocztowy z gotową wiadomością; Central jej nie wysyła. {st("demo", "pl")}</li>
+<li><b>Czas odpowiedzi</b>: do 24 h w dni robocze, pokazany w oknie. {st("demo", "pl")}</li>
 <li><b>Prawdziwe doręczenie do HCK Labs</b>. {st("plan", "pl")}</li>
 </ul>
 {try_demo("pl", "support")}

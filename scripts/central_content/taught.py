@@ -206,8 +206,8 @@ def body(lang: str) -> str:
 <p>{"Counted on 25 December 2026 from the public repository of PC Workman (commit d3511f8) and the GitHub API. Only files tracked by git, so no build folders, installers or third-party packages." if en else
 "Policzone 25 grudnia 2026 z publicznego repozytorium PC Workmana (commit d3511f8) i z API GitHuba. Tylko pliki śledzone przez git, więc bez folderów kompilacji, instalatorów i pakietów innych autorów."}</p>
 {scale_table(lang)}
-<p class="ct-note">{"Not counted here: messages by email, Game Jolt and Bluesky, which are not kept in one place. Two years of PC Workman, from the first idea; the first commit in the public repository is from June 2025." if en else
-"Tu niepoliczone: wiadomości przez e-mail, Game Jolt i Bluesky, które nie są zebrane w jednym miejscu. Dwa lata PC Workmana, licząc od pierwszego pomysłu; pierwszy commit w publicznym repozytorium jest z czerwca 2025."}</p>
+<p class="ct-note">{"Not counted here: messages by email, Game Jolt and Bluesky, which are not kept in one place. Almost two years of PC Workman, from the first idea; the first commit in the public repository is from June 2025." if en else
+"Tu niepoliczone: wiadomości przez e-mail, Game Jolt i Bluesky, które nie są zebrane w jednym miejscu. Prawie dwa lata PC Workmana, licząc od pierwszego pomysłu; pierwszy commit w publicznym repozytorium jest z czerwca 2025."}</p>
 <h2 id="timeline">{"Timeline, version by version" if en else "Oś czasu, wersja po wersji"}</h2>
 {timeline_svg(lang)}
 <h2 id="lessons">{"Eight lessons, and what Central does about each" if en else "Osiem lekcji i co Central robi z każdą"}</h2>
@@ -235,11 +235,11 @@ PAGE = {
     "en": {
         "title": "What PC Workman Taught Us: 8 Lessons Built into Central",
         "crumb": "What PC Workman taught us",
-        "desc": "Two years of PC Workman, counted: 172,640 lines of Python, 1,973 tests, and eight dated lessons that became rules in PC Workman Central.",
+        "desc": "Almost two years of PC Workman, counted: 172,640 lines of Python, 1,973 tests, and eight dated lessons that became rules in PC Workman Central.",
         "badge": "Central &middot; Where it comes from",
         "h1": "What PC Workman taught us, and what Central does with it",
-        "tagline": "Two years of a free monitor for one Windows PC, counted and dated, and the rules it gave a monitor for a whole computer lab.",
-        "summary": ("&ldquo;What PC Workman taught us&rdquo; is the record of what two years of building PC Workman, a free monitor for one Windows PC, changed in PC Workman Central, the version for a whole computer lab or office. "
+        "tagline": "Almost two years of a free monitor for one Windows PC, counted and dated, and the rules it gave a monitor for a whole computer lab.",
+        "summary": ("&ldquo;What PC Workman taught us&rdquo; is the record of what almost two years of building PC Workman, a free monitor for one Windows PC, changed in PC Workman Central, the version for a whole computer lab or office. "
                     "Each of the eight lessons starts with a dated entry of PC Workman's public changelog and ends with the rule Central follows because of it, with the file where that rule lives. "
                     "The numbers were counted from the public repository on 25 December 2026, and the method is written next to each one."),
         "toc": [("scale", "The scale, counted"), ("timeline", "Timeline"), ("lessons", "Eight lessons"), ("evolution", "From one window to a whole room"),
@@ -255,11 +255,11 @@ PAGE = {
     "pl": {
         "title": "Czego nauczył nas PC Workman: 8 lekcji wbudowanych w Central",
         "crumb": "Czego nauczył nas PC Workman",
-        "desc": "Dwa lata PC Workmana, policzone: 172 640 linii Pythona, 1973 testy i osiem lekcji z datami, które stały się zasadami Centrala.",
+        "desc": "Prawie dwa lata PC Workmana, policzone: 172 640 linii Pythona, 1973 testy i osiem lekcji z datami, które stały się zasadami Centrala.",
         "badge": "Central &middot; Skąd się wziął",
         "h1": "Czego nauczył nas PC Workman i co Central z tym robi",
-        "tagline": "Dwa lata darmowego monitora dla jednego komputera z Windows, policzone i opisane z datami, oraz zasady, które dał monitorowi całej pracowni.",
-        "summary": ("&bdquo;Czego nauczył nas PC Workman&rdquo; to zapis tego, co dwa lata budowy PC Workmana, darmowego monitora dla jednego komputera z Windows, zmieniło w PC Workman Central, wersji dla całej pracowni komputerowej albo biura. "
+        "tagline": "Prawie dwa lata darmowego monitora dla jednego komputera z Windows, policzone i opisane z datami, oraz zasady, które dał monitorowi całej pracowni.",
+        "summary": ("&bdquo;Czego nauczył nas PC Workman&rdquo; to zapis tego, co prawie dwa lata budowy PC Workmana, darmowego monitora dla jednego komputera z Windows, zmieniło w PC Workman Central, wersji dla całej pracowni komputerowej albo biura. "
                     "Każda z ośmiu lekcji zaczyna się od wpisu z datą w publicznym dzienniku zmian PC Workmana i kończy zasadą, którą Central stosuje z tego powodu, z plikiem, w którym ta zasada żyje. "
                     "Liczby policzono z publicznego repozytorium 25 grudnia 2026, a metoda stoi obok każdej z nich."),
         "toc": [("scale", "Skala, policzona"), ("timeline", "Oś czasu"), ("lessons", "Osiem lekcji"), ("evolution", "Od jednego okna do całej sali"),

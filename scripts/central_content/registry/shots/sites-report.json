@@ -1,0 +1,48 @@
+[
+ {
+  "id": "01_overview",
+  "files": {
+   "en": "01_overview_en.webp",
+   "pl": "01_overview_pl.webp"
+  },
+  "alt": {
+   "en": "Report across schools: PC Workman Central",
+   "pl": "Raport z kilku szkół: PC Workman Central"
+  },
+  "caption": {
+   "en": "One page that compares every school: PCs without a problem, problems against the period before, drives and replacements.",
+   "pl": "Jedna strona, która porównuje wszystkie szkoły: PC bez problemu, problemy w porównaniu z poprzednim okresem, dyski i wymiany."
+  },
+  "callouts": [
+   {
+    "n": 1,
+    "x": 0.1806,
+    "y": 0.226,
+    "en": "Every school in one table for the same period, with a total.",
+    "pl": "Każda szkoła w jednej tabeli za ten sam okres, z sumą."
+   },
+   {
+    "n": 2,
+    "x": 0.6863,
+    "y": 0.176,
+    "en": "Take the table to a meeting as CSV, or print it.",
+    "pl": "Zabierz tabelę na spotkanie jako CSV albo ją wydrukuj.",
+    "xy_pl": [
+     0.6706,
+     0.176
+    ]
+   }
+  ],
+  "baked": false,
+  "size": [
+   1600,
+   1000
+  ],
+  "kind": "overview",
+  "url": "#/sites?view=report&period=month",
+  "og": {
+   "en": "01_overview_og_en.jpg",
+   "pl": "01_overview_og_pl.jpg"
+  }
+ }
+]

@@ -17,52 +17,63 @@
    {
     "n": 1,
     "x": 0.1806,
-    "y": 0.4345,
+    "y": 0.3187,
     "en": "Ready for lessons: per room, how many PCs are ready and what stops the rest.",
     "pl": "Gotowe do lekcji: dla każdej sali, ile PC jest gotowych i co blokuje resztę.",
     "xy_pl": [
      0.1806,
-     0.4473
+     0.328
     ]
    },
    {
     "n": 2,
     "x": 0.1806,
-    "y": 0.5127,
+    "y": 0.3613,
     "en": "Fleet counts. Every tile opens the filtered list behind it.",
     "pl": "Liczby floty. Każdy kafelek otwiera listę, z której pochodzi.",
     "xy_pl": [
      0.1806,
-     0.5255
+     0.3853
     ]
    },
    {
     "n": 3,
     "x": 0.19,
-    "y": 0.7255,
+    "y": 0.5273,
     "en": "Room maps: one hexagon per PC, coloured by state, with three load bars.",
     "pl": "Mapy sal: jeden sześciokąt na PC, kolor to stan, w środku trzy paski obciążenia.",
     "xy_pl": [
      0.19,
-     0.7382
+     0.5513
     ]
    },
    {
     "n": 4,
     "x": 0.7219,
-    "y": 0.67,
+    "y": 0.4767,
     "en": "Needs you today: problems sorted by weight, each with a suggested action.",
     "pl": "Dziś do Ciebie: problemy od najważniejszych, każdy z proponowanym działaniem.",
     "xy_pl": [
      0.7219,
-     0.6827
+     0.5007
+    ]
+   },
+   {
+    "n": 5,
+    "x": 0.7212,
+    "y": 0.716,
+    "en": "What changed since your last visit.",
+    "pl": "Co się zmieniło od Twojej ostatniej wizyty.",
+    "xy_pl": [
+     0.7212,
+     0.8033
     ]
    }
   ],
   "baked": false,
   "size": [
    1600,
-   1100
+   1500
   ],
   "kind": "overview",
   "url": "#/dashboard",
@@ -138,12 +149,34 @@
   ]
  },
  {
-  "id": "05_phone",
+  "id": "05_detail",
+  "kind": "detail",
+  "url": "#/wall?staff=1",
+  "files": {
+   "en": "05_detail_en.webp",
+   "pl": "05_detail_pl.webp"
+  },
+  "alt": {
+   "en": "Main dashboard: The staff-room screen: ready for lessons and the next lesson, no PC numbers.",
+   "pl": "Główny dashboard: Ekran pokoju nauczycielskiego: gotowość na lekcje i następna lekcja, bez numerów PC."
+  },
+  "caption": {
+   "en": "The staff-room screen: ready for lessons and the next lesson, no PC numbers.",
+   "pl": "Ekran pokoju nauczycielskiego: gotowość na lekcje i następna lekcja, bez numerów PC."
+  },
+  "callouts": [],
+  "size": [
+   1600,
+   900
+  ]
+ },
+ {
+  "id": "06_phone",
   "kind": "phone",
   "url": "#/dashboard",
   "files": {
-   "en": "05_phone_en.webp",
-   "pl": "05_phone_pl.webp"
+   "en": "06_phone_en.webp",
+   "pl": "06_phone_pl.webp"
   },
   "alt": {
    "en": "Main dashboard: The same dashboard on a phone.",

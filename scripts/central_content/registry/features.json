@@ -611,8 +611,8 @@
    "slug": "mail",
    "id": "mail",
    "name": {
-    "en": "Sending e-mail (SMTP, Microsoft 365, Google)",
-    "pl": "Wysyłanie poczty (SMTP, Microsoft 365, Google)"
+    "en": "Sending e-mail (SMTP, Microsoft 365, Google), server errors in plain words",
+    "pl": "Wysyłanie poczty (SMTP, Microsoft 365, Google), błędy serwera prostymi słowami"
    },
    "line": {
     "en": "Alerts and reports by e-mail, with a visible outbox of what was sent, held or failed.",
@@ -634,6 +634,45 @@
       "test_oauth_token_refresh_and_xoauth2"
      ],
      "count": 7
+    },
+    {
+     "file": "tests/test_package_c.py",
+     "names": [
+      "test_a_shared_old_model_is_named_with_its_share_of_the_fleet",
+      "test_a_trait_the_whole_fleet_has_explains_nothing",
+      "test_fewer_than_three_is_no_pattern",
+      "test_the_same_problem_on_many_pcs_is_a_link",
+      "test_server_answers_only_for_the_rooms_of_a_teacher",
+      "test_twins_are_the_same_model_in_the_same_room",
+      "test_three_sentences",
+      "test_the_live_hour_is_counted_apart_as_on_the_page",
+      "test_alone_and_calm",
+      "test_the_pc_page_gets_story_and_twins",
+      "test_three_of_the_same_in_one_room_are_one_row",
+      "test_a_switch_outage_is_not_grouped_again",
+      "test_came_back_counts_ended_episodes_of_the_same_problem_in_7_days",
+      "test_threshold_hint_only_when_a_step_up_removes_much_and_misses_no_critical",
+      "test_problems_api_has_groups_returns_and_hints",
+      "test_trends_are_24_hourly_points_for_pcs_in_scope",
+      "test_page_has_dense_rows_trend_and_ticking",
+      "test_one_answer_for_the_whole_room",
+      "test_without_the_room_tick_only_one_is_answered",
+      "test_seat_faults_show_on_the_room_plan_until_closed",
+      "test_seat_kinds_have_words_in_both_languages",
+      "test_no_text_promises_closing_from_central",
+      "test_wall_rooms_carry_lesson_and_whether_someone_is_on_it",
+      "test_staff_view_shows_no_pc_numbers",
+      "test_report_compares_with_the_period_before",
+      "test_automatic_report_goes_once_per_slot_never_at_switch_on",
+      "test_bad_settings_and_teachers_are_refused",
+      "test_slots_are_monday_or_the_first",
+      "test_every_site_in_one_table_with_totals",
+      "test_codes_to_reasons",
+      "test_exceptions_to_reasons",
+      "test_outbox_shows_reason_server_line_and_retries",
+      "test_every_reason_has_words_and_advice_in_both_languages"
+     ],
+     "count": 33
     }
    ],
    "guide": {
@@ -930,8 +969,8 @@
    "slug": "dashboards",
    "id": "dashboards",
    "name": {
-    "en": "Dashboards, tabs, slideshow, wall display",
-    "pl": "Dashboardy, zakładki, pokaz slajdów, ekran ścienny"
+    "en": "Dashboards, tabs, slideshow, wall display and staff-room screen",
+    "pl": "Dashboardy, zakładki, pokaz slajdów, ekran ścienny i ekran pokoju nauczycielskiego"
    },
    "line": {
     "en": "The whole school on one screen: which PCs need you today, what changed and where.",
@@ -1024,6 +1063,45 @@
       "test_widget_files_follow_the_page_rules"
      ],
      "count": 28
+    },
+    {
+     "file": "tests/test_package_c.py",
+     "names": [
+      "test_a_shared_old_model_is_named_with_its_share_of_the_fleet",
+      "test_a_trait_the_whole_fleet_has_explains_nothing",
+      "test_fewer_than_three_is_no_pattern",
+      "test_the_same_problem_on_many_pcs_is_a_link",
+      "test_server_answers_only_for_the_rooms_of_a_teacher",
+      "test_twins_are_the_same_model_in_the_same_room",
+      "test_three_sentences",
+      "test_the_live_hour_is_counted_apart_as_on_the_page",
+      "test_alone_and_calm",
+      "test_the_pc_page_gets_story_and_twins",
+      "test_three_of_the_same_in_one_room_are_one_row",
+      "test_a_switch_outage_is_not_grouped_again",
+      "test_came_back_counts_ended_episodes_of_the_same_problem_in_7_days",
+      "test_threshold_hint_only_when_a_step_up_removes_much_and_misses_no_critical",
+      "test_problems_api_has_groups_returns_and_hints",
+      "test_trends_are_24_hourly_points_for_pcs_in_scope",
+      "test_page_has_dense_rows_trend_and_ticking",
+      "test_one_answer_for_the_whole_room",
+      "test_without_the_room_tick_only_one_is_answered",
+      "test_seat_faults_show_on_the_room_plan_until_closed",
+      "test_seat_kinds_have_words_in_both_languages",
+      "test_no_text_promises_closing_from_central",
+      "test_wall_rooms_carry_lesson_and_whether_someone_is_on_it",
+      "test_staff_view_shows_no_pc_numbers",
+      "test_report_compares_with_the_period_before",
+      "test_automatic_report_goes_once_per_slot_never_at_switch_on",
+      "test_bad_settings_and_teachers_are_refused",
+      "test_slots_are_monday_or_the_first",
+      "test_every_site_in_one_table_with_totals",
+      "test_codes_to_reasons",
+      "test_exceptions_to_reasons",
+      "test_outbox_shows_reason_server_line_and_retries",
+      "test_every_reason_has_words_and_advice_in_both_languages"
+     ],
+     "count": 33
     }
    ],
    "guide": null,
@@ -1033,8 +1111,8 @@
    "slug": "problems",
    "id": "problems",
    "name": {
-    "en": "Problems, thresholds and their exceptions",
-    "pl": "Problemy, progi i wyjątki"
+    "en": "Problems, thresholds and their exceptions, with less noise (one row for a room, came back, threshold hint)",
+    "pl": "Problemy, progi i wyjątki, z mniejszym szumem (jeden wiersz dla sali, wróciło, podpowiedź progu)"
    },
    "line": {
     "en": "One list of everything that needs attention, with who took what and why.",
@@ -1143,6 +1221,45 @@
       "test_trust_features_through_the_pages"
      ],
      "count": 26
+    },
+    {
+     "file": "tests/test_package_c.py",
+     "names": [
+      "test_a_shared_old_model_is_named_with_its_share_of_the_fleet",
+      "test_a_trait_the_whole_fleet_has_explains_nothing",
+      "test_fewer_than_three_is_no_pattern",
+      "test_the_same_problem_on_many_pcs_is_a_link",
+      "test_server_answers_only_for_the_rooms_of_a_teacher",
+      "test_twins_are_the_same_model_in_the_same_room",
+      "test_three_sentences",
+      "test_the_live_hour_is_counted_apart_as_on_the_page",
+      "test_alone_and_calm",
+      "test_the_pc_page_gets_story_and_twins",
+      "test_three_of_the_same_in_one_room_are_one_row",
+      "test_a_switch_outage_is_not_grouped_again",
+      "test_came_back_counts_ended_episodes_of_the_same_problem_in_7_days",
+      "test_threshold_hint_only_when_a_step_up_removes_much_and_misses_no_critical",
+      "test_problems_api_has_groups_returns_and_hints",
+      "test_trends_are_24_hourly_points_for_pcs_in_scope",
+      "test_page_has_dense_rows_trend_and_ticking",
+      "test_one_answer_for_the_whole_room",
+      "test_without_the_room_tick_only_one_is_answered",
+      "test_seat_faults_show_on_the_room_plan_until_closed",
+      "test_seat_kinds_have_words_in_both_languages",
+      "test_no_text_promises_closing_from_central",
+      "test_wall_rooms_carry_lesson_and_whether_someone_is_on_it",
+      "test_staff_view_shows_no_pc_numbers",
+      "test_report_compares_with_the_period_before",
+      "test_automatic_report_goes_once_per_slot_never_at_switch_on",
+      "test_bad_settings_and_teachers_are_refused",
+      "test_slots_are_monday_or_the_first",
+      "test_every_site_in_one_table_with_totals",
+      "test_codes_to_reasons",
+      "test_exceptions_to_reasons",
+      "test_outbox_shows_reason_server_line_and_retries",
+      "test_every_reason_has_words_and_advice_in_both_languages"
+     ],
+     "count": 33
     }
    ],
    "guide": null,
@@ -1152,8 +1269,8 @@
    "slug": "reports",
    "id": "reports",
    "name": {
-    "en": "Reports and reviews",
-    "pl": "Raporty i przeglądy"
+    "en": "Reports and reviews, report for the head sent on its own with a comparison",
+    "pl": "Raporty i przeglądy, raport dla dyrekcji wysyłany samoczynnie, z porównaniem"
    },
    "line": {
     "en": "A record of who looked at the fleet, when, and what they decided.",
@@ -1255,6 +1372,45 @@
       "test_many_at_once_go_out_as_one_mail"
      ],
      "count": 21
+    },
+    {
+     "file": "tests/test_package_c.py",
+     "names": [
+      "test_a_shared_old_model_is_named_with_its_share_of_the_fleet",
+      "test_a_trait_the_whole_fleet_has_explains_nothing",
+      "test_fewer_than_three_is_no_pattern",
+      "test_the_same_problem_on_many_pcs_is_a_link",
+      "test_server_answers_only_for_the_rooms_of_a_teacher",
+      "test_twins_are_the_same_model_in_the_same_room",
+      "test_three_sentences",
+      "test_the_live_hour_is_counted_apart_as_on_the_page",
+      "test_alone_and_calm",
+      "test_the_pc_page_gets_story_and_twins",
+      "test_three_of_the_same_in_one_room_are_one_row",
+      "test_a_switch_outage_is_not_grouped_again",
+      "test_came_back_counts_ended_episodes_of_the_same_problem_in_7_days",
+      "test_threshold_hint_only_when_a_step_up_removes_much_and_misses_no_critical",
+      "test_problems_api_has_groups_returns_and_hints",
+      "test_trends_are_24_hourly_points_for_pcs_in_scope",
+      "test_page_has_dense_rows_trend_and_ticking",
+      "test_one_answer_for_the_whole_room",
+      "test_without_the_room_tick_only_one_is_answered",
+      "test_seat_faults_show_on_the_room_plan_until_closed",
+      "test_seat_kinds_have_words_in_both_languages",
+      "test_no_text_promises_closing_from_central",
+      "test_wall_rooms_carry_lesson_and_whether_someone_is_on_it",
+      "test_staff_view_shows_no_pc_numbers",
+      "test_report_compares_with_the_period_before",
+      "test_automatic_report_goes_once_per_slot_never_at_switch_on",
+      "test_bad_settings_and_teachers_are_refused",
+      "test_slots_are_monday_or_the_first",
+      "test_every_site_in_one_table_with_totals",
+      "test_codes_to_reasons",
+      "test_exceptions_to_reasons",
+      "test_outbox_shows_reason_server_line_and_retries",
+      "test_every_reason_has_words_and_advice_in_both_languages"
+     ],
+     "count": 33
     }
    ],
    "guide": null,
@@ -1780,12 +1936,12 @@
    "slug": "licence",
    "id": "licence",
    "name": {
-    "en": "Licence, also offline from a file",
-    "pl": "Licencja, także offline z pliku"
+    "en": "Licence with two editions (FREE for up to 10 devices, paid), also offline from a file",
+    "pl": "Licencja w dwóch edycjach (FREE do 10 urządzeń, płatna), także offline z pliku"
    },
    "line": {
-    "en": "The licence is checked at most once a month and only with consent; it also works offline from a file.",
-    "pl": "Licencja jest sprawdzana najwyżej raz w miesiącu i tylko za zgodą; działa też offline z pliku."
+    "en": "Two editions: FREE for up to 10 devices, and a paid licence. The licence is checked at most once a month and only with consent; it also works offline from a signed file that names the edition and the number of devices. A device over the limit waits with a calm message; nothing collected is locked.",
+    "pl": "Dwie edycje: FREE do 10 urządzeń i licencja płatna. Licencja jest sprawdzana najwyżej raz w miesiącu i tylko za zgodą; działa też offline z podpisanego pliku, który podaje edycję i liczbę urządzeń. Urządzenie ponad limit czeka ze spokojnym komunikatem; nic zebranego nie zostaje zablokowane."
    },
    "status": "built",
    "demo": "#/account",
@@ -1846,6 +2002,25 @@
       "test_central_certificates_pass_the_library"
      ],
      "count": 7
+    },
+    {
+     "file": "tests/test_editions.py",
+     "names": [
+      "test_edition_follows_the_plan_size",
+      "test_the_view_carries_the_edition",
+      "test_a_free_file_says_free_and_ten",
+      "test_a_paid_file_says_paid",
+      "test_a_free_file_for_more_than_ten_is_refused",
+      "test_older_files_without_an_edition_are_paid",
+      "test_status_and_account_show_the_edition",
+      "test_eleventh_device_waits_calmly",
+      "test_a_pairing_window_stops_at_the_plan",
+      "test_devices_above_the_plan_keep_what_was_collected",
+      "test_paid_licence_lets_them_back",
+      "test_bad_edition_in_the_dev_switch",
+      "test_no_prices_and_calm_words"
+     ],
+     "count": 13
     }
    ],
    "guide": null,
@@ -1979,8 +2154,8 @@
    "slug": "user-messages",
    "id": "user_messages",
    "name": {
-    "en": "Messages from the people at the PCs",
-    "pl": "Wiadomości od ludzi przy komputerach"
+    "en": "Messages from the people at the PCs, one answer for a whole room, seat faults on the room plan",
+    "pl": "Wiadomości od ludzi przy komputerach, jedna odpowiedź dla całej sali, usterki stanowiska na planie sali"
    },
    "line": {
     "en": "A teacher or student reports a problem from the classroom PC; the admin sees it with the PC's readings and answers.",
@@ -2016,6 +2191,45 @@
       "test_many_at_once_go_out_as_one_mail"
      ],
      "count": 21
+    },
+    {
+     "file": "tests/test_package_c.py",
+     "names": [
+      "test_a_shared_old_model_is_named_with_its_share_of_the_fleet",
+      "test_a_trait_the_whole_fleet_has_explains_nothing",
+      "test_fewer_than_three_is_no_pattern",
+      "test_the_same_problem_on_many_pcs_is_a_link",
+      "test_server_answers_only_for_the_rooms_of_a_teacher",
+      "test_twins_are_the_same_model_in_the_same_room",
+      "test_three_sentences",
+      "test_the_live_hour_is_counted_apart_as_on_the_page",
+      "test_alone_and_calm",
+      "test_the_pc_page_gets_story_and_twins",
+      "test_three_of_the_same_in_one_room_are_one_row",
+      "test_a_switch_outage_is_not_grouped_again",
+      "test_came_back_counts_ended_episodes_of_the_same_problem_in_7_days",
+      "test_threshold_hint_only_when_a_step_up_removes_much_and_misses_no_critical",
+      "test_problems_api_has_groups_returns_and_hints",
+      "test_trends_are_24_hourly_points_for_pcs_in_scope",
+      "test_page_has_dense_rows_trend_and_ticking",
+      "test_one_answer_for_the_whole_room",
+      "test_without_the_room_tick_only_one_is_answered",
+      "test_seat_faults_show_on_the_room_plan_until_closed",
+      "test_seat_kinds_have_words_in_both_languages",
+      "test_no_text_promises_closing_from_central",
+      "test_wall_rooms_carry_lesson_and_whether_someone_is_on_it",
+      "test_staff_view_shows_no_pc_numbers",
+      "test_report_compares_with_the_period_before",
+      "test_automatic_report_goes_once_per_slot_never_at_switch_on",
+      "test_bad_settings_and_teachers_are_refused",
+      "test_slots_are_monday_or_the_first",
+      "test_every_site_in_one_table_with_totals",
+      "test_codes_to_reasons",
+      "test_exceptions_to_reasons",
+      "test_outbox_shows_reason_server_line_and_retries",
+      "test_every_reason_has_words_and_advice_in_both_languages"
+     ],
+     "count": 33
     }
    ],
    "guide": null,
@@ -2258,6 +2472,188 @@
    ],
    "guide": null,
    "module": "pcw_central/web/js/views/rooms.js"
+  },
+  {
+   "slug": "fleet-insight",
+   "id": "fleet_insight",
+   "name": {
+    "en": "What links troubled PCs, a PC's history in three sentences, twins on the chart",
+    "pl": "Co łączy PC z problemami, historia PC w trzech zdaniach, bliźniaki na wykresie"
+   },
+   "line": {
+    "en": "One sentence on what the PCs in trouble have in common, and a PC's history told in three sentences.",
+    "pl": "Jedno zdanie o tym, co łączy PC z problemami, i historia komputera opowiedziana w trzech zdaniach."
+   },
+   "status": "built",
+   "demo": "#/pc?name=PC-03",
+   "material": true,
+   "tests": [
+    {
+     "file": "tests/test_package_c.py",
+     "names": [
+      "test_a_shared_old_model_is_named_with_its_share_of_the_fleet",
+      "test_a_trait_the_whole_fleet_has_explains_nothing",
+      "test_fewer_than_three_is_no_pattern",
+      "test_the_same_problem_on_many_pcs_is_a_link",
+      "test_server_answers_only_for_the_rooms_of_a_teacher",
+      "test_twins_are_the_same_model_in_the_same_room",
+      "test_three_sentences",
+      "test_the_live_hour_is_counted_apart_as_on_the_page",
+      "test_alone_and_calm",
+      "test_the_pc_page_gets_story_and_twins",
+      "test_three_of_the_same_in_one_room_are_one_row",
+      "test_a_switch_outage_is_not_grouped_again",
+      "test_came_back_counts_ended_episodes_of_the_same_problem_in_7_days",
+      "test_threshold_hint_only_when_a_step_up_removes_much_and_misses_no_critical",
+      "test_problems_api_has_groups_returns_and_hints",
+      "test_trends_are_24_hourly_points_for_pcs_in_scope",
+      "test_page_has_dense_rows_trend_and_ticking",
+      "test_one_answer_for_the_whole_room",
+      "test_without_the_room_tick_only_one_is_answered",
+      "test_seat_faults_show_on_the_room_plan_until_closed",
+      "test_seat_kinds_have_words_in_both_languages",
+      "test_no_text_promises_closing_from_central",
+      "test_wall_rooms_carry_lesson_and_whether_someone_is_on_it",
+      "test_staff_view_shows_no_pc_numbers",
+      "test_report_compares_with_the_period_before",
+      "test_automatic_report_goes_once_per_slot_never_at_switch_on",
+      "test_bad_settings_and_teachers_are_refused",
+      "test_slots_are_monday_or_the_first",
+      "test_every_site_in_one_table_with_totals",
+      "test_codes_to_reasons",
+      "test_exceptions_to_reasons",
+      "test_outbox_shows_reason_server_line_and_retries",
+      "test_every_reason_has_words_and_advice_in_both_languages"
+     ],
+     "count": 33
+    }
+   ],
+   "guide": null,
+   "module": "pcw_central/fleet/links.py"
+  },
+  {
+   "slug": "fleet-rows",
+   "id": "fleet_rows",
+   "name": {
+    "en": "Fleet Center: dense rows, 24 h trend in each row, ticking several PCs",
+    "pl": "Centrum floty: gęste wiersze, trend 24 h w wierszu, zaznaczanie kilku PC"
+   },
+   "line": {
+    "en": "The fleet table built for many PCs: dense rows, a trend in each row and ticking several at once.",
+    "pl": "Tabela floty zrobiona pod wiele PC: gęste wiersze, trend w każdym wierszu i zaznaczanie kilku naraz."
+   },
+   "status": "built",
+   "demo": "#/fleet?dense=1",
+   "material": true,
+   "tests": [
+    {
+     "file": "tests/test_package_c.py",
+     "names": [
+      "test_a_shared_old_model_is_named_with_its_share_of_the_fleet",
+      "test_a_trait_the_whole_fleet_has_explains_nothing",
+      "test_fewer_than_three_is_no_pattern",
+      "test_the_same_problem_on_many_pcs_is_a_link",
+      "test_server_answers_only_for_the_rooms_of_a_teacher",
+      "test_twins_are_the_same_model_in_the_same_room",
+      "test_three_sentences",
+      "test_the_live_hour_is_counted_apart_as_on_the_page",
+      "test_alone_and_calm",
+      "test_the_pc_page_gets_story_and_twins",
+      "test_three_of_the_same_in_one_room_are_one_row",
+      "test_a_switch_outage_is_not_grouped_again",
+      "test_came_back_counts_ended_episodes_of_the_same_problem_in_7_days",
+      "test_threshold_hint_only_when_a_step_up_removes_much_and_misses_no_critical",
+      "test_problems_api_has_groups_returns_and_hints",
+      "test_trends_are_24_hourly_points_for_pcs_in_scope",
+      "test_page_has_dense_rows_trend_and_ticking",
+      "test_one_answer_for_the_whole_room",
+      "test_without_the_room_tick_only_one_is_answered",
+      "test_seat_faults_show_on_the_room_plan_until_closed",
+      "test_seat_kinds_have_words_in_both_languages",
+      "test_no_text_promises_closing_from_central",
+      "test_wall_rooms_carry_lesson_and_whether_someone_is_on_it",
+      "test_staff_view_shows_no_pc_numbers",
+      "test_report_compares_with_the_period_before",
+      "test_automatic_report_goes_once_per_slot_never_at_switch_on",
+      "test_bad_settings_and_teachers_are_refused",
+      "test_slots_are_monday_or_the_first",
+      "test_every_site_in_one_table_with_totals",
+      "test_codes_to_reasons",
+      "test_exceptions_to_reasons",
+      "test_outbox_shows_reason_server_line_and_retries",
+      "test_every_reason_has_words_and_advice_in_both_languages"
+     ],
+     "count": 33
+    }
+   ],
+   "guide": null,
+   "module": "pcw_central/web/js/views/fleet.js"
+  },
+  {
+   "slug": "sites-report",
+   "id": "sites_report",
+   "name": {
+    "en": "Report across several schools",
+    "pl": "Raport z kilku szkół"
+   },
+   "line": {
+    "en": "One page that compares every school: PCs without a problem, problems against the period before, drives and replacements.",
+    "pl": "Jedna strona, która porównuje wszystkie szkoły: PC bez problemu, problemy w porównaniu z poprzednim okresem, dyski i wymiany."
+   },
+   "status": "simulated",
+   "demo": "#/sites?view=report&period=month",
+   "material": true,
+   "tests": [
+    {
+     "file": "tests/test_package_c.py",
+     "names": [
+      "test_a_shared_old_model_is_named_with_its_share_of_the_fleet",
+      "test_a_trait_the_whole_fleet_has_explains_nothing",
+      "test_fewer_than_three_is_no_pattern",
+      "test_the_same_problem_on_many_pcs_is_a_link",
+      "test_server_answers_only_for_the_rooms_of_a_teacher",
+      "test_twins_are_the_same_model_in_the_same_room",
+      "test_three_sentences",
+      "test_the_live_hour_is_counted_apart_as_on_the_page",
+      "test_alone_and_calm",
+      "test_the_pc_page_gets_story_and_twins",
+      "test_three_of_the_same_in_one_room_are_one_row",
+      "test_a_switch_outage_is_not_grouped_again",
+      "test_came_back_counts_ended_episodes_of_the_same_problem_in_7_days",
+      "test_threshold_hint_only_when_a_step_up_removes_much_and_misses_no_critical",
+      "test_problems_api_has_groups_returns_and_hints",
+      "test_trends_are_24_hourly_points_for_pcs_in_scope",
+      "test_page_has_dense_rows_trend_and_ticking",
+      "test_one_answer_for_the_whole_room",
+      "test_without_the_room_tick_only_one_is_answered",
+      "test_seat_faults_show_on_the_room_plan_until_closed",
+      "test_seat_kinds_have_words_in_both_languages",
+      "test_no_text_promises_closing_from_central",
+      "test_wall_rooms_carry_lesson_and_whether_someone_is_on_it",
+      "test_staff_view_shows_no_pc_numbers",
+      "test_report_compares_with_the_period_before",
+      "test_automatic_report_goes_once_per_slot_never_at_switch_on",
+      "test_bad_settings_and_teachers_are_refused",
+      "test_slots_are_monday_or_the_first",
+      "test_every_site_in_one_table_with_totals",
+      "test_codes_to_reasons",
+      "test_exceptions_to_reasons",
+      "test_outbox_shows_reason_server_line_and_retries",
+      "test_every_reason_has_words_and_advice_in_both_languages"
+     ],
+     "count": 33
+    }
+   ],
+   "guide": null,
+   "module": "pcw_central/sites.py",
+   "why": {
+    "en": "This Central is live; the other schools are simulated fleets in this build.",
+    "pl": "Ten Central działa na żywo; pozostałe szkoły są w tej wersji symulowanymi flotami."
+   },
+   "needs": {
+    "en": "Several Centrals reporting to one place.",
+    "pl": "Kilka Centrali raportujących do jednego miejsca."
+   }
   }
  ]
 }
