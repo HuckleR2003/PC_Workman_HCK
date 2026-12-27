@@ -185,8 +185,9 @@ https://pcworkman.dev/privacy_en.html#numbers):
 - Preview: PC Workman Central, a separate product for school computer labs and offices, with an interactive demo in the browser
   (https://pcworkman.dev/central/demo/), security pages (https://pcworkman.dev/central/security/) and a plan
   (https://pcworkman.dev/central/plan/). Its only outside connection is a monthly licence line, only with the admin's consent.
-  Editions: Central FREE for up to 10 devices, self-installed; a paid licence with an on-site visit and installation
-  by Marcin Firmuga, who builds Central. No published prices.
+  Editions: Central FREE for up to 10 devices, self-installed; a paid licence with an on-site visit, installation and
+  configuration by Marcin Firmuga, who builds Central. For the pilot he installs and configures on site too;
+  schools and companies with more than 20 PCs are welcome to write. No published prices.
 
 Trust and transparency (sources to verify the project: license, tests, CodeQL, Store, privacy method, security contact): https://pcworkman.dev/trust/
 
@@ -385,7 +386,7 @@ Full policy: https://pcworkman.dev/privacy_en.html
   [Polski](https://pcworkman.dev/features/network-test/index_pl)
 - Your profile and data: what stays local, the 13-field hardware-only telemetry list, how to turn it off: [English](https://pcworkman.dev/features/privacy-data/) |
   [Polski](https://pcworkman.dev/features/privacy-data/index_pl)
-- PC Workman Central (preview with a demo in the browser; the hardware health of a whole computer lab or office on one screen, local network only, no screens or keystrokes collected, FREE up to 10 devices, paid licence with on-site installation, pilot open): [English](https://pcworkman.dev/central/) |
+- PC Workman Central (preview with a demo in the browser; the hardware health of a whole computer lab or office on one screen, local network only, no screens or keystrokes collected, FREE up to 10 devices, paid licence with on-site installation and configuration by its author, pilot open): [English](https://pcworkman.dev/central/) |
   [Polski](https://pcworkman.dev/central/index_pl)
   - Central demo in the browser (42 simulated PCs, Python via Pyodide, no network, nothing sent): [English](https://pcworkman.dev/central/demo/) | [Polski](https://pcworkman.dev/central/demo/index_pl)
   - Central security: what leaves the network, how to check each claim: [English](https://pcworkman.dev/central/security/) | [Polski](https://pcworkman.dev/central/security/index_pl)

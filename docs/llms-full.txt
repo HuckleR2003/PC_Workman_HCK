@@ -443,8 +443,10 @@ https://pcworkman.dev/central/ (Polish: https://pcworkman.dev/central/index_pl).
   the browser (the same Python code via Pyodide, no network): https://pcworkman.dev/central/demo/. The agent, encrypted
   pairing, https and real e-mail are written and tested and wait for first tests on real PCs; the signed installer comes
   with the first agent release. A pilot with one school lab and one small office is open; pilot places are free.
+  For the pilot, Marcin installs and configures Central on site, and schools or companies with more than 20 PCs are
+  welcome to write.
 - Editions of version 1: Central FREE for up to 10 devices, installed by the school or office itself, and a paid licence
-  that comes with an on-site visit: Marcin Firmuga, who builds Central, comes and installs it. Prices are not published.
+  that comes with an on-site visit: Marcin Firmuga, who builds Central, comes on site, installs and configures it. Prices are not published.
   The licence, also the offline file, names the edition and the number of devices. A device over the limit waits in the
   pairing queue with a calm message; PCs already paired keep working and nothing collected is locked.
 - Pages: security https://pcworkman.dev/central/security/, features https://pcworkman.dev/central/features/,
