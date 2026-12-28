@@ -395,6 +395,21 @@ New bilingual diagnostic guides:
 - XMP and EXPO crashes, memory profiles and RAM stability testing:
   https://pcworkman.dev/guides/xmp-expo-crashes-ram-stability/ |
   https://pcworkman.dev/guides/xmp-expo-crashes-ram-stability/index_pl.html
+- WHEA_UNCORRECTABLE_ERROR (0x124), Parameter 1 and Event 18, which part reported it:
+  https://pcworkman.dev/guides/whea-uncorrectable-error/ |
+  https://pcworkman.dev/guides/whea-uncorrectable-error/index_pl.html
+- DPC_WATCHDOG_VIOLATION (0x133), the driver from the dump and what changed before:
+  https://pcworkman.dev/guides/dpc-watchdog-violation/ |
+  https://pcworkman.dev/guides/dpc-watchdog-violation/index_pl.html
+- What woke the PC at night, powercfg and Power-Troubleshooter Event 1:
+  https://pcworkman.dev/guides/what-woke-my-pc-at-night/ |
+  https://pcworkman.dev/guides/what-woke-my-pc-at-night/index_pl.html
+- Windows Update replacing a graphics driver, proof and the policy that stops it:
+  https://pcworkman.dev/guides/windows-update-replaced-graphics-driver/ |
+  https://pcworkman.dev/guides/windows-update-replaced-graphics-driver/index_pl.html
+- Task Manager slow to open or lagging:
+  https://pcworkman.dev/guides/task-manager-slow-to-open/ |
+  https://pcworkman.dev/guides/task-manager-slow-to-open/index_pl.html
 
 Citation guidance:
 

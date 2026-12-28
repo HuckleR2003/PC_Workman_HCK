@@ -547,6 +547,31 @@ Full policy: https://pcworkman.dev/privacy_en.html
   292 = 0x124, 307 = 0x133 ...), plus Events 6008 and 1001:
   [English](https://pcworkman.dev/guides/kernel-power-41-bugcheckcode/) |
   [Polski](https://pcworkman.dev/guides/kernel-power-41-bugcheckcode/index_pl)
+- WHEA_UNCORRECTABLE_ERROR, stop code 0x124 (27 December 2026): which part reported it, from Parameter 1
+  of the stop code (Microsoft's error source table) and Component / Error Type in WHEA-Logger Event 18;
+  what to test first per part; a record written at startup belongs to the crash before:
+  [English](https://pcworkman.dev/guides/whea-uncorrectable-error/) |
+  [Polski](https://pcworkman.dev/guides/whea-uncorrectable-error/index_pl)
+- DPC_WATCHDOG_VIOLATION, stop code 0x133 (27 December 2026): Parameter 1 = 0 (one DPC or ISR too long)
+  versus 1 (cumulative time at DISPATCH_LEVEL), getting the driver from the dump with WinDbg !analyze -v or
+  BlueScreenView, and finding what changed before the crash (Reliability Monitor, update history, Event 19).
+  PC Workman does not read dumps:
+  [English](https://pcworkman.dev/guides/dpc-watchdog-violation/) |
+  [Polski](https://pcworkman.dev/guides/dpc-watchdog-violation/index_pl)
+- What woke my PC at night? (27 December 2026): powercfg /lastwake, /waketimers, /devicequery wake_armed,
+  Power-Troubleshooter Event 1 for every wake, the usual wake sources and where to switch each off:
+  [English](https://pcworkman.dev/guides/what-woke-my-pc-at-night/) |
+  [Polski](https://pcworkman.dev/guides/what-woke-my-pc-at-night/index_pl)
+- Did Windows Update replace my graphics driver? (27 December 2026): Microsoft confirmed GPU driver downgrades
+  through Windows Update in May 2026 (fix planned Q4 2026 to Q1 2027); three places that prove it, and the
+  policy Do not include drivers with Windows Updates (ExcludeWUDriversInQualityUpdate):
+  [English](https://pcworkman.dev/guides/windows-update-replaced-graphics-driver/) |
+  [Polski](https://pcworkman.dev/guides/windows-update-replaced-graphics-driver/index_pl)
+- Task Manager slow to open or lagging? (27 December 2026): it reads every process before it draws, so a busy
+  disk, CPU or memory slows it; default start page, update speed, and the Taskmgr.exe instances bug fixed
+  in KB5068861 (11 November 2025):
+  [English](https://pcworkman.dev/guides/task-manager-slow-to-open/) |
+  [Polski](https://pcworkman.dev/guides/task-manager-slow-to-open/index_pl)
 - Windows 11 slow after an update? (28 November 2026): temporary post-update work versus a real
   slowdown, what to check (build, graphics driver, settings), two confirmed cases (KB5066835 and
   NVIDIA, KB5067036 and Task Manager), boot time from Diagnostics-Performance Event 100, rollback paths:
@@ -994,6 +1019,13 @@ The site preserves historical release numbers in dated articles. Those numbers
 describe the release available when each article was written and must not be
 treated as current product facts.
 
+- Why did my PC turn off? Nine answers instead of one event number (27 December 2026), PC Workman 2.0.0:
+  how the Why it turned off window reads Kernel-Power 41, EventLog 6008, BugCheck 1001 and WHEA-Logger with
+  its own last minutes and the week's changes, tells nine kinds of sudden shutdown apart (blue screen,
+  hardware error, power button, power cut while closing, during sleep, heat, power under load, quiet,
+  unknown) and marks each as recorded by Windows, most likely, or open:
+  [English](https://pcworkman.dev/blog/why-did-my-pc-turn-off-nine-ways/) |
+  [Polski](https://pcworkman.dev/blog/why-did-my-pc-turn-off-nine-ways/index_pl)
 - What my PC monitor learned about my PC in six days, and how every answer was checked (29 November 2026),
   PC Workman 1.9.8 "What It Learned": the Monitoring & Learning panel with views (learned normal per
   workload, games and what holds each back, your day, stability from the Windows log, programs,

@@ -162,8 +162,8 @@
                 <tr><td><b>257</b></td><td><code>0x101</code></td><td>CLOCK_WATCHDOG_TIMEOUT</td><td>One CPU core stopped answering. Overclock, undervolt or CPU instability. <a href="../cpu-gpu-throttling-thermal-vs-power/">&rarr;</a></td></tr>
                 <tr><td><b>265</b></td><td><code>0x109</code></td><td>CRITICAL_STRUCTURE_CORRUPTION</td><td>Windows found kernel code or data changed. A driver or failing memory. <a href="../xmp-expo-crashes-ram-stability/">&rarr;</a></td></tr>
                 <tr><td><b>278</b></td><td><code>0x116</code></td><td>VIDEO_TDR_FAILURE</td><td>The graphics driver hung and the reset failed, so Windows stopped. A GPU timeout that did not recover. <a href="../livekernelevent-141-117/">&rarr;</a></td></tr>
-                <tr><td><b>292</b></td><td><code>0x124</code></td><td>WHEA_UNCORRECTABLE_ERROR</td><td>The hardware reported an error it could not correct (WHEA-Logger Event 18). <a href="../whea-logger-event-17-18-19/">&rarr;</a></td></tr>
-                <tr><td><b>307</b></td><td><code>0x133</code></td><td>DPC_WATCHDOG_VIOLATION</td><td>A driver routine ran too long. Often storage, network or graphics drivers, or drive firmware. <a href="../pc-freezes-for-a-few-seconds/">&rarr;</a></td></tr>
+                <tr><td><b>292</b></td><td><code>0x124</code></td><td>WHEA_UNCORRECTABLE_ERROR</td><td>The hardware reported an error it could not correct (WHEA-Logger Event 18). <a href="../whea-uncorrectable-error/">&rarr;</a></td></tr>
+                <tr><td><b>307</b></td><td><code>0x133</code></td><td>DPC_WATCHDOG_VIOLATION</td><td>A driver routine ran too long. Often storage, network or graphics drivers, or drive firmware. <a href="../dpc-watchdog-violation/">&rarr;</a></td></tr>
                 <tr><td><b>313</b></td><td><code>0x139</code></td><td>KERNEL_SECURITY_CHECK_FAILURE</td><td>The kernel found a corrupted data structure. A driver, memory or system files.</td></tr>
             </tbody>
         </table>
@@ -199,6 +199,8 @@
                 <li><a href="../windows-errors/">Windows Event Viewer errors: which ones matter</a></li>
                 <li><a href="../pc-restarts-while-gaming-kernel-power-41/">PC restarts while gaming: Kernel-Power 41</a></li>
                 <li><a href="../whea-logger-event-17-18-19/">WHEA-Logger Event 17, 18, 19</a></li>
+                <li><a href="../whea-uncorrectable-error/">WHEA_UNCORRECTABLE_ERROR: which part reported it?</a></li>
+                <li><a href="../dpc-watchdog-violation/">DPC_WATCHDOG_VIOLATION: what changed before the crash</a></li>
                 <li><a href="../livekernelevent-141-117/">LiveKernelEvent 141 and 117</a></li>
                 <li><a href="../pc-freezes-for-a-few-seconds/">PC freezes for a few seconds, then resumes</a></li>
             </ul>

@@ -294,6 +294,26 @@
   </url>
 
   <url>
+    <loc>https://pcworkman.dev/guides/dpc-watchdog-violation/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/dpc-watchdog-violation/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/dpc-watchdog-violation/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/dpc-watchdog-violation/"/>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/guides/dpc-watchdog-violation/index_pl</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/dpc-watchdog-violation/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/dpc-watchdog-violation/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/dpc-watchdog-violation/"/>
+  </url>
+
+  <url>
     <loc>https://pcworkman.dev/guides/game-balance-tests/</loc>
     <lastmod>2026-10-05</lastmod>
     <changefreq>monthly</changefreq>
@@ -1004,6 +1024,26 @@
   </url>
 
   <url>
+    <loc>https://pcworkman.dev/guides/task-manager-slow-to-open/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/task-manager-slow-to-open/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/task-manager-slow-to-open/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/task-manager-slow-to-open/"/>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/guides/task-manager-slow-to-open/index_pl</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/task-manager-slow-to-open/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/task-manager-slow-to-open/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/task-manager-slow-to-open/"/>
+  </url>
+
+  <url>
     <loc>https://pcworkman.dev/guides/tycoon-game-economy/</loc>
     <lastmod>2026-10-05</lastmod>
     <changefreq>monthly</changefreq>
@@ -1224,6 +1264,26 @@
   </url>
 
   <url>
+    <loc>https://pcworkman.dev/guides/what-woke-my-pc-at-night/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/what-woke-my-pc-at-night/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/what-woke-my-pc-at-night/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/what-woke-my-pc-at-night/"/>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/guides/what-woke-my-pc-at-night/index_pl</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/what-woke-my-pc-at-night/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/what-woke-my-pc-at-night/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/what-woke-my-pc-at-night/"/>
+  </url>
+
+  <url>
     <loc>https://pcworkman.dev/guides/what-your-pc-learned/</loc>
     <lastmod>2026-06-19</lastmod>
     <changefreq>monthly</changefreq>
@@ -1261,6 +1321,26 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/whea-logger-event-17-18-19/"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/whea-logger-event-17-18-19/index_pl"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/whea-logger-event-17-18-19/"/>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/guides/whea-uncorrectable-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/whea-uncorrectable-error/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/whea-uncorrectable-error/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/whea-uncorrectable-error/"/>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/guides/whea-uncorrectable-error/index_pl</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/whea-uncorrectable-error/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/whea-uncorrectable-error/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/whea-uncorrectable-error/"/>
   </url>
 
   <url>
@@ -1461,6 +1541,26 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/windows-processes/"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/windows-processes/index_pl"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/windows-processes/"/>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/guides/windows-update-replaced-graphics-driver/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/windows-update-replaced-graphics-driver/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/windows-update-replaced-graphics-driver/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/windows-update-replaced-graphics-driver/"/>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/guides/windows-update-replaced-graphics-driver/index_pl</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/windows-update-replaced-graphics-driver/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/windows-update-replaced-graphics-driver/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/windows-update-replaced-graphics-driver/"/>
   </url>
 
   <url>
@@ -2586,6 +2686,26 @@
     <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/blog/why-did-my-pc-turn-off-nine-ways/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/blog/why-did-my-pc-turn-off-nine-ways/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/blog/why-did-my-pc-turn-off-nine-ways/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/blog/why-did-my-pc-turn-off-nine-ways/"/>
+  </url>
+
+  <url>
+    <loc>https://pcworkman.dev/blog/why-did-my-pc-turn-off-nine-ways/index_pl</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pcworkman.dev/blog/why-did-my-pc-turn-off-nine-ways/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://pcworkman.dev/blog/why-did-my-pc-turn-off-nine-ways/index_pl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/blog/why-did-my-pc-turn-off-nine-ways/"/>
   </url>
 
   <url>

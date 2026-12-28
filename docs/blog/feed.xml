@@ -9,6 +9,14 @@
   <managingEditor>firmuga.marcin.s@gmail.com (Marcin Firmuga)</managingEditor>
   <lastBuildDate>Tue, 22 Dec 2026 06:00:00 GMT</lastBuildDate>
   <item>
+    <title>Why did my PC turn off? Nine answers instead of one event number</title>
+    <link>https://pcworkman.dev/blog/why-did-my-pc-turn-off-nine-ways/</link>
+    <guid isPermaLink="true">https://pcworkman.dev/blog/why-did-my-pc-turn-off-nine-ways/</guid>
+    <pubDate>Sun, 27 Dec 2026 19:00:00 GMT</pubDate>
+    <description>Kernel-Power 41 only says Windows was not shut down. How PC Workman 2.0.0 reads four Windows records and its own last minutes to tell nine kinds of shutdown apart, and what it still cannot know.</description>
+  </item>
+
+  <item>
     <title>A year ago today I lost my job. Here is the 22nd of every month since</title>
     <link>https://pcworkman.dev/blog/a-year-after-losing-my-job/</link>
     <guid isPermaLink="true">https://pcworkman.dev/blog/a-year-after-losing-my-job/</guid>
