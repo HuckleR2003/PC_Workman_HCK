@@ -8,15 +8,15 @@
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
     <meta name="theme-color" content="#0a0a0a">
-    <meta name="description" content="Fans spinning up at idle? A loud PC is a nervous one, chasing every two-degree spike. How to build a quiet curve, and where more RPM stops lowering temperature.">
+    <meta name="description" content="Loud fans at idle usually chase 2-degree spikes, not real heat. Add hysteresis and a ramp-down delay. Louder at the same load than months ago? Check dust and airflow.">
     <meta name="keywords" content="why are my PC fans so loud, quiet fan curve, reduce fan noise, fan control Windows, fan curve hysteresis, PWM fan, noisy PC fans, fan ramp delay">
     <meta name="author" content="Marcin Firmuga">
     <link rel="canonical" href="https://pcworkman.dev/guides/why-are-my-pc-fans-so-loud/">
     <link rel="alternate" hreflang="en" href="https://pcworkman.dev/guides/why-are-my-pc-fans-so-loud/">
     <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/guides/why-are-my-pc-fans-so-loud/index_pl">
     <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/why-are-my-pc-fans-so-loud/">
-    <meta property="og:title" content="Why are my PC fans so loud? Build a quiet curve without hiding heat">
-    <meta property="og:description" content="Most fan noise is a twitchy curve chasing spikes, not real heat. How to build a quiet curve that still cools, and where more RPM stops buying degrees.">
+    <meta property="og:title" content="Why Are My PC Fans So Loud? Usually Spikes, Not Heat">
+    <meta property="og:description" content="Loud fans at idle usually chase 2-degree spikes, not real heat. Add hysteresis and a ramp-down delay. Louder at the same load than months ago? Check dust and airflow.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://pcworkman.dev/guides/why-are-my-pc-fans-so-loud/">
     <meta property="og:locale" content="en_US">
@@ -29,7 +29,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
 
-    <title>Why Are My PC Fans So Loud? The Curve Is Too Nervous</title>
+    <title>Why Are My PC Fans So Loud? Usually Spikes, Not Heat</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -180,13 +180,12 @@
         </div>
         <!--g-top--><div class="g-top g-two"><div class="g-main">
         <div class="callout">
-            <b>Quick answer.</b> Usually because the fan curve is reacting to short temperature spikes instead of sustained heat. A background task blips the CPU, the temperature jumps a couple of degrees, and a twitchy curve spins the fans up hard, then down, then up again. Adding hysteresis and a ramp-down delay stops the surging.
+            <b>Quick answer.</b> Usually because the fan curve is reacting to short temperature spikes instead of sustained heat. A background task blips the CPU, the temperature jumps a couple of degrees, and a twitchy curve spins the fans up hard, then down, then up again. Adding hysteresis and a ramp-down delay stops the surging. If the noise has grown over months at the same load, check dust, airflow and thermal paste.
         </div>
         <div class="g-notes">
 
         <p>
-            A loud PC is not always an overheating PC. More often, it is a nervous one. You open a browser tab,
-            the CPU blips, the temperature jumps two degrees, and the fans sprint like something is on fire. A
+            You open a browser tab, the CPU blips, the temperature jumps two degrees, and the fans sprint like something is on fire. A
             second later the temperature drops, the fans wind down, and thirty seconds after that the whole cycle
             repeats. That up-and-down whine, not raw heat, is what most people are actually hearing.
         </p>
@@ -309,6 +308,10 @@
             calibrated microphone, and PC Workman does not claim to do that. It shows you the number you can act
             on: the point where extra RPM buys you nothing, so you can go quiet without hiding real heat.
         </div>
+        <p>
+            My own PC does not report fan speeds to Windows, so on my machine PC Workman shows &ldquo;no sensor&rdquo;
+            instead of inventing a number.
+        </p>
         <p>
             So before you resign yourself to a jet engine or a slow cook, listen to what your fans are reacting
             to. Nine times out of ten it is spikes, not heat, and a curve with a little patience built in fixes

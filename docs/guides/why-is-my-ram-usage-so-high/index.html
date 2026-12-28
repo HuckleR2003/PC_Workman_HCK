@@ -8,7 +8,7 @@
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
     <meta name="theme-color" content="#0a0a0a">
-    <meta name="description" content="Is 80, 85 or 90% RAM usage bad? Usually not. The two numbers that show real memory pressure in Windows 11, memory compression, and when to act.">
+    <meta name="description" content="High RAM usage with nothing open is usually normal: Windows fills spare memory with cache it gives back. It is a problem only below 1 to 2 GB Available.">
     <meta name="keywords" content="why is my RAM usage so high, high memory usage Windows 11, free up RAM, memory pressure, hard faults, background apps RAM, standby memory, committed memory, available memory">
     <meta name="author" content="Marcin Firmuga">
     <link rel="canonical" href="https://pcworkman.dev/guides/why-is-my-ram-usage-so-high/">
@@ -17,8 +17,8 @@
     <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/guides/why-is-my-ram-usage-so-high/">
     <meta property="og:locale" content="en_US">
     <meta property="og:locale:alternate" content="pl_PL">
-    <meta property="og:title" content="Why is my RAM usage so high? Used memory is not wasted memory">
-    <meta property="og:description" content="The percentage bar is not the number that matters. Read Available memory and hard faults instead, then sleep idle apps without killing them.">
+    <meta property="og:title" content="Why Is My RAM Usage So High? 70 to 85% Is Normal">
+    <meta property="og:description" content="High RAM usage with nothing open is usually normal: Windows fills spare memory with cache it gives back. It is a problem only below 1 to 2 GB Available.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://pcworkman.dev/guides/why-is-my-ram-usage-so-high/">
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og/guide-ram-en.png">
@@ -31,7 +31,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@hck_lab">
 
-    <title>Why Is My RAM Usage So High? When 80% Is Normal</title>
+    <title>Why Is My RAM Usage So High? 70 to 85% Is Normal</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -230,7 +230,7 @@
     <section class="hero">
         <span class="day-badge day-wednesday">Memory · Guide</span>
         <h1>Why is my RAM usage so high?</h1>
-        <p class="tagline">Before you end half of Task Manager: used memory is not the same as wasted memory.</p>
+        <p class="tagline">70 to 85% with nothing open is normal. Before you end half of Task Manager: used memory is not wasted memory.</p>
     </section>
 
     <main class="article">
@@ -429,6 +429,10 @@
             whether it stays responsive (<a href="https://www.windowslatest.com/2026/11/05/windows-11-using-most-of-your-ram-microsoft-says-thats-a-good-thing-as-the-real-test-is-whether-your-pc-stays-responsive/" target="_blank" rel="noopener">Windows Latest, November 2026</a>).
             On an 8 GB PC a browser and a game together can push past 90 percent, and that is where
             <a href="../how-much-ram-2027/">more RAM</a> starts to pay off.
+        </p>
+        <p>
+            My own PC has 8 GB of RAM and runs at 90% every day. My app does not panic about it, because it
+            learned that this is normal on my machine.
         </p>
 
         <h2 id="no-reason">High RAM usage for no reason: the usual causes</h2>

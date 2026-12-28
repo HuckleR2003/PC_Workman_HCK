@@ -8,7 +8,7 @@
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
     <meta name="theme-color" content="#0a0a0a">
-    <meta name="description" content="There is no single safe number; it depends on the workload. Ranges for idle, office work, full load and gaming, and when a normal reading is a warning.">
+    <meta name="description" content="About 30 to 45°C at idle and 65 to 85°C under heavy load on an air-cooled desktop; laptops run 8 to 15°C higher. Short spikes near 95 to 105°C can be normal.">
     <meta name="keywords" content="normal CPU temperature, safe CPU temp, CPU temperature while gaming, CPU temp idle, how hot is too hot CPU, CPU temperature guide, Tj Max">
     <meta name="author" content="Marcin Firmuga">
     <link rel="canonical" href="https://pcworkman.dev/guides/normal-cpu-temperature/">
@@ -18,7 +18,7 @@
     <meta property="og:locale" content="en_US">
     <meta property="og:locale:alternate" content="pl_PL">
     <meta property="og:title" content="What's a normal CPU temperature? It depends on the workload">
-    <meta property="og:description" content="72°C while gaming is fine. The same 72°C at idle is a warning. Read temperatures in the context of the current workload.">
+    <meta property="og:description" content="About 30 to 45°C at idle and 65 to 85°C under heavy load on an air-cooled desktop; laptops run 8 to 15°C higher. Short spikes near 95 to 105°C can be normal.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://pcworkman.dev/guides/normal-cpu-temperature/">
     <meta property="og:image" content="https://pcworkman.dev/assets/images/og/guide-cpu-en.png">
@@ -162,7 +162,7 @@
     <section class="hero">
         <span class="day-badge day-wednesday">Temperatures · Guide</span>
         <h1>What's a normal CPU temperature?</h1>
-        <p class="tagline">Wrong question. The right one: normal <em>for what the CPU is doing right now</em>.</p>
+        <p class="tagline">Roughly 30 to 45°C at idle and 65 to 85°C under load on a desktop. What matters is normal for the work it is doing right now.</p>
     </section>
 
     <main class="article">
@@ -281,7 +281,7 @@
         </p>
         <p>
             CPUs are designed to run hot under load. Modern Intel and AMD chips boost until they approach
-            their thermal limit (Tj&nbsp;Max, typically 95–105°C depending on the model) and only then throttle.
+            their thermal limit (Tj&nbsp;Max, typically 95 to 105°C depending on the model) and only then throttle.
             A short spike to 90°C during a render is the chip doing its job. Twelve hours at 90°C is a cooling problem.
         </p>
 
@@ -293,11 +293,11 @@
             thin ultrabooks even more.
         </p>
         <pre><code># workload          CPU load        typical range
-idle                &lt;15%            30–45°C
-light (browser)     15–40%          40–55°C
-medium (office+)    40–70%          55–70°C
-heavy (render)      ≥70%            65–85°C
-gaming              GPU≥60%         60–80°C</code></pre>
+idle                &lt;15%            30-45°C
+light (browser)     15-40%          40-55°C
+medium (office+)    40-70%          55-70°C
+heavy (render)      ≥70%            65-85°C
+gaming              GPU≥60%         60-80°C</code></pre>
         <p>
             Your own machine will have narrower ranges than these, a specific CPU with a specific cooler
             in a specific case is far more predictable than the global average. That's the whole idea behind
@@ -324,7 +324,7 @@ gaming              GPU≥60%         60–80°C</code></pre>
             machine usually do at <em>this</em> load? PC Workman automates exactly that, it classifies every
             reading into a workload bucket (idle / light / medium / heavy / gaming) and keeps a running
             lifetime baseline for each bucket. A bucket becomes usable after 20 real sensor samples and
-            calibrated after 200. The chart then tells you <em>"8% above usual (Gaming: 65–78°C)"</em>
+            calibrated after 200. The chart then tells you <em>"8% above usual (Gaming: 65-78°C)"</em>
             instead of leaving you to guess.
         </p>
         <p>
@@ -335,7 +335,7 @@ gaming              GPU≥60%         60–80°C</code></pre>
         <h2 id="lower">What actually lowers temperatures</h2>
         <ol>
             <li><strong>Dust removal</strong>: the highest impact per minute spent. Compressed air through the heatsink, outside the case.</li>
-            <li><strong>Thermal paste</strong>: if the machine is 4+ years old and has never been repasted, expect 5–15°C improvement.</li>
+            <li><strong>Thermal paste</strong>: if the machine is 4+ years old and has never been repasted, expect 5 to 15°C improvement.</li>
             <li><strong>Case airflow</strong>: one intake + one exhaust beats four fans fighting each other.</li>
             <li><strong>Background load</strong>: every percent of CPU is heat. Trimming autostart and runaway processes lowers idle temps for free.</li>
             <li><strong>Undervolting</strong>: effective but advanced; the only software-side change with hardware-level impact.</li>
