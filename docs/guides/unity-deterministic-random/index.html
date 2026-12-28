@@ -193,7 +193,7 @@
     <section class="hero">
         <span class="day-badge day-tech">Technology &middot; Unity</span>
         <h1>Same seed,<br>different game,<br>and the obvious fix makes it worse.</h1>
-        <p class="tagline">Saving the generator is the easy half. The half that breaks campaigns is that one shared stream moves whenever anything else rolls &mdash; and forking a child generator to escape it draws from the very stream you were protecting.</p>
+        <p class="tagline">Saving the generator is the easy half. The half that breaks campaigns is that one shared stream moves whenever anything else rolls, and forking a child generator to escape it draws from the very stream you were protecting.</p>
     </section>
     <main class="article">
         <div class="meta">
@@ -261,7 +261,7 @@
             So you <em>can</em> persist it. What you cannot do is own it. The same documentation is
             equally plain about why: it is a static class, <b>and so its state is globally shared</b>.
             Your simulation is one of many readers. A particle system, a plugin, an editor tool, a
-            piece of UI picking a flavour of idle animation &mdash; each one draws from the same
+            piece of UI picking a flavour of idle animation: each one draws from the same
             sequence, and every draw shifts everything that comes after.
         </p>
 
@@ -347,14 +347,14 @@
             Three points matter more than the algorithm. <b>The state is one <code>uint</code></b>, so
             persisting it is a single field rather than a serialisation exercise. <b>Zero is guarded in
             two places</b>, the constructor and the setter, because xorshift is absorbing at zero: feed
-            it a zero and it returns zeros forever. That is not my cleverness &mdash; Unity's own
+            it a zero and it returns zeros forever. That is not my cleverness: Unity's own
             mathematics package documents the same rule for its struct, that the seed must be non-zero.
             And <b>the algorithm is now yours</b>, so a Unity upgrade cannot renegotiate it.
         </p>
 
         <p>
             On top of that sit the conveniences the simulation actually calls: a <code>NextDouble</code>,
-            an integer range, a <code>NextChance(p)</code>, and a Box&ndash;Muller
+            an integer range, a <code>NextChance(p)</code>, and a Box-Muller
             <code>NextGaussian</code> so that a training run lands <em>near</em> its projection rather
             than exactly on it. All of them are just readings of the same state word, which is the
             point: one thing to save.
@@ -421,7 +421,7 @@ public static List&lt;RivalStaffMember&gt; RosterFor(CompetitorId lab, GameDate 
 
         <p>
             Note the <code>salt</code> argument. It is what lets two unrelated questions about the same
-            lab on the same day &mdash; does it ship today, does it poach someone &mdash; get independent
+            lab on the same day, does it ship today, does it poach someone, get independent
             answers without either of them knowing the other exists.
         </p>
 
@@ -466,9 +466,9 @@ public DeterministicRandom Fork() =&gt; new(NextUInt());</div>
         </p>
 
         <p>
-            It gets worse in the case you actually care about. If the fork is conditional &mdash; a
+            It gets worse in the case you actually care about. If the fork is conditional, a
             subsystem that only initialises once the player unlocks it, or on the day a feature first
-            runs &mdash; then whether you forked at all depends on how the campaign went, and now the
+            runs, then whether you forked at all depends on how the campaign went, and now the
             parent stream is different for two players who did different things. Which is precisely the
             class of bug the fork existed to prevent.
         </p>
@@ -505,7 +505,7 @@ public DeterministicRandom Random { get; } = new(SeedSalt);</div>
         </div>
 
         <p>
-            I have a habit of finding features like this &mdash; written, tested, reachable by no one. By
+            I have a habit of finding features like this: written, tested, reachable by no one. By
             my own count this is the sixteenth. The difference here is that the method is not unreachable
             because I forgot to wire it up. It is unreachable because wiring it up would have been wrong,
             and the comment three files away explains why. That is the kind of dead code worth keeping,
@@ -577,7 +577,7 @@ public void TheWholeCampaignStaysDeterministicUnderAScriptedPlayer()
             <p>
                 If you only write one, write the third. A two-run comparison over a long campaign needs no
                 knowledge of which system misbehaved and no maintenance when the numbers change, because it
-                never asserts a <em>value</em> &mdash; only that the game agreed with itself.
+                never asserts a <em>value</em>, only that the game agreed with itself.
             </p>
         </div>
 
@@ -611,7 +611,7 @@ public void TheWholeCampaignStaysDeterministicUnderAScriptedPlayer()
         <ul>
             <li><b>Own the generator.</b> Forty lines in your repository beats a dependency whose algorithm is an implementation detail.</li>
             <li><b>Ask whether a value is sequential or coordinate addressed</b> before giving it a stream. Most of what feels random in a simulation can be recomputed, and recomputed data cannot drift.</li>
-            <li><b>Never derive a child stream from a parent stream.</b> Derive it from identity &mdash; a constant, a coordinate, a salt &mdash; so it is independent of what the parent did.</li>
+            <li><b>Never derive a child stream from a parent stream.</b> Derive it from identity, a constant, a coordinate, a salt, so it is independent of what the parent did.</li>
             <li><b>Assert it in a test that replays a long run twice.</b> Determinism you do not test is determinism you used to have.</li>
         </ul>
 
@@ -630,7 +630,7 @@ public void TheWholeCampaignStaysDeterministicUnderAScriptedPlayer()
 
             <h3>Can you save and restore UnityEngine.Random?</h3>
             <p>
-                Yes &mdash; this is the part the internet usually gets wrong. Unity exposes a
+                Yes: this is the part the internet usually gets wrong. Unity exposes a
                 <code>state</code> property that can be read and written, and documents the generator as an
                 Xorshift 128 seeded once from the operating system at process start and then left under
                 script control. Persistence is not the limitation. Ownership is: the state you save belongs
@@ -649,7 +649,7 @@ public void TheWholeCampaignStaysDeterministicUnderAScriptedPlayer()
 
             <h3>Should every system get its own random generator?</h3>
             <p>
-                Every system that must stay stable while other systems change, yes &mdash; but there are two
+                Every system that must stay stable while other systems change, yes, but there are two
                 ways to give it one and they are not interchangeable. A sequential stream has its own saved
                 state word and suits anything that advances over time, like a queue of applicants. A
                 coordinate addressed generator is built on demand from a seed mixed with an identity, such
@@ -662,7 +662,7 @@ public void TheWholeCampaignStaysDeterministicUnderAScriptedPlayer()
             <p>
                 Not for isolation, which is usually the reason people reach for it. Drawing a child seed
                 from the parent advances the parent, so isolating a subsystem moves the very stream the
-                isolation was protecting &mdash; and if the fork is conditional, two players who played
+                isolation was protecting, and if the fork is conditional, two players who played
                 differently now have different streams. Seed the child from a constant or a coordinate
                 instead, and give it its own saved state word if it must survive a reload.
             </p>

@@ -192,7 +192,7 @@
             <span>Marcin Firmuga</span><span>&middot;</span><span>2026-10-05</span><span>&middot;</span><span>9 min czytania</span><span>&middot;</span><span>Technologia</span><span>&middot;</span><span><a href="/trust/index_pl.html#guides">Jak sprawdzamy poradniki</a></span>
         </div>
 
-        <p class="lead">Gram w ten gatunek od lat — Game Dev Tycoon, Startup Company, Big Ambitions, linia Devices i Laptop Tycoon — a potem spędziłem osiemnaście miesięcy, budując jedną. Rzeczy, której nie rozumiałem jako gracz, jest to, że ekonomia nie jest miejscem, w którym wstawiasz liczby. Jest miejscem, w którym wstawiasz reguły, których liczbom nie wolno złamać.</p>
+        <p class="lead">Gram w ten gatunek od lat, Game Dev Tycoon, Startup Company, Big Ambitions, linia Devices i Laptop Tycoon, a potem spędziłem osiemnaście miesięcy, budując jedną. Rzeczy, której nie rozumiałem jako gracz, jest to, że ekonomia nie jest miejscem, w którym wstawiasz liczby. Jest miejscem, w którym wstawiasz reguły, których liczbom nie wolno złamać.</p>
 
         <p>
             Poniżej są prawdziwe prawa z mojej symulacji. Każde jest testem o nazwie czytającej się jak
@@ -250,7 +250,7 @@
         </p>
 
         <p>
-            Układ: rynkowa cena rzeczy, którą sprzedaje mój gracz, spada w czasie — to prawo pierwsze
+            Układ: rynkowa cena rzeczy, którą sprzedaje mój gracz, spada w czasie, to prawo pierwsze
             i jest prawdziwe o prawdziwej branży, o której jest ta gra. Gracz wybiera model cenowy
             wcześnie, a abonament jest wyborem oczywistym, bo jest stabilny. Ustawia go, działa, zamyka
             ekran.
@@ -299,7 +299,7 @@ Assert.That(afterAYear, Is.EqualTo(2.0).Within(1e-9),
 
         <p>
             Przeciwwaga waży tyle samo. Rozliczanie za zużycie podąża za rynkiem w dół, więc nigdy nie
-            dryfuje — a test mówi, dlaczego to <em>jedyny</em> powód, żeby je wybrać:
+            dryfuje, a test mówi, dlaczego to <em>jedyny</em> powód, żeby je wybrać:
         </p>
 
         <div class="code">Assert.That(metered.RelativePrice(opening / 2.0), Is.EqualTo(1.0).Within(1e-9),
@@ -341,7 +341,7 @@ public void CuttingPriceBuysShareAndNothingElseDoes()
             a tablicą wyników: <code>ShareIsSplitAgainstRealRivalsAndNeverHandedOver</code>. Nie ma stanu,
             w którym rynek po prostu daje graczowi klientów. Nawet dominująca firma napotyka asercję, że
             rywale zatrzymują część rynku, bo <b>ekonomia, w której konkurenci przestają konkurować, to
-            ekonomia, która po cichu się skończyła</b> — a gracz poczuje to długo przed tym, zanim
+            ekonomia, która po cichu się skończyła</b>, a gracz poczuje to długo przed tym, zanim
             będzie umiał to nazwać.
         </p>
 
@@ -399,7 +399,7 @@ public void CuttingPriceBuysShareAndNothingElseDoes()
         <p>
             Zwróć uwagę na słowo <em>quietly</em> w nazwie testu. Produkt nie jest kasowany, nie wygasa,
             nie odpala się żadne powiadomienie. Klienci po prostu przestają go wybierać, bo rynek się
-            ruszył, a on nie. Gracz odkrywa to, patrząc — czyli zachowaniem, które w tym gatunku chcesz
+            ruszył, a on nie. Gracz odkrywa to, patrząc: czyli zachowaniem, które w tym gatunku chcesz
             nagradzać.
         </p>
 
@@ -425,7 +425,7 @@ public void CuttingPriceBuysShareAndNothingElseDoes()
 
         <p>
             Ten drugi jest subtelniejszy, niż wygląda. „Ktoś obsługuje rynek" w ogóle nie dotyczy gracza
-            — sprawdza, że symulowany świat pozostaje zaludniony. Ekonomia, w której rywale po cichu
+: sprawdza, że symulowany świat pozostaje zaludniony. Ekonomia, w której rywale po cichu
             wymierają, jest technicznie stabilna i kompletnie martwa, a wydać ją bardzo łatwo, bo nic nie
             zgłasza błędu.
         </p>
@@ -455,7 +455,7 @@ public void CuttingPriceBuysShareAndNothingElseDoes()
             Sprawdzianem jest to, czy gracz potrafi wytłumaczyć jednym zdaniem, co mu się stało.
             „Trzymałem opłatę abonamentową, podczas gdy rynek spadł o połowę, więc liczyłem dwa razy za
             dużo i klienci odeszli" jest zdaniem. Jeśli uczciwy model daje wynik, którego nikt nie umie
-            opowiedzieć, model ma rację, a gra jest zła — a to grę robisz.
+            opowiedzieć, model ma rację, a gra jest zła, a to grę robisz.
         </p>
 
         <div class="trap">
@@ -463,7 +463,7 @@ public void CuttingPriceBuysShareAndNothingElseDoes()
             <p>
                 Jeśli twoja ekonomia to sklep z kilkoma ulepszeniami albo pieniądze istnieją wyłącznie po
                 to, żeby dawkować zawartość, którą ułożyłeś ręcznie, to przerost formy. Te prawa zarabiają
-                na siebie wtedy, gdy ekonomia <em>jest</em> grą — gdy gracz spędza godziny na decyzjach
+                na siebie wtedy, gdy ekonomia <em>jest</em> grą, gdy gracz spędza godziny na decyzjach
                 liczbowych i oczekuje, że będą się sumować.
             </p>
             <p>
@@ -498,7 +498,7 @@ public void CuttingPriceBuysShareAndNothingElseDoes()
             <p>
                 Zwykle dlatego, że stanie w miejscu przestało cokolwiek kosztować. Jeśli decyzja z pierwszej
                 godziny nadal jest poprawna w piątej, ekran, na którym ją podjęto, jest ekranem, którego
-                nikt już nie otworzy — a gra menedżerska to w większości ekrany. Lekarstwem rzadko jest
+                nikt już nie otworzy, a gra menedżerska to w większości ekrany. Lekarstwem rzadko jest
                 więcej zawartości, tylko rozpad: rozsądny wybór ma stać się nierozsądny przez ruch świata,
                 a nie przez odpalenie licznika.
             </p>

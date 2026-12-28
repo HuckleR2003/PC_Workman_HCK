@@ -222,7 +222,7 @@
         <div class="callout">
             <b>Scope.</b> This is written from a management simulation, where state compounds over four
             to five in-game years. If your game is a short authored experience with hand-placed content,
-            read the last section first &mdash; the honest answer there is different.
+            read the last section first: the honest answer there is different.
         </div>
 
         <h2 id="rule">One object may change the state. That is the rule.</h2>
@@ -230,7 +230,7 @@
         <p>
             The thing that makes a game testable is not a framework, a mocking library or dependency
             injection. It is that <b>there is exactly one place where the world can change</b>, and
-            everything &mdash; every button, every tick, every system &mdash; goes through it.
+            everything, every button, every tick, every system, goes through it.
         </p>
 
         <p>
@@ -255,7 +255,7 @@
         <p>
             The second paragraph is doing quieter work. A fixed, documented order of operations means a
             test can assert on the state after any given day and get the same answer every time, for the
-            same reason the campaign is replayable at all &mdash; the subject of
+            same reason the campaign is replayable at all: the subject of
             <a href="../unity-deterministic-random/">the article on deterministic randomness</a>.
             Ordering and determinism are the same problem wearing different hats.
         </p>
@@ -287,7 +287,7 @@
             <p>
                 <b><code>Time.deltaTime</code></b> turns frame rate into a simulation input, so the same
                 campaign on a faster machine is a different campaign. A simulation should advance in
-                units it owns &mdash; a day, a tick, a turn &mdash; and let the presentation layer decide
+                units it owns, a day, a tick, a turn, and let the presentation layer decide
                 how fast to call it.
             </p>
             <p>
@@ -343,7 +343,7 @@
 
         <p>
             The references list is the quiet benefit. Because the test assembly declares exactly what it
-            can see, an architectural mistake &mdash; a simulation file reaching into UI, say &mdash;
+            can see, an architectural mistake, a simulation file reaching into UI, say, 
             stops being a code review question and becomes a compile error.
         </p>
 
@@ -357,7 +357,7 @@
         <p>
             Play Mode tests should cover anything whose <em>subject</em> is the engine: scene loading,
             prefab wiring, UI that only exists once a document has been rendered, coroutines, physics.
-            But the category people skip is the important one &mdash; <b>the tests that prove the headless
+            But the category people skip is the important one: <b>the tests that prove the headless
             core is actually connected to what the player sees</b>.
         </p>
 
@@ -438,15 +438,15 @@
         <div class="trap">
             <h4>The honest case against all of this</h4>
             <p>
-                If your game is short, authored and hand-placed &mdash; a narrative game, a puzzle game
-                with designed levels, a platformer where the content <em>is</em> the scenes &mdash; most
+                If your game is short, authored and hand-placed, a narrative game, a puzzle game
+                with designed levels, a platformer where the content <em>is</em> the scenes, most
                 of this buys you much less. There is no four-year campaign to simulate and no compounding
                 economy to protect. The same hours spent on levels will produce a better game.
             </p>
             <p>
                 The test that decides it: <b>can a human play your whole game often enough to notice a
                 regression?</b> If yes, play it. If a full playthrough takes four in-game years and nobody
-                will ever do that by hand after every change, the suite is not a quality ritual &mdash; it
+                will ever do that by hand after every change, the suite is not a quality ritual: it
                 is the only instrument you have for observing what you built.
             </p>
         </div>
@@ -470,7 +470,7 @@
                 uses the plain NUnit <code>[Test]</code> attribute and runs substantially faster. In my
                 shipped simulation the split is 1,541 Edit Mode against 83 Play Mode, so about ninety
                 five per cent of the suite never starts the game. The limiting factor is not the
-                framework &mdash; it is whether your logic can run without a scene at all.
+                framework: it is whether your logic can run without a scene at all.
             </p>
 
             <h3>What makes game logic testable in the first place?</h3>
@@ -487,7 +487,7 @@
             <p>
                 Anything whose subject genuinely is the engine: scene loading, prefab wiring, UI that
                 only exists once a document is rendered, coroutines, physics. Plus the category people
-                skip &mdash; the integration checks proving the headless core is actually connected to
+                skip: the integration checks proving the headless core is actually connected to
                 what the player sees. That omission is why a game can have thousands of green tests and a
                 screen that opens empty.
             </p>

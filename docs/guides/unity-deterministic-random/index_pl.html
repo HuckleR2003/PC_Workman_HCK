@@ -200,7 +200,7 @@
     <section class="hero">
         <span class="day-badge day-tech">Technologia &middot; Unity</span>
         <h1>Ten sam seed,<br>inna gra,<br>a oczywista poprawka pogarsza sprawę.</h1>
-        <p class="tagline">Zapisanie generatora to łatwiejsza połowa. Kampanie psuje to, że jeden wspólny strumień przesuwa się, gdy cokolwiek innego losuje &mdash; a odgałęzienie własnego generatora, żeby z niego uciec, czerpie dokładnie z tego strumienia, który chroniłeś.</p>
+        <p class="tagline">Zapisanie generatora to łatwiejsza połowa. Kampanie psuje to, że jeden wspólny strumień przesuwa się, gdy cokolwiek innego losuje, a odgałęzienie własnego generatora, żeby z niego uciec, czerpie dokładnie z tego strumienia, który chroniłeś.</p>
     </section>
     <main class="article">
         <div class="meta">
@@ -268,7 +268,7 @@
             Da się go więc utrwalić. Czego się nie da, to go posiadać. Ta sama dokumentacja mówi równie
             wprost dlaczego: to klasa statyczna, <b>więc jej stan jest globalnie współdzielony</b>. Twoja
             symulacja jest jednym z wielu czytelników. System cząsteczek, wtyczka, narzędzie edytora,
-            kawałek interfejsu losujący wariant animacji bezczynności &mdash; każde z nich czerpie z tej
+            kawałek interfejsu losujący wariant animacji bezczynności: każde z nich czerpie z tej
             samej sekwencji, a każde pobranie przesuwa wszystko, co następuje po nim.
         </p>
 
@@ -354,14 +354,14 @@
             utrwalenie go jest pojedynczym polem, a nie ćwiczeniem z serializacji. <b>Zero jest
             zabezpieczone w dwóch miejscach</b>, w konstruktorze i w setterze, bo xorshift jest w zerze
             pochłaniający: podaj mu zero, a będzie zwracał zera w nieskończoność. To nie mój spryt
-            &mdash; własny pakiet matematyczny Unity dokumentuje tę samą regułę dla swojej struktury, że
+: własny pakiet matematyczny Unity dokumentuje tę samą regułę dla swojej struktury, że
             ziarno musi być niezerowe. I <b>algorytm jest teraz twój</b>, więc aktualizacja Unity nie
             renegocjuje go za ciebie.
         </p>
 
         <p>
             Na tym siedzą wygody, z których symulacja faktycznie korzysta: <code>NextDouble</code>, zakres
-            całkowity, <code>NextChance(p)</code> oraz <code>NextGaussian</code> metodą Boxa&ndash;Mullera,
+            całkowity, <code>NextChance(p)</code> oraz <code>NextGaussian</code> metodą Boxa-Mullera,
             żeby przebieg treningu lądował <em>blisko</em> swojej prognozy, a nie dokładnie na niej.
             Wszystkie są tylko odczytami tego samego słowa stanu, i o to chodzi: jedna rzecz do zapisania.
         </p>
@@ -426,7 +426,7 @@ public static List&lt;RivalStaffMember&gt; RosterFor(CompetitorId lab, GameDate 
 
         <p>
             Zwróć uwagę na argument <code>salt</code>. To on pozwala dwóm niezwiązanym pytaniom o to samo
-            laboratorium tego samego dnia &mdash; czy dziś coś wyda, czy podkupi komuś człowieka &mdash;
+            laboratorium tego samego dnia, czy dziś coś wyda, czy podkupi komuś człowieka, 
             dostać niezależne odpowiedzi, bez tego żeby którekolwiek wiedziało o istnieniu drugiego.
         </p>
 
@@ -473,8 +473,8 @@ public DeterministicRandom Fork() =&gt; new(NextUInt());</div>
 
         <p>
             W przypadku, na którym naprawdę ci zależy, jest gorzej. Jeśli odgałęzienie jest warunkowe
-            &mdash; podsystem budzi się dopiero, gdy gracz coś odblokuje, albo w dniu pierwszego
-            uruchomienia funkcji &mdash; to <em>czy</em> w ogóle się odgałęziłeś zależy od przebiegu
+, podsystem budzi się dopiero, gdy gracz coś odblokuje, albo w dniu pierwszego
+            uruchomienia funkcji, to <em>czy</em> w ogóle się odgałęziłeś zależy od przebiegu
             kampanii, a strumień rodzica jest już inny u dwóch graczy, którzy zrobili co innego. Czyli
             dokładnie ta klasa błędu, przed którą odgałęzienie miało chronić.
         </p>
@@ -505,7 +505,7 @@ public DeterministicRandom Random { get; } = new(SeedSalt);</div>
                 niezależny od tego, co rodzic wylosował albo czego nie wylosował.
             </p>
             <p>
-                To ta sama funkcja mieszająca co wyżej, z solą dla każdego systemu &mdash; i dlatego
+                To ta sama funkcja mieszająca co wyżej, z solą dla każdego systemu, i dlatego
                 odgałęzianie zniknęło, zamiast zostać naprawione: kiedy już to napiszesz, nie zostaje dla
                 niego nic do roboty.
             </p>
@@ -516,7 +516,7 @@ public DeterministicRandom Random { get; } = new(SeedSalt);</div>
             nikogo. Według mojego własnego licznika to szesnasta. Różnica polega na tym, że ta metoda nie
             jest nieosiągalna przez zapomnienie. Jest nieosiągalna, bo podłączenie jej byłoby błędem,
             a komentarz trzy pliki dalej wyjaśnia dlaczego. To jest ten rodzaj martwego kodu, który warto
-            zostawić &mdash; pod warunkiem że powód leży zapisany obok.
+            zostawić: pod warunkiem że powód leży zapisany obok.
         </p>
         <h2 id="tests">Cztery testy, które czynią to prawdziwym</h2>
 
@@ -584,7 +584,7 @@ public void TheWholeCampaignStaysDeterministicUnderAScriptedPlayer()
             <p>
                 Jeśli masz napisać tylko jeden, napisz trzeci. Porównanie dwóch przebiegów długiej kampanii
                 nie wymaga wiedzy o tym, który system zawinił, ani utrzymania, gdy liczby się zmienią, bo
-                nigdy nie sprawdza <em>wartości</em> &mdash; tylko to, że gra zgodziła się sama ze sobą.
+                nigdy nie sprawdza <em>wartości</em>, tylko to, że gra zgodziła się sama ze sobą.
             </p>
         </div>
 
@@ -618,7 +618,7 @@ public void TheWholeCampaignStaysDeterministicUnderAScriptedPlayer()
         <ul>
             <li><b>Miej własny generator.</b> Czterdzieści linijek w twoim repozytorium bije zależność, której algorytm jest szczegółem implementacji.</li>
             <li><b>Zapytaj, czy wartość jest sekwencyjna, czy adresowana współrzędną</b>, zanim dasz jej strumień. Większość tego, co w symulacji wygląda na losowe, da się przeliczyć, a przeliczane dane nie mogą się rozjechać.</li>
-            <li><b>Nigdy nie wyprowadzaj strumienia potomnego ze strumienia rodzica.</b> Wyprowadź go z tożsamości &mdash; stałej, współrzędnej, soli &mdash; żeby był niezależny od tego, co rodzic zrobił.</li>
+            <li><b>Nigdy nie wyprowadzaj strumienia potomnego ze strumienia rodzica.</b> Wyprowadź go z tożsamości, stałej, współrzędnej, soli, żeby był niezależny od tego, co rodzic zrobił.</li>
             <li><b>Zasercjonuj to testem, który odtwarza długi przebieg dwa razy.</b> Determinizm, którego nie testujesz, to determinizm, który miałeś kiedyś.</li>
         </ul>
 
@@ -638,7 +638,7 @@ public void TheWholeCampaignStaysDeterministicUnderAScriptedPlayer()
 
             <h3>Czy da się zapisać i odtworzyć UnityEngine.Random?</h3>
             <p>
-                Tak &mdash; i to jest ta część, którą internet zwykle podaje źle. Unity udostępnia
+                Tak, i to jest ta część, którą internet zwykle podaje źle. Unity udostępnia
                 właściwość <code>state</code>, którą można odczytać i zapisać, i dokumentuje generator jako
                 Xorshift 128 zasiewany raz z systemu operacyjnego przy starcie procesu, a potem zostawiony
                 pod kontrolą skryptów. Trwałość nie jest ograniczeniem. Ograniczeniem jest własność: stan,
@@ -657,7 +657,7 @@ public void TheWholeCampaignStaysDeterministicUnderAScriptedPlayer()
 
             <h3>Czy każdy system powinien mieć własny generator?</h3>
             <p>
-                Każdy, który ma pozostać stabilny, gdy inne systemy się zmieniają, tak &mdash; ale są dwa
+                Każdy, który ma pozostać stabilny, gdy inne systemy się zmieniają, tak, ale są dwa
                 sposoby, żeby mu go dać, i nie są wymienne. Strumień sekwencyjny ma własne zapisywane słowo
                 stanu i pasuje do wszystkiego, co postępuje w czasie, jak kolejka kandydatów. Generator
                 adresowany współrzędną powstaje na żądanie z ziarna zmieszanego z tożsamością, na przykład
@@ -670,7 +670,7 @@ public void TheWholeCampaignStaysDeterministicUnderAScriptedPlayer()
             <p>
                 Nie dla izolacji, a zwykle właśnie po to się po nie sięga. Pobranie ziarna dla potomka
                 z rodzica przesuwa rodzica, więc izolowanie podsystemu rusza dokładnie ten strumień, który
-                izolacja miała chronić &mdash; a jeśli odgałęzienie jest warunkowe, dwóch graczy, którzy
+                izolacja miała chronić, a jeśli odgałęzienie jest warunkowe, dwóch graczy, którzy
                 zagrali inaczej, ma teraz inne strumienie. Zasiej potomka stałą albo współrzędną, a jeśli
                 ma przetrwać wczytanie, daj mu własne zapisywane słowo stanu.
             </p>

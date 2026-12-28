@@ -198,7 +198,7 @@
             <span>By Marcin Firmuga</span><span>&middot;</span><span>2026-10-05</span><span>&middot;</span><span>11 min read</span><span>&middot;</span><span>Technology</span><span>&middot;</span><span><a href="/trust/#guides">How we check guides</a></span>
         </div>
 
-        <p class="lead">I have played this genre for years &mdash; Game Dev Tycoon, Startup Company, Big Ambitions, the Devices and Laptop Tycoon line &mdash; and then spent eighteen months building one. The thing I did not understand as a player is that the economy is not where you put the numbers. It is where you put the rules the numbers are not allowed to break.</p>
+        <p class="lead">I have played this genre for years, Game Dev Tycoon, Startup Company, Big Ambitions, the Devices and Laptop Tycoon line, and then spent eighteen months building one. The thing I did not understand as a player is that the economy is not where you put the numbers. It is where you put the rules the numbers are not allowed to break.</p>
 
         <p>
             What follows are the actual laws from my simulation. Each one is a test with a name that
@@ -254,7 +254,7 @@
         </p>
 
         <p>
-            The setup: the market price of the thing my player sells falls over time &mdash; that is law
+            The setup: the market price of the thing my player sells falls over time, that is law
             one, and it is true of the real industry the game is about. The player chooses a pricing
             model early, and a subscription is the obvious choice because it is stable. They set it, it
             works, they close the screen.
@@ -304,7 +304,7 @@ Assert.That(afterAYear, Is.EqualTo(2.0).Within(1e-9),
 
         <p>
             The counterpart matters just as much. Metered pricing tracks the market down, so it never
-            drifts &mdash; and the test says why that is the <em>only</em> reason to choose it:
+            drifts, and the test says why that is the <em>only</em> reason to choose it:
         </p>
 
         <div class="code">Assert.That(metered.RelativePrice(opening / 2.0), Is.EqualTo(1.0).Within(1e-9),
@@ -404,7 +404,7 @@ public void CuttingPriceBuysShareAndNothingElseDoes()
         <p>
             Note the word <em>quietly</em> in the test name. The product is not deleted, it does not
             expire, no notification fires. Customers simply stop choosing it, because the market moved
-            and it did not. The player discovers it by looking &mdash; which is the behaviour you want to
+            and it did not. The player discovers it by looking, which is the behaviour you want to
             reward in this genre.
         </p>
 
@@ -434,7 +434,7 @@ public void CuttingPriceBuysShareAndNothingElseDoes()
 
         <p>
             That second one is subtler than it looks. &ldquo;Somebody is serving the market&rdquo; is not
-            about the player at all &mdash; it asserts the simulated world remains populated. An economy
+            about the player at all: it asserts the simulated world remains populated. An economy
             where the rivals all quietly die is technically stable and completely dead, and it is a very
             easy failure to ship, because nothing errors.
         </p>
@@ -471,7 +471,7 @@ public void CuttingPriceBuysShareAndNothingElseDoes()
             <p>
                 If your economy is a shop with a handful of upgrades, or the money exists only to pace
                 content you have authored by hand, this is overkill. These laws earn their keep when the
-                economy <em>is</em> the game &mdash; when the player spends hours making numerical
+                economy <em>is</em> the game, when the player spends hours making numerical
                 decisions and expects them to add up.
             </p>
             <p>
@@ -506,7 +506,7 @@ public void CuttingPriceBuysShareAndNothingElseDoes()
             <p>
                 Usually because standing still stopped costing anything. If a decision made in hour one is
                 still correct in hour five, the screen where it was made is a screen nobody opens again
-                &mdash; and a management game is mostly screens. The fix is rarely more content; it is
+, and a management game is mostly screens. The fix is rarely more content; it is
                 decay, so a reasonable choice becomes unreasonable through the world moving rather than
                 through a timer firing.
             </p>

@@ -113,7 +113,7 @@
             <ol>
                 <li>Note the time of a freeze, and what you were doing (game, desktop, waking from sleep).</li>
                 <li>Open Event Viewer at that minute: disk <b>153</b>, storage <b>129</b>, Display <b>4101</b>.</li>
-                <li>If sound crackles or the mouse stutters, run LatencyMon for 10&ndash;15 minutes; it names the driver.</li>
+                <li>If sound crackles or the mouse stutters, run LatencyMon for 10 to 15 minutes; it names the driver.</li>
                 <li>Watch disk response time and hard faults in Resource Monitor while it happens.</li>
                 <li>Then fix the one cause the evidence points at.</li>
             </ol>
@@ -160,7 +160,7 @@
 
         <h2 id="dpc">DPC latency: when a driver holds the CPU</h2>
         <p>Drivers do part of their work in <b>Deferred Procedure Calls</b> (DPCs), which run ahead of normal programs. That is fine when each one is short. When one driver's DPC runs for milliseconds at a time, audio buffers run dry (crackling), the mouse cursor skips, and the whole PC feels like it stutters, even with low CPU use in Task Manager.</p>
-        <p><b>LatencyMon</b> from Resplendence measures exactly this: it shows the longest DPC and interrupt times and the driver file responsible. Run it, use the PC normally for 10&ndash;15 minutes until a freeze happens, then open the <b>Drivers</b> tab sorted by highest execution time. Common names:</p>
+        <p><b>LatencyMon</b> from Resplendence measures exactly this: it shows the longest DPC and interrupt times and the driver file responsible. Run it, use the PC normally for 10 to 15 minutes until a freeze happens, then open the <b>Drivers</b> tab sorted by highest execution time. Common names:</p>
         <ul>
             <li><code>ndis.sys</code>, <code>tcpip.sys</code> or a Wi-Fi driver: the <b>network</b> adapter driver.</li>
             <li><code>nvlddmkm.sys</code>, <code>amdkmdag.sys</code>, <code>dxgkrnl.sys</code>: <b>graphics</b>.</li>

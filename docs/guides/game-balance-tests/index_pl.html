@@ -197,7 +197,7 @@
     <section class="hero">
         <span class="day-badge day-tech">Technologia &middot; Projektowanie gier</span>
         <h1>Bot gra w to<br>czterysta razy,<br>żebyś ty nie musiał.</h1>
-        <p class="tagline">Zielony zestaw testów dowodzi, że twoje reguły są spójne. Nie mówi nic o tym, czy grę da się wygrać, czy stanie w miejscu przegrywa i czy którakolwiek z twoich decyzji ma znaczenie. To wymaga innego rodzaju testu &mdash; i niewygodnego pytania za każdym razem, gdy taki test oblewa.</p>
+        <p class="tagline">Zielony zestaw testów dowodzi, że twoje reguły są spójne. Nie mówi nic o tym, czy grę da się wygrać, czy stanie w miejscu przegrywa i czy którakolwiek z twoich decyzji ma znaczenie. To wymaga innego rodzaju testu, i niewygodnego pytania za każdym razem, gdy taki test oblewa.</p>
     </section>
 
     <main class="article">
@@ -211,7 +211,7 @@
 
         <div class="callout">
             <b>Czego to wymaga od twojego projektu.</b> Rdzenia symulacji, który uruchomi się bez sceny,
-            renderera i pętli klatek &mdash; czegoś, co da się krokować w zwykłym teście C#. Jeśli
+            renderera i pętli klatek: czegoś, co da się krokować w zwykłym teście C#. Jeśli
             logika twojej gry działa wyłącznie w <code>MonoBehaviour.Update</code>, ten artykuł jest
             najpierw argumentem za jej wydzieleniem, a dopiero potem za testowaniem.
         </div>
@@ -238,7 +238,7 @@
 
         <p>
             Więc ten plik w nią gra. Nie próbkowane przybliżenie rozgrywki, nie model statystyczny
-            rozgrywki &mdash; prawdziwa kampania, wewnątrz testu, jeden symulowany dzień po drugim,
+            rozgrywki: prawdziwa kampania, wewnątrz testu, jeden symulowany dzień po drugim,
             ze skryptowanym graczem podejmującym decyzje, które podejmowałby człowiek.
         </p>
         <h2 id="floor">Bot jest podłogą, nie sufitem</h2>
@@ -342,7 +342,7 @@ Assert.That(simulation.State.HasResearch(ResearchNodeId.ArtificialSuperintellige
             <p>
                 &bdquo;Cztery lata nie mogą wystarczyć na skończenie drzewa technologii&rdquo; nie jest
                 stwierdzeniem technicznym. To decyzja o tym, czym jest gra, zapisana w miejscu, w którym
-                będzie egzekwowana &mdash; a to więcej, niż osiąga większość dokumentów projektowych.
+                będzie egzekwowana, a to więcej, niż osiąga większość dokumentów projektowych.
             </p>
             <p>
                 To okazuje się cichą korzyścią z całego podejścia. Testy balansu stały się jedynym
@@ -411,7 +411,7 @@ public void ShippingOnceAndDoingNothingElseIsPunished()
         <p>
             Gdy test balansu zapala się na czerwono, masz dwa ruchy. Możesz zmienić grę albo zrobić
             bota mądrzejszym. <b>Oba dają zielony zestaw i oba wyglądają w diffie mniej więcej tak
-            samo</b>, a uczciwy jest tylko jeden &mdash; z tym że nie zawsze ten sam, i to czyni rzecz
+            samo</b>, a uczciwy jest tylko jeden: z tym że nie zawsze ten sam, i to czyni rzecz
             naprawdę trudną, a nie tylko kuszącą.
         </p>
 
@@ -437,7 +437,7 @@ public void ShippingOnceAndDoingNothingElseIsPunished()
             <b>czy gracz patrzący pierwszy raz na ten ekran zrobiłby to?</b> Jeśli tak, douczanie bota
             jest modelowaniem rzeczywistości i test robi się uczciwszy, a nie mniej uczciwy. Jeśli
             kontrolka istnieje tylko w teście, jeśli bot dostaje informacje niedostępne graczowi albo
-            jeśli liczby są podkręcane, aż przejdzie &mdash; już nie testujesz gry, tylko z nią
+            jeśli liczby są podkręcane, aż przejdzie: już nie testujesz gry, tylko z nią
             negocjujesz.
         </p>
 
@@ -495,7 +495,7 @@ public void ShippingOnceAndDoingNothingElseIsPunished()
 
         <p>
             Jedno ograniczenie łapie każdego raz, mnie też, i pojawia się dopiero, gdy połączysz testy
-            balansu z testami zapisu &mdash; a powinieneś, bo zapis, który po cichu zmienia kampanię,
+            balansu z testami zapisu, a powinieneś, bo zapis, który po cichu zmienia kampanię,
             jest błędem balansu, który podróżuje.
         </p>
 
@@ -503,7 +503,7 @@ public void ShippingOnceAndDoingNothingElseIsPunished()
             Test brzmi: zagraj cztery lata, zapisz, wczytaj, zagraj piąty rok i sprawdź, czy wczytany
             przebieg zgadza się z tym, który nigdy nie zapisywał. W chwili, gdy to napiszesz, bot
             dostaje regułę, której wcześniej nie miał. Cokolwiek bot pamięta we własnym polu, jest
-            stanem, którego nie ma w pliku zapisu, więc wczytany przebieg się rozjedzie &mdash; a test
+            stanem, którego nie ma w pliku zapisu, więc wczytany przebieg się rozjedzie, a test
             obwini symulację za różnicę, którą stworzył sam plik testowy.
         </p>
 
@@ -516,7 +516,7 @@ public void ShippingOnceAndDoingNothingElseIsPunished()
             Reguła brzmi więc: <b>każda decyzja bota ma wynikać ze stanu symulacji, nigdy z czegoś, co
             bot nosi ze sobą.</b> To ta sama dyscyplina, która w ogóle czyni kampanię powtarzalną, czyli
             temat <a href="../unity-deterministic-random/index_pl.html">siostrzanego artykułu
-            o deterministycznym losowaniu</a> &mdash; i warto zauważyć, że to ograniczenie przychodzi
+            o deterministycznym losowaniu</a>, i warto zauważyć, że to ograniczenie przychodzi
             ze strony, z której nikt nie ostrzega.
         </p>
 
@@ -538,7 +538,7 @@ public void ShippingOnceAndDoingNothingElseIsPunished()
                 </tr>
                 <tr>
                     <td>Utrzymanie</td>
-                    <td>Realne. Według mojego własnego licznika w kodzie ten plik musiał być uczony korzystania z kontrolki, którą wyhodowała gra, <b>trzy osobne razy</b> &mdash; sufit parametrów, linia produktowa i biurko obsługi. Każdy nowy system widoczny dla gracza to możliwe nowe zachowanie bota.</td>
+                    <td>Realne. Według mojego własnego licznika w kodzie ten plik musiał być uczony korzystania z kontrolki, którą wyhodowała gra, <b>trzy osobne razy</b>: sufit parametrów, linia produktowa i biurko obsługi. Każdy nowy system widoczny dla gracza to możliwe nowe zachowanie bota.</td>
                 </tr>
                 <tr>
                     <td>Osąd</td>
@@ -576,7 +576,7 @@ public void ShippingOnceAndDoingNothingElseIsPunished()
             <h3>Czy da się testować balans gry testami jednostkowymi?</h3>
             <p>
                 Zwykłymi nie. Test jednostkowy pyta, czy reguła zachowuje się poprawnie, a balans nie
-                jest właściwością żadnej pojedynczej reguły &mdash; jest właściwością wszystkich naraz,
+                jest właściwością żadnej pojedynczej reguły: jest właściwością wszystkich naraz,
                 działających przez długi czas. Działa skryptowany gracz z celowo przeciętną strategią,
                 który rozgrywa pełną kampanię wewnątrz testu, po czym sprawdzasz stan, do którego
                 doszedł. Symulacja może być idealnie spójna na poziomie każdej reguły i zupełnie
@@ -595,7 +595,7 @@ public void ShippingOnceAndDoingNothingElseIsPunished()
             <h3>Co powinien sprawdzać test balansu?</h3>
             <p>
                 Przedział, obustronny. Jedna strona mówi, że grę da się przeżyć; druga, że nie jest
-                trywialna &mdash; gracz nie powinien być wygodnie przed stawką, nie powinien mieć trzech
+                trywialna: gracz nie powinien być wygodnie przed stawką, nie powinien mieć trzech
                 czwartych rynku, nie powinien skończyć drzewa technologii. Test z samą dolną granicą po
                 cichu zielenieje, gdy gra dryfuje w stronę łatwiejszej, i to najczęstszy sposób, w jaki
                 balans gnije niezauważony.
@@ -620,8 +620,8 @@ public void ShippingOnceAndDoingNothingElseIsPunished()
 
             <h3>Czy to zastępuje playtesty z ludźmi?</h3>
             <p>
-                Nie i nie ma takiego zamiaru. Pokrywa dokładnie jedno pytanie &mdash; czy liczby składają
-                się na grę, którą da się wygrać i da się przegrać &mdash; i pokrywa je przy każdej
+                Nie i nie ma takiego zamiaru. Pokrywa dokładnie jedno pytanie, czy liczby składają
+                się na grę, którą da się wygrać i da się przegrać, i pokrywa je przy każdej
                 zmianie, czego nie zrobi żaden człowiek. Wszystko o tym, czy gra jest <em>ciekawa</em>,
                 czy ekrany mają sens i czy decyzja czuje się jak decyzja, wymaga ludzi. Kupujesz to, że
                 ludzie przestają zużywać swoją sesję na odkrywanie, że trzeci rok jest niemożliwy.

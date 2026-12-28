@@ -204,7 +204,7 @@
 
         <div class="callout">
             <b>What this needs from your project.</b> A simulation core that can run without a scene,
-            a renderer or a frame loop &mdash; something you can step forward in a plain C# test. If
+            a renderer or a frame loop: something you can step forward in a plain C# test. If
             your game logic only runs inside <code>MonoBehaviour.Update</code>, this article is an
             argument for separating it before it is an argument for testing it.
         </div>
@@ -231,7 +231,7 @@
 
         <p>
             So the fixture plays it. Not a sampled approximation of play, not a statistical model of
-            play &mdash; an actual campaign, inside the test, one simulated day at a time, with a
+            play: an actual campaign, inside the test, one simulated day at a time, with a
             scripted player making the decisions a person would be making.
         </p>
         <h2 id="floor">The bot is the floor, not the ceiling</h2>
@@ -405,7 +405,7 @@ public void ShippingOnceAndDoingNothingElseIsPunished()
         <p>
             When a balance test goes red you have two moves. You can change the game, or you can make
             the bot smarter. <b>Both produce a green suite and both look about the same in the
-            diff</b>, and only one of them is honest &mdash; except that it is not always the same
+            diff</b>, and only one of them is honest: except that it is not always the same
             one, which is what makes this genuinely hard rather than merely tempting.
         </p>
 
@@ -431,7 +431,7 @@ public void ShippingOnceAndDoingNothingElseIsPunished()
             <b>would a first-time player, looking at that screen, do this?</b> If yes, teaching the bot
             is modelling reality and the test gets more honest, not less. If the control only exists in
             the fixture, or the bot is being handed information no player can get, or the numbers are
-            being nudged until it passes &mdash; you are not testing the game any more, you are
+            being nudged until it passes: you are not testing the game any more, you are
             negotiating with it.
         </p>
 
@@ -445,7 +445,7 @@ public void ShippingOnceAndDoingNothingElseIsPunished()
             </p>
             <p>
                 <b>&ldquo;Which this operator did, for five years, without noticing.&rdquo;</b> Once the
-                bug was fixed, a new legitimate failure became reachable &mdash; a company can now
+                bug was fixed, a new legitimate failure became reachable: a company can now
                 starve its own customers. Fixing a simulation bug does not reduce the test surface. It
                 usually widens it.
             </p>
@@ -489,7 +489,7 @@ public void ShippingOnceAndDoingNothingElseIsPunished()
 
         <p>
             One constraint catches everybody once, including me, and it only appears when you combine
-            balance tests with save tests &mdash; which you should, because a save that quietly changes
+            balance tests with save tests, which you should, because a save that quietly changes
             the campaign is a balance bug that travels.
         </p>
 
@@ -497,7 +497,7 @@ public void ShippingOnceAndDoingNothingElseIsPunished()
             The test is: play four years, save, load, play a fifth year, and assert the loaded run
             matches the one that never saved. The moment you write it, the bot acquires a rule it did
             not have before. Anything the bot remembers in a field of its own is state that the save
-            file does not contain, so the reloaded run will diverge &mdash; and the test will blame the
+            file does not contain, so the reloaded run will diverge, and the test will blame the
             simulation for a difference the fixture created.
         </p>
 
@@ -511,7 +511,7 @@ public void ShippingOnceAndDoingNothingElseIsPunished()
             never from something the bot has been carrying.</b> It is the same discipline that makes a
             campaign replayable in the first place, which is the subject of
             <a href="../unity-deterministic-random/">the companion article on deterministic
-            randomness</a> &mdash; and it is worth noticing that the constraint arrives from a direction
+            randomness</a>, and it is worth noticing that the constraint arrives from a direction
             nobody warns you about.
         </p>
 
@@ -533,7 +533,7 @@ public void ShippingOnceAndDoingNothingElseIsPunished()
                 </tr>
                 <tr>
                     <td>Maintenance</td>
-                    <td>Real. By my own count in the code, the fixture has had to be taught to use a control the game grew <b>three separate times</b> &mdash; the parameter ceiling, the product line, and the support desk. Every new player-facing system is a possible new bot behaviour.</td>
+                    <td>Real. By my own count in the code, the fixture has had to be taught to use a control the game grew <b>three separate times</b>: the parameter ceiling, the product line, and the support desk. Every new player-facing system is a possible new bot behaviour.</td>
                 </tr>
                 <tr>
                     <td>Judgement</td>
@@ -572,7 +572,7 @@ public void ShippingOnceAndDoingNothingElseIsPunished()
             <h3>Can you unit test game balance?</h3>
             <p>
                 Not with ordinary unit tests. A unit test asks whether a rule behaves correctly, and
-                balance is not a property of any one rule &mdash; it is a property of all of them
+                balance is not a property of any one rule: it is a property of all of them
                 running together for a long time. What works is a scripted player with a deliberately
                 ordinary strategy that plays a full campaign inside the test, after which you assert on
                 the state it reached. A simulation can be perfectly consistent at the level of every
@@ -591,7 +591,7 @@ public void ShippingOnceAndDoingNothingElseIsPunished()
             <h3>What should a balance test assert?</h3>
             <p>
                 A band, with both sides. One side says the game is survivable; the other says it is not
-                trivial &mdash; the player should not be comfortably ahead of the field, should not own
+                trivial: the player should not be comfortably ahead of the field, should not own
                 three quarters of the market, should not have finished the technology tree. A test with
                 only a lower bound goes quietly green as the game drifts easier, which is the most
                 common way balance rots without anyone noticing.
@@ -617,8 +617,8 @@ public void ShippingOnceAndDoingNothingElseIsPunished()
 
             <h3>Does this replace human playtesting?</h3>
             <p>
-                No, and it is not trying to. It covers exactly one question &mdash; whether the numbers
-                add up to a game that can be won and can be lost &mdash; and it covers it on every
+                No, and it is not trying to. It covers exactly one question, whether the numbers
+                add up to a game that can be won and can be lost, and it covers it on every
                 single change, which no human playtester can. Everything about whether the game is
                 <em>interesting</em>, whether the screens make sense, whether a decision feels like a
                 decision, needs people. What this buys is that people stop spending their session

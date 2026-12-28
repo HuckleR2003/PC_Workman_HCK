@@ -113,7 +113,7 @@
             <ol>
                 <li>Zapisz godzinę zawieszenia i co wtedy robiłeś (gra, pulpit, wybudzenie z uśpienia).</li>
                 <li>Otwórz Podgląd zdarzeń na tej minucie: disk <b>153</b>, magazyn <b>129</b>, Display <b>4101</b>.</li>
-                <li>Jeśli dźwięk trzeszczy albo kursor skacze, uruchom LatencyMon na 10&ndash;15 minut; wskaże sterownik.</li>
+                <li>Jeśli dźwięk trzeszczy albo kursor skacze, uruchom LatencyMon na 10 do 15 minut; wskaże sterownik.</li>
                 <li>Obserwuj czas odpowiedzi dysku i twarde błędy strony w Monitorze zasobów, gdy to się dzieje.</li>
                 <li>Potem napraw tę jedną przyczynę, na którą wskazują dowody.</li>
             </ol>
@@ -160,7 +160,7 @@
 
         <h2 id="dpc">DPC latency: gdy sterownik trzyma procesor</h2>
         <p>Sterowniki wykonują część pracy w <b>odroczonych wywołaniach procedur</b> (DPC), które mają pierwszeństwo przed zwykłymi programami. To nie problem, gdy każde trwa krótko. Gdy DPC jednego sterownika trwa po kilka milisekund, bufory dźwięku pustoszeją (trzaski), kursor skacze, a cały komputer przycina, choć Menedżer zadań pokazuje niskie użycie procesora.</p>
-        <p><b>LatencyMon</b> od Resplendence mierzy właśnie to: pokazuje najdłuższe czasy DPC i przerwań oraz plik sterownika, który za nie odpowiada. Uruchom go, używaj komputera normalnie przez 10&ndash;15 minut, aż zdarzy się zawieszenie, potem otwórz kartę <b>Drivers</b> posortowaną po najdłuższym czasie. Częste nazwy:</p>
+        <p><b>LatencyMon</b> od Resplendence mierzy właśnie to: pokazuje najdłuższe czasy DPC i przerwań oraz plik sterownika, który za nie odpowiada. Uruchom go, używaj komputera normalnie przez 10 do 15 minut, aż zdarzy się zawieszenie, potem otwórz kartę <b>Drivers</b> posortowaną po najdłuższym czasie. Częste nazwy:</p>
         <ul>
             <li><code>ndis.sys</code>, <code>tcpip.sys</code> albo sterownik Wi-Fi: sterownik karty <b>sieciowej</b>.</li>
             <li><code>nvlddmkm.sys</code>, <code>amdkmdag.sys</code>, <code>dxgkrnl.sys</code>: <b>grafika</b>.</li>

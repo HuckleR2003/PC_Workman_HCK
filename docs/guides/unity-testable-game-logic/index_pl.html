@@ -201,7 +201,7 @@
             <span>Marcin Firmuga</span><span>&middot;</span><span>2026-10-05</span><span>&middot;</span><span>9 min czytania</span><span>&middot;</span><span>Technologia</span><span>&middot;</span><span><a href="/trust/index_pl.html#guides">Jak sprawdzamy poradniki</a></span>
         </div>
 
-        <p class="lead">Każdy tutorial o testowaniu w Unity pokazuje, jak napisać test. Prawie żaden nie mówi, dlaczego twoja gra będzie się przy tym opierać — a ta część to architektura, nie narzędzia.</p>
+        <p class="lead">Każdy tutorial o testowaniu w Unity pokazuje, jak napisać test. Prawie żaden nie mówi, dlaczego twoja gra będzie się przy tym opierać, a ta część to architektura, nie narzędzia.</p>
 
         <p>Oto kształt zestawu, który się nie opierał, zmierzony, a nie zapamiętany:</p>
 
@@ -224,7 +224,7 @@
         <div class="callout">
             <b>Zakres.</b> Pisane z symulacji zarządzania, gdzie stan kumuluje się przez cztery do pięciu
             lat gry. Jeśli twoja gra to krótkie, autorskie doświadczenie z ręcznie układaną zawartością,
-            przeczytaj najpierw ostatnią sekcję &mdash; uczciwa odpowiedź jest tam inna.
+            przeczytaj najpierw ostatnią sekcję: uczciwa odpowiedź jest tam inna.
         </div>
 
         <h2 id="rule">Jeden obiekt może zmieniać stan. To jest ta reguła.</h2>
@@ -256,7 +256,7 @@
 
         <p>
             Drugi akapit robi cichszą robotę. Ustalona, udokumentowana kolejność operacji oznacza, że test
-            może sprawdzać stan po dowolnym dniu i dostawać tę samą odpowiedź za każdym razem &mdash;
+            może sprawdzać stan po dowolnym dniu i dostawać tę samą odpowiedź za każdym razem: 
             z tego samego powodu, dla którego kampania w ogóle jest powtarzalna, czyli z tematu
             <a href="../unity-deterministic-random/index_pl.html">artykułu o deterministycznym
             losowaniu</a>. Kolejność i determinizm to ten sam problem w dwóch kapeluszach.
@@ -280,7 +280,7 @@
 
         <p>
             Jeśli twoja liczba jest duża, to właśnie jest ta robota. Każde <code>using UnityEngine</code>
-            w pliku z regułami to mały zakład o to, że ta reguła zawsze będzie działać wewnątrz gry &mdash;
+            w pliku z regułami to mały zakład o to, że ta reguła zawsze będzie działać wewnątrz gry, 
             i to ten zakład sprawia później, że czteroletniej kampanii nie da się przetestować w sekundę.
         </p>
 
@@ -289,7 +289,7 @@
             <p>
                 <b><code>Time.deltaTime</code></b> czyni liczbę klatek wejściem do symulacji, więc ta sama
                 kampania na szybszej maszynie jest inną kampanią. Symulacja ma posuwać się w jednostkach,
-                które sama posiada &mdash; dzień, tik, tura &mdash; a warstwa prezentacji niech decyduje,
+                które sama posiada, dzień, tik, tura, a warstwa prezentacji niech decyduje,
                 jak szybko ją wywoływać.
             </p>
             <p>
@@ -345,7 +345,7 @@
 
         <p>
             Cichą korzyścią jest lista referencji. Ponieważ assembly testowe deklaruje dokładnie, co widzi,
-            błąd architektoniczny &mdash; na przykład plik symulacji sięgający do interfejsu &mdash;
+            błąd architektoniczny, na przykład plik symulacji sięgający do interfejsu, 
             przestaje być kwestią code review, a staje się błędem kompilacji.
         </p>
 
@@ -359,7 +359,7 @@
         <p>
             Testy Play Mode mają pokrywać wszystko, czego <em>tematem</em> jest silnik: ładowanie scen,
             podpięcie prefabów, interfejs istniejący dopiero po wyrenderowaniu dokumentu, korutyny, fizykę.
-            Ale kategoria, którą ludzie pomijają, jest tą ważną &mdash; <b>testy dowodzące, że rdzeń bez
+            Ale kategoria, którą ludzie pomijają, jest tą ważną: <b>testy dowodzące, że rdzeń bez
             sceny jest faktycznie podłączony do tego, co widzi gracz</b>.
         </p>
 
@@ -441,8 +441,8 @@
         <div class="trap">
             <h4>Uczciwy argument przeciwko temu wszystkiemu</h4>
             <p>
-                Jeśli twoja gra jest krótka, autorska i ręcznie układana &mdash; gra narracyjna, logiczna
-                z projektowanymi poziomami, platformówka, w której zawartością <em>są</em> sceny &mdash;
+                Jeśli twoja gra jest krótka, autorska i ręcznie układana, gra narracyjna, logiczna
+                z projektowanymi poziomami, platformówka, w której zawartością <em>są</em> sceny, 
                 większość tego kupuje ci znacznie mniej. Nie ma czteroletniej kampanii do symulowania ani
                 kumulującej się ekonomii do ochrony. Te same godziny wydane na poziomy dadzą lepszą grę.
             </p>
@@ -450,7 +450,7 @@
                 Sprawdzian, który to rozstrzyga: <b>czy człowiek jest w stanie przechodzić całą twoją grę
                 na tyle często, żeby zauważyć regresję?</b> Jeśli tak, graj. Jeśli pełne przejście to
                 cztery lata gry i nikt tego nigdy nie zrobi ręcznie po każdej zmianie, zestaw testów nie
-                jest rytuałem jakości &mdash; jest jedynym przyrządem, jaki masz do obserwowania tego, co
+                jest rytuałem jakości: jest jedynym przyrządem, jaki masz do obserwowania tego, co
                 zbudowałeś.
             </p>
         </div>
@@ -490,7 +490,7 @@
             <p>
                 Wszystko, czego tematem naprawdę jest silnik: ładowanie scen, podpięcie prefabów, interfejs
                 istniejący dopiero po wyrenderowaniu dokumentu, korutyny, fizyka. Plus kategoria pomijana
-                przez większość &mdash; sprawdzenia dowodzące, że rdzeń bez sceny jest naprawdę podłączony
+                przez większość: sprawdzenia dowodzące, że rdzeń bez sceny jest naprawdę podłączony
                 do tego, co widzi gracz. To pominięcie jest powodem, dla którego gra może mieć tysiące
                 zielonych testów i ekran otwierający się pusty.
             </p>

@@ -210,7 +210,7 @@
 
         <div class="callout">
             <b>This is not an argument against Godot.</b> Three of the four things I hit are real and
-            checkable. The fourth &mdash; the conclusion I drew at the time &mdash; is the one I now
+            checkable. The fourth, the conclusion I drew at the time, is the one I now
             think was wrong, and it is the most interesting part, so it gets its own section rather
             than a quiet omission.
         </div>
@@ -245,7 +245,7 @@
 
         <p>
             Then the second half of the trap closes. The usual guidance for a conflicted scene file is
-            <b>not</b> to fix it in a text editor &mdash; because editing a <code>.tscn</code> by hand is
+            <b>not</b> to fix it in a text editor, because editing a <code>.tscn</code> by hand is
             a common way to produce a scene that no longer loads. The recommended route is to open the
             project and reintegrate the change through the editor. Which is to say: a text format whose
             text you are advised not to edit.
@@ -254,7 +254,7 @@
         <div class="trap">
             <h4>The evidence that this was not just us</h4>
             <p>
-                Dedicated third-party merge drivers exist for exactly this &mdash; tools that parse scene
+                Dedicated third-party merge drivers exist for exactly this: tools that parse scene
                 files the way the engine does and merge nodes and resources by identity rather than by
                 line number, reassigning ids themselves. Nobody writes a git merge driver for a problem
                 that does not happen.
@@ -270,7 +270,7 @@
         <p>
             <b>And here is the part that makes this fair.</b> Godot addressed it. In January 2025, with
             4.4, the engine added dedicated <code>.uid</code> files, and the team wrote about the
-            reasoning publicly &mdash; including that a single central id database was rejected
+            reasoning publicly: including that a single central id database was rejected
             specifically because it &ldquo;would be subject to frequent merge conflicts in version
             control systems&rdquo;. They were designing against this problem on purpose.
         </p>
@@ -295,7 +295,7 @@
                 <tr><th></th><th>Commonly reported size</th></tr>
             </thead>
             <tbody>
-                <tr><td>Unity Asset Store</td><td>around 70,000&ndash;80,000 items</td></tr>
+                <tr><td>Unity Asset Store</td><td>around 70,000 to 80,000 items</td></tr>
                 <tr><td>Godot Asset Library</td><td>around 3,000 items</td></tr>
             </tbody>
         </table>
@@ -317,7 +317,7 @@
             <h4>Where the gap actually hurts</h4>
             <p>
                 Engine-specific tooling. Editor extensions, inspector helpers, save systems, dialogue
-                frameworks, state machine editors, build pipeline utilities &mdash; the category where
+                frameworks, state machine editors, build pipeline utilities: the category where
                 you either buy an hour or spend a weekend. That is where twenty-five times is felt.
             </p>
             <p>
@@ -334,7 +334,7 @@
 
         <p>
             Godot 4 renders modern 3D properly. Physically based materials, global illumination,
-            volumetric fog &mdash; stylised and mid-scope 3D is covered convincingly, and anyone telling
+            volumetric fog: stylised and mid-scope 3D is covered convincingly, and anyone telling
             you Godot cannot do 3D is working from Godot 3 memories.
         </p>
 
@@ -344,7 +344,7 @@
         </p>
 
         <ul>
-            <li><b>Level of detail</b> and <b>occlusion culling</b> &mdash; the things that stop a scene from costing what it looks like.</li>
+            <li><b>Level of detail</b> and <b>occlusion culling</b>: the things that stop a scene from costing what it looks like.</li>
             <li><b>Large-world streaming</b> and large-world coordinates.</li>
             <li><b>High-end terrain tooling</b> and real-time global illumination at the top end.</li>
             <li><b>Heavy light counts</b>, where comparisons generally put Unity ahead once a scene casts many shadows.</li>
@@ -377,7 +377,7 @@
         <p>
             All three are invisible at the start and all three arrive with growth. Which means that what
             I experienced was not a ceiling on what the engine could do. It was <b>three independent
-            costs that each scale with project size, arriving together</b> &mdash; and from the inside,
+            costs that each scale with project size, arriving together</b>, and from the inside,
             three things getting harder at once is indistinguishable from a wall.
         </p>
 
@@ -452,7 +452,7 @@
                 Roughly an order of magnitude: commonly reported figures put the Godot Asset Library
                 around three thousand entries against seventy thousand or more for Unity, so twenty to
                 twenty-five times depending on counting. The honest qualifier is that much of what a solo
-                developer needs is engine-neutral &mdash; models, textures, audio and fonts from itch.io
+                developer needs is engine-neutral: models, textures, audio and fonts from itch.io
                 or OpenGameArt import into either. The gap bites on engine-specific tooling and editor
                 extensions, where you either buy an hour or spend a weekend.
             </p>
@@ -461,7 +461,7 @@
             <p>
                 No, and this is the claim I most want to correct, including in myself, because I believed
                 it. Godot 4 handles stylised and mid-scope 3D convincingly. What lags are things that only
-                matter at scale &mdash; level of detail, occlusion culling, large-world streaming, heavy
+                matter at scale: level of detail, occlusion culling, large-world streaming, heavy
                 shadow-casting light counts. Because that gap is invisible early and arrives with growth,
                 it feels from the inside exactly like a ceiling on ambition when it is a ceiling on scale
                 in one area.
@@ -470,7 +470,7 @@
             <h3>Should I choose Godot or Unity in 2026?</h3>
             <p>
                 Answer three questions about your project instead of reading comparisons. Will more than
-                one person edit the same scenes? Does your 3D scene get heavy &mdash; many lights, a large
+                one person edit the same scenes? Does your 3D scene get heavy: many lights, a large
                 world, streaming? Will you buy systems or build them? If all three answers are small,
                 Godot is an excellent choice and its licensing and size advantages are real. The frictions
                 in this article do not touch a solo 2D project.
