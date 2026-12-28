@@ -1,0 +1,69 @@
+/* Small support block at the end of guides, the download page and the profile.
+   Written by scratchpad p9/thanks.py. Plain links, no tracking, no popups. */
+.pcw-thanks {
+    display: flex;
+    gap: 1.1rem;
+    align-items: center;
+    box-sizing: border-box;
+    max-width: 100%;
+    margin: 2.2rem 0 1.4rem;
+    padding: 1.1rem 1.3rem;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background:
+        linear-gradient(#111312, #111312) padding-box,
+        linear-gradient(135deg, rgba(0,255,153,.35), rgba(35,35,35,.9) 50%, rgba(255,215,0,.25)) border-box;
+    font-family: 'Inter', system-ui, sans-serif;
+    line-height: 1.55;
+    color: #d6d6d6;
+}
+.pcw-thanks__me {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .35rem;
+    width: 112px;
+}
+.pcw-thanks__me img {
+    display: block;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    border: 2px solid rgba(0,255,153,.55);
+    object-fit: cover;
+}
+.pcw-thanks__me a {
+    font-size: .7rem;
+    line-height: 1.3;
+    text-align: center;
+    color: #8a8a8a;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.pcw-thanks__me a:hover { color: #00D9FF; }
+.pcw-thanks__body { flex: 1 1 auto; min-width: 0; }
+.pcw-thanks__body p {
+    margin: 0 0 .75rem;
+    font-size: .92rem;
+    color: #d6d6d6;
+}
+.pcw-thanks__body p b { color: #ffffff; }
+.pcw-thanks__btn {
+    display: inline-block;
+    padding: .5rem 1rem;
+    border-radius: 999px;
+    background: #00FF99;
+    color: #04140c !important;
+    font-weight: 700;
+    font-size: .88rem;
+    text-decoration: none !important;
+    line-height: 1.3;
+}
+.pcw-thanks__btn:hover { background: #4dffb8; }
+.pcw-thanks__btn:focus-visible { outline: 2px solid #00D9FF; outline-offset: 3px; }
+@media (max-width: 520px) {
+    .pcw-thanks { flex-direction: column; text-align: center; padding: 1.1rem 1rem; }
+    .pcw-thanks__me { width: auto; }
+    .pcw-thanks__body p { font-size: .9rem; }
+}

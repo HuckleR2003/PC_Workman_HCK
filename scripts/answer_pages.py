@@ -3,8 +3,8 @@
     py scripts/answer_pages.py            write the pages (EN, PL)
     py scripts/answer_pages.py --check    only says which files would change
 
-Texts: answer_pages_text.py. Afterwards: site_header.py, site_search.py,
-build_sitemap.py. The version line follows RELEASED in feature_v2.py.
+Texts: answer_pages_text.py. Guides get the support block from site_thanks.py.
+Afterwards: site_header.py, site_search.py, build_sitemap.py. The version line follows RELEASED in feature_v2.py.
 """
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 DOCS = os.path.join(ROOT, "docs")
+import site_thanks  # noqa: E402
 SITE = "https://pcworkman.dev"
 CARD = {"tool": "temp", "guide": "tools", "facts": "facts", "tested": "tested"}          # share images: HCK_Labs/scripts/guides/og_answers.py
 BORN = "2026-12-19T00:00:00+01:00"
@@ -234,6 +235,8 @@ def main():
     for slug in T.PAGES:
         for i in (0, 1):
             rel, s = page(slug, i)
+            if rel.startswith("guides/"):
+                s = site_thanks.add(s)
             bad = re.search(r"\{(?:[A-Z]+|P:[^}]*)\}|[\u2013\u2014]", s)
             assert not bad, (rel, s[max(0, bad.start() - 60):bad.end() + 40])
             if read(rel) == s:
