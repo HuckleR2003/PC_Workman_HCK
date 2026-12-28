@@ -128,7 +128,7 @@
 
         <p class="lead">Most AI assistants have one layer: send everything to ChatGPT. Mine has nine. And I didn't plan any of them.</p>
 
-<p>Monday's post hit <span class="hl-green">13,500 views</span> &mdash; people saw the app. Today I'm showing how it <em>thinks</em>. Every message typed into hck_GPT goes through a 9-step decision waterfall before it gets a response. Not because I designed it that way &mdash; <span class="hl">every layer exists to fix a problem the previous one couldn't handle</span>.</p>
+<p>Monday's post hit <span class="hl-green">13,500 views</span>: people saw the app. Today I'm showing how it <em>thinks</em>. Every message typed into hck_GPT goes through a 9-step decision waterfall before it gets a response. Not because I designed it that way: <span class="hl">every layer exists to fix a problem the previous one couldn't handle</span>.</p>
 
 <h2>The routing waterfall, stripped to the decisions</h2>
 <ol>
@@ -139,18 +139,18 @@
 <li>Single-word alias ("cpu", "ram")? Instant info, no parsing.</li>
 <li>AI intent parser &rarr; confidence score. High confidence &rarr; rule engine (fast, deterministic). Low confidence + Ollama &rarr; local LLM (smart, contextual).</li>
 <li>Entity found but no intent? Route by entity type.</li>
-<li>Context carry-over &mdash; "and?" repeats the last topic.</li>
-<li>Nothing matched &mdash; graceful fallback.</li>
+<li>Context carry-over: "and?" repeats the last topic.</li>
+<li>Nothing matched: graceful fallback.</li>
 </ol>
 
-<p>Type <code>cpu</code> and it never reaches the parser &mdash; instant alias. Type <code>why is my RAM high?</code> and the why-detector catches it at layer 4. Type <code>what should I do about my PC being slow?</code> and the parser returns low confidence, so Ollama gets it with full system context.</p>
+<p>Type <code>cpu</code> and it never reaches the parser: instant alias. Type <code>why is my RAM high?</code> and the why-detector catches it at layer 4. Type <code>what should I do about my PC being slow?</code> and the parser returns low confidence, so Ollama gets it with full system context.</p>
 
 <h2>The part I had most fun building: intent-aware temperature</h2>
 <p>Every AI tutorial uses one temperature setting. <span class="hl">I use 20.</span></p>
 <ul>
-<li>"What CPU do I have?" &mdash; temperature 0.35. I want a surgeon. Exact facts.</li>
-<li>"How are you?" &mdash; temperature 0.80. I want a mate. Warm, funny.</li>
-<li>"Why is my PC slow?" &mdash; temperature 0.45. Diagnostic but readable.</li>
+<li>"What CPU do I have?": temperature 0.35. I want a surgeon. Exact facts.</li>
+<li>"How are you?": temperature 0.80. I want a mate. Warm, funny.</li>
+<li>"Why is my PC slow?": temperature 0.45. Diagnostic but readable.</li>
 </ul>
 
 <p>The whole engine in three lines:</p>
@@ -158,11 +158,11 @@
 confidence <  0.60   -> Ollama LLM    (smart, full PC context)
 Ollama timeout       -> rule fallback (best effort, never crashes)</code></pre>
 
-<p>I didn't want Ollama for everything &mdash; it's slow. I didn't want if/else for everything &mdash; it's stupid. So I gave every message a confidence score and let the score decide. <span class="hl">Nine layers. None of them planned. All of them necessary.</span></p>
+<p>I didn't want Ollama for everything: it's slow. I didn't want if/else for everything: it's stupid. So I gave every message a confidence score and let the score decide. <span class="hl">Nine layers. None of them planned. All of them necessary.</span></p>
 
-<p>Next week I start Umiejętności Jutra 3.0 &mdash; Google's AI certification through SGH. Can't wait to see how it changes the way I think about this engine.</p>
+<p>Next week I start Umiejętności Jutra 3.0: Google's AI certification through SGH. Can't wait to see how it changes the way I think about this engine.</p>
 
-<p><strong>Does a technical format like this, once a week, land for you &mdash; or is it too in-the-weeds?</strong></p>
+<p><strong>Does a technical format like this, once a week, land for you, or is it too in-the-weeds?</strong></p>
 
 <div class="post-tags"><span class="tag">BuildInPublic</span><span class="tag">Python</span><span class="tag">AI</span><span class="tag">OpenSource</span></div>
 

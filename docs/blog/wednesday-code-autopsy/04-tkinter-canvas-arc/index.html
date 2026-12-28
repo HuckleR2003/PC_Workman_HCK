@@ -128,7 +128,7 @@
 
         <p class="lead">I needed a circular progress gauge. Googled "Python circular progress bar." Every answer: <em>pip install this library.</em></p>
 
-<p>I drew mine with <span class="hl">pure Canvas. Zero dependencies.</span> Here's the trick everyone misses. It lives in the new "First Setup &amp; Drivers" page &mdash; clean, pure tkinter. The secret? Two parameters most devs never touch.</p>
+<p>I drew mine with <span class="hl">pure Canvas. Zero dependencies.</span> Here's the trick everyone misses. It lives in the new "First Setup &amp; Drivers" page: clean, pure tkinter. The secret? Two parameters most devs never touch.</p>
 
 <pre><code>def _draw_arc(self, canvas, score):
     # background arc
@@ -144,14 +144,14 @@
 
 <h2>tkinter's Canvas has three arc styles</h2>
 <ul>
-<li><code>style="pieslice"</code> &mdash; pie-chart wedge (the default)</li>
-<li><code>style="chord"</code> &mdash; arc with a straight line connecting the ends</li>
-<li><code>style="arc"</code> &mdash; just the arc, nothing else</li>
+<li><code>style="pieslice"</code>: pie-chart wedge (the default)</li>
+<li><code>style="chord"</code>: arc with a straight line connecting the ends</li>
+<li><code>style="arc"</code>: just the arc, nothing else</li>
 </ul>
 
-<p>That third one? <span class="hl">That's your circular progress bar.</span> 99% of developers only ever use the first one &mdash; or don't use arcs at all.</p>
+<p>That third one? <span class="hl">That's your circular progress bar.</span> 99% of developers only ever use the first one, or don't use arcs at all.</p>
 
-<p>This powers the health check in PC Workman (<span class="hl-green">110+ downloads, 23 GitHub stars</span>) and makes the whole section feel premium &mdash; all because I knew the weird, forgotten corners of tkinter instead of reaching for another dependency.</p>
+<p>This powers the health check in PC Workman (<span class="hl-green">110+ downloads, 23 GitHub stars</span>) and makes the whole section feel premium: all because I knew the weird, forgotten corners of tkinter instead of reaching for another dependency.</p>
 
 <p>The most beautiful UI doesn't always come from adding packages. Sometimes it comes from actually reading the docs of what you already have.</p>
 

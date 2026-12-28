@@ -128,23 +128,23 @@
 
         <p class="lead">Thursday morning: welding plastics at a repair shop. Thursday night: deleting 1,326 lines of my own code.</p>
 
-<p>Three days into the new job and the rhythm is back &mdash; physical work by day, code by night. Wednesday I wrote that the dream just waits until evening. This week, <span class="hl">evening delivered</span>.</p>
+<p>Three days into the new job and the rhythm is back: physical work by day, code by night. Wednesday I wrote that the dream just waits until evening. This week, <span class="hl">evening delivered</span>.</p>
 
 <h2>Shipped</h2>
 <ul>
-<li><span class="hl-green">Maximized View Mode &mdash; 100% done.</span> The week's main goal: a full window-scaling system, no forced sizes. Every page adapts &mdash; Dashboard, My PC, Optimization Center.</li>
-<li><span class="hl-green">Chart tooltips 2.0</span> &mdash; hover shows a semi-transparent live bubble; click pins it to the bar. The pin travels left with the LIVE buffer and unpins itself at the edge. Component cards got gaming-HUD sparklines.</li>
-<li><span class="hl-green">1,326 lines of dead code deleted</span> from one file (5,579 &rarr; 4,253) &mdash; features that no longer exist, animations that never started, chains nobody called. Verified with grep across the whole repo. Zero regrets.</li>
-<li>thread leaks fixed &mdash; two components never stopped their data threads on destroy, so every page visit added one more thread, forever</li>
+<li><span class="hl-green">Maximized View Mode, 100% done.</span> The week's main goal: a full window-scaling system, no forced sizes. Every page adapts: Dashboard, My PC, Optimization Center.</li>
+<li><span class="hl-green">Chart tooltips 2.0</span>: hover shows a semi-transparent live bubble; click pins it to the bar. The pin travels left with the LIVE buffer and unpins itself at the edge. Component cards got gaming-HUD sparklines.</li>
+<li><span class="hl-green">1,326 lines of dead code deleted</span> from one file (5,579 &rarr; 4,253): features that no longer exist, animations that never started, chains nobody called. Verified with grep across the whole repo. Zero regrets.</li>
+<li>thread leaks fixed: two components never stopped their data threads on destroy, so every page visit added one more thread, forever</li>
 <li>hck_GPT chat scales in Maximized (+35% height); the banner now follows you to My PC and Fan Dashboard tabs</li>
-<li>real domain in progress &mdash; blog rebuilt from scratch (feed, robots.txt, llms.txt, sitemap). Time for the website to tell the story.</li>
+<li>real domain in progress: blog rebuilt from scratch (feed, robots.txt, llms.txt, sitemap). Time for the website to tell the story.</li>
 </ul>
 
 <div class="callout warn">
-<b>Scarred:</b> for months I blamed tkinter. Then Windows. Then my charts. It was <code>bind_all("")</code> registered globally on 8 different pages &mdash; every new page added another permanent scroll handler. Visit Monitoring five times? Five handlers firing on every scroll, forever. <span class="hl-red">The app wasn't slow &mdash; it was drowning in my own forgotten event bindings.</span> One evening, eight fixes, and the "slow after long use" issue is gone. The worst bugs aren't the ones that crash &mdash; they're the ones that make you blame everything except yourself.
+<b>Scarred:</b> for months I blamed tkinter. Then Windows. Then my charts. It was <code>bind_all("")</code> registered globally on 8 different pages: every new page added another permanent scroll handler. Visit Monitoring five times? Five handlers firing on every scroll, forever. <span class="hl-red">The app wasn't slow: it was drowning in my own forgotten event bindings.</span> One evening, eight fixes, and the "slow after long use" issue is gone. The worst bugs aren't the ones that crash: they're the ones that make you blame everything except yourself.
 </div>
 
-<p>21/21 tested, good results &mdash; v1.7.9 is shaping up to be the most stable build yet.</p>
+<p>21/21 tested, good results: v1.7.9 is shaping up to be the most stable build yet.</p>
 
 <p><strong>What's the longest you've blamed the wrong thing for a bug that was yours all along?</strong></p>
 

@@ -126,9 +126,9 @@
             <span>By Marcin Firmuga</span><span>&middot;</span><span>2026-05-27</span><span>&middot;</span><span>2 min read</span><span>&middot;</span><span>Wednesday Code Autopsy #10</span>
         </div>
 
-        <p class="lead">"Is my CPU hot?" &mdash; my AI checks the last 5 minutes. "Is it getting hotter this week?" &mdash; same AI checks the last 7 days. One line decides.</p>
+        <p class="lead">"Is my CPU hot?": my AI checks the last 5 minutes. "Is it getting hotter this week?": same AI checks the last 7 days. One line decides.</p>
 
-<p>Last week I showed how hck_GPT picks a different temperature for every question type &mdash; surgeon for facts, friend for small talk. This week: <span class="hl">the other hidden dictionary nobody expected.</span></p>
+<p>Last week I showed how hck_GPT picks a different temperature for every question type: surgeon for facts, friend for small talk. This week: <span class="hl">the other hidden dictionary nobody expected.</span></p>
 
 <p>When you ask your PC something, the answer depends on how far back the AI looks. "Is it hot right now?" needs 5 minutes of data. "Has my fan been loud lately?" needs 24 hours. "Am I running hotter this week?" needs 7 full days. Most assistants either dump everything into the prompt or remember nothing. <span class="hl">Mine picks a window.</span></p>
 
@@ -141,9 +141,9 @@
 window = _CONTEXT_WINDOWS.get(intent, 30)
 pc_ctx = system_context.build_llm_context_windowed(lang, window)</code></pre>
 
-<p><span class="hl">5 minutes vs 10,080 minutes &mdash; in the same dict, the same engine.</span> If someone asks "are you cold right now?" you check how you feel this second. If they ask "have you been cold lately?" you think back over days. Different question, different memory depth. Your brain does it automatically; my code does it with a dict lookup.</p>
+<p><span class="hl">5 minutes vs 10,080 minutes: in the same dict, the same engine.</span> If someone asks "are you cold right now?" you check how you feel this second. If they ask "have you been cold lately?" you think back over days. Different question, different memory depth. Your brain does it automatically; my code does it with a dict lookup.</p>
 
-<p>Last week: 20 temperatures. This week: 6 memory depths. Same pattern, one dict, one lookup, completely different AI behaviour. And it matters right now &mdash; <span class="hl-green">28 community questions are becoming features this week</span>, and this is one reason those answers will actually make sense: the AI knows exactly how far back to look.</p>
+<p>Last week: 20 temperatures. This week: 6 memory depths. Same pattern, one dict, one lookup, completely different AI behaviour. And it matters right now, <span class="hl-green">28 community questions are becoming features this week</span>, and this is one reason those answers will actually make sense: the AI knows exactly how far back to look.</p>
 
 <p><strong>What's the weirdest "simple solution" you've ever built?</strong></p>
 

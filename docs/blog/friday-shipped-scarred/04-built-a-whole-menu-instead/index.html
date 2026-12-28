@@ -126,21 +126,21 @@
             <span>By Marcin Firmuga</span><span>&middot;</span><span>2026-04-17</span><span>&middot;</span><span>2 min read</span><span>&middot;</span><span>Friday Shipped & Scarred #4</span>
         </div>
 
-        <p class="lead">I planned to close 3 issues this week. I built an entire new menu instead &mdash; 18 commits, around full retail shifts.</p>
+        <p class="lead">I planned to close 3 issues this week. I built an entire new menu instead: 18 commits, around full retail shifts.</p>
 
 <h2>What shipped</h2>
 <ul>
-<li><span class="hl-green">First Setup &amp; Drivers</span> &mdash; a complete new menu: arc-gauge system health score (pure Tkinter Canvas, zero libraries), driver health tracking (GPU, audio, network, USB), age &amp; status monitoring, and Quick Actions (Windows Update, Device Manager, re-scan&hellip;)</li>
-<li><span class="hl-green">Optimization &amp; Services foundation</span> &mdash; a new <code>optimization_services.py</code> module, TURBO BOOST infrastructure live: power-plan switching, DNS flush, TEMP clearing, priority boost</li>
-<li><span class="hl-green">Hardware detector</span> &mdash; new <code>core/hardware_detector.py</code> with async WMI scanning for CPU/GPU/RAM/storage/motherboard</li>
-<li>UI &amp; code polish everywhere &mdash; AnimatedBar across the app, process tooltips on all TOP 5 panels, hck_GPT time badges, export to JSON</li>
+<li><span class="hl-green">First Setup &amp; Drivers</span>: a complete new menu: arc-gauge system health score (pure Tkinter Canvas, zero libraries), driver health tracking (GPU, audio, network, USB), age &amp; status monitoring, and Quick Actions (Windows Update, Device Manager, re-scan&hellip;)</li>
+<li><span class="hl-green">Optimization &amp; Services foundation</span>: a new <code>optimization_services.py</code> module, TURBO BOOST infrastructure live: power-plan switching, DNS flush, TEMP clearing, priority boost</li>
+<li><span class="hl-green">Hardware detector</span>: new <code>core/hardware_detector.py</code> with async WMI scanning for CPU/GPU/RAM/storage/motherboard</li>
+<li>UI &amp; code polish everywhere: AnimatedBar across the app, process tooltips on all TOP 5 panels, hck_GPT time badges, export to JSON</li>
 </ul>
 
 <p>Total: <span class="hl">18 commits, 2 new modules, 1 production-ready menu.</span> The reality behind it: nine-hour shifts through the week, then Thursday I woke up with code in my head and didn't stop until the menu worked.</p>
 
-<h2>Scarred &mdash; three lessons</h2>
+<h2>Scarred: three lessons</h2>
 <ul>
-<li><strong>Over-delivery feels good until Monday.</strong> 18 commits while working retail isn't discipline &mdash; it's <span class="hl-red">desperation to build when energy shows up</span>. You can't plan flow state; you can only be awake when it arrives.</li>
+<li><strong>Over-delivery feels good until Monday.</strong> 18 commits while working retail isn't discipline: it's <span class="hl-red">desperation to build when energy shows up</span>. You can't plan flow state; you can only be awake when it arrives.</li>
 <li><strong>Scope creep is a feature.</strong> "Add driver health" became "build the entire Setup &amp; Drivers page." The problem: "done" keeps expanding.</li>
 <li><strong>Foundation work compounds.</strong> Last week's AnimatedBar is used everywhere now; the process_library tooltips slot into every panel. Clean code lets you move fast; messy code makes you stop.</li>
 </ul>

@@ -128,9 +128,9 @@
 
         <p class="lead">The code worked perfectly. That's exactly why this bug survived four months in production.</p>
 
-<p>A tester sent me 15 bug reports last week. I fixed them all &mdash; and found 10 more they never mentioned. Somewhere in the middle I opened <code>system_context.py</code> to double-check something, and found the real problem nobody was looking for.</p>
+<p>A tester sent me 15 bug reports last week. I fixed them all, and found 10 more they never mentioned. Somewhere in the middle I opened <code>system_context.py</code> to double-check something, and found the real problem nobody was looking for.</p>
 
-<p><code>snapshot()</code> reads live CPU, RAM, GPU and the process list. The core data function. Every module calls it &mdash; response builder, context system, intent router, proactive monitor &mdash; all independently, "just to be safe," each one getting fresh data. <span class="hl-red">19 calls per single user message.</span> The function was fine. Fast. Accurate. No errors, no logs. For four months.</p>
+<p><code>snapshot()</code> reads live CPU, RAM, GPU and the process list. The core data function. Every module calls it, response builder, context system, intent router, proactive monitor, all independently, "just to be safe," each one getting fresh data. <span class="hl-red">19 calls per single user message.</span> The function was fine. Fast. Accurate. No errors, no logs. For four months.</p>
 
 <p><span class="hl">The problem wasn't the code. It was that nobody coordinated who was calling it.</span> Everyone assumed someone else handled the caching.</p>
 
@@ -152,7 +152,7 @@ def snapshot(self, force=False):
 <b>The scariest bugs don't break things.</b> They work. Perfectly. Quietly. Until you accidentally look at the right file for the wrong reason.
 </div>
 
-<p>That tester's reports also turned into a full patched release &mdash; <span class="hl-green">v1.7.7</span>: Services Manager, Startup Manager, Drivers page, hck_GPT stability. 20+ fixes, tested, VirusTotal 0/70, a new SECURITY.md in the repo.</p>
+<p>That tester's reports also turned into a full patched release, <span class="hl-green">v1.7.7</span>: Services Manager, Startup Manager, Drivers page, hck_GPT stability. 20+ fixes, tested, VirusTotal 0/70, a new SECURITY.md in the repo.</p>
 
 <div class="post-tags"><span class="tag">BuildInPublic</span><span class="tag">Python</span><span class="tag">AI</span></div>
 

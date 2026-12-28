@@ -133,17 +133,17 @@
 <h2>Shipped</h2>
 <ul>
 <li><span class="hl-green">Full TURBO Service Stop</span> with 3 profiles (Gaming / Work / Economy) and solid crash recovery</li>
-<li><span class="hl-green">Process Guard</span> &mdash; intelligently suspends idle processes (doesn't kill them, just freezes)</li>
-<li><span class="hl-green">Turbo Power Plan</span> &mdash; auto-creates &amp; switches a custom power plan with game detection</li>
+<li><span class="hl-green">Process Guard</span>: intelligently suspends idle processes (doesn't kill them, just freezes)</li>
+<li><span class="hl-green">Turbo Power Plan</span>: auto-creates &amp; switches a custom power plan with game detection</li>
 <li>Weekly Performance Report with charts and trends</li>
 <li>new Settings page + 6 fresh hck_GPT intent categories</li>
 </ul>
 
 <h2>Scarred</h2>
-<p>While building Process Guard I added a simple legitimacy check: does <code>chrome.exe</code> actually live where Chrome should live, or is it running from <code>%TEMP%</code>? Then I tested obvious spoofs &mdash; <code>svch0st.exe</code>, <code>expl0rer.exe</code>, <code>winlogonn.exe</code>&hellip; and the check immediately started flagging them. <span class="hl">One innocent safety feature slowly turned into the early foundation of a small offline anti-virus</span> &mdash; based on path, behaviour and spoof detection. Completely unplanned.</p>
+<p>While building Process Guard I added a simple legitimacy check: does <code>chrome.exe</code> actually live where Chrome should live, or is it running from <code>%TEMP%</code>? Then I tested obvious spoofs: <code>svch0st.exe</code>, <code>expl0rer.exe</code>, <code>winlogonn.exe</code>&hellip; and the check immediately started flagging them. <span class="hl">One innocent safety feature slowly turned into the early foundation of a small offline anti-virus</span>: based on path, behaviour and spoof detection. Completely unplanned.</p>
 
 <div class="callout warn">
-Also lost hours fighting Polish Windows CP852 encoding hell &mdash; <span class="hl-red">one single byte (0x98) broke the entire power-plan system.</span> Classic.
+Also lost hours fighting Polish Windows CP852 encoding hell: <span class="hl-red">one single byte (0x98) broke the entire power-plan system.</span> Classic.
 </div>
 
 <p>Second week in a row shipping more than planned. Feels weird&hellip; but really good. Still doing Żabka shifts. Still building.</p>

@@ -126,17 +126,17 @@
             <span>By Marcin Firmuga</span><span>&middot;</span><span>2026-05-06</span><span>&middot;</span><span>2 min read</span><span>&middot;</span><span>Wednesday Code Autopsy #7</span>
         </div>
 
-        <p class="lead">Most AIs remember everything. Mine forgets you on purpose &mdash; and that's exactly why it feels real.</p>
+        <p class="lead">Most AIs remember everything. Mine forgets you on purpose, and that's exactly why it feels real.</p>
 
 <p>Most assistants are digital hoarders. They store every message, build profiles, accumulate context like it's treasure. I went the opposite way: <span class="hl">hck_GPT has almost no memory.</span></p>
 
-<p>The entire conversation lives in a simple Python <code>dict</code> and dies the moment you close the app. No database. No long-term storage. At first it sounds like a bug. It turned out to be one of the best decisions I made &mdash; because while the conversation forgets you, <span class="hl">the system never does</span>.</p>
+<p>The entire conversation lives in a simple Python <code>dict</code> and dies the moment you close the app. No database. No long-term storage. At first it sounds like a bug. It turned out to be one of the best decisions I made, because while the conversation forgets you, <span class="hl">the system never does</span>.</p>
 
 <h2>Every response is rebuilt from fresh, live data</h2>
 <ul>
 <li>your personal CPU baseline</li>
 <li>today vs your last 7 days</li>
-<li>real usage patterns &mdash; not remembered words</li>
+<li>real usage patterns, not remembered words</li>
 </ul>
 
 <p>So instead of a generic "CPU is at 67%," you get:</p>
@@ -145,9 +145,9 @@ Chrome is the main suspect again.</code></pre>
 
 <p><span class="hl">Context beats history.</span> I didn't want an AI that remembers what you said last week. I wanted one that understands what's happening to your PC <em>right now</em>. That small shift changed everything.</p>
 
-<p>As hck_GPT grows more queries and functions, there will come a point where stability and memory need real time invested &mdash; the perfect moment to stop and do the work that takes it out of Alpha.</p>
+<p>As hck_GPT grows more queries and functions, there will come a point where stability and memory need real time invested: the perfect moment to stop and do the work that takes it out of Alpha.</p>
 
-<p><strong>Forgetting on purpose &mdash; bug or feature?</strong></p>
+<p><strong>Forgetting on purpose: bug or feature?</strong></p>
 
 <div class="post-tags"><span class="tag">BuildInPublic</span><span class="tag">AI</span><span class="tag">Python</span><span class="tag">Design</span></div>
 

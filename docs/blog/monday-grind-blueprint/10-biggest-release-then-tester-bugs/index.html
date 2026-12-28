@@ -128,21 +128,21 @@
 
         <p class="lead">I shipped my biggest release on Friday. By Saturday, two testers had already found bugs I'd missed after 1,000+ hours of building.</p>
 
-<p>v1.7.6 went live &mdash; new .exe, 82 AI intents, DeepMonitor rewrite, Polish support. It felt good for about 12 hours. Then the real work started. Three testers spent 5+ hours each, and by Sunday night I'd fixed:</p>
+<p>v1.7.6 went live: new .exe, 82 AI intents, DeepMonitor rewrite, Polish support. It felt good for about 12 hours. Then the real work started. Three testers spent 5+ hours each, and by Sunday night I'd fixed:</p>
 <ul>
 <li>6 stability issues in Startup &amp; Services Manager</li>
 <li>3 duplicate handlers in the AI builder</li>
-<li><span class="hl-red">17 intents that had patterns but no response</span> &mdash; confidence 1.00 is silence</li>
+<li><span class="hl-red">17 intents that had patterns but no response</span>: confidence 1.00 is silence</li>
 <li>a function scanning psutil <span class="hl-red">19 times per single message</span></li>
-<li><code>CS2.exe</code> showing as the heaviest process for people who don't even play CS2 (I forgot to clean my test data before release &mdash; fixed in 12 hours)</li>
+<li><code>CS2.exe</code> showing as the heaviest process for people who don't even play CS2 (I forgot to clean my test data before release: fixed in 12 hours)</li>
 </ul>
 
-<p>Amazing testers &mdash; thank you again: Przemysław, Adam, Kacper.</p>
+<p>Amazing testers, thank you again: Przemysław, Adam, Kacper.</p>
 
 <h2>This week isn't about new features</h2>
 <p>It's about cleaning up the silent failures that only appear when real people use the app:</p>
 <ol>
-<li><span class="hl">proper Maximized View Mode</span> &mdash; the dashboard has too much data for a small window</li>
+<li><span class="hl">proper Maximized View Mode</span>: the dashboard has too much data for a small window</li>
 <li>more hck_GPT stability audits</li>
 <li>a console-launcher fix for users where it doesn't close after startup</li>
 <li>better restore logic and history in Startup &amp; Services Manager</li>

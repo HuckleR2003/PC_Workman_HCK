@@ -117,7 +117,7 @@
 
     <section class="hero">
         <span class="day-badge day-wednesday">Wednesday Code Autopsy &middot; #14</span>
-        <h1>My AI Had a Brain &mdash; It Just Couldn't Reach It</h1>
+        <h1>My AI Had a Brain: It Just Couldn't Reach It</h1>
         <p class="tagline">For months hck_GPT was answering questions while sitting on two working systems that actually knew what &ldquo;normal&rdquo; means for your machine.</p>
     </section>
 
@@ -128,7 +128,7 @@
 
         <p class="lead">Welford baselines for CPU/GPU/RAM/temps per workload. Voltage SPC with Nelson rules for real anomaly detection. Both were running. Both were tested. The chat just never called them.</p>
 
-<p>When someone asked <em>&ldquo;82&deg;C &mdash; is that bad?&rdquo;</em>, the AI had no idea if that's normal for your gaming laptop or a real problem. It gave the same generic answer every other monitor gives. I found it during a full audit of all 84 intents.</p>
+<p>When someone asked <em>&ldquo;82&deg;C: is that bad?&rdquo;</em>, the AI had no idea if that's normal for your gaming laptop or a real problem. It gave the same generic answer every other monitor gives. I found it during a full audit of all 84 intents.</p>
 
 <h2>The two lines that killed it</h2>
 <p>I started grepping and found this in <code>hybrid_engine.py</code>:</p>
@@ -140,7 +140,7 @@
 The entire fallback logic was dead since day one. Four months. Silent. Nothing ever complained. I only caught it because some answers felt dumber than they should.
 </div>
 
-<p>Fixed it in two places &mdash; removed the silent except, and actually wired the learning engines into the response builder. Now when hck_GPT answers, it finally reads what it learned about your machine. <span class="hl">Same number, different meaning depending on whether you're gaming or idle.</span></p>
+<p>Fixed it in two places: removed the silent except, and actually wired the learning engines into the response builder. Now when hck_GPT answers, it finally reads what it learned about your machine. <span class="hl">Same number, different meaning depending on whether you're gaming or idle.</span></p>
 
 <p>The scary part isn't that the bug existed. It's that nothing ever told me it was there.</p>
 

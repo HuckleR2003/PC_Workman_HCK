@@ -118,7 +118,7 @@
     <section class="hero">
         <span class="day-badge day-wednesday">Wednesday Code Autopsy &middot; #12</span>
         <h1>Five Words That Teach the App What “Normal” Means</h1>
-        <p class="tagline">CPU at 78°C — warning? It depends entirely on what the machine is doing.</p>
+        <p class="tagline">CPU at 78°C: warning? It depends entirely on what the machine is doing.</p>
     </section>
 
     <main class="article">
@@ -128,7 +128,7 @@
 
         <p class="lead">Monday my article hit #1 Trending on HackerNoon. My first thought wasn't "I made it." It was: "What if this is an accident?"</p>
 
-<p>Fear after success is stranger than fear after failure. With failure you know what to fix. With success, you suddenly have <span class="hl">something to lose</span>. Tomorrow I start a temporary job at a plastic-repair shop &mdash; the budget ran out, the IT applications stay silent. So: physical work by day, code by night. The same rhythm this whole project was built in. The dream of a first IT job in 2026 doesn't die &mdash; it just waits until evening.</p>
+<p>Fear after success is stranger than fear after failure. With failure you know what to fix. With success, you suddenly have <span class="hl">something to lose</span>. Tomorrow I start a temporary job at a plastic-repair shop: the budget ran out, the IT applications stay silent. So: physical work by day, code by night. The same rhythm this whole project was built in. The dream of a first IT job in 2026 doesn't die: it just waits until evening.</p>
 
 <p>This week PC Workman v1.7.8 got the <span class="hl">thermal baseline engine</span>. It teaches the app what's normal for <em>this</em> machine, under <em>this</em> workload. It starts with six lines:</p>
 
@@ -139,11 +139,11 @@
     if cpu_pct < 65:  return "medium"
     return "heavy"</code></pre>
 
-<p>gaming. idle. light. medium. heavy. <span class="hl">Five contexts &mdash; that's the whole secret.</span> Once the system knows the context, it learns what "normal" means inside it. Not normal in general &mdash; normal for your machine, doing what it's doing right now.</p>
+<p>gaming. idle. light. medium. heavy. <span class="hl">Five contexts: that's the whole secret.</span> Once the system knows the context, it learns what "normal" means inside it. Not normal in general: normal for your machine, doing what it's doing right now.</p>
 
-<p>So instead of <span class="hl-red">"CPU at 78&deg;C &mdash; WARNING"</span> you get <span class="hl-green">"CPU at 78&deg;C &mdash; slightly above your gaming baseline. Within range."</span></p>
+<p>So instead of <span class="hl-red">"CPU at 78&deg;C, WARNING"</span> you get <span class="hl-green">"CPU at 78&deg;C, slightly above your gaming baseline. Within range."</span></p>
 
-<p>A gaming laptop at 75&ndash;82&deg;C under load? Fine. A home-office PC hitting 78&deg;C while idle? Story. Same number, different context, completely different meaning. Without context, both look like problems. With context, only one is.</p>
+<p>A gaming laptop at 75 to 82&deg;C under load? Fine. A home-office PC hitting 78&deg;C while idle? Story. Same number, different context, completely different meaning. Without context, both look like problems. With context, only one is.</p>
 
 <div class="callout">
 <b>Fear doesn't check your trending position. Build anyway.</b>
