@@ -1,0 +1,16 @@
+HCK Labs activity report / Raport działania HCK Labs
+
+Date / Data: 2026-12-29
+Signed by / Podpisuje: Marcin Firmuga, HCK Labs
+
+HCK Labs is active. I read and answer messages, and I keep building and supporting:
+HCK Labs działa. Czytam wiadomości i odpowiadam na nie, rozwijam i wspieram:
+- PC Workman (newest release / najnowsze wydanie: v2.0.0, 2026-12-21)
+- PC Workman Central
+- Scaling Laws
+
+Previous report / Poprzedni raport: none, this is the first report / brak, to pierwszy raport
+Contact / Kontakt: firmuga.marcin.s@gmail.com
+
+Verify / Sprawdź:
+py -m sigstore verify identity raport-dzialania-2026-12-29.txt --cert-identity firmuga.marcin.s@gmail.com --cert-oidc-issuer https://accounts.google.com

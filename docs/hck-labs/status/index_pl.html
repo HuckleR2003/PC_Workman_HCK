@@ -1,0 +1,182 @@
+<!doctype html>
+<!-- HCK_Labs: status report (PL). Written by scripts/status_page.py, do not edit here. -->
+<html lang="pl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Raport działania HCK Labs: czy projekty żyją</title>
+    <meta name="description" content="Czy projekty HCK Labs żyją i czy ktoś odpowiada: zgłoszenia z odpowiedzią, wydania i aktywność z GitHuba oraz podpisane raporty, które sprawdzisz sam.">
+    <meta name="author" content="Marcin Firmuga">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+    <meta name="theme-color" content="#070a10">
+    <meta name="color-scheme" content="dark">
+    <link rel="canonical" href="https://pcworkman.dev/hck-labs/status/index_pl">
+    <link rel="alternate" hreflang="en" href="https://pcworkman.dev/hck-labs/status/">
+    <link rel="alternate" hreflang="pl" href="https://pcworkman.dev/hck-labs/status/index_pl">
+    <link rel="alternate" hreflang="x-default" href="https://pcworkman.dev/hck-labs/status/">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="HCK Labs">
+    <meta property="og:locale" content="pl_PL">
+    <meta property="og:title" content="Raport działania HCK Labs: czy projekty żyją">
+    <meta property="og:description" content="Czy projekty HCK Labs żyją i czy ktoś odpowiada: zgłoszenia z odpowiedzią, wydania i aktywność z GitHuba oraz podpisane raporty, które sprawdzisz sam.">
+    <meta property="og:url" content="https://pcworkman.dev/hck-labs/status/index_pl">
+    <meta property="og:image" content="https://pcworkman.dev/hck-labs/assets/images/og-hck-labs.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@hck_lab">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap">
+    <link rel="stylesheet" href="/assets/css/site-header.css?v=20261212">
+    <style>
+.st-body{--ink0:#070a10;--ink4:#222c3a;--strong:#f3f6fb;--text:#c8d0dc;--soft:#8d98a8;--line:rgba(164,177,196,.14);--line2:rgba(198,210,226,.24);
+--ok:#51d7a0;--warn:#e4b861;--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",Consolas,monospace;
+margin:0;background:radial-gradient(1000px 700px at 10% -10%,rgba(30,61,103,.14),transparent 64%),var(--ink0);color:var(--text);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+.st-page,.st-page *{box-sizing:border-box}
+.st-page a{color:inherit}
+.st-page{width:min(1180px,calc(100% - 32px));margin:0 auto;padding:40px 0 56px}
+.st-page .hero{position:relative;margin-bottom:28px}
+.st-page .eyebrow{font:600 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin:0 0 10px}
+.st-page h1{color:var(--strong);font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 10px;letter-spacing:-.02em}
+.st-page .sub{max-width:68ch;margin:0;color:var(--soft)}
+.st-page .lang{position:absolute;top:0;right:0;font-size:13px;color:var(--soft);border:1px solid var(--line2);border-radius:999px;padding:4px 12px;text-decoration:none}
+.st-page .lang:hover{color:var(--strong)}
+.st-page .grid{display:grid;grid-template-columns:300px 1fr;gap:18px;margin-bottom:18px;align-items:start}
+.st-page .card{background:linear-gradient(180deg,rgba(23,31,43,.72),rgba(16,23,34,.72));border:1px solid var(--line);border-radius:16px;padding:22px;min-width:0}
+.st-page h2{color:var(--strong);font-size:17px;margin:0 0 14px;letter-spacing:-.01em}.st-page h2 small{font-size:13px;color:var(--soft);font-weight:500}
+.st-page .sub3{color:var(--strong);font-size:14px;margin:18px 0 6px}
+.st-page .promise{display:flex;gap:8px;align-items:center;font-size:13.5px;margin:0 0 14px;color:var(--text)}
+.st-page .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(81,215,160,.14);flex:none}
+.st-page .contact ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.st-page .contact a{display:flex;gap:12px;align-items:center;padding:9px 10px;border-radius:10px;text-decoration:none;border:1px solid transparent;transition:.14s}
+.st-page .contact a:hover,.st-page .contact a:focus-visible{background:rgba(255,255,255,.03);border-color:var(--line2);outline:none}
+.st-page .contact svg{width:20px;height:20px;color:var(--soft);flex:none}
+.st-page .contact b{display:block;color:var(--strong);font-size:13.5px;font-weight:600}.st-page .contact small{display:block;color:var(--soft);font-size:12px;word-break:break-all}
+.st-page .who{margin:14px 0 0;font-size:12px;color:var(--soft);border-top:1px solid var(--line);padding-top:12px}
+.st-page .prods{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.st-page .prod{border:1px solid var(--line);border-radius:12px;padding:16px;background:rgba(7,10,16,.35);min-width:0}
+.st-page .prod h3{margin:0 0 10px;font-size:14px;color:var(--strong)}
+.st-page .ring-w{position:relative;width:128px;height:128px;margin:0 auto 10px}
+.st-page .ring{width:128px;height:128px}.st-page .track{fill:none;stroke:var(--ink4);stroke-width:10}.st-page .track-empty{stroke-dasharray:4 6}
+.st-page .arc{fill:none;stroke:var(--ok);stroke-width:10;stroke-linecap:round}
+.st-page .ring-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 22px}
+.st-page .ring-c b{color:var(--strong);font-size:24px;line-height:1.1}.st-page .ring-c span{font-size:11px;color:var(--soft);line-height:1.25;margin-top:2px}
+.st-page .tier{margin:0 0 8px;font-size:12.5px;color:var(--soft);text-align:center}.st-page .tier b{color:var(--text);font-weight:600}
+.st-page .tier small,.st-page .promise small{display:block;font-size:11px;color:var(--soft)}
+.st-page .prod li a{color:var(--text);text-underline-offset:.2em}.st-page .prod li a:hover{color:var(--strong)}
+.st-page .ring-note{margin:12px 0 0;font-size:12px;color:var(--soft)}
+.st-page .prod ul{margin:0;padding:10px 0 0;border-top:1px solid var(--line);list-style:none;display:grid;gap:4px}
+.st-page .prod li{font-size:12.5px;color:var(--soft);line-height:1.45}
+.st-page .note{margin:0 0 12px;font-size:13px;color:var(--soft);max-width:80ch}
+.st-page .rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.st-page .row,.st-page .sr{display:grid;grid-template-columns:230px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.st-page .when{font-family:var(--mono);font-size:12.5px;color:var(--soft)}.st-page .what b{color:var(--strong);font-weight:600}
+.st-page .st{display:flex;align-items:center;gap:12px;justify-content:flex-end;flex-wrap:wrap}
+.st-page .sr .st a{font-size:13px;color:var(--text);text-underline-offset:.2em}
+.st-page .sr .st a.chk{color:#0b2a1d;background:var(--ok);border-radius:999px;padding:3px 12px;text-decoration:none;font-weight:600;font-size:12.5px}
+.st-page .verify{margin:14px 0 6px;font-size:13px;color:var(--soft)}
+.st-page .cmd{margin:0;padding:12px 14px;background:rgba(7,10,16,.6);border:1px solid var(--line);border-radius:10px;overflow-x:auto;font:12.5px/1.6 var(--mono);color:var(--text);white-space:pre}
+.st-page .ok,.st-page .off{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.st-page .ok{color:#0b2a1d;background:var(--ok)}.st-page .off{color:var(--soft);border:1px solid var(--line2)}
+.st-page .badge{position:relative;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#3a2b00;background:var(--warn);border-radius:999px;padding:3px 10px 3px 7px;margin-left:6px;cursor:help}
+.st-page .badge svg{background:#fff7df;border-radius:50%;padding:1px}
+.st-page .badge[data-tip]:hover::after,.st-page .badge[data-tip]:focus::after{content:attr(data-tip);position:absolute;left:0;bottom:calc(100% + 8px);white-space:nowrap;
+background:var(--ink4);color:var(--strong);font-weight:500;padding:6px 10px;border-radius:8px;border:1px solid var(--line2)}
+.st-page .how{margin-top:18px}.st-page .how summary{cursor:pointer;color:var(--strong);font-weight:600}
+.st-page .how ul{margin:12px 0 0;padding-left:18px;color:var(--soft);font-size:13px}.st-page .how a{color:#7cc4ff}
+.st-foot{border-top:1px solid rgba(164,177,196,.14);padding:22px 16px 30px;text-align:center;font-size:13px;color:#8d98a8}
+.st-foot a{color:#c8d0dc}
+@media (max-width:900px){.st-page .grid{grid-template-columns:1fr}.st-page .prods{grid-template-columns:1fr}
+.st-page .prod{display:grid;grid-template-columns:128px 1fr;column-gap:16px}
+.st-page .prod h3,.st-page .prod .tier,.st-page .prod ul{grid-column:2}.st-page .ring-w{grid-row:1/4;margin:0}.st-page .tier{text-align:left}
+.st-page .row,.st-page .sr{grid-template-columns:1fr;gap:6px}.st-page .st{justify-content:flex-start}
+.st-page .lang{position:static;display:inline-block;margin-top:12px}}
+@media (max-width:420px){.st-page{padding-top:28px}.st-page .prod{grid-template-columns:1fr}
+.st-page .prod h3,.st-page .prod .tier,.st-page .prod ul{grid-column:1}.st-page .ring-w{grid-row:auto;margin:0 auto 10px}.st-page .tier{text-align:center}}
+@media (prefers-reduced-motion:reduce){.st-page *{transition:none!important}}
+</style>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://pcworkman.dev/hck-labs/status/index_pl",
+      "url": "https://pcworkman.dev/hck-labs/status/index_pl",
+      "name": "Raport działania HCK Labs: czy projekty żyją",
+      "description": "Czy projekty HCK Labs żyją i czy ktoś odpowiada: zgłoszenia z odpowiedzią, wydania i aktywność z GitHuba oraz podpisane raporty, które sprawdzisz sam.",
+      "inLanguage": "pl",
+      "dateModified": "2026-12-29",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "PC Workman",
+        "url": "https://pcworkman.dev/"
+      },
+      "about": {
+        "@type": "Organization",
+        "name": "HCK Labs",
+        "url": "https://pcworkman.dev/hck-labs/",
+        "founder": {
+          "@type": "Person",
+          "@id": "https://pcworkman.dev/hck-labs/#marcin-firmuga",
+          "name": "Marcin Firmuga"
+        }
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "HCK Labs",
+          "item": "https://pcworkman.dev/hck-labs/index_pl"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Raport działania",
+          "item": "https://pcworkman.dev/hck-labs/status/index_pl"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+</head>
+<body class="st-body">
+    <!-- HEADER:START (written by scripts/site_header.py, do not edit here) -->
+    <header class="hdr" id="siteHeader" data-p="hck">
+        <div class="hdr__bar">
+            <div class="hdr__brand">
+                <span class="hdr__mark" aria-hidden="true"></span>
+                <div class="hdr__names"><div class="hdr__l1"><a href="/" aria-label="HCK Labs, strona główna">HCK<i class="hdr__us"> </i>Labs</a></div><span class="hdr__l2 is-tag"><b>/</b>programy i gry</span></div>
+            </div>
+            <a class="hdr__cta" href="/blog/from-taxi-to-developer/index_pl.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.6C9.8 4.9 6.9 4.3 3.5 4.5v13.6c3.4-.2 6.3.4 8.5 2.1 2.2-1.7 5.1-2.3 8.5-2.1V4.5c-3.4-.2-6.3.4-8.5 2.1z"/><path d="M12 6.6v13.2"/></svg><span><strong>Moja historia</strong><small>z taksówki do IT</small></span></a>
+            <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="hdrMenu" aria-label="Otwórz menu" data-open="Otwórz menu" data-close="Zamknij menu"><span></span></button>
+            <div class="hdr__menu" id="hdrMenu">
+                <nav class="hdr__nav" aria-label="Nawigacja główna"><div class="hdr__pair"><a href="/hck-labs/index_pl.html#projects">Projekty</a><a href="/hck-labs/index_pl.html#about">O HCK Labs</a></div><div class="hdr__pair"><a href="/blog/index_pl.html" data-b="blog">Artykuły</a><a href="/guides/index_pl.html" data-b="guides">Poradniki</a></div><div class="hdr__pair"><a href="/blog/profile_pl.html" data-b="me"><img src="/assets/images/marcin/marcin-avatar-nav.webp" width="19" height="19" alt="">O mnie</a><a href="/cv/index_pl.html" data-b="cv">CV</a></div><div class="hdr__pair"><a href="https://github.com/HuckleR2003" target="_blank" rel="noopener">GitHub</a><a href="https://linkedin.com/in/marcinfirmuga" target="_blank" rel="noopener">LinkedIn</a></div></nav>
+                <nav class="hdr__apps" aria-label="Projekty HCK Labs"><a class="hdr__app" href="/"><svg class="i-bar" viewBox="0 0 24 24" aria-hidden="true"><rect class="b1" x="2.5" y="10" width="5" height="11.5" rx="1.6"/><rect class="b2" x="9.5" y="5.5" width="5" height="16" rx="1.6"/><rect class="b3" x="16.5" y="2.5" width="5" height="19" rx="1.6"/></svg><span><strong>PC Workman</strong><small>Darmowy monitor Windows</small></span></a><a class="hdr__app" href="/central/index_pl.html"><svg class="i-room" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="4" width="6.2" height="6.4" rx="1.6"/><rect x="1" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="8.9" y="13.6" width="6.2" height="6.4" rx="1.6"/><rect x="16.8" y="13.6" width="6.2" height="6.4" rx="1.6"/></svg><span><strong>Central</strong><small>Dla szkół i firm, demo online</small></span></a><a class="hdr__app" href="/hck-labs/scaling-laws/index_pl.html"><svg class="i-law" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5C11 20 16.5 14.5 20.6 4.4"/><circle cx="2.8" cy="20.4" r="2"/><circle cx="13" cy="15.9" r="2"/><circle cx="20.8" cy="4" r="2.5"/></svg><span><strong>Scaling Laws</strong><small>Gra o laboratorium AI</small></span></a></nav>
+                <div class="hdr__lang" role="group" aria-label="Język"><a href="/hck-labs/status/index_pl.html" data-lang="pl" lang="pl" hreflang="pl" class="active" aria-current="true">PL</a><a href="/hck-labs/status/" data-lang="en" lang="en" hreflang="en">EN</a></div>
+            </div>
+        </div>
+    </header>
+    <!-- HEADER:END -->
+<main class="st-page">
+<header class="hero"><p class="eyebrow">HCK Labs · status</p><h1>Raport działania HCK Labs</h1><p class="sub">Czy projekty żyją i czy ktoś odpowiada. Liczby liczy skrypt z publicznych danych GitHuba, stan na 29.12.2026.</p>
+<a class="lang" href="./" hreflang="en">English</a></header>
+<section class="grid">
+<aside class="card contact" id="kontakt"><h2>Kontakt</h2><p class="promise"><span class="dot"></span><span>Odpowiadam w ciągu 24 h w dni robocze.<small>obowiązuje od stycznia 2027</small></span></p><ul><li><a href="mailto:firmuga.marcin.s@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m3 7 9 6 9-6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span><b>E-mail</b><small>firmuga.marcin.s@gmail.com</small></span></a></li><li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg><span><b>Zgłoś błąd na GitHubie</b><small>github.com/HuckleR2003</small></span></a></li><li><a href="/feedback/index_pl.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 9h8M8 13h8M8 17h5" stroke="currentColor" stroke-width="1.6"/></svg><span><b>Formularz opinii</b><small>pcworkman.dev/feedback</small></span></a></li><li><a href="https://www.linkedin.com/in/marcinfirmuga/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 10v6M8 7.5v.1M12 16v-3.5a2 2 0 0 1 4 0V16M12 10v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span><b>LinkedIn</b><small>in/marcinfirmuga</small></span></a></li><li><a href="https://x.com/hck_lab" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span><b>X</b><small>@hck_lab</small></span></a></li></ul>
+<p class="who">Marcin Firmuga, twórca HCK Labs</p></aside>
+<section class="card products"><h2>Produkty <small>(3)</small></h2><div class="prods"><article class="prod"><h3>PC Workman Central</h3><div class="ring-w"><svg class="ring" viewBox="0 0 128 128" role="img" aria-label="0/0 zgłoszeń z odpowiedzią"><circle cx="64" cy="64" r="52" class="track track-empty"/></svg><div class="ring-c"><b>0/0</b><span>zgłoszeń z odpowiedzią</span></div></div><p class="tier">Wsparcie: <b>24 h w dni robocze</b><small>obowiązuje od stycznia 2027</small></p><ul><li><a href="#kontakt">Szybki kontakt: e-mail i formularz w bloku Kontakt</a></li><li>Wersja podglądowa od 24.12.2026</li><li>Wydań jeszcze nie ma</li><li>Sprawdzone tylko na symulacji</li><li><a href="https://github.com/HuckleR2003/PC_Workman_Central_Preview/issues" target="_blank" rel="noopener">Zgłoszenia na GitHubie</a></li></ul></article><article class="prod"><h3>PC Workman</h3><div class="ring-w"><svg class="ring" viewBox="0 0 128 128" role="img" aria-label="6/6 zgłoszeń z odpowiedzią"><circle cx="64" cy="64" r="52" class="track"/><circle cx="64" cy="64" r="52" class="arc" stroke-dasharray="326.7 326.7" transform="rotate(-90 64 64)"/></svg><div class="ring-c"><b>6/6</b><span>zgłoszeń z odpowiedzią</span></div></div><p class="tier">Wsparcie: <b>24 h w dni robocze</b><small>obowiązuje od stycznia 2027</small></p><ul><li><a href="#kontakt">Szybki kontakt: e-mail i formularz w bloku Kontakt</a></li><li>Wydania na GitHubie: 19, ostatnie v2.0.0 (21.12.2026)</li><li>Zamknięte zgłoszenia z zewnątrz: 6 z 6</li><li><a href="https://github.com/HuckleR2003/PC_Workman_HCK/issues" target="_blank" rel="noopener">Zgłoszenia na GitHubie</a></li></ul></article><article class="prod"><h3>Scaling Laws</h3><div class="ring-w"><svg class="ring" viewBox="0 0 128 128" role="img" aria-label="0/0 zgłoszeń z odpowiedzią"><circle cx="64" cy="64" r="52" class="track track-empty"/></svg><div class="ring-c"><b>0/0</b><span>zgłoszeń z odpowiedzią</span></div></div><p class="tier">Wsparcie: <b>24 h w dni robocze</b><small>obowiązuje od stycznia 2027</small></p><ul><li><a href="#kontakt">Szybki kontakt: e-mail i formularz w bloku Kontakt</a></li><li>Ostatnia publiczna wersja: 0.8.0 (03.11.2026)</li><li><a href="https://github.com/HuckleR2003/ScalingLaws-AI/issues" target="_blank" rel="noopener">Zgłoszenia na GitHubie</a></li></ul></article></div><p class="ring-note">Pierścień liczy tylko publiczne zgłoszenia (issues) na GitHubie. Zgłoszenia przychodzą też formularzem opinii, e-mailem i formularzem w grze.</p></section>
+</section>
+<section class="card report"><h2>Raport działania HCK Labs</h2>
+<h3 class="sub3" id="signed">Podpisane raporty</h3><p class="note">Co kilka miesięcy podpisuję krótki raport, że HCK Labs działa. Podpis Sigstore z mojego konta trafia do publicznego rejestru, więc każdy może sprawdzić, że raport jest mój i nikt go nie zmienił.</p><ol class="rows"><li class="sr"><div class="when">29.12.2026</div><div class="what">Podpisał Marcin Firmuga (Sigstore)</div><div class="st"><a href="raporty/raport-dzialania-2026-12-29.txt">treść raportu</a><a class="chk" href="raporty/raport-dzialania-2026-12-29.txt.sigstore.json">sprawdź podpis</a></div></li></ol><p class="verify">Jak sprawdzić: pobierz oba pliki do jednego folderu i uruchom:</p><pre class="cmd"><code>py -m pip install sigstore
+py -m sigstore verify identity raport-dzialania-2026-12-29.txt --cert-identity firmuga.marcin.s@gmail.com --cert-oidc-issuer https://accounts.google.com</code></pre>
+<h3 class="sub3" id="activity">Aktywność z GitHuba</h3><p class="note">Okresy po 8 miesięcy, wstecz od dziś, policzone z publicznych danych GitHuba.</p><ol class="rows"><li class="row"><div class="when">28.04.2026 → 29.12.2026</div><div class="what"><b>PC Workman</b> 11 wydań, 1 zgłoszenie z zewnątrz, 1 z odpowiedzią · <b>Scaling Laws</b> 13 wersji · <b>Central</b> start wersji podglądowej</div><div class="st"><span class="ok">działa</span></div></li><li class="row"><div class="when">28.08.2025 → 28.04.2026</div><div class="what"><b>PC Workman</b> 8 wydań, 5 zgłoszeń z zewnątrz, 5 z odpowiedzią</div><div class="st"><span class="ok">działa</span></div></li><li class="row"><div class="when">28.12.2024 → 28.08.2025</div><div class="what">przed pierwszym publicznym kodem</div><div class="st"><span class="off">brak publicznej aktywności</span></div></li></ol></section>
+<details class="card how"><summary>Jak to liczymy</summary><ul><li>Zgłoszenie z zewnątrz: zgłoszenie (issue) na GitHubie otwarte przez kogoś innego niż autor. Pull requesty się nie liczą.</li><li>Odpowiedź: pierwszy komentarz autora pod zgłoszeniem. Czas liczony od otwarcia zgłoszenia.</li><li>Pierścień: zgłoszenia z odpowiedzią przez wszystkie zgłoszenia z zewnątrz, osobno dla każdego produktu i jego publicznego repozytorium.</li><li>Mediana czasu do pierwszej odpowiedzi liczy tylko zgłoszenia od 1 stycznia 2027, odkąd obowiązuje obietnica 24 h. Pokazujemy ją, gdy mieści się w obietnicy. Inaczej, i dopóki nie ma danych, strona odsyła do kontaktu.</li><li>Podpisane raporty: strona pokazuje tylko raport, którego podpis przeszedł sprawdzenie przy budowie strony.</li><li>Dane: publiczne API GitHuba, pobrane 2026-12-29. Skrypt, który liczy każdą liczbę: <a href="https://github.com/HuckleR2003/PC_Workman_HCK/blob/main/scripts/status_page.py" target="_blank" rel="noopener">scripts/status_page.py</a>.</li></ul></details>
+</main>
+<footer class="st-foot"><p>&copy; 2026 HCK Labs &middot; <a href="/">PC Workman</a> &middot; <a href="/hck-labs/index_pl.html">HCK Labs</a> &middot; <a href="/hck-labs/scaling-laws/index_pl.html">Scaling Laws</a> &middot; <a href="https://github.com/HuckleR2003" target="_blank" rel="noopener">GitHub</a></p></footer>
+    <script src="/assets/js/site-header.js?v=20261212" defer></script>
+</body>
+</html>
