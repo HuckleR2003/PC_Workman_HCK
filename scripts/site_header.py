@@ -290,7 +290,8 @@ def header(path, lang, langs):
                  pair(("me", u["me"], t["me"]), (None, "https://github.com/HuckleR2003/ScalingLaws-AI", t["source"]))]
         cta = (("" if section == "sl" else u["sl"]) + "#get", ICON["play"], t["play"], t["play2"], False)
     else:
-        pairs = [pair((None, "#projects", t["projects"]), (None, "#about", t["about"])),
+        hub = "" if path in ("hck-labs/index.html", "hck-labs/index_pl.html") else u["hck"]   # subpages link back to the hub
+        pairs = [pair((None, hub + "#projects", t["projects"]), (None, hub + "#about", t["about"])),
                  pair(("blog", u["blog"], t["articles"]), ("guides", u["guides"], t["guides"])),
                  pair(("me", u["me"], t["me"]), ("cv", u["cv"], t["cv"])),
                  pair((None, "https://github.com/HuckleR2003", "GitHub"), (None, "https://linkedin.com/in/marcinfirmuga", "LinkedIn"))]

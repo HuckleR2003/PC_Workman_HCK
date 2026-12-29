@@ -11,6 +11,9 @@ Marcin "HCK" Firmuga.
 
 - Hub: https://pcworkman.dev/hck-labs/
 - Author: https://pcworkman.dev/hck-labs/#marcin-firmuga
+- Status report (is HCK Labs active and answering: GitHub reports answered per product, releases and 8-month activity
+  computed from the public GitHub API, a 24 h reply promise on working days from January 2027, and activity reports
+  signed with Sigstore that anyone can verify): https://pcworkman.dev/hck-labs/status/ (Polish: https://pcworkman.dev/hck-labs/status/index_pl)
 - About the author (photos, full dated timeline, contact): https://pcworkman.dev/blog/profile.html (Polish: https://pcworkman.dev/blog/profile_pl.html)
 - GitHub: https://github.com/HuckleR2003
 

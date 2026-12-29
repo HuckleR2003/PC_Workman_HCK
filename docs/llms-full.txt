@@ -528,6 +528,7 @@ compute while the frontier keeps moving.
 Pages:
 
 - HCK Labs home: https://pcworkman.dev/hck-labs/
+- HCK Labs status report, signed activity reports and GitHub numbers: https://pcworkman.dev/hck-labs/status/
 - Scaling Laws overview: https://pcworkman.dev/hck-labs/scaling-laws/
 - How it works: https://pcworkman.dev/hck-labs/scaling-laws/development/
 - Roadmap: https://pcworkman.dev/hck-labs/scaling-laws/roadmap/
