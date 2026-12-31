@@ -1045,6 +1045,14 @@ def _route_known_program(text: str) -> Optional[str]:
 
 
 def _route_ui_ask(text: str) -> Optional[str]:
+    # the Health Center's ready questions (2.1.0): hck_gpt/intents/health_center_rules.py
+    try:
+        from hck_gpt.intents.health_center_rules import route_health_center
+        hc = route_health_center(text)
+        if hc:
+            return hc
+    except Exception:
+        pass
     for intent, rx in _RX_UI_ASK:
         if rx.search(text):
             return intent
@@ -1075,7 +1083,11 @@ _RX_EVERYDAY2 = [
     ("report_bug", re.compile(
         r"zglos\w* (blad|bledu|bledy|problem\w*|bug\w*|uwag\w*)|^feedback$|"
         r"(chce|chcialbym|chcialabym) (wyslac|dac|zostawic) (feedback|uwag\w*|opini\w*)|"
-        r"report (a )?(bug|problem)|send (some )?feedback")),
+        r"report (a )?(bug|problem)|send (some )?feedback|"
+        # 2.1.0: the contact card
+        r"(kontakt\w*|napisac|napisz\w*|pisac) (z |do )?(autor\w*|tworc\w*|tworca|developer\w*)|jak (sie )?skontaktowac|"
+        r"formularz\w* (kontakt\w*|zgloszen\w*)|"
+        r"contact (the )?(author|developer|dev|support)|how (do i|can i|to) contact|bug report( form)?|feedback form")),
     ("network_check", re.compile(r"^(siec|internet|net|neta|wifi|wi-fi)$")),
     ("network_slow", re.compile(
         r"(zacina|laguje|muli|tnie|przerywa) (mi )?(net|neta|internet|siec)|"
@@ -1261,6 +1273,24 @@ def _route_everyday7(text: str) -> Optional[str]:
         return None
 
 
+def _route_everyday8(text: str, early: Optional[bool] = None) -> Optional[str]:
+    """Chatty and curious questions (2026-12-25): hck_gpt.intents.everyday8_rules."""
+    try:
+        from hck_gpt.intents.everyday8_rules import route
+        return route(re.sub(r"[._-]+", " ", text), early)
+    except Exception:
+        return None
+
+
+def _route_everyday8_early(text: str) -> Optional[str]:
+    return _route_everyday8(text, True)
+
+
+def _route_everyday8_late(text: str) -> Optional[str]:
+    """Gap filler: only questions no older rule answers."""
+    return _route_everyday8(text, False)
+
+
 def _route_windows(text: str) -> Optional[str]:
     """One exact thing named (2026-12-13): hck_gpt.intents.windows_rules."""
     try:
@@ -1326,6 +1356,17 @@ def route_semantic(raw_text: str) -> Optional[str]:
             return "calc"
     except Exception:
         pass
+    # the Health Center's ready questions (2.1.0) are narrow shapes ("What
+    # does the scan stage X check?"): before the knowledge base, the
+    # out-of-domain check and the Windows names, which took "temporary files"
+    # and "WHEA" for a plain question about the word
+    try:
+        from hck_gpt.intents.health_center_rules import route_health_center
+        hc = route_health_center(text)
+        if hc:
+            return hc
+    except Exception:
+        pass
     try:
         from hck_gpt.knowledge import route_first
         if route_first(text):
@@ -1333,7 +1374,7 @@ def route_semantic(raw_text: str) -> Optional[str]:
     except Exception:
         pass
     if _looks_out_of_domain(text) and not _route_knowledge(text) and not _route_everyday5(text) \
-            and not _route_everyday6(text) and not _route_everyday7(text):
+            and not _route_everyday6(text) and not _route_everyday7(text) and not _route_everyday8(text):
         return "unknown"
     # "what is memory compression process" reads like the button of a process
     exact = _route_windows(text)
@@ -1342,6 +1383,7 @@ def route_semantic(raw_text: str) -> Optional[str]:
     for resolver in (
         _route_ui_ask,
         _route_conversation_control,
+        _route_everyday8_early,
         _route_everyday7,
         _route_everyday6,
         _route_everyday5,
@@ -1362,6 +1404,7 @@ def route_semantic(raw_text: str) -> Optional[str]:
         _route_conversation,
         _route_knowledge_late,
         _route_general,
+        _route_everyday8_late,
     ):
         intent = resolver(text)
         if intent:

@@ -16,6 +16,7 @@ import re
 _PL_DIACRITICS = frozenset("ąęóśźżćńłĄĘÓŚŹŻĆŃŁ")
 
 _PL_WORDS = frozenset({
+    "zjada", "opisz", "zdaniem", "jednym", "najslabsze", "urodziny", "rekordy", "gwarancje",
     # Question words / grammatical markers
     "czy", "jak", "mam", "jest", "co", "ile", "jaki", "jaka", "jakie",
     "moj", "moja", "moje", "moj", "sie", "nie", "tak", "juz", "dla", "przez",
@@ -42,6 +43,9 @@ _PL_WORDS = frozenset({
 })
 
 _EN_WORDS = frozenset({
+    # chatty questions (2026-12-25): "describe my pc in one sentence" tied with "pc"
+    "describe", "sentence", "one", "in", "happy", "worth", "warranty", "websites", "visit", "birthday",
+    "record", "favourite", "favorite", "secret", "hibernate", "streaming", "busiest", "weakest",
     # Question words / auxiliaries
     "what", "how", "my", "is", "are", "show", "tell", "check",
     "does", "do", "can", "will", "the", "and", "or", "its",
