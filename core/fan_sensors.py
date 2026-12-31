@@ -17,7 +17,14 @@ LibreHardwareMonitor web server (the same request that already brings the
 voltages) and hands every tick to `record()`. UI pages call `measured()` and
 `history()`. When no sensor answers, both return nothing and the pages show
 an empty state that says so.
+
+History (fix 25.12.2026): 5 s samples for 12 h in memory, as before, and a
+2-minute average of every fan on disk for 30 days (data/cache/fan_history.db,
+at most 12 fans, older rows removed by itself), so the Usage page survives a
+restart. Measured values only, like the rest.
 """
+import os
+import sqlite3
 import threading
 import time
 from collections import deque
@@ -32,6 +39,98 @@ _current_ts: float = 0.0
 _source: str = ""                     # "" | "ohm" | "lhm"
 _history: dict = {}                   # name -> deque[(ts, rpm)]
 _last_sample: float = 0.0
+
+# on disk: one average per fan every BUCKET_S, kept KEEP_DAYS
+BUCKET_S = 120
+KEEP_DAYS = 30
+MAX_FANS = 12
+_bucket: dict = {}                    # name -> [sum, n]
+_bucket_start: float = 0.0
+_last_prune: float = 0.0
+_disk_cache: dict = {"key": None, "ts": 0.0, "rows": []}
+
+
+def _db_path() -> str:
+    try:
+        from utils.paths import APP_DIR
+    except Exception:
+        APP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(APP_DIR, "data", "cache", "fan_history.db")
+
+
+def _connect():
+    path = _db_path()
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    con = sqlite3.connect(path, timeout=2)
+    con.execute("CREATE TABLE IF NOT EXISTS fan (ts INTEGER, name TEXT, rpm INTEGER, PRIMARY KEY (ts, name))")
+    return con
+
+
+def _store(rows, now: float) -> None:
+    """Write one bucket of averages; once in 6 h drop rows past KEEP_DAYS."""
+    global _last_prune
+    if not rows:
+        return
+    try:
+        con = _connect()
+        try:
+            con.executemany("INSERT OR REPLACE INTO fan (ts, name, rpm) VALUES (?, ?, ?)", rows)
+            if now - _last_prune > 6 * 3600:
+                _last_prune = now
+                con.execute("DELETE FROM fan WHERE ts < ?", (int(now - KEEP_DAYS * 86400),))
+            con.commit()
+        finally:
+            con.close()
+        _disk_cache["key"] = None
+    except Exception:
+        pass
+
+
+def _flush_bucket(now: float) -> None:
+    """Called with _lock held: the bucket becomes rows on disk."""
+    global _bucket, _bucket_start
+    rows = [(int(_bucket_start), name, int(round(sm / n)))
+            for name, (sm, n) in list(_bucket.items())[:MAX_FANS] if n]
+    _bucket, _bucket_start = {}, now
+    if rows:
+        threading.Thread(target=_store, args=(rows, now), daemon=True, name="fan-history").start()
+
+
+def _disk_rows(seconds: int, now: float) -> list:
+    """[(ts, name, rpm)] from disk for the last *seconds*, cached a minute."""
+    key = int(seconds)
+    if _disk_cache["key"] == key and now - _disk_cache["ts"] < 60:
+        return _disk_cache["rows"]
+    rows = []
+    try:
+        if os.path.exists(_db_path()):
+            con = sqlite3.connect(_db_path(), timeout=1)
+            try:
+                rows = con.execute("SELECT ts, name, rpm FROM fan WHERE ts >= ? ORDER BY ts",
+                                   (int(now - seconds),)).fetchall()
+            finally:
+                con.close()
+    except Exception:
+        rows = []
+    _disk_cache.update(key=key, ts=now, rows=rows)
+    return rows
+
+
+def _merged(seconds: int, now: float) -> dict:
+    """name -> [(ts, rpm)]: disk averages before the first sample in memory,
+    then the memory samples."""
+    cutoff = now - seconds
+    with _lock:
+        mem = {name: [(ts, rpm) for ts, rpm in dq if ts >= cutoff] for name, dq in _history.items()}
+    out = {}
+    for ts, name, rpm in _disk_rows(seconds, now):
+        first = mem.get(name)
+        if first and ts >= first[0][0] - BUCKET_S:
+            continue
+        out.setdefault(name, []).append((float(ts), int(rpm)))
+    for name, pts in mem.items():
+        out.setdefault(name, []).extend(pts)
+    return out
 
 
 def clean(raw) -> list:
@@ -50,7 +149,7 @@ def clean(raw) -> list:
 
 def record(fans, source: str = "", now: float = None) -> None:
     """Store one reading. Called by the live collector on every tick."""
-    global _current, _current_ts, _source, _last_sample
+    global _current, _current_ts, _source, _last_sample, _bucket_start
     now = time.time() if now is None else now
     fans = clean(fans)
     with _lock:
@@ -62,6 +161,15 @@ def record(fans, source: str = "", now: float = None) -> None:
             for f in fans:
                 _history.setdefault(
                     f["name"], deque(maxlen=_MAXLEN)).append((now, f["rpm"]))
+        if fans:
+            if not _bucket_start:
+                _bucket_start = now
+            for f in fans:
+                b = _bucket.setdefault(f["name"], [0, 0])
+                b[0] += f["rpm"]
+                b[1] += 1
+            if now - _bucket_start >= BUCKET_S:
+                _flush_bucket(now)
 
 
 def measured(max_age: float = 15.0) -> list:
@@ -81,34 +189,24 @@ def source() -> str:
 
 def source_label() -> str:
     return {"ohm": "OpenHardwareMonitor",
-            "lhm": "LibreHardwareMonitor"}.get(source(), "")
+            "lhm": "LibreHardwareMonitor",
+            "hwinfo": "HWiNFO"}.get(source(), "")
 
 
 def history(seconds: int) -> dict:
     """name -> [rpm, ...] for the last *seconds*, oldest first. Measured
-    samples only; a fan with fewer than two samples is left out."""
-    cutoff = time.time() - seconds
-    with _lock:
-        out = {}
-        for name, dq in _history.items():
-            pts = [rpm for ts, rpm in dq if ts >= cutoff]
-            if len(pts) >= 2:
-                out[name] = pts
-        return out
+    samples only (memory, then the averages on disk before them); a fan with
+    fewer than two samples is left out."""
+    return {name: [rpm for _ts, rpm in pts]
+            for name, pts in _merged(seconds, time.time()).items() if len(pts) >= 2}
 
 
 def history_xy(seconds: int) -> dict:
     """Like history(), with time: name -> [(seconds_ago, rpm), ...]. Fans
     that appeared at different moments stay aligned on one time axis."""
     now = time.time()
-    cutoff = now - seconds
-    with _lock:
-        out = {}
-        for name, dq in _history.items():
-            pts = [(now - ts, rpm) for ts, rpm in dq if ts >= cutoff]
-            if len(pts) >= 2:
-                out[name] = pts
-        return out
+    return {name: [(now - ts, rpm) for ts, rpm in pts]
+            for name, pts in _merged(seconds, now).items() if len(pts) >= 2}
 
 
 _SENSOR_APPS = ("librehardwaremonitor.exe", "openhardwaremonitor.exe")
@@ -225,7 +323,9 @@ def _state(probe=None, process_names=None) -> dict:
 
 
 def _reset_for_tests() -> None:
-    global _current, _current_ts, _source, _last_sample
+    global _current, _current_ts, _source, _last_sample, _bucket, _bucket_start
     with _lock:
         _current, _current_ts, _source, _last_sample = [], 0.0, "", 0.0
         _history.clear()
+        _bucket, _bucket_start = {}, 0.0
+        _disk_cache.update(key=None, ts=0.0, rows=[])

@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import time
 from urllib.parse import quote_plus
@@ -403,10 +404,16 @@ def nvidia_display_version(win_version: str) -> str:
 
 
 def version_tuple(v: str) -> tuple:
-    try:
-        return tuple(int(x) for x in str(v).split("."))
-    except Exception:
-        return ()
+    """The leading dotted number: "572.16 WHQL" -> (572, 16); nothing -> ()."""
+    m = re.match(r"\s*v?(\d+(?:\.\d+)*)", str(v or ""))
+    return tuple(int(x) for x in m.group(1).split(".")) if m else ()
+
+
+def is_newer(latest: str, installed: str) -> bool:
+    """Newer only when both versions read as numbers: a version that cannot
+    be read never makes an older driver look newer (24.12)."""
+    a, b = version_tuple(latest), version_tuple(installed)
+    return bool(a and b) and a > b
 
 
 def nvidia_products(xml_bytes: bytes) -> list:
@@ -502,7 +509,7 @@ def nvidia_latest(gpu_name: str, installed_win_version: str = "") -> dict:
         return {"ok": False, "error": f"network: {type(exc).__name__}", "installed": installed}
     res["installed"] = installed
     if res.get("ok") and installed:
-        res["newer"] = version_tuple(res["version"]) > version_tuple(installed)
+        res["newer"] = is_newer(res["version"], installed)
     _log({"event": "nvidia_check", "gpu": gpu_name, "installed": installed,
           "latest": res.get("version"), "error": res.get("error")})
     return res

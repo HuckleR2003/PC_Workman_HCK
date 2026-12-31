@@ -304,9 +304,19 @@ def _load() -> list:
     try:
         from utils.prefs_io import load_json
         d = load_json(_path(), {}) or {}
-        return list(d.get("actions", []))
+        acts = d.get("actions", [])
+        # a damaged record (a number, a list, an id-less entry) is left out
+        # instead of stopping the whole timeline (26.12)
+        return [a for a in acts if isinstance(a, dict) and a.get("id")] if isinstance(acts, list) else []
     except Exception:
         return []
+
+
+def _ts(a) -> float:
+    try:
+        return float(a.get("ts") or 0)
+    except (TypeError, ValueError):
+        return 0.0
 
 
 def _save(actions: list) -> bool:
@@ -355,7 +365,7 @@ def settle_pending() -> int:
 
 
 def history() -> list:
-    return sorted(_load(), key=lambda a: a.get("ts", 0), reverse=True)
+    return sorted(_load(), key=_ts, reverse=True)
 
 
 def _receipt(text: str, detail: str = "") -> None:
@@ -367,11 +377,15 @@ def _receipt(text: str, detail: str = "") -> None:
 
 
 # ── do and undo ───────────────────────────────────────────────────────────────
-def apply(p: dict) -> dict:
-    """{"id", "ts", "kind", "target", "label", "status": applied|failed, "before", "error"}"""
+def apply(p: dict, by: str = "hck_GPT", group: str = "") -> dict:
+    """{"id", "ts", "kind", "target", "label", "status": applied|failed, "before", "error"}
+    by: who asked (hck_GPT, health, popup). group: one id for every change
+    of one confirmation, so the timeline can undo them together (2.1.0)."""
     rec = {"id": uuid.uuid4().hex[:12], "ts": time.time(), "kind": p["kind"], "target": p["target"],
            "label": p.get("label", p["target"]), "status": "pending", "before": {}, "error": "",
-           "by": "hck_GPT"}
+           "by": by or "hck_GPT"}
+    if group:
+        rec["group"] = str(group)[:40]
     do, note = None, None
     from core import safe_mode
     if safe_mode.active:
@@ -426,7 +440,34 @@ def apply(p: dict) -> dict:
         if p["kind"] == "service" and not _put_service_back(rec):
             rec["status"], rec["error"] = "applied", ""      # half done: UNDO has to stay
     _put(rec)
+    _story_apply(rec)
     return rec
+
+
+_STORY_ACTION = {"startup": "startup_off", "service": "service_manual", "power": "power_plan"}
+
+
+def _story_apply(rec: dict) -> None:
+    """The activity log: an applied change is an episode until its UNDO."""
+    try:
+        from core import activity_log
+        action = _STORY_ACTION.get(rec["kind"], rec["kind"])
+        if rec["status"] == "applied":
+            activity_log.start("gpt_actions", rec.get("label") or rec["target"], action, why="agreed",
+                               eid=rec["id"])
+        else:
+            activity_log.event("gpt_actions", rec.get("label") or rec["target"], action + "_failed",
+                               why="agreed", error=rec.get("error", ""))
+    except Exception:
+        pass
+
+
+def _story_undo(record_id: str) -> None:
+    try:
+        from core import activity_log
+        activity_log.end(record_id, "user")
+    except Exception:
+        pass
 
 
 def _put_service_back(rec: dict) -> bool:
@@ -459,6 +500,8 @@ def undo(record_id: str) -> bool:
     rec = next((a for a in acts if a.get("id") == record_id), None)
     if rec is None or rec.get("status") != "applied":
         return False
+    if not isinstance(rec.get("before"), dict) or rec.get("kind") not in ("startup", "service", "power"):
+        return False                       # damaged record: nothing known to put back (26.12)
     ok = False
     if rec["kind"] == "startup":
         e = _rebuild(rec["before"].get("entry") or {})
@@ -481,6 +524,7 @@ def undo(record_id: str) -> bool:
         rec["status"] = "undone"
         rec["undone_ts"] = time.time()
         _save(acts)
+        _story_undo(record_id)
         _receipt(f"hck_GPT: undo: {rec.get('label', '')}")
     return ok
 
@@ -540,6 +584,7 @@ def enable_startup(entry_snap: dict) -> bool:
             if a.get("kind") == "startup" and a.get("target") == e.get("id") and a.get("status") == "applied":
                 a["status"], a["undone_ts"] = "undone", time.time()
                 changed = True
+                _story_undo(a.get("id"))
         if changed:
             _save(acts)
     return ok

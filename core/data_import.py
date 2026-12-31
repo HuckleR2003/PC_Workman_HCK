@@ -62,6 +62,35 @@ def _allowed(name: str) -> bool:
     return False
 
 
+# Settings that guard the PC, not data about it (2026-12-22): they stay as
+# they are on THIS PC. The network switch and telemetry consent, the debug
+# centre (fan control switch, its PIN), and "run as administrator".
+KEEP_LOCAL_FILES = frozenset({"settings/network.json", "settings/debug_center.json"})
+KEEP_LOCAL_KEYS = {"settings/app_settings.json": ("run_as_admin",)}
+
+
+def _keep_local_keys(rel: str, cur: str) -> None:
+    """After the imported file is in place: put this PC's values back."""
+    keys = KEEP_LOCAL_KEYS.get(rel)
+    if not keys:
+        return
+    backup_vals = _keep_local_keys.before.get(rel, {})
+    def _put_back(d):
+        for k in keys:
+            if k in backup_vals:
+                d[k] = backup_vals[k]
+            else:
+                d.pop(k, None)
+    try:
+        from utils.prefs_io import edit_json
+        edit_json(cur, _put_back)
+    except Exception:
+        pass
+
+
+_keep_local_keys.before = {}
+
+
 def _safe(name: str) -> bool:
     return not (name.startswith("/") or name.startswith("\\") or ":" in name
                 or ".." in name.replace("\\", "/").split("/"))
@@ -154,7 +183,17 @@ def apply_pending() -> dict:
             if f == "READY":
                 continue
             full = os.path.join(folder, f)
-            staged.append(os.path.relpath(full, src_root).replace("\\", "/"))
+            rel = os.path.relpath(full, src_root).replace("\\", "/")
+            if rel not in KEEP_LOCAL_FILES:
+                staged.append(rel)
+    _keep_local_keys.before = {}
+    for rel, keys in KEEP_LOCAL_KEYS.items():
+        try:
+            with open(_target_of(rel), encoding="utf-8") as f:
+                d = json.load(f)
+            _keep_local_keys.before[rel] = {k: d[k] for k in keys if isinstance(d, dict) and k in d}
+        except Exception:
+            _keep_local_keys.before[rel] = {}
     stamp = time.strftime("%Y-%m-%d_%H%M%S")
     backup = os.path.join(_app_dir(), "data", f"backup_before_import_{stamp}")
     existed = {}
@@ -177,6 +216,7 @@ def apply_pending() -> dict:
             cur = _target_of(rel)
             os.makedirs(os.path.dirname(cur), exist_ok=True)
             shutil.copy2(os.path.join(src_root, *rel.split("/")), cur)
+            _keep_local_keys(rel, cur)
             done.append(rel)
             for side in ("-wal", "-shm", "-journal"):
                 if cur.endswith(".db") and os.path.exists(cur + side):

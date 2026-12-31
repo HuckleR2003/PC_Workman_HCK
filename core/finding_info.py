@@ -22,7 +22,7 @@ from __future__ import annotations
 import time
 
 ACTIONS = {
-    "page": {"process", "startup", "cleanup", "programs", "upgrade", "drivers", "games"},
+    "page": {"process", "startup", "cleanup", "programs", "upgrade", "drivers", "games", "disk_center"},
     "guide": {"ram", "cpu", "gpu", "disk", "xmp"},
     "window": {"shutdowns", "forum"},
 }
@@ -35,7 +35,7 @@ _AREA = {"memory": ("zgłosiła go pamięć", "reported by the memory"),
          "board": ("zapisała go płyta główna", "recorded by the mainboard")}
 CODES = ("ram_small", "ram_ok", "xmp_off", "c_full", "no_pagefile", "gpu_driver", "old_sensor_driver", "gpu_hot",
          "cpu_limited", "hw_errors", "disk_errors", "restarts", "no_errors", "disk_health", "system_hdd",
-         "process_up", "usage_up", "startup_heavy", "guide_step")
+         "process_up", "usage_up", "startup_heavy", "guide_step", "device_problem", "devices_ok")
 
 
 def when(ts: float, lang: str) -> str:
@@ -158,6 +158,30 @@ def _i_c_full(d, t, lang, hw, off):
 
 
 def _i_disk_health(d, t, lang, hw, off):
+    if d.get("own"):                    # 2.1.0: the drive's own log, while Windows says Healthy
+        try:
+            from core.disk_center import maker_tool
+            tool = maker_tool(d.get("name") or "")
+        except Exception:
+            tool = ""
+        n, name = d["own"], d.get("name") or t("Dysk", "The drive")
+        return {
+            "title": t("Dysk sam liczy błędy, których nie naprawił", "A drive counts errors it could not fix"),
+            "what": t(f"{name}: Windows mówi „Healthy”, ale własny dziennik dysku pokazuje {n} błędów odczytu, "
+                      "których dysk nie umiał naprawić.",
+                      f"{name}: Windows says Healthy, but the drive's own log shows {n} read errors it could not fix."),
+            "why": [t("Windows patrzy tylko na ogólną ocenę dysku. Licznik błędów jest dokładniejszy: nie znaczy, że "
+                      "dysk zaraz przestanie działać, ale część danych mogła się nie odczytać.",
+                      "Windows looks only at the drive's overall verdict. The error count is more precise: it does "
+                      "not mean the drive is about to stop, but some data may have failed to read.")],
+            "todo": [(t("Najpierw skopiuj ważne pliki na inny dysk albo do chmury.",
+                        "First copy what matters to another drive or the cloud."), None),
+                     (t(f"Potem sprawdź dysk narzędziem producenta ({tool})." if tool else
+                        "Potem sprawdź dysk narzędziem producenta.",
+                        f"Then check the drive with the maker's tool ({tool})." if tool else
+                        "Then check the drive with the maker's tool."), None),
+                     (t("Zobacz szczegóły w Dyskach.", "See the details in Drives."), ("page", "disk_center"))],
+            "guide": ("disk", "disk.health"), "ask": t("Jaki jest stan moich dysków?", "How healthy are my drives?")}
     return {
         "title": t("Dysk zgłasza zły stan", "A drive reports a bad state"),
         "what": t(f"{d.get('name') or 'Dysk'} podaje Windows stan: {d.get('health')}. To własna ocena dysku, nie zgadywanie.",
@@ -196,6 +220,41 @@ def _i_system_hdd(d, t, lang, hw, off):
                     "Move Windows to an SSD. A plain SATA SSD fits almost every PC."), ("page", "upgrade")),
                  (t("Do tego czasu zdejmij z autostartu, co się da.", "Until then take out of startup what you can."), ("page", "startup"))],
         "guide": ("disk", None), "ask": t("Czy warto wymienić dysk na SSD?", "Is it worth moving to an SSD?")}
+
+
+# ── devices (B8, 2.1.0) ───────────────────────────────────────────────────────
+def _i_device_problem(d, t, lang, hw, off):
+    from core.device_problems import explain
+    items = list(d.get("items") or [])
+    first = items[0] if items else {"name": t("Urządzenie", "A device"), "code": 0}
+    what_first, step_first = explain(first.get("code"), "pl" if lang == "pl" else "en")
+    n = len(items) or 1
+    what = t(f"{first['name']}: {what_first}" + (f" I jeszcze {n - 1} innych." if n > 1 else ""),
+             f"{first['name']}: {what_first}" + (f" And {n - 1} more." if n > 1 else ""))
+    why = []
+    for it in items[:6]:
+        w, s = explain(it["code"], "pl" if lang == "pl" else "en")
+        why.append(t(f"{it['name']} (kod {it['code']}): {w} Krok: {s}", f"{it['name']} (code {it['code']}): {w} Step: {s}"))
+    if not why:
+        why = [t("Menedżer urządzeń oznacza takie urządzenie żółtym trójkątem.", "Device Manager marks such a device with a yellow triangle.")]
+    return {"title": t("Urządzenie nie działa", "A device does not work"), "what": what, "why": why,
+            "todo": [(step_first, None),
+                     (t("Otwórz Menedżer urządzeń: urządzenie ma żółty trójkąt.", "Open Device Manager: the device has a yellow triangle."), ("win", "devmgmt.msc")),
+                     (t("Zobacz sterowniki w Centrum sterowników.", "See the drivers in the driver centre."), ("page", "drivers"))],
+            "guide": None, "ask": t("Które urządzenie nie działa i co zrobić?", "Which device does not work and what do I do?")}
+
+
+def _i_devices_ok(d, t, lang, hw, off):
+    n, offc = int(d.get("total") or 0), int(d.get("off") or 0)
+    what = t(f"Wszystkie urządzenia działają ({n} sprawdzonych w Menedżerze urządzeń).",
+             f"All devices work ({n} checked in Device Manager).")
+    if offc:
+        what += t(f" {offc} wyłączone celowo w Menedżerze urządzeń.", f" {offc} turned off on purpose in Device Manager.")
+    return {"title": t("Urządzenia działają", "Devices work"), "what": what,
+            "why": [t("Windows podaje kod błędu każdego urządzenia. Żadne nie zgłasza problemu.",
+                      "Windows gives an error code for every device. None reports a problem.")],
+            "todo": [(t("Nic nie trzeba robić.", "Nothing to do."), None)],
+            "guide": None, "ask": t("Czy wszystkie urządzenia działają?", "Do all my devices work?")}
 
 
 # ── graphics, processor ───────────────────────────────────────────────────────
@@ -320,8 +379,10 @@ def _i_no_errors(d, t, lang, hw, off):
                         f"Power cuts while Windows was closing are left out ({c}). Not a fault."))
     return {
         "title": t("Dziennik Windows bez błędów", "A Windows log without errors"),
-        "what": t("Przez 30 dni Windows nie zapisał błędów sprzętu, niebieskich ekranów ani serii nagłych wyłączeń.",
-                  "For 30 days Windows recorded no hardware errors, blue screens or series of sudden shutdowns."),
+        "what": t("Przez 30 dni Windows nie zapisał błędów sprzętu, niebieskich ekranów ani serii nagłych wyłączeń."
+                  + (" Było jedno nagłe wyłączenie: pojedyncze to jeszcze nie usterka." if int(d.get("restart") or 0) == 1 else ""),
+                  "For 30 days Windows recorded no hardware errors, blue screens or series of sudden shutdowns."
+                  + (" There was one sudden shutdown: a single one is not a fault yet." if int(d.get("restart") or 0) == 1 else "")),
         "why": why, "todo": [(t("Nic nie trzeba robić.", "Nothing to do."), None)],
         "ask": t("Czy mój komputer jest stabilny?", "Is my PC stable?")}
 

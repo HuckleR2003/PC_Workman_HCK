@@ -207,8 +207,20 @@ def recover_processes(by: str | None = None) -> int:
             continue
         if wake(e):
             woken += 1
+            _story(e["id"], "recovery")
         elif _still_there(e):
             continue
+        else:
+            _story(e["id"], "gone")
         seen.append(e["id"])
     close(*seen)
     return woken
+
+
+def _story(entry_id, how: str) -> None:
+    """The activity log's episode with this id ends (its id is the entry's)."""
+    try:
+        from core import activity_log
+        activity_log.end(entry_id, how)
+    except Exception:
+        pass

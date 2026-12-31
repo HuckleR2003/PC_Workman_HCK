@@ -104,4 +104,5 @@ def chat_line(lang: str) -> str:
         return ""
     asked()
     t = TEXT["pl" if lang == "pl" else "en"]
-    return "  " + t["ask"] + "\n  {{act:review|go|" + t["go"] + "}}   {{act:review|no|" + t["no"] + "}}"
+    from hck_gpt.actions import button
+    return "  " + t["ask"] + "\n  " + button("review", "go", t["go"]) + "   " + button("review", "no", t["no"])

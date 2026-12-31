@@ -105,7 +105,8 @@ def set_touched() -> None:
 
 
 def get_install_id() -> str:
-    """Anonymous, random per-install id (created once). Not linked to anything."""
+    """Random per-install id (created once). Stays the same for this install;
+    only its one-way hash is ever sent (core/telemetry.anonymous_id)."""
     with _lock:
         d = _load()
         if not d.get("install_id"):
@@ -133,7 +134,8 @@ def mark_reported() -> None:
 
 def post_json(url: str, payload: dict, timeout: float = 6.0) -> bool:
     """POST `payload` as JSON. NO-OP (returns False) unless network is allowed.
-    This is the only place in the app that opens an outbound connection."""
+    Every outbound call checks the same switch; the full list of places that
+    can reach the internet is pinned by tests/test_outbound_gate.py."""
     if not network_allowed():
         return False
     try:

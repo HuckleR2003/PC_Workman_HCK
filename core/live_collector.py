@@ -12,9 +12,10 @@ Data intake per tick:
   · psutil        - CPU load / freq / core counts, RAM, disks (every 5th tick)
   · nvidia-smi    - GPU temp/load/VRAM/power/clocks (self-cached 1.5 s)
   · OHM/LHM web   - motherboard volts + temps (ports 8085/8086, cached 4 s)
-  · LHM via WMI   - CPU temperature (hardware_sensors); falls back to an
-                    ESTIMATE (35 + load*0.5) flagged with cpu_temp_src="est"
-                    so history/learning can stay honest and skip it.
+  · LHM/OHM WMI or HWiNFO shared memory (core/sensor_sources) when no web
+                    server answers: CPU temperature and power, board, fans,
+                    GPU temperature for cards nvidia-smi does not know.
+                    Measured or nothing: no value is computed from load.
 
 Also maintains per-session min/max in live_sensors["session_hist"]
 (canonical keys: cpu_load, cpu_temp, gpu_temp, gpu_load, cpu_power, gpu_power).
@@ -142,8 +143,12 @@ def _lhm_number(value) -> float | None:
 
 # CPU temperature from the LHM tree, best first. SensorId is
 # "/intelcpu/0/temperature/N" or "/amdcpu/0/temperature/N".
-_CPU_TEMP_NAMES = ("cpu package", "core (tctl/tdie)", "core (tctl)", "tdie",
-                   "package", "core max")
+_CPU_TEMP_NAMES = ("cpu package", "core (tctl/tdie)", "cpu (tctl/tdie)", "core (tctl)",
+                   "tdie", "package", "core max")
+# GPU temperature (LHM "GPU Core", HWiNFO "GPU Temperature"), used when
+# nvidia-smi does not answer (an AMD or Intel card); CPU package power
+_GPU_TEMP_NAMES = ("gpu core", "gpu temperature")
+_CPU_POWER_NAMES = ("cpu package", "package", "cpu package power")
 
 
 def _walk_sensor_tree(node: dict, acc: dict) -> None:
@@ -167,6 +172,13 @@ def _walk_sensor_tree(node: dict, acc: dict) -> None:
             if rank < acc.get("_cpu_temp_rank", 99):
                 acc["cpu_temp"] = num
                 acc["_cpu_temp_rank"] = rank
+        if is_temp and tl in _GPU_TEMP_NAMES and num > 0 and (
+                "gpu" in sid or not sid) and "gpu_temp" not in acc:
+            acc["gpu_temp"] = num
+        is_watt = isinstance(value, str) and value.strip().endswith(" W")
+        if is_watt and tl in _CPU_POWER_NAMES and num > 0 and (
+                "cpu/" in sid or not sid) and "cpu_power" not in acc:
+            acc["cpu_power"] = num
         is_volt = isinstance(value, str) and value.strip().endswith("V") \
             and not value.strip().endswith("mV")
         is_rpm = isinstance(value, str) and value.strip().upper().endswith("RPM")
@@ -240,14 +252,14 @@ def _probe_mb_sensors() -> dict:
               "temp_sys": -1.0, "temp_vrm": -1.0, "cpu_temp": -1.0,
               "source": "", "fans": []}
     try:
-        import urllib.request, json
+        import json
+        from core import local_http
         for port, src in [(8085, "ohm"), (8086, "lhm")]:
             if not _port_open(port):
                 continue
             try:
-                with urllib.request.urlopen(
-                        f"http://127.0.0.1:{port}/data.json", timeout=0.8) as resp:
-                    raw = resp.read().decode("utf-8")
+                raw = local_http.fetch(
+                    f"http://127.0.0.1:{port}/data.json", 0.8).decode("utf-8")
                 data = json.loads(raw)
                 result["answered"] = port
                 acc: dict = {}
@@ -262,6 +274,35 @@ def _probe_mb_sensors() -> dict:
                     break
             except Exception:
                 continue
+    except Exception:
+        pass
+    if not result["source"]:
+        # no web server: LHM/OHM over WMI or HWiNFO's shared memory
+        # (core/sensor_sources.py), the same walker reads their answer
+        try:
+            from core import sensor_sources
+            nodes, src = sensor_sources.probe()
+            if nodes:
+                acc: dict = {}
+                _walk_sensor_tree({"Children": nodes}, acc)
+                acc.pop("_cpu_temp_rank", None)
+                result.update(acc)
+                result["answered"] = src
+                result["source"] = src
+        except Exception:
+            pass
+    # PawnIO goes first for the CPU temperature when it is installed and this
+    # copy runs as administrator (core/pawnio_temp.py); the sensor program
+    # above still gives voltages, fans and the board (2026-12-25)
+    try:
+        from core import pawnio_temp
+        t = pawnio_temp.cpu_temp()
+        if t is not None:
+            result["cpu_temp"] = float(t)
+            result["cpu_temp_by"] = "pawnio"
+            if not result["source"]:
+                result["source"] = "pawnio"
+                result["answered"] = "pawnio"
     except Exception:
         pass
     return result
@@ -307,25 +348,17 @@ def fetch_mb_sensors(block=None) -> dict:
     return _MB_CACHE
 
 
-def _cpu_temp(cpu_load: float) -> tuple:
-    """(temp_c, src) - real sensor via LHM when available, else flagged estimate."""
+def _cpu_temp(cpu_load: float = -1.0) -> tuple:
+    """(temp_c, "sensor") when a sensor measured it, else (-1.0, "").
+    Never computed from load (fix 25.12.2026); cpu_load stays for callers."""
     try:
         from core.hardware_sensors import get_hardware_sensors
         cpu = get_hardware_sensors()._get_cpu_sensors()
-        est = None
-        for name, v in cpu.get("sensors", {}).items():
-            if v.get("type") == "temperature":
-                if "estimat" in name.lower():
-                    est = float(v["raw"])
-                else:
-                    return float(v["raw"]), "sensor"
-        if est is not None:
-            return est, "est"
+        for v in cpu.get("sensors", {}).values():
+            if v.get("type") == "temperature" and float(v.get("raw", -1)) > 0:
+                return float(v["raw"]), "sensor"
     except Exception:
         pass
-    # last-resort estimate so the UI can still show *something*, clearly flagged
-    if cpu_load >= 0:
-        return 35.0 + cpu_load * 0.5, "est"
     return -1.0, ""
 
 
@@ -448,7 +481,7 @@ class LiveCollector:
         except Exception:
             pass
 
-        # CPU temperature (LHM or flagged estimate)
+        # CPU temperature (measured by a sensor program, or -1)
         temp, src = _cpu_temp(patch.get("cpu_load", -1.0))
         patch["cpu_temp"] = temp
         patch["cpu_temp_src"] = src
@@ -477,7 +510,7 @@ class LiveCollector:
                 try:
                     import psutil
                     b = psutil.sensors_battery()
-                    self._on_battery = bool(b is not None and not b.power_plugged)
+                    self._on_battery = bool(b is not None and b.power_plugged is False)
                 except Exception:
                     self._on_battery = False
             patch["cpu_limit"] = _thr.cpu_reasons(
@@ -501,6 +534,11 @@ class LiveCollector:
         patch["mb_temp_vrm"] = mb.get("temp_vrm", -1.0)
         patch["mb_source"]   = mb.get("source", "")
         patch["mb_temps"]    = [dict(t) for t in mb.get("mb_temps", [])]
+        if float(mb.get("cpu_power", -1.0) or -1.0) > 0:
+            patch["cpu_power"] = float(mb["cpu_power"])
+        if not ok and float(mb.get("gpu_temp", -1.0) or -1.0) > 0:
+            # an AMD/Intel card: its temperature from LHM or HWiNFO
+            patch["gpu_temp"] = float(mb["gpu_temp"])
         self._sanity(patch, mb)
         # Fan RPM: measured values only, [] when no sensor daemon answers.
         # core.fan_sensors is the one place the UI reads them from.

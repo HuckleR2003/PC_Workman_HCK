@@ -63,6 +63,7 @@ _SLEEPING_PATH = os.path.join(_APP_DIR, "data", "cache",
                               "hibernation_sleeping.json")
 
 from core import change_journal as journal
+from core import activity_log
 
 
 # ── HibernationManager ────────────────────────────────────────────────────────
@@ -119,7 +120,7 @@ class HibernationManager:
 
     def _on_exit(self) -> None:
         try:
-            self.wake_all()
+            self.wake_all("app_exit")
         except Exception:
             pass
 
@@ -136,11 +137,13 @@ class HibernationManager:
             return dict(self._turbo_behaviors)
 
     def sleep_app(self, pid: int, name: str, exe: str,
-                  behavior: str = "low", busy: dict | None = None) -> bool:
+                  behavior: str = "low", busy: dict | None = None, why: str = "user") -> bool:
         """
         Put a process to sleep.
         behavior: "low" (EcoQoS + priority) | "freeze" (suspend)
         busy: in_use.reasons() already asked for many apps at once
+        why: for the activity log, a code the log's window words ("user",
+             "turbo", "user_idle:15")
         Returns True on success; last_refusal says why an app in use was
         left alone.
         """
@@ -193,6 +196,17 @@ class HibernationManager:
                 from core import guardian
                 guardian.ensure()          # wakes it if PC Workman disappears
                 proc.suspend()
+                # 2026-12-22: a process that was still starting can come out
+                # "running" (a thread born after the pause). Then it is not
+                # asleep, and the row must not say it is.
+                if not _really_stopped(proc):
+                    try:
+                        proc.resume()
+                    except Exception:
+                        pass
+                    self.last_refusal = "not_stopped"
+                    journal.close(entry)
+                    return False
             else:
                 # Low priority via kernel32. Report failure honestly: the
                 # row used to turn "sleeping" even when Windows refused.
@@ -212,6 +226,8 @@ class HibernationManager:
                     "created":          created,
                     "entry":            entry,
                 }
+            activity_log.start("hibernation", name, "frozen" if behavior == "freeze" else "slowed", why=why,
+                               eid=entry, exe=exe)
             update_status("core.hibernation_manager", STATUS_OK,
                           f"{len(self._sleeping)} sleeping")
             return True
@@ -220,8 +236,9 @@ class HibernationManager:
             journal.close(entry)
             return False
 
-    def wake_app(self, pid: int) -> bool:
-        """Restore a sleeping process to normal operation."""
+    def wake_app(self, pid: int, how: str = "user") -> bool:
+        """Restore a sleeping process to normal operation. how: why, for the
+        activity log (core/activity_log.HOW)."""
         with self._lock:
             info = self._sleeping.pop(pid, None)
         if info is None:
@@ -234,11 +251,15 @@ class HibernationManager:
                 kept = next((e["before"] for e in journal.entries("process", target=pid)
                              if e["id"] == info.get("entry")), info)
                 journal.undo_process(proc, kept)
+            else:
+                how = "gone"
             journal.close(info.get("entry"))
+            activity_log.end(info.get("entry"), how)
             return True
         except psutil.NoSuchProcess:
             # Process already exited - consider it successfully "woken"
             journal.close(info.get("entry"))
+            activity_log.end(info.get("entry"), "gone")
             return True
         except Exception:
             with self._lock:               # still asleep: keep it on the list
@@ -252,10 +273,10 @@ class HibernationManager:
                           STATUS_OK if remaining == 0 else STATUS_WARN,
                           f"{remaining} sleeping")
 
-    def wake_all(self) -> int:
+    def wake_all(self, how: str = "user") -> int:
         with self._lock:
             pids = list(self._sleeping.keys())
-        return sum(1 for pid in pids if self.wake_app(pid))
+        return sum(1 for pid in pids if self.wake_app(pid, how))
 
     @property
     def sleeping_count(self) -> int:
@@ -285,6 +306,8 @@ class HibernationManager:
                     if not psutil.pid_exists(pid)]
             gone = [self._sleeping.pop(pid, {}).get("entry") for pid in dead]
         journal.close(*gone)
+        for e in gone:
+            activity_log.end(e, "gone")
         if dead:
             remaining = len(self._sleeping)
             update_status("core.hibernation_manager",
@@ -377,9 +400,9 @@ class HibernationManager:
                     behavior = behaviors.get(exe_key, "none")
                     if behavior == "none":
                         continue
-                    if self.is_sleeping(proc.pid):
-                        continue
-                    if self.sleep_app(proc.pid, name, exe, behavior, busy=busy):
+                    if self.is_sleeping(proc.pid) or self.is_ignored(exe or name):
+                        continue           # never-touch list (activity log, 2.1.0)
+                    if self.sleep_app(proc.pid, name, exe, behavior, busy=busy, why="turbo"):
                         count += 1
                 except (psutil.NoSuchProcess, psutil.AccessDenied):
                     pass
@@ -394,7 +417,7 @@ class HibernationManager:
                 pid for pid, info in self._sleeping.items()
                 if info.get("behavior") in ("low", "freeze")
             ]
-        return sum(1 for pid in turbo_pids if self.wake_app(pid))
+        return sum(1 for pid in turbo_pids if self.wake_app(pid, "turbo_off"))
 
     # ── Persistence ───────────────────────────────────────────────────────────
 
@@ -416,6 +439,18 @@ class HibernationManager:
 
 
 # ── Low-level priority helper ─────────────────────────────────────────────────
+
+def _really_stopped(proc, tries: int = 10, wait: float = 0.03) -> bool:
+    """Did the pause take? Asked a few times: Windows reports it per thread."""
+    for _ in range(tries):
+        try:
+            if proc.status() == psutil.STATUS_STOPPED:
+                return True
+        except Exception:
+            return False
+        time.sleep(wait)
+    return False
+
 
 def _set_priority(pid: int, priority_class: int) -> bool:
     try:

@@ -6,9 +6,11 @@ hck_GPT. Each had its own idea of what is off limits. Now all of them ask
 here, right at the call that would change Windows, so no list, saved profile
 or chat answer can get around it.
 
-Only weakening is refused: stop, pause, delete, start type "disabled".
+Only weakening is refused: stop, pause, delete, start type "disabled", and
+(2026-12-22) "demand" on a protected service that starts by itself now.
 Starting a service and putting its start type back is always allowed, so
-anything an earlier version changed can still be undone.
+anything an earlier version changed can still be undone: "demand" passes
+when the service is disabled at the moment.
 
 Windows does not care about upper and lower case in service names, so neither
 does this module. When in doubt the answer is no.
@@ -69,6 +71,17 @@ def is_protected_service(name) -> bool:
         return True
 
 
+def _start_type(name: str):
+    """Windows' start type now: 2 auto, 3 demand, 4 disabled; None unknown."""
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,
+                            "SYSTEM\\CurrentControlSet\\Services\\" + str(name)) as k:
+            return int(winreg.QueryValueEx(k, "Start")[0])
+    except Exception:
+        return None
+
+
 def allowed(args) -> bool:
     """May this `sc` command run? args without the "sc" itself, for example
     ["stop", "Spooler"] or ["config", "Fax", "start=", "disabled"]."""
@@ -79,6 +92,18 @@ def allowed(args) -> bool:
             return not is_protected_service(a[1])
         if verb == "config" and "disabled" in (x.lower() for x in a[2:]):
             return not is_protected_service(a[1])
+        # 2026-12-22: "demand" on a protected service that starts by itself is
+        # a weakening too; from "disabled" it is a way back, so it passes
+        if verb == "config" and is_protected_service(a[1]):
+            low = [x.lower() for x in a[2:]]
+            for i, x in enumerate(low):
+                val = x.split("=", 1)[1] if x.startswith("start=") and x != "start=" else \
+                      (low[i + 1] if x == "start=" and i + 1 < len(low) else None)
+                if val is None or val in ("auto", "delayed-auto", "boot", "system"):
+                    continue
+                if val == "demand" and _start_type(a[1]) == 4:
+                    continue
+                return False
         return True
     except Exception:
         return False

@@ -115,6 +115,9 @@ def score(data: dict) -> dict:
         else:
             s, why = 100, "no_errors"
         err = f.get(why) or left.get(off) or {}
+        # one sudden shutdown is below the threshold of 2 but not "none"
+        if why == "no_errors" and int(err.get("restart", 0) or 0) == 1:
+            why = "one_restart"
         n_hw = int(err.get("whea", 0) or 0) + int(err.get("bsod", 0) or 0)
         n_disk = int(err.get("disk", 0) or 0) + int(err.get("ntfs", 0) or 0)
         n_rst = int(err.get("restart", 0) or 0)

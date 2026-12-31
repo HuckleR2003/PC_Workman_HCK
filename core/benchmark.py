@@ -212,7 +212,7 @@ def surroundings() -> dict:
         import psutil
         c["ram_gb"] = round(psutil.virtual_memory().total / 2 ** 30)
         b = psutil.sensors_battery()
-        c["battery"] = bool(b is not None and not b.power_plugged)
+        c["battery"] = bool(b is not None and b.power_plugged is False)
     except Exception:
         pass
     try:

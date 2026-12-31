@@ -202,3 +202,54 @@ def compare(r: dict) -> dict:
         better = a is not None and (bv - av) >= MIN_DROP[key]
         rows.append((key, bv, av, better))
     return {"rows": rows, "changed": any(x[3] for x in rows), "done": a is not None}
+
+
+# ── The receipt on the Dashboard's TURBO card (2.1.0, B7) ───────────────────
+TURBO_ACTIONS = ("Turbo Boost",)
+SHOW_FOR_S = 24 * 3600          # older than a day: the card shows what is armed
+
+
+def last_turbo(now: float | None = None) -> dict | None:
+    """The newest TURBO receipt of the last day, or None."""
+    now = time.time() if now is None else now
+    for r in get_receipts():
+        if r.get("action") in TURBO_ACTIONS:
+            return r if now - float(r.get("ts") or 0) <= SHOW_FOR_S else None
+    return None
+
+
+def card_line(r: dict | None, lang: str = "en") -> str:
+    """One short line: what TURBO changed, measured once after it, or plainly
+    that it changed nothing measurable. "" without a receipt."""
+    if not r:
+        return ""
+    pl = lang == "pl"
+    when = time.strftime("%H:%M", time.localtime(float(r.get("ts") or 0)))
+    c = compare(r)
+    if not c["done"]:
+        return f"{when} · mierzę, co się zmieniło…" if pl else f"{when} · measuring what changed…"
+    if not c["changed"]:
+        return (f"{when} · bez mierzalnej różnicy" if pl else f"{when} · no measurable difference")
+    # the card is narrow (about 28 letters at 1300 px): points first, the
+    # process count only when nothing else moved, the time when it fits
+    pts = [(k, round(bv - av)) for k, bv, av, better in c["rows"] if better and k != "procs"]
+    unit = " pkt" if pl else " pts"
+    if pts:
+        body = ", ".join(f"{'RAM' if k == 'ram_pct' else 'CPU'} -{d}" for k, d in pts) + unit
+    else:
+        d = next(round(bv - av) for k, bv, av, better in c["rows"] if better)
+        body = (f"procesy -{d}" if pl else f"processes -{d}")
+    line = f"{when} · {body}"
+    return line if len(line) <= 28 else body
+
+
+def card_tip(r: dict | None, lang: str = "en") -> str:
+    """The longer sentence behind the line (hover)."""
+    if not r:
+        return ""
+    after = 30 if r.get("action") == "Turbo Boost" else int(_AFTER_DELAY_S)
+    if lang == "pl":
+        return (f"Paragon TURBO: stan zmierzony tuż przed włączeniem i raz, {after} s po. To jeden pomiar, "
+                "nie test wydajności. Spadek mniejszy niż szum (RAM 2 pkt, procesor 3 pkt) liczy się jako brak różnicy.")
+    return (f"TURBO receipt: measured right before it switched on and once, {after} s after. One measurement, "
+            "not a benchmark. A drop smaller than the noise (RAM 2 pts, CPU 3 pts) counts as no difference.")

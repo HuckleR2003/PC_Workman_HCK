@@ -55,6 +55,7 @@ PROTECTED_KEYWORDS = (
 # (RAM-flush trimming them is benign, but one consistent rule is easier to keep.)
 SYSTEM_CRITICAL = frozenset({
     "system", "registry", "idle", "memory compression",
+    "memcompression", "secure system", "vmmem", "vmmemwsl",   # 2026-12-22
     "smss.exe", "csrss.exe", "wininit.exe", "winlogon.exe", "services.exe",
     "lsass.exe", "svchost.exe", "dwm.exe", "explorer.exe", "fontdrvhost.exe",
     "conhost.exe", "taskhostw.exe", "sihost.exe", "ctfmon.exe", "spoolsv.exe",

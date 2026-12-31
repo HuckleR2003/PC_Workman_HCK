@@ -47,7 +47,8 @@ import sys
 import threading
 import time
 import urllib.parse
-import urllib.request
+
+from core import local_http
 
 TURNS = 40                      # percent at which a case fan still surely turns
 FLOOR, CEILING = round(TURNS * 1.2), 100
@@ -95,8 +96,7 @@ class Lhm:
     def tree(self) -> dict | None:
         for port in ([self.port] if self.port else PORTS):
             try:
-                with urllib.request.urlopen(f"http://127.0.0.1:{port}/data.json", timeout=1.5) as r:
-                    raw = r.read().decode("utf-8", "replace")
+                raw = local_http.fetch(f"http://127.0.0.1:{port}/data.json", 1.5).decode("utf-8", "replace")
                 if '"SensorId"' in raw:
                     self.port = port
                     return json.loads(raw)
@@ -109,9 +109,9 @@ class Lhm:
             return False
         query = urllib.parse.urlencode({"action": "Set", "id": control_id, "value": value})
         try:
-            req = urllib.request.Request(f"http://127.0.0.1:{self.port}/Sensor?{query}", data=b"", method="POST")
-            with urllib.request.urlopen(req, timeout=2.0) as r:
-                return json.loads(r.read().decode("utf-8", "replace")).get("result") == "ok"
+            raw = local_http.fetch(f"http://127.0.0.1:{self.port}/Sensor?{query}", 2.0,
+                                   data=b"", limit=64 * 1024)
+            return json.loads(raw.decode("utf-8", "replace")).get("result") == "ok"
         except Exception:
             return False
 
@@ -443,6 +443,13 @@ class Trial:
             self.sent, self.on = CEILING, True
             self.before = (t, pct[1], int(fan[1]), first["cpu"])
             self.track = [self.before]
+            try:                                            # the activity log (2.1.0)
+                from core import activity_log
+                activity_log.start("fans", ctl.get("name") or ctl["id"], "fan_control",
+                                   why="curve" if self.curve else f"percent:{self.want}", eid=self.token,
+                                   rpm_before=int(fan[1]), cpu_before=first["cpu"])
+            except Exception:
+                pass
         if self.threaded:
             threading.Thread(target=self._loop, daemon=True, name="fan-trial").start()
         return ""
@@ -509,6 +516,12 @@ class Trial:
         """Back to the board. The lease and the guard go only when that worked."""
         lease = {"id": self.ctl["id"], "port": getattr(self.io, "port", 0)}
         ok = give_back(lease, self.io, tries=3, wait=0.4)
+        if self.on and self.token:
+            try:
+                from core import activity_log
+                activity_log.end(self.token, f"fan:{why}", given_back=bool(ok))
+            except Exception:
+                pass
         if ok:
             _drop(lease_path())
             self.guard.stop()

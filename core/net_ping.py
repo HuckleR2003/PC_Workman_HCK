@@ -10,6 +10,10 @@ packet carries 8 fixed bytes and nothing about the user or the PC.
 
     want()      -> keep (or start) measuring
     last_ms()   -> the last round trip in ms, or None (no answer / not running)
+
+The echo leaves the PC, so it obeys the Network Access switch like every
+other outbound call (2026-12-22): with the switch off want() starts nothing
+and a running thread stops before its next echo.
 """
 from __future__ import annotations
 
@@ -59,10 +63,20 @@ def _echo(addr: str, timeout_ms: int = TIMEOUT_MS):
         return None
 
 
+def _allowed() -> bool:
+    """The master Network Access switch. Any doubt means no."""
+    try:
+        from core.network import network_allowed
+        return bool(network_allowed())
+    except Exception:
+        return False
+
+
 def _loop():
     while True:
+        ok = _allowed()
         with _lock:
-            if time.time() - _state["want"] > IDLE_STOP_S:
+            if not ok or time.time() - _state["want"] > IDLE_STOP_S:
                 _state["thread"] = None
                 _state["last"] = None
                 return
@@ -73,6 +87,8 @@ def _loop():
 
 
 def want() -> None:
+    if not _allowed():
+        return
     with _lock:
         _state["want"] = time.time()
         if _state["thread"] is None:

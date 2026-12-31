@@ -22,7 +22,7 @@ from __future__ import annotations
 # finding -> the sidebar page that deals with it; everything else severe is My PC
 PAGE = {"c_full": "cleanup", "gpu_driver": "first_setup", "old_sensor_driver": "first_setup",
         "startup_heavy": "optimization", "process_up": "process_center", "gpu_hot": "fan_control",
-        "usage_up": "monitoring_alerts"}
+        "usage_up": "monitoring_alerts", "device_problem": "first_setup"}
 
 
 def key(f: dict) -> str:

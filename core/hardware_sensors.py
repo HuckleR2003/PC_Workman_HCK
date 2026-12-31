@@ -146,9 +146,8 @@ class HardwareSensors:
 
             elif _lhm_cpu_temp() > 0:
                 # Windows: psutil has no temperatures; the measured value
-                # comes from LibreHardwareMonitor (CPU Package / Tctl).
-                # Until 2026-11-20 Windows always got the estimate below,
-                # even with LHM running.
+                # comes from the sensor program the user runs
+                # (LibreHardwareMonitor or HWiNFO, CPU Package / Tctl).
                 package_temp = _lhm_cpu_temp()
                 sensors['sensors']['Package Temperature'] = {
                     'value': f"{int(package_temp)}°C",
@@ -157,15 +156,8 @@ class HardwareSensors:
                     'type': 'temperature'
                 }
 
-            else:
-                cpu_percent = psutil.cpu_percent(interval=0.1)
-                estimated_temp = 35 + (cpu_percent * 0.5)  # Rough estimate
-                sensors['sensors']['Temperature (estimated)'] = {
-                    'value': f"{int(estimated_temp)}°C",
-                    'raw': estimated_temp,
-                    'unit': '°C',
-                    'type': 'temperature'
-                }
+            # Without a sensor there is no temperature entry at all: the
+            # value is never computed from load (fix 25.12.2026).
 
             # CPU Usage
             from utils.cpu_sampler import percent as _cpu_pct
@@ -197,14 +189,15 @@ class HardwareSensors:
                     'type': 'clock'
                 }
 
-            # Power (simulated based on usage)
-            estimated_power = 65 + (cpu_percent * 0.8)  # TDP estimate
-            sensors['sensors']['Power (estimated)'] = {
-                'value': f"{int(estimated_power)}W",
-                'raw': estimated_power,
-                'unit': 'W',
-                'type': 'power'
-            }
+            # Package power: measured by LHM/HWiNFO, otherwise no entry
+            watts = _lhm_value("cpu_power")
+            if watts > 0:
+                sensors['sensors']['Package Power'] = {
+                    'value': f"{int(watts)}W",
+                    'raw': watts,
+                    'unit': 'W',
+                    'type': 'power'
+                }
 
         except Exception as e:
             print(f"[HardwareSensors] CPU error: {e}")
@@ -304,15 +297,6 @@ class HardwareSensors:
                 'type': 'memory'
             }
 
-            # Temperature (simulated)
-            estimated_temp = 30 + (mem.percent * 0.3)
-            sensors['sensors']['Temperature (estimated)'] = {
-                'value': f"{int(estimated_temp)}°C",
-                'raw': estimated_temp,
-                'unit': '°C',
-                'type': 'temperature'
-            }
-
         except Exception as e:
             print(f"[HardwareSensors] RAM error: {e}")
 
@@ -338,15 +322,6 @@ class HardwareSensors:
                         'raw': usage.percent,
                         'unit': '%',
                         'type': 'storage'
-                    }
-
-                    # Temperature (simulated)
-                    estimated_temp = 35 + (usage.percent * 0.1)
-                    sensors['sensors'][f'{device_name} Temperature (est)'] = {
-                        'value': f"{int(estimated_temp)}°C",
-                        'raw': estimated_temp,
-                        'unit': '°C',
-                        'type': 'temperature'
                     }
 
                 except (PermissionError, OSError):
@@ -397,16 +372,23 @@ class HardwareSensors:
         return flat_list
 
 
-def _lhm_cpu_temp() -> float:
-    """CPU temperature measured by LibreHardwareMonitor, -1 without it."""
+def _lhm_value(key: str) -> float:
+    """A value measured by the sensor program (LHM/OHM web or WMI, HWiNFO;
+    core/live_collector + core/sensor_sources), -1 without one."""
     try:
         from core.live_collector import fetch_mb_sensors
-        return float(fetch_mb_sensors().get("cpu_temp", -1.0) or -1.0)
+        return float(fetch_mb_sensors().get(key, -1.0) or -1.0)
     except Exception:
         return -1.0
 
 
+def _lhm_cpu_temp() -> float:
+    """CPU temperature measured by a sensor program, -1 without it."""
+    return _lhm_value("cpu_temp")
+
+
 def get_cpu_temp() -> float:
+    """The measured CPU temperature, 0.0 when nothing measures it."""
     try:
         sensors = get_hardware_sensors()
         cpu = sensors._get_cpu_sensors()
@@ -419,15 +401,18 @@ def get_cpu_temp() -> float:
 
 
 def get_gpu_temp() -> float:
+    """The measured GPU temperature: NVIDIA's own, else LHM/HWiNFO (an AMD
+    or Intel card), 0.0 when nothing measures it."""
     try:
         sensors = get_hardware_sensors()
         gpu = sensors._get_gpu_sensors()
         for v in gpu['sensors'].values():
-            if v['type'] == 'temperature':
+            if v['type'] == 'temperature' and float(v['raw']) > 0:
                 return float(v['raw'])
     except Exception:
         pass
-    return 0.0
+    t = _lhm_value("gpu_temp")
+    return t if t > 0 else 0.0
 
 
 def get_gpu_usage() -> float:

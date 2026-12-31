@@ -463,11 +463,18 @@ class AutoOptimizer:
                 _pp_active_guid(), target, _saved_plan())
         # On disk first, until restored: a crash or a kill must not leave the
         # machine on Turbo PC with nobody remembering what was there.
-        if journal.begin("power", "plan", {"guid": self._tpp_original_guid, "to": target},
-                         by="turbo", label="Turbo PC") is None:
+        entry = journal.begin("power", "plan", {"guid": self._tpp_original_guid, "to": target},
+                              by="turbo", label="Turbo PC")
+        if entry is None:
             return False, "Could not write down the current plan - nothing changed"
         if _pp_set(target):
             self._tpp_active = True
+            try:
+                from core import activity_log
+                plan = {"max": "Turbo PC", "default": "Balanced", "eco": "Power saver"}.get(self._tpp_mode, "Turbo PC")
+                self._tpp_story = activity_log.start("turbo", plan, "power_plan", why="turbo", eid=entry)
+            except Exception:
+                pass
             try:
                 from import_core import COMPONENTS
                 hibm = COMPONENTS.get("core.hibernation_manager")
@@ -498,6 +505,12 @@ class AutoOptimizer:
                 hibm = COMPONENTS.get("core.hibernation_manager")
                 if hibm:
                     hibm.restore_turbo_apps()
+            except Exception:
+                pass
+            try:
+                from core import activity_log
+                activity_log.end(getattr(self, "_tpp_story", None), "turbo_off")
+                self._tpp_story = None
             except Exception:
                 pass
             # It said "Balanced restored" whatever plan it went back to.
@@ -532,6 +545,12 @@ class AutoOptimizer:
             self._tpp_active = True                # still wanted: keep it
         elif _pp_set(saved):
             self._tpp_original_guid = None
+            for e in journal.entries("power"):
+                try:
+                    from core import activity_log
+                    activity_log.end(e["id"], "recovery")
+                except Exception:
+                    pass
             _forget_plan()
             self._emit("Previous power plan restored ✓", kind="tpp")
 
@@ -574,7 +593,8 @@ class AutoOptimizer:
                 pass
 
     # ── manual flush (the "FLUSH RAM" button routes here too) ─────────────────
-    def flush_now(self) -> tuple:
+    def flush_now(self, why: str = "user") -> tuple:
+        """why: who asked, for the activity log ("user" | "auto" | "turbo")."""
         # Optimization Receipt: BEFORE is captured here, AFTER ~20 s later -
         # the flush must never fail because of the receipt (fully guarded).
         try:
@@ -586,6 +606,15 @@ class AutoOptimizer:
             exclude = set(self._exclude)
         res = ram_flush(exclude)
         self._emit(res[1])
+        try:
+            from core import activity_log
+            pct = None
+            if why == "auto":
+                pct = getattr(self, "_threshold", None)
+            activity_log.event("ram_flush", "RAM", "flushed" if res[0] else "flush_failed", why=why,
+                               freed_mb=int(res[3] - res[2]), skipped=len(exclude), threshold=pct)
+        except Exception:
+            pass
         return res
 
     # ── main loop ─────────────────────────────────────────────────────────────
@@ -596,13 +625,18 @@ class AutoOptimizer:
         if not (on and every):
             return
         if time.time() - self._last_flush_ts >= every * 60:
-            self.flush_now()
+            self.flush_now("turbo")
             self._last_flush_ts = time.time()
             self._flush_judged = True
 
     def _loop(self) -> None:
         import psutil
         while not self._stop.is_set():
+            try:                                   # cleaning by itself, off unless switched on (2.1.0)
+                from core import auto_cleanup
+                auto_cleanup.tick()
+            except Exception:
+                pass
             if not self._tpp_recovered:
                 self._tpp_recovered = True
                 try:
@@ -640,7 +674,7 @@ class AutoOptimizer:
                         self._emit(f"high  {self._high_secs}s/{TRIGGER_S}s")
                         if self._high_secs >= TRIGGER_S:
                             self._high_secs = 0
-                            ok, msg, before, after = self.flush_now()
+                            ok, msg, before, after = self.flush_now("auto")
                             self._last_flush_ts = time.time()
                             self._flush_judged = False
                             # a flush that held resets the back-off

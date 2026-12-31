@@ -310,7 +310,7 @@ def _report(progress, done, total, key) -> None:
             pass
 
 
-def scan(now: float | None = None, spec=None, progress=None) -> list:
+def scan(now: float | None = None, spec=None, progress=None, remember: bool = True) -> list:
     """progress(done, total, key) after each place (2026-11-28): the Cleanup
     page draws a real progress from it instead of a still "Scanning…"."""
     now = now or time.time()
@@ -349,7 +349,8 @@ def scan(now: float | None = None, spec=None, progress=None) -> list:
     except Exception:
         pass
     _report(progress, total, total, "")
-    _remember_scan(cats)
+    if remember:                               # the automatic cleanup (2.1.0) leaves the page's scan alone
+        _remember_scan(cats)
     return cats
 
 

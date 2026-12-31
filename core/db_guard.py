@@ -83,13 +83,18 @@ def check(path: str, full: bool = True) -> bool:
             con.close()
 
 
+def _q(name) -> str:
+    """A table or column name from a file, quoted so it stays a name (2026-12-22)."""
+    return '"' + str(name).replace('"', '""') + '"'
+
+
 def _weight(path: str) -> int:
     """How much history a file holds: rows in all its tables."""
     try:
         con = sqlite3.connect(path, timeout=5)
         try:
             names = [r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")]
-            return sum(con.execute(f'SELECT COUNT(*) FROM "{n}"').fetchone()[0] for n in names)
+            return sum(con.execute(f'SELECT COUNT(*) FROM {_q(n)}').fetchone()[0] for n in names)
         finally:
             con.close()
     except Exception:
@@ -166,7 +171,7 @@ def _rows_around(src, table: str, n: int):
     """Rows of one table in the order of their ids, without those on pages
     SQLite cannot read: a range that fails is split until only the bad ids are left out."""
     def read(lo, hi):
-        return src.execute(f'SELECT rowid, * FROM "{table}" WHERE rowid BETWEEN ? AND ?', (lo, hi)).fetchall()
+        return src.execute(f'SELECT rowid, * FROM {_q(table)} WHERE rowid BETWEEN ? AND ?', (lo, hi)).fetchall()
     step = max(500, n // 2000)
     todo = [(lo, min(n, lo + step - 1)) for lo in range(1, n + 1, step)][::-1]
     left = 60000                                    # tries: a file broken everywhere must not hold the start
@@ -182,7 +187,7 @@ def _rows_around(src, table: str, n: int):
 
 
 def _last_id(src, table: str) -> int:
-    for sql, args in ((f'SELECT MAX(rowid) FROM "{table}"', ()), ("SELECT seq FROM sqlite_sequence WHERE name = ?", (table,))):
+    for sql, args in ((f'SELECT MAX(rowid) FROM {_q(table)}', ()), ("SELECT seq FROM sqlite_sequence WHERE name = ?", (table,))):
         try:
             got = src.execute(sql, args).fetchone()
             if got and got[0] and got[0] > 0:
@@ -225,9 +230,9 @@ def _rescue(path: str, dst: str) -> int:
             if kind != "table":
                 continue
             out.execute(sql)
-            cols = [(c[1], (c[2] or "").upper()) for c in out.execute(f'PRAGMA table_info("{name}")')]
+            cols = [(c[1], (c[2] or "").upper()) for c in out.execute(f'PRAGMA table_info({_q(name)})')]
             kinds = ["INTEGER"] + ["TIME" if c in ("timestamp", "ts") and t == "REAL" else t for c, t in cols]
-            put = f'INSERT OR IGNORE INTO "{name}" (rowid, {", ".join(chr(34) + c + chr(34) for c, _ in cols)}) VALUES ({",".join("?" * (len(cols) + 1))})'
+            put = f'INSERT OR IGNORE INTO {_q(name)} (rowid, {", ".join(_q(c) for c, _ in cols)}) VALUES ({",".join("?" * (len(cols) + 1))})'
             for row in _rows_around(src, name, _last_id(src, name)):
                 if _sane(row, kinds):
                     try:

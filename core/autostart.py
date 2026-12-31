@@ -17,6 +17,10 @@ Decision D1 (plan 2.0.0): on, but never behind the user's back.
   - Not frozen (a run from the sources, the test suite): nothing is written.
     A test must never put the developer's python.exe into his real Run key.
 
+Removed or switched off OUTSIDE PC Workman (Task Manager, Autoruns, a
+cleaner, regedit) counts as the user's choice too (2026-12-22): a new
+version then asks instead of writing the value back.
+
 Settings (settings/app_settings.json):
   launch_at_startup          bool, mirrors the Run value
   launch_at_startup_user_off bool, the user turned it off by hand
@@ -29,6 +33,8 @@ import sys
 
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 VALUE_NAME = "PC_Workman_HCK"
+# Task Manager's "Disable": the Run value stays, a flag here makes Windows skip it
+APPROVED_KEY = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"
 
 
 def _settings_file() -> str:
@@ -68,8 +74,33 @@ def registered_command():
         return None
 
 
+def approved_off() -> bool:
+    """True when Task Manager (or anything that writes the same flag) has
+    disabled our Run value: first byte odd = disabled."""
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, APPROVED_KEY) as k:
+            val, _ = winreg.QueryValueEx(k, VALUE_NAME)
+        return isinstance(val, (bytes, bytearray)) and len(val) > 0 and bool(val[0] & 1)
+    except Exception:
+        return False
+
+
+def _approve() -> None:
+    """The user turned it on in Settings: clear Task Manager's flag too, or
+    Windows keeps skipping the value we just wrote."""
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, APPROVED_KEY, 0, winreg.KEY_SET_VALUE) as k:
+            winreg.SetValueEx(k, VALUE_NAME, 0, winreg.REG_BINARY, b"\x02" + b"\x00" * 11)
+    except Exception:
+        pass
+
+
 def is_enabled() -> bool:
-    return registered_command() is not None
+    """Does Windows really start PC Workman at login? The Run value exists
+    and Task Manager has not disabled it."""
+    return registered_command() is not None and not approved_off()
 
 
 def points_here() -> bool:
@@ -88,6 +119,8 @@ def set_enabled(on: bool, by_user: bool = False) -> bool:
                             winreg.KEY_SET_VALUE | winreg.KEY_QUERY_VALUE) as k:
             if on:
                 winreg.SetValueEx(k, VALUE_NAME, 0, winreg.REG_SZ, command())
+                if by_user and approved_off():
+                    _approve()
             else:
                 try:
                     winreg.DeleteValue(k, VALUE_NAME)
@@ -133,6 +166,12 @@ def check_new_version(app_version: str = None, frozen: bool = None,
             set_enabled(True)
         return "skip"
     _save({"autostart_version_seen": app_version})
+    # it was on, and now Windows does not start it: someone outside PC Workman
+    # removed or disabled it, and that is the user's decision as much as ours
+    if s.get("launch_at_startup") and not s.get("launch_at_startup_user_off") \
+            and (registered_command() is None or approved_off()):
+        _save({"launch_at_startup": False, "launch_at_startup_user_off": True})
+        return "ask"
     if s.get("launch_at_startup_user_off"):
         return "ask"
     return "enabled" if set_enabled(True) else "failed"

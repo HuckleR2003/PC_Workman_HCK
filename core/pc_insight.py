@@ -623,11 +623,37 @@ def findings(deep: bool = True) -> list:
                 out.append(f)
                 if not f.get("ignored"):
                     break
+        named = set()
         for d in disks():
             if d["health"] and d["health"].lower() != "healthy":
                 out.append({"sev": 2, "code": "disk_health", "data": d})
+                named.add(d.get("name"))
+        # 2.1.0 (28.12): the drive's own log can count errors it could not fix
+        # while Windows still says Healthy. Only the last reading DeepMonitor
+        # made (disk_health.snapshot): no new read of the drives here.
+        try:
+            from core import disk_health as _dh
+            for d in _dh.snapshot():
+                n = _dh.own_errors(d)
+                if n and str(d.get("health") or "").lower() == "healthy" and d.get("name") not in named:
+                    out.append({"sev": 2, "code": "disk_health",
+                                "data": {"name": d.get("name"), "health": d.get("health"), "own": n,
+                                         "bus": d.get("bus"), "num": d.get("num")}})
+        except Exception:
+            pass
         if disk_speed_class(system_disk()) == "hdd":
             out.append({"sev": 1, "code": "system_hdd", "data": {}})
+        # B8 (2.1.0): devices that do not work, from Device Manager's codes
+        try:
+            from core import device_problems as _dp
+            dv = _dp.scan()
+            if dv.get("ok"):
+                bad = _dp.broken(dv)
+                out.append({"sev": 2, "code": "device_problem", "data": {"items": bad, "total": dv["total"]}} if bad
+                           else {"sev": 0, "code": "devices_ok",
+                                 "data": {"total": dv["total"], "off": len(_dp.off_by_choice(dv))}})
+        except Exception:
+            pass
         out += _from_the_guides()
     from core.game_detect import is_game
     for a in process_anomalies():

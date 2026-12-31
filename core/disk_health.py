@@ -124,6 +124,14 @@ def parse_nvme_log(log: bytes) -> dict:
         "unsafe": le(144, 160),
         "media_err": le(160, 176),
         "power_cycles": le(112, 128),
+        "bytes_read": le(32, 48) * 512000,          # data units of 1,000 sectors of 512 bytes
+        "bytes_written": le(48, 64) * 512000,
+        "host_reads": le(64, 80),
+        "host_writes": le(80, 96),
+        "busy_min": le(96, 112),
+        "err_log": le(176, 192),
+        "warn_temp_min": le(192, 196),
+        "crit_temp_min": le(196, 200),
     }
 
 
@@ -225,7 +233,10 @@ def _entry(base: dict, lets: list, rel: dict) -> dict:
             if d["temp"] is None and h.get("temp"):
                 d["temp"] = h["temp"]
             d.update({k: h[k] for k in ("crit_warn", "spare_pct", "spare_thr", "used_pct",
-                                        "power_on_h", "unsafe", "media_err") if k in h})
+                                        "power_on_h", "unsafe", "media_err", "power_cycles",
+                                        "bytes_read", "bytes_written") if k in h})
+            d["nvme_log"] = h
+    _add_info(d, drive_info(num, d["bus"]))
     r = rel.get(num) or {}
     for src, dst in (("Wear", "used_pct"), ("PowerOnHours", "power_on_h")):
         if dst not in d and isinstance(r.get(src), (int, float)):
@@ -237,6 +248,48 @@ def _entry(base: dict, lets: list, rel: dict) -> dict:
     lvl, why = verdict(d)
     d["level"], d["reasons"] = lvl, why
     return d
+
+
+def own_errors(d: dict) -> int:
+    """Read errors the drive itself could not fix, from its own log (NVMe
+    media errors, SATA reported uncorrectable errors, SMART C6 / 198). 0 when
+    it reports none or does not say."""
+    return sum(int(d.get(k) or 0) for k in ("media_err", "reported_unc", "uncorrectable", "uncorrected"))
+
+
+def drive_info(num, bus) -> dict:
+    """core.disk_info.read, here so tests can replace it (they never touch a disk)."""
+    try:
+        from core.disk_info import read
+        return read(num, bus)
+    except Exception:
+        return {}
+
+
+def _add_info(d: dict, info: dict) -> None:
+    """What the drive says about itself (core/disk_info.py), without
+    overwriting what an earlier, more direct source already gave."""
+    if not info:
+        return
+    d["ident"] = {k: info[k] for k in ("model", "firmware", "serial", "standard", "link", "link_max", "rpm",
+                                       "features") if info.get(k) not in (None, "", [])}
+    if d["temp_warn"] is None and info.get("temp_warn_spec"):
+        d["temp_warn"] = float(info["temp_warn_spec"])
+    if d["temp_crit"] is None and info.get("temp_crit_spec"):
+        d["temp_crit"] = float(info["temp_crit_spec"])
+    st = info.get("stats") or {}
+    if st:
+        d["stats"] = dict(st)
+    for src, dst in (("power_on_h", "power_on_h"), ("power_cycles", "power_cycles"),
+                     ("bytes_written", "bytes_written"), ("bytes_read", "bytes_read"),
+                     ("reported_unc", "reported_unc"), ("crc", "crc"), ("temp_high", "temp_high"),
+                     ("temp_low", "temp_low"), ("temp_max_spec", "temp_max_spec")):
+        if st.get(src) is not None and d.get(dst) is None:
+            d[dst] = st[src]
+    if d["temp"] is None and st.get("temp_now") is not None:
+        d["temp"] = float(st["temp_now"])
+    if d.get("used_pct") is None and st.get("endurance_used") is not None:
+        d["used_pct"] = int(st["endurance_used"])
 
 
 def drives() -> list:
@@ -255,6 +308,8 @@ def drives() -> list:
 def _warn_temp(d) -> float:
     if d.get("temp_warn"):
         return float(d["temp_warn"])
+    if d.get("temp_max_spec"):                  # SATA: the drive's own "specified maximum"
+        return float(d["temp_max_spec"])
     return HDD_WARN_TEMP if "hdd" in str(d.get("media", "")).lower() else SSD_WARN_TEMP
 
 
@@ -278,6 +333,8 @@ def verdict(d: dict):
         bad.append("media_errors")
     if (d.get("uncorrected") or 0) > 0:
         bad.append("uncorrected")
+    if (d.get("reported_unc") or 0) > 0:        # the drive's own count, even when Windows says Healthy
+        warn.append("reported_unc")
     used = d.get("used_pct")
     if used is not None and used >= 100:
         bad.append("worn_out")
@@ -290,7 +347,7 @@ def verdict(d: dict):
         return "bad", bad + warn
     if warn:
         return "warn", warn
-    if health == "healthy" or t is not None or used is not None:
+    if health == "healthy" or t is not None or used is not None or d.get("reported_unc") is not None:
         return "ok", []
     return "unknown", []
 
@@ -304,6 +361,7 @@ def state_text(level: str, lang: str = "pl") -> str:
 def reason_text(code: str, d: dict, lang: str = "pl") -> str:
     pl = lang == "pl"
     t = d.get("temp")
+    health_ok = str(d.get("health") or "").lower() == "healthy"
     texts = {
         "windows_unhealthy": ("Windows oznacza dysk jako uszkodzony. Zrób kopię danych teraz.",
                               "Windows marks the drive as unhealthy. Back up your data now."),
@@ -319,6 +377,12 @@ def reason_text(code: str, d: dict, lang: str = "pl") -> str:
                          f"{d.get('media_err')} media errors. Back up what matters."),
         "uncorrected": (f"{d.get('uncorrected')} nienaprawionych błędów odczytu/zapisu. Zrób kopię danych.",
                         f"{d.get('uncorrected')} uncorrected read/write errors. Back up your data."),
+        "reported_unc": ((f"Dysk sam zgłosił {d.get('reported_unc')} błędów odczytu, których nie umiał naprawić"
+                          + (", choć Windows mówi „Healthy”" if health_ok else "")
+                          + ". Najpierw zrób kopię ważnych plików, potem sprawdź dysk narzędziem producenta."),
+                         (f"The drive itself reported {d.get('reported_unc')} read errors it could not fix"
+                          + (", although Windows says Healthy" if health_ok else "")
+                          + ". Back up what matters first, then check the drive with the maker's tool.")),
         "worn_out": ("Producent uznaje dysk za zużyty (100%). Działa, ale planuj wymianę.",
                      "The maker counts the drive as worn out (100%). It works, but plan a replacement."),
         "wear_high": (f"Zużycie {d.get('used_pct')}%. Jeszcze działa; miej kopię zapasową.",
@@ -352,12 +416,18 @@ def detail_lines(d: dict, lang: str = "pl") -> list:
         out.append(f"Błędy nośnika: {d['media_err']}" if pl else f"Media errors: {d['media_err']}")
     if d.get("uncorrected") is not None:
         out.append(f"Nienaprawione błędy: {d['uncorrected']}" if pl else f"Uncorrected errors: {d['uncorrected']}")
+    if d.get("reported_unc") is not None:
+        out.append(f"Błędy odczytu zgłoszone przez dysk: {d['reported_unc']}" if pl
+                   else f"Read errors the drive reported: {d['reported_unc']}")
+    if d.get("bytes_written") is not None:
+        out.append(f"Zapisano {d['bytes_written'] / 1e12:.1f} TB".replace(".", ",") if pl
+                   else f"Written {d['bytes_written'] / 1e12:.1f} TB")
     if d.get("health"):
         out.append(f"Windows: {d['health']}")
-    if d.get("used_pct") is None and str(d.get("bus", "")).lower() != "nvme" and not _is_admin():
-        out.append("Pełny SMART tego dysku (zużycie, błędy) Windows daje tylko programowi uruchomionemu "
+    if str(d.get("bus", "")).lower() != "nvme" and not _is_admin() and d.get("realloc") is None:
+        out.append("Sektory realokowane i oczekujące tego dysku Windows daje tylko programowi uruchomionemu "
                    "jako administrator." if pl else
-                   "Windows gives the full SMART of this drive (wear, errors) only to a program run "
+                   "Windows gives this drive's reallocated and pending sectors only to a program run "
                    "as administrator.")
     return out
 
@@ -374,8 +444,18 @@ def snapshot() -> list:
         return [dict(d) for d in _SNAP["drives"]]
 
 
+def without_serial(d: dict) -> dict:
+    """The same drive without its serial number. Only the Drives page shows
+    it (behind "show"); hck_GPT, DeepMonitor, the history and telemetry
+    never get it (Marcin 28.12: people post screenshots)."""
+    d = dict(d)
+    if isinstance(d.get("ident"), dict):
+        d["ident"] = {k: v for k, v in d["ident"].items() if k != "serial"}
+    return d
+
+
 def refresh() -> list:
-    ds = drives()
+    ds = [without_serial(d) for d in drives()]
     with _SNAP_LOCK:
         _SNAP["drives"], _SNAP["ts"] = ds, time.time()
     return ds

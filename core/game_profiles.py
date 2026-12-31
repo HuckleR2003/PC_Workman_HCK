@@ -198,7 +198,7 @@ class ProfileRunner:
     def _default_turbo_off() -> None:
         try:
             from core.turbo_manager import turbo_services
-            turbo_services.restore_all()
+            turbo_services.restore_all(how="game_over")
         except Exception:
             pass
 
