@@ -19,12 +19,26 @@ _KIND_EN = {"button": "the power button", "device": "a device (mouse, keyboard, 
             "unknown": "Windows did not record a source"}
 
 
+def _read(*kinds) -> None:
+    """Tell "How do I know?" what this answer reads (the Windows event log,
+    powercfg). core.power_facts is imported inside the answer, after the
+    readers were wrapped, so the wrapping alone would miss the first question
+    and the line said "general answer, no reading of this PC" (2026-12-29)."""
+    try:
+        from hck_gpt import provenance
+        for k in kinds:
+            provenance.note(k)
+    except Exception:
+        pass
+
+
 class PowerFactsResponses:
 
     def _resp_wake_reason(self, r, lang: str = "pl") -> List[str]:
         P = self.PREFIX
         try:
             from core import power_facts as pf
+            _read("events", "windows")          # loaded only now, so "How do I know?" is told here
             wakes = pf.wake_history(10)
             armed = pf.wake_armed_devices()
         except Exception:
@@ -82,6 +96,7 @@ class PowerFactsResponses:
         P = self.PREFIX
         try:
             from core import power_facts as pf
+            _read("hardware")
             rep = pf.battery_report()
         except Exception:
             pf, rep = None, {"present": False, "batteries": [], "platform": ""}

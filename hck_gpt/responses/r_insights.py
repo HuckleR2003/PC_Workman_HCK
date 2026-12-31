@@ -815,6 +815,11 @@ class InsightsResponses:
                      "  Quick help: [-> Optimization] (RAM Flush / Hibernation).")]
 
     def _resp_symptom_noisy(self, r: ParseResult, lang: str = "pl") -> List[str]:
+        # "loud at night": Windows' maintenance hour and last night's busiest
+        # programs (hck_gpt/responses/r_everyday8.py, 2026-12-25)
+        import re as _re
+        if _re.search(r"\b(night|nights|overnight|nocy|noca|nocami|nocna|nocne)\b", (r.raw_text or "").lower()):
+            return self._resp_night_noise(r, lang)
         ls = self._dm_live()
         ct, gt = ls.get("cpu_temp", -1), ls.get("gpu_temp", -1)
         cause_pl, cause_en = "nie widzę gorącego podzespołu - możliwy kurz/łożysko wentylatora", \

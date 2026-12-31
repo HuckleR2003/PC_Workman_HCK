@@ -10,6 +10,7 @@ import os
 import time
 
 from hck_gpt.responses.common import List, ParseResult, _t
+from hck_gpt.actions import button as _btn
 
 SITE = "pcworkman.dev"
 
@@ -463,14 +464,14 @@ class EverydayResponses:
             return [_t(lang, f"{P} Wybrana jest Ollama, model {model}.", f"{P} Ollama is chosen, model {model}."),
                     _t(lang, "  Odpowiada na luźniejsze pytania. Liczby z tego komputera i każde działanie zostają w CORE.",
                              "  It answers the open-ended questions. This PC's numbers and every action stay with CORE."),
-                    "  {{act:engine|core|" + _t(lang, "Wróć do samego CORE", "Go back to CORE only") + "}}"]
+                    "  " + _btn("engine", "core", _t(lang, "Wróć do samego CORE", "Go back to CORE only"))]
         out = [_t(lang, f"{P} Wybrana jest Ollama, ale teraz odpowiada CORE.", f"{P} Ollama is chosen, but CORE answers now.") if on else
                _t(lang, f"{P} Odpowiada CORE: reguły i dane zebrane na tym komputerze.",
                         f"{P} CORE answers: rules and the data collected on this PC.")]
         if model:
             out += [_t(lang, f"  Ollama działa, model {model}. Może odpowiadać na luźniejsze pytania.",
                              f"  Ollama is running, model {model}. It can answer the open-ended questions."),
-                    "  {{act:engine|ollama|" + _t(lang, "Przełącz na Ollama", "Switch to Ollama") + "}}"]
+                    "  " + _btn("engine", "ollama", _t(lang, "Przełącz na Ollama", "Switch to Ollama"))]
         elif st["running"]:
             out.append(_t(lang, "  Ollama działa, ale nie ma modelu na tym komputerze. Pobierz go: ollama pull llama3.2",
                                 "  Ollama is running but has no model on this PC. Get one: ollama pull llama3.2"))

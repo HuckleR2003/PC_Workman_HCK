@@ -13,6 +13,7 @@ import re
 import time
 
 from hck_gpt.responses.common import List, _t
+from hck_gpt.actions import button as _btn
 from hck_gpt.windows_texts import DEVICES, HEAD, PROGRAMS, WIN_PAGES_FOR, WORK
 
 
@@ -44,7 +45,8 @@ def part_in(text: str) -> str:
         return "hdd"
     if re.search(r"\b(dysk\w*|ssd|nvme|m ?2|drive|disk)\b", text):
         return "ssd"
-    if re.search(r"\b(kart\w*|grafi\w*|gpu|graphics|geforce|radeon|rtx|gtx|rx)\b", text):
+    # "na karcie": the Polish locative drops the t (2026-12-25)
+    if re.search(r"\b(kart\w*|karci\w*|grafi\w*|gpu|graphics|geforce|radeon|rtx|gtx|rx)\b", text):
         return "gpu"
     if re.search(r"\b(proc\w*|cpu|core|ryzen\w*|i[3579])\b", text):
         return "cpu"
@@ -131,7 +133,22 @@ class WindowsResponses:
         if not entry:
             return self._resp_error_help(r, lang)
         lines = kn.answer(entry, lang)
-        return [f"{self.PREFIX} {lines[0]}"] + ["  " + x for x in lines[1:]]
+        out = [f"{self.PREFIX} {lines[0]}"] + ["  " + x for x in lines[1:]]
+        # B8 (2.1.0): a card about Device Manager's codes ends with this PC's list
+        if re.search(r"\b(kod\w*|code)( bledu| error)? (10|22|28|31|39|43|45|52)\b|menedzer\w* urzadzen\w*|device manager", text):
+            try:
+                from core import device_problems as dp
+                data = dp.scan()
+                if data.get("ok"):
+                    lg = "pl" if lang == "pl" else "en"
+                    out.append(_t(lang, "  Na tym komputerze teraz: ", "  On this PC now: ") + dp.summary(data, lg))
+                    for it in dp.broken(data)[:4]:
+                        w, st = dp.explain(it["code"], lg)
+                        out.append(_t(lang, f"    • {it['name']} (kod {it['code']}): {w} Krok: {st}",
+                                      f"    • {it['name']} (code {it['code']}): {w} Step: {st}"))
+            except Exception:
+                pass
+        return out
 
     # ── names ─────────────────────────────────────────────────────────────
     def _resp_windows_name(self, r, lang: str = "pl") -> List[str]:
@@ -178,7 +195,7 @@ class WindowsResponses:
             return [_t(lang, "  W dzienniku Windows z 30 dni nie ma u Ciebie niebieskiego ekranu.",
                        "  The Windows log of 30 days has no blue screen on this PC.")]
         return [_t(lang, f"  Niebieskie ekrany w dzienniku z 30 dni: {n}.", f"  Blue screens in the log of 30 days: {n}."),
-                "  {{act:shutdown|last|" + _t(lang, "Zobacz, co się wtedy zmieniło", "See what changed then") + "}}"]
+                "  " + _btn("shutdown", "last", _t(lang, "Zobacz, co się wtedy zmieniło", "See what changed then"))]
 
     # ── one temperature answer ────────────────────────────────────────────
     def _temps_now(self) -> dict:

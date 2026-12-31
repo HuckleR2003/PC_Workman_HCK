@@ -439,7 +439,8 @@ class MoreEverydayResponses3:
             L.append(_t(lang, "  Otwieram kartę z decyzją. Nic nie zmieniam bez Twojego kliknięcia „Zgadzam się”.",
                         "  Opening the decision card. Nothing changes until you click \"I agree\"."))
             L.append("  " + self._act("startup", hit["id"], hit.get("name", "?")[:40]))
-            L.append("§CARD startup|" + hit["id"])
+            from hck_gpt.actions import card
+            L.append(card("startup", hit["id"]))
         elif hit is None:
             L.append(_t(lang, "  Ten program nie startuje z Windows, więc nie ma czego tu wyłączać. Listę pokażę po „co startuje z Windows”.",
                         "  That program does not start with Windows, so there is nothing to switch off here. For the list ask \"what starts with windows\"."))
@@ -477,8 +478,8 @@ class MoreEverydayResponses3:
     @staticmethod
     def _act(kind: str, target: str, label: str, verified: bool = True) -> str:
         """Marker the chat panel turns into a clickable name opening the card."""
-        clean = label.replace("|", "/").replace("}", ")")
-        return "{{act:" + kind + "|" + target + "|" + ("" if verified else "?") + clean + "}}"
+        from hck_gpt.actions import button
+        return button(kind, target, label, verified)
 
     def _resp_startup_cleanup(self, r: ParseResult, lang: str = "pl") -> List[str]:
         try:
@@ -547,8 +548,8 @@ class MoreEverydayResponses3:
         except Exception:
             n = 0
         return [self.PREFIX + _t(lang,
-                f" Historia naszych rozmów leży tylko na tym komputerze: {n} wpisów. Nic nie wychodzi do internetu.",
-                f" Our chat history stays on this PC only: {n} entries. Nothing goes to the internet."),
+                f" Historia naszych rozmów leży tylko na tym komputerze: {n} wpisów. Rozmowy nie wychodzą do internetu.",
+                f" Our chat history stays on this PC only: {n} entries. The chat does not go to the internet."),
                 _t(lang, "  W Podglądzie danych zobaczysz ją surowo i wyczyścisz przyciskiem CLEANUP, razem z innymi "
                          "danymi, których PC Workman się nauczył.",
                    "  The Data viewer shows it raw and clears it with CLEANUP, next to everything else PC Workman learned."),

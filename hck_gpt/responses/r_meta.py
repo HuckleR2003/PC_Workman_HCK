@@ -75,7 +75,8 @@ class MetaResponses:
             cpu_t = float(mb.get("cpu_temp", -1.0) or -1.0)
             volts = [mb.get(k, -1.0) for k in ("volt_12v", "volt_vcore", "volt_5v")]
             if cpu_t > 0 or any(v and v > 0 for v in volts):
-                connected = "LibreHardwareMonitor" if mb.get("source") == "lhm" else "OpenHardwareMonitor"
+                from core.sensor_sources import source_name
+                connected = source_name(mb.get("source", "")) or "OpenHardwareMonitor"
         except Exception:
             connected = ""
         lines = [_t(lang,
@@ -178,14 +179,16 @@ class MetaResponses:
             from utils.app_version import APP_VERSION
         except Exception:
             APP_VERSION = "?"
+        from hck_gpt.actions import button
+        # 2.1.0: the card fills the form on pcworkman.dev; nothing is sent from the program
         return [
-            _t(lang, f"{self.PREFIX} Chętnie! Błąd albo pomysł najlepiej zgłosić na GitHubie, tam autor czyta każde zgłoszenie:",
-               f"{self.PREFIX} Gladly! A bug or an idea is best reported on GitHub, where the author reads every report:"),
-            "  github.com/HuckleR2003/PC_Workman_HCK/issues",
-            _t(lang, f"  Dopisz: wersję ({APP_VERSION}), co robiłeś tuż przed błędem i co się stało. Zrzut ekranu bardzo pomaga.",
-               f"  Add: the version ({APP_VERSION}), what you did right before and what happened. A screenshot helps a lot."),
-            _t(lang, "  Możesz też napisać przez stronę: [-> pcworkman.dev]",
-               "  You can also write through the website: [-> pcworkman.dev]"),
+            _t(lang, f"{self.PREFIX} Chętnie! Najprościej przez kartę zgłoszenia: wybierasz, czy to błąd, pomysł czy pytanie, i piszesz kilka zdań.",
+               f"{self.PREFIX} Gladly! The simplest way is the report card: pick a bug, an idea or a question, and write a few sentences."),
+            "  " + button("contact", "bug", _t(lang, "Otwórz kartę zgłoszenia", "Open the report card")),
+            _t(lang, f"  Przy błędzie napisz, co robiłeś tuż przed nim i co się stało. Wersja ({APP_VERSION}) dojdzie sama, a dane o systemie dołączysz jednym kliknięciem.",
+               f"  For a bug, say what you did right before and what happened. The version ({APP_VERSION}) goes along by itself, and system details take one click."),
+            _t(lang, "  Wolisz GitHuba? github.com/HuckleR2003/PC_Workman_HCK/issues",
+               "  Prefer GitHub? github.com/HuckleR2003/PC_Workman_HCK/issues"),
         ]
 
     def _resp_meta_feedback(self, r: ParseResult, lang: str = "pl") -> List[str]:

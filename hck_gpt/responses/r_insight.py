@@ -23,6 +23,7 @@ from __future__ import annotations
 import time
 
 from hck_gpt.responses.common import List, ParseResult, _t
+from hck_gpt.actions import button as _btn
 
 
 def _pl_count(n: int, one: str, few: str, many: str) -> str:
@@ -88,9 +89,27 @@ class InsightResponses:
         if c == "restarts":
             return _t(lang, f"{_pl_count(d['restart'], 'restart', 'restarty', 'restartów')} bez czystego zamknięcia w 30 dni (zasilanie, zawieszenia).",
                       f"{d['restart']} restarts without a clean shutdown in 30 days (power, hangs).")
+        if c == "no_errors" and d.get("restart") == 1:
+            return _t(lang, "Dziennik Windows z 30 dni: bez błędów sprzętu, jedno nagłe wyłączenie. Pojedyncze to jeszcze nie usterka.",
+                      "Windows log, 30 days: no hardware errors, one sudden shutdown. A single one is not a fault yet.")
         if c == "no_errors":
             return _t(lang, "Dziennik Windows: bez błędów sprzętu i nagłych restartów w 30 dni.",
                       "Windows log: no hardware errors or sudden restarts in 30 days.")
+        if c == "device_problem":
+            from core.device_problems import explain
+            it = (d.get("items") or [{"name": "?", "code": 0}])[0]
+            w, s = explain(it["code"], "pl" if pl else "en")
+            more = len(d.get("items") or []) - 1
+            return _t(lang, f"Urządzenie nie działa: {it['name']} (kod {it['code']}). {w} Krok: {s}" + (f" Jeszcze {more} innych." if more > 0 else ""),
+                      f"A device does not work: {it['name']} (code {it['code']}). {w} Step: {s}" + (f" {more} more." if more > 0 else ""))
+        if c == "devices_ok":
+            return _t(lang, f"Wszystkie urządzenia działają ({d.get('total', 0)} sprawdzonych w Menedżerze urządzeń).",
+                      f"All devices work ({d.get('total', 0)} checked in Device Manager).")
+        if c == "disk_health" and d.get("own"):
+            return _t(lang, f"Dysk {d['name']}: Windows mówi „Healthy”, ale sam dysk zgłosił {d['own']} błędów odczytu, "
+                            "których nie naprawił. Najpierw kopia zapasowa, potem narzędzie producenta.",
+                      f"Drive {d['name']}: Windows says Healthy, but the drive itself reported {d['own']} read errors "
+                      "it could not fix. Back up first, then the maker's tool.")
         if c == "disk_health":
             return _t(lang, f"Dysk {d['name']} zgłasza stan: {d['health']}. Zrób kopię zapasową.",
                       f"Drive {d['name']} reports: {d['health']}. Back up now.")
@@ -113,7 +132,8 @@ class InsightResponses:
     def _finding_link(f: dict, lang: str) -> str:
         """Opens the window with the details (ui/components/finding_window)."""
         from ui.components.finding_window import link_key
-        return "{{act:finding|" + link_key(f) + "|" + _t(lang, "Szczegóły i co zrobić", "Details and what to do") + "}}"
+        from hck_gpt.actions import button
+        return button("finding", link_key(f), _t(lang, "Szczegóły i co zrobić", "Details and what to do"))
 
     def _ignored_lines(self, fs: list, lang: str) -> list:
         """What the user left alone is always said, one line and a way back."""
@@ -210,7 +230,7 @@ class InsightResponses:
             lines.append(_t(lang, f"  Do tego {e['closing']} razy prąd zniknął, gdy Windows już się zamykał. To nie usterka.",
                             f"  Besides, {e['closing']} times the power went while Windows was already shutting down. Not a fault."))
         if e["restart"] or e.get("closing"):
-            lines.append("  {{act:shutdown|last|" + _t(lang, "Zobacz, dlaczego się wyłączył", "See why it turned off") + "}}")
+            lines.append("  " + _btn("shutdown", "last", _t(lang, "Zobacz, dlaczego się wyłączył", "See why it turned off")))
         if e["whea"] or e["bsod"]:
             lines.append(_t(lang, "  Przy błędach WHEA najpierw wyłącz podkręcanie i XMP, potem test pamięci.",
                             "  With WHEA errors, first turn off overclocking and XMP, then test the memory."))
@@ -329,7 +349,7 @@ class InsightResponses:
                    f"{self.PREFIX} I have that: parts, load over 24 hours, errors, sudden shutdowns and recent Windows changes in one post."),
                 _t(lang, "  Bez nazwy użytkownika i komputera, folderów, numerów seryjnych i nazw programów. Nic nie wysyłam: tekst trafia do schowka.",
                    "  Without your user or computer name, folders, serial numbers or program names. I send nothing: the text goes to the clipboard."),
-                "  {{act:forum|last|" + _t(lang, "Skopiuj raport na forum", "Copy the report for a forum") + "}}"]
+                "  " + _btn("forum", "last", _t(lang, "Skopiuj raport na forum", "Copy the report for a forum"))]
 
     def _resp_sensor_driver(self, r: ParseResult, lang: str = "pl") -> List[str]:
         """'czy mój LibreHardwareMonitor jest aktualny', 'what is WinRing0'."""
@@ -361,7 +381,7 @@ class InsightResponses:
             if o["game"] != g["game"]:
                 older.setdefault(o["game"], tell(o["verdict"], lang)["head"])
         lines += [f"  · {k}: {h}" for k, h in older.items()]
-        lines.append("  {{act:game|last|" + _t(lang, "Pokaż na stronie GAMING", "Show it on the GAMING page") + "}}")
+        lines.append("  " + _btn("game", "last", _t(lang, "Pokaż na stronie GAMING", "Show it on the GAMING page")))
         return lines
 
     def _resp_bottleneck(self, r: ParseResult, lang: str = "pl") -> List[str]:
@@ -915,6 +935,9 @@ class InsightResponses:
         ]
 
     def _resp_watching(self, r: ParseResult, lang: str = "pl") -> List[str]:
+        import re as _re
+        if _re.search(r"since when|how long|od kiedy|odkad|jak dlugo|jak długo", (r.raw_text or "").lower()):
+            return self._resp_watching_since(r, lang)     # r_everyday8 (2026-12-25)
         lines = [_t(lang, f"{self.PREFIX} Tak, pilnuję: obciążenia, pamięci, temperatur GPU, dysków i nowych ciężkich procesów.",
                     f"{self.PREFIX} Yes, I watch: load, memory, GPU temperatures, drives and new heavy processes.")]
         try:

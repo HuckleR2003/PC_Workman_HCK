@@ -46,9 +46,12 @@ from hck_gpt.responses.r_step_guide import StepGuideResponses
 from hck_gpt.responses.r_everyday5 import MoreEverydayResponses5
 from hck_gpt.responses.r_everyday6 import MoreEverydayResponses6
 from hck_gpt.responses.r_everyday7 import MoreEverydayResponses7
+from hck_gpt.responses.r_everyday8 import MoreEverydayResponses8
+from hck_gpt.intents.everyday8_rules import INTENTS as _E8_INTENTS
+from hck_gpt.responses.r_health_center import HealthCenterResponses
 
 
-class ResponseBuilder(MoreEverydayResponses7, MoreEverydayResponses6, MoreEverydayResponses5, StepGuideResponses, WindowsResponses, PowerFactsResponses, HistoryWindowResponses, ProcessUsageResponses, HealthFixResponses, SensorHistoryResponses, ThrottleResponses, DiskHealthResponses, TempDriftResponses, MoreEverydayResponses4,NetworkResponses, SensorResponses, MoreEverydayResponses3, HardwareResponses, UpgradeResponses, ThermalResponses, GamingResponses, SystemResponses, PerformanceResponses, InsightsResponses, ConversationResponses, AssistantResponses, EverydayResponses, MoreEverydayResponses, InsightResponses, FollowupResponses, MetaResponses, FeatureResponses):
+class ResponseBuilder(HealthCenterResponses, MoreEverydayResponses8, MoreEverydayResponses7, MoreEverydayResponses6, MoreEverydayResponses5, StepGuideResponses, WindowsResponses, PowerFactsResponses, HistoryWindowResponses, ProcessUsageResponses, HealthFixResponses, SensorHistoryResponses, ThrottleResponses, DiskHealthResponses, TempDriftResponses, MoreEverydayResponses4,NetworkResponses, SensorResponses, MoreEverydayResponses3, HardwareResponses, UpgradeResponses, ThermalResponses, GamingResponses, SystemResponses, PerformanceResponses, InsightsResponses, ConversationResponses, AssistantResponses, EverydayResponses, MoreEverydayResponses, InsightResponses, FollowupResponses, MetaResponses, FeatureResponses):
     """Builds bilingual responses for every parsed intent (109 handlers)."""
 
     """
@@ -153,6 +156,10 @@ class ResponseBuilder(MoreEverydayResponses7, MoreEverydayResponses6, MoreEveryd
         # routed on purpose by a precise rule (2026-11-29): "co ogranicza moje
         # gry" was turned into "bottleneck" here by the words "co ogranicza"
         "games_held_back", "startup_disable_ask", "startup_entry_ask", "process_identity",
+        # the Health Center's questions (2.1.0): hck_gpt/intents/health_center_rules.py
+        "hc_explain", "hc_full_scan", "hc_temp_safe", "hc_never", "hc_no_driver_download",
+        "hc_restart_waiting", "hc_whea", "hc_startup_safe", "activity_why",
+        "hc_auto_cleanup", "activity_log_what",
         "restart_check", "health_check", "why_slow",
         # hck_gpt/intents/windows_rules.py (2026-12-13)
         "windows_name", "part_temp", "gpu_driver", "driver_rollback", "driver_booster",
@@ -181,6 +188,9 @@ class ResponseBuilder(MoreEverydayResponses7, MoreEverydayResponses6, MoreEveryd
         "weekly_trends", "quit_app", "data_reset", "vs_others", "where_charts", "another_pc", "watch_for_me", "miner_check",
         "monitor_no_signal", "battery_drain", "audio_crackle", "power_cost", "speed_up_pc", "game_can_run",
         "optimize_menu", "optimize_more", "i_play", "usage_hours", "stale_apps", "symptom_noisy", "startup_check", "new_pc_advice",
+        # hck_gpt/intents/everyday8_rules.py (2026-12-25); "wyłączyć szybkie
+        # uruchamianie?" was read as a startup program to switch off
+        "fast_startup", *(i for i in _E8_INTENTS if f"_resp_{i}" in MoreEverydayResponses8.__dict__),
     })
 
     @classmethod
@@ -220,6 +230,11 @@ class ResponseBuilder(MoreEverydayResponses7, MoreEverydayResponses6, MoreEveryd
         "health_fix", "startup_entry_ask", "step_guide", "ignored_items",
         "curiosity", "bored", "chance", "likes_you", "enough", "ask_less", "is_it_free", "about_central",
         "stress_where", "new_part_seen", "bench_result", "lhm_status", "card_supports",
+        # everyday8: answers without numbers to recall
+        "shutdown_restart", "update_shutdown", "update_now", "leave_on", "sleep_hibernate", "power_cut_sleep",
+        "lock_signout", "offline_ai", "learn_from_chat", "limits", "how_smart", "camera_mic", "user_name",
+        "can_shutdown", "trust", "platforms", "uninstall", "languages", "browsing_history", "warranty",
+        "streaming_ok", "vpn_advice",
     })
 
     @staticmethod
@@ -581,11 +596,11 @@ class ResponseBuilder(MoreEverydayResponses7, MoreEverydayResponses6, MoreEveryd
             if lang == "en":
                 return (
                     f"  Now: {current:.0f}{unit}  vs  {days}-day avg: {hist_avg:.0f}{unit}  "
-                    f"{arrow} ({sign}{diff:.0f}{unit})  |  range: {hist_min:.0f}–{hist_max:.0f}{unit}"
+                    f"{arrow} ({sign}{diff:.0f}{unit})  |  range: {hist_min:.0f}-{hist_max:.0f}{unit}"
                 )
             return (
                 f"  Teraz: {current:.0f}{unit}  vs  śr. {days} dni: {hist_avg:.0f}{unit}  "
-                f"{arrow} ({sign}{diff:.0f}{unit})  |  zakres: {hist_min:.0f}–{hist_max:.0f}{unit}"
+                f"{arrow} ({sign}{diff:.0f}{unit})  |  zakres: {hist_min:.0f}-{hist_max:.0f}{unit}"
             )
         except Exception:
             return None

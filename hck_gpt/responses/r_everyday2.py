@@ -335,7 +335,8 @@ class MoreEverydayResponses:
             try:
                 from hck_gpt.responses.flows import _UNNEEDED_SVC
                 rev = {v: k for k, v in _UNNEEDED_SVC.items()}
-                shown = ["{{act:service|" + rev[n] + "|" + n + "}}" if n in rev else n for n in running]
+                from hck_gpt.actions import button
+                shown = [button("service", rev[n], n) if n in rev else n for n in running]
             except Exception:
                 shown = list(running)
             lines.append(_t(lang,
@@ -688,8 +689,9 @@ class MoreEverydayResponses:
             same = story.pattern(items, lang)
             lines.append(_t(lang, f"  W 30 dniach: {n}, w 60 dniach: {len(items)}. {same}",
                             f"  In 30 days: {n}, in 60 days: {len(items)}. {same}").rstrip())
-            lines.append("  {{act:shutdown|last|" + _t(lang, "Pokaż wszystkie i co się wtedy zmieniło",
-                                                       "Show them all and what had changed") + "}}")
+            from hck_gpt.actions import button
+            lines.append("  " + button("shutdown", "last", _t(lang, "Pokaż wszystkie i co się wtedy zmieniło",
+                                                              "Show them all and what had changed")))
         try:
             from hck_gpt.guide_links import take_offer
             extra = take_offer("power_after_restart", lang)

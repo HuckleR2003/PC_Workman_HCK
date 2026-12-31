@@ -157,8 +157,9 @@ def _s1_startup(rb, state, lang):
         # the same interactive list as in the chat (2026-11-22): a click opens
         # hck_GPT's decision card, every decision lands on the list with UNDO
         for i, e in enumerate(flagged[:5], 1):
-            label = (e.get("name") or "?")[:40].replace("|", "/").replace("}", ")")
-            out.append(f"  {i}. " + ("{{act:startup|" + e["id"] + "|" + label + "}}" if e.get("id") else label))
+            from hck_gpt.actions import button
+            label = (e.get("name") or "?")[:40].replace("|", "/").replace("}", ")").replace("{", "(")
+            out.append(f"  {i}. " + (button("startup", e["id"], label) if e.get("id") else label))
         out.append(_t(lang,
             "Kliknij nazwę: opis, propozycja i decyzja jednym kliknięciem, z UNDO. "
             "Wyłączenie z autostartu niczego nie odinstalowuje: uruchomisz program, kiedy chcesz.",

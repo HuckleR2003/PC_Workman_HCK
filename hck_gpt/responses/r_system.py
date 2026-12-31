@@ -616,7 +616,7 @@ class SystemResponses:
 
         # Query via PowerShell - fastest way to get driver dates on Windows
         ps_cmd = (
-            "Get-WmiObject Win32_PnPSignedDriver | "
+            "[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-WmiObject Win32_PnPSignedDriver | "
             "Where-Object {$_.DeviceName -match 'Display|VGA|NVIDIA|AMD|Radeon|Intel.*Graphics|"
             "Audio|Sound|High Definition|Ethernet|Wi-Fi|Wireless'} | "
             "Select-Object DeviceName,DriverVersion,DriverDate | "
@@ -625,7 +625,7 @@ class SystemResponses:
         try:
             result = subprocess.run(
                 [win_tool("powershell"), "-NoProfile", "-Command", ps_cmd],
-                capture_output=True, text=True, errors="replace", timeout=8
+                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=8
             )
             import json as _json
             raw = result.stdout.strip()
@@ -674,8 +674,8 @@ class SystemResponses:
 
         lines.append("")
         lines.append(_t(lang,
-            "  ⚠ = starszy niż 18 mies.  !  = 6–18 mies.  ✓ = świeży (<6 mies.)",
-            "  ⚠ = older than 18 months  !  = 6–18 months  ✓ = recent (<6 months)"))
+            "  ⚠ = starszy niż 18 mies.  !  = 6-18 mies.  ✓ = świeży (<6 mies.)",
+            "  ⚠ = older than 18 months  !  = 6-18 months  ✓ = recent (<6 months)"))
         lines.append(_t(lang,
             "  Zaktualizuj sterowniki GPU w: NVIDIA GeForce Experience / AMD Software",
             "  Update GPU drivers in: NVIDIA GeForce Experience / AMD Software"))
@@ -801,7 +801,8 @@ class SystemResponses:
             lines.append(_t(lang,
                 f"  Zapisy użycia mam od {since}. Nie wszystko w nich widać, więc sprawdź, zanim usuniesz.",
                 f"  My usage records start on {since}. They do not show everything, so check before you remove."))
-        lines.append("  {{act:programs|last|" + _t(lang, "Pokaż całą listę", "Show the whole list") + "}}")
+        from hck_gpt.actions import button
+        lines.append("  " + button("programs", "last", _t(lang, "Pokaż całą listę", "Show the whole list")))
         return lines
 
     def _resp_startup_slowdown(self, r: ParseResult, lang: str = "pl") -> List[str]:

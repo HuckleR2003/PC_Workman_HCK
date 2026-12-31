@@ -31,7 +31,7 @@ def _learned_ranges(lang: str) -> List[str]:
               f"  Your normal ({tb.metric_label(pm, lang)}), learned on this PC:")]
     for b, info in rows:
         name = _BUCKET_PL.get(b, b) if lang == "pl" else b
-        out.append(f"    {name:<12} {info['p5']:.0f}–{info['p95']:.0f}{unit}")
+        out.append(f"    {name:<12} {info['p5']:.0f}-{info['p95']:.0f}{unit}")
     out.append(_t(lang, "  Odczyt w tym zakresie jest dla tego obciążenia normalny. [-> Learning Center]",
                   "  A reading inside the range is normal for that workload. [-> Learning Center]"))
     return out
@@ -52,11 +52,11 @@ def _gpu_verdict(gpu_temp: float, cpu_load: float, gpu_load: float, lang: str) -
     name = _BUCKET_PL.get(bucket, bucket) if lang == "pl" else bucket
     if gpu_temp > hi:
         return _t(lang,
-                  f"⚠ GPU teraz {gpu_temp:.0f}°C: o {gpu_temp - hi:.0f}°C ponad Twoją normę dla obciążenia „{name}” ({lo:.0f}–{hi:.0f}°C).",
-                  f"⚠ GPU now {gpu_temp:.0f}°C: {gpu_temp - hi:.0f}°C above your normal for {name} ({lo:.0f}–{hi:.0f}°C).")
+                  f"⚠ GPU teraz {gpu_temp:.0f}°C: o {gpu_temp - hi:.0f}°C ponad Twoją normę dla obciążenia „{name}” ({lo:.0f}-{hi:.0f}°C).",
+                  f"⚠ GPU now {gpu_temp:.0f}°C: {gpu_temp - hi:.0f}°C above your normal for {name} ({lo:.0f}-{hi:.0f}°C).")
     return _t(lang,
-              f"✓ GPU teraz {gpu_temp:.0f}°C: w Twojej normie dla obciążenia „{name}” ({lo:.0f}–{hi:.0f}°C).",
-              f"✓ GPU now {gpu_temp:.0f}°C: inside your normal for {name} ({lo:.0f}–{hi:.0f}°C).")
+              f"✓ GPU teraz {gpu_temp:.0f}°C: w Twojej normie dla obciążenia „{name}” ({lo:.0f}-{hi:.0f}°C).",
+              f"✓ GPU now {gpu_temp:.0f}°C: inside your normal for {name} ({lo:.0f}-{hi:.0f}°C).")
 
 
 class ThermalResponses:
@@ -292,6 +292,29 @@ class ThermalResponses:
         from hck_gpt.context.system_context import system_context
         snap     = system_context.snapshot()
         gpu_temp = snap.get("gpu_temp", None)
+        if not gpu_temp:
+            try:
+                from hck_gpt.data.live_sensors import snapshot as _live
+                s = _live() or {}
+                if s.get("gpu_ok") and (s.get("gpu_temp") or -1) > 0:
+                    gpu_temp = round(float(s["gpu_temp"]))
+            except Exception:
+                pass
+        # "too hot in games" is answered from the games themselves (2026-12-25)
+        games = None
+        try:
+            from core.pc_insight import gaming_profile
+            gp = gaming_profile()
+            if gp.get("gpu_temp_max"):
+                games = float(gp["gpu_temp_max"])
+        except Exception:
+            pass
+        games_line = ""
+        if games is not None:
+            verdict_pl = "w normie" if games < 84 else "dużo, sprawdź przepływ powietrza" if games < 90 else "za gorąco, wyczyść chłodzenie"
+            verdict_en = "normal" if games < 84 else "a lot, check the airflow" if games < 90 else "too hot, clean the cooling"
+            games_line = (f"  W grach z ostatnich 7 dni najwyżej {games:.0f}°C: {verdict_pl}." if lang != "en" else
+                          f"  In games over the last 7 days at most {games:.0f}°C: {verdict_en}.")
 
         if lang == "en":
             lines = [f"{self.PREFIX} GPU temperature analysis:"]
@@ -305,20 +328,21 @@ class ThermalResponses:
                 elif gpu_temp > 80:
                     lines += [
                         f"  ! {gpu_temp}°C - high but within spec for most GPUs under load.",
-                        "  Modern GPUs are designed for up to 85–95°C under full load.",
+                        "  Modern GPUs are designed for up to 85-95°C under full load.",
                         "  Check airflow if idle temp is also high.",
                     ]
                 else:
                     lines += [
                         f"  ✓ {gpu_temp}°C - normal operating temperature.",
-                        "  GPUs under load typically run 65–80°C. You're fine.",
+                        "  GPUs under load typically run 65-80°C. You're fine.",
                     ]
             else:
                 lines += [
-                    "  No GPU temperature sensor data available.",
-                    "  Under load (gaming): 65–80°C is normal. 85°C+ warrants attention.",
-                    "  Check GPU-Z or HWInfo for hardware-level readings.",
+                    "  The card reports no temperature right now.",
+                    "  Under load (gaming): 65-80°C is normal. 85°C+ warrants attention.",
                 ]
+            if games_line:
+                lines.append(games_line)
             lines.append("  💬 Type 'temperatures' for full thermal report.")
         else:
             lines = [f"{self.PREFIX} Analiza temperatury GPU:"]
@@ -332,20 +356,21 @@ class ThermalResponses:
                 elif gpu_temp > 80:
                     lines += [
                         f"  ! {gpu_temp}°C - wysoka, ale w normie dla większości GPU pod obciążeniem.",
-                        "  Nowoczesne GPU są projektowane do 85–95°C pod pełnym ładunkiem.",
+                        "  Nowoczesne GPU są projektowane do 85-95°C pod pełnym ładunkiem.",
                         "  Sprawdź przepływ powietrza jeśli temp na jałowym też jest wysoka.",
                     ]
                 else:
                     lines += [
                         f"  ✓ {gpu_temp}°C - normalna temperatura robocza.",
-                        "  GPU pod obciążeniem gier: 65–80°C to norma. Wszystko OK.",
+                        "  GPU pod obciążeniem gier: 65-80°C to norma. Wszystko OK.",
                     ]
             else:
                 lines += [
-                    "  Brak danych z czujnika temperatury GPU.",
-                    "  Pod obciążeniem (gry): 65–80°C norma. Powyżej 85°C warto reagować.",
-                    "  Sprawdź GPU-Z lub HWInfo dla odczytów sprzętowych.",
+                    "  Karta nie podaje teraz temperatury.",
+                    "  Pod obciążeniem (gry): 65-80°C norma. Powyżej 85°C warto reagować.",
                 ]
+            if games_line:
+                lines.append(games_line)
             lines.append("  💬 Wpisz 'temperatury' po pełny raport termiczny.")
         return lines
 
@@ -456,7 +481,7 @@ class ThermalResponses:
             "  • Check power plan - High Performance runs hotter"))
         lines.append(_t(lang,
             "  • Sprawdź czy pasta termoprzewodząca nie wymaga wymiany (>3-4 lata)",
-            "  • Check if thermal paste needs replacing (>3–4 years old)"))
+            "  • Check if thermal paste needs replacing (>3-4 years old)"))
         lines.append(_t(lang,
             "  💬 Wpisz 'temperatury' po aktualny live raport",
             "  💬 Type 'temperatures' for current live report"))
@@ -541,7 +566,7 @@ class ThermalResponses:
             f"{self.PREFIX} At your current workload ({bucket}) your CPU usually holds:")
         lines = [head]
         if rng:
-            lines.append(f"  {rng[0]:.0f}–{rng[1]:.0f}°C  ·  " +
+            lines.append(f"  {rng[0]:.0f}-{rng[1]:.0f}°C  ·  " +
                          _t(lang, f"teraz: {cur}", f"now: {cur}"))
         else:
             try:

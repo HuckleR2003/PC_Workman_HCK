@@ -177,6 +177,12 @@ class AssistantResponses:
         ]
 
     def _resp_privacy_data(self, r: ParseResult, lang: str = "pl") -> List[str]:
+        # "does it work without the internet" first gets "yes" and what the
+        # program itself uses the internet for (r_everyday8, 2026-12-25)
+        import re as _re
+        raw = (r.raw_text or "").lower()
+        if _re.search(r"internet|offline", raw) and not _re.search(r"wysy|send|zbier|collect|dane|data|szpieg|spy|telemetr", raw):
+            return self._resp_offline_ai(r, lang)
         if lang == "en":
             return [
                 f"{self.PREFIX} Relax - I'm not spying on you. 🛡️",
@@ -509,7 +515,7 @@ class AssistantResponses:
                                       f"  Learned ranges ({plabel}):"))
                 for b, info in learned:
                     bn = _bpl.get(b, b) if lang == "pl" else b
-                    lines.append(f"    {bn:<11} {info['p5']:.0f}–{info['p95']:.0f}{unit}")
+                    lines.append(f"    {bn:<11} {info['p5']:.0f}-{info['p95']:.0f}{unit}")
             else:
                 lines.append(_t(lang,
                     "  Zbieram dane - zakres pojawi się po godzinie danego obciążenia.",

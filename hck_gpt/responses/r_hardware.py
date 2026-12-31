@@ -395,7 +395,8 @@ class HardwareResponses:
                         if active or pname.lower() in seen:
                             continue
                         seen.add(pname.lower())
-                        links.append("{{act:power|" + guid + "|" + pname.replace("|", "/").replace("}", ")") + "}}")
+                        from hck_gpt.actions import button
+                        links.append(button("power", guid, pname))
                 except Exception:
                     links = []
                 if links:
@@ -915,14 +916,14 @@ class HardwareResponses:
             "  Szacowane zużycie baterii:",
             "  Estimated battery usage:"))
         lines.append(_t(lang,
-            "  • Gaming:     ~20–35 % / godz  (GPU + CPU pod pełnym ładunkiem)",
-            "  • Gaming:     ~20–35% / hour   (GPU + CPU under full load)"))
+            "  • Gaming:     ~20-35 % / godz  (GPU + CPU pod pełnym ładunkiem)",
+            "  • Gaming:     ~20-35% / hour   (GPU + CPU under full load)"))
         lines.append(_t(lang,
-            "  • Praca:      ~8–15 % / godz   (przeglądarka, dokumenty)",
-            "  • Work:       ~8–15% / hour    (browser, documents)"))
+            "  • Praca:      ~8-15 % / godz   (przeglądarka, dokumenty)",
+            "  • Work:       ~8-15% / hour    (browser, documents)"))
         lines.append(_t(lang,
-            "  • Jałowy:     ~3–6 % / godz    (bezczynność, ekran wygaszony)",
-            "  • Idle:       ~3–6% / hour     (idle, screen off)"))
+            "  • Jałowy:     ~3-6 % / godz    (bezczynność, ekran wygaszony)",
+            "  • Idle:       ~3-6% / hour     (idle, screen off)"))
         lines.append(_t(lang,
             "  💡 Plan zasilania Balanced = lepsza bateria niż High Performance",
             "  💡 Balanced power plan saves more battery than High Performance"))
@@ -1073,8 +1074,8 @@ class HardwareResponses:
 
         lines.append("")
         lines.append(_t(lang,
-            "  💡 Typowe gry: 4–8 GB RAM. Nowe tytuły AAA mogą wymagać 12–16 GB.",
-            "  💡 Typical games: 4–8 GB RAM. New AAA titles may require 12–16 GB."))
+            "  💡 Typowe gry: 4-8 GB RAM. Nowe tytuły AAA mogą wymagać 12-16 GB.",
+            "  💡 Typical games: 4-8 GB RAM. New AAA titles may require 12-16 GB."))
         lines.append(_followup("perf", lang))
         return lines
 
@@ -1263,8 +1264,8 @@ class HardwareResponses:
             f"  Aktywność: {activity_pl}",
             f"  Activity: {activity_en}"))
         lines.append(_t(lang,
-            f"  Typowe zużycie: {drain_lo}–{drain_hi}% / godz",
-            f"  Typical drain: {drain_lo}–{drain_hi}% / hour"))
+            f"  Typowe zużycie: {drain_lo}-{drain_hi}% / godz",
+            f"  Typical drain: {drain_lo}-{drain_hi}% / hour"))
         lines.append(_t(lang,
             f"  Szacowany czas: ~{int(hrs_lo)}h {mins_lo}m  -  {int(hrs_hi)}h {mins_hi}m",
             f"  Estimated remaining: ~{int(hrs_lo)}h {mins_lo}m  -  {int(hrs_hi)}h {mins_hi}m"))
@@ -1293,13 +1294,13 @@ class HardwareResponses:
         lines.append(_t(lang, "  ── RAM ──", "  ── RAM ──"))
         try:
             ps_ram = (
-                "Get-WmiObject Win32_PhysicalMemoryArray | "
+                "[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-WmiObject Win32_PhysicalMemoryArray | "
                 "Select-Object MemoryDevices,MaxCapacity | "
                 "ConvertTo-Json"
             )
             res = subprocess.run(
                 [win_tool("powershell"), "-NoProfile", "-Command", ps_ram],
-                capture_output=True, text=True, errors="replace", timeout=7,
+                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=7,
             )
             import json as _json
             raw = res.stdout.strip()
@@ -1314,13 +1315,13 @@ class HardwareResponses:
 
                     # Count populated slots
                     ps_sticks = (
-                        "Get-WmiObject Win32_PhysicalMemory | "
+                        "[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-WmiObject Win32_PhysicalMemory | "
                         "Select-Object Capacity,Speed,MemoryType | "
                         "ConvertTo-Json"
                     )
                     res2 = subprocess.run(
                         [win_tool("powershell"), "-NoProfile", "-Command", ps_sticks],
-                        capture_output=True, text=True, errors="replace", timeout=7,
+                        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=7,
                     )
                     sticks = []
                     try:
@@ -1417,8 +1418,8 @@ class HardwareResponses:
                 + (f" - check the {mb} specs." if mb else " - check the motherboard specs.")))
         elif kind == "laptop":
             lines.append(_t(lang,
-                "  💡 Większość laptopów ma 1–2 sloty M.2/SATA. Sprawdź model w specyfikacji producenta.",
-                "  💡 Most laptops have 1–2 M.2/SATA slots. Check manufacturer specs for your model."))
+                "  💡 Większość laptopów ma 1-2 sloty M.2/SATA. Sprawdź model w specyfikacji producenta.",
+                "  💡 Most laptops have 1-2 M.2/SATA slots. Check manufacturer specs for your model."))
         else:
             lines.append(_t(lang,
                 "  💡 Ile dysków dołożysz, zależy od płyty głównej (stacjonarny) albo modelu (laptop).",
