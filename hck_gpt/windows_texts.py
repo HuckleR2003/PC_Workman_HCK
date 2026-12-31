@@ -160,19 +160,23 @@ PROGRAMS = [
 WIN_PAGES = {"Windows Security": "windowsdefender:", "Printers": "ms-settings:printers", "Bluetooth": "ms-settings:bluetooth",
              "Camera access": "ms-settings:privacy-webcam", "Microphone access": "ms-settings:privacy-microphone",
              "Sound": "ms-settings:sound", "Display": "ms-settings:display", "Windows Update": "ms-settings:windowsupdate",
-             "Restore point": "sysdm.cpl,,4"}
+             "Restore point": "sysdm.cpl,,4", "Device Manager": "devmgmt.msc"}
 WIN_PAGES_FOR = {"printer": "Printers", "bluetooth": "Bluetooth", "camera": "Camera access", "mic": "Microphone access",
                  "sound": "Sound", "flicker": "Display", "update": "Windows Update"}
 
 
 # a link of the knowledge cards gives its address directly; only these kinds open
-_OPENABLE = ("ms-settings:", "windowsdefender:", "sysdm.cpl", "control")
+_OPENABLE = ("ms-settings:", "windowsdefender:", "sysdm.cpl", "control", "devmgmt.msc")
 
 
 def open_win_page(name: str) -> bool:
     target = WIN_PAGES.get(name, "") or (name if name.startswith(_OPENABLE) else "")
     try:
-        if target.startswith(("sysdm", "control")):
+        if target == "devmgmt.msc":
+            import os
+            from utils.win_tools import win_tool
+            os.startfile(win_tool("devmgmt.msc"))
+        elif target.startswith(("sysdm", "control")):
             import subprocess
             from utils.win_tools import win_tool
             rest = target.split(" ")[1:] if target.startswith("control") else [target]

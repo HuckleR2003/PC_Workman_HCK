@@ -780,8 +780,8 @@ class InsightsEngine:
             peak_h = max(avgs, key=lambda h: avgs[h])
             peak_v = avgs[peak_h]
             if lang == "pl":
-                return f"Szczyt aktywności: {peak_h}:00–{peak_h+1}:00  (śr. CPU {peak_v:.0f}% w tym oknie, ostatnie 7 dni)"
-            return f"Peak usage hour: {peak_h}:00–{peak_h+1}:00  (avg CPU {peak_v:.0f}% in that window, last 7 days)"
+                return f"Szczyt aktywności: {peak_h}:00-{peak_h+1}:00  (śr. CPU {peak_v:.0f}% w tym oknie, ostatnie 7 dni)"
+            return f"Peak usage hour: {peak_h}:00-{peak_h+1}:00  (avg CPU {peak_v:.0f}% in that window, last 7 days)"
         except Exception:
             return None
 

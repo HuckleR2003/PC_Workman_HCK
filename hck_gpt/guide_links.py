@@ -58,6 +58,10 @@ GUIDES = {
         "pl": "Dlaczego taktowanie spada pod obciążeniem",
         "en": "Why does my clock speed drop under load",
     },
+    "is-my-temperature-normal": {
+        "pl": "Czy temperatura procesora, karty i dysku jest normalna",
+        "en": "Is my CPU, GPU or SSD temperature normal",
+    },
     "normal-cpu-temperature": {
         "pl": "Jaka temperatura procesora jest prawidłowa",
         "en": "What is a normal CPU temperature",
@@ -152,7 +156,7 @@ INTENT_GUIDE = {
     "thermal_prediction":    "cpu-gpu-throttling-thermal-vs-power",
     "cpu_clock":             "cpu-gpu-throttling-thermal-vs-power",
     "temperature":           "normal-cpu-temperature",
-    "gpu_temp_why":          "normal-cpu-temperature",
+    "gpu_temp_why":          "is-my-temperature-normal",
     "hottest_component":     "normal-cpu-temperature",
     "thermal_history":       "normal-cpu-temperature",
     # power delivery

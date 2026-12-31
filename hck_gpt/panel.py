@@ -74,9 +74,15 @@ _COMPONENT_RE = re.compile(
 
 def _not_our_settings(before: str, after: str) -> bool:
     """"Settings > System > Storage" is a path in Windows (or in another
-    program): the word must not open the Settings of PC Workman."""
-    return bool(after.lstrip().startswith(">") or after.lower().startswith((" windows", " systemu"))
-                or before.rstrip().endswith(">") or before.lower().endswith("windows "))
+    program): the word must not open the Settings of PC Workman. Also inside
+    one step of such a path: "Opcje zasilania > Zmień ustawienia zaawansowane
+    > Uśpienie" lit "ustawienia" as a link to our Settings (2026-12-29)."""
+    if (after.lstrip().startswith(">") or after.lower().startswith((" windows", " systemu"))
+            or before.rstrip().endswith(">") or before.lower().endswith("windows ")):
+        return True
+    step_before = re.split(r"[.!?]\s|:\s", before)[-1]
+    step_after = re.split(r"[.!?]|:\s", after)[0]
+    return ">" in step_before or ">" in step_after
 
 
 class HCKGPTPanel(PanelView):
@@ -328,6 +334,9 @@ class HCKGPTPanel(PanelView):
         self.log.tag_configure("source_note", background="#facc15",
                                foreground="#1c1500", font=(_MONOF, 9, "bold"),
                                spacing1=4, spacing3=2)
+        # §HOW: "How do I know?" under an answer (hck_gpt/provenance.py, B22)
+        self.log.tag_configure("how_note", foreground="#7c8799", font=(_MONOF, 8),
+                               spacing1=2, spacing3=4)
         # §FACT: a true fact about this PC (core/curiosities.py, 2026-12-18)
         self.log.tag_configure("fact_card", background="#1b1230",
                                foreground="#ddd6fe", spacing1=4, spacing3=4)
@@ -813,7 +822,9 @@ class HCKGPTPanel(PanelView):
     def _apply_action_links(self, start_pos: str) -> None:
         """{{act:startup|<target>|<label>}} in an answer becomes the label,
         clickable: it opens hck_GPT's decision card for that program.
-        Unverified ones are drawn in amber."""
+        Unverified ones are drawn in amber. Only markers hck_gpt/actions.py
+        handed out become buttons (2026-12-22): one that arrived inside a
+        program name or any other text from the PC stays plain text."""
         end_pos = self.log.index("end")
         idx = start_pos
         while True:
@@ -828,6 +839,14 @@ class HCKGPTPanel(PanelView):
             kind, target, label = m.group(1), m.group(2), m.group(3)
             unverified = label.startswith("?")
             label = label.lstrip("?")
+            from hck_gpt import actions as _actions
+            if not _actions.take(m.group(0)):
+                # not one we made: show the words, never a button
+                self.log.delete(pos, f"{pos}+{len(m.group(0))}c")
+                self.log.insert(pos, label)
+                idx = f"{pos}+{len(label)}c"
+                end_pos = self.log.index("end")
+                continue
             self.log.delete(pos, f"{pos}+{len(m.group(0))}c")
             tag = f"_act_{self._nav_link_count}"
             self._nav_link_count += 1
@@ -861,6 +880,17 @@ class HCKGPTPanel(PanelView):
                 open_forum_report(self.log.winfo_toplevel())
             except Exception as e:
                 print(f"[hck_GPT] forum report: {e}")
+            return
+        if kind == "contact":                  # the card: a form opened in the browser, nothing sent from here
+            try:
+                main = getattr(self, "main", None)
+                if main is not None and hasattr(main, "open_contact"):
+                    main.open_contact(target if target in ("bug", "idea", "question", "hardware", "translation") else "general")
+                else:
+                    from ui.components.contact_card import open_contact
+                    open_contact(self.log.winfo_toplevel(), target)
+            except Exception as e:
+                print(f"[hck_GPT] contact: {e}")
             return
         if kind == "review":                   # the page for reviews, or never again
             from core import review_ask
@@ -1050,7 +1080,7 @@ class HCKGPTPanel(PanelView):
                     idx = match_end
                     continue
                 if target == "Settings" and _not_our_settings(
-                        self.log.get(f"{pos} linestart", pos), self.log.get(match_end, f"{match_end}+12c")):
+                        self.log.get(f"{pos} linestart", pos), self.log.get(match_end, f"{match_end}+40c")):
                     idx = match_end
                     continue
                 tag = f"_nav_{self._nav_link_count}"
@@ -1174,6 +1204,9 @@ class HCKGPTPanel(PanelView):
         # "§CARD startup|<target>": hck_GPT opens its decision card by itself
         # (2026-11-22); the line is an instruction, not text for the chat
         if isinstance(msg, str) and msg.startswith("§CARD "):
+            from hck_gpt import actions as _actions
+            if not _actions.take_card(msg.strip()):
+                return                       # only a card hck_GPT itself asked for
             try:
                 kind, target = msg[len("§CARD "):].split("|", 1)
                 self.log.after(250, lambda k=kind.strip(), t=target.strip(): self.open_action_card(k, t))
@@ -1197,7 +1230,8 @@ class HCKGPTPanel(PanelView):
         _card_tag = None
         for _mk, _tg in (("§STEP ", "step_card"), ("§OK ", "verdict_ok"),
                          ("§WARN ", "verdict_warn"), ("§NOTE ", "note_card"),
-                         ("§SRC ", "source_note"), ("§FACT ", "fact_card")):
+                         ("§SRC ", "source_note"), ("§FACT ", "fact_card"),
+                         ("§HOW ", "how_note")):
             if msg.startswith(_mk):
                 msg = f"  {msg[len(_mk):]}  "
                 _card_tag = _tg
@@ -2077,6 +2111,7 @@ class HCKGPTPanel(PanelView):
         def _work(h=self.chat_handler, b=box, t=text, lg=ui_lang):
             try:
                 b["responses"] = h.process_message(t, ui_lang=lg)
+                b["how"] = getattr(h, "last_how", "") or ""
             except Exception as e:
                 b["responses"] = [f"hck_GPT: (error: {e})"]
 
@@ -2113,7 +2148,7 @@ class HCKGPTPanel(PanelView):
             except Exception:
                 pass
             self._answer_pending = False
-            self._deliver(text, box["responses"], _turn_start)
+            self._deliver(text, box["responses"], _turn_start, box.get("how", ""))
 
         self.log.after(15, _poll)
 
@@ -2123,8 +2158,8 @@ class HCKGPTPanel(PanelView):
     # is really working on it). The chat stays busy until the last part.
     _PAUSE_MS = 2000
 
-    def _deliver(self, text, responses, turn_start):
-        """Show the answer (UI thread)."""
+    def _deliver(self, text, responses, turn_start, how: str = ""):
+        """Show the answer (UI thread). `how`: the "How do I know?" line."""
         _chat_cleared = False
         # Check if we need to clear chat (wizard starting)
         if text.lower() in ["yes", "y", "yeah", "ok", "sure", "tak", "t"]:
@@ -2164,6 +2199,8 @@ class HCKGPTPanel(PanelView):
                 self._show_more(sh.rest, sum(1 for x in sh.rest if x.strip()))
             if sh.links:
                 self.add_message("  " + "    ".join(f"[-> {n}]" for n in sh.links))
+            if last and how:
+                self.add_message("§HOW " + how)
             if not _chat_cleared:
                 self._scroll_to_answer(start)
             if i + 1 < len(segments):

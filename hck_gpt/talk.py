@@ -48,8 +48,8 @@ TALK = [(i, re.compile(rx), pl, en) for i, rx, pl, en in (
      ("Młody, ale pojętny. Liczy się co innego: ten komputer obserwuję już {hours} h.", "W latach niewiele. W godzinach patrzenia na ten komputer: {hours}."),
      ("Young, but I learn fast. What counts: I have watched this PC for {hours} h.", "Not much in years. In hours of watching this PC: {hours}.")),
     ("offline", r"(potrzebujesz|dzialasz|uzywasz|do you (need|work|use|require)|you work) .{0,12}(internet\w*|online|offline|sieci)|bez internetu dzialasz",
-     ("Nie. Myślę na tym komputerze, bez chmury i bez konta. Internet przydaje się tylko do sprawdzania aktualizacji i pingu, i da się go wyłączyć w Ustawieniach.",),
-     ("No. I think on this PC, with no cloud and no account. The internet only helps with checking updates and ping, and Settings can switch that off.",)),
+     ("Myślę na tym komputerze, bez chmury i bez konta, więc internet nie jest mi potrzebny. Program używa go do kilku rzeczy, np. sprawdzenia nowej wersji i anonimowej telemetrii (domyślnie włączonej), a wszystko wyłączysz w Ustawieniach.",),
+     ("I think on this PC, with no cloud and no account, so I do not need the internet. The program uses it for a few things, such as the update check and anonymous telemetry (on by default), and Settings turns all of it off.",)),
     ("phone", r"(wersj\w*|aplikacj\w*|version|app) .{0,14}(telefon\w*|androida?|iphone\w*|ios\b|mobile|phone)|mobile (version|app)",
      ("Nie, jestem tylko na Windows 10 i 11, bo czytam czujniki tego komputera, a telefon ich nie widzi.",),
      ("No, I am for Windows 10 and 11 only, because I read this PC's sensors and a phone cannot see them.",)),
@@ -290,6 +290,6 @@ def quiz_start(lang: str) -> list:
 def quiz_check(letter: str, lang: str) -> list:
     letter = {"1": "a", "2": "b", "3": "c"}.get(letter, letter)
     good, value, more = letter == _quiz["right"], _quiz["value"], _quiz["more"]
-    _quiz["at"] = 0.0
+    _quiz["at"] = float("-inf")      # closed, also on a PC up for less than 10 minutes
     head = (("Tak! " if good else "Nie tym razem. ") + f"Dobra odpowiedź: {value}.") if lang != "en" else (("Yes! " if good else "Not this time. ") + f"The right answer: {value}.")
     return [head, "  " + more, "  Jeszcze jedna? Napisz „zagadka”." if lang != "en" else "  One more? Say \"quiz\"."]

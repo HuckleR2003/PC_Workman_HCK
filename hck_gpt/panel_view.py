@@ -21,7 +21,7 @@ from utils.fonts import UI as _BODY
 LINK_NAMES = {
     "Startup Manager": "Autostart", "Startup": "Autostart", "Cleanup": "Oczyszczanie",
     "Optimization": "Centrum optymalizacji", "Services Manager": "Usługi Windows", "Process Center": "Centrum procesów",
-    "Learning Center": "Centrum nauki", "Driver Center": "Centrum sterowników", "Health Report": "Raport zdrowia",
+    "Learning Center": "Centrum nauki", "Driver Center": "Centrum sterowników", "Health Report": "Raport zdrowia", "Activity log": "Dziennik aktywności",
     "Fan Control": "Wentylatory", "Settings": "Ustawienia", "Virtual Memory": "Pamięć wirtualna",
     "Virtual Memory help": "Pamięć wirtualna: pomoc", "Windows Security": "Zabezpieczenia Windows",
     "Gaming": "Gry", "Changes": "Lista zmian", "Activity Memory": "Pamięć aktywności", "Components": "Podzespoły",

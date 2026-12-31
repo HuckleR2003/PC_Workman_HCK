@@ -292,6 +292,26 @@ _RESET_KEYWORDS = frozenset({
 })
 
 
+MAX_QUESTION = 1000      # characters of one message that are read
+
+
+# What the background hardware scan imports, loaded here on the caller's
+# thread before the scan starts (26.12): the scan thread importing GPUtil
+# (and through it setuptools) while the chat imported logging locked both
+# imports for good, and the first question never got an answer.
+SCAN_MODULES = ("psutil", "import_core", "core.hardware_detector", "hck_gpt.context.hardware_scanner",
+                "hck_gpt.memory.user_knowledge", "hck_stats_engine.query_api")
+
+
+def preload_scan_modules() -> None:
+    import importlib
+    for name in SCAN_MODULES:
+        try:
+            importlib.import_module(name)
+        except Exception:
+            pass
+
+
 class ChatHandler:
     def __init__(self) -> None:
         self._trace: dict = {}
@@ -329,6 +349,7 @@ class ChatHandler:
         - detect_and_log_patterns()-> analyses data, writes to insights_log (48 h cooldown)
         """
         import threading
+        preload_scan_modules()
         def _scan():
             try:
                 from .context.hardware_scanner import (
@@ -401,6 +422,18 @@ class ChatHandler:
         started = time.time()
         self._trace = {}
         self._talked = True
+        # A pasted log or page (26.12): 10,000 characters took 4 s to route and
+        # said nothing more than its first lines. Questions are short.
+        user_message = str(user_message or "")
+        if len(user_message) > MAX_QUESTION:
+            user_message = user_message[:MAX_QUESTION]
+        # B22 (2.1.0): note what this answer reads, for "How do I know?"
+        self.last_how = ""
+        try:
+            from hck_gpt import provenance as _prov
+            _prov.start()
+        except Exception:
+            _prov = None
         # "tell me more" under the choice of methods is about the guides
         if getattr(self, "_menu_open", False) and (user_message or "").strip().lower().rstrip(".!?") in _MORE_TRIGGERS:
             user_message = "tell me about the guides" if ui_lang == "en" else "opowiedz o poradnikach"
@@ -457,6 +490,17 @@ class ChatHandler:
                     getattr(self, "_last_lang", None))]
         except Exception:
             pass
+        if _prov is not None:
+            try:
+                rec = _prov.take()
+                turn = session_memory._turn_context[-1] if (HAS_AI_LAYER and getattr(session_memory, "_turn_seq", 0) != seq) else {}
+                if said is None and not _guide_was_open and not self._trace.get("flow_answer") and answer \
+                        and not any(isinstance(x, str) and x.startswith(("§CARD", "§METHODS")) for x in answer):
+                    self.last_how = _prov.line(rec, str((turn or {}).get("intent") or ""),
+                                               getattr(self, "_last_lang", "en"),
+                                               " ".join(x for x in answer if isinstance(x, str)))
+            except Exception:
+                self.last_how = ""
         if (typed or "").strip():
             if user_message != typed:
                 self._trace["meant"] = user_message

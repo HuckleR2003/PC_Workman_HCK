@@ -190,6 +190,13 @@ def _names() -> Dict[str, dict]:
             games = json.load(f)["games"]
     except Exception:
         return {}
+    for g in games:                   # store texts ("Intel Core i3 – 10100") with a plain hyphen (27.12)
+        for side in ("min", "rec"):
+            req = g.get(side)
+            if isinstance(req, dict):
+                for k, v in req.items():
+                    if isinstance(v, str):
+                        req[k] = v.replace("\u2013", "-").replace("\u2014", "-")
     out: Dict[str, dict] = {}
     for g in games:
         for n in g.get("aka", []):
