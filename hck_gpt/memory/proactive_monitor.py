@@ -1775,9 +1775,9 @@ class ProactiveMonitor:
                 return None, ""
             verdict = br.classify_temp(cpu_temp)
             if self._lang == "pl":
-                ctx = f"{cpu_temp:.0f}°C w trybie {bucket} (norma {br.p5:.0f}–{br.p95:.0f}°C)"
+                ctx = f"{cpu_temp:.0f}°C w trybie {bucket} (norma {br.p5:.0f}-{br.p95:.0f}°C)"
             else:
-                ctx = f"{cpu_temp:.0f}°C in {bucket} workload (normal {br.p5:.0f}–{br.p95:.0f}°C)"
+                ctx = f"{cpu_temp:.0f}°C in {bucket} workload (normal {br.p5:.0f}-{br.p95:.0f}°C)"
             return verdict, ctx
         except Exception:
             return None, ""
@@ -2198,8 +2198,9 @@ class ProactiveMonitor:
                 v = next((r["verdict"] for r in _last(1) if r["game"] == _dn(summary["exe"])
                           and time.time() - (r.get("end") or 0) < 60), None)
             if v:
-                end_pl = _tell(v, "pl")["head"] + "\n  {{act:game|last|Zobacz, co hamowało grę}}"
-                end_en = _tell(v, "en")["head"] + "\n  {{act:game|last|See what held the game back}}"
+                from hck_gpt.actions import button
+                end_pl = _tell(v, "pl")["head"] + "\n  " + button("game", "last", "Zobacz, co hamowało grę")
+                end_en = _tell(v, "en")["head"] + "\n  " + button("game", "last", "See what held the game back")
         except Exception:
             pass
         if self._lang == "pl":
