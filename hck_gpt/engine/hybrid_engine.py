@@ -633,6 +633,11 @@ class HybridEngine:
             self._temp_unavail_until = time.time() + 30
             return None
 
+        try:
+            from hck_gpt import provenance
+            provenance.note_engine("ollama")
+        except Exception:
+            pass
         return self._format_response(raw, lang)
 
     def _format_response(self, raw: str, lang: str) -> List[str]:
