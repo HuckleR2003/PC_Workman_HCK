@@ -162,8 +162,9 @@ def check_now(timeout: float = TIMEOUT_S, fetch=None) -> dict:
         if not network_allowed():
             out["status"] = "network_off"
             return out
-    except Exception:
-        pass
+    except Exception:                       # cannot read the switch: treat it as off
+        out["status"] = "network_off"
+        return out
     try:
         info = (fetch or _fetch_latest)(timeout)
         out.update(info)

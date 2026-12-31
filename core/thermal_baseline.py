@@ -224,7 +224,7 @@ class BaselineRange:
     def context_label(self, temp: float) -> str:
         """
         Human-readable tooltip string, e.g.:
-            "14% above usual  (Gaming: 65–78°C, ±2.3°C)"
+            "14% above usual  (Gaming: 65-78°C, ±2.3°C)"
         Returns empty string when the baseline is not yet usable.
         """
         if not self.is_usable:
@@ -234,7 +234,7 @@ class BaselineRange:
         dir_ = "above" if diff >= 0 else "below"
         ctx  = self.bucket.title()
         return (f"{pct:.0f}% {dir_} usual  "
-                f"({ctx}: {self.p5:.0f}–{self.p95:.0f}°C, ±{self.sigma:.1f}°C)")
+                f"({ctx}: {self.p5:.0f}-{self.p95:.0f}°C, ±{self.sigma:.1f}°C)")
 
 
 # ── ThermalBaseline engine ────────────────────────────────────────────────────
@@ -480,7 +480,7 @@ class ThermalBaseline:
         if _PL:
             lines = [f"🌡 {head}  (tryb: {bn})",
                      f"  {icon} {value:.1f}{unit} - {classification}",
-                     f"  Zakres normalny: {br.p5:.0f}–{br.p95:.0f}{unit} (σ={br.sigma:.1f}{unit})"]
+                     f"  Zakres normalny: {br.p5:.0f}-{br.p95:.0f}{unit} (σ={br.sigma:.1f}{unit})"]
             if context:
                 lines.append(f"  {context}")
             lines.append(f"\n  Kalibracja: {lvl} "
@@ -488,7 +488,7 @@ class ThermalBaseline:
         else:
             lines = [f"🌡 {head}  (workload: {bn})",
                      f"  {icon} {value:.1f}{unit} - {classification}",
-                     f"  Normal range: {br.p5:.0f}–{br.p95:.0f}{unit} (σ={br.sigma:.1f}{unit})"]
+                     f"  Normal range: {br.p5:.0f}-{br.p95:.0f}{unit} (σ={br.sigma:.1f}{unit})"]
             if context:
                 lines.append(f"  {context}")
             lines.append(f"\n  Calibration: {lvl} "

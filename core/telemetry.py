@@ -9,8 +9,10 @@ Settings off, this module sends nothing at all.
 
 What it sends (2.0.0, schema 2), and nothing else:
     install_id   a one-way SHA-256 hash of a random number made on this PC.
-                 The raw number never leaves the PC; the hash cannot be turned
-                 back into it and is not linked to you, your account or your PC.
+                 The raw number never leaves the PC and the hash cannot be
+                 turned back into it. It stays the same for this install, so
+                 reports from the same PC can be counted once; it is not your
+                 name, your account or a hardware serial number.
     app_version  e.g. 2.0.0
     os           Windows version and build
     country      two letters from the Windows region setting (never from an IP)

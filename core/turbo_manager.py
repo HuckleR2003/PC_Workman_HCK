@@ -58,6 +58,7 @@ def _log(tag: str, msg: str) -> None:
 
 from utils.admin import is_admin as _is_admin  # single source of truth
 from core import change_journal as journal
+from core import activity_log
 
 # ══════════════════════════════════════════════════════════════════════════════
 #  SERVICE PROFILES
@@ -173,6 +174,21 @@ def _remote_session() -> bool:
         return False
 
 
+def _never_touch(name: str, exe: str = "") -> bool:
+    """The user's never-touch list: the Sleeping apps' ignored list, filled
+    from the activity log's right-click too (2.1.0). The freezer honours it."""
+    try:
+        from import_core import COMPONENTS
+        hib = COMPONENTS.get("core.hibernation_manager")
+        return bool(hib is not None and hib.is_ignored(exe or name))
+    except Exception:
+        return False
+
+
+# who stopped a service -> whose line it is in the activity log
+_SVC_FEATURE = {"turbo": "turbo", "game": "auto_optimizer", "manual": "services"}
+
+
 class TurboServiceManager:
     """Stop / restore Windows services by TURBO profile."""
 
@@ -192,7 +208,7 @@ class TurboServiceManager:
             s = load_json(os.path.join(_APP_DIR, "settings", "app_settings.json"), {})
             if self._stopped and s.get("turbo_restore_on_exit", True) and _is_admin():
                 self._hurry = True          # closing, maybe with Windows: what does not start now
-                self.restore_all()          # stays written down and starts with the next run
+                self.restore_all(how="app_exit")   # stays written down and starts with the next run
         except Exception:
             pass
 
@@ -273,6 +289,8 @@ class TurboServiceManager:
                     if ok:
                         with self._lock:
                             self._stopped[svc] = entry
+                        activity_log.start(_SVC_FEATURE.get(by, "turbo"), svc, "service_stopped",
+                                           why=by, eid=entry, label=self.friendly(svc), profile=profile_key)
                     else:
                         journal.close(entry)
             else:
@@ -284,8 +302,8 @@ class TurboServiceManager:
         _log("SVC", f"profile={profile_key}  stopped={self.stopped_count}")
         return results
 
-    def restore_all(self, progress_cb=None) -> list[tuple[str, bool, str]]:
-        """Start all services we previously stopped."""
+    def restore_all(self, progress_cb=None, how: str = "turbo_off") -> list[tuple[str, bool, str]]:
+        """Start all services we previously stopped. how: for the activity log."""
         with self._lock:
             to_restore = list(self._stopped.items())
 
@@ -296,6 +314,7 @@ class TurboServiceManager:
                 with self._lock:
                     self._stopped.pop(svc, None)
                 journal.close(entry)
+                activity_log.end(entry, how)
             results.append((svc, ok, msg))
             if progress_cb:
                 progress_cb(svc, ok, msg)
@@ -334,6 +353,7 @@ class TurboServiceManager:
                 with self._lock:
                     entry = self._stopped.pop(svc, None)
                 journal.close(entry)
+                activity_log.end(entry, "recovery")
                 n += 1
         return n
 
@@ -566,7 +586,11 @@ class TurboProcessSuspender:
                 left = json.load(f)
         except Exception:
             return woken
-        for pid_s, info in (left or {}).items():
+        if not isinstance(left, dict):              # damaged into a list or a number (26.12)
+            return woken
+        for pid_s, info in left.items():
+            if not isinstance(info, dict):
+                continue
             woken += journal.wake({"target": pid_s, "before": dict(info, behavior="freeze")})
         try:
             os.remove(path)
@@ -579,7 +603,7 @@ class TurboProcessSuspender:
     def _on_exit(self) -> None:
         self._running = False
         try:
-            self.resume_all()
+            self.resume_all("app_exit")
         except Exception:
             pass
 
@@ -595,7 +619,7 @@ class TurboProcessSuspender:
 
     def stop(self) -> None:
         self._running = False
-        self.resume_all()
+        self.resume_all("turbo_off")
         _log("PROC", "monitor stopped - all resumed")
 
     # ── Public API ────────────────────────────────────────────────────────────
@@ -623,7 +647,8 @@ class TurboProcessSuspender:
                 for info in self._suspended.values()
             ]
 
-    def resume(self, pid: int) -> bool:
+    def resume(self, pid: int, how: str = "user") -> bool:
+        """how: why it is woken, for the activity log (core/activity_log.HOW)."""
         with self._lock:
             info = self._suspended.pop(pid, None)
         if info is None:
@@ -632,11 +657,15 @@ class TurboProcessSuspender:
             proc = psutil.Process(pid)
             if journal.same_process(proc, info):
                 journal.undo_process(proc, info["before"])
+            else:
+                how = "gone"                       # the number belongs to another program now
             journal.close(info.get("entry"))
+            activity_log.end(info.get("entry"), how)
             _log("PROC", f"resumed  pid={pid}  name={info['name']}")
             return True
         except psutil.NoSuchProcess:
             journal.close(info.get("entry"))       # it closed on its own
+            activity_log.end(info.get("entry"), "gone")
             return False
         except Exception:
             with self._lock:                       # still paused: keep it listed
@@ -646,10 +675,10 @@ class TurboProcessSuspender:
             from core import guardian
             guardian.release()
 
-    def resume_all(self) -> int:
+    def resume_all(self, how: str = "user") -> int:
         with self._lock:
             pids = list(self._suspended.keys())
-        count = sum(1 for p in pids if self.resume(p))
+        count = sum(1 for p in pids if self.resume(p, how))
         if count:
             _log("PROC", f"resume_all  count={count}")
         return count
@@ -683,7 +712,7 @@ class TurboProcessSuspender:
                 wake = [p for p, info in self._suspended.items()
                         if info["name"].lower() == fg_name]
             for p in wake:
-                self.resume(p)
+                self.resume(p, "window")
         return fg_name
 
     def _scan(self) -> None:
@@ -785,6 +814,13 @@ class TurboProcessSuspender:
                     "entry":        entry,
                 }
             self._cpu_samples.pop(pid, None)
+            try:
+                exe = proc.exe()
+            except Exception:
+                exe = ""
+            activity_log.start("guard", name, "frozen" if mode == "pause" else "slowed",
+                               why=f"idle:{max(1, self.idle_threshold // 60)}", eid=entry, exe=exe,
+                               suspicious=bool(suspicious), idle_min=max(1, self.idle_threshold // 60))
             flag = "  ⚠ suspicious path" if suspicious else ""
             _log("PROC", f"{'paused' if mode == 'pause' else 'slowed'}  pid={pid}  name={name}{flag}")
         except Exception:
@@ -798,7 +834,7 @@ class TurboProcessSuspender:
                 if now - info["suspended_at"] > AUTO_RESUME_SECONDS
             ]
         for pid in expired:
-            self.resume(pid)
+            self.resume(pid, "auto")
 
     @staticmethod
     def _may_suspend(name: str, fg_name: str = "") -> bool:
@@ -819,7 +855,7 @@ class TurboProcessSuspender:
                 return True
         except Exception:
             return True             # no guard, no suspending
-        if name in _PROC_WHITELIST_NAMES:
+        if name in _PROC_WHITELIST_NAMES or _never_touch(name, exe):
             return True
         nl = name.lower()
         el = exe.lower()
